@@ -7,6 +7,14 @@ from foundry_local_sdk import Configuration, FoundryLocalManager
 # Qwen 2.5 models and Phi-4-mini support tool calling in Foundry Local.
 alias = "qwen2.5-0.5b"
 
+
+def require_answer(message):
+    text = message.content
+    if not text or not text.strip():
+        raise RuntimeError("The model returned no answer text. Try a different model or prompt.")
+    return text
+
+
 # Initialize the in-process SDK and prepare the selected model.
 print("Initializing Foundry Local...")
 FoundryLocalManager.initialize(Configuration(app_name="foundry-local-lab"))
@@ -110,6 +118,7 @@ try:
             print(f"  → {fn_name}({fn_args})")
 
             result = execute_tool(fn_name, fn_args)
+            print(f"  Tool result: {result}")
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
@@ -123,10 +132,10 @@ try:
             messages=messages,
             tools=tools,
         )
-        print(final.choices[0].message.content)
+        print(require_answer(final.choices[0].message))
     else:
         # Model answered directly without calling tools
-        print("Response:", assistant_message.content)
+        print("Response:", require_answer(assistant_message))
 
 finally:
     try:

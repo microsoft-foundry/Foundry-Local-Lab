@@ -125,7 +125,7 @@ python -m onnxruntime_genai.models.builder --help
 
 You should see help output listing parameters such as `-m` (model name), `-o` (output path), `-p` (precision), and `-e` (execution provider).
 
-> **Note:** The model builder depends on PyTorch, Transformers, and several other packages. The installation may take a few minutes.
+> **Note:** The model builder depends on PyTorch, Transformers, ONNX IR and other packages. The `onnxruntime-genai` package alone might not install these builder dependencies. If the help command reports a missing module, install the required dependencies from your approved package source and retry.
 
 Download models only from sources you trust and check their licences. The builder's `hf_remote=true` option permits model-provided code to run; leave it disabled unless you've reviewed and trust that code. See the [builder documentation](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md).
 

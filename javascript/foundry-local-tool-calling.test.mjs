@@ -81,6 +81,7 @@ test("sends null-content tool-call messages and matching tool results", async ()
   assert.deepEqual(logged, [
     "Model requested 1 tool call(s):",
     '  → get_weather({"city":"London"})',
+    '  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}',
   ]);
   assert.equal(requests[0].model, modelId);
   assert.deepEqual(requests[0].tools, tools);
@@ -144,4 +145,28 @@ test("returns a direct assistant answer without making a second request", async 
   assert.equal(result.assistantMessage.content, "Direct answer.");
   assert.equal(result.finalMessage, null);
   assert.deepEqual(result.toolCalls, []);
+});
+
+test("rejects empty direct and post-tool answers", async () => {
+  const toolCall = {
+    id: "call_weather_1",
+    type: "function",
+    function: { name: "get_weather", arguments: '{"city":"London"}' },
+  };
+  for (const messages of [
+    [{ content: "  " }],
+    [{ content: null, tool_calls: [toolCall] }, { content: "" }],
+  ]) {
+    const client = {
+      chat: {
+        completions: {
+          create: async () => ({ choices: [{ message: messages.shift() }] }),
+        },
+      },
+    };
+    await assert.rejects(
+      runToolCallConversation({ client, modelId, messages: [], tools }),
+      /no answer text/
+    );
+  }
 });

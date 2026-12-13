@@ -59,6 +59,12 @@ function executeTool(name, args) {
   return JSON.stringify({ error: "Unknown tool" });
 }
 
+function requireAnswer(message) {
+  if (!message.content?.trim()) {
+    throw new Error("The model returned no answer text. Try a different model or prompt.");
+  }
+}
+
 export async function runToolCallConversation({
   client,
   modelId,
@@ -74,6 +80,7 @@ export async function runToolCallConversation({
   const requestedCalls = assistantMessage.tool_calls || [];
 
   if (requestedCalls.length === 0) {
+    requireAnswer(assistantMessage);
     return { assistantMessage, finalMessage: null, toolCalls: [] };
   }
 
@@ -87,6 +94,7 @@ export async function runToolCallConversation({
     console.log(`  → ${fnName}(${JSON.stringify(fnArgs)})`);
 
     const result = executeTool(fnName, fnArgs);
+    console.log(`  Tool result: ${result}`);
     messages.push({
       role: "tool",
       tool_call_id: toolCall.id,
@@ -100,6 +108,7 @@ export async function runToolCallConversation({
     messages,
     tools,
   });
+  requireAnswer(finalResponse.choices[0].message);
   return {
     assistantMessage,
     finalMessage: finalResponse.choices[0].message,

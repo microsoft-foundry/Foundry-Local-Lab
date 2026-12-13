@@ -288,6 +288,8 @@ try {
 
 **Expected outcome:** Text arrives in chunks. After unloading, the model no longer appears as loaded by this manager, but remains cached. Other models may also appear in the lists. This example does not start the web service. If your device needs additional execution-provider setup, consult the [official integration guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
 
+> **Troubleshooting:** Native generation can require substantial memory for the model's context cache. If allocation fails, close other memory-intensive applications or try a smaller model, such as `qwen2.5-0.5b`, by changing the alias. Results and memory requirements vary by model and device.
+
 Python and C# learners can follow the complete examples in the [native chat guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions), then compare the results with their Part 3 HTTP sample.
 
 ### Exercise 6: Check Model Versions and Catalogue Updates

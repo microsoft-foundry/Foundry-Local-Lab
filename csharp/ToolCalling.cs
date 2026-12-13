@@ -110,6 +110,7 @@ public static class ToolCalling
         Console.WriteLine("\nUser: What is the weather like in London?\n");
 
         var completion = await chatClient.CompleteChatAsync(messages, options);
+        var answer = completion.Value;
 
         // Step 6: Handle tool calls
         if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
@@ -121,18 +122,27 @@ public static class ToolCalling
             {
                 Console.WriteLine($"  → {toolCall.FunctionName}({toolCall.FunctionArguments})");
                 var result = ExecuteTool(toolCall.FunctionName, toolCall.FunctionArguments.ToString());
+                Console.WriteLine($"  Tool result: {result}");
                 messages.Add(new ToolChatMessage(toolCall.Id, result));
             }
 
             // Step 7: Send tool results back for the final answer
             Console.WriteLine("\nFinal response:");
             var finalCompletion = await chatClient.CompleteChatAsync(messages, options);
-            Console.WriteLine(finalCompletion.Value.Content[0].Text);
+            answer = finalCompletion.Value;
         }
         else
         {
-            Console.WriteLine($"Response: {completion.Value.Content[0].Text}");
+            Console.Write("Response: ");
         }
+
+        if (answer.Content.Count == 0 || string.IsNullOrWhiteSpace(answer.Content[0].Text))
+        {
+            Console.Error.WriteLine("The model returned no answer text. Try a different model or prompt.");
+            Environment.ExitCode = 1;
+        }
+        else
+            Console.WriteLine(answer.Content[0].Text);
 
         // Cleanup: unload the model to release resources
         await model.UnloadAsync(default);
