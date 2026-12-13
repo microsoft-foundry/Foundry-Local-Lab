@@ -25,6 +25,8 @@ All notable changes to this workshop are documented below.
 - Report missing or empty generated audio files as errors and count existing files separately.
 - Resolve Python sample and capstone lint findings.
 - Keep Python capstone revision and final evaluation events properly framed as NDJSON.
+- Reject invalid capstone editor decisions instead of treating them as acceptance.
+- Preserve PCM audio from WAV files with extended or additional RIFF chunks in the JavaScript and C# transcription samples.
 - Correct the sample audio guide's part number, durations and generation instructions.
 
 ---

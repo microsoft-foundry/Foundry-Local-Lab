@@ -99,7 +99,7 @@ The expected words are in `samples/audio/generate_samples.py`. Keep them handy s
 
 A WAV file is a container for audio. **PCM** is one way to store uncompressed sound inside it. The **sample rate** is the number of sound measurements per second: 16 kHz means 16,000 measurements each second. **Mono** means one audio channel.
 
-For a starting recording, try a short, clearly spoken, 16 kHz, mono, 16-bit PCM WAV. This is a practical test input, not a guarantee of compatibility or accuracy. The samples do not explicitly resample your input. Python reads PCM WAV files using the standard `wave` module; the JavaScript and C# chunkers instead assume a simple 44-byte WAV header, even though valid WAV files can contain extra header chunks.
+For a starting recording, try a short, clearly spoken, 16 kHz, mono, 16-bit PCM WAV. This is a practical test input, not a guarantee of compatibility or accuracy. The samples do not explicitly resample your input. Python reads PCM WAV files using the standard `wave` module. JavaScript and C# read the WAV's RIFF chunks to locate its format and audio data, including when extra chunks are present.
 
 You can inspect a PCM WAV's properties using Python's standard `wave` module. From the repository root, replace the example path with your file if needed:
 
@@ -107,7 +107,7 @@ You can inspect a PCM WAV's properties using Python's standard `wave` module. Fr
 python -c "import wave; w = wave.open('samples/audio/zava-customer-inquiry.wav', 'rb'); print('channels:', w.getnchannels(), 'rate:', w.getframerate(), 'Hz; sample width:', w.getsampwidth(), 'bytes; duration:', round(w.getnframes() / w.getframerate(), 1), 'seconds'); w.close()"
 ```
 
-The same command works in PowerShell; keep the forward slashes inside the Python string. A 16-bit sample has a width of two bytes. This check reports basic properties; it **does not** prove the file has the 44-byte layout assumed by the chunkers. If `wave` cannot open your recording, export a compatible PCM WAV and try again.
+The same command works in PowerShell; keep the forward slashes inside the Python string. A 16-bit sample has a width of two bytes. This check reports basic properties; it does not guarantee that the model will accept or accurately transcribe the audio. If `wave` cannot open your recording, export a compatible PCM WAV and try again.
 
 ---
 
@@ -273,12 +273,12 @@ Then try a longer recording and note how the implementations differ:
 | Track | Long-audio approach in the repository |
 |-------|---------------------------------------|
 | Python | Uses `wave` to read PCM WAV frames, writes temporary chunks for files longer than 30 seconds, and joins their transcripts. |
-| JavaScript | Assumes a 44-byte WAV header, writes temporary chunks for files longer than 30 seconds, and joins their transcripts. |
-| C# | Also assumes a 44-byte WAV header and uses temporary 30-second chunks before joining the results. |
+| JavaScript | Finds the format and data chunks in a PCM WAV, writes temporary chunks for files longer than 30 seconds, and joins their transcripts. |
+| C# | Finds the format and data chunks in a PCM WAV and uses temporary 30-second chunks before joining the results. |
 
 > **Important:** In a Windows x64 test, SDK 2.5.0 and `whisper-tiny` truncated a 34.9-second recording sent in one request. After chunking, a longer recording reached its final sentence. Full accuracy and parity across tracks remain unverified; the sample uses `whisper-medium`, not the model used in that test. Review the entire transcript against the source.
 
-Python's `wave` parser does not rely on the JavaScript and C# chunkers' fixed 44-byte header assumption. Compressed audio, MP3, and M4A are not established as supported by these repository samples. Python removes its temporary files when the chunk context exits; JavaScript and C# remove theirs after successful processing, so an error can leave them behind. Use only recordings you are authorised to process.
+The JavaScript and C# chunkers support uncompressed PCM WAV files with 8-, 16-, 24- or 32-bit samples; they reject malformed or unsupported formats. Compressed audio, MP3, and M4A are not established as supported by these repository samples. All three samples clean up temporary chunk files after processing, including when transcription fails. Use only recordings you are authorised to process.
 
 ### Try the batch examples
 
@@ -324,7 +324,7 @@ If a result is not what you expected, use the symptom to narrow down the next st
 |---------|---------------|
 | File not found or no samples | Run from the repository root, check the path and extension, or generate the sample WAVs in Exercise 1. |
 | Model download or load fails | Check connectivity for the initial download, available disk space, runtime version, and device support. The C# output also reports execution-provider setup status. |
-| WAV cannot be read or chunked | Inspect its format and duration; export a simple PCM WAV. The Python `wave` check alone cannot confirm the 44-byte header assumption used by JavaScript and C#. |
+| WAV cannot be read or chunked | Inspect its format and duration; export an uncompressed PCM WAV and try again. |
 | Empty or inaccurate transcript | Try a short, clear English recording, check the language setting, and compare with the original. Python reports an error if its response contains no transcription text items. |
 | Long output appears incomplete | Compare the beginning, boundaries, and end with the source. Long-file coverage and cross-track parity remain unverified. |
 
@@ -340,7 +340,7 @@ The repository examples use different audio request paths and long-file handling
 |---------|------------------|
 | Model preparation | Select, download if needed, and load `whisper-medium`. |
 | Language | All three samples request English. Always review the output. |
-| Audio handling | All three chunk longer WAVs; Python uses `wave`, while JavaScript and C# assume a simple 44-byte header. |
+| Audio handling | All three chunk longer PCM WAVs; Python uses `wave`, while JavaScript and C# locate the RIFF format and data chunks. |
 | Verification | Long-audio parity and transcription accuracy have not been established. |
 
 ---

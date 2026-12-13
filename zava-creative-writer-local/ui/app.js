@@ -139,7 +139,7 @@ async function readStream(response) {
           handleMessage(msg);
         }
       } catch {
-        // Skip lines that are not valid JSON (e.g. tuples from yield)
+        // Skip lines that are not valid JSON
       }
     }
   }

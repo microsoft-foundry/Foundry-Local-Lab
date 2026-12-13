@@ -105,7 +105,7 @@ async function readStream(response) {
           handleMessage(msg);
         }
       } catch {
-        // Skip lines that are not valid JSON (e.g. tuples from yield)
+        // Skip lines that are not valid JSON
       }
     }
   }
@@ -148,6 +148,8 @@ uvicorn main:app --reload --port 8000
 **1.3** Open your browser at `http://localhost:8000`. You should see the Zava Creative Writer UI with three text fields and a "Generate Article" button.
 
 **1.4** Click **Generate Article** using the default values. Watch for agent status changes and article text in the output panel. If the editor requests a revision, the writer and editor run again.
+
+If the editor returns invalid JSON or an unrecognised decision, the backend sends an error instead of assuming that the article is approved.
 
 > **Troubleshooting:** If the page shows a JSON response instead of the UI, ensure you are running the updated `main.py` that mounts the static files. The `/api/article` endpoint still works at its original path; the static file mount serves the UI on every other route.
 

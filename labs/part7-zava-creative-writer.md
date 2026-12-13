@@ -47,6 +47,8 @@ The Zava Creative Writer uses a **sequential pipeline with evaluator-driven feed
 
 > **Important:** The researcher generates notes using the model; it does not search the web or verify sources. Check all facts and citations before using an article. The editor's verdict is also model-generated and does not guarantee quality.
 
+If the editor returns invalid JSON or an unrecognised decision, the pipeline reports an error instead of treating the article as accepted.
+
 ---
 
 ## Prerequisites

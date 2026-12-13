@@ -47,7 +47,7 @@ The inventory covers tracked English-source files and identifies focused tests, 
 | `csharp/RagPipeline.cs` | Sample | .NET | `csharp/csharp.csproj` | No | 2026-12-13 |
 | `csharp/SingleAgent.cs` | Sample | .NET | `csharp/csharp.csproj` | No | 2026-12-13 |
 | `csharp/ToolCalling.cs` | Sample | .NET | `csharp/csharp.csproj` | No | 2026-12-13 |
-| `csharp/WhisperTranscription.cs` | Sample | .NET | `csharp/csharp.csproj` | No | 2026-12-13 |
+| `csharp/WhisperTranscription.cs` | Sample | .NET | `csharp/csharp.csproj` | Focused | 2026-12-13 |
 | `csharp/csharp.csproj` | Config | .NET | `csharp/csharp.csproj` | No | 2026-12-13 |
 | `images/custom-model-pipeline.svg` | Resource | Image | — | N/A | 2026-03-11 |
 | `images/eval-loop-flowchart.svg` | Resource | Image | — | N/A | 2026-03-11 |
@@ -73,7 +73,8 @@ The inventory covers tracked English-source files and identifies focused tests, 
 | `javascript/foundry-local-rag.mjs` | Sample | Node.js | `javascript/package.json` | No | 2026-12-13 |
 | `javascript/foundry-local-tool-calling.mjs` | Sample | Node.js | `javascript/package.json` | Focused | 2026-12-13 |
 | `javascript/foundry-local-tool-calling.test.mjs` | Test | Node.js | `javascript/package.json` | N/A | 2026-12-13 |
-| `javascript/foundry-local-whisper.mjs` | Sample | Node.js | `javascript/package.json` | No | 2026-12-13 |
+| `javascript/foundry-local-whisper.mjs` | Sample | Node.js | `javascript/package.json` | Focused | 2026-12-13 |
+| `javascript/foundry-local-whisper.test.mjs` | Test | Node.js | — | N/A | 2026-12-13 |
 | `javascript/foundry-local-with-agent.mjs` | Sample | Node.js | `javascript/package.json` | No | 2026-12-13 |
 | `javascript/foundry-local.mjs` | Sample | Node.js | `javascript/package.json` | No | 2026-12-13 |
 | `javascript/package.json` | Config | Node.js | `javascript/package.json` | No | 2026-12-13 |
@@ -113,30 +114,37 @@ The inventory covers tracked English-source files and identifies focused tests, 
 | `samples/audio/zava-support-call.wav` | Resource | Audio/docs | See audio README | No | 2026-03-07 |
 | `samples/audio/zava-workshop-setup.wav` | Resource | Audio/docs | See audio README | No | 2026-03-07 |
 | `tests/validate-npu-workaround.tests.ps1` | Test | PowerShell | — | N/A | 2026-12-13 |
+| `tests/WhisperChunkHarness.cs` | Test | .NET | `tests/WhisperChunkHarness.csproj` | N/A | 2026-12-13 |
+| `tests/WhisperChunkHarness.csproj` | Config | .NET | `csharp/csharp.csproj` | N/A | 2026-12-13 |
+| `tests/whisper_chunk_harness.py` | Test | Python | — | N/A | 2026-12-13 |
 | `validate-npu-workaround.ps1` | Script | PowerShell | — | Focused | 2026-12-13 |
-| `zava-creative-writer-local/src/api/agents/editor/editor.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-03-06 |
+| `zava-creative-writer-local/src/api/agents/editor/editor.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | Focused | 2026-12-13 |
 | `zava-creative-writer-local/src/api/agents/product/product.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-03-06 |
 | `zava-creative-writer-local/src/api/agents/researcher/researcher.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-03-06 |
 | `zava-creative-writer-local/src/api/agents/writer/products.json` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-03-06 |
 | `zava-creative-writer-local/src/api/agents/writer/writer.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | Focused | 2026-12-13 |
 | `zava-creative-writer-local/src/api/foundry_config.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-12-13 |
-| `zava-creative-writer-local/src/api/main.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-12-13 |
+| `zava-creative-writer-local/src/api/main.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | Focused | 2026-12-13 |
 | `zava-creative-writer-local/src/api/orchestrator.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | Focused | 2026-12-13 |
 | `zava-creative-writer-local/src/api/requirements.txt` | Config | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-12-13 |
-| `zava-creative-writer-local/src/csharp-web/Program.cs` | App | .NET | `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj` | No | 2026-12-13 |
+| `zava-creative-writer-local/src/csharp-web/Program.cs` | App | .NET | `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj` | Focused | 2026-12-13 |
 | `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj` | Config | .NET | `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj` | No | 2026-12-13 |
-| `zava-creative-writer-local/src/csharp/Program.cs` | App | .NET | `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj` | No | 2026-12-13 |
+| `zava-creative-writer-local/src/csharp/Program.cs` | App | .NET | `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj` | Focused | 2026-12-13 |
 | `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj` | Config | .NET | `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj` | No | 2026-12-13 |
-| `zava-creative-writer-local/src/javascript/editor.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-03-06 |
+| `zava-creative-writer-local/src/javascript/editor.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | Focused | 2026-12-13 |
 | `zava-creative-writer-local/src/javascript/foundryConfig.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-12-13 |
 | `zava-creative-writer-local/src/javascript/main.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-03-07 |
 | `zava-creative-writer-local/src/javascript/package.json` | Config | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-12-13 |
 | `zava-creative-writer-local/src/javascript/product.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-03-06 |
 | `zava-creative-writer-local/src/javascript/products.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-03-06 |
 | `zava-creative-writer-local/src/javascript/researcher.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-03-06 |
-| `zava-creative-writer-local/src/javascript/server.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-03-11 |
+| `zava-creative-writer-local/src/javascript/server.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | Focused | 2026-03-11 |
 | `zava-creative-writer-local/src/javascript/writer.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-03-07 |
-| `zava-creative-writer-local/ui/app.js` | UI | Browser | — | No | 2026-03-11 |
+| `zava-creative-writer-local/tests/csharp/EditorRegression.csproj` | Test | .NET | — | N/A | 2026-12-13 |
+| `zava-creative-writer-local/tests/csharp/Program.cs` | Test | .NET | `zava-creative-writer-local/tests/csharp/EditorRegression.csproj` | N/A | 2026-12-13 |
+| `zava-creative-writer-local/tests/editor.test.mjs` | Test | Node.js | — | N/A | 2026-12-13 |
+| `zava-creative-writer-local/tests/test_editor.py` | Test | Python | `zava-creative-writer-local/src/api/requirements.txt` | N/A | 2026-12-13 |
+| `zava-creative-writer-local/ui/app.js` | UI | Browser | — | No | 2026-12-13 |
 | `zava-creative-writer-local/ui/index.html` | UI | Browser | — | No | 2026-03-11 |
 | `zava-creative-writer-local/ui/style.css` | UI | Browser | — | No | 2026-03-11 |
 
@@ -171,7 +179,7 @@ Part 12 shares the files under `zava-creative-writer-local/ui/`. Part 9 uses `sa
 | 5–6: Agents | Single-agent and multi-agent samples ran with the cached small model. Agent Framework complete and streamed responses were observed; a two-turn session recalled the name supplied in the first turn. | Bounded SDK 2.5.0 copies completed single-agent and multi-agent calls with the cached model; the multi-agent output was truncated. | Agent Framework complete and streaming calls and the multi-agent workflow completed with the cached-model validation copy. Output quality was not systematically scored. |
 | 7: Zava capstone | Mocked agent tests cover acceptance and two revision passes. Full live API pipeline not run. | A bounded cached-model CLI copy completed research, product lookup, writing and editing with SDK 2.5.0. Default settings and revisions were not exercised. | A bounded cached-model console copy completed the pipeline. Its article was truncated and contained inaccuracies; default settings and revisions remain unverified. |
 | 8: Evaluation | With the cached small model, seven judge results were processed before an invalid response stopped the run. Default-model behaviour and complete scorecards are unverified. | A bounded SDK 2.5.0 copy processed one judge result before invalid JSON stopped the run; mocked judge tests passed. No complete scorecard was produced. | A compatibility harness passed 12 judge-parser cases. The cached-model validation copy processed six judge results before an invalid response stopped the run; no complete scorecard was produced. |
-| 9: Whisper | `whisper-tiny` transcribed short audio and, with 30-second chunking, a longer recording through its final sentence. Complete accuracy and default-model behaviour are unverified. | Cache-only checks with SDK 1.2.4 and 2.5.0 returned text for one short WAV with `whisper-tiny`, but misrecognised product names. The 2.5.0 result did not report audio duration. Long audio and the default model remain unverified. | The validation copy transcribed one WAV with `whisper-tiny`; the transcript contained recognition errors. Default-model and long-audio behaviour remain unverified. |
+| 9: Whisper | A cache-only validation copy using `whisper-tiny` returned text for all six WAVs with 30-second chunking. Transcripts misrecognised some product names; full accuracy and default-model behaviour are unverified. | A cache-only SDK 2.5.0 validation copy using `whisper-tiny` returned text for all six WAVs with the corrected chunker. Transcripts contained recognition errors; full accuracy and default-model behaviour remain unverified. | A cache-only validation copy using `whisper-tiny` returned text for all six WAVs with the corrected chunker. Transcripts contained recognition errors; full accuracy and default-model behaviour remain unverified. |
 | 10: Custom models | Qwen3 conversion, registration and inference were not run. | Custom-model inference not run. | Custom-model inference not run. |
 | 11: Tool calling | The cached model requested `get_weather`; its final answer incorrectly claimed an error. | Mock-based tests cover the tool-result conversation and a direct answer. A cached-model SDK 2.5.0 run requested `get_weather`, but its final answer incorrectly claimed an error. | The validation copy requested `get_weather`, but its final answer incorrectly claimed an error. |
 | 12: Web UI | A FastAPI test client served the shared UI and processed two mocked revisions as valid NDJSON. Live model inference and browser behaviour were not checked. | A bounded web copy streamed pipeline and partial-writer events. After correcting the UI path, `/` and `/app.js` returned the matching shared files. Browser behaviour and evaluator retries were not checked. | Web project passed a strict build; full UI and feedback loop not run. |
@@ -182,7 +190,9 @@ Part 13 and the remaining unmodified workshop content were outside this focused 
 
 | Check | Result |
 |---|---|
-| `python -m unittest discover -s python/tests -v` | Twelve focused Python tests passed, including audio-generator error handling, judge parsing, long-WAV chunking, writer stream cleanup and orchestrator revision framing. |
+| `python -m unittest discover -s python/tests -v` | Thirteen focused Python tests passed, including audio-generator error handling, judge parsing, long-WAV chunking, writer stream cleanup and orchestrator revision framing. |
+| Capstone editor regression checks | Two Python tests, two JavaScript tests and a C# harness cover accepted, revised and malformed editor decisions. The Python and JavaScript tests also cover error events on the initial and revision paths. Both C# capstone projects built with warnings as errors. |
+| WAV chunking regression checks | Nine configured cross-track tests passed, including the six checked-in WAV headers, canonical and padded chunks, byte-for-byte PCM preservation and malformed-input rejection in JavaScript and C#. The JavaScript-only run passed four tests and skipped five cross-track cases when harnesses were not configured. |
 | Python compilation | All 20 tracked English-source Python files compiled using isolated, short output paths. |
 | Python web smoke check | With mocked agents, a FastAPI test client returned the matching shared UI files and 30 valid NDJSON records for an article request with two revisions. This did not exercise a live model or browser. |
 | `node --test` on the tool-call and evaluation tests | Four tests passed against an isolated SDK 2.5.0 installation; the API responses were mocked. |
@@ -200,7 +210,9 @@ Part 13 and the remaining unmodified workshop content were outside this focused 
 | Generated assets | No translated files, model assets or generated audio were included in the refresh commits. |
 | NPU validation script | `tests/validate-npu-workaround.tests.ps1` passed with simulated success and failure cases in Windows PowerShell and PowerShell 7. On Windows x64, the real preflight stopped at `NU1102` before running samples; NPU execution was not established. |
 
-The first unchunked Python Whisper request truncated a 34.9-second recording. With chunking, a 251.8-second recording reached its final sentence. This is evidence of improved coverage, not a complete transcription-quality or cross-language parity test. JavaScript and C# chunkers assume a 44-byte WAV header; the Python sample uses the standard `wave` parser.
+The first unchunked Python Whisper request truncated a 34.9-second recording. With chunking, a 251.8-second recording reached its final sentence. All three tracks returned text for all six bundled recordings using cache-only `whisper-tiny` validation copies. This is evidence of improved coverage, not a complete transcription-quality or cross-language parity test. JavaScript and C# now locate RIFF format and data chunks; Python uses the standard `wave` parser.
+
+For the six-file checks, the commands were `python <validation-copy>/foundry-local-whisper.py`, `node <validation-copy>/whisper-corrected-cache.mjs` and `dotnet run --project <validation-copy>/csharp.csproj --no-build -- whisper`. The copies used the bundled WAV directory and cached CPU model, and refused model downloads; they did not test the default `whisper-medium` configuration. The full JavaScript test discovery run was blocked by missing checkout dependencies in two other tests; the targeted WAV and editor tests passed.
 
 The evaluation samples now accept a bare JSON score or an explicitly identifiable score in non-JSON text, and report when reasoning is missing. Other invalid judge responses stop the run instead of generating a default score. The reviewed labs use the existing workshop structure and add targeted explanations and caveats, but the complete beginner-writing checklist—including progressive code examples and section introductions—is not satisfied uniformly. Additional pedagogical review is needed before claiming full style compliance.
 
@@ -234,6 +246,8 @@ No labels, comments, closures, merges or other issue/PR actions were performed. 
 | C8 | Part 9 / audio generator | The script reported successful completion even when a WAV file was missing or empty. | Broken script | Medium | Raised an error for missing or empty output, stopped the engine on failure and added focused tests. | — |
 | C9 | Part 9 / JavaScript | A short transcription returned readable text but reported no audio duration with SDK 1.2.4 and 2.5.0. | SDK / API behaviour | Low | Compare duration metadata against the current SDK contract before considering an upstream report. | — |
 | C10 | Parts 7 and 12 / Python | Revision notifications were tuples and final evaluation arrays lacked line terminators, breaking NDJSON framing; the last revision's completion events were also omitted. | Broken app | Medium | Fixed framing and final status events; focused tests cover acceptance, two revisions and the mocked HTTP response. Live inference remains unverified. | — |
+| C11 | Parts 7 and 12 / all tracks | Invalid editor output was treated as acceptance, allowing an unreviewed article to appear approved. | Broken app | High | Reject invalid or unrecognised decisions in Python, JavaScript and both C# applications; the web backends emit an error. Focused offline tests cover each track. | — |
+| C12 | Part 9 / JavaScript and C# | The chunkers assumed a 44-byte WAV header, but all six bundled recordings start audio data at byte 46. | Broken sample | Medium | Parse RIFF chunks and preserve PCM frames; cross-track tests compare chunk data byte for byte and cached-model validation copies transcribed all six files. | — |
 
 Historical known issues 1–3 and 5 link to upstream reports closed as completed; those closures do not prove that the current SDK was validated on Snapdragon hardware. The current SDK 2.5.0 package includes `net8.0`, `net9.0` and `netstandard2.0` assemblies. The JavaScript Whisper issue remains unverified and has no confirmed matching issue link.
 
