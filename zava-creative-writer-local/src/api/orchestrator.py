@@ -1,20 +1,23 @@
-from typing import List, Literal
-from pydantic import BaseModel, Field
-import logging
 import json
+import logging
+from typing import Literal
+
+from agents.editor import editor
+from agents.product import product
 
 # agents
 from agents.researcher import researcher
-from agents.product import product
 from agents.writer import writer
-from agents.editor import editor
+from pydantic import BaseModel, Field
+
+logger = logging.getLogger(__name__)
 
 types = Literal["message", "researcher", "marketing", "designer", "writer", "editor", "error", "partial"]
 
 class Message(BaseModel):
     type: types
     message: str | dict | None
-    data: List | dict = Field(default={})
+    data: list | dict = Field(default={})
 
     def to_json_line(self):
         return self.model_dump_json().replace("\n", "") + "\n"
@@ -28,7 +31,7 @@ class Task(BaseModel):
 DEFAULT_LOG_LEVEL = 25
 
 def log_output(*args):
-    logging.log(DEFAULT_LOG_LEVEL, *args)
+    logger.log(DEFAULT_LOG_LEVEL, *args)
 
 
 def start_message(type: types):
@@ -58,7 +61,7 @@ def send_writer(full_result):
 
 def building_agents_message():
     return Message(
-        type="message", message=f"Initializing Agent Service, please wait a few seconds..."
+        type="message", message="Initializing Agent Service, please wait a few seconds..."
     ).to_json_line()
 
 def create(research_context, product_context, assignment_context):
@@ -153,10 +156,9 @@ def test_create_article(research_context, product_context, assignment_context):
                 print(parsed_result['data'])
             if parsed_result['type'] == 'editor':
                 print(parsed_result['data'])
-        if type(parsed_result) is list:
-            if parsed_result[0] == "writer":
-                article = parsed_result[1]
-                print(f'Article: {article}')
+        if type(parsed_result) is list and parsed_result[0] == "writer":
+            article = parsed_result[1]
+            print(f'Article: {article}')
     
 if __name__ == "__main__":
     research_context = "Can you find the latest DIY home improvement trends and weekend renovation projects?"

@@ -265,8 +265,8 @@ def main():
         print(f"\n  {'─' * 52}")
 
         # Per-category breakdown
-        categories = sorted(set(tc["category"] for tc in GOLDEN_DATASET))
-        print(f"\n  Per-Category Breakdown (Rule Score):")
+        categories = sorted({tc["category"] for tc in GOLDEN_DATASET})
+        print("\n  Per-Category Breakdown (Rule Score):")
         print(f"  {'Category':<24} ", end="")
         for vn in results:
             print(f"{vn:>14}", end="")

@@ -22,6 +22,7 @@ All notable changes to this workshop are documented below.
 - Updated the platform information link after the upstream anchor changed.
 - Ignore newly generated sample WAV files and local environment-file variants.
 - Report missing or empty generated audio files as errors and count existing files separately.
+- Resolve Python sample and capstone lint findings.
 
 ---
 

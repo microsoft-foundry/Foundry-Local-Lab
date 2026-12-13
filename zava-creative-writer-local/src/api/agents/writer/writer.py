@@ -13,6 +13,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from foundry_config import client, model_id
 
+logger = logging.getLogger(__name__)
+
 # Keep prompts within the model's context window on revision passes
 MAX_RESEARCH_CHARS = 1500
 MAX_PRODUCT_CHARS = 150
@@ -75,7 +77,7 @@ def write(researchContext, research, productContext, products, assignment, feedb
                     yield chunk.choices[0].delta.content
     except Exception:
         # Log full exception details server-side, but return a generic message to the user.
-        logging.exception("Writer agent encountered an error while generating the article.")
+        logger.exception("Writer agent encountered an error while generating the article.")
         yield "An internal error occurred while generating the article."
 
 
