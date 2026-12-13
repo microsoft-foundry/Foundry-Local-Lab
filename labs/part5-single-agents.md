@@ -86,7 +86,7 @@ dotnet restore
 dotnet run agent
 ```
 
-Read [`SingleAgent.cs`](../csharp/SingleAgent.cs). The sample prepares execution providers and a model, starts a local service, and creates an OpenAI `ChatClient` pointing at its discovered URL. `AsAIAgent()` wraps that client as an Agent Framework `AIAgent`. `RunAsync()` returns a response; `RunStreamingAsync()` yields updates. The project targets .NET 10 and references `Microsoft.Agents.AI.OpenAI`; see the [official OpenAI integration](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
+Read [`SingleAgent.cs`](../csharp/SingleAgent.cs). The sample prepares execution providers and a model, starts a local service, and creates an OpenAI `ChatClient` pointing at its discovered URL. `AsAIAgent()` wraps that client as an Agent Framework `AIAgent`. `RunAsync()` returns a response; `RunStreamingAsync()` yields updates. The project targets .NET 10 and references `Microsoft.Agents.AI.OpenAI` 1.28.0. For newer releases, check the [Agent Framework release notes](https://github.com/microsoft/agent-framework/releases) and the [official OpenAI integration](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 

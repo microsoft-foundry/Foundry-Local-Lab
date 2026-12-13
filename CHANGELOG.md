@@ -13,6 +13,7 @@ All notable changes to this workshop are documented below.
 - Clarified which historical known issues still need validation with current SDK versions and hardware.
 - Added a validation report and restored guided SDK and agent exercises.
 - Made the NPU validation script independent of a particular checkout and hardware description.
+- Selected Agent Framework 1.28.0 for the main C# project and noted the version in the single-agent lab.
 
 ### Fixed
 - Handle unexpected judge responses consistently across the evaluation samples without inventing default scores.
