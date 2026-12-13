@@ -17,5 +17,10 @@
     "onnxruntime-node": "^1.24.3",
     "openai": "^4.0.0",
     "wav-decoder": "^1.3.0"
+  },
+  "overrides": {
+    "foundry-local-sdk": {
+      "adm-zip": "^0.6.1"
+    }
   }
 }

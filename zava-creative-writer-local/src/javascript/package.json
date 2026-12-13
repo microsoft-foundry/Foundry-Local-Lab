@@ -12,5 +12,10 @@
   "dependencies": {
     "foundry-local-sdk": "2.5.0",
     "openai": "^4.0.0"
+  },
+  "overrides": {
+    "foundry-local-sdk": {
+      "adm-zip": "^0.6.1"
+    }
   }
 }
