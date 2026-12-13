@@ -64,7 +64,7 @@ By the end of this workshop you will be able to:
 | Requirement | Details |
 |-------------|---------|
 | **Hardware** | Requirements vary by model and execution provider; allow enough memory and disk space for the selected variant. |
-| **OS** | Windows, macOS on Apple silicon, or supported Linux. See [supported platforms](https://github.com/microsoft/Foundry-Local#what-platforms-are-supported). |
+| **OS** | Windows, macOS on Apple silicon, or supported Linux. See [supported platforms](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
 | **Foundry Local CLI** | Install via `winget install Microsoft.FoundryLocal` (Windows) or `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). See the [CLI reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) and [releases](https://github.com/microsoft/Foundry-Local/releases) for installation details. |
 | **Language runtime** | **Python 3.11–3.14**, **.NET 10 SDK**, or **Node.js 22+**, depending on your chosen track |
 | **Git** | For cloning this repository |
