@@ -253,7 +253,9 @@ Historical known issues 1–3 and 5 link to upstream reports closed as completed
 
 ## Security review
 
-A private, focused review examined the refresh and relevant repository boundaries. It did not establish a refresh-specific exploitable issue. A local history check found no matches for six credential patterns in 1,654 text blobs; 611 binary blobs, two blobs over 2 MiB and other secret formats were not covered. This is not a substitute for the requested dedicated full-history secrets scan. Python and npm advisory coverage remains incomplete, and repository security settings could not be established.
+A private, focused review examined the refresh and relevant repository boundaries. It did not establish a refresh-specific exploitable issue. A regex scan of the branch's commit patches found no matches for the tested private-key, token and connection-string patterns; binary content and unrecognised secret formats were not covered. An earlier history check covered 1,654 text blobs but skipped 611 binary blobs and two blobs over 2 MiB. Neither check replaces a dedicated full-history secrets scan.
+
+GitHub Advisory Database queries covered 359 distinct versions from the local Python validation environment and the cached npm and NuGet dependency graphs. The results are retained privately for maintainer review. These are snapshots of resolved versions, not an audit of every version allowed by the manifests or all platform-specific dependencies. Repository security settings could not be established.
 
 ## References
 
@@ -273,9 +275,25 @@ A private, focused review examined the refresh and relevant repository boundarie
 
 ## Maintainer action list
 
-- **Pull requests:** No open pull requests were returned by the snapshot query. This refresh was not opened as a PR because required validation remains incomplete.
+- **Pull requests:** No open pull requests were returned by the earlier snapshot query. Review this refresh with its listed validation gaps before merging.
 - **Issues:** Ask reporters of #29 and #30 to retry their respective installations. Review the #7 migration before deciding whether to close it. No closure or merge is proposed without maintainer confirmation.
 - **Upstream:** The Microsoft Learn custom-model guide links to an unavailable Olive recipes repository. Report that documentation link upstream after confirming the appropriate channel; no upstream issue was filed.
-- **Community health and security:** Consider the standard Microsoft `SECURITY.md`, contribution/support guidance, Dependabot and CodeQL. Verify organisation-level settings separately.
+- **Community health and security:** Consider the standard Microsoft `SECURITY.md` and contribution/support guidance. The repository's security settings were not established. A maintainer should verify and enable, as appropriate, Dependabot alerts and security updates, secret scanning with push protection, and CodeQL.
 - **Secrets:** No dedicated full-history secret scan was available, so no conclusion about rotation can be drawn.
 - **Runtimes and models:** Default-model, macOS and NPU runs remain unverified; assess newer Agent Framework versions separately.
+
+### Draft upstream reports
+
+The findings above do not currently classify a new repository issue as the selected action. These upstream candidates are drafts only. Confirm the right repository and reproduce the behaviour before filing.
+
+**Custom-model documentation link**
+
+> **Title:** Custom-model compilation guide links to unavailable Olive recipes
+>
+> The Foundry Local custom-model compilation guide links to an Olive recipes repository that returned HTTP 404 when checked. Please confirm the current recipe location and update the link. The workshop links to the Olive documentation as a temporary alternative.
+
+**JavaScript audio duration metadata**
+
+> **Title:** Clarify duration metadata returned by native audio transcription
+>
+> In a Windows x64 cache-only check with Foundry Local JavaScript SDK 2.5.0 and `whisper-tiny`, a short WAV returned transcription text without an observed audio duration. Please confirm whether duration metadata is expected and, if so, document how to obtain it. Reproduce with the current SDK before filing.
