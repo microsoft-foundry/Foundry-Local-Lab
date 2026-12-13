@@ -2,7 +2,7 @@
  * Zava Creative Writer — Web Server (JavaScript)
  *
  * Wraps the existing multi-agent orchestrator behind an HTTP server
- * and serves the shared UI from the ../ui/ directory.
+ * and serves the shared UI from the ../../ui/ directory.
  *
  * Endpoints:
  *   GET  /          — serves the static UI
@@ -22,7 +22,7 @@ import { write, processWriterOutput } from "./writer.mjs";
 import { edit } from "./editor.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const UI_DIR = path.resolve(__dirname, "..", "ui");
+const UI_DIR = path.resolve(__dirname, "..", "..", "ui");
 const PORT = 3000;
 
 // MIME types for static files
