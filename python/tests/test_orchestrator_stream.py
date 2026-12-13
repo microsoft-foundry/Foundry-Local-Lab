@@ -68,6 +68,18 @@ class OrchestratorStreamTests(unittest.TestCase):
             for event in messages
         ), 3)
 
+    def test_revision_handles_null_feedback(self):
+        orchestrator = load_orchestrator(["revise", "accept"])
+        orchestrator.editor.edit.side_effect = [
+            {"decision": "revise", "researchFeedback": None, "editorFeedback": None},
+            {"decision": "accept"},
+        ]
+
+        list(orchestrator.create("research", "products", "assignment"))
+
+        self.assertEqual(orchestrator.researcher.research.call_args_list[1].args[1], "No Feedback")
+        self.assertEqual(orchestrator.writer.write.call_args_list[1].args[-1], "No Feedback")
+
 
 if __name__ == "__main__":
     unittest.main()

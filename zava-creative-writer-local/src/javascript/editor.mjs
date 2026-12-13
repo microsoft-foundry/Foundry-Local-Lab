@@ -31,19 +31,22 @@ export async function edit(article, feedback) {
     max_tokens: 512,
   });
 
-  const raw = response.choices[0].message.content
+  const raw = (response.choices[0].message.content ?? "")
     .trim()
     .replace(/^```json\s*/, "")
     .replace(/^```\s*/, "")
     .replace(/\s*```$/, "");
 
+  let result;
   try {
-    return JSON.parse(raw);
+    result = JSON.parse(raw);
   } catch {
-    return {
-      decision: "accept",
-      researchFeedback: "No Feedback",
-      editorFeedback: raw,
-    };
+    throw new Error("Invalid editor response: expected JSON with decision 'accept' or 'revise'.");
   }
+  if (!result || typeof result !== "object" || Array.isArray(result) ||
+      typeof result.decision !== "string" ||
+      !["accept", "revise"].includes(result.decision.toLowerCase())) {
+    throw new Error("Invalid editor response: expected JSON with decision 'accept' or 'revise'.");
+  }
+  return result;
 }

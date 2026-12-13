@@ -27,6 +27,10 @@ If the article needs more work:
 """
 
 
+class EditorResponseError(ValueError):
+    """The editor response does not contain a valid decision."""
+
+
 def edit(article, feedback):
     """Evaluate the article and return a JSON decision."""
     response = client.chat.completions.create(
@@ -42,16 +46,16 @@ def edit(article, feedback):
         max_tokens=512,
     )
 
-    raw = response.choices[0].message.content.strip()
+    raw = (response.choices[0].message.content or "").strip()
     raw = raw.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
     try:
-        return json.loads(raw)
-    except json.JSONDecodeError:
-        return {
-            "decision": "accept",
-            "researchFeedback": "No Feedback",
-            "editorFeedback": raw,
-        }
+        result = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise EditorResponseError("Invalid editor response: expected JSON with decision 'accept' or 'revise'.") from exc
+    decision = result.get("decision") if isinstance(result, dict) else None
+    if not isinstance(decision, str) or decision.lower() not in ("accept", "revise"):
+        raise EditorResponseError("Invalid editor response: expected JSON with decision 'accept' or 'revise'.")
+    return result
 
 
 if __name__ == "__main__":

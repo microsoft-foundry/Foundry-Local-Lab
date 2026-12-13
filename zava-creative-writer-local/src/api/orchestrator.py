@@ -47,7 +47,7 @@ def complete_message(type: types, result):
 
 def error_message(error: Exception):
     return Message(
-        type="error", message="An error occurred.", data={"error": str(error)}
+        type="error", message=str(error), data={"error": str(error)}
     ).to_json_line()
 
 def send_research(research_result):
@@ -115,8 +115,8 @@ def create(research_context, product_context, assignment_context):
         ).to_json_line()
 
         # Regenerate with feedback loop
-        researchFeedback = editor_response.get("researchFeedback", "No Feedback")[:500]
-        editorFeedback = editor_response.get("editorFeedback", "No Feedback")[:500]
+        researchFeedback = (editor_response.get("researchFeedback") or "No Feedback")[:500]
+        editorFeedback = (editor_response.get("editorFeedback") or "No Feedback")[:500]
 
         research_result = researcher.research(research_context, researchFeedback)
         yield complete_message("researcher", research_result)

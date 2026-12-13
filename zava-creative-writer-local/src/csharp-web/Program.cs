@@ -412,18 +412,7 @@ EditorDecision RunEditor(string art, string fb)
     if (raw.StartsWith("json", StringComparison.OrdinalIgnoreCase))
         raw = raw[4..].TrimStart();
 
-    try
-    {
-        var parsed = JsonSerializer.Deserialize<EditorDecision>(raw, new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true
-        });
-        return parsed ?? new EditorDecision("accept", "No Feedback", raw);
-    }
-    catch
-    {
-        return new EditorDecision("accept", "No Feedback", raw);
-    }
+    return EditorDecision.Parse(raw);
 }
 
 (string Article, string Feedback) SplitArticleFeedback(string writerOutput)
@@ -436,5 +425,29 @@ EditorDecision RunEditor(string art, string fb)
 
 // ── Records ─────────────────────────────────────────────────────────────
 record Product(string Id, string Title, string Content);
-record EditorDecision(string Decision, string ResearchFeedback, string EditorFeedback);
+record EditorDecision(string Decision, string ResearchFeedback, string EditorFeedback)
+{
+    public static EditorDecision Parse(string raw)
+    {
+        const string error = "Invalid editor response: expected JSON with decision 'accept' or 'revise'.";
+        EditorDecision? parsed;
+        try
+        {
+            parsed = JsonSerializer.Deserialize<EditorDecision>(raw, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidOperationException(error, ex);
+        }
+
+        if (parsed?.Decision is null ||
+            !(parsed.Decision.Equals("accept", StringComparison.OrdinalIgnoreCase) ||
+              parsed.Decision.Equals("revise", StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException(error);
+        return parsed;
+    }
+}
 record ArticleRequest(string Research, string Products, string Assignment);

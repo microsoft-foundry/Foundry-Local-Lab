@@ -1,12 +1,13 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+from agents.editor.editor import EditorResponseError
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from foundry_config import close
-from orchestrator import Task, create
+from orchestrator import Task, create, error_message
 
 base = Path(__file__).resolve().parent
 ui_dir = base.parent.parent / "ui"
@@ -32,8 +33,14 @@ app.add_middleware(
 
 @app.post("/api/article")
 async def create_article(task: Task):
+    def stream():
+        try:
+            yield from create(task.research, task.products, task.assignment)
+        except EditorResponseError as exc:
+            yield error_message(exc)
+
     return StreamingResponse(
-        create(task.research, task.products, task.assignment),
+        stream(),
         media_type="text/event-stream",
     )
 
