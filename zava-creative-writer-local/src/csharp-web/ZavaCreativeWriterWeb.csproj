@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AI.Foundry.Local" Version="2.5.0" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.111" PrivateAssets="all" />
     <PackageReference Include="OpenAI" Version="[2.9.0, 3.0.0)" />
   </ItemGroup>
 
