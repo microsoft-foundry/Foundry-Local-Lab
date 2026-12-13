@@ -3,11 +3,14 @@
   "version": "1.0.0",
   "description": "Zava Creative Writer — multi-agent pipeline powered by Foundry Local (JavaScript)",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node main.mjs"
   },
   "dependencies": {
-    "foundry-local-sdk": "^0.9.0",
+    "foundry-local-sdk": "^1.2.0",
     "openai": "^4.0.0"
   }
 }

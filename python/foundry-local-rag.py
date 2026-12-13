@@ -11,7 +11,7 @@ No cloud services, embeddings API, or vector database required.
 """
 
 import openai
-from foundry_local import FoundryLocalManager
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 # ── 1. Local knowledge base ─────────────────────────────────────────────────
 KNOWLEDGE_BASE = [
@@ -42,7 +42,7 @@ KNOWLEDGE_BASE = [
             "Foundry Local exposes an OpenAI-compatible REST API so you can "
             "use the standard OpenAI Python, JavaScript or C# SDKs to "
             "interact with local models. The endpoint is dynamically assigned "
-            "— always obtain it from the SDK's manager.endpoint property "
+            "— always obtain it from the SDK's manager.urls[0] property plus /v1 "
             "rather than hard-coding a port number."
         ),
     },
@@ -85,72 +85,81 @@ def retrieve(query: str, top_k: int = 2) -> list[dict]:
 
 # ── 3. Generation with retrieved context ────────────────────────────────────
 def main():
-    # Start Foundry Local and load a model
     alias = "phi-3.5-mini"
 
-    print("Starting Foundry Local service...")
-    manager = FoundryLocalManager()
-    manager.start_service()
+    # Initialize the in-process SDK and prepare the selected model.
+    print("Initializing Foundry Local...")
+    FoundryLocalManager.initialize(Configuration(app_name="foundry-local-lab"))
+    manager = FoundryLocalManager.instance
+    model = None
+    client = None
+    service_started = False
+    try:
+        model = manager.catalog.get_model(alias)
+        if model is None:
+            raise RuntimeError(f"Model not found in catalog: {alias}")
+        if not model.is_cached:
+            print(f"Downloading model: {alias} (this may take several minutes)...")
+            model.download()
+        else:
+            print(f"Model already downloaded: {alias}")
+        print(f"Loading model: {alias}...")
+        model.load()
+        manager.start_web_service()
+        service_started = True
+        base_url = f"{manager.urls[0]}/v1"
+        client = openai.OpenAI(base_url=base_url, api_key="not-required")
+        model_id = model.id
+        # User question
+        question = "How do I install Foundry Local and what hardware does it support?"
+        print(f"Question: {question}\n")
 
-    # Check if model is already downloaded
-    cached = manager.list_cached_models()
-    catalog_info = manager.get_model_info(alias)
-    is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
+        # Retrieve relevant context
+        context_chunks = retrieve(question)
+        context_text = "\n\n".join(
+            f"### {c['title']}\n{c['content']}" for c in context_chunks
+        )
+        print("--- Retrieved Context ---")
+        print(context_text)
+        print("-------------------------\n")
 
-    if is_cached:
-        print(f"Model already downloaded: {alias}")
-    else:
-        print(f"Downloading model: {alias} (this may take several minutes)...")
-        manager.download_model(alias)
-        print(f"Download complete: {alias}")
+        # Build the prompt with retrieved context
+        system_prompt = (
+            "You are a helpful assistant. Answer the user's question using ONLY "
+            "the information provided in the context below. If the context does "
+            "not contain enough information, say so.\n\n"
+            f"Context:\n{context_text}"
+        )
 
-    print(f"Loading model: {alias}...")
-    manager.load_model(alias)
+        # Generate a response
+        with client.chat.completions.create(
+            model=model_id,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": question},
+            ],
+            stream=True,
+        ) as stream:
+            print("Answer:")
+            for chunk in stream:
+                if chunk.choices and chunk.choices[0].delta.content is not None:
+                    print(chunk.choices[0].delta.content, end="", flush=True)
+        print()
 
-    client = openai.OpenAI(
-        base_url=manager.endpoint,
-        api_key=manager.api_key,
-    )
-
-    # User question
-    question = "How do I install Foundry Local and what hardware does it support?"
-    print(f"Question: {question}\n")
-
-    # Retrieve relevant context
-    context_chunks = retrieve(question)
-    context_text = "\n\n".join(
-        f"### {c['title']}\n{c['content']}" for c in context_chunks
-    )
-    print("--- Retrieved Context ---")
-    print(context_text)
-    print("-------------------------\n")
-
-    # Build the prompt with retrieved context
-    system_prompt = (
-        "You are a helpful assistant. Answer the user's question using ONLY "
-        "the information provided in the context below. If the context does "
-        "not contain enough information, say so.\n\n"
-        f"Context:\n{context_text}"
-    )
-
-    # Generate a response
-    stream = client.chat.completions.create(
-        model=manager.get_model_info(alias).id,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": question},
-        ],
-        stream=True,
-    )
-
-    print("Answer:")
-    for chunk in stream:
-        if chunk.choices[0].delta.content is not None:
-            print(chunk.choices[0].delta.content, end="", flush=True)
-    print()
-
-    # Cleanup: unload the model to release resources
-    manager.unload_model(alias)
+    finally:
+        try:
+            if client is not None:
+                client.close()
+        finally:
+            try:
+                if service_started:
+                    manager.stop_web_service()
+            finally:
+                try:
+                    if model is not None and model.is_loaded:
+                        model.unload()
+                finally:
+                    manager.close()
 
 
 if __name__ == "__main__":

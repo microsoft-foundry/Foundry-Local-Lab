@@ -49,9 +49,8 @@ if (process.argv[2]) {
 // ---- Step 1: Start Foundry Local and prepare the model -------------------
 
 console.log(`Initialising Foundry Local with model: ${modelAlias}...`);
-FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const manager = FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
+manager.startWebService();
 
 const catalog = manager.catalog;
 const model = await catalog.getModel(modelAlias);
@@ -168,4 +167,4 @@ console.log(`Done — transcribed ${audioFiles.length} file(s).`);
 
 // Cleanup: unload the model to release resources
 await model.unload();
-await manager.stopWebService();
+manager.stopWebService();

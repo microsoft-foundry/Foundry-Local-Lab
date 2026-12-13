@@ -58,6 +58,18 @@ public static class WhisperTranscription
                 Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
             }, NullLogger.Instance, default);
         var manager = FoundryLocalManager.Instance;
+        var executionProviders = manager.DiscoverEps();
+        if (executionProviders.Length > 0 && executionProviders.Any(ep => !ep.IsRegistered))
+        {
+            Console.WriteLine("Preparing execution providers...");
+            var epResult = await manager.DownloadAndRegisterEpsAsync(
+                (epName, percent) => Console.Write($"\rSetting up {epName}: {percent:F1}%"));
+            Console.WriteLine();
+            if (!epResult.Success)
+                Console.WriteLine(
+                    $"Execution provider setup did not complete: {epResult.Status}. " +
+                    $"Failed providers: {string.Join(", ", epResult.FailedEps)}. Continuing to model selection; inference needs a compatible registered provider.");
+        }
         await manager.StartWebServiceAsync(default);
 
         // Step 2: Get the model from the catalog
@@ -83,54 +95,78 @@ public static class WhisperTranscription
         await model.LoadAsync(default);
         Console.WriteLine($"Loaded model: {model.Id}\n");
 
-        // Step 5: Get the audio client from the Foundry Local SDK
-        var audioClient = await model.GetAudioClientAsync();
-        audioClient.Settings.Language = "en";
-
-        // Step 6: Transcribe each audio file
-        foreach (var audioPath in audioFiles)
+        // Step 5: Create a native audio session for transcription
+        using (var audioSession = new AudioSession(model))
         {
-            var filename = Path.GetFileName(audioPath);
-            Console.WriteLine(new string('=', 60));
-            Console.WriteLine($"File: {filename}");
-            Console.WriteLine(new string('=', 60));
-
-            // Split long audio into 30-second chunks to work around Whisper's
-            // 30-second encoder window. See https://github.com/microsoft/Foundry-Local/issues/517
-            var chunkPaths = SplitWavIntoChunks(audioPath);
-
-            if (chunkPaths == null)
+            audioSession.SetOptions(new RequestOptions
             {
-                // Short audio (≤30 s) — single pass
-                var result = await audioClient.TranscribeAudioAsync(audioPath);
-                Console.WriteLine(result.Text);
-            }
-            else
+                AdditionalOptions = new Dictionary<string, string> { ["language"] = "en" }
+            });
+            audioSession.SetStreaming(true);
+
+            // Step 6: Transcribe each audio file
+            foreach (var audioPath in audioFiles)
             {
-                // Long audio — transcribe each chunk and concatenate
-                var parts = new List<string>();
-                for (var i = 0; i < chunkPaths.Count; i++)
+                var filename = Path.GetFileName(audioPath);
+                Console.WriteLine(new string('=', 60));
+                Console.WriteLine($"File: {filename}");
+                Console.WriteLine(new string('=', 60));
+
+                // Split long audio into 30-second chunks to work around Whisper's
+                // 30-second encoder window. See https://github.com/microsoft/Foundry-Local/issues/517
+                var chunkPaths = SplitWavIntoChunks(audioPath);
+
+                if (chunkPaths == null)
                 {
-                    Console.Write($"  Chunk {i + 1}/{chunkPaths.Count}... ");
-                    var result = await audioClient.TranscribeAudioAsync(chunkPaths[i]);
-                    Console.WriteLine("done");
-                    if (!string.IsNullOrWhiteSpace(result.Text))
-                        parts.Add(result.Text);
+                    Console.WriteLine(await TranscribeAudioAsync(audioSession, audioPath));
                 }
-                Console.WriteLine(string.Join(" ", parts));
+                else
+                {
+                    // Long audio — transcribe each chunk and concatenate
+                    var parts = new List<string>();
+                    for (var i = 0; i < chunkPaths.Count; i++)
+                    {
+                        Console.Write($"  Chunk {i + 1}/{chunkPaths.Count}... ");
+                        var transcript = await TranscribeAudioAsync(audioSession, chunkPaths[i]);
+                        Console.WriteLine("done");
+                        if (!string.IsNullOrWhiteSpace(transcript))
+                            parts.Add(transcript);
+                    }
+                    Console.WriteLine(string.Join(" ", parts));
 
-                // Clean up temp files
-                var tmpDir = Path.GetDirectoryName(chunkPaths[0])!;
-                foreach (var p in chunkPaths) File.Delete(p);
-                Directory.Delete(tmpDir);
+                    // Clean up temp files
+                    var tmpDir = Path.GetDirectoryName(chunkPaths[0])!;
+                    foreach (var p in chunkPaths) File.Delete(p);
+                    Directory.Delete(tmpDir);
+                }
+                Console.WriteLine();
             }
-            Console.WriteLine();
         }
 
         Console.WriteLine($"Done — transcribed {audioFiles.Length} file(s).");
 
         // Cleanup: unload the model to release resources
         await model.UnloadAsync(default);
+    }
+
+    private static async Task<string> TranscribeAudioAsync(AudioSession audioSession, string audioPath)
+    {
+        using var request = new Request();
+        request.AddItem(new AudioItem(audioPath));
+        await using var response = audioSession.ProcessStreamingRequestAsync(request);
+        var transcript = new System.Text.StringBuilder();
+
+        await foreach (var item in response)
+        {
+            using (item)
+            {
+                if (item is SpeechSegmentItem segment)
+                    transcript.Append(segment.Text);
+            }
+        }
+
+        using var finalResponse = await response.FinalResponse;
+        return transcript.ToString();
     }
 
     /// <summary>

@@ -7,9 +7,8 @@ const alias = "phi-3.5-mini";
 
 // Step 1: Create a FoundryLocalManager and start the service
 console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const manager = FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
+manager.startWebService();
 
 // Step 2: Get the model from the catalog
 const catalog = manager.catalog;
@@ -54,4 +53,4 @@ console.log(); // newline at end
 
 // Cleanup: unload the model to release resources
 await model.unload();
-await manager.stopWebService();
+manager.stopWebService();

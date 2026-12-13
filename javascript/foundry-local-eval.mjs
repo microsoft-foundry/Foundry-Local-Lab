@@ -164,9 +164,8 @@ async function main() {
 
   // Start Foundry Local
   console.log("\nStarting Foundry Local service...");
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
+  const manager = FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
+  manager.startWebService();
 
   const catalog = manager.catalog;
   const model = await catalog.getModel(alias);
@@ -333,7 +332,7 @@ async function main() {
 
   // Cleanup: unload the model to release resources
   await model.unload();
-  await manager.stopWebService();
+  manager.stopWebService();
 }
 
 main();

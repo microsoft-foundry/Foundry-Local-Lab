@@ -22,6 +22,18 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+var executionProviders = manager.DiscoverEps();
+if (executionProviders.Length > 0 && executionProviders.Any(ep => !ep.IsRegistered))
+{
+    Console.WriteLine("Preparing execution providers...");
+    var epResult = await manager.DownloadAndRegisterEpsAsync(
+        (epName, percent) => Console.Write($"\rSetting up {epName}: {percent:F1}%"));
+    Console.WriteLine();
+    if (!epResult.Success)
+        Console.WriteLine(
+            $"Execution provider setup did not complete: {epResult.Status}. " +
+            $"Failed providers: {string.Join(", ", epResult.FailedEps)}. Continuing to model selection; inference needs a compatible registered provider.");
+}
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);

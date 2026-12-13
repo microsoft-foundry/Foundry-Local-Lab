@@ -5,9 +5,9 @@ Takes research notes + product information from Zava Retail and writes
 an engaging article, using the local model via Foundry Local.
 """
 
+import logging
 import sys
 from pathlib import Path
-import logging
 
 # Add api root to path so we can import foundry_config
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -61,7 +61,7 @@ def write(researchContext, research, productContext, products, assignment, feedb
     )
 
     try:
-        stream = client.chat.completions.create(
+        with client.chat.completions.create(
             model=model_id,
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
@@ -69,10 +69,10 @@ def write(researchContext, research, productContext, products, assignment, feedb
             ],
             max_tokens=MAX_TOKENS,
             stream=True,
-        )
-        for chunk in stream:
-            if chunk.choices[0].delta.content is not None:
-                yield chunk.choices[0].delta.content
+        ) as stream:
+            for chunk in stream:
+                if chunk.choices[0].delta.content is not None:
+                    yield chunk.choices[0].delta.content
     except Exception:
         # Log full exception details server-side, but return a generic message to the user.
         logging.exception("Writer agent encountered an error while generating the article.")

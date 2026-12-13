@@ -1,15 +1,25 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.middleware.cors import CORSMiddleware
-
+from foundry_config import close
 from orchestrator import Task, create
 
 base = Path(__file__).resolve().parent
 ui_dir = base.parent.parent / "ui"
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app):
+    try:
+        yield
+    finally:
+        close()
+
+
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
