@@ -33,7 +33,7 @@ By the end of this lab you will be able to:
 | **RAM** | Varies by model | 8 GB or more for workshop examples |
 | **Disk space** | Varies by model and execution provider | 10 GB free for workshop downloads |
 | **CPU / GPU / NPU** | A supported device and execution provider | Check the [hardware guidance](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli#execution-providers) for your device |
-| **OS** | Windows, macOS on Apple silicon, or supported Linux | See the [platform information](https://github.com/microsoft/Foundry-Local#what-platforms-are-supported) |
+| **OS** | Windows, macOS on Apple silicon, or supported Linux | See the [platform information](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported) |
 
 > **Note:** An alias selects an available variant for your hardware. The available CPU, GPU and NPU providers depend on your device, drivers and model.
 

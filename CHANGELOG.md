@@ -19,6 +19,7 @@ All notable changes to this workshop are documented below.
 - Handle unexpected judge responses consistently across the evaluation samples without inventing default scores.
 - Replaced an unavailable Olive recipes link with the reachable Olive documentation.
 - Corrected the JavaScript web server's path to the shared Zava UI.
+- Updated the platform information link after the upstream anchor changed.
 
 ---
 
