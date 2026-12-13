@@ -4,16 +4,18 @@ Issues encountered while building and testing this workshop on a **Snapdragon X 
 
 > **Last hardware validation:** 2026-03-11. These reports describe the versions listed below, not necessarily the current SDK. They have not yet been revalidated on Snapdragon hardware after the SDK migration. In JavaScript SDK 1.2.x, `completeStreamingChat()` returns an async iterable rather than the callback used by the earlier SDK.
 
+On Windows, run `.\validate-npu-workaround.ps1` from the repository root to build and exercise the C# samples. The samples may download models. The script records any NPU-related log indicators, but those indicators alone do not prove which hardware ran inference.
+
 ---
 
 ## 1. Snapdragon X Elite CPU Not Recognised by ONNX Runtime
 
-**Status:** Open
+**Status:** Historical upstream report [microsoft/Foundry-Local#492](https://github.com/microsoft/Foundry-Local/issues/492) was closed; current behaviour has not been revalidated
 **Severity:** Warning (non-blocking)
 **Component:** ONNX Runtime / cpuinfo
-**Reproduction:** Every Foundry Local service start on Snapdragon X Elite hardware
+**Historical reproduction:** Every Foundry Local service start on the tested Snapdragon X Elite device
 
-Every time the Foundry Local service starts, two warnings are emitted:
+With the earlier SDK, every Foundry Local service start emitted two warnings:
 
 ```
 Error in cpuinfo: Unknown chip model name 'Snapdragon(R) X Elite - X1E78100 - Qualcomm(R) Oryon(TM) CPU'.
@@ -21,7 +23,7 @@ Please add new Windows on Arm SoC/chip support to arm/windows/init.c!
 onnxruntime cpuid_info warning: Unknown CPU vendor. cpuinfo_vendor value: 0
 ```
 
-**Impact:** The warnings are cosmetic — inference works correctly. However, they appear on every run and can confuse workshop participants. The ONNX Runtime cpuinfo library needs to be updated to recognise Qualcomm Oryon CPU cores.
+**Historical impact:** Inference worked despite the warnings. The current SDK and device combination has not been checked.
 
 **Expected:** Snapdragon X Elite should be recognised as a supported ARM64 CPU without emitting error-level messages.
 
@@ -29,7 +31,7 @@ onnxruntime cpuid_info warning: Unknown CPU vendor. cpuinfo_vendor value: 0
 
 ## 2. SingleAgent NullReferenceException on First Run
 
-**Status:** Open (intermittent)
+**Status:** Historical upstream report [microsoft/Foundry-Local#496](https://github.com/microsoft/Foundry-Local/issues/496) was closed; current behaviour has not been revalidated
 **Severity:** Critical (crash)
 **Component:** Foundry Local C# SDK + Microsoft Agent Framework
 **Historical reproduction:** With the versions listed below, `dotnet run agent` crashed immediately after model load.
@@ -49,10 +51,10 @@ System.NullReferenceException: Object reference not set to an instance of an obj
 
 ## 3. C# SDK Requires Explicit RuntimeIdentifier
 
-**Status:** Open — tracked in [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497)
+**Status:** Historical upstream report [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497) was closed; current SDK behaviour without a RID has not been revalidated
 **Severity:** Documentation gap
 **Component:** `Microsoft.AI.Foundry.Local` NuGet package
-**Reproduction:** Create a .NET 8+ project without `<RuntimeIdentifier>` in the `.csproj`
+**Historical reproduction:** Create a .NET 8+ project without `<RuntimeIdentifier>` in the `.csproj`
 
 Build fails with:
 
@@ -89,7 +91,7 @@ However, users must remember the `-r` flag every time, which is easy to forget.
 
 ## 4. JavaScript Whisper — Audio Transcription Returns Empty/Binary Output
 
-**Status:** Open (regression — worsened since initial report)
+**Status:** Historical regression; current behaviour has not been revalidated
 **Severity:** Major
 **Component:** JavaScript Whisper implementation (`foundry-local-whisper.mjs`) / `model.createAudioClient()`
 **Historical reproduction:** With JavaScript SDK v0.9.x, `node foundry-local-whisper.mjs` returned empty or binary output instead of text transcription.
@@ -110,7 +112,7 @@ Originally only the 5th audio file returned empty; as of v0.9.x, all 5 files ret
 
 ## 5. Historical C# SDK 0.9.0 Target Framework
 
-**Status:** Historical SDK 0.9.0 observation; current SDK not yet revalidated
+**Status:** Historical SDK 0.9.0 observation; related upstream report [microsoft/Foundry-Local#499](https://github.com/microsoft/Foundry-Local/issues/499) was closed
 **Severity:** Documentation gap
 **Component:** `Microsoft.AI.Foundry.Local` NuGet package v0.9.0
 **Install command:** `dotnet add package Microsoft.AI.Foundry.Local`
@@ -135,7 +137,7 @@ No `net9.0` or `net10.0` TFM is included. By contrast, the companion package `Mi
 
 The net8.0 assembly loads on newer runtimes through .NET's forward-compatibility mechanism, so the build succeeds. However, this is undocumented and untested by the SDK team.
 
-The workshop now targets .NET 10 and uses a newer SDK. The table records the earlier tests and should not be taken as validation of the current package on those platforms.
+The installed SDK 2.5.0 package contains `net8.0`, `net9.0` and `netstandard2.0` assemblies. The workshop targets .NET 10; the capstone projects built on Windows x64, but current runtime behaviour on the historical ARM64 device has not been revalidated. The table records the earlier tests only.
 
 ---
 

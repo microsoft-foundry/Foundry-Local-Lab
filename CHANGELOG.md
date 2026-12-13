@@ -11,7 +11,12 @@ All notable changes to this workshop are documented below.
 - Updated the workshop prerequisites to Python 3.11–3.14, Node.js 22+ and .NET 10, and aligned the JavaScript package engine requirements.
 - Refreshed the English lab guides and README for current CLI commands, model capability discovery, SDK lifecycle and custom-model registration.
 - Clarified which historical known issues still need validation with current SDK versions and hardware.
-- Added a focused validation report and restored guided SDK and agent exercises.
+- Added a validation report and restored guided SDK and agent exercises.
+- Made the NPU validation script independent of a particular checkout and hardware description.
+
+### Fixed
+- Handle unexpected judge responses consistently across the evaluation samples without inventing default scores.
+- Replaced an unavailable Olive recipes link with the reachable Olive documentation.
 
 ---
 

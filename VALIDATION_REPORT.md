@@ -2,10 +2,10 @@
 
 ## Scope and summary
 
-This report covers the English-source Foundry Local model, SDK and API refresh. It is not a complete workshop, security, issue or pull request audit. Results below distinguish an observed run from a syntax check, build or untested track.
+This report covers the English-source Foundry Local workshop, samples and deployment resources. It records the checks completed and the areas that could not be validated. Generated translations are excluded.
 
 - Updated the Python, JavaScript and C# SDK examples and English guidance; generated translations were not edited.
-- On Windows x64, several Python examples ran with a cached small model. The evaluation run failed on one unexpected judge response, and the final tool-calling answer was inaccurate despite a successful tool call.
+- On Windows x64, several Python examples ran with a cached small model. The evaluation run scored seven cases before rejecting another unexpected judge response; the final tool-calling answer was inaccurate despite a successful tool call.
 - Python regression tests and JavaScript mock-based tool-call tests passed. Both C# capstone projects passed strict builds; the main C# project could not restore its declared Agent Framework version.
 - macOS, Windows ARM64/NPU, custom-model conversion, all default-model runs and the full Zava UI pipeline remain unverified.
 
@@ -19,6 +19,138 @@ JavaScript checks used Node.js 24.24.0, Foundry Local JavaScript SDK 1.2.4 and O
 
 For live Python chat tests, the model alias and cache were overridden in memory to use the cached `qwen2.5-0.5b` CPU variant. The sample files still default to their documented aliases. Whisper tests used `whisper-tiny`, not the sample's default `whisper-medium`.
 
+## Inventory
+
+The inventory covers tracked English-source files and identifies focused tests, not comprehensive test coverage. Last-commit dates refer to this branch. Generated translations and translated images are excluded.
+
+| Path | Type | Language/runtime | Dependencies file | Tests | Last commit |
+|---|---|---|---|---|---|
+| `.gitignore` | Config | Various | — | N/A | 2026-03-10 |
+| `AGENTS.md` | Documentation | Markdown/text | — | N/A | 2026-12-13 |
+| `CHANGELOG.md` | Documentation | Markdown/text | — | N/A | 2026-12-13 |
+| `KNOWN-ISSUES.md` | Documentation | Markdown/text | — | N/A | 2026-12-13 |
+| `LICENSE` | Documentation | Markdown/text | — | N/A | 2026-03-06 |
+| `README.md` | Documentation | Markdown/text | — | N/A | 2026-12-13 |
+| `VALIDATION_REPORT.md` | Documentation | Markdown/text | — | N/A | 2026-12-13 |
+| `csharp/AgentEvaluation.cs` | Sample | .NET | `csharp/csharp.csproj` | No | 2026-12-13 |
+| `csharp/BasicChat.cs` | Sample | .NET | `csharp/csharp.csproj` | No | 2026-12-13 |
+| `csharp/MultiAgent.cs` | Sample | .NET | `csharp/csharp.csproj` | No | 2026-12-13 |
+| `csharp/Program.cs` | Sample | .NET | `csharp/csharp.csproj` | No | 2026-03-11 |
+| `csharp/RagPipeline.cs` | Sample | .NET | `csharp/csharp.csproj` | No | 2026-12-13 |
+| `csharp/SingleAgent.cs` | Sample | .NET | `csharp/csharp.csproj` | No | 2026-12-13 |
+| `csharp/ToolCalling.cs` | Sample | .NET | `csharp/csharp.csproj` | No | 2026-12-13 |
+| `csharp/WhisperTranscription.cs` | Sample | .NET | `csharp/csharp.csproj` | No | 2026-12-13 |
+| `csharp/csharp.csproj` | Config | .NET | `csharp/csharp.csproj` | No | 2026-12-13 |
+| `images/custom-model-pipeline.svg` | Resource | Image | — | N/A | 2026-03-11 |
+| `images/eval-loop-flowchart.svg` | Resource | Image | — | N/A | 2026-03-11 |
+| `images/part1-architecture.png` | Resource | Image | — | N/A | 2026-03-06 |
+| `images/part12-architecture.svg` | Resource | Image | — | N/A | 2026-03-11 |
+| `images/part12-message-types.svg` | Resource | Image | — | N/A | 2026-03-11 |
+| `images/part12-streaming-sequence.svg` | Resource | Image | — | N/A | 2026-03-11 |
+| `images/part3-sdk-architecture.png` | Resource | Image | — | N/A | 2026-03-08 |
+| `images/part4-rag-pipeline.png` | Resource | Image | — | N/A | 2026-03-08 |
+| `images/part5-agent-pattern.png` | Resource | Image | — | N/A | 2026-03-08 |
+| `images/part6-feedback-loop.png` | Resource | Image | — | N/A | 2026-03-08 |
+| `images/part6-multi-agent-flow.png` | Resource | Image | — | N/A | 2026-03-08 |
+| `images/part6-sequential-pipeline.png` | Resource | Image | — | N/A | 2026-03-08 |
+| `images/part6-shared-context.png` | Resource | Image | — | N/A | 2026-03-08 |
+| `images/part7-fastapi-architecture.png` | Resource | Image | — | N/A | 2026-03-08 |
+| `images/part7-zava-architecture.png` | Resource | Image | — | N/A | 2026-03-08 |
+| `images/part9-whisper-architecture.png` | Resource | Image | — | N/A | 2026-03-08 |
+| `images/tool-calling-flow.svg` | Resource | Image | — | N/A | 2026-03-11 |
+| `images/tool-calling-sequence.svg` | Resource | Image | — | N/A | 2026-03-11 |
+| `javascript/foundry-local-eval.mjs` | Sample | Node.js | `javascript/package.json` | Focused | 2026-12-13 |
+| `javascript/foundry-local-eval.test.mjs` | Test | Node.js | `javascript/package.json` | N/A | 2026-12-13 |
+| `javascript/foundry-local-multi-agent.mjs` | Sample | Node.js | `javascript/package.json` | No | 2026-12-13 |
+| `javascript/foundry-local-rag.mjs` | Sample | Node.js | `javascript/package.json` | No | 2026-12-13 |
+| `javascript/foundry-local-tool-calling.mjs` | Sample | Node.js | `javascript/package.json` | Focused | 2026-12-13 |
+| `javascript/foundry-local-tool-calling.test.mjs` | Test | Node.js | `javascript/package.json` | N/A | 2026-12-13 |
+| `javascript/foundry-local-whisper.mjs` | Sample | Node.js | `javascript/package.json` | No | 2026-12-13 |
+| `javascript/foundry-local-with-agent.mjs` | Sample | Node.js | `javascript/package.json` | No | 2026-12-13 |
+| `javascript/foundry-local.mjs` | Sample | Node.js | `javascript/package.json` | No | 2026-12-13 |
+| `javascript/package.json` | Config | Node.js | `javascript/package.json` | No | 2026-12-13 |
+| `labs/part1-getting-started.md` | Lab | Markdown | — | N/A | 2026-12-13 |
+| `labs/part10-custom-models.md` | Lab | Markdown | — | N/A | 2026-12-13 |
+| `labs/part11-tool-calling.md` | Lab | Markdown | — | N/A | 2026-12-13 |
+| `labs/part12-zava-ui.md` | Lab | Markdown | — | N/A | 2026-12-13 |
+| `labs/part13-workshop-complete.md` | Lab | Markdown | — | N/A | 2026-03-11 |
+| `labs/part2-foundry-local-sdk.md` | Lab | Markdown | — | N/A | 2026-12-13 |
+| `labs/part3-sdk-and-apis.md` | Lab | Markdown | — | N/A | 2026-12-13 |
+| `labs/part4-rag-fundamentals.md` | Lab | Markdown | — | N/A | 2026-03-11 |
+| `labs/part5-single-agents.md` | Lab | Markdown | — | N/A | 2026-12-13 |
+| `labs/part6-multi-agent-workflows.md` | Lab | Markdown | — | N/A | 2026-12-13 |
+| `labs/part7-zava-creative-writer.md` | Lab | Markdown | — | N/A | 2026-12-13 |
+| `labs/part8-evaluation-led-development.md` | Lab | Markdown | — | N/A | 2026-12-13 |
+| `labs/part9-whisper-voice-transcription.md` | Lab | Markdown | — | N/A | 2026-12-13 |
+| `package.json` | Config | Node.js | `package.json` | N/A | 2026-03-06 |
+| `python/foundry-local-eval.py` | Sample | Python | `python/requirements.txt` | Focused | 2026-12-13 |
+| `python/foundry-local-multi-agent.py` | Sample | Python | `python/requirements.txt` | No | 2026-12-13 |
+| `python/foundry-local-rag.py` | Sample | Python | `python/requirements.txt` | No | 2026-12-13 |
+| `python/foundry-local-tool-calling.py` | Sample | Python | `python/requirements.txt` | No | 2026-12-13 |
+| `python/foundry-local-whisper.py` | Sample | Python | `python/requirements.txt` | Focused | 2026-12-13 |
+| `python/foundry-local-with-agf.py` | Sample | Python | `python/requirements.txt` | No | 2026-12-13 |
+| `python/foundry-local.py` | Sample | Python | `python/requirements.txt` | No | 2026-12-13 |
+| `python/requirements.txt` | Config | Python | `python/requirements.txt` | No | 2026-12-13 |
+| `python/tests/test_eval_judge.py` | Test | Python | `python/requirements.txt` | N/A | 2026-12-13 |
+| `python/tests/test_whisper_response.py` | Test | Python | `python/requirements.txt` | N/A | 2026-12-13 |
+| `python/tests/test_writer_stream.py` | Test | Python | `python/requirements.txt` | N/A | 2026-12-13 |
+| `samples/audio/README.md` | Resource | Audio/docs | See audio README | No | 2026-03-11 |
+| `samples/audio/generate_samples.py` | Script | Python | See audio README | No | 2026-03-11 |
+| `samples/audio/zava-customer-inquiry.wav` | Resource | Audio/docs | See audio README | No | 2026-03-07 |
+| `samples/audio/zava-full-project-walkthrough.wav` | Resource | Audio/docs | See audio README | No | 2026-03-11 |
+| `samples/audio/zava-product-review.wav` | Resource | Audio/docs | See audio README | No | 2026-03-07 |
+| `samples/audio/zava-project-planning.wav` | Resource | Audio/docs | See audio README | No | 2026-03-07 |
+| `samples/audio/zava-support-call.wav` | Resource | Audio/docs | See audio README | No | 2026-03-07 |
+| `samples/audio/zava-workshop-setup.wav` | Resource | Audio/docs | See audio README | No | 2026-03-07 |
+| `tests/validate-npu-workaround.tests.ps1` | Test | PowerShell | — | N/A | 2026-12-13 |
+| `validate-npu-workaround.ps1` | Script | PowerShell | — | Focused | 2026-12-13 |
+| `zava-creative-writer-local/src/api/agents/editor/editor.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-03-06 |
+| `zava-creative-writer-local/src/api/agents/product/product.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-03-06 |
+| `zava-creative-writer-local/src/api/agents/researcher/researcher.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-03-06 |
+| `zava-creative-writer-local/src/api/agents/writer/products.json` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-03-06 |
+| `zava-creative-writer-local/src/api/agents/writer/writer.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | Focused | 2026-12-13 |
+| `zava-creative-writer-local/src/api/foundry_config.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-12-13 |
+| `zava-creative-writer-local/src/api/main.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-12-13 |
+| `zava-creative-writer-local/src/api/orchestrator.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-03-07 |
+| `zava-creative-writer-local/src/api/requirements.txt` | Config | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-12-13 |
+| `zava-creative-writer-local/src/csharp-web/Program.cs` | App | .NET | `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj` | No | 2026-12-13 |
+| `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj` | Config | .NET | `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj` | No | 2026-12-13 |
+| `zava-creative-writer-local/src/csharp/Program.cs` | App | .NET | `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj` | No | 2026-12-13 |
+| `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj` | Config | .NET | `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj` | No | 2026-12-13 |
+| `zava-creative-writer-local/src/javascript/editor.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-03-06 |
+| `zava-creative-writer-local/src/javascript/foundryConfig.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-12-13 |
+| `zava-creative-writer-local/src/javascript/main.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-03-07 |
+| `zava-creative-writer-local/src/javascript/package.json` | Config | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-12-13 |
+| `zava-creative-writer-local/src/javascript/product.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-03-06 |
+| `zava-creative-writer-local/src/javascript/products.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-03-06 |
+| `zava-creative-writer-local/src/javascript/researcher.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-03-06 |
+| `zava-creative-writer-local/src/javascript/server.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-03-11 |
+| `zava-creative-writer-local/src/javascript/writer.mjs` | App | Node.js | `zava-creative-writer-local/src/javascript/package.json` | No | 2026-03-07 |
+| `zava-creative-writer-local/ui/app.js` | UI | Browser | — | No | 2026-03-11 |
+| `zava-creative-writer-local/ui/index.html` | UI | Browser | — | No | 2026-03-11 |
+| `zava-creative-writer-local/ui/style.css` | UI | Browser | — | No | 2026-03-11 |
+
+No `.github/` directory, repository CI workflow, Dependabot configuration, CodeQL workflow, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md` or `CONTRIBUTING.md` was found in the checkout. Repository settings and organisation-level security features were not verified.
+
+## Lab-to-code map
+
+| Part | Python | JavaScript | C# |
+|---|---|---|---|
+| 1: CLI | CLI exercises | CLI exercises | CLI exercises |
+| 2–3: SDK and chat | `python/foundry-local.py` | `javascript/foundry-local.mjs` | `csharp/BasicChat.cs` |
+| 4: RAG | `python/foundry-local-rag.py` | `javascript/foundry-local-rag.mjs` | `csharp/RagPipeline.cs` |
+| 5: Single agent | `python/foundry-local-with-agf.py` | `javascript/foundry-local-with-agent.mjs` | `csharp/SingleAgent.cs` |
+| 6: Multi-agent | `python/foundry-local-multi-agent.py` | `javascript/foundry-local-multi-agent.mjs` | `csharp/MultiAgent.cs` |
+| 7: Zava capstone | `zava-creative-writer-local/src/api/` | `zava-creative-writer-local/src/javascript/` | `zava-creative-writer-local/src/csharp/` |
+| 8: Evaluation | `python/foundry-local-eval.py` | `javascript/foundry-local-eval.mjs` | `csharp/AgentEvaluation.cs` |
+| 9: Whisper | `python/foundry-local-whisper.py` | `javascript/foundry-local-whisper.mjs` | `csharp/WhisperTranscription.cs` |
+| 10: Custom models | Lab commands and inline examples | Lab commands and inline examples | Lab commands and inline examples |
+| 11: Tool calling | `python/foundry-local-tool-calling.py` | `javascript/foundry-local-tool-calling.mjs` | `csharp/ToolCalling.cs` |
+| 12: Web UI | `zava-creative-writer-local/src/api/main.py` | `zava-creative-writer-local/src/javascript/server.mjs` | `zava-creative-writer-local/src/csharp-web/Program.cs` |
+| 13: Wrap-up | Summary | Summary | Summary |
+
+Part 12 shares the files under `zava-creative-writer-local/ui/`. Part 9 uses `samples/audio/`. Parts 1, 10 and 13 do not have a dedicated sample file in each language. The mapped files exist; this check does not establish that every snippet was executed.
+
 ## Results by part and track
 
 | Part | Python | JavaScript | C# |
@@ -28,7 +160,7 @@ For live Python chat tests, the model alias and cache were overridden in memory 
 | 4: RAG | Sample ran with the cached small model. Output quality was not systematically scored. | Syntax checked; inference unverified. | Main project restore blocked. |
 | 5–6: Agents | Single-agent and multi-agent samples ran with the cached small model. Agent Framework complete and streamed responses were observed; a two-turn session recalled the name supplied in the first turn. | Syntax checked; inference unverified. | Main project restore blocked. |
 | 7: Zava capstone | Full API pipeline not run end to end. Writer stream cleanup has a focused regression test. | CLI and HTTP pipeline not run end to end. | Console project passed a strict build; pipeline not run. |
-| 8: Evaluation | With the cached small model, the run stopped when the judge returned a JSON number where the sample expected an object. Default-model behaviour and scorecards are unverified. | Syntax checked; evaluation and scorecard unverified. | Main project restore blocked. |
+| 8: Evaluation | With the cached small model, seven judge results were processed before an invalid response stopped the run. Default-model behaviour and complete scorecards are unverified. | Mocked judge tests passed; live evaluation and scorecard unverified. | Main project restore blocked; a compatibility copy built and passed 12 parser cases. |
 | 9: Whisper | `whisper-tiny` transcribed short audio and, with 30-second chunking, a longer recording through its final sentence. Complete accuracy and default-model behaviour are unverified. | Syntax checked; transcription and long-audio parity unverified. | Main project restore blocked; transcription unverified. |
 | 10: Custom models | Qwen3 conversion, registration and inference were not run. | Custom-model inference not run. | Custom-model inference not run. |
 | 11: Tool calling | The cached model requested `get_weather`; its final answer incorrectly claimed an error. | Two mock-based tests cover the tool-result conversation and a direct answer; live inference unverified. | Main project restore blocked; live tool calls unverified. |
@@ -40,19 +172,49 @@ Part 13 and the remaining unmodified workshop content were outside this focused 
 
 | Check | Result |
 |---|---|
-| `python -m unittest discover -s python/tests -v` | Five focused Python tests passed, including long-WAV chunking and writer stream cleanup. |
-| Python compilation | All 16 Python sample, test and FastAPI files compiled using isolated, short output paths. |
-| `node --test` on the tool-call test | Two tests passed against an isolated dependency installation; the API responses were mocked. |
-| `node --check` | JavaScript sample and capstone modules passed syntax checks. |
+| `python -m unittest discover -s python/tests -v` | Seven focused Python tests passed, including judge parsing, long-WAV chunking and writer stream cleanup. |
+| Python compilation | All 18 tracked English-source Python files compiled using isolated, short output paths. |
+| `node --test` on the tool-call and evaluation tests | Four tests passed against an isolated dependency installation; the API responses were mocked. |
+| `node --check` | All 18 JavaScript files passed syntax checks. Sample and capstone startup was blocked because the isolated SDK installation lacked its native core binary. |
 | `dotnet build -warnaserror` | Both capstone projects restored and built after a build-dependency update. A repeat restore of the main project failed with `NU1102`: its declared Agent Framework 1.29.0 was unavailable from the configured package source. |
-| Main-project compatibility build | A session-local copy built with the Part 2 catalogue, Part 5 conversation and Part 6 headline snippets using Agent Framework 1.28.0; this does not validate the declared 1.29.0 dependency. |
+| Main-project compatibility build | A session-local copy built with the Part 2 catalogue, Part 5 conversation and Part 6 headline snippets using Agent Framework 1.28.0. A separate harness passed 12 judge-parser cases against this copy; neither check validates the declared 1.29.0 dependency. |
 | Ruff | Nine findings remain in pre-existing evaluation and capstone code. |
-| Documentation | Changed Markdown files were checked for relative paths, local heading anchors, paired code fences and whitespace. External links and every code snippet were not exhaustively tested. |
+| Documentation | A check of inline relative links and Markdown anchors found no failures among 135 links. After replacing one unavailable Olive recipes link, HTTP HEAD checks returned 200 for 58 external URLs; seven localhost examples and one NuGet page were not checked. This does not cover every Markdown link format or execute every snippet. |
 | Generated assets | No translated files, model assets or generated audio were included in the refresh commits. |
+| NPU validation script | `tests/validate-npu-workaround.tests.ps1` passed with simulated success and failure cases in Windows PowerShell and PowerShell 7. On Windows x64, the real preflight stopped at `NU1102` before running samples; NPU execution was not established. |
 
 The first unchunked Python Whisper request truncated a 34.9-second recording. With chunking, a 251.8-second recording reached its final sentence. This is evidence of improved coverage, not a complete transcription-quality or cross-language parity test. JavaScript and C# chunkers assume a 44-byte WAV header; the Python sample uses the standard `wave` parser.
 
-The reviewed labs use the existing workshop structure and add targeted explanations and caveats, but the complete beginner-writing checklist—including progressive code examples and section introductions—is not satisfied uniformly. Additional pedagogical review is needed before claiming full style compliance.
+The evaluation samples now accept a bare JSON score or an explicitly identifiable score in non-JSON text, and report when reasoning is missing. Other invalid judge responses stop the run instead of generating a default score. The reviewed labs use the existing workshop structure and add targeted explanations and caveats, but the complete beginner-writing checklist—including progressive code examples and section introductions—is not satisfied uniformly. Additional pedagogical review is needed before claiming full style compliance.
+
+## Issue and pull request status
+
+The read-only query on 2026-12-13 returned three open issues, no open pull requests and no issues closed in the previous 90 days. All three open issues had no labels or assignees; #7 had no activity for more than 60 days. Recommendations below are not GitHub actions.
+
+| Issue | Part / language | Category | Severity | Status | Duplicate / upstream | Recommended action |
+|---|---|---|---|---|---|---|
+| [#7](https://github.com/microsoft-foundry/Foundry-Local-Lab/issues/7) | Python SDK | SDK/API change | High | Confirmed against `origin/main`: the reported 0.x dependency and imports remain. The refresh branch migrates the samples. | — | Review the migration before deciding whether to close. |
+| [#29](https://github.com/microsoft-foundry/Foundry-Local-Lab/issues/29) | Installation / Windows ARM64 | Hardware / installer | High | Original install failure not reproduced on ARM64. The reported release asset returned HTTP 200 on a HEAD request. | Related to #30; underlying equivalence unconfirmed. | Ask for a fresh ARM64 install result before disposition. |
+| [#30](https://github.com/microsoft-foundry/Foundry-Local-Lab/issues/30) | Installation / Windows x64 | Installer | High | Original screenshot shows a 404. The reported release asset returned HTTP 200 on a HEAD request; a fresh installation was not attempted. | Related to #29; architecture differs. | Ask for a fresh x64 install result before disposition. |
+
+| PR | Title | Type | CI | Conflicts | Risk | Recommended action |
+|---|---|---|---|---|---|---|
+| — | No open pull requests returned | — | — | — | — | No action. |
+
+No labels, comments, closures, merges or other issue/PR actions were performed. The issue statuses above are a snapshot, not an exhaustive reproduction.
+
+## Content and validation findings
+
+| ID | Area | Finding | Category | Severity | Decision / evidence | Linked issue |
+|---|---|---|---|---|---|---|
+| C1 | Part 8 / all tracks | Judge output could crash Python or silently produce a default score. | Broken sample | Medium | Fixed parsing and added focused Python and JavaScript tests. A small-model run still stopped on another invalid response, as intended; complete scorecards remain unverified. | — |
+| C2 | Part 10 | The linked Olive recipes repository returned HTTP 404. | Broken link | Low | Replaced the link with reachable Olive documentation; the current Microsoft Learn guide still links to the unavailable repository. An upstream report is a candidate, not filed. | — |
+| C3 | NPU validation script | The script used a hard-coded local checkout path and asserted historical device, version and execution results. | Script | Medium | Fixed the paths and reporting, added a build preflight, and labelled log indicators as inconclusive. The actual NPU run remains blocked. | — |
+| C4 | C# / main project | Agent Framework 1.29.0 was unavailable from the configured package source. | Dependency availability | High | `NU1102` blocks the exact restore; a build against 1.28.0 in a separate compatibility copy is not equivalent validation. Confirm source availability before deciding on an issue. | — |
+| C5 | JavaScript / all samples and capstone | The isolated SDK installation did not contain its native core binary. | Environment / SDK installation | High | Startup stopped before inference; no public package feed or SDK download script was used. Validate in an approved environment before classifying this as a repository defect. | — |
+| C6 | Installation / Windows | Installer 404s were reported for ARM64 and x64. | Model / runtime installation | High | Both historical asset URLs returned HTTP 200 to HEAD; package installation and ARM64 execution were not retested. | #29, #30 |
+
+Historical known issues 1–3 and 5 link to upstream reports closed as completed; those closures do not prove that the current SDK was validated on Snapdragon hardware. The current SDK 2.5.0 package includes `net8.0`, `net9.0` and `netstandard2.0` assemblies. The JavaScript Whisper issue remains unverified and has no confirmed matching issue link.
 
 ## Security review
 
@@ -72,3 +234,13 @@ A private, focused review examined the refresh and relevant repository boundarie
 2. Run each default-model sample and all Zava backends on Windows and macOS, including streaming, revisions, evaluation, transcription and tool-call result quality. Record the model variant and hardware.
 3. Validate the Qwen3 conversion and registration path end to end, or replace it with a verified current recipe.
 4. Recheck historical known issues on their relevant hardware. Complete the separate issue, pull request and private security workstreams before claiming repository-wide validation.
+5. Add a model-free pull request workflow on Windows and macOS that restores dependencies, compiles Python, runs the focused Python and JavaScript tests, checks JavaScript syntax, and builds all three C# projects. Resolve the existing Ruff findings before making Ruff a required check. Add a C# smoke test when its dependency restore is available.
+
+## Maintainer action list
+
+- **Pull requests:** No open pull requests were returned by the snapshot query. This refresh was not opened as a PR because the main C# restore and required validation remain incomplete.
+- **Issues:** Ask reporters of #29 and #30 to retry their respective installations. Review the #7 migration before deciding whether to close it. No closure or merge is proposed without maintainer confirmation.
+- **Upstream:** The Microsoft Learn custom-model guide links to an unavailable Olive recipes repository. Report that documentation link upstream after confirming the appropriate channel; no upstream issue was filed.
+- **Community health and security:** Consider the standard Microsoft `SECURITY.md`, contribution/support guidance, Dependabot and CodeQL. Verify organisation-level settings separately.
+- **Secrets:** No dedicated full-history secret scan was available, so no conclusion about rotation can be drawn.
+- **Runtimes and models:** Keep the declared C# Agent Framework version pending an approved-source restore; default-model, macOS and NPU runs remain unverified.
