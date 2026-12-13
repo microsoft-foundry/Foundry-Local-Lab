@@ -6,7 +6,7 @@ This report covers the English-source Foundry Local model, SDK and API refresh. 
 
 - Updated the Python, JavaScript and C# SDK examples and English guidance; generated translations were not edited.
 - On Windows x64, several Python examples ran with a cached small model. The evaluation run failed on one unexpected judge response, and the final tool-calling answer was inaccurate despite a successful tool call.
-- Python regression tests and JavaScript mock-based tool-call tests passed. The main C# project could not restore its declared Agent Framework version, and strict builds of all three C# projects failed.
+- Python regression tests and JavaScript mock-based tool-call tests passed. Both C# capstone projects passed strict builds; the main C# project could not restore its declared Agent Framework version.
 - macOS, Windows ARM64/NPU, custom-model conversion, all default-model runs and the full Zava UI pipeline remain unverified.
 
 ## Test environment
@@ -27,12 +27,12 @@ For live Python chat tests, the model alias and cache were overridden in memory 
 | 2–3: SDK and chat | SDK manager, model loading, dynamically discovered endpoint and streamed chat ran with the cached small model. | Imports, installed SDK declarations and syntax checked; native initialisation and inference unverified. | Main project restore blocked; no current SDK chat run. |
 | 4: RAG | Sample ran with the cached small model. Output quality was not systematically scored. | Syntax checked; inference unverified. | Main project restore blocked. |
 | 5–6: Agents | Single-agent and multi-agent samples ran with the cached small model. Agent Framework complete and streamed responses were observed; a two-turn session recalled the name supplied in the first turn. | Syntax checked; inference unverified. | Main project restore blocked. |
-| 7: Zava capstone | Full API pipeline not run end to end. Writer stream cleanup has a focused regression test. | CLI and HTTP pipeline not run end to end. | Console project built without warnings-as-errors; pipeline not run. |
+| 7: Zava capstone | Full API pipeline not run end to end. Writer stream cleanup has a focused regression test. | CLI and HTTP pipeline not run end to end. | Console project passed a strict build; pipeline not run. |
 | 8: Evaluation | With the cached small model, the run stopped when the judge returned a JSON number where the sample expected an object. Default-model behaviour and scorecards are unverified. | Syntax checked; evaluation and scorecard unverified. | Main project restore blocked. |
 | 9: Whisper | `whisper-tiny` transcribed short audio and, with 30-second chunking, a longer recording through its final sentence. Complete accuracy and default-model behaviour are unverified. | Syntax checked; transcription and long-audio parity unverified. | Main project restore blocked; transcription unverified. |
 | 10: Custom models | Qwen3 conversion, registration and inference were not run. | Custom-model inference not run. | Custom-model inference not run. |
 | 11: Tool calling | The cached model requested `get_weather`; its final answer incorrectly claimed an error. | Two mock-based tests cover the tool-result conversation and a direct answer; live inference unverified. | Main project restore blocked; live tool calls unverified. |
-| 12: Web UI | Full UI and feedback loop not run. The documented revision-path streaming limitation remains. | Full UI and feedback loop not run. | Web project built without warnings-as-errors; full UI and feedback loop not run. |
+| 12: Web UI | Full UI and feedback loop not run. The documented revision-path streaming limitation remains. | Full UI and feedback loop not run. | Web project passed a strict build; full UI and feedback loop not run. |
 
 Part 13 and the remaining unmodified workshop content were outside this focused refresh review. A status of “not run” is not a passing result.
 
@@ -44,8 +44,8 @@ Part 13 and the remaining unmodified workshop content were outside this focused 
 | Python compilation | All 16 Python sample, test and FastAPI files compiled using isolated, short output paths. |
 | `node --test` on the tool-call test | Two tests passed against an isolated dependency installation; the API responses were mocked. |
 | `node --check` | JavaScript sample and capstone modules passed syntax checks. |
-| `dotnet build --no-restore -warnaserror` | All three C# projects failed. The main project reported `NU1102` and `NU1902`; both capstone projects reported `NU1902`. The declared main-project Agent Framework 1.29.0 was unavailable from the configured package source. |
-| Normal C# builds | The capstone console and web projects built. A session-local compatibility copy of the main project built with the Part 2 catalogue, Part 5 conversation and Part 6 headline snippets using Agent Framework 1.28.0; this does not validate the declared 1.29.0 dependency. |
+| `dotnet build -warnaserror` | Both capstone projects restored and built after a build-dependency update. A repeat restore of the main project failed with `NU1102`: its declared Agent Framework 1.29.0 was unavailable from the configured package source. |
+| Main-project compatibility build | A session-local copy built with the Part 2 catalogue, Part 5 conversation and Part 6 headline snippets using Agent Framework 1.28.0; this does not validate the declared 1.29.0 dependency. |
 | Ruff | Nine findings remain in pre-existing evaluation and capstone code. |
 | Documentation | Changed Markdown files were checked for relative paths, local heading anchors, paired code fences and whitespace. External links and every code snippet were not exhaustively tested. |
 | Generated assets | No translated files, model assets or generated audio were included in the refresh commits. |
@@ -68,7 +68,7 @@ A private, focused review examined the refresh and relevant repository boundarie
 
 ## Recommended next steps
 
-1. Restore and build the exact C# dependency set from an available approved source, then resolve or privately assess the strict-build advisory warnings.
+1. Restore and build the main C# project's declared dependency set from an available approved source.
 2. Run each default-model sample and all Zava backends on Windows and macOS, including streaming, revisions, evaluation, transcription and tool-call result quality. Record the model variant and hardware.
 3. Validate the Qwen3 conversion and registration path end to end, or replace it with a verified current recipe.
 4. Recheck historical known issues on their relevant hardware. Complete the separate issue, pull request and private security workstreams before claiming repository-wide validation.
