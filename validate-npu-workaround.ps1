@@ -30,8 +30,13 @@ if (-not (Get-Command $DotNetPath -ErrorAction SilentlyContinue)) {
 ) | Set-Content -LiteralPath $LogPath -Encoding UTF8
 
 Write-Host "Building the workshop project. Output is saved to $LogPath"
-& $DotNetPath build $csproj --nologo *>> $LogPath
-$buildExitCode = $LASTEXITCODE
+try {
+    $ErrorActionPreference = "Continue"
+    & $DotNetPath build $csproj --nologo *>> $LogPath
+    $buildExitCode = $LASTEXITCODE
+} finally {
+    $ErrorActionPreference = "Stop"
+}
 if ($buildExitCode -ne 0) {
     Add-Content -LiteralPath $LogPath -Value "Build failed with exit code $buildExitCode; samples were not run."
     Write-Error "Build failed with exit code $buildExitCode; see $LogPath."
@@ -41,8 +46,13 @@ if ($buildExitCode -ne 0) {
 $summary = foreach ($sample in $samples) {
     Write-Host "Running sample: $sample"
     Add-Content -LiteralPath $LogPath -Value "`n--- Sample: $sample ---"
-    $output = & $DotNetPath run --no-build --project $csproj -- $sample 2>&1
-    $exitCode = $LASTEXITCODE
+    try {
+        $ErrorActionPreference = "Continue"
+        $output = & $DotNetPath run --no-build --project $csproj -- $sample 2>&1
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = "Stop"
+    }
     $output | Add-Content -LiteralPath $LogPath
     $text = $output | Out-String
     [PSCustomObject]@{
