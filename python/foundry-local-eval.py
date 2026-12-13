@@ -14,7 +14,7 @@ import json
 import re
 
 import openai
-from foundry_local import FoundryLocalManager
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 # ── 1. Golden Dataset ───────────────────────────────────────────────────────
 GOLDEN_DATASET = [
@@ -131,16 +131,25 @@ def llm_judge(client, model_id: str, question: str, response: str) -> dict:
 
     try:
         parsed = json.loads(raw)
-        score = int(parsed.get("score", 3))
-        score = max(1, min(5, score))
-        return {"score": score, "reasoning": parsed.get("reasoning", "")}
-    except (json.JSONDecodeError, ValueError):
-        # Fallback: try to extract a number from the text
-        numbers = re.findall(r"\b([1-5])\b", raw)
-        return {
-            "score": int(numbers[0]) if numbers else 3,
-            "reasoning": raw,
-        }
+    except json.JSONDecodeError as exc:
+        scores = re.findall(r"\bscore\b\**\s*:\s*\**\s*([1-5])(?![\d.])", raw, re.IGNORECASE)
+        first_line = re.match(r"\A\s*([1-5])[ \t]*\r?\n[ \t]*\S", raw)
+        if first_line:
+            scores.append(first_line.group(1))
+        if len(scores) == 1:
+            return {"score": int(scores[0]), "reasoning": f"Non-JSON judge response: {raw}"}
+        raise ValueError("The judge returned invalid JSON; no score was recorded.") from exc
+
+    if isinstance(parsed, dict):
+        score = parsed.get("score")
+        reasoning = parsed.get("reasoning", "")
+    else:
+        score = parsed
+        reasoning = "Judge returned a score without reasoning."
+
+    if type(score) is not int or not 1 <= score <= 5 or not isinstance(reasoning, str):
+        raise ValueError("The judge must return an integer score from 1 to 5.")
+    return {"score": score, "reasoning": reasoning}
 
 
 # ── 5. Run Agent ──────────────────────────────────────────────────────────
@@ -166,123 +175,136 @@ def main():
     print("  EVALUATION-LED DEVELOPMENT WITH FOUNDRY LOCAL")
     print("=" * 60)
 
-    # Start Foundry Local
-    print("\nStarting Foundry Local service...")
-    manager = FoundryLocalManager()
-    manager.start_service()
+    # Initialize the in-process SDK and prepare the selected model.
+    print("Initializing Foundry Local...")
+    FoundryLocalManager.initialize(Configuration(app_name="foundry-local-lab"))
+    manager = FoundryLocalManager.instance
+    model = None
+    client = None
+    service_started = False
+    try:
+        model = manager.catalog.get_model(alias)
+        if model is None:
+            raise RuntimeError(f"Model not found in catalog: {alias}")
+        if not model.is_cached:
+            print(f"Downloading model: {alias} (this may take several minutes)...")
+            model.download()
+        else:
+            print(f"Model already downloaded: {alias}")
+        print(f"Loading model: {alias}...")
+        model.load()
+        manager.start_web_service()
+        service_started = True
+        base_url = f"{manager.urls[0]}/v1"
+        client = openai.OpenAI(base_url=base_url, api_key="not-required")
+        model_id = model.id
+        print(f"Model loaded: {model_id}")
+        print(f"Endpoint: {base_url}")
+        print(f"Test cases: {len(GOLDEN_DATASET)}")
+        print(f"Prompt variants: {len(PROMPT_VARIANTS)}\n")
 
-    cached = manager.list_cached_models()
-    catalog_info = manager.get_model_info(alias)
-    is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
+        # Run evaluation for each prompt variant
+        results = {}
 
-    if is_cached:
-        print(f"Model already downloaded: {alias}")
-    else:
-        print(f"Downloading model: {alias} (this may take several minutes)...")
-        manager.download_model(alias)
-        print(f"Download complete: {alias}")
+        for variant_name, system_prompt in PROMPT_VARIANTS.items():
+            print(f"\n{'─' * 60}")
+            print(f"  Evaluating variant: {variant_name.upper()}")
+            print(f"{'─' * 60}")
 
-    print(f"Loading model: {alias}...")
-    manager.load_model(alias)
+            variant_results = []
 
-    client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-    model_id = manager.get_model_info(alias).id
+            for i, test_case in enumerate(GOLDEN_DATASET, 1):
+                print(f"\n  Test {i}/{len(GOLDEN_DATASET)}: {test_case['input'][:50]}...")
 
-    print(f"Model loaded: {model_id}")
-    print(f"Endpoint: {manager.endpoint}")
-    print(f"Test cases: {len(GOLDEN_DATASET)}")
-    print(f"Prompt variants: {len(PROMPT_VARIANTS)}\n")
+                # Run the agent
+                response = run_agent(client, model_id, system_prompt, test_case["input"])
 
-    # Run evaluation for each prompt variant
-    results = {}
+                # Rule-based scoring
+                rule_scores = score_rules(response, test_case["expected"])
+                print(f"    Rule score: {rule_scores['combined']:.2f}  "
+                      f"(length={rule_scores['length_score']:.0f}, "
+                      f"keywords={rule_scores['keyword_score']:.2f}, "
+                      f"forbidden={rule_scores['forbidden_score']:.0f})")
+                if rule_scores["keywords_found"]:
+                    print(f"    Keywords found: {', '.join(rule_scores['keywords_found'])}")
+                if rule_scores["keywords_missing"]:
+                    print(f"    Keywords missing: {', '.join(rule_scores['keywords_missing'])}")
 
-    for variant_name, system_prompt in PROMPT_VARIANTS.items():
-        print(f"\n{'─' * 60}")
-        print(f"  Evaluating variant: {variant_name.upper()}")
-        print(f"{'─' * 60}")
+                # LLM-as-judge scoring
+                judge_result = llm_judge(client, model_id, test_case["input"], response)
+                print(f"    LLM judge: {judge_result['score']}/5  "
+                      f"({judge_result['reasoning'][:80]}...)"
+                      if len(judge_result["reasoning"]) > 80
+                      else f"    LLM judge: {judge_result['score']}/5  "
+                           f"({judge_result['reasoning']})")
 
-        variant_results = []
+                variant_results.append({
+                    "test_case": test_case,
+                    "response": response,
+                    "rule_scores": rule_scores,
+                    "judge_result": judge_result,
+                })
 
-        for i, test_case in enumerate(GOLDEN_DATASET, 1):
-            print(f"\n  Test {i}/{len(GOLDEN_DATASET)}: {test_case['input'][:50]}...")
+            results[variant_name] = variant_results
 
-            # Run the agent
-            response = run_agent(client, model_id, system_prompt, test_case["input"])
+        # ── Print Scorecard ──────────────────────────────────────────────────
+        print("\n\n" + "=" * 60)
+        print("  EVALUATION SCORECARD")
+        print("=" * 60)
+        print(f"\n  {'Variant':<16} {'Rule Score':>12} {'LLM Score':>12} {'Combined':>12}")
+        print(f"  {'─' * 16} {'─' * 12} {'─' * 12} {'─' * 12}")
 
-            # Rule-based scoring
-            rule_scores = score_rules(response, test_case["expected"])
-            print(f"    Rule score: {rule_scores['combined']:.2f}  "
-                  f"(length={rule_scores['length_score']:.0f}, "
-                  f"keywords={rule_scores['keyword_score']:.2f}, "
-                  f"forbidden={rule_scores['forbidden_score']:.0f})")
-            if rule_scores["keywords_found"]:
-                print(f"    Keywords found: {', '.join(rule_scores['keywords_found'])}")
-            if rule_scores["keywords_missing"]:
-                print(f"    Keywords missing: {', '.join(rule_scores['keywords_missing'])}")
+        for variant_name, variant_results in results.items():
+            avg_rule = sum(r["rule_scores"]["combined"] for r in variant_results) / len(variant_results)
+            avg_llm = sum(r["judge_result"]["score"] for r in variant_results) / len(variant_results)
+            # Combined: normalise LLM score to 0-1 and average with rule score
+            combined = (avg_rule + avg_llm / 5.0) / 2.0
 
-            # LLM-as-judge scoring
-            judge_result = llm_judge(client, model_id, test_case["input"], response)
-            print(f"    LLM judge: {judge_result['score']}/5  "
-                  f"({judge_result['reasoning'][:80]}...)"
-                  if len(judge_result["reasoning"]) > 80
-                  else f"    LLM judge: {judge_result['score']}/5  "
-                       f"({judge_result['reasoning']})")
+            print(f"  {variant_name:<16} {avg_rule:>10.2f}   {avg_llm:>9.1f}/5   {combined:>10.2f}")
 
-            variant_results.append({
-                "test_case": test_case,
-                "response": response,
-                "rule_scores": rule_scores,
-                "judge_result": judge_result,
-            })
+        print(f"\n  {'─' * 52}")
 
-        results[variant_name] = variant_results
-
-    # ── Print Scorecard ──────────────────────────────────────────────────
-    print("\n\n" + "=" * 60)
-    print("  EVALUATION SCORECARD")
-    print("=" * 60)
-    print(f"\n  {'Variant':<16} {'Rule Score':>12} {'LLM Score':>12} {'Combined':>12}")
-    print(f"  {'─' * 16} {'─' * 12} {'─' * 12} {'─' * 12}")
-
-    for variant_name, variant_results in results.items():
-        avg_rule = sum(r["rule_scores"]["combined"] for r in variant_results) / len(variant_results)
-        avg_llm = sum(r["judge_result"]["score"] for r in variant_results) / len(variant_results)
-        # Combined: normalise LLM score to 0-1 and average with rule score
-        combined = (avg_rule + avg_llm / 5.0) / 2.0
-
-        print(f"  {variant_name:<16} {avg_rule:>10.2f}   {avg_llm:>9.1f}/5   {combined:>10.2f}")
-
-    print(f"\n  {'─' * 52}")
-
-    # Per-category breakdown
-    categories = sorted(set(tc["category"] for tc in GOLDEN_DATASET))
-    print(f"\n  Per-Category Breakdown (Rule Score):")
-    print(f"  {'Category':<24} ", end="")
-    for vn in results:
-        print(f"{vn:>14}", end="")
-    print()
-    print(f"  {'─' * 24} ", end="")
-    for _ in results:
-        print(f"{'─' * 14}", end="")
-    print()
-
-    for cat in categories:
-        print(f"  {cat:<24} ", end="")
-        for variant_results in results.values():
-            cat_results = [r for r in variant_results if r["test_case"]["category"] == cat]
-            if cat_results:
-                avg = sum(r["rule_scores"]["combined"] for r in cat_results) / len(cat_results)
-                print(f"{avg:>12.2f}  ", end="")
-            else:
-                print(f"{'N/A':>12}  ", end="")
+        # Per-category breakdown
+        categories = sorted({tc["category"] for tc in GOLDEN_DATASET})
+        print("\n  Per-Category Breakdown (Rule Score):")
+        print(f"  {'Category':<24} ", end="")
+        for vn in results:
+            print(f"{vn:>14}", end="")
+        print()
+        print(f"  {'─' * 24} ", end="")
+        for _ in results:
+            print(f"{'─' * 14}", end="")
         print()
 
-    print(f"\n{'=' * 60}")
-    print("  Evaluation complete!")
-    print("=" * 60)
+        for cat in categories:
+            print(f"  {cat:<24} ", end="")
+            for variant_results in results.values():
+                cat_results = [r for r in variant_results if r["test_case"]["category"] == cat]
+                if cat_results:
+                    avg = sum(r["rule_scores"]["combined"] for r in cat_results) / len(cat_results)
+                    print(f"{avg:>12.2f}  ", end="")
+                else:
+                    print(f"{'N/A':>12}  ", end="")
+            print()
 
-    # Cleanup: unload the model to release resources
-    manager.unload_model(alias)
+        print(f"\n{'=' * 60}")
+        print("  Evaluation complete!")
+        print("=" * 60)
+
+    finally:
+        try:
+            if client is not None:
+                client.close()
+        finally:
+            try:
+                if service_started:
+                    manager.stop_web_service()
+            finally:
+                try:
+                    if model is not None and model.is_loaded:
+                        model.unload()
+                finally:
+                    manager.close()
 
 
 if __name__ == "__main__":

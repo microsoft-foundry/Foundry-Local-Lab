@@ -40,7 +40,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local exposes an OpenAI-compatible REST API so you can " +
       "use the standard OpenAI Python, JavaScript or C# SDKs to " +
       "interact with local models. The endpoint is dynamically assigned " +
-      "— always obtain it from the SDK's manager.endpoint property " +
+      "— always obtain it from the SDK's manager.urls[0] property plus /v1 " +
       "rather than hard-coding a port number.",
   },
   {
@@ -84,9 +84,8 @@ async function main() {
 
   // Step 1: Create a FoundryLocalManager and start the service
   console.log("Starting Foundry Local service...");
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
+  const manager = FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
+  manager.startWebService();
 
   // Step 2: Get the model from the catalog
   const catalog = manager.catalog;
@@ -152,7 +151,7 @@ async function main() {
 
   // Cleanup: unload the model to release resources
   await model.unload();
-  await manager.stopWebService();
+  manager.stopWebService();
 }
 
 main();

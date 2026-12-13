@@ -4,6 +4,33 @@ All notable changes to this workshop are documented below.
 
 ---
 
+## Unreleased — SDK and workshop refresh
+
+### Changed
+- Migrated the Python, JavaScript and C# samples and Zava backends to current Foundry Local SDK APIs, including the Python Agent Framework connector and native audio sessions.
+- Updated the workshop prerequisites to Python 3.11–3.14, Node.js 22+ and .NET 10, and aligned the JavaScript package engine requirements.
+- Refreshed the English lab guides and README for current CLI commands, model capability discovery, SDK lifecycle and custom-model registration.
+- Clarified which historical known issues still need validation with current SDK versions and hardware.
+- Added a validation report and restored guided SDK and agent exercises.
+- Made the NPU validation script independent of a particular checkout and hardware description.
+- Selected Agent Framework 1.28.0 for the main C# project and noted the version in the single-agent lab.
+- Updated the JavaScript SDK to 2.5.0 and used native sessions for chat and transcription.
+
+### Fixed
+- Handle unexpected judge responses consistently across the evaluation samples without inventing default scores.
+- Replaced an unavailable Olive recipes link with the reachable Olive documentation.
+- Corrected the JavaScript web server's path to the shared Zava UI.
+- Updated the platform information link after the upstream anchor changed.
+- Ignore newly generated sample WAV files and local environment-file variants.
+- Report missing or empty generated audio files as errors and count existing files separately.
+- Resolve Python sample and capstone lint findings.
+- Keep Python capstone revision and final evaluation events properly framed as NDJSON.
+- Reject invalid capstone editor decisions instead of treating them as acceptance.
+- Preserve PCM audio from WAV files with extended or additional RIFF chunks in the JavaScript and C# transcription samples.
+- Correct the sample audio guide's part number, durations and generation instructions.
+
+---
+
 ## 2026-03-11 — Part 12 & 13, Web UI, Whisper Rewrite, WinML/QNN Fix, and Validation
 
 ### Added

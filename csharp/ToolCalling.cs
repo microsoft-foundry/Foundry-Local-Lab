@@ -26,6 +26,18 @@ public static class ToolCalling
                 Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
             }, NullLogger.Instance, default);
         var manager = FoundryLocalManager.Instance;
+        var executionProviders = manager.DiscoverEps();
+        if (executionProviders.Length > 0 && executionProviders.Any(ep => !ep.IsRegistered))
+        {
+            Console.WriteLine("Preparing execution providers...");
+            var epResult = await manager.DownloadAndRegisterEpsAsync(
+                (epName, percent) => Console.Write($"\rSetting up {epName}: {percent:F1}%"));
+            Console.WriteLine();
+            if (!epResult.Success)
+                Console.WriteLine(
+                    $"Execution provider setup did not complete: {epResult.Status}. " +
+                    $"Failed providers: {string.Join(", ", epResult.FailedEps)}. Continuing to model selection; inference needs a compatible registered provider.");
+        }
         await manager.StartWebServiceAsync(default);
 
         // Step 2: Get and load the model
@@ -98,6 +110,7 @@ public static class ToolCalling
         Console.WriteLine("\nUser: What is the weather like in London?\n");
 
         var completion = await chatClient.CompleteChatAsync(messages, options);
+        var answer = completion.Value;
 
         // Step 6: Handle tool calls
         if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
@@ -109,18 +122,27 @@ public static class ToolCalling
             {
                 Console.WriteLine($"  → {toolCall.FunctionName}({toolCall.FunctionArguments})");
                 var result = ExecuteTool(toolCall.FunctionName, toolCall.FunctionArguments.ToString());
+                Console.WriteLine($"  Tool result: {result}");
                 messages.Add(new ToolChatMessage(toolCall.Id, result));
             }
 
             // Step 7: Send tool results back for the final answer
             Console.WriteLine("\nFinal response:");
             var finalCompletion = await chatClient.CompleteChatAsync(messages, options);
-            Console.WriteLine(finalCompletion.Value.Content[0].Text);
+            answer = finalCompletion.Value;
         }
         else
         {
-            Console.WriteLine($"Response: {completion.Value.Content[0].Text}");
+            Console.Write("Response: ");
         }
+
+        if (answer.Content.Count == 0 || string.IsNullOrWhiteSpace(answer.Content[0].Text))
+        {
+            Console.Error.WriteLine("The model returned no answer text. Try a different model or prompt.");
+            Environment.ExitCode = 1;
+        }
+        else
+            Console.WriteLine(answer.Content[0].Text);
 
         // Cleanup: unload the model to release resources
         await model.UnloadAsync(default);

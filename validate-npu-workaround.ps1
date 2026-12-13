@@ -1,111 +1,74 @@
-$logFile = "c:\Users\leestott\Foundry-Local-Lab\foundry-validation.log"
-$csproj = "c:\Users\leestott\Foundry-Local-Lab\csharp\csharp.csproj"
-$timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+[CmdletBinding()]
+param(
+    [string]$DotNetPath = "dotnet",
+    [string]$LogPath = (Join-Path ([System.IO.Path]::GetTempPath()) "foundry-npu-validation-$(Get-Date -Format 'yyyyMMdd-HHmmssfff').log")
+)
 
-# Write header
-@"
-==============================================================================
-Foundry Local - WinML / QNN EP Validation Log
-Date: $timestamp
-Hardware: Snapdragon X Elite (ARM64) - X1E78100
-OS: Windows 11 ARM64
-SDK: Microsoft.AI.Foundry.Local v0.9.0
-WinML: Microsoft.AI.Foundry.Local.WinML v0.9.0
-CLI: Foundry Local v0.8.117
-.NET SDK: 9.0.312
-==============================================================================
+$ErrorActionPreference = "Stop"
+$csproj = Join-Path $PSScriptRoot "csharp\csharp.csproj"
+$samples = @("chat", "agent", "rag", "multi", "eval", "whisper", "toolcall")
+$architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
+$os = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
 
-CONTEXT: QNN is a plugin execution provider delivered through the WinML
-package. Adding Microsoft.AI.Foundry.Local.WinML to the .csproj enables
-the QNN EP, allowing NPU model variants to load directly on ARM devices.
+if (-not (Test-Path -LiteralPath $csproj -PathType Leaf)) {
+    throw "Project not found: $csproj"
+}
+if (-not (Get-Command $DotNetPath -ErrorAction SilentlyContinue)) {
+    throw ".NET executable not found: $DotNetPath"
+}
 
-FILES WITH WinML PACKAGE REFERENCE (3 .csproj files):
-  - csharp/csharp.csproj
-  - zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj
-  - zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj
+@(
+    "Foundry Local NPU validation"
+    "Date: $(Get-Date -Format o)"
+    "OS: $os"
+    "Architecture: $architecture"
+    "Project: $csproj"
+    "Model downloads may be required by the samples."
+    "NPU indicators in logs are not proof that inference ran on the NPU."
+    ""
+    "--- Build ---"
+) | Set-Content -LiteralPath $LogPath -Encoding UTF8
 
-==============================================================================
-VALIDATION RESULTS
-==============================================================================
-"@ | Set-Content $logFile -Encoding UTF8
+Write-Host "Building the workshop project. Output is saved to $LogPath"
+try {
+    $ErrorActionPreference = "Continue"
+    $buildOutput = & $DotNetPath build $csproj --nologo 2>&1
+    $buildExitCode = $LASTEXITCODE
+} finally {
+    $ErrorActionPreference = "Stop"
+}
+$buildOutput | Out-String | Add-Content -LiteralPath $LogPath -Encoding UTF8
+if ($buildExitCode -ne 0) {
+    Add-Content -LiteralPath $LogPath -Encoding UTF8 -Value "Build failed with exit code $buildExitCode; samples were not run."
+    Write-Error "Build failed with exit code $buildExitCode; see $LogPath."
+    exit $buildExitCode
+}
 
-$samples = @("chat", "agent", "rag", "multi", "eval")
-$summaryData = @()
-
-foreach ($sample in $samples) {
-    Write-Host "`nRunning sample: $sample ..." -ForegroundColor Cyan
-    "`n--- Sample: $sample ---" | Add-Content $logFile
-    "Started: $(Get-Date -Format 'HH:mm:ss')" | Add-Content $logFile
-    "" | Add-Content $logFile
-
-    $output = & dotnet run --project $csproj -- $sample 2>&1 | Out-String
-    $exitCode = $LASTEXITCODE
-
-    $output | Add-Content $logFile
-    "" | Add-Content $logFile
-    "Exit code: $exitCode" | Add-Content $logFile
-    "Ended: $(Get-Date -Format 'HH:mm:ss')" | Add-Content $logFile
-
-    $modelMatch = [regex]::Match($output, "Loaded model: (.+)")
-    $modelName = if ($modelMatch.Success) { $modelMatch.Groups[1].Value.Trim() } else { "(unknown)" }
-
-    $qnnLoaded = $output -match "qnn-npu" -or $output -match "QNNExecutionProvider"
-
-    if ($qnnLoaded) {
-        "QNN EP: LOADED (NPU variant selected via WinML)" | Add-Content $logFile
-    } elseif ($output -match "QNN execution provider is not supported") {
-        "QNN EP: FAILED (WinML package may be missing)" | Add-Content $logFile
-    } else {
-        "QNN EP: NOT APPLICABLE (model loaded without NPU variant)" | Add-Content $logFile
+$summary = foreach ($sample in $samples) {
+    Write-Host "Running sample: $sample"
+    Add-Content -LiteralPath $LogPath -Encoding UTF8 -Value "`n--- Sample: $sample ---"
+    try {
+        $ErrorActionPreference = "Continue"
+        $output = & $DotNetPath run --no-build --project $csproj -- $sample 2>&1
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = "Stop"
     }
-
-    $status = if ($exitCode -eq 0) { "PASS" } else { "FAIL" }
-    $summaryData += [PSCustomObject]@{
+    $output | Out-String | Add-Content -LiteralPath $LogPath -Encoding UTF8
+    $text = $output | Out-String
+    [PSCustomObject]@{
         Sample = $sample
-        QNN = if ($qnnLoaded) { "YES" } else { "NO" }
-        Model = $modelName
         ExitCode = $exitCode
-        Status = $status
+        NpuIndicator = $text -match "(?i)qnn-npu|QNNExecutionProvider|NPUExecutionProvider"
     }
-
-    Write-Host "  $sample => Exit: $exitCode | QNN via WinML: $(if ($qnnLoaded) {'YES'} else {'NO'}) | $status" -ForegroundColor $(if ($exitCode -eq 0) { "Green" } else { "Red" })
 }
 
-# Write summary table
-@"
+Add-Content -LiteralPath $LogPath -Encoding UTF8 -Value "`n--- Summary ---"
+$summary | Format-Table -AutoSize | Out-String | Add-Content -LiteralPath $LogPath -Encoding UTF8
+Add-Content -LiteralPath $LogPath -Encoding UTF8 -Value "Check the selected model and runtime logs on the target hardware; this script does not prove NPU execution or that a historical workaround is still needed."
+$summary | Format-Table -AutoSize
+Write-Host "Validation log: $LogPath"
 
-==============================================================================
-SUMMARY TABLE
-==============================================================================
-
-Sample          QNN via WinML   Model Loaded                            Exit   Status
---------------- --------------- --------------------------------------- ------ ------
-"@ | Add-Content $logFile
-
-foreach ($row in $summaryData) {
-    "{0,-15} {1,-15} {2,-39} {3,-6} {4}" -f $row.Sample, $row.QNN, $row.Model, $row.ExitCode, $row.Status | Add-Content $logFile
+if (@($summary | Where-Object { $_.ExitCode -ne 0 }).Count -gt 0) {
+    exit 1
 }
-
-$allPass = ($summaryData | Where-Object { $_.Status -ne "PASS" }).Count -eq 0
-$qnnCount = ($summaryData | Where-Object { $_.QNN -eq "YES" }).Count
-
-@"
-
-==============================================================================
-CONCLUSION
-==============================================================================
-
-Samples run: $($summaryData.Count)
-QNN EP loaded via WinML: $qnnCount / $($summaryData.Count)
-Overall result: $(if ($allPass) { 'ALL PASSED' } else { 'SOME FAILED' })
-
-The Microsoft.AI.Foundry.Local.WinML package provides the QNN execution
-provider as a plugin EP. On this ARM64 device, the NPU variant loads
-directly without requiring a CPU fallback workaround.
-
-==============================================================================
-"@ | Add-Content $logFile
-
-Write-Host "`n==========================================" -ForegroundColor Green
-Write-Host "Validation complete. Log: $logFile" -ForegroundColor Green
-Write-Host "==========================================" -ForegroundColor Green

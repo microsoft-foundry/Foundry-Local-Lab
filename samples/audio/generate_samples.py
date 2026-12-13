@@ -9,6 +9,7 @@ Run:  python samples/audio/generate_samples.py
 """
 
 import os
+
 import pyttsx3
 
 OUTPUT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -87,7 +88,7 @@ SAMPLES = [
     },
     {
         "filename": "zava-full-project-walkthrough.wav",
-        "description": "Extended walkthrough of a complete Zava renovation project (1-2 min, for long-audio testing)",
+        "description": "Extended walkthrough of a complete Zava renovation project (about 4 min, for long-audio testing)",
         "text": (
             "Welcome back to the Zava DIY channel. Today I want to give you a complete walkthrough "
             "of the garage renovation project I just finished using Zava products from start to finish. "
@@ -169,6 +170,8 @@ def generate_wav_files():
     that can occur with consecutive save_to_file + runAndWait calls.
     """
     print(f"Output directory: {OUTPUT_DIR}\n")
+    generated = 0
+    skipped = 0
 
     for i, sample in enumerate(SAMPLES, 1):
         filepath = os.path.join(OUTPUT_DIR, sample["filename"])
@@ -177,6 +180,7 @@ def generate_wav_files():
         if os.path.exists(filepath) and os.path.getsize(filepath) > 0:
             size_kb = os.path.getsize(filepath) / 1024
             print(f"[{i}/{len(SAMPLES)}] SKIP (exists): {sample['filename']} ({size_kb:.0f} KB)")
+            skipped += 1
             continue
 
         engine, voice_name = _make_engine()
@@ -184,18 +188,21 @@ def generate_wav_files():
         print(f"  Voice:    {voice_name}")
         print(f"  Scenario: {sample['description']}")
 
-        engine.save_to_file(sample["text"], filepath)
-        engine.runAndWait()
-        engine.stop()
+        try:
+            engine.save_to_file(sample["text"], filepath)
+            engine.runAndWait()
+        finally:
+            engine.stop()
         del engine
 
-        if os.path.exists(filepath):
-            size_kb = os.path.getsize(filepath) / 1024
-            print(f"  Created:  {size_kb:.0f} KB\n")
-        else:
-            print(f"  WARNING: File was not created!\n")
+        if not os.path.isfile(filepath) or os.path.getsize(filepath) == 0:
+            raise RuntimeError(f"Audio file was not created or is empty: {filepath}")
 
-    print("Done! Generated {0} sample WAV files.".format(len(SAMPLES)))
+        size_kb = os.path.getsize(filepath) / 1024
+        print(f"  Created:  {size_kb:.0f} KB\n")
+        generated += 1
+
+    print(f"Done! Generated {generated} sample WAV files; skipped {skipped} existing files.")
 
 
 if __name__ == "__main__":

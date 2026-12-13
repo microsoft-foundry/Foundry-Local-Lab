@@ -29,6 +29,18 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+var executionProviders = manager.DiscoverEps();
+if (executionProviders.Length > 0 && executionProviders.Any(ep => !ep.IsRegistered))
+{
+    Console.WriteLine("Preparing execution providers...");
+    var epResult = await manager.DownloadAndRegisterEpsAsync(
+        (epName, percent) => Console.Write($"\rSetting up {epName}: {percent:F1}%"));
+    Console.WriteLine();
+    if (!epResult.Success)
+        Console.WriteLine(
+            $"Execution provider setup did not complete: {epResult.Status}. " +
+            $"Failed providers: {string.Join(", ", epResult.FailedEps)}. Continuing to model selection; inference needs a compatible registered provider.");
+}
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);
@@ -172,6 +184,7 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
             await SendLine(new { type = "message", message = $"Revision {retryCount}: re-running pipeline...", data = new { } });
 
+            await SendLine(new { type = "message", message = "Starting researcher agent task...", data = new { } });
             researchResult = RunResearcher(body.Research, resFeedback);
             await SendLine(new { type = "researcher", message = "Completed researcher task", data = (object)researchResult });
 
@@ -196,6 +209,7 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
             (article, writerFeedback) = SplitArticleFeedback(writerOutput.ToString());
 
+            await SendLine(new { type = "message", message = "Starting editor agent task...", data = new { } });
             editorResponse = RunEditor(article, writerFeedback);
             await SendLine(new { type = "editor", message = "Completed editor task", data = (object)editorResponse });
         }
@@ -400,18 +414,7 @@ EditorDecision RunEditor(string art, string fb)
     if (raw.StartsWith("json", StringComparison.OrdinalIgnoreCase))
         raw = raw[4..].TrimStart();
 
-    try
-    {
-        var parsed = JsonSerializer.Deserialize<EditorDecision>(raw, new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true
-        });
-        return parsed ?? new EditorDecision("accept", "No Feedback", raw);
-    }
-    catch
-    {
-        return new EditorDecision("accept", "No Feedback", raw);
-    }
+    return EditorDecision.Parse(raw);
 }
 
 (string Article, string Feedback) SplitArticleFeedback(string writerOutput)
@@ -424,5 +427,29 @@ EditorDecision RunEditor(string art, string fb)
 
 // ── Records ─────────────────────────────────────────────────────────────
 record Product(string Id, string Title, string Content);
-record EditorDecision(string Decision, string ResearchFeedback, string EditorFeedback);
+record EditorDecision(string Decision, string ResearchFeedback, string EditorFeedback)
+{
+    public static EditorDecision Parse(string raw)
+    {
+        const string error = "Invalid editor response: expected JSON with decision 'accept' or 'revise'.";
+        EditorDecision? parsed;
+        try
+        {
+            parsed = JsonSerializer.Deserialize<EditorDecision>(raw, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidOperationException(error, ex);
+        }
+
+        if (parsed?.Decision is null ||
+            !(parsed.Decision.Equals("accept", StringComparison.OrdinalIgnoreCase) ||
+              parsed.Decision.Equals("revise", StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException(error);
+        return parsed;
+    }
+}
 record ArticleRequest(string Research, string Products, string Assignment);

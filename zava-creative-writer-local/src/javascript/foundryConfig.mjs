@@ -12,9 +12,8 @@ const MODEL_ALIAS = "phi-3.5-mini";
 
 // Step 1: Create a FoundryLocalManager and start the service
 console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const manager = FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
+manager.startWebService();
 
 // Step 2: Get the model from the catalog
 const catalog = manager.catalog;

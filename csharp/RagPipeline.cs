@@ -35,7 +35,7 @@ public static class RagPipeline
          "Foundry Local exposes an OpenAI-compatible REST API so you can " +
          "use the standard OpenAI Python, JavaScript or C# SDKs to " +
          "interact with local models. The endpoint is dynamically assigned " +
-         "— always obtain it from the SDK's manager.endpoint property " +
+         "— always obtain it from the SDK's manager.Urls[0] property plus /v1 " +
          "rather than hard-coding a port number."),
 
         ("Model Catalog",
@@ -86,6 +86,18 @@ public static class RagPipeline
                 Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
             }, NullLogger.Instance, default);
         var manager = FoundryLocalManager.Instance;
+        var executionProviders = manager.DiscoverEps();
+        if (executionProviders.Length > 0 && executionProviders.Any(ep => !ep.IsRegistered))
+        {
+            Console.WriteLine("Preparing execution providers...");
+            var epResult = await manager.DownloadAndRegisterEpsAsync(
+                (epName, percent) => Console.Write($"\rSetting up {epName}: {percent:F1}%"));
+            Console.WriteLine();
+            if (!epResult.Success)
+                Console.WriteLine(
+                    $"Execution provider setup did not complete: {epResult.Status}. " +
+                    $"Failed providers: {string.Join(", ", epResult.FailedEps)}. Continuing to model selection; inference needs a compatible registered provider.");
+        }
         await manager.StartWebServiceAsync(default);
 
         // Step 2: Get the model from the catalog

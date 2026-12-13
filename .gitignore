@@ -3,8 +3,9 @@ __pycache__/
 *.py[codz]
 *$py.class
 
-# Generated audio samples — committed for easy workshop use
+# Existing sample audio is tracked; ignore newly generated WAV files.
 # Regenerate with: python samples/audio/generate_samples.py
+samples/audio/*.wav
 
 # Part 9: Custom model compilation artifacts (large binary files)
 models/
@@ -148,8 +149,7 @@ celerybeat.pid
 *.sage.py
 
 # Environments
-.env
-.envrc
+.env*
 .venv
 env/
 venv/

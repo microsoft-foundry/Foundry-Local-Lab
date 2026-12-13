@@ -63,10 +63,10 @@ By the end of this workshop you will be able to:
 
 | Requirement | Details |
 |-------------|---------|
-| **Hardware** | 8 GB RAM minimum (16 GB recommended); AVX2-capable CPU or a supported GPU |
-| **OS** | Windows 10/11 (x64/ARM), Windows Server 2025, or macOS 13+ |
-| **Foundry Local CLI** | Install via `winget install Microsoft.FoundryLocal` (Windows) or `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). See the [getting started guide](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) for details. |
-| **Language runtime** | **Python 3.9+** and/or **.NET 9.0+** and/or **Node.js 18+** |
+| **Hardware** | Requirements vary by model and execution provider; allow enough memory and disk space for the selected variant. |
+| **OS** | Windows, macOS on Apple silicon, or supported Linux. See [supported platforms](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
+| **Foundry Local CLI** | Install via `winget install Microsoft.FoundryLocal` (Windows) or `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). See the [CLI reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) and [releases](https://github.com/microsoft/Foundry-Local/releases) for installation details. |
+| **Language runtime** | **Python 3.11–3.14**, **.NET 10 SDK**, or **Node.js 22+**, depending on your chosen track |
 | **Git** | For cloning this repository |
 
 ---
@@ -75,12 +75,12 @@ By the end of this workshop you will be able to:
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/microsoft-foundry/foundry-local-lab.git
-cd foundry-local-lab
+git clone https://github.com/microsoft-foundry/Foundry-Local-Lab.git
+cd Foundry-Local-Lab
 
 # 2. Verify Foundry Local is installed
 foundry model list              # List available models
-foundry model run phi-3.5-mini  # Start an interactive chat
+foundry run phi-3.5-mini        # Start an interactive chat
 
 # 3. Choose your language track (see Part 2 lab for full setup)
 ```
@@ -111,10 +111,10 @@ foundry model run phi-3.5-mini  # Start an interactive chat
 **Lab guide:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
 
 - Why use the SDK over the CLI for application development
-- Full SDK API reference for Python, JavaScript, and C#
+- Current SDK patterns for Python, JavaScript, and C#
 - Service management, catalog browsing, model lifecycle (download, load, unload)
-- Quick-start patterns: Python constructor bootstrap, JavaScript `init()`, C# `CreateAsync()`
-- `FoundryModelInfo` metadata, aliases, and hardware-optimal model selection
+- Quick-start patterns: Python `initialize()`, JavaScript `create()`, C# `CreateAsync()`
+- Model metadata, aliases, and hardware-dependent variant selection
 
 ---
 
@@ -210,7 +210,7 @@ foundry model run phi-3.5-mini  # Start an interactive chat
 |----------|-----------|-------------|
 | Python | `zava-creative-writer-local/src/api/` | FastAPI web service with orchestrator |
 | JavaScript | `zava-creative-writer-local/src/javascript/` | Node.js CLI application |
-| C# | `zava-creative-writer-local/src/csharp/` | .NET 9 console application |
+| C# | `zava-creative-writer-local/src/csharp/` | .NET 10 console application |
 
 ---
 
@@ -240,7 +240,7 @@ foundry model run phi-3.5-mini  # Start an interactive chat
 
 - Speech-to-text transcription using OpenAI Whisper running locally
 - Privacy-first audio processing - audio never leaves your device
-- Python, JavaScript, and C# tracks with `client.audio.transcriptions.create()` (Python/JS) and `AudioClient.TranscribeAudioAsync()` (C#)
+- Python, JavaScript, and C# tracks; the JavaScript sample uses a native `AudioSession`
 - Includes Zava-themed sample audio files for hands-on practice
 
 **Code samples:**
@@ -251,7 +251,7 @@ foundry model run phi-3.5-mini  # Start an interactive chat
 | C# | `csharp/WhisperTranscription.cs` | Whisper voice transcription |
 | JavaScript | `javascript/foundry-local-whisper.mjs` | Whisper voice transcription |
 
-> **Note:** This lab uses the **Foundry Local SDK** to programmatically download and load the Whisper model, then sends audio to the local OpenAI-compatible endpoint for transcription. The Whisper model (`whisper`) is listed in the Foundry Local catalog and runs entirely on-device - no cloud API keys or network access required.
+> **Note:** The samples use the Foundry Local SDK to download and load a Whisper model, then transcribe using native audio sessions or clients. Check the catalogue for available Whisper aliases. Model downloads require internet access; inference runs locally.
 
 ---
 
@@ -276,8 +276,8 @@ foundry model run phi-3.5-mini  # Start an interactive chat
 - Define tool schemas using the OpenAI function-calling format
 - Handle the multi-turn tool-calling conversation flow
 - Execute tool calls locally and return results to the model
-- Choose the right model for tool-calling scenarios (Qwen 2.5, Phi-4-mini)
-- Use the SDK's native `ChatClient` for tool calling (JavaScript)
+- Check model capabilities before using tool calling
+- Use OpenAI-compatible clients for tool calling
 
 **Code samples:**
 
@@ -285,7 +285,7 @@ foundry model run phi-3.5-mini  # Start an interactive chat
 |----------|------|-------------|
 | Python | `python/foundry-local-tool-calling.py` | Tool calling with weather/population tools |
 | C# | `csharp/ToolCalling.cs` | Tool calling with .NET |
-| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Tool calling with ChatClient |
+| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Tool calling with the OpenAI client |
 
 ---
 
@@ -374,10 +374,10 @@ foundry model run phi-3.5-mini  # Start an interactive chat
 │       │   ├── server.mjs         # HTTP server with UI (Part 12)
 │       │   ├── foundryConfig.mjs
 │       │   └── package.json
-│       ├── csharp/                # .NET 9 console app
+│       ├── csharp/                # .NET 10 console app
 │       │   ├── Program.cs
 │       │   └── ZavaCreativeWriter.csproj
-│       └── csharp-web/            # .NET 9 web API (Part 12)
+│       └── csharp-web/            # .NET 10 web API (Part 12)
 │           ├── Program.cs
 │           └── ZavaCreativeWriterWeb.csproj
 ├── labs/                          # Step-by-step lab guides
@@ -414,7 +414,7 @@ foundry model run phi-3.5-mini  # Start an interactive chat
 | Model catalog | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
 | Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
 | Getting started guide | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Foundry Local SDK Reference | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
+| Foundry Local SDK Reference | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) |
 | Microsoft Agent Framework | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
@@ -423,7 +423,7 @@ foundry model run phi-3.5-mini  # Start an interactive chat
 
 ## Licence
 
-This workshop material is provided for educational purposes.
+This project is licensed under the [MIT licence](LICENSE).
 
 ---
 

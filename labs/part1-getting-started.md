@@ -4,7 +4,7 @@
 
 ## What is Foundry Local?
 
-[Foundry Local](https://foundrylocal.ai) lets you run open-source AI language models **directly on your computer** - no internet required, no cloud costs, and complete data privacy. It:
+[Foundry Local](https://foundrylocal.ai) lets you run AI models **directly on your computer**, without an Azure subscription. An internet connection is needed for the initial model and execution-provider downloads; inference runs locally after setup. It:
 
 - **Downloads and runs models locally** with automatic hardware optimisation (GPU, CPU, or NPU)
 - **Provides an OpenAI-compatible API** so you can use familiar SDKs and tools
@@ -30,13 +30,12 @@ By the end of this lab you will be able to:
 
 | Requirement | Minimum | Recommended |
 |-------------|---------|-------------|
-| **RAM** | 8 GB | 16 GB |
-| **Disk Space** | 5 GB (for models) | 10 GB |
-| **CPU** | 4 cores | 8+ cores |
-| **GPU** | Optional | NVIDIA with CUDA 11.8+ |
-| **OS** | Windows 10/11 (x64/ARM), Windows Server 2025, macOS 13+ | - |
+| **RAM** | Varies by model | 8 GB or more for workshop examples |
+| **Disk space** | Varies by model and execution provider | 10 GB free for workshop downloads |
+| **CPU / GPU / NPU** | A supported device and execution provider | Check the [hardware guidance](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli#execution-providers) for your device |
+| **OS** | Windows, macOS on Apple silicon, or supported Linux | See the [platform information](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported) |
 
-> **Note:** Foundry Local automatically selects the best model variant for your hardware. If you have an NVIDIA GPU, it uses CUDA acceleration. If you have a Qualcomm NPU, it uses that. Otherwise it falls back to an optimised CPU variant.
+> **Note:** An alias selects an available variant for your hardware. The available CPU, GPU and NPU providers depend on your device, drivers and model.
 
 ### Install Foundry Local CLI
 
@@ -51,7 +50,7 @@ brew tap microsoft/foundrylocal
 brew install foundrylocal
 ```
 
-> **Note:** Foundry Local currently supports Windows and macOS only. Linux is not supported at this time.
+**Linux:** See the [Foundry Local releases](https://github.com/microsoft/Foundry-Local/releases) for available Linux packages and platform requirements.
 
 Verify the installation:
 ```bash
@@ -70,27 +69,16 @@ Foundry Local includes a catalog of pre-optimised open-source models. List them:
 foundry model list
 ```
 
-You will see models like:
-- `phi-3.5-mini` - Microsoft's 3.8B parameter model (fast, good quality)
-- `phi-4-mini` - Newer, more capable Phi model
-- `phi-4-mini-reasoning` - Phi model with chain-of-thought reasoning (`<think>` tags)
-- `phi-4` - Microsoft's largest Phi model (10.4 GB)
-- `qwen2.5-0.5b` - Very small and fast (good for low-resource devices)
-- `qwen2.5-7b` - Strong general-purpose model with tool-calling support
-- `qwen2.5-coder-7b` - Optimised for code generation
-- `deepseek-r1-7b` - Strong reasoning model
-- `gpt-oss-20b` - Large open-source model (MIT licence, 12.5 GB)
-- `whisper-base` - Speech-to-text transcription (383 MB)
-- `whisper-large-v3-turbo` - High-accuracy transcription (9 GB)
+The catalogue includes chat models such as `phi-3.5-mini`, `phi-4-mini`, `qwen2.5-0.5b` and `qwen3-0.6b`, and speech models such as `whisper-base` and `whisper-large-v3-turbo`. Availability, download size and supported features vary by model variant. Use `foundry model info <alias>` and `foundry model list --variants` to inspect the current catalogue.
 
-> **What is a model alias?** Aliases like `phi-3.5-mini` are shortcuts. When you use an alias, Foundry Local automatically downloads the best variant for your specific hardware (CUDA for NVIDIA GPUs, CPU-optimised otherwise). You never need to worry about picking the right variant.
+> **What is a model alias?** An alias such as `phi-3.5-mini` is a short model name. Foundry Local selects an available variant for your hardware; specify a variant ID if you need a particular device.
 
 ### Exercise 2: Run Your First Model
 
 Download and start chatting with a model interactively:
 
 ```bash
-foundry model run phi-3.5-mini
+foundry run phi-3.5-mini
 ```
 
 The first time you run this, Foundry Local will:
@@ -124,15 +112,15 @@ foundry cache list
 
 ### Exercise 4: Understand the Architecture
 
-Foundry Local runs as a **local HTTP service** that exposes an OpenAI-compatible REST API. This means:
+The SDK can run inference in your application, or expose an optional **local HTTP service** with an OpenAI-compatible REST API. For the service-based examples in this workshop:
 
-1. The service starts on a **dynamic port** (a different port each time)
-2. You use the SDK to discover the actual endpoint URL
-3. You can use **any** OpenAI-compatible client library to talk to it
+1. Start the local service when your client needs HTTP access.
+2. Discover its endpoint instead of assuming a port. Use `foundry server status` for the CLI service or the SDK's endpoint information for an SDK-managed service.
+3. Use a compatible client library to send requests to that endpoint.
 
 ![Foundry Local Architecture](../images/part1-architecture.png)
 
-> **Important:** Foundry Local assigns a **dynamic port** each time it starts. Never hardcode a port number like `localhost:5272`. Always use the SDK to discover the current URL (e.g. `manager.endpoint` in Python or `manager.urls[0]` in JavaScript).
+> **Important:** A local service can use a dynamic port or a configured port. Check its current endpoint before sending requests; don't assume an example port matches your machine.
 
 ---
 
@@ -140,10 +128,10 @@ Foundry Local runs as a **local HTTP service** that exposes an OpenAI-compatible
 
 | Concept | What You Learned |
 |---------|------------------|
-| On-device AI | Foundry Local runs models entirely on your device with no cloud, no API keys, and no costs |
+| On-device AI | Inference runs on your device; initial model and provider downloads need internet access |
 | Model aliases | Aliases like `phi-3.5-mini` automatically select the best variant for your hardware |
-| Dynamic ports | The service runs on a dynamic port; always use the SDK to discover the endpoint |
-| CLI and SDK | You can interact with models via the CLI (`foundry model run`) or programmatically via the SDK |
+| Service ports | Check the service endpoint instead of assuming a port |
+| CLI and SDK | Use the CLI (`foundry run`) or the SDK; the SDK's HTTP service is optional |
 
 ---
 
