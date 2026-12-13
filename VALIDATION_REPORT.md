@@ -6,7 +6,7 @@ This report covers the English-source Foundry Local workshop, samples and deploy
 
 - Updated the Python, JavaScript and C# SDK examples and English guidance; generated translations were not edited.
 - On Windows x64, several Python examples ran with a cached small model. The evaluation run scored seven cases before rejecting another unexpected judge response; the final tool-calling answer was inaccurate despite a successful tool call.
-- Python regression tests and JavaScript mock-based tool-call tests passed. All three C# projects passed strict builds after selecting Agent Framework 1.28.0 for the main project.
+- Python regression tests and JavaScript mock-based tool-call tests passed. All three C# projects passed strict builds after selecting Agent Framework 1.28.0 for the main project. Isolated JavaScript runs exercised the SDK, tool calling and a bounded Zava pipeline with a cached model.
 - macOS, Windows ARM64/NPU, custom-model conversion, all default-model runs and the full Zava UI pipeline remain unverified.
 
 ## Test environment
@@ -15,13 +15,15 @@ The observed live runs used Windows x64 on an Intel Core Ultra 9 285H, Foundry L
 
 The Python SDK 2.3.1 wheel, the manifest's minimum, declares the audio imports used by the Whisper sample. That static check does not establish that the sample runs with this older version.
 
-JavaScript checks used Node.js 24.24.0, Foundry Local JavaScript SDK 1.2.4 and OpenAI JavaScript SDK 4.104.0. The isolated SDK installation lacked native binaries, so these checks did not establish that the JavaScript manager starts or performs inference. C# build checks used .NET SDK 10.0.405.
+JavaScript checks used Node.js 24.24.0, Foundry Local JavaScript SDK 1.2.4 and OpenAI JavaScript SDK 4.104.0. The SDK's native payload versions (Foundry Local Core 1.2.4, ONNX Runtime 1.26.0 and ONNX Runtime GenAI 0.14.1) were restored separately and installed in session scratch; the SDK started and identified the cached CPU model. C# build checks used .NET SDK 10.0.405.
 
 For live Python chat tests, the model alias and cache were overridden in memory to use the cached `qwen2.5-0.5b` CPU variant. The sample files still default to their documented aliases. Whisper tests used `whisper-tiny`, not the sample's default `whisper-medium`.
 
 The C# live runs used a session-local copy of the main project with the same dependencies as the workshop project. That copy used cached `qwen2.5-0.5b` or `whisper-tiny` CPU models, skipped execution-provider downloads and failed rather than downloading a missing model. They do not validate the default aliases or the unmodified startup configuration.
 
 On that copy, `dotnet run --no-build --project <copy> -- <command>` exited successfully for `chat`, `rag`, `agent`, `multi`, `toolcall` and `whisper` (with `samples/audio/zava-customer-inquiry.wav` passed explicitly). The `eval` command stopped on invalid judge JSON after six results. Successful process exits do not establish answer quality.
+
+The JavaScript live runs used isolated copies and a local copy of `qwen2.5-0.5b`. For the capstone, the copies substituted that CPU model for the default alias, required an already cached model, disabled downloads and retries, and shortened prompts and token limits. The web copy also used an ephemeral loopback port. These runs do not establish default-model behaviour, the complete feedback loop or full answer quality.
 
 ## Inventory
 
@@ -160,15 +162,15 @@ Part 12 shares the files under `zava-creative-writer-local/ui/`. Part 9 uses `sa
 | Part | Python | JavaScript | C# |
 |---|---|---|---|
 | 1: CLI | CLI version, catalogue and model-information commands observed on Windows. The default interactive model run was not rechecked. | Same CLI. | Same CLI. |
-| 2–3: SDK and chat | SDK manager, model loading, dynamically discovered endpoint and streamed chat ran with the cached small model. | Imports, installed SDK declarations and syntax checked; native initialisation and inference unverified. | Cached-model validation copy streamed a response and exited successfully. |
+| 2–3: SDK and chat | SDK manager, model loading, dynamically discovered endpoint and streamed chat ran with the cached small model. | SDK startup and cached-model detection succeeded in isolation. The default chat sample was not run. | Cached-model validation copy streamed a response and exited successfully. |
 | 4: RAG | Sample ran with the cached small model. Output quality was not systematically scored. | Syntax checked; inference unverified. | Cached-model validation copy ran; its response included inaccurate claims, so grounding quality is not established. |
 | 5–6: Agents | Single-agent and multi-agent samples ran with the cached small model. Agent Framework complete and streamed responses were observed; a two-turn session recalled the name supplied in the first turn. | Syntax checked; inference unverified. | Agent Framework complete and streaming calls and the multi-agent workflow completed with the cached-model validation copy. Output quality was not systematically scored. |
-| 7: Zava capstone | Full API pipeline not run end to end. Writer stream cleanup has a focused regression test. | CLI and HTTP pipeline not run end to end. | Console project passed a strict build; pipeline not run. |
+| 7: Zava capstone | Full API pipeline not run end to end. Writer stream cleanup has a focused regression test. | A bounded cached-model CLI copy completed research, product lookup, writing and editing. Default settings were not exercised. | Console project passed a strict build; pipeline not run. |
 | 8: Evaluation | With the cached small model, seven judge results were processed before an invalid response stopped the run. Default-model behaviour and complete scorecards are unverified. | Mocked judge tests passed; live evaluation and scorecard unverified. | A compatibility harness passed 12 judge-parser cases. The cached-model validation copy processed six judge results before an invalid response stopped the run; no complete scorecard was produced. |
 | 9: Whisper | `whisper-tiny` transcribed short audio and, with 30-second chunking, a longer recording through its final sentence. Complete accuracy and default-model behaviour are unverified. | Syntax checked; transcription and long-audio parity unverified. | The validation copy transcribed one WAV with `whisper-tiny`; the transcript contained recognition errors. Default-model and long-audio behaviour remain unverified. |
 | 10: Custom models | Qwen3 conversion, registration and inference were not run. | Custom-model inference not run. | Custom-model inference not run. |
-| 11: Tool calling | The cached model requested `get_weather`; its final answer incorrectly claimed an error. | Two mock-based tests cover the tool-result conversation and a direct answer; live inference unverified. | The validation copy requested `get_weather`, but its final answer incorrectly claimed an error. |
-| 12: Web UI | Full UI and feedback loop not run. The documented revision-path streaming limitation remains. | Full UI and feedback loop not run. | Web project passed a strict build; full UI and feedback loop not run. |
+| 11: Tool calling | The cached model requested `get_weather`; its final answer incorrectly claimed an error. | Two mock-based tests cover the tool-result conversation and a direct answer. An isolated cached-model run made a tool call and its final answer matched the tool result. | The validation copy requested `get_weather`, but its final answer incorrectly claimed an error. |
+| 12: Web UI | Full UI and feedback loop not run. The documented revision-path streaming limitation remains. | A bounded web copy streamed pipeline and partial-writer events. After correcting the UI path, `/` and `/app.js` returned the matching shared files. Browser behaviour and evaluator retries were not checked. | Web project passed a strict build; full UI and feedback loop not run. |
 
 Part 13 and the remaining unmodified workshop content were outside this focused refresh review. A status of “not run” is not a passing result.
 
@@ -179,7 +181,8 @@ Part 13 and the remaining unmodified workshop content were outside this focused 
 | `python -m unittest discover -s python/tests -v` | Seven focused Python tests passed, including judge parsing, long-WAV chunking and writer stream cleanup. |
 | Python compilation | All 18 tracked English-source Python files compiled using isolated, short output paths. |
 | `node --test` on the tool-call and evaluation tests | Four tests passed against an isolated dependency installation; the API responses were mocked. |
-| `node --check` | All 18 JavaScript files passed syntax checks. Sample and capstone startup was blocked because the isolated SDK installation lacked its native core binary. |
+| `node --check` | All 18 JavaScript files passed syntax checks. After restoring the matching native payload into scratch, an isolated SDK probe and selected cached-model runs started successfully. |
+| JavaScript web smoke check | An isolated copy started with `node --no-warnings server.mjs` and a cached model. A bounded `POST /api/article` returned 200 with pipeline and partial-writer events. After the path fix, `GET /` and `GET /app.js` returned 200 and matched the shared UI files; the POST was not repeated. |
 | `dotnet build -warnaserror` | Both capstone projects restored and built after a build-dependency update. The main project restored and built with Agent Framework 1.28.0 and OpenAI 2.15.0. Version 1.29.0 had been selected as the latest stable release but was unavailable from the configured source (`NU1102`); its runtime behaviour was not verified. |
 | `dotnet list csharp/csharp.csproj package --vulnerable --include-transitive --no-restore` | The command reported no vulnerable packages given the current sources. This does not establish that the sources contain a complete advisory database. |
 | Main-project compatibility build | A session-local copy built with the Part 2 catalogue, Part 5 conversation and Part 6 headline snippets using Agent Framework 1.28.0. A separate harness passed 12 judge-parser cases against this copy. |
@@ -216,8 +219,9 @@ No labels, comments, closures, merges or other issue/PR actions were performed. 
 | C2 | Part 10 | The linked Olive recipes repository returned HTTP 404. | Broken link | Low | Replaced the link with reachable Olive documentation; the current Microsoft Learn guide still links to the unavailable repository. An upstream report is a candidate, not filed. | — |
 | C3 | NPU validation script | The script used a hard-coded local checkout path and asserted historical device, version and execution results. | Script | Medium | Fixed the paths and reporting, added a build preflight, and labelled log indicators as inconclusive. The actual NPU run remains blocked. | — |
 | C4 | C# / main project | Agent Framework 1.29.0 was unavailable from the configured package source. | Dependency availability | High | Selected stable 1.28.0; the actual project restored and built, and a cached-model copy exercised the Agent Framework complete and streaming calls. Later releases and default-model runs remain unverified. | — |
-| C5 | JavaScript / all samples and capstone | The isolated SDK installation did not contain its native core binary. | Environment / SDK installation | High | Startup stopped before inference; no public package feed or SDK download script was used. Validate in an approved environment before classifying this as a repository defect. | — |
+| C5 | JavaScript / all samples and capstone | The initial isolated SDK installation did not contain its native core binary. | Environment / SDK installation | High | Restored the SDK's exact native payload versions separately into scratch; SDK startup and selected cached-model runs succeeded without its download script. The default installation and remaining samples remain unverified. | — |
 | C6 | Installation / Windows | Installer 404s were reported for ARM64 and x64. | Model / runtime installation | High | Both historical asset URLs returned HTTP 200 to HEAD; package installation and ARM64 execution were not retested. | #29, #30 |
+| C7 | Part 12 / JavaScript | The web server resolved the shared UI beneath `src` rather than the capstone root, so static requests returned 404. | Broken app | Medium | Corrected the relative UI path; an isolated server returned the matching HTML and JavaScript files. | — |
 
 Historical known issues 1–3 and 5 link to upstream reports closed as completed; those closures do not prove that the current SDK was validated on Snapdragon hardware. The current SDK 2.5.0 package includes `net8.0`, `net9.0` and `netstandard2.0` assemblies. The JavaScript Whisper issue remains unverified and has no confirmed matching issue link.
 
