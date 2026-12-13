@@ -51,13 +51,13 @@ def error_message(error: Exception):
     ).to_json_line()
 
 def send_research(research_result):
-    return json.dumps(("researcher", research_result))
+    return json.dumps(("researcher", research_result)) + "\n"
 
 def send_products(product_result):
-    return json.dumps(("products", product_result))
+    return json.dumps(("products", product_result)) + "\n"
 
 def send_writer(full_result):
-    return json.dumps(("writer", full_result))
+    return json.dumps(("writer", full_result)) + "\n"
 
 def building_agents_message():
     return Message(
@@ -110,7 +110,9 @@ def create(research_context, product_context, assignment_context):
 
     retry_count = 0
     while(str(editor_response["decision"]).lower().startswith("revise")):
-        yield ("message", f"Sending editor feedback ({retry_count + 1})...")
+        yield Message(
+            type="message", message=f"Sending editor feedback ({retry_count + 1})..."
+        ).to_json_line()
 
         # Regenerate with feedback loop
         researchFeedback = editor_response.get("researchFeedback", "No Feedback")[:500]
@@ -135,11 +137,11 @@ def create(research_context, product_context, assignment_context):
         editor_response = editor.edit(processed_writer_result['article'], processed_writer_result["feedback"])
 
         retry_count += 1
-        if retry_count >= 2:
-            break
-
         yield complete_message("editor", editor_response)
         yield complete_message("writer", {"complete": True})
+
+        if retry_count >= 2:
+            break
 
     #these need to be yielded for calling evals from evaluate.evaluate
     yield send_research(research_result)
