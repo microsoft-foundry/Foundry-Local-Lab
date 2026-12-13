@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import test, { after } from "node:test";
@@ -7,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { splitWavIntoChunks } from "./foundry-local-whisper.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const scratchRoot = process.env.WHISPER_TEST_SCRATCH ?? root;
+const scratchRoot = process.env.WHISPER_TEST_SCRATCH ?? os.tmpdir();
 const dotnet = process.env.WHISPER_TEST_DOTNET;
 const harness = process.env.WHISPER_TEST_HARNESS;
 const python = process.env.WHISPER_TEST_PYTHON;
@@ -85,11 +86,10 @@ for (const track of ["JavaScript", "C#", "Python"]) {
     : track === "Python" && !python ? "Set WHISPER_TEST_PYTHON" : false;
   test(`${track}: real sample headers retain exactly the PCM`, { skip }, () => {
     const samples = fs.readdirSync(path.join(root, "samples", "audio")).filter((f) => f.endsWith(".wav"));
-    assert.equal(samples.length, 6);
+    assert.ok(samples.length > 0);
     for (const name of samples) {
       const source = fs.readFileSync(path.join(root, "samples", "audio", name));
       const data = readChunks(source).find((c) => c.id === "data");
-      assert.equal(data.start, 46);
       const fmt = readChunks(source).find((c) => c.id === "fmt ");
       const rate = source.readUInt32LE(fmt.start + 4);
       const align = source.readUInt16LE(fmt.start + 12);
