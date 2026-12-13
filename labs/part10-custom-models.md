@@ -101,7 +101,7 @@ You may encounter references to **Microsoft Olive** as an alternative tool for m
 | **Dependency footprint** | Moderate (PyTorch, Transformers, ONNX Runtime) | Larger (adds Olive framework, optional extras per workflow) |
 | **Foundry Local integration** | Requires compatible assets and registration | Depends on the selected recipe and output format |
 
-> **Note:** Model Builder output and hardware support vary by version and model. The current [Foundry Local compilation guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) uses Olive; check it and the [Olive recipes](https://github.com/microsoft/olive-recipes) for an up-to-date conversion path.
+> **Note:** Model Builder output and hardware support vary by version and model. The current [Foundry Local compilation guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) uses Olive; check it and the [Olive documentation](https://microsoft.github.io/Olive/) for an up-to-date conversion path. The recipe repository linked from the compilation guide was unavailable when checked.
 
 > **Note:** The Qwen3 conversion and subsequent registration in this lab have not been revalidated end to end with the current tools. If they fail, use the current Foundry Local compilation guide and its supported recipe.
 
