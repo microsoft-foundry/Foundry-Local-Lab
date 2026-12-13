@@ -65,6 +65,8 @@ node foundry-local-multi-agent.mjs
 
 Read [`foundry-local-multi-agent.mjs`](../javascript/foundry-local-multi-agent.mjs). It uses three instances of the sample's hand-written `ChatAgent`, not Microsoft Agent Framework. The instances share an OpenAI client pointed at the local service; this multi-agent wrapper does not retain conversation history.
 
+Use Node.js 22 or later, as specified by the workshop's `package.json`.
+
 </details>
 
 <details>
@@ -99,6 +101,54 @@ In Python and JavaScript the hand-offs use the preceding result's `.text`; C# in
 ### Exercise 3 - Add a Fourth Agent
 
 Extend a copy of your chosen sample with a headline writer after the editor call. Give it instructions to propose three distinct headlines and pass it the draft. Use the same construction pattern as the existing agents: Python `Agent(client=client, ...)`, JavaScript `new ChatAgent({ client, modelId: model.id, ... })`, or C# `chatClient.AsAIAgent(...)`.
+
+Insert the matching example after the editor's verdict is printed, but before cleanup. These snippets use the variables already created by the samples; they are not standalone programs.
+
+<details>
+<summary><strong>🐍 Python</strong></summary>
+
+```python
+headline_agent = Agent(
+    client=client,
+    name="HeadlineWriter",
+    instructions="Suggest three distinct headlines for the article.",
+)
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
+```
+
+Keep the snippet inside the existing `try` block so the client is still open.
+
+</details>
+
+<details>
+<summary><strong>📦 JavaScript</strong></summary>
+
+```javascript
+const headlineAgent = new ChatAgent({
+  client,
+  modelId: model.id,
+  name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
+});
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
+```
+
+</details>
+
+<details>
+<summary><strong>💜 C#</strong></summary>
+
+```csharp
+AIAgent headlineAgent = chatClient.AsAIAgent(
+    name: "HeadlineWriter",
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
+Console.WriteLine($"\n--- Headlines ---\n{headlines}");
+```
+
+</details>
 
 **Expected outcome:** The new step prints headline suggestions based on the draft. In the existing sequence, this runs regardless of the editor's verdict. If you want it to run only after acceptance, implement and validate that decision explicitly rather than assuming a text verdict is reliable.
 

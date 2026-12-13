@@ -14,7 +14,7 @@ In [Part 7](part7-zava-creative-writer.md) you explored the Zava Creative Writer
 |-----------|-------------|
 | Serve static files from a backend | Mount an HTML/CSS/JS directory alongside your API route |
 | Consume streaming NDJSON in the browser | Use the Fetch API with `ReadableStream` to read newline-delimited JSON |
-| Unified streaming protocol | Ensure Python, JavaScript, and C# backends emit the same message format |
+| Streaming messages | Compare the backends' progress messages and their known differences |
 | Progressive UI updates | Update agent status badges and stream article text token by token |
 | Add an HTTP layer to a CLI app | Wrap existing orchestrator logic in an Express-style server (JS) or ASP.NET Core minimal API (C#) |
 
@@ -29,11 +29,13 @@ The UI is a single set of static files (`index.html`, `style.css`, `app.js`) sha
 | Route | Method | Purpose |
 |-------|--------|---------|
 | `/` | GET | Serves the static UI |
-| `/api/article` | POST | Runs the multi-agent pipeline and streams NDJSON |
+| `/api/article` | POST | Runs the multi-agent pipeline and streams progress messages |
 
 The front end sends a JSON body and reads the response as newline-delimited JSON (NDJSON). It processes object lines with a `type` field to update the correct panel and ignores other JSON lines:
 
 The request body contains `research`, `products`, and `assignment` string fields. Although the backends set the response media type to `text/event-stream`, they don't use Server-Sent Events framing (`data:` lines and blank-line delimiters).
+
+The Python backend's progress messages mostly use newline-delimited JSON, but its final arrays are not newline-terminated and its revision path can interrupt the stream. The three backends have not been verified to behave identically; see the [Part 7 Python limitation](part7-zava-creative-writer.md) when comparing them.
 
 | Message type | Meaning |
 |-------------|---------|
@@ -75,7 +77,7 @@ Before touching any backend code, take a moment to explore the front end that al
 
 ### How the Stream Reader Works
 
-The key function in `app.js` reads the response body chunk by chunk and splits on newline boundaries:
+The following excerpt from `app.js` reads the response body chunk by chunk and splits on newline boundaries:
 
 ```javascript
 async function readStream(response) {
@@ -88,22 +90,30 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // keep the incomplete trailing line
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON (e.g. tuples from yield)
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-Each parsed message is dispatched to `handleMessage()`, which updates the relevant DOM element based on `msg.type`.
+Each parsed message is dispatched to `handleMessage()`, which updates the relevant DOM element based on `msg.type`. Read the full function in `app.js` to see how it handles the remaining buffer after the stream ends.
 
 ---
 
@@ -137,7 +147,7 @@ uvicorn main:app --reload --port 8000
 
 **1.3** Open your browser at `http://localhost:8000`. You should see the Zava Creative Writer UI with three text fields and a "Generate Article" button.
 
-**1.4** Click **Generate Article** using the default values. Watch the agent status badges change from "Waiting" to "Running" to "Done" as each agent completes its work, and see the article text stream into the output panel token by token.
+**1.4** Click **Generate Article** using the default values. Watch for agent status changes and article text in the output panel. If the editor requests a revision, the Python stream can stop early as described above.
 
 > **Troubleshooting:** If the page shows a JSON response instead of the UI, ensure you are running the updated `main.py` that mounts the static files. The `/api/article` endpoint still works at its original path; the static file mount serves the UI on every other route.
 
@@ -188,7 +198,7 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** Open `http://localhost:3000` in your browser and click **Generate Article**. The same UI works identically against the JavaScript backend.
+**2.3** Open `http://localhost:3000` in your browser and click **Generate Article**. The JavaScript backend serves the same UI; compare its status messages with the Python backend.
 
 **Study the code:** Open `server.mjs` and note the key patterns:
 
@@ -304,7 +314,7 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ### Exercise 4: Explore the Agent Status Badges
 
-Now that you have a working UI, look at how the front end updates the status badges.
+Now that you have explored the UI, look at how the front end updates the status badges. Actual progress depends on the backend, model and stream completing successfully.
 
 **4.1** Open `zava-creative-writer-local/ui/app.js` in your editor.
 

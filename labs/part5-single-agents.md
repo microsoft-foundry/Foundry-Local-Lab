@@ -73,7 +73,7 @@ npm install
 node foundry-local-with-agent.mjs
 ```
 
-Read [`foundry-local-with-agent.mjs`](../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` returns the manager, which starts the web service. The sample loads the model and constructs an OpenAI client using the discovered URL plus `/v1`. Its own `ChatAgent` sends the instructions, saved history, and user message; it saves each turn in an in-memory array.
+Use Node.js 22 or later. Read [`foundry-local-with-agent.mjs`](../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` returns the manager, which starts the web service. The sample loads the model and constructs an OpenAI client using the discovered URL plus `/v1`. Its own `ChatAgent` sends the instructions, saved history, and user message; it saves each turn in an in-memory array.
 
 </details>
 
@@ -113,9 +113,9 @@ Instructions help shape an agent's response. Try one of the following roles by r
 
 ### Exercise 4 - Carry Context Between Turns
 
-An agent's instructions do not automatically mean that independent calls share a conversation. A **session** holds context for a conversation; reuse it for both calls. The workshop's Python and C# single-agent samples do not pass a shared session, so their two calls should not be presented as a memory demonstration.
+An agent's instructions do not automatically mean that independent calls share a conversation. A **session** holds context for a conversation; reuse it for both calls. The workshop's Python and C# single-agent samples do not pass a shared session, so their two calls should not be presented as a memory demonstration. For this exercise, change the agent's instructions to “You are a helpful assistant” before replacing the calls.
 
-In the Python sample, after creating `agent`, replace its two demonstration calls with:
+In the Python sample, after creating `agent`, replace the non-streaming and streaming demonstration blocks inside `try` with:
 
 ```python
 session = agent.create_session()
@@ -125,7 +125,7 @@ second = await agent.run("What is my name?", session=session)
 print(second.text)
 ```
 
-In the C# sample, after creating `joker`, replace its demonstration calls with:
+In the C# sample, after creating `joker`, replace the code from `var prompt` through the streaming output with:
 
 ```csharp
 AgentSession session = await joker.CreateSessionAsync();
@@ -135,13 +135,38 @@ var second = await joker.RunAsync("What is my name?", session);
 Console.WriteLine(second);
 ```
 
-These are additions inside the existing sample methods, not standalone files. The JavaScript single-agent sample already retains `this.history`: call `agent.run()` twice on the same instance, first with “My name is Alex” and then “What is my name?”. Its history is only in memory and is lost when the process ends.
+These are additions inside the existing sample methods, not standalone files. In JavaScript, the single-agent sample already retains `this.history`. Replace its existing `agent.run()` call and print statement, before cleanup, with:
+
+```javascript
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
+```
+
+Both calls use the same agent instance. Its history is only in memory and is lost when the process ends.
 
 **Expected outcome:** The second response can use the name from the first turn. If it doesn't, inspect the messages or session and try again; generated answers aren't deterministic. See [Agent Framework conversations and memory](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
 ### Exercise 5 - Request Structured Output
 
-Ask the agent to return a JSON object with `sentiment` and `summary` fields for a short sentence. Run it several times and inspect the output. Then use your language's JSON parser and handle invalid JSON and missing or unexpected fields before using the result.
+Ask the agent to return a JSON object with `sentiment` and `summary` fields for a short sentence. The following Python exercise builds on the existing single-agent sample: add `import json` near its imports, change the agent instructions to `Return only JSON with string fields sentiment and summary.`, and replace the demonstration calls inside `try` with:
+
+```python
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
+```
+
+In JavaScript or C#, apply the same change to the instructions and use the sample's returned text with `JSON.parse` or `System.Text.Json.JsonDocument.Parse`, respectively. Handle parse errors and check that both fields exist and contain strings before using them. Run the example several times and compare the raw responses if validation fails.
 
 **Expected outcome:** You may get a useful JSON object, but instructions alone do not enforce a schema or guarantee a valid response. Never treat a model's self-reported confidence as a calibrated probability. For supported structured-output options, see the [Agent Framework structured output guide](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 

@@ -380,6 +380,8 @@ Invoke-RestMethod -Uri "http://localhost:5273/v1/chat/completions" `
 
 You can connect to your custom model using exactly the same OpenAI SDK code you used for the built-in models (see [Part 3](part3-sdk-and-apis.md)). The only difference is the model name.
 
+In each example, replace `5273` with the port reported by `foundry server status` in Exercise 8. Keep the service running and the registered model loaded while you make the request.
+
 <details>
 <summary><b>Python</b></summary>
 

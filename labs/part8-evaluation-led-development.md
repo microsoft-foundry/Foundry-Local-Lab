@@ -221,6 +221,8 @@ After running, you will see a scorecard like:
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
+These numbers are illustrative, not expected results. A model can return malformed or unexpected judge output; for example, the Python sample can stop if the judge returns a JSON number instead of the requested object. Scores are not proof of factual accuracy, so inspect the responses and compare them with trusted references.
+
 **Exercises:**
 1. Run the evaluation and note the scores for each variant
 2. Modify the specialised prompt to be even more specific. Does the score improve?

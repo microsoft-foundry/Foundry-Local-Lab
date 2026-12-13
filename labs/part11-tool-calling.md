@@ -128,7 +128,9 @@ Tools are defined using the standard OpenAI function-calling format. Each tool n
 
 ### Exercise 3 — Run the Tool-Calling Examples
 
-Each language sample defines two tools (`get_weather` and `get_population`), sends a question that triggers tool use, executes the tool locally, and sends the result back for a final answer.
+Each language sample defines two tools (`get_weather` and `get_population`), sends a question that may trigger tool use, executes any requested tool locally, and sends the result back for a final answer.
+
+The sample tools return **simulated data**: the weather is hard-coded and population values come from a small lookup table. They don't contact a weather service or retrieve live information. A model may also decline to use a tool or give an inaccurate final answer, so compare its answer with the displayed tool result.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>

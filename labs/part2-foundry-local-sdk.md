@@ -51,7 +51,7 @@ The **control plane** prepares the model: it discovers, downloads, loads, and un
 
 ### Exercise 1: Install the SDK
 
-Use the workshop project's dependency file, rather than combining code from different SDK generations. The projects are being updated independently, so check the files in your checkout for the versions actually installed.
+Use the workshop project's dependency file, rather than combining code from different SDK generations. Check the files in your checkout for the versions actually installed.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
@@ -117,6 +117,32 @@ A **catalogue** lists models available to the SDK; it does not mean every model 
 
 The Python singleton access is part of the current Python API. JavaScript's `create()` returns its manager: `FoundryLocalManager.instance` is not a public JavaScript API in package 1.2.0.
 
+<details>
+<summary><h3>🐍 Python</h3></summary>
+
+Save this example as `inspect_catalog.py` in `python`, then run `python inspect_catalog.py` from that directory:
+
+```python
+from foundry_local_sdk import Configuration, FoundryLocalManager
+
+FoundryLocalManager.initialize(Configuration(app_name="CatalogExercise"))
+manager = FoundryLocalManager.instance
+try:
+    models = manager.catalog.list_models()
+    print(f"Available aliases: {len(models)}")
+    for model in models[:10]:
+        print(model.alias)
+finally:
+    manager.close()
+```
+
+**Expected outcome:** The count and up to ten aliases appear. No model is downloaded by this listing. The manager is closed even if listing fails.
+
+</details>
+
+<details>
+<summary><h3>📘 JavaScript</h3></summary>
+
 Try this complete JavaScript 1.2.0 example after installing the workshop dependencies. Save it as `inspect-catalog.mjs` in `javascript`, then run `node inspect-catalog.mjs`:
 
 ```javascript
@@ -139,7 +165,25 @@ for (const variant of model.variants) {
 
 **Expected outcome:** You see the number of aliases, the selected ID, and the IDs and available metadata for that alias's variants. The number and fields vary by device and catalogue. If that alias is absent, choose one from `foundry model list`. Inspecting the catalogue doesn't download the model. This example follows the [versioned JavaScript model API](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk/js/src/imodel.ts) and [metadata types](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk/js/src/types.ts).
 
-For Python or C#, run your language's catalogue quickstart in the [SDK reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current), then use `foundry model info phi-3.5-mini` and `foundry model list --variants` to inspect metadata without relying on fields from the old `FoundryModelInfo` API.
+</details>
+
+<details>
+<summary><h3>💜 C#</h3></summary>
+
+In [`csharp/BasicChat.cs`](../csharp/BasicChat.cs), insert the following immediately after `var catalog = await manager.GetCatalogAsync(default);`:
+
+```csharp
+var models = await catalog.ListModelsAsync(default);
+Console.WriteLine($"Available aliases: {models.Count}");
+foreach (var entry in models.Take(10))
+    Console.WriteLine(entry.Alias);
+```
+
+Run `dotnet run chat` from `csharp`. **Expected outcome:** The count and up to ten aliases appear before the sample continues to download and load its chosen model. This snippet is an addition to the existing method, not a standalone program.
+
+</details>
+
+To inspect metadata across tracks, use `foundry model info phi-3.5-mini` and `foundry model list --variants` without relying on fields from the old `FoundryModelInfo` API.
 
 ### Exercise 3: Download, Load, and Unload
 
@@ -149,7 +193,7 @@ Now follow the model's journey. A **cache** is storage on disk; loading moves th
 2. Obtain the model object with `manager.catalog.get_model(alias)` in Python, `await manager.catalog.getModel(alias)` in JavaScript, or `await catalog.GetModelAsync(alias)` in C#.
 3. Check that the lookup succeeded. Download if needed, then load it. After use, unload it and clean up resources.
 
-For a complete example including error handling and cleanup, read the matching workshop sample: [`python/foundry-local.py`](../python/foundry-local.py), [`javascript/foundry-local.mjs`](../javascript/foundry-local.mjs), or [`csharp/BasicChat.cs`](../csharp/BasicChat.cs). Part 3 guides you through running it.
+For a complete chat example, read the matching workshop sample: [`python/foundry-local.py`](../python/foundry-local.py), [`javascript/foundry-local.mjs`](../javascript/foundry-local.mjs), or [`csharp/BasicChat.cs`](../csharp/BasicChat.cs). Part 3 guides you through running it. The Python sample uses `finally` for cleanup; the JavaScript and C# samples unload on their normal path, so add error-safe cleanup when adapting them.
 
 | Step | Python | JavaScript | C# |
 |------|--------|------------|----|
@@ -236,7 +280,7 @@ const latest = await catalog.getLatestVersion(model);
 console.log(`Selected: ${model.id}; latest matching version: ${latest.id}`);
 ```
 
-**Expected outcome:** The IDs can match or differ. This checks catalogue metadata; it does not download, load, or upgrade a model. Review the variant, size, licence, and hardware compatibility before choosing a different version. The method is documented in the [versioned catalogue source](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk/js/src/catalog.ts).
+**Expected outcome:** The IDs can match or differ. This checks the SDK's catalogue metadata; it does not force a refresh, download, load, or upgrade a model. Review the variant, size, licence, and hardware compatibility before choosing a different version. The method is documented in the [versioned catalogue source](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk/js/src/catalog.ts).
 
 The old Python `refresh_catalog()`, `is_model_upgradeable()`, and `upgrade_model()` examples belong to a legacy API. The JavaScript 1.2.0 source makes `updateModels()` private, so don't call it directly. For Python, C#, and newer JavaScript releases, check the installed version's [current reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) and migration guide before attempting an explicit refresh or upgrade; this lab does not claim an equivalent public operation without a verified API.
 
