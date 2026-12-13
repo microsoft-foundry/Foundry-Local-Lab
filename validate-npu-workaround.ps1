@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $csproj = Join-Path $PSScriptRoot "csharp\csharp.csproj"
-$samples = @("chat", "agent", "rag", "multi", "eval")
+$samples = @("chat", "agent", "rag", "multi", "eval", "whisper", "toolcall")
 $architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
 $os = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
 
