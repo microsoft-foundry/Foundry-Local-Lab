@@ -31,7 +31,9 @@ The UI is a single set of static files (`index.html`, `style.css`, `app.js`) sha
 | `/` | GET | Serves the static UI |
 | `/api/article` | POST | Runs the multi-agent pipeline and streams NDJSON |
 
-The front end sends a JSON body and reads the response as a stream of newline-delimited JSON messages. Each message has a `type` field that the UI uses to update the correct panel:
+The front end sends a JSON body and reads the response as newline-delimited JSON (NDJSON). It processes object lines with a `type` field to update the correct panel and ignores other JSON lines:
+
+The request body contains `research`, `products`, and `assignment` string fields. Although the backends set the response media type to `text/event-stream`, they don't use Server-Sent Events framing (`data:` lines and blank-line delimiters).
 
 | Message type | Meaning |
 |-------------|---------|
@@ -52,7 +54,9 @@ The front end sends a JSON body and reads the response as a stream of newline-de
 ## Prerequisites
 
 - Complete [Part 7: Zava Creative Writer](part7-zava-creative-writer.md)
-- Foundry Local CLI installed and the `phi-3.5-mini` model downloaded
+- A supported Foundry Local platform: Windows 11, version 24H2 (build 26100) or later, or macOS/Linux on a supported architecture. See the [Foundry Local SDK reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) for platform details.
+- The runtime for the backend you plan to run: **Python 3.11–3.14**, **Node.js 22 or later**, or the **.NET 10 SDK**.
+- Internet access and enough disk space for the first run. Each backend uses the SDK to download `phi-3.5-mini` if it isn't already cached; installing the Foundry Local CLI or pre-downloading the model isn't required.
 - A modern web browser (Chrome, Edge, Firefox, or Safari)
 
 ---

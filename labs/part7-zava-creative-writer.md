@@ -2,7 +2,7 @@
 
 # Part 7: Zava Creative Writer - Capstone Application
 
-> **Goal:** Explore a production-style multi-agent application where four specialised agents collaborate to produce magazine-quality articles for Zava Retail DIY - running entirely on your device with Foundry Local.
+> **Goal:** Explore a multi-agent application where four specialised agents collaborate to draft articles for Zava Retail DIY using a local model.
 
 This is the **capstone lab** of the workshop. It brings together everything you have learned - SDK integration (Part 3), retrieval from local data (Part 4), agent personas (Part 5), and multi-agent orchestration (Part 6) - into a complete application available in **Python**, **JavaScript**, and **C#**.
 
@@ -12,12 +12,12 @@ This is the **capstone lab** of the workshop. It brings together everything you 
 
 | Concept | Where in the Zava Writer |
 |---------|----------------------------|
-| 4-step model loading | Shared config module bootstraps Foundry Local |
+| Model preparation | Shared configuration selects, downloads, and loads a local model |
 | RAG-style retrieval | Product agent searches a local catalog |
 | Agent Specialisation | 4 agents with distinct system prompts |
 | Streaming output | Writer yields tokens in real-time |
 | Structured hand-offs | Researcher → JSON, Editor → JSON decision |
-| Feedback loops | Editor can trigger re-execution (max 2 retries) |
+| Feedback loops | Editor can request up to two revisions |
 
 ---
 
@@ -45,12 +45,15 @@ The Zava Creative Writer uses a **sequential pipeline with evaluator-driven feed
    - `"accept"` → pipeline completes
    - `"revise"` → feedback is sent back to the Researcher and Writer (max 2 retries)
 
+> **Important:** The researcher generates notes using the model; it does not search the web or verify sources. Check all facts and citations before using an article. The editor's verdict is also model-generated and does not guarantee quality.
+
 ---
 
 ## Prerequisites
 
 - Complete [Part 6: Multi-Agent Workflows](part6-multi-agent-workflows.md)
-- Foundry Local CLI installed and `phi-3.5-mini` model downloaded
+- A supported device and enough disk space for the `phi-3.5-mini` model, which the samples download if needed
+- Python 3.11–3.14 for the Python service; Node.js 22 or later for JavaScript; or the .NET 10 SDK for C#
 
 ---
 
@@ -63,19 +66,22 @@ Choose your language and run the application:
 <details>
 <summary><strong>🐍 Python - FastAPI Web Service</strong></summary>
 
-The Python version runs as a **web service** with a REST API, demonstrating how to build a production backend.
+The Python version runs as a local **web service** with a REST API. It is a workshop example, not a production-hardened backend.
 
-**Setup:**
+**Setup (macOS/Linux):**
 ```bash
 cd zava-creative-writer-local/src/api
 python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
 source venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-pip install -r requirements.txt
+**Setup (Windows PowerShell):**
+```powershell
+cd zava-creative-writer-local\src\api
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 **Run:**
@@ -83,9 +89,9 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-**Test it:**
+**Test it from another terminal (bash):**
 ```bash
-curl -X POST http://localhost:8000/api/article \
+curl --no-buffer -X POST http://localhost:8000/api/article \
   -H "Content-Type: application/json" \
   -d '{
     "research": "DIY home improvement trends",
@@ -94,7 +100,17 @@ curl -X POST http://localhost:8000/api/article \
   }'
 ```
 
-The response streams back as newline-delimited JSON messages showing each agent's progress.
+**Test it from another terminal (PowerShell):**
+```powershell
+$body = @{
+    research = "DIY home improvement trends"
+    products = "power tools and paints"
+    assignment = "Write an article about weekend renovation projects for DIY enthusiasts"
+} | ConvertTo-Json
+Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/article -ContentType "application/json" -Body $body
+```
+
+The endpoint declares `text/event-stream` and emits progress mainly as newline-delimited JSON; PowerShell may buffer the response. The final JSON arrays are not newline-terminated, and the current retry path yields a tuple rather than a JSON line, so a revision can interrupt the stream. Treat this as a workshop limitation rather than assuming every response completes.
 
 </details>
 
@@ -115,7 +131,7 @@ node main.mjs
 ```
 
 You will see:
-1. Foundry Local model loading (with progress bar if downloading)
+1. Foundry Local model download and loading status
 2. Each agent executing in sequence with status messages
 3. The article streamed to the console in real time
 4. The editor's accept/revise decision
@@ -151,7 +167,7 @@ Each language implementation has the same logical components. Compare the struct
 **Python** (`src/api/`):
 | File | Purpose |
 |------|---------|
-| `foundry_config.py` | Shared Foundry Local manager, model, and client (4-step init) |
+| `foundry_config.py` | Shared Foundry Local manager, model, and client |
 | `orchestrator.py` | Pipeline coordination with feedback loop |
 | `main.py` | FastAPI endpoints (`POST /api/article`) |
 | `agents/researcher/researcher.py` | LLM-based research with JSON output |
@@ -162,7 +178,7 @@ Each language implementation has the same logical components. Compare the struct
 **JavaScript** (`src/javascript/`):
 | File | Purpose |
 |------|---------|
-| `foundryConfig.mjs` | Shared Foundry Local config (4-step init with progress bar) |
+| `foundryConfig.mjs` | Shared Foundry Local config and download status |
 | `main.mjs` | Orchestrator + CLI entry point |
 | `researcher.mjs` | LLM-based research agent |
 | `product.mjs` | LLM query generation + keyword search |
@@ -174,7 +190,7 @@ Each language implementation has the same logical components. Compare the struct
 | File | Purpose |
 |------|---------|
 | `Program.cs` | Complete pipeline: model loading, agents, orchestrator, feedback loop |
-| `ZavaCreativeWriter.csproj` | .NET 9 project with Foundry Local + OpenAI packages |
+| `ZavaCreativeWriter.csproj` | .NET 10 project with Foundry Local + OpenAI packages |
 
 > **Design note:** Python separates each agent into its own file/directory (good for larger teams). JavaScript uses one module per agent (good for medium projects). C# keeps everything in a single file with local functions (good for self-contained examples). In production, choose the pattern that fits your team's conventions.
 
@@ -188,31 +204,24 @@ Every agent in the pipeline shares a single Foundry Local model client. Study ho
 <summary><strong>🐍 Python - foundry_config.py</strong></summary>
 
 ```python
-from foundry_local import FoundryLocalManager
+import openai
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 MODEL_ALIAS = "phi-3.5-mini"
-
-# Step 1: Create manager and start the Foundry Local service
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Step 2: Check if the model is already downloaded
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(MODEL_ALIAS)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if not is_cached:
-    manager.download_model(MODEL_ALIAS)
-
-# Step 3: Load the model into memory
-manager.load_model(MODEL_ALIAS)
-model_id = manager.get_model_info(MODEL_ALIAS).id
-
-# Shared OpenAI client
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
+FoundryLocalManager.initialize(Configuration(app_name="zava-creative-writer"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model(MODEL_ALIAS)
+if model is None:
+    raise RuntimeError(f"Model not found in catalog: {MODEL_ALIAS}")
+if not model.is_cached:
+    model.download()
+model.load()
+manager.start_web_service()
+model_id = model.id
+client = openai.OpenAI(base_url=f"{manager.urls[0]}/v1", api_key="not-required")
 ```
 
-All agents import `from foundry_config import client, model_id`.
+This excerpt shows how the alias becomes a loaded model and a local HTTP client. All agents import `client` and `model_id`; the full file also handles failed setup and closes the client, service, model, and manager on shutdown.
 
 </details>
 
@@ -223,9 +232,9 @@ All agents import `from foundry_config import client, model_id`.
 import { FoundryLocalManager } from "foundry-local-sdk";
 import { OpenAI } from "openai";
 
-FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const MODEL_ALIAS = "phi-3.5-mini";
+const manager = FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
+manager.startWebService();
 
 // Check cache → download → load (new SDK pattern)
 const catalog = manager.catalog;
@@ -241,7 +250,7 @@ const modelId = model.id;
 export { client, modelId };
 ```
 
-All agents import `{ client, modelId } from "./foundryConfig.mjs"`.
+This excerpt starts the service and prepares a model before constructing the client. All agents import `{ client, modelId } from "./foundryConfig.mjs"`.
 
 </details>
 
@@ -256,6 +265,7 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+// The full sample discovers and, if needed, registers execution providers here.
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);
@@ -272,11 +282,11 @@ var chatClient = new OpenAIClient(key, new OpenAIClientOptions
 }).GetChatClient(catalogModel.Id);
 ```
 
-The `chatClient` is then passed to all agent functions in the same file.
+The agent functions use the shared `chatClient` in the same file. The full sample also discovers execution providers, which are runtime components that can enable hardware acceleration.
 
 </details>
 
-> **Key pattern:** The model loading pattern (start service → check cache → download → load) ensures the user sees clear progress and the model is only downloaded once. This is a best practice for any Foundry Local application.
+> **Key pattern:** Select a model, download it if necessary, and load it before sending requests. The Python sample starts its web service after loading; the JavaScript and C# samples start theirs first. Each uses the dynamically assigned service URL.
 
 ---
 
@@ -284,7 +294,7 @@ The `chatClient` is then passed to all agent functions in the same file.
 
 The feedback loop is what makes this pipeline "smart" - the Editor can send work back for revision. Trace the logic:
 
-```
+```text
 Orchestrator:
   1. researcher.research(topic, "No Feedback")    ← first pass
   2. product.findProducts(productContext)
@@ -341,9 +351,9 @@ Extend the pipeline with a new agent. Some ideas:
 
 ---
 
-## How Foundry Local and the Agent Framework Work Together
+## How Foundry Local and the Agents Work Together
 
-This application demonstrates the recommended pattern for building multi-agent systems with Foundry Local:
+This application uses ordinary chat calls and focused prompts to create specialised agents. The orchestration is written in the application, not provided by an agent framework:
 
 | Layer | Component | Role |
 |-------|-----------|------|
@@ -351,9 +361,8 @@ This application demonstrates the recommended pattern for building multi-agent s
 | **Client** | OpenAI SDK | Sends chat completions to the local endpoint |
 | **Agent** | System prompt + chat call | specialised behaviour through focused instructions |
 | **Orchestrator** | Pipeline coordinator | Manages data flow, sequencing, and feedback loops |
-| **Framework** | Microsoft Agent Framework | Provides the `ChatAgent` abstraction and patterns |
 
-The key insight: **Foundry Local replaces the cloud backend, not the application architecture.** The same agent patterns, orchestration strategies, and structured hand-offs that work with cloud-hosted models work identically with local models — you just point the client at the local endpoint instead of an Azure endpoint.
+The key insight: the same broad orchestration ideas can be used with a local endpoint. Model capabilities, output quality, and supported APIs can differ from a cloud service. For a separate framework-based approach, see [Foundry Local with Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 ---
 
@@ -361,13 +370,13 @@ The key insight: **Foundry Local replaces the cloud backend, not the application
 
 | Concept | What You Learned |
 |---------|-----------------|
-| Production architecture | How to structure a multi-agent app with shared config and separate agents |
-| 4-step model loading | Best practice for initialising Foundry Local with user-visible progress |
+| Application architecture | How to structure a multi-agent example with shared config and separate agents |
+| Model preparation | How to select, cache, load, and connect to a model |
 | Agent Specialisation | Each of 4 agents has focused instructions and a specific output format |
 | Streaming generation | Writer yields tokens in real time, enabling responsive UIs |
-| Feedback loops | Editor-driven retry improves output quality without human intervention |
+| Feedback loops | Editor-driven retry can request revisions, but output still needs review |
 | Cross-language patterns | Same architecture works in Python, JavaScript, and C# |
-| Local = production-ready | Foundry Local serves the same OpenAI-compatible API used in cloud deployments |
+| Local API | Foundry Local provides an OpenAI-compatible endpoint for local inference |
 
 ---
 

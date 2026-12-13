@@ -2,7 +2,7 @@
 
 Issues encountered while building and testing this workshop on a **Snapdragon X Elite (ARM64)** device running Windows, with Foundry Local SDK v0.9.0, CLI v0.8.117, and .NET SDK 10.0.
 
-> **Last validated:** 2026-03-11
+> **Last hardware validation:** 2026-03-11. These reports describe the versions listed below, not necessarily the current SDK. They have not yet been revalidated on Snapdragon hardware after the SDK migration. In JavaScript SDK 1.2.x, `completeStreamingChat()` returns an async iterable rather than the callback used by the earlier SDK.
 
 ---
 
@@ -32,14 +32,14 @@ onnxruntime cpuid_info warning: Unknown CPU vendor. cpuinfo_vendor value: 0
 **Status:** Open (intermittent)
 **Severity:** Critical (crash)
 **Component:** Foundry Local C# SDK + Microsoft Agent Framework
-**Reproduction:** Run `dotnet run agent` — crashes immediately after model load
+**Historical reproduction:** With the versions listed below, `dotnet run agent` crashed immediately after model load.
 
 ```
 System.NullReferenceException: Object reference not set to an instance of an object.
    at Examples.SingleAgent.RunAsync() in SingleAgent.cs:line 37
 ```
 
-**Context:** Line 37 calls `model.IsCachedAsync(default)`. The crash occurred on the first run of the agent after a fresh `foundry service stop`. Subsequent runs with the same code succeeded.
+**Context:** In the historical version, line 37 called `model.IsCachedAsync(default)`. The crash occurred on the first run after stopping the service. Subsequent runs with the same code succeeded. The sample and CLI commands have since changed; the current version still needs hardware validation.
 
 **Impact:** Intermittent — suggests a race condition in the SDK's service initialisation or catalog query. The `GetModelAsync()` call may return before the service is fully ready.
 
@@ -92,7 +92,7 @@ However, users must remember the `-r` flag every time, which is easy to forget.
 **Status:** Open (regression — worsened since initial report)
 **Severity:** Major
 **Component:** JavaScript Whisper implementation (`foundry-local-whisper.mjs`) / `model.createAudioClient()`
-**Reproduction:** Run `node foundry-local-whisper.mjs` — all audio files return empty or binary output instead of text transcription
+**Historical reproduction:** With JavaScript SDK v0.9.x, `node foundry-local-whisper.mjs` returned empty or binary output instead of text transcription.
 
 ```
 ============================================================
@@ -102,15 +102,15 @@ File: zava-product-description.wav
 (1.2s)
 ```
 
-Originally only the 5th audio file returned empty; as of v0.9.x, all 5 files return a single byte (`\ufffd`) instead of transcribed text. The Python Whisper implementation using the OpenAI SDK transcribes the same files correctly.
+Originally only the 5th audio file returned empty; as of v0.9.x, all 5 files returned a single byte (`\ufffd`) instead of transcribed text. This comparison predates the current Python audio-session migration; both current implementations need validation on the same files.
 
 **Expected:** `createAudioClient()` should return text transcription matching the Python/C# implementations.
 
 ---
 
-## 5. C# SDK Only Ships net8.0 — No Official .NET 9 or .NET 10 Target
+## 5. Historical C# SDK 0.9.0 Target Framework
 
-**Status:** Open
+**Status:** Historical SDK 0.9.0 observation; current SDK not yet revalidated
 **Severity:** Documentation gap
 **Component:** `Microsoft.AI.Foundry.Local` NuGet package v0.9.0
 **Install command:** `dotnet add package Microsoft.AI.Foundry.Local`
@@ -135,37 +135,7 @@ No `net9.0` or `net10.0` TFM is included. By contrast, the companion package `Mi
 
 The net8.0 assembly loads on newer runtimes through .NET's forward-compatibility mechanism, so the build succeeds. However, this is undocumented and untested by the SDK team.
 
-### Why the Samples Target net9.0
-
-1. **.NET 9 is the latest stable release** — most workshop participants will have it installed
-2. **Forward compatibility works** — the net8.0 assembly in the NuGet package runs on the .NET 9 runtime without issues
-3. **.NET 10 (preview/RC)** is too new to target in a workshop that should work for everyone
-
-**Expected:** Future SDK releases should consider adding `net9.0` and `net10.0` TFMs alongside `net8.0` to match the pattern used by `Microsoft.Agents.AI.OpenAI` and to provide validated support for newer runtimes.
-
----
-
-## 6. JavaScript ChatClient Streaming Uses Callbacks, Not Async Iterators
-
-**Status:** Open
-**Severity:** Documentation gap
-**Component:** `foundry-local-sdk` JavaScript v0.9.x — `ChatClient.completeStreamingChat()`
-
-The `ChatClient` returned by `model.createChatClient()` provides a `completeStreamingChat()` method, but it uses a **callback pattern** rather than returning an async iterable:
-
-```javascript
-// ❌ This does NOT work — throws "stream is not async iterable"
-for await (const chunk of chatClient.completeStreamingChat(messages)) { ... }
-
-// ✅ Correct pattern — pass a callback
-await chatClient.completeStreamingChat(messages, (chunk) => {
-  process.stdout.write(chunk.choices?.[0]?.delta?.content ?? "");
-});
-```
-
-**Impact:** Developers familiar with the OpenAI SDK's async iteration pattern (`for await`) will encounter confusing errors. The callback must be a valid function or the SDK throws "Callback must be a valid function."
-
-**Expected:** Document the callback pattern in the SDK reference. Alternatively, support the async iterable pattern for consistency with the OpenAI SDK.
+The workshop now targets .NET 10 and uses a newer SDK. The table records the earlier tests and should not be taken as validation of the current package on those platforms.
 
 ---
 

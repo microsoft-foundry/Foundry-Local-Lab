@@ -60,8 +60,9 @@ And returns a structured score. This mirrors the Editor pattern from Part 7 but 
 
 | Requirement | Details |
 |-------------|---------|
-| **Foundry Local CLI** | Installed with a model downloaded |
-| **Language runtime** | **Python 3.9+** and/or **Node.js 18+** and/or **.NET 9+ SDK** |
+| **Foundry Local SDK** | The samples use the SDK directly; installing the Foundry Local CLI is optional. They download `phi-3.5-mini` when it isn't already cached, so allow internet access and enough disk space on the first run. |
+| **Supported platform** | Windows 11, version 24H2 (build 26100) or later; the SDK also supports macOS and Linux on supported architectures. See the [Foundry Local SDK reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) for platform details. |
+| **Language runtime** | Use the runtime for your chosen track: **Python 3.11–3.14**, **Node.js 22 or later**, or the **.NET 10 SDK**. |
 | **Completed** | [Part 5: Single Agents](part5-single-agents.md) and [Part 6: Multi-Agent Workflows](part6-multi-agent-workflows.md) |
 
 ---

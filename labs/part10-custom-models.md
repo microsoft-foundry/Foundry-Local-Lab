@@ -2,15 +2,15 @@
 
 # Part 10: Using Custom or Hugging Face Models with Foundry Local
 
-> **Goal:** Compile a Hugging Face model into the optimised ONNX format that Foundry Local requires, configure it with a chat template, add it to the local cache, and run inference against it using the CLI, REST API, and OpenAI SDK.
+> **Goal:** Explore how to compile a compatible Hugging Face model into ONNX format, register it with Foundry Local, and use the CLI and an OpenAI-compatible API.
 
 ## Overview
 
-Foundry Local ships with a curated catalogue of pre-compiled models, but you are not limited to that list. Any transformer-based language model available on [Hugging Face](https://huggingface.co/) (or stored locally in PyTorch / Safetensors format) can be compiled into an optimised ONNX model and served through Foundry Local.
+Foundry Local ships with a catalogue of pre-compiled models, but you are not limited to that list. Some language models available on [Hugging Face](https://huggingface.co/) or stored locally in PyTorch / Safetensors format can be converted into a compatible ONNX Runtime GenAI model. Support depends on the model architecture, conversion tools and target hardware.
 
-The compilation pipeline uses the **ONNX Runtime GenAI Model Builder**, a command-line tool included with the `onnxruntime-genai` package. The model builder handles the heavy lifting: downloading the source weights, converting them to ONNX format, applying quantisation (int4, fp16, bf16), and emitting the configuration files (including the chat template and tokeniser) that Foundry Local expects.
+The exercises below explore the **ONNX Runtime GenAI Model Builder**. Microsoft also documents [Olive for model compilation](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) and recommends checking current model-specific recipes. Conversion commands and supported architectures can change between releases.
 
-In this lab you will compile **Qwen/Qwen3-0.6B** from Hugging Face, register it with Foundry Local, and chat with it entirely on your device.
+This lab uses **Qwen/Qwen3-0.6B** from Hugging Face as an example. The example requires a model download and has not been revalidated with every current model-builder release. If conversion fails, consult the current [Foundry Local compilation guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) and the model's recipe before continuing.
 
 ---
 
@@ -22,8 +22,8 @@ By the end of this lab you will be able to:
 - Install the ONNX Runtime GenAI model builder
 - Compile a Hugging Face model to optimised ONNX format with a single command
 - Understand the key compilation parameters (execution provider, precision)
-- Create the `inference_model.json` chat-template configuration file
-- Add a compiled model to the Foundry Local cache
+- Create model metadata for SDK cache discovery
+- Register a compatible compiled model with the Foundry Local CLI
 - Run inference against the custom model using the CLI, REST API, and OpenAI SDK
 
 ---
@@ -33,7 +33,7 @@ By the end of this lab you will be able to:
 | Requirement | Details |
 |-------------|---------|
 | **Foundry Local CLI** | Installed and on your `PATH` ([Part 1](part1-getting-started.md)) |
-| **Python 3.10+** | Required by the ONNX Runtime GenAI model builder |
+| **Python 3.11–3.14** | The workshop's supported Python range; the builder also has its own version requirements |
 | **pip** | Python package manager |
 | **Disk space** | At least 5 GB free for the source and compiled model files |
 | **Hugging Face account** | Some models require you to accept a licence before downloading. Qwen3-0.6B uses the Apache 2.0 licence and is freely available. |
@@ -93,15 +93,17 @@ You may encounter references to **Microsoft Olive** as an alternative tool for m
 | **Package** | `onnxruntime-genai` | `olive-ai` |
 | **Primary purpose** | Convert and quantise generative AI models for ONNX Runtime GenAI inference | End-to-end model optimisation framework supporting many backends and hardware targets |
 | **Ease of use** | Single command — one-step conversion + quantisation | Workflow-based — configurable multi-pass pipelines with YAML/JSON |
-| **Output format** | ONNX Runtime GenAI format (ready for Foundry Local) | Generic ONNX, ONNX Runtime GenAI, or other formats depending on workflow |
+| **Output format** | ONNX Runtime GenAI format | Generic ONNX, ONNX Runtime GenAI, or other formats depending on workflow |
 | **Hardware targets** | CPU, CUDA, DirectML, TensorRT RTX, WebGPU | CPU, CUDA, DirectML, TensorRT, Qualcomm QNN, and more |
 | **Quantisation options** | int4, int8, fp16, fp32 | int4 (AWQ, GPTQ, RTN), int8, fp16, plus graph optimisations, layer-wise tuning |
 | **Model scope** | Generative AI models (LLMs, SLMs) | Any ONNX-convertible model (vision, NLP, audio, multimodal) |
 | **Best for** | Quick single-model compilation for local inference | Production pipelines needing fine-grained optimisation control |
 | **Dependency footprint** | Moderate (PyTorch, Transformers, ONNX Runtime) | Larger (adds Olive framework, optional extras per workflow) |
-| **Foundry Local integration** | Direct — output is immediately compatible | Requires `--use_ort_genai` flag and additional configuration |
+| **Foundry Local integration** | Requires compatible assets and registration | Depends on the selected recipe and output format |
 
-> **Why this lab uses the Model Builder:** For the task of compiling a single Hugging Face model and registering it with Foundry Local, the Model Builder is the simplest and most reliable path. It produces the exact output format Foundry Local expects in a single command. If you later need advanced optimisation features — such as accuracy-aware quantisation, graph surgery, or multi-pass tuning — Olive is a powerful option to explore. See the [Microsoft Olive documentation](https://microsoft.github.io/Olive/) for more details.
+> **Note:** Model Builder output and hardware support vary by version and model. The current [Foundry Local compilation guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) uses Olive; check it and the [Olive recipes](https://github.com/microsoft/olive-recipes) for an up-to-date conversion path.
+
+> **Note:** The Qwen3 conversion and subsequent registration in this lab have not been revalidated end to end with the current tools. If they fail, use the current Foundry Local compilation guide and its supported recipe.
 
 ---
 
@@ -124,6 +126,8 @@ python -m onnxruntime_genai.models.builder --help
 You should see help output listing parameters such as `-m` (model name), `-o` (output path), `-p` (precision), and `-e` (execution provider).
 
 > **Note:** The model builder depends on PyTorch, Transformers, and several other packages. The installation may take a few minutes.
+
+Download models only from sources you trust and check their licences. The builder's `hf_remote=true` option permits model-provided code to run; leave it disabled unless you've reviewed and trust that code. See the [builder documentation](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md).
 
 ---
 
@@ -161,7 +165,7 @@ python -m onnxruntime_genai.models.builder `
 | `-e` | ONNX Runtime execution provider (target hardware) | `cpu` |
 | `--extra_options hf_token=false` | Skips Hugging Face authentication (fine for public models) | `hf_token=false` |
 
-> **How long does this take?** Compilation time depends on your hardware and the model size. For Qwen3-0.6B with int4 quantisation on a modern CPU, expect roughly 5 to 15 minutes. Larger models take proportionally longer.
+Compilation time and memory use depend on the hardware, model, and builder version.
 
 Once the command completes you should see a `models/qwen3` directory containing the compiled model files. Verify the output:
 
@@ -169,12 +173,7 @@ Once the command completes you should see a `models/qwen3` directory containing 
 ls models/qwen3
 ```
 
-You should see files including:
-- `model.onnx` and `model.onnx.data` — the compiled model weights
-- `genai_config.json` — ONNX Runtime GenAI configuration
-- `chat_template.jinja` — the model's chat template (auto-generated)
-- `tokenizer.json`, `tokenizer_config.json` — tokeniser files
-- Other vocabulary and configuration files
+Check for `genai_config.json`, ONNX model assets, and tokenizer configuration. Names and supporting files can differ by model and builder version.
 
 ---
 
@@ -205,20 +204,22 @@ python -m onnxruntime_genai.models.builder \
 
 #### Precision Trade-offs
 
-| Precision | Size | Speed | Quality |
-|-----------|------|-------|---------|
-| `fp32` | Largest | Slowest | Highest accuracy |
-| `fp16` | Large | Fast (GPU) | Very good accuracy |
-| `int8` | Small | Fast | Slight accuracy loss |
-| `int4` | Smallest | Fastest | Moderate accuracy loss |
+| Precision | Size | Considerations |
+|-----------|------|----------------|
+| `fp32` | Larger | Baseline; compare on your hardware |
+| `fp16` | Smaller than fp32 | Often suited to supported GPU hardware |
+| `int8` | Smaller weights | Measure quality and speed for your model |
+| `int4` | Smaller weights | Measure quality and speed for your model |
 
-For most local development, `int4` on CPU provides the best balance of speed and resource usage. For production-quality output, `fp16` on a CUDA GPU is recommended.
+Quantisation can affect quality and performance differently across models and devices. Benchmark the choices that your model and execution provider support.
+
+For supported CUDA configurations, the builder also exposes `--extra_options use_cuda_bf16=true` for BF16 input and output types. Check the [builder reference](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md) for model and version constraints; BF16 isn't a universal replacement for the `-p` values above.
 
 ---
 
-### Exercise 4: Create the Chat Template Configuration
+### Exercise 4: Inspect model configuration
 
-The model builder automatically generates a `chat_template.jinja` file and a `genai_config.json` file in the output directory. However, Foundry Local also needs an `inference_model.json` file to understand how to format prompts for your model. This file defines the model name and the prompt template that wraps user messages in the correct special tokens.
+The compiled directory should include `genai_config.json` and the model's tokenizer and chat-template files. The exact files and template format depend on the model and conversion tool. Check the [current compilation guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) if the output differs.
 
 #### Step 1: Inspect the Compiled Output
 
@@ -228,74 +229,35 @@ List the contents of the compiled model directory:
 ls models/qwen3
 ```
 
-You should see files such as:
-- `model.onnx` and `model.onnx.data` — the compiled model weights
-- `genai_config.json` — ONNX Runtime GenAI configuration (auto-generated)
-- `chat_template.jinja` — the model's chat template (auto-generated)
-- `tokenizer.json`, `tokenizer_config.json` — tokeniser files
-- Various other configuration and vocabulary files
+Check for the generated ONNX assets, `genai_config.json`, and tokenizer files. A separate chat-template file may not be present.
 
-#### Step 2: Generate the inference_model.json File
+#### Step 2: Create metadata for SDK cache discovery
 
-The `inference_model.json` file tells Foundry Local how to format prompts. Create a Python script called `generate_chat_template.py` **in the repository root** (the same directory that contains your `models/` folder):
+The current compilation guide uses an `inference_model.json` file to name a compiled model for SDK cache discovery. Create a Python script called `generate_model_metadata.py` **in the repository root**:
 
 ```python
-"""Generate an inference_model.json chat template for Foundry Local."""
-
 import json
-from transformers import AutoTokenizer
+from pathlib import Path
 
-MODEL_PATH = "models/qwen3"
-
-tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
-
-# Build a minimal conversation to extract the chat template
-messages = [
-    {"role": "system", "content": "{Content}"},
-    {"role": "user", "content": "{Content}"},
-]
-
-prompt_template = tokenizer.apply_chat_template(
-    messages,
-    tokenize=False,
-    add_generation_prompt=True,
-    enable_thinking=False,
+metadata_path = Path("models/qwen3/inference_model.json")
+metadata_path.write_text(
+    json.dumps({"Name": "qwen3-workshop:1"}, indent=2),
+    encoding="utf-8",
 )
-
-# Build the inference_model.json structure
-inference_model = {
-    "Name": "qwen3-0.6b",
-    "PromptTemplate": {
-        "assistant": "{Content}",
-        "prompt": prompt_template,
-    },
-}
-
-output_path = f"{MODEL_PATH}/inference_model.json"
-with open(output_path, "w", encoding="utf-8") as f:
-    json.dump(inference_model, f, indent=2, ensure_ascii=False)
-
-print(f"Chat template written to {output_path}")
-print(json.dumps(inference_model, indent=2))
+print(f"Model metadata written to {metadata_path}")
 ```
 
 Run the script from the repository root:
 
 ```bash
-python generate_chat_template.py
+python generate_model_metadata.py
 ```
 
-> **Note:** The `transformers` package was already installed as a dependency of `onnxruntime-genai`. If you see an `ImportError`, run `pip install transformers` first.
-
-The script produces an `inference_model.json` file inside the `models/qwen3` directory. The file tells Foundry Local how to wrap user input in the correct special tokens for Qwen3.
-
-> **Important:** The `"Name"` field in `inference_model.json` (set to `qwen3-0.6b` in this script) is the **model alias** you will use in all subsequent commands and API calls. If you change this name, update the model name in Exercises 6–10 accordingly.
+The `Name` identifies the compiled model for the SDK cache example. The CLI registration in Exercise 6 also uses this unique name to avoid confusing it with the catalogue's `qwen3-0.6b` model.
 
 #### Step 3: Verify the Configuration
 
-Open `models/qwen3/inference_model.json` and confirm it contains a `Name` field and a `PromptTemplate` object with `assistant` and `prompt` keys. The prompt template should include special tokens such as `<|im_start|>` and `<|im_end|>` (the exact tokens depend on the model's chat template).
-
-> **Manual alternative:** If you prefer not to run the script, you can create the file manually. The key requirement is that the `prompt` field contains the model's full chat template with `{Content}` as a placeholder for the user's message.
+Open `models/qwen3/inference_model.json` and confirm that it contains the `Name` field. The model's tokenizer and chat-template files are separate from this metadata.
 
 ---
 
@@ -307,7 +269,7 @@ The model builder places all compiled files directly into the output directory y
 ls models/qwen3
 ```
 
-The directory should contain the following files:
+The directory may contain files like these; names and supporting assets depend on the builder and model:
 
 ```
 models/
@@ -317,42 +279,37 @@ models/
     tokenizer.json
     tokenizer_config.json
     genai_config.json
-    chat_template.jinja
-    inference_model.json      (created in Exercise 4)
-    vocab.json
-    merges.txt
-    special_tokens_map.json
-    added_tokens.json
+    inference_model.json      (metadata created in Exercise 4)
 ```
 
-> **Note:** Unlike some other compilation tools, the model builder does not create nested subdirectories. All files sit directly in the output folder, which is exactly what Foundry Local expects.
+The CLI requires a compatible directory containing `genai_config.json` and its model assets.
 
 ---
 
-### Exercise 6: Add the Model to the Foundry Local Cache
+### Exercise 6: Register the model with the CLI
 
-Tell Foundry Local where to find your compiled model by adding the directory to its cache:
-
-```bash
-foundry cache cd models/qwen3
-```
-
-Verify that the model appears in the cache:
+Register the compiled folder using a distinct model ID. Registration references the existing files; it doesn't copy them into the cache:
 
 ```bash
-foundry cache ls
+foundry model register models/qwen3 qwen3-workshop:1 --task chat-completion --device cpu
 ```
 
-You should see your custom model listed alongside any previously cached models (such as `phi-3.5-mini` or `phi-4-mini`).
+Inspect the registered model:
+
+```bash
+foundry model info qwen3-workshop:1
+```
+
+Keep the compiled directory in place while the registration is in use. `foundry cache cd` changes the cache directory; it doesn't register a model.
 
 ---
 
 ### Exercise 7: Run the Custom Model with the CLI
 
-Start an interactive chat session with your newly compiled model (the `qwen3-0.6b` alias comes from the `Name` field you set in `inference_model.json`):
+Start an interactive chat session with the model ID you registered:
 
 ```bash
-foundry model run qwen3-0.6b --verbose
+foundry run qwen3-workshop:1 --verbose
 ```
 
 The `--verbose` flag shows additional diagnostic information, which is helpful when testing a custom model for the first time. If the model loads successfully you will see an interactive prompt. Try a few messages:
@@ -367,10 +324,10 @@ Type `exit` or press `Ctrl+C` to end the session.
 
 > **Troubleshooting:** If the model fails to load, check the following:
 > - The `genai_config.json` file was generated by the model builder.
-> - The `inference_model.json` file exists and is valid JSON.
+> - The compiled folder is still at the path passed to `foundry model register`.
 > - The ONNX model files are in the correct directory.
-> - You have enough available RAM (Qwen3-0.6B int4 needs roughly 1 GB).
-> - Qwen3 is a reasoning model that produces `<think>` tags. If you see `<think>...</think>` prefixed to responses, this is normal behaviour. The prompt template in `inference_model.json` can be adjusted to suppress thinking output.
+> - You have enough available RAM for the model, runtime, and selected execution provider.
+> - If the model emits `<think>...</think>` tags, check its model-specific documentation and chat template for supported thinking settings.
 
 ---
 
@@ -379,14 +336,14 @@ Type `exit` or press `Ctrl+C` to end the session.
 If you exited the interactive session in Exercise 7, the model may no longer be loaded. Start the Foundry Local service and load the model first:
 
 ```bash
-foundry service start
-foundry model load qwen3-0.6b
+foundry server start
+foundry model load qwen3-workshop:1
 ```
 
 Check which port the service is running on:
 
 ```bash
-foundry service status
+foundry server status
 ```
 
 Then send a request (replace `5273` with your actual port if it differs):
@@ -394,7 +351,7 @@ Then send a request (replace `5273` with your actual port if it differs):
 ```bash
 curl -X POST http://localhost:5273/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -d '{"model": "qwen3-0.6b", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
+  -d '{"model": "qwen3-workshop:1", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
 ```
 
 > **Windows note:** The `curl` command above uses bash syntax. On Windows, use the PowerShell `Invoke-RestMethod` cmdlet below instead.
@@ -403,7 +360,7 @@ curl -X POST http://localhost:5273/v1/chat/completions \
 
 ```powershell
 $body = @{
-    model = "qwen3-0.6b"
+    model = "qwen3-workshop:1"
     messages = @(
         @{ role = "user"; content = "What are three interesting facts about honeybees?" }
     )
@@ -437,7 +394,7 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="qwen3-0.6b",
+    model="qwen3-workshop:1",
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "Explain how bees make honey, in three sentences."},
@@ -463,7 +420,7 @@ const client = new OpenAI({
 });
 
 const response = await client.chat.completions.create({
-  model: "qwen3-0.6b",
+  model: "qwen3-workshop:1",
   messages: [
     { role: "system", content: "You are a helpful assistant." },
     { role: "user", content: "Explain how bees make honey, in three sentences." },
@@ -483,15 +440,17 @@ console.log(response.choices[0].message.content);
 ```csharp
 using OpenAI;
 using OpenAI.Chat;
+using System.ClientModel;
 
-var client = new ChatClient(
-    model: "qwen3-0.6b",
+var client = new OpenAIClient(
+    new ApiKeyCredential("foundry-local"),
     new OpenAIClientOptions
     {
         Endpoint = new Uri("http://localhost:5273/v1"),
     });
+var chatClient = client.GetChatClient("qwen3-workshop:1");
 
-var response = await client.CompleteChatAsync(
+var response = await chatClient.CompleteChatAsync(
     new ChatMessage[]
     {
         new SystemChatMessage("You are a helpful assistant."),
@@ -508,210 +467,15 @@ Console.WriteLine(response.Value.Content[0].Text);
 
 </details>
 
-> **Key point:** Because Foundry Local exposes an OpenAI-compatible API, any code that works with the built-in models also works with your custom models. You only need to change the `model` parameter.
+> **Key point:** Compatible registered models use the same local API. Individual models may support different features and request parameters.
 
 ---
 
 ### Exercise 10: Test the Custom Model with the Foundry Local SDK
 
-In earlier labs you used the Foundry Local SDK to start the service, discover the endpoint, and manage models automatically. You can follow exactly the same pattern with your custom-compiled model. The SDK handles service startup and endpoint discovery, so your code does not need to hard-code `localhost:5273`.
+The CLI registration and an SDK-managed model catalogue are separate ways to find a custom model. To explore SDK-managed inference, use the Python, JavaScript or C# examples in the [current compilation guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models#run-the-compiled-model).
 
-> **Note:** Make sure the Foundry Local SDK is installed before running these examples:
-> - **Python:** `pip install foundry-local openai`
-> - **JavaScript:** `npm install foundry-local-sdk openai`
-> - **C#:** Add `Microsoft.AI.Foundry.Local` and `OpenAI` NuGet packages
->
-> Save each script file **in the repository root** (the same directory as your `models/` folder).
-
-<details>
-<summary><b>Python</b></summary>
-
-```python
-"""Test a custom-compiled model using the Foundry Local SDK."""
-
-import sys
-from foundry_local import FoundryLocalManager
-from openai import OpenAI
-
-model_alias = "qwen3-0.6b"
-
-# Step 1: Start the Foundry Local service and load the custom model
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Step 2: Check the cache for the custom model
-cached = manager.list_cached_models()
-print(f"Cached models: {[m.id for m in cached]}")
-
-# Step 3: Load the model into memory
-print(f"Loading model: {model_alias}...")
-manager.load_model(model_alias)
-
-# Step 4: Create an OpenAI client using the SDK-discovered endpoint
-client = OpenAI(
-    base_url=manager.endpoint,
-    api_key=manager.api_key,
-)
-
-# Step 5: Send a streaming chat completion request
-print("\n--- Model Response ---")
-stream = client.chat.completions.create(
-    model=model_alias,
-    messages=[
-        {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": "Explain how bees make honey, in three sentences."},
-    ],
-    temperature=0.7,
-    max_tokens=200,
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-Run it:
-
-```bash
-python foundry_sdk_custom_model.py
-```
-
-</details>
-
-<details>
-<summary><b>JavaScript</b></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const modelAlias = "qwen3-0.6b";
-
-// Step 1: Start the Foundry Local service
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "CustomModelDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Step 2: Get the custom model from the catalog
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-console.log(`Model: ${model.alias} (cached: ${model.isCached})`);
-
-// Step 3: Load the model into memory
-console.log(`Loading model: ${modelAlias}...`);
-await model.load();
-console.log("Loaded model:", model.id);
-
-// Step 4: Create an OpenAI client using the SDK-discovered endpoint
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-// Step 5: Send a streaming chat completion request
-console.log("\n--- Model Response ---");
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [
-    { role: "system", content: "You are a helpful assistant." },
-    { role: "user", content: "Explain how bees make honey, in three sentences." },
-  ],
-  temperature: 0.7,
-  max_tokens: 200,
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-Run it:
-
-```bash
-node foundry_sdk_custom_model.mjs
-```
-
-</details>
-
-<details>
-<summary><b>C#</b></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
-
-var modelAlias = "qwen3-0.6b";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "CustomModelDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the custom model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(modelAlias, default);
-
-// Step 3: Download if needed and load the model into memory
-Console.WriteLine($"Loading model: {modelAlias}...");
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-
-// Step 4: Create an OpenAI client
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls.First()),
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Step 5: Stream a chat completion response
-Console.WriteLine("\n--- Model Response ---");
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a helpful assistant."),
-        new UserChatMessage("Explain how bees make honey, in three sentences."),
-    },
-    new ChatCompletionOptions
-    {
-        Temperature = 0.7f,
-        MaxOutputTokenCount = 200,
-    });
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-</details>
-
-> **Key point:** The Foundry Local SDK discovers the endpoint dynamically, so you never hard-code a port number. This is the recommended approach for production applications. Your custom-compiled model works identically to built-in catalogue models through the SDK.
+Set the SDK's model-cache directory to the **parent** of your compiled model directory, choose `qwen3-workshop:1` from the cached models, and unload it after use. The guide's examples use a different model name and path, so adapt both to this exercise. SDK cache discovery and the Qwen3 conversion have not been revalidated end to end for this workshop.
 
 ---
 
@@ -752,14 +516,14 @@ In this lab you learned how to:
 |------|-------------|
 | 1 | Installed the ONNX Runtime GenAI model builder |
 | 2 | Compiled `Qwen/Qwen3-0.6B` from Hugging Face into an optimised ONNX model |
-| 3 | Created an `inference_model.json` chat-template configuration file |
-| 4 | Added the compiled model to the Foundry Local cache |
+| 3 | Created model metadata for SDK cache discovery |
+| 4 | Registered the compiled model with the CLI |
 | 5 | Ran interactive chat with the custom model via the CLI |
 | 6 | Queried the model through the OpenAI-compatible REST API |
 | 7 | Connected from Python, JavaScript, and C# using the OpenAI SDK |
-| 8 | Tested the custom model end-to-end with the Foundry Local SDK |
+| 8 | Explored the current SDK examples for custom models |
 
-The key takeaway is that **any transformer-based model can run through Foundry Local** once it has been compiled to ONNX format. The OpenAI-compatible API means that all your existing application code works without changes; you only need to swap the model name.
+Compatible models require a supported architecture, ONNX Runtime GenAI assets and appropriate configuration. The OpenAI-compatible API lets clients use a registered model through the local service.
 
 ---
 
@@ -769,11 +533,11 @@ The key takeaway is that **any transformer-based model can run through Foundry L
 |---------|--------|
 | ONNX Runtime GenAI Model Builder | Converts Hugging Face models to ONNX format with quantisation in a single command |
 | ONNX format | Foundry Local requires ONNX models with ONNX Runtime GenAI configuration |
-| Chat templates | The `inference_model.json` file tells Foundry Local how to format prompts for a given model |
+| Chat templates | The model's tokenizer and template describe how to format prompts |
 | Hardware targets | Compile for CPU, NVIDIA GPU (CUDA), DirectML (Windows GPU), or WebGPU depending on your hardware |
 | Quantisation | Lower precision (int4) reduces size and improves speed at the cost of some accuracy; fp16 retains high quality on GPUs |
 | API compatibility | Custom models use the same OpenAI-compatible API as built-in models |
-| Foundry Local SDK | The SDK handles service startup, endpoint discovery, and model loading automatically for both catalogue and custom models |
+| Foundry Local SDK | Configure the SDK's cache or local catalogue to discover a custom model |
 
 ---
 
@@ -782,7 +546,7 @@ The key takeaway is that **any transformer-based model can run through Foundry L
 | Resource | Link |
 |----------|------|
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
-| Foundry Local custom model guide | [Compile Models for Foundry Local](https://github.com/microsoft/Foundry-Local/blob/main/docs/how-to/compile-models-for-foundry-local.md) |
+| Foundry Local custom model guide | [Compile models for Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) |
 | Qwen3 model family | [huggingface.co/Qwen](https://huggingface.co/Qwen) |
 | Olive documentation | [microsoft.github.io/Olive](https://microsoft.github.io/Olive) |
 

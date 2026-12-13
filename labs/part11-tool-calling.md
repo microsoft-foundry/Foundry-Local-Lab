@@ -36,23 +36,15 @@ The tool-calling flow has four stages:
 
 ## Which Models Support Tool Calling?
 
-Not every model supports tool calling. In the current Foundry Local catalogue, the following models have tool-calling capability:
+Not every model supports tool calling. The catalogue includes models such as `qwen2.5-0.5b`, `qwen3-0.6b` and `phi-4-mini` that advertise this capability. Availability, capabilities and download sizes can vary by variant and change as the catalogue is updated.
 
-| Model | Size | Tool Calling |
-|-------|------|:---:|
-| qwen2.5-0.5b | 822 MB | ✅ |
-| qwen2.5-1.5b | 1.8 GB | ✅ |
-| qwen2.5-7b | 6.3 GB | ✅ |
-| qwen2.5-14b | 11.3 GB | ✅ |
-| qwen2.5-coder-0.5b | 822 MB | ✅ |
-| qwen2.5-coder-1.5b | 1.8 GB | ✅ |
-| qwen2.5-coder-7b | 6.3 GB | ✅ |
-| qwen2.5-coder-14b | 11.3 GB | ✅ |
-| phi-4-mini | 4.6 GB | ✅ |
-| phi-3.5-mini | 2.6 GB | ❌ |
-| phi-4 | 10.4 GB | ❌ |
+Check the model you plan to use:
 
-> **Tip:** For this lab we use **qwen2.5-0.5b** — it is small (822 MB download), fast, and has reliable tool-calling support.
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+Look for `supportsToolCalling` and inspect the selected variant before running an example. This lab uses `qwen2.5-0.5b`; a supported model can still produce an unexpected tool call or choose not to call one.
 
 ---
 
@@ -236,22 +228,18 @@ The current weather in London is 18°C and partly cloudy.
 
 **Code walkthrough** (`javascript/foundry-local-tool-calling.mjs`):
 
-This example uses the native Foundry Local SDK's `ChatClient` rather than the OpenAI SDK, demonstrating the convenience `createChatClient()` method:
+The Foundry Local SDK loads the model and starts the local service. The sample passes `model.id` as `modelId` to a helper, which uses the OpenAI SDK to send the messages and tool definitions:
 
 ```javascript
-// Get a ChatClient directly from the model object
-const chatClient = model.createChatClient();
-
-// Send with tools — ChatClient handles the OpenAI-compatible format
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// Check for tool calls
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // Execute tools and send results back
-    ...
-}
 ```
+
+The rest of the sample checks `assistantMessage.tool_calls`, runs each requested local function, and sends the results back to the model. Output varies by model and run; verify the final answer against the tool result.
 
 </details>
 
@@ -384,7 +372,7 @@ const messages = [
 ];
 ```
 
-The model should return two `tool_calls` — one for `get_weather` and one for `get_population`. Your code already handles this because it loops through all tool calls.
+The model may return two `tool_calls` — one for `get_weather` and one for `get_population`. The sample handles multiple calls by looping through them, but the model might choose fewer calls or answer directly.
 
 > **Try it:** Modify the user message and run the sample again. Does the model call both tools?
 
@@ -432,50 +420,29 @@ def execute_tool(name, arguments):
 
 ---
 
-### Exercise 7 — Tool Calling with the SDK's ChatClient (JavaScript)
+### Exercise 7 — Compare local tool-calling clients
 
-The JavaScript sample already uses the SDK's native `ChatClient` instead of the OpenAI SDK. This is a convenience feature that removes the need to construct an OpenAI client yourself:
+The Python and JavaScript samples use the OpenAI SDK with Foundry Local's local REST endpoint. The Foundry Local SDK also offers a native session API that doesn't require an HTTP client.
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// ChatClient is created directly from the model object
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// completeChat accepts tools as a second parameter
-const response = await chatClient.completeChat(messages, tools);
-```
-
-Compare this with the Python approach which uses the OpenAI SDK explicitly:
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-Both patterns are valid. The `ChatClient` is more convenient; the OpenAI SDK gives you access to the full range of OpenAI parameters.
-
-> **Try it:** Modify the JavaScript sample to use the OpenAI SDK instead of `ChatClient`. You will need `import OpenAI from "openai"` and construct the client with the endpoint from `manager.urls[0]`.
+Compare the sample's request and tool-result loop with the JavaScript example in [Use tool calling with Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local). In both approaches, your application handles the requested function and returns its result to the model.
 
 ---
 
 ### Exercise 8 — Understanding tool_choice
 
-The `tool_choice` parameter controls whether the model *must* use a tool or can choose freely:
+The `tool_choice` parameter requests how the model should use tools:
 
 | Value | Behaviour |
 |-------|-----------|
 | `"auto"` | Model decides whether to call a tool (default) |
 | `"none"` | Model will not call any tools, even if provided |
-| `"required"` | Model must call at least one tool |
-| `{"type": "function", "function": {"name": "get_weather"}}` | Model must call the specified tool |
+| `"required"` | Request at least one tool call (best effort) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | Request the named tool (best effort) |
 
 Try each option in the Python sample:
 
 ```python
-# Force the model to call get_weather
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -484,7 +451,7 @@ response = client.chat.completions.create(
 )
 ```
 
-> **Note:** Not all `tool_choice` options may be supported by every model. If a model does not support `"required"`, it may ignore the setting and behave as `"auto"`.
+> **Note:** Support varies by model. The `"required"` and named-function choices are best effort, so always check the response for tool calls before processing them.
 
 ---
 
@@ -492,7 +459,7 @@ response = client.chat.completions.create(
 
 | Problem | Solution |
 |---------|----------|
-| Model never calls tools | Ensure you are using a tool-calling model (e.g. qwen2.5-0.5b). Check the table above. |
+| Model never calls tools | Check the model's tool-calling capability and try a prompt that needs one of the defined tools. |
 | `tool_call_id` mismatch | Always use the `id` from the tool call response, not a hardcoded value |
 | Model returns malformed JSON in `arguments` | Smaller models occasionally produce invalid JSON. Wrap `JSON.parse()` in a try/catch |
 | Model calls a tool that does not exist | Add a default handler in your `execute_tool` function |
@@ -506,8 +473,8 @@ response = client.chat.completions.create(
 2. The model **never executes code**; your application decides what to run
 3. Tools are defined as **JSON Schema** objects following the OpenAI function-calling format
 4. The conversation uses a **multi-turn pattern**: user, then assistant (tool_calls), then tool (results), then assistant (final answer)
-5. Always use a **model that supports tool calling** (Qwen 2.5, Phi-4-mini)
-6. The SDK's `createChatClient()` provides a convenient way to make tool-calling requests without constructing an OpenAI client
+5. Always check that your chosen **model and variant support tool calling**.
+6. Use an OpenAI-compatible local endpoint or the SDK's native session API to send tool-calling requests
 
 ---
 

@@ -2,20 +2,22 @@
 
 # Part 6: Multi-Agent Workflows
 
-> **Goal:** Combine multiple specialised agents into coordinated pipelines that divide complex tasks among collaborating agents - all running locally with Foundry Local.
+> **Goal:** Connect specialised agents into a local, sequential workflow and understand how information passes between them.
 
 ## Why Multi-Agent?
 
-A single agent can handle many tasks, but complex workflows benefit from **Specialisation**. Instead of one agent trying to research, write, and edit simultaneously, you break the work into focused roles:
+In Part 5 you gave one agent a role. A multi-agent workflow divides a larger task into smaller roles: for example, one agent proposes notes, another writes a draft, and a third reviews it.
+
+This separation makes each step easier to inspect, but it doesn't make the results automatically accurate. Each agent can repeat or introduce errors, so verify important claims against reliable sources.
 
 ![Multi-Agent Workflow](../images/part6-multi-agent-flow.png)
 
 | Pattern | Description |
 |---------|-------------|
-| **Sequential** | Output of Agent A feeds into Agent B → Agent C |
-| **Feedback loop** | An evaluator agent can send work back for revision |
-| **Shared context** | All agents use the same model/endpoint, but different instructions |
-| **Typed output** | Agents produce structured results (JSON) for reliable hand-offs |
+| Sequential | One step's output becomes input to the next. |
+| Feedback loop | An evaluator's feedback triggers a revision, subject to a stopping rule. |
+| Shared model | Agents use the same local model or endpoint but different instructions. This does not automatically share their conversation histories. |
+| Structured hand-off | A validated structure, such as a JSON object, can make outputs easier to process. |
 
 ---
 
@@ -23,266 +25,124 @@ A single agent can handle many tasks, but complex workflows benefit from **Speci
 
 ### Exercise 1 - Run the Multi-Agent Pipeline
 
-The workshop includes a complete Researcher → Writer → Editor workflow.
+The samples use a Researcher → Writer → Editor sequence. Choose a language and run the complete sample from the repository root. First-time model and execution-provider downloads may take time.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Setup:**
-```bash
+With Python 3.11–3.14, set up the workshop environment:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Run:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**What happens:**
-1. **Researcher** receives a topic and returns bullet-point facts
-2. **Writer** takes the research and drafts a blog post (3-4 paragraphs)
-3. **Editor** reviews the article for quality and returns ACCEPT or REVISE
+On macOS or Linux:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+Read [`foundry-local-multi-agent.py`](../python/foundry-local-multi-agent.py). It creates three Agent Framework `Agent` objects using one `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Setup:**
 ```bash
 cd javascript
 npm install
-```
-
-**Run:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**Same three-stage pipeline** - Researcher → Writer → Editor.
+Read [`foundry-local-multi-agent.mjs`](../javascript/foundry-local-multi-agent.mjs). It uses three instances of the sample's hand-written `ChatAgent`, not Microsoft Agent Framework. The instances share an OpenAI client pointed at the local service; this multi-agent wrapper does not retain conversation history.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Setup:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Run:**
-```bash
 dotnet run multi
 ```
 
-**Same three-stage pipeline** - Researcher → Writer → Editor.
+Read [`MultiAgent.cs`](../csharp/MultiAgent.cs). It uses `AsAIAgent()` to create three Agent Framework agents from one local OpenAI chat client. The project targets .NET 10.
 
 </details>
 
----
+**Expected outcome:** The program prints research notes, a draft, and an editorial verdict. The Python sample uses `phi-4-mini`; the JavaScript and C# samples use `phi-3.5-mini`. Output and model availability vary. Choose another available chat alias if needed.
 
-### Exercise 2 - Anatomy of the Pipeline
+### Exercise 2 - Trace the Hand-offs
 
-Study how agents are defined and connected:
+Find these three calls in your sample and follow the data:
 
-**1. Shared model client**
+1. The **Researcher** receives the topic and produces notes.
+2. The **Writer** receives those notes and drafts an article.
+3. The **Editor** receives both the notes and the draft and produces a verdict.
 
-All agents share the same Foundry Local model:
+In Python and JavaScript the hand-offs use the preceding result's `.text`; C# interpolates the returned response objects into the next prompt. The code explicitly calls each agent in order. Although Python and C# use Agent Framework **agents**, none of these three examples builds an Agent Framework workflow: the sequencing is hand-written application code.
 
-```python
-# Python - FoundryLocalClient handles everything
-from agent_framework_foundry_local import FoundryLocalClient
+**Expected outcome:** You can identify exactly which text each agent receives. The Researcher has no web-search tool in these samples: its “research” is generated from the model's existing knowledge, not verified evidence. The Editor can compare the draft with the notes, but cannot independently establish that the notes are true.
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
-
-```javascript
-// JavaScript - OpenAI SDK pointed at Foundry Local
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
-
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
-
-**2. specialised instructions**
-
-Each agent has a distinct persona:
-
-| Agent | Instructions (summary) |
-|-------|----------------------|
-| Researcher | "Provide key facts, statistics, and background. Organise as bullet points." |
-| Writer | "Write an engaging blog post (3-4 paragraphs) from the research notes. Do not invent facts." |
-| Editor | "Review for clarity, grammar, and factual consistency. Verdict: ACCEPT or REVISE." |
-
-**3. Data flows between agents**
-
-```python
-# Step 1 - output from researcher becomes input to writer
-research_result = await researcher.run(f"Research: {topic}")
-
-# Step 2 - output from writer becomes input to editor
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# Step 3 - editor reviews both research and article
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **Key insight:** Each agent receives the cumulative context from previous agents. The editor sees both the original research and the draft - this lets it check factual consistency.
-
----
+> **Tip:** A verdict of `ACCEPT` or `REVISE` is just generated text here. The samples print it; they do not parse it, retry, or enforce publication rules.
 
 ### Exercise 3 - Add a Fourth Agent
 
-Extend the pipeline by adding a new agent. Choose one:
+Extend a copy of your chosen sample with a headline writer after the editor call. Give it instructions to propose three distinct headlines and pass it the draft. Use the same construction pattern as the existing agents: Python `Agent(client=client, ...)`, JavaScript `new ChatAgent({ client, modelId: model.id, ... })`, or C# `chatClient.AsAIAgent(...)`.
 
-| Agent | Purpose | Instructions |
-|-------|---------|-------------|
-| **Fact-Checker** | Verify claims in the article | `"You verify factual claims. For each claim, state whether it is supported by the research notes. Return JSON with verified/unverified items."` |
-| **Headline Writer** | Create catchy titles | `"Generate 5 headline options for the article. Vary style: informative, clickbait, question, listicle, emotional."` |
-| **Social Media** | Create promotional posts | `"Create 3 social media posts promoting this article: one for Twitter (280 chars), one for LinkedIn (professional tone), one for Instagram (casual with emoji suggestions)."` |
+**Expected outcome:** The new step prints headline suggestions based on the draft. In the existing sequence, this runs regardless of the editor's verdict. If you want it to run only after acceptance, implement and validate that decision explicitly rather than assuming a text verdict is reliable.
 
-<details>
-<summary><strong>🐍 Python - adding a Headline Writer</strong></summary>
+You could instead add a “fact checker” that compares claims with provided notes. Describe it as a **consistency checker** unless it has access to independent, trustworthy sources.
 
-```python
-headline_agent = client.as_agent(
-    name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
-)
+### Exercise 4 - Design a Workflow
 
-# After the editor accepts, generate headlines
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
-```
+Choose a domain and describe each role's inputs and outputs before writing code:
 
-</details>
+| Domain | Example sequence |
+|--------|------------------|
+| Code review | Analyser → Reviewer → Summariser |
+| Customer support | Classifier → Responder → Quality checker |
+| Education | Quiz maker → Answerer → Grader |
+| Data analysis | Interpreter → Analyst → Reporter |
 
-<details>
-<summary><strong>📦 JavaScript - adding a Headline Writer</strong></summary>
+1. Define three roles and their instructions.
+2. Decide what information passes to each step and what happens if a response is missing.
+3. Implement a sequential version using the sample for your language.
+4. Optionally add a revision loop with a maximum attempt count and a clear outcome when the limit is reached.
 
-```javascript
-const headlineAgent = new ChatAgent({
-  client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
-  name: "HeadlineWriter",
-});
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
-```
-
-</details>
-
-<details>
-<summary><strong>💜 C# - adding a Headline Writer</strong></summary>
-
-```csharp
-AIAgent headlineAgent = chatClient.AsAIAgent(
-    name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
-Console.WriteLine($"\n--- Headlines ---\n{headlines}");
-```
-
-</details>
-
----
-
-### Exercise 4 - Design Your Own Workflow
-
-Design a multi-agent pipeline for a different domain. Here are some ideas:
-
-| Domain | Agents | Flow |
-|--------|--------|------|
-| **Code Review** | Analyser → Reviewer → Summariser | Analyse code structure → review for issues → produce summary report |
-| **Customer Support** | Classifier → Responder → QA | Classify ticket → draft response → check quality |
-| **Education** | Quiz Maker → Student Simulator → Grader | Generate quiz → simulate answers → grade and explain |
-| **Data Analysis** | Interpreter → Analyst → Reporter | Interpret data request → analyse patterns → write report |
-
-**Steps:**
-1. Define 3+ agents with distinct `instructions`
-2. Decide the data flow - what does each agent receive and produce?
-3. Implement the pipeline using the patterns from Exercises 1-3
-4. Add a feedback loop if one agent should evaluate another's work
+**Expected outcome:** You can explain the order of calls, the context each role receives, and when the workflow stops. Adding a feedback loop is an extension, not a feature already present in the sample.
 
 ---
 
 ## Orchestration Patterns
 
-Here are orchestration patterns that apply to any multi-agent system (explored in depth in [Part 7](part7-zava-creative-writer.md)):
-
 ### Sequential Pipeline
 
 ![Sequential Pipeline](../images/part6-sequential-pipeline.png)
 
-Each agent processes the output of the previous one. Simple and predictable.
+In a sequential pipeline each stage runs after the previous stage. This is straightforward to debug because you can inspect each hand-off.
 
 ### Feedback Loop
 
 ![Feedback Loop](../images/part6-feedback-loop.png)
 
-An evaluator agent can trigger re-execution of earlier stages. The Zava Writer uses this: the editor can send feedback back to the researcher and writer.
+A reviewer can request another attempt. Implement an explicit decision, an attempt limit, and error handling; a model's verdict alone is not a dependable control mechanism.
 
 ### Shared Context
 
 ![Shared Context](../images/part6-shared-context.png)
 
-All agents share a single `foundry_config` so they use the same model and endpoint.
+A shared client or model saves setup, but it doesn't itself share conversation history. The samples pass notes and draft explicitly in prompts. For larger pipelines, [Agent Framework sequential orchestration](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) provides workflow builders; its conversation hand-offs differ from these hand-written prompts, so consult the guide rather than assuming identical behaviour.
 
 ---
 
@@ -290,15 +150,18 @@ All agents share a single `foundry_config` so they use the same model and endpoi
 
 | Concept | What You Learned |
 |---------|-----------------|
-| Agent Specialisation | Each agent does one thing well with focused instructions |
-| Data hand-offs | Output from one agent becomes input to the next |
-| Feedback loops | An evaluator can trigger retries for higher quality |
-| Structured output | JSON-formatted responses enable reliable agent-to-agent communication |
-| Orchestration | A coordinator manages the pipeline sequence and error handling |
-| Production patterns | Applied in [Part 7: Zava Creative Writer](part7-zava-creative-writer.md) |
+| Specialisation | Instructions give each agent a distinct role. |
+| Hand-offs | Application code passes selected outputs to later steps. |
+| Orchestration | The samples call agents sequentially; they do not use a framework workflow builder. |
+| Verification | Generated research and editorial verdicts require independent checks. |
+| Feedback | Retries and stopping conditions must be implemented explicitly. |
 
----
+## Resources
+
+- [Foundry Local integration for Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [OpenAI integration for Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [Sequential orchestration](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
 
 ## Next Steps
 
-Continue to [Part 7: Zava Creative Writer - Capstone Application](part7-zava-creative-writer.md) to explore a production-style multi-agent app with 4 specialised agents, streaming output, product search, and feedback loops - available in Python, JavaScript, and C#.
+Continue to [Part 7: Zava Creative Writer](part7-zava-creative-writer.md) to explore a larger multi-agent application.
