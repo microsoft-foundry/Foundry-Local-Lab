@@ -97,11 +97,13 @@ The inventory covers tracked English-source files and identifies focused tests, 
 | `python/foundry-local-with-agf.py` | Sample | Python | `python/requirements.txt` | No | 2026-12-13 |
 | `python/foundry-local.py` | Sample | Python | `python/requirements.txt` | No | 2026-12-13 |
 | `python/requirements.txt` | Config | Python | `python/requirements.txt` | No | 2026-12-13 |
+| `python/tests/test_audio_generator.py` | Test | Python | `python/requirements.txt` | N/A | 2026-12-13 |
 | `python/tests/test_eval_judge.py` | Test | Python | `python/requirements.txt` | N/A | 2026-12-13 |
+| `python/tests/test_orchestrator_stream.py` | Test | Python | `python/requirements.txt` | N/A | 2026-12-13 |
 | `python/tests/test_whisper_response.py` | Test | Python | `python/requirements.txt` | N/A | 2026-12-13 |
 | `python/tests/test_writer_stream.py` | Test | Python | `python/requirements.txt` | N/A | 2026-12-13 |
 | `samples/audio/README.md` | Resource | Audio/docs | See audio README | No | 2026-03-11 |
-| `samples/audio/generate_samples.py` | Script | Python | See audio README | No | 2026-03-11 |
+| `samples/audio/generate_samples.py` | Script | Python | See audio README | Focused | 2026-12-13 |
 | `samples/audio/zava-customer-inquiry.wav` | Resource | Audio/docs | See audio README | No | 2026-03-07 |
 | `samples/audio/zava-full-project-walkthrough.wav` | Resource | Audio/docs | See audio README | No | 2026-03-11 |
 | `samples/audio/zava-product-review.wav` | Resource | Audio/docs | See audio README | No | 2026-03-07 |
@@ -117,7 +119,7 @@ The inventory covers tracked English-source files and identifies focused tests, 
 | `zava-creative-writer-local/src/api/agents/writer/writer.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | Focused | 2026-12-13 |
 | `zava-creative-writer-local/src/api/foundry_config.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-12-13 |
 | `zava-creative-writer-local/src/api/main.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-12-13 |
-| `zava-creative-writer-local/src/api/orchestrator.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-03-07 |
+| `zava-creative-writer-local/src/api/orchestrator.py` | App | Python | `zava-creative-writer-local/src/api/requirements.txt` | Focused | 2026-12-13 |
 | `zava-creative-writer-local/src/api/requirements.txt` | Config | Python | `zava-creative-writer-local/src/api/requirements.txt` | No | 2026-12-13 |
 | `zava-creative-writer-local/src/csharp-web/Program.cs` | App | .NET | `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj` | No | 2026-12-13 |
 | `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj` | Config | .NET | `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj` | No | 2026-12-13 |
@@ -165,12 +167,12 @@ Part 12 shares the files under `zava-creative-writer-local/ui/`. Part 9 uses `sa
 | 2–3: SDK and chat | SDK manager, model loading, dynamically discovered endpoint and streamed chat ran with the cached small model. | SDK startup and cached-model detection succeeded in isolation. The default chat sample was not run. | Cached-model validation copy streamed a response and exited successfully. |
 | 4: RAG | Sample ran with the cached small model. Output quality was not systematically scored. | Syntax checked; inference unverified. | Cached-model validation copy ran; its response included inaccurate claims, so grounding quality is not established. |
 | 5–6: Agents | Single-agent and multi-agent samples ran with the cached small model. Agent Framework complete and streamed responses were observed; a two-turn session recalled the name supplied in the first turn. | Syntax checked; inference unverified. | Agent Framework complete and streaming calls and the multi-agent workflow completed with the cached-model validation copy. Output quality was not systematically scored. |
-| 7: Zava capstone | Full API pipeline not run end to end. Writer stream cleanup has a focused regression test. | A bounded cached-model CLI copy completed research, product lookup, writing and editing. Default settings were not exercised. | Console project passed a strict build; pipeline not run. |
+| 7: Zava capstone | Mocked agent tests cover acceptance and two revision passes. Full live API pipeline not run. | A bounded cached-model CLI copy completed research, product lookup, writing and editing. Default settings were not exercised. | Console project passed a strict build; pipeline not run. |
 | 8: Evaluation | With the cached small model, seven judge results were processed before an invalid response stopped the run. Default-model behaviour and complete scorecards are unverified. | Mocked judge tests passed; live evaluation and scorecard unverified. | A compatibility harness passed 12 judge-parser cases. The cached-model validation copy processed six judge results before an invalid response stopped the run; no complete scorecard was produced. |
-| 9: Whisper | `whisper-tiny` transcribed short audio and, with 30-second chunking, a longer recording through its final sentence. Complete accuracy and default-model behaviour are unverified. | Syntax checked; transcription and long-audio parity unverified. | The validation copy transcribed one WAV with `whisper-tiny`; the transcript contained recognition errors. Default-model and long-audio behaviour remain unverified. |
+| 9: Whisper | `whisper-tiny` transcribed short audio and, with 30-second chunking, a longer recording through its final sentence. Complete accuracy and default-model behaviour are unverified. | With SDK 1.2.4, an isolated audio-client check returned text for one short WAV with `whisper-tiny`, but misrecognised some product names and reported zero duration. Current-version and long-audio behaviour are unverified. | The validation copy transcribed one WAV with `whisper-tiny`; the transcript contained recognition errors. Default-model and long-audio behaviour remain unverified. |
 | 10: Custom models | Qwen3 conversion, registration and inference were not run. | Custom-model inference not run. | Custom-model inference not run. |
 | 11: Tool calling | The cached model requested `get_weather`; its final answer incorrectly claimed an error. | Two mock-based tests cover the tool-result conversation and a direct answer. An isolated cached-model run made a tool call and its final answer matched the tool result. | The validation copy requested `get_weather`, but its final answer incorrectly claimed an error. |
-| 12: Web UI | Full UI and feedback loop not run. The documented revision-path streaming limitation remains. | A bounded web copy streamed pipeline and partial-writer events. After correcting the UI path, `/` and `/app.js` returned the matching shared files. Browser behaviour and evaluator retries were not checked. | Web project passed a strict build; full UI and feedback loop not run. |
+| 12: Web UI | A FastAPI test client served the shared UI and processed two mocked revisions as valid NDJSON. Live model inference and browser behaviour were not checked. | A bounded web copy streamed pipeline and partial-writer events. After correcting the UI path, `/` and `/app.js` returned the matching shared files. Browser behaviour and evaluator retries were not checked. | Web project passed a strict build; full UI and feedback loop not run. |
 
 Part 13 and the remaining unmodified workshop content were outside this focused refresh review. A status of “not run” is not a passing result.
 
@@ -178,16 +180,20 @@ Part 13 and the remaining unmodified workshop content were outside this focused 
 
 | Check | Result |
 |---|---|
-| `python -m unittest discover -s python/tests -v` | Seven focused Python tests passed, including judge parsing, long-WAV chunking and writer stream cleanup. |
-| Python compilation | All 18 tracked English-source Python files compiled using isolated, short output paths. |
+| `python -m unittest discover -s python/tests -v` | Twelve focused Python tests passed, including audio-generator error handling, judge parsing, long-WAV chunking, writer stream cleanup and orchestrator revision framing. |
+| Python compilation | All 20 tracked English-source Python files compiled using isolated, short output paths. |
+| Python web smoke check | With mocked agents, a FastAPI test client returned the matching shared UI files and 30 valid NDJSON records for an article request with two revisions. This did not exercise a live model or browser. |
 | `node --test` on the tool-call and evaluation tests | Four tests passed against an isolated dependency installation; the API responses were mocked. |
 | `node --check` | All 18 JavaScript files passed syntax checks. After restoring the matching native payload into scratch, an isolated SDK probe and selected cached-model runs started successfully. |
 | JavaScript web smoke check | An isolated copy started with `node --no-warnings server.mjs` and a cached model. A bounded `POST /api/article` returned 200 with pipeline and partial-writer events. After the path fix, `GET /` and `GET /app.js` returned 200 and matched the shared UI files; the POST was not repeated. |
 | `dotnet build -warnaserror` | Both capstone projects restored and built after a build-dependency update. The main project restored and built with Agent Framework 1.28.0 and OpenAI 2.15.0. Version 1.29.0 had been selected as the latest stable release but was unavailable from the configured source (`NU1102`); its runtime behaviour was not verified. |
 | `dotnet list csharp/csharp.csproj package --vulnerable --include-transitive --no-restore` | The command reported no vulnerable packages given the current sources. This does not establish that the sources contain a complete advisory database. |
 | Main-project compatibility build | A session-local copy built with the Part 2 catalogue, Part 5 conversation and Part 6 headline snippets using Agent Framework 1.28.0. A separate harness passed 12 judge-parser cases against this copy. |
-| Ruff | Nine findings remain in pre-existing evaluation and capstone code. |
-| Documentation | A check of inline relative links and Markdown anchors found no failures among 135 links. After replacing one unavailable Olive recipes link, HTTP HEAD checks returned 200 for 58 external URLs; seven localhost examples and one NuGet page were not checked. This does not cover every Markdown link format or execute every snippet. |
+| C# no-RID check | On Windows x64, a session-local project copy with the `RuntimeIdentifier` property removed built with warnings as errors. It then ran cached-model chat with SDK 2.5.0; ARM64 and macOS remain unverified. |
+| Ruff | The Python samples, tests, audio generator and capstone API passed `ruff check` after resolving nine findings. |
+| Documentation | A check of Markdown and HTML local links, image references and local anchors found no failures among 137 references. After fixing the platform link, 59 public URLs and their referenced anchors responded successfully. Nine local examples, three XML namespace identifiers and one package-service URL were excluded. The check does not cover every Markdown link format or execute every snippet. |
+| Image and audio assets | All 18 tracked images parsed as SVG or passed PNG CRC and image-stream checks. All six tracked WAV files had readable headers. A Windows scratch run generated six WAV files with pyttsx3 2.99; the updated script separately generated and checked one short WAV and correctly skipped it on a second run. |
+| Mermaid CLI | A scratch installation of the root manifest with scripts disabled rendered a small test diagram to SVG using an existing local Edge browser. The repository has no tracked `.mmd` source files. |
 | Generated assets | No translated files, model assets or generated audio were included in the refresh commits. |
 | NPU validation script | `tests/validate-npu-workaround.tests.ps1` passed with simulated success and failure cases in Windows PowerShell and PowerShell 7. On Windows x64, the real preflight stopped at `NU1102` before running samples; NPU execution was not established. |
 
@@ -222,12 +228,15 @@ No labels, comments, closures, merges or other issue/PR actions were performed. 
 | C5 | JavaScript / all samples and capstone | The initial isolated SDK installation did not contain its native core binary. | Environment / SDK installation | High | Restored the SDK's exact native payload versions separately into scratch; SDK startup and selected cached-model runs succeeded without its download script. The default installation and remaining samples remain unverified. | — |
 | C6 | Installation / Windows | Installer 404s were reported for ARM64 and x64. | Model / runtime installation | High | Both historical asset URLs returned HTTP 200 to HEAD; package installation and ARM64 execution were not retested. | #29, #30 |
 | C7 | Part 12 / JavaScript | The web server resolved the shared UI beneath `src` rather than the capstone root, so static requests returned 404. | Broken app | Medium | Corrected the relative UI path; an isolated server returned the matching HTML and JavaScript files. | — |
+| C8 | Part 9 / audio generator | The script reported successful completion even when a WAV file was missing or empty. | Broken script | Medium | Raised an error for missing or empty output, stopped the engine on failure and added focused tests. | — |
+| C9 | Part 9 / JavaScript 1.2.4 | A short transcription returned readable text but reported zero duration. | SDK / API behaviour | Low | Recheck with the current SDK before considering an upstream report. | — |
+| C10 | Parts 7 and 12 / Python | Revision notifications were tuples and final evaluation arrays lacked line terminators, breaking NDJSON framing; the last revision's completion events were also omitted. | Broken app | Medium | Fixed framing and final status events; focused tests cover acceptance, two revisions and the mocked HTTP response. Live inference remains unverified. | — |
 
 Historical known issues 1–3 and 5 link to upstream reports closed as completed; those closures do not prove that the current SDK was validated on Snapdragon hardware. The current SDK 2.5.0 package includes `net8.0`, `net9.0` and `netstandard2.0` assemblies. The JavaScript Whisper issue remains unverified and has no confirmed matching issue link.
 
 ## Security review
 
-A private, focused review examined the refresh and relevant repository boundaries. It did not establish a refresh-specific exploitable issue. Dependency advisory coverage needs further assessment; a full dependency audit and dedicated full-history secrets scan were not completed.
+A private, focused review examined the refresh and relevant repository boundaries. It did not establish a refresh-specific exploitable issue. A local history check found no matches for six credential patterns in 1,654 text blobs; 611 binary blobs, two blobs over 2 MiB and other secret formats were not covered. This is not a substitute for the requested dedicated full-history secrets scan. Python and npm advisory coverage remains incomplete, and repository security settings could not be established.
 
 ## References
 
@@ -243,7 +252,7 @@ A private, focused review examined the refresh and relevant repository boundarie
 2. Run each default-model sample and all Zava backends on Windows and macOS, including streaming, revisions, evaluation, transcription and tool-call result quality. Record the model variant and hardware.
 3. Validate the Qwen3 conversion and registration path end to end, or replace it with a verified current recipe.
 4. Recheck historical known issues on their relevant hardware. Complete the separate issue, pull request and private security workstreams before claiming repository-wide validation.
-5. Add a model-free pull request workflow on Windows and macOS that restores dependencies, compiles Python, runs the focused Python and JavaScript tests, checks JavaScript syntax, and builds all three C# projects. Resolve the existing Ruff findings before making Ruff a required check. Add a C# smoke test.
+5. Add a model-free pull request workflow on Windows and macOS that restores dependencies, compiles and lints Python, runs the focused Python and JavaScript tests, checks JavaScript syntax, and builds all three C# projects. Add a C# smoke test.
 
 ## Maintainer action list
 

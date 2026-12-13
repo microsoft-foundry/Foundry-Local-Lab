@@ -51,7 +51,7 @@ System.NullReferenceException: Object reference not set to an instance of an obj
 
 ## 3. C# SDK Requires Explicit RuntimeIdentifier
 
-**Status:** Historical upstream report [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497) was closed; current SDK behaviour without a RID has not been revalidated
+**Status:** Historical upstream report [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497) was closed. On Windows x64, a sample copy using SDK 2.5.0 built and ran cached-model chat with no explicit RID. ARM64 and macOS remain unverified.
 **Severity:** Documentation gap
 **Component:** `Microsoft.AI.Foundry.Local` NuGet package
 **Historical reproduction:** Create a .NET 8+ project without `<RuntimeIdentifier>` in the `.csproj`
@@ -62,7 +62,7 @@ Build fails with:
 NETSDK1047: Assets file doesn't have a target for 'net8.0/win-arm64'.
 ```
 
-**Root cause:** The RID requirement is expected — the SDK ships native binaries (P/Invoke into `Microsoft.AI.Foundry.Local.Core` and ONNX Runtime), so .NET needs to know which platform-specific library to resolve.
+**Historical context:** The earlier SDK shipped native binaries and required platform-specific assets to be resolved. The Windows x64 check above does not establish whether the same workaround is needed on other platforms or with other SDK versions.
 
 This is documented on MS Learn ([How to use native chat completions](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp)), where the run instructions show:
 
@@ -91,7 +91,7 @@ However, users must remember the `-r` flag every time, which is easy to forget.
 
 ## 4. JavaScript Whisper — Audio Transcription Returns Empty/Binary Output
 
-**Status:** Historical regression; current behaviour has not been revalidated
+**Status:** The historical empty/binary output did not reproduce on Windows x64 with JavaScript SDK 1.2.4 and cached `whisper-tiny`; a different short WAV produced text with some recognition errors. The result reported a duration of zero for a 23.4-second recording. SDK 2.5.0 and the original historical file remain unverified.
 **Severity:** Major
 **Component:** JavaScript Whisper implementation (`foundry-local-whisper.mjs`) / `model.createAudioClient()`
 **Historical reproduction:** With JavaScript SDK v0.9.x, `node foundry-local-whisper.mjs` returned empty or binary output instead of text transcription.
@@ -104,7 +104,7 @@ File: zava-product-description.wav
 (1.2s)
 ```
 
-Originally only the 5th audio file returned empty; as of v0.9.x, all 5 files returned a single byte (`\ufffd`) instead of transcribed text. This comparison predates the current Python audio-session migration; both current implementations need validation on the same files.
+Originally only the 5th audio file returned empty; as of v0.9.x, all 5 files returned a single byte (`\ufffd`) instead of transcribed text. In the later x64 check, `zava-customer-inquiry.wav` produced a nonempty transcript without replacement characters, although product names were misrecognised. The historical `zava-product-description.wav` is not present in the current fixtures.
 
 **Expected:** `createAudioClient()` should return text transcription matching the Python/C# implementations.
 
@@ -137,7 +137,7 @@ No `net9.0` or `net10.0` TFM is included. By contrast, the companion package `Mi
 
 The net8.0 assembly loads on newer runtimes through .NET's forward-compatibility mechanism, so the build succeeds. However, this is undocumented and untested by the SDK team.
 
-The installed SDK 2.5.0 package contains `net8.0`, `net9.0` and `netstandard2.0` assemblies. The workshop targets .NET 10; the capstone projects built on Windows x64, but current runtime behaviour on the historical ARM64 device has not been revalidated. The table records the earlier tests only.
+The installed SDK 2.5.0 package contains `net8.0`, `net9.0` and `netstandard2.0` assemblies. The workshop targets .NET 10; all three projects built on Windows x64, but current runtime behaviour on the historical ARM64 device has not been revalidated. The table records the earlier tests only.
 
 ---
 
