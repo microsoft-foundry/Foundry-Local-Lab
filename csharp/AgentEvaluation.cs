@@ -138,21 +138,45 @@ public static class AgentEvaluation
             raw = raw[4..];
         raw = raw.TrimEnd('`').Trim();
 
+        JsonDocument doc;
         try
         {
-            using var doc = JsonDocument.Parse(raw);
-            var score = doc.RootElement.TryGetProperty("score", out var s) ? s.GetInt32() : 3;
-            score = Math.Clamp(score, 1, 5);
-            var reasoning = doc.RootElement.TryGetProperty("reasoning", out var r)
-                ? r.GetString() ?? ""
-                : "";
-            return new JudgeResult(score, reasoning);
+            doc = JsonDocument.Parse(raw);
         }
-        catch
+        catch (JsonException ex)
         {
-            // Fallback: extract a number
-            var match = Regex.Match(raw, @"\b([1-5])\b");
-            return new JudgeResult(match.Success ? int.Parse(match.Groups[1].Value) : 3, raw);
+            var matches = Regex.Matches(raw, @"\bscore\b\**\s*:\s*\**\s*([1-5])(?![\d.])", RegexOptions.IgnoreCase);
+            var firstLine = Regex.Match(raw, @"\A\s*([1-5])[ \t]*\r?\n[ \t]*\S");
+            if (matches.Count + (firstLine.Success ? 1 : 0) == 1)
+            {
+                var match = firstLine.Success ? firstLine : matches[0];
+                return new JudgeResult(int.Parse(match.Groups[1].Value), $"Non-JSON judge response: {raw}");
+            }
+            throw new InvalidOperationException("The judge returned invalid JSON; no score was recorded.", ex);
+        }
+
+        using (doc)
+        {
+            var root = doc.RootElement;
+            var isObject = root.ValueKind == JsonValueKind.Object;
+            var value = isObject && root.TryGetProperty("score", out var property)
+                ? property
+                : root;
+            var reasoning = "Judge returned a score without reasoning.";
+            if (isObject)
+            {
+                reasoning = "";
+                if (root.TryGetProperty("reasoning", out var reason))
+                {
+                    if (reason.ValueKind != JsonValueKind.String)
+                        throw new InvalidOperationException("The judge's reasoning must be text.");
+                    reasoning = reason.GetString() ?? "";
+                }
+            }
+
+            if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var score) || score is < 1 or > 5)
+                throw new InvalidOperationException("The judge must return an integer score from 1 to 5.");
+            return new JudgeResult(score, reasoning);
         }
     }
 
@@ -274,16 +298,7 @@ public static class AgentEvaluation
                     Console.WriteLine($"    Keywords missing: {string.Join(", ", ruleScores.KeywordsMissing)}");
 
                 // LLM-as-judge scoring
-                JudgeResult judgeResult;
-                try
-                {
-                    judgeResult = await LlmJudge(chatClient, testCase.Input, response);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"    LLM judge error: {ex.Message}");
-                    judgeResult = new JudgeResult(3, "Judge unavailable — defaulting to 3");
-                }
+                var judgeResult = await LlmJudge(chatClient, testCase.Input, response);
                 var reasoning = judgeResult.Reasoning.Length > 80
                     ? judgeResult.Reasoning[..80] + "..."
                     : judgeResult.Reasoning;

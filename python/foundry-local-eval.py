@@ -131,16 +131,25 @@ def llm_judge(client, model_id: str, question: str, response: str) -> dict:
 
     try:
         parsed = json.loads(raw)
-        score = int(parsed.get("score", 3))
-        score = max(1, min(5, score))
-        return {"score": score, "reasoning": parsed.get("reasoning", "")}
-    except (json.JSONDecodeError, ValueError):
-        # Fallback: try to extract a number from the text
-        numbers = re.findall(r"\b([1-5])\b", raw)
-        return {
-            "score": int(numbers[0]) if numbers else 3,
-            "reasoning": raw,
-        }
+    except json.JSONDecodeError as exc:
+        scores = re.findall(r"\bscore\b\**\s*:\s*\**\s*([1-5])(?![\d.])", raw, re.IGNORECASE)
+        first_line = re.match(r"\A\s*([1-5])[ \t]*\r?\n[ \t]*\S", raw)
+        if first_line:
+            scores.append(first_line.group(1))
+        if len(scores) == 1:
+            return {"score": int(scores[0]), "reasoning": f"Non-JSON judge response: {raw}"}
+        raise ValueError("The judge returned invalid JSON; no score was recorded.") from exc
+
+    if isinstance(parsed, dict):
+        score = parsed.get("score")
+        reasoning = parsed.get("reasoning", "")
+    else:
+        score = parsed
+        reasoning = "Judge returned a score without reasoning."
+
+    if type(score) is not int or not 1 <= score <= 5 or not isinstance(reasoning, str):
+        raise ValueError("The judge must return an integer score from 1 to 5.")
+    return {"score": score, "reasoning": reasoning}
 
 
 # ── 5. Run Agent ──────────────────────────────────────────────────────────

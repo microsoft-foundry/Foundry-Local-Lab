@@ -12,6 +12,7 @@
 
 import { OpenAI } from "openai";
 import { FoundryLocalManager } from "foundry-local-sdk";
+import { pathToFileURL } from "node:url";
 
 // ── 1. Golden Dataset ──────────────────────────────────────────────────────
 const GOLDEN_DATASET = [
@@ -106,7 +107,7 @@ Rubric:
 Respond ONLY with valid JSON (no code fences):
 {"score": <1-5>, "reasoning": "<brief explanation>"}`;
 
-async function llmJudge(client, modelId, question, response) {
+export async function llmJudge(client, modelId, question, response) {
   const result = await client.chat.completions.create({
     model: modelId,
     messages: [
@@ -127,17 +128,29 @@ async function llmJudge(client, modelId, question, response) {
     .replace(/\s*```$/i, "")
     .trim();
 
+  let parsed;
   try {
-    const parsed = JSON.parse(raw);
-    const score = Math.max(1, Math.min(5, parseInt(parsed.score) || 3));
-    return { score, reasoning: parsed.reasoning || "" };
-  } catch {
-    const numbers = raw.match(/\b([1-5])\b/g);
-    return {
-      score: numbers ? parseInt(numbers[0]) : 3,
-      reasoning: raw,
-    };
+    parsed = JSON.parse(raw);
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    const scores = [...raw.matchAll(/\bscore\b\**\s*:\s*\**\s*([1-5])(?![\d.])/gi)];
+    const firstLine = raw.match(/^\s*([1-5])[ \t]*\r?\n[ \t]*\S/);
+    if (firstLine) scores.push(firstLine);
+    if (scores.length === 1) {
+      return { score: Number(scores[0][1]), reasoning: `Non-JSON judge response: ${raw}` };
+    }
+    throw new Error("The judge returned invalid JSON; no score was recorded.", { cause: error });
   }
+
+  const isObject = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed);
+  const score = isObject ? parsed.score : parsed;
+  const reasoning = isObject
+    ? ("reasoning" in parsed ? parsed.reasoning : "")
+    : "Judge returned a score without reasoning.";
+  if (!Number.isInteger(score) || score < 1 || score > 5 || typeof reasoning !== "string") {
+    throw new Error("The judge must return an integer score from 1 to 5.");
+  }
+  return { score, reasoning };
 }
 
 // ── 5. Run Agent ─────────────────────────────────────────────────────────
@@ -335,4 +348,6 @@ async function main() {
   manager.stopWebService();
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main();
+}
