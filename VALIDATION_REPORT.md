@@ -26,7 +26,7 @@ For live Python chat tests, the model alias and cache were overridden in memory 
 | 1: CLI | CLI version, catalogue and model-information commands observed on Windows. The default interactive model run was not rechecked. | Same CLI. | Same CLI. |
 | 2–3: SDK and chat | SDK manager, model loading, dynamically discovered endpoint and streamed chat ran with the cached small model. | Imports, installed SDK declarations and syntax checked; native initialisation and inference unverified. | Main project restore blocked; no current SDK chat run. |
 | 4: RAG | Sample ran with the cached small model. Output quality was not systematically scored. | Syntax checked; inference unverified. | Main project restore blocked. |
-| 5–6: Agents | Single-agent and multi-agent samples ran with the cached small model. Agent Framework complete and streamed responses were also observed. | Syntax checked; inference unverified. | Main project restore blocked. |
+| 5–6: Agents | Single-agent and multi-agent samples ran with the cached small model. Agent Framework complete and streamed responses were observed; a two-turn session recalled the name supplied in the first turn. | Syntax checked; inference unverified. | Main project restore blocked. |
 | 7: Zava capstone | Full API pipeline not run end to end. Writer stream cleanup has a focused regression test. | CLI and HTTP pipeline not run end to end. | Console project built without warnings-as-errors; pipeline not run. |
 | 8: Evaluation | With the cached small model, the run stopped when the judge returned a JSON number where the sample expected an object. Default-model behaviour and scorecards are unverified. | Syntax checked; evaluation and scorecard unverified. | Main project restore blocked. |
 | 9: Whisper | `whisper-tiny` transcribed short audio and, with 30-second chunking, a longer recording through its final sentence. Complete accuracy and default-model behaviour are unverified. | Syntax checked; transcription and long-audio parity unverified. | Main project restore blocked; transcription unverified. |
@@ -53,6 +53,10 @@ Part 13 and the remaining unmodified workshop content were outside this focused 
 The first unchunked Python Whisper request truncated a 34.9-second recording. With chunking, a 251.8-second recording reached its final sentence. This is evidence of improved coverage, not a complete transcription-quality or cross-language parity test. JavaScript and C# chunkers assume a 44-byte WAV header; the Python sample uses the standard `wave` parser.
 
 The reviewed labs use the existing workshop structure and add targeted explanations and caveats, but the complete beginner-writing checklist—including progressive code examples and section introductions—is not satisfied uniformly. Additional pedagogical review is needed before claiming full style compliance.
+
+## Security review
+
+A private, focused review examined the refresh and relevant repository boundaries. It did not establish a refresh-specific exploitable issue. Cached dependency advisories and unresolved build checks need further assessment; a full dependency audit and dedicated full-history secrets scan were not completed.
 
 ## References
 
