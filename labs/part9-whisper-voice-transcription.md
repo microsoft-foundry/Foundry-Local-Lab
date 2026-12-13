@@ -276,7 +276,7 @@ Then try a longer recording and note how the implementations differ:
 | JavaScript | Finds the format and data chunks in a PCM WAV, writes temporary chunks for files longer than 30 seconds, and joins their transcripts. |
 | C# | Finds the format and data chunks in a PCM WAV and uses temporary 30-second chunks before joining the results. |
 
-> **Important:** In a Windows x64 test, SDK 2.5.0 and `whisper-tiny` truncated a 34.9-second recording sent in one request. After chunking, a longer recording reached its final sentence. Full accuracy and parity across tracks remain unverified; the sample uses `whisper-medium`, not the model used in that test. Review the entire transcript against the source.
+> **Important:** Chunking doesn't guarantee a complete transcript. In a Windows x64 test, the Python and JavaScript `whisper-medium` samples reached the end of the long recording but omitted substantial passages within it. Review the entire transcript against the source, not just its start and end. Results can vary by model and device; full accuracy and parity across tracks remain unverified.
 
 The JavaScript and C# chunkers support uncompressed PCM WAV files with 8-, 16-, 24- or 32-bit samples; they reject malformed or unsupported formats. Compressed audio, MP3, and M4A are not established as supported by these repository samples. All three samples clean up temporary chunk files after processing, including when transcription fails. Use only recordings you are authorised to process.
 
@@ -326,7 +326,7 @@ If a result is not what you expected, use the symptom to narrow down the next st
 | Model download or load fails | Check connectivity for the initial download, available disk space, runtime version, and device support. The C# output also reports execution-provider setup status. |
 | WAV cannot be read or chunked | Inspect its format and duration; export an uncompressed PCM WAV and try again. |
 | Empty or inaccurate transcript | Try a short, clear English recording, check the language setting, and compare with the original. Python reports an error if its response contains no transcription text items. |
-| Long output appears incomplete | Compare the beginning, boundaries, and end with the source. Long-file coverage and cross-track parity remain unverified. |
+| Long output appears incomplete | Compare the entire transcript with the source. Try shorter recordings or manually prepared shorter segments, then review those results too; shorter segments aren't guaranteed to be complete. |
 
 ---
 
