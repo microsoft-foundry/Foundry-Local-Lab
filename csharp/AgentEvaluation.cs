@@ -138,6 +138,11 @@ public static class AgentEvaluation
             raw = raw[4..];
         raw = raw.TrimEnd('`').Trim();
 
+        return ParseJudgeResponse(raw);
+    }
+
+    private static JudgeResult ParseJudgeResponse(string raw)
+    {
         JsonDocument doc;
         try
         {
