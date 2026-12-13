@@ -184,6 +184,7 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
             await SendLine(new { type = "message", message = $"Revision {retryCount}: re-running pipeline...", data = new { } });
 
+            await SendLine(new { type = "message", message = "Starting researcher agent task...", data = new { } });
             researchResult = RunResearcher(body.Research, resFeedback);
             await SendLine(new { type = "researcher", message = "Completed researcher task", data = (object)researchResult });
 
@@ -208,6 +209,7 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
             (article, writerFeedback) = SplitArticleFeedback(writerOutput.ToString());
 
+            await SendLine(new { type = "message", message = "Starting editor agent task...", data = new { } });
             editorResponse = RunEditor(article, writerFeedback);
             await SendLine(new { type = "editor", message = "Completed editor task", data = (object)editorResponse });
         }

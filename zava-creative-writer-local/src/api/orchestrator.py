@@ -118,6 +118,7 @@ def create(research_context, product_context, assignment_context):
         researchFeedback = (editor_response.get("researchFeedback") or "No Feedback")[:500]
         editorFeedback = (editor_response.get("editorFeedback") or "No Feedback")[:500]
 
+        yield start_message("researcher")
         research_result = researcher.research(research_context, researchFeedback)
         yield complete_message("researcher", research_result)
 

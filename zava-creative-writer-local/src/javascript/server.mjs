@@ -139,6 +139,7 @@ async function handleArticle(req, res) {
 
       sendLine(res, { type: "message", message: `Revision ${retryCount}: re-running pipeline...`, data: {} });
 
+      sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
       researchResult = await research(researchContext, researchFeedback);
       sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
@@ -156,6 +157,7 @@ async function handleArticle(req, res) {
       processed = processWriterOutput(fullText);
       sendLine(res, { type: "writer", message: "Writer complete", data: { complete: true } });
 
+      sendLine(res, { type: "message", message: "Starting editor agent task...", data: {} });
       editorResponse = await edit(processed.article, processed.feedback);
       sendLine(res, { type: "editor", message: "Completed editor task", data: editorResponse });
     }

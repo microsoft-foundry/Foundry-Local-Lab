@@ -59,6 +59,10 @@ class OrchestratorStreamTests(unittest.TestCase):
         messages = [event for event in events if isinstance(event, dict)]
         revisions = [event for event in messages if event["message"].startswith("Sending editor feedback")]
         self.assertEqual(len(revisions), 2)
+        self.assertEqual(sum(
+            event["message"] == "Starting researcher agent task..."
+            for event in messages
+        ), 3)
         self.assertEqual(
             [event["data"]["decision"] for event in messages if event["type"] == "editor"],
             ["revise", "revise", "accept"],

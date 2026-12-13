@@ -46,5 +46,14 @@ test("web stream emits an error for an invalid initial or revision decision", as
     assert.equal(lines.at(-1).type, "error");
     assert.match(lines.at(-1).message, /Invalid editor response/);
     assert.equal(lines.filter((line) => line.type === "editor").length, contents.length - 1);
+    if (contents.length === 2) {
+      const lastEditorStart = lines.findLastIndex((line) =>
+        line.type === "message" && line.message === "Starting editor agent task..."
+      );
+      const revision = lines.findIndex((line) => line.message.startsWith("Revision 1:"));
+      assert.ok(revision > -1 && lastEditorStart > revision);
+      assert.equal(lastEditorStart, lines.length - 2);
+      assert.equal(lines[revision + 1].message, "Starting researcher agent task...");
+    }
   }
 });
