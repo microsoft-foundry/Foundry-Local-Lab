@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [string]$DotNetPath = "dotnet",
-    [string]$LogPath = (Join-Path ([System.IO.Path]::GetTempPath()) "foundry-npu-validation.log")
+    [string]$LogPath = (Join-Path ([System.IO.Path]::GetTempPath()) "foundry-npu-validation-$(Get-Date -Format 'yyyyMMdd-HHmmssfff').log")
 )
 
 $ErrorActionPreference = "Stop"
