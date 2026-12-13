@@ -110,7 +110,7 @@ $body = @{
 Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/article -ContentType "application/json" -Body $body
 ```
 
-The endpoint declares `text/event-stream` and emits progress mainly as newline-delimited JSON; PowerShell may buffer the response. The final JSON arrays are not newline-terminated, and the current retry path yields a tuple rather than a JSON line, so a revision can interrupt the stream. Treat this as a workshop limitation rather than assuming every response completes.
+The endpoint declares `text/event-stream` but emits newline-delimited JSON rather than Server-Sent Events. PowerShell may buffer the response. Editor revisions and the final evaluation records each appear on their own JSON lines.
 
 </details>
 

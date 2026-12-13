@@ -23,6 +23,8 @@ All notable changes to this workshop are documented below.
 - Ignore newly generated sample WAV files and local environment-file variants.
 - Report missing or empty generated audio files as errors and count existing files separately.
 - Resolve Python sample and capstone lint findings.
+- Keep Python capstone revision and final evaluation events properly framed as NDJSON.
+- Correct the sample audio guide's part number, durations and generation instructions.
 
 ---
 

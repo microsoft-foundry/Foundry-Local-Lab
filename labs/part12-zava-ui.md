@@ -35,7 +35,7 @@ The front end sends a JSON body and reads the response as newline-delimited JSON
 
 The request body contains `research`, `products`, and `assignment` string fields. Although the backends set the response media type to `text/event-stream`, they don't use Server-Sent Events framing (`data:` lines and blank-line delimiters).
 
-The Python backend's progress messages mostly use newline-delimited JSON, but its final arrays are not newline-terminated and its revision path can interrupt the stream. The three backends have not been verified to behave identically; see the [Part 7 Python limitation](part7-zava-creative-writer.md) when comparing them.
+The Python backend emits each progress message and final evaluation array on its own JSON line. The three backends have not been verified to behave identically.
 
 | Message type | Meaning |
 |-------------|---------|
@@ -147,7 +147,7 @@ uvicorn main:app --reload --port 8000
 
 **1.3** Open your browser at `http://localhost:8000`. You should see the Zava Creative Writer UI with three text fields and a "Generate Article" button.
 
-**1.4** Click **Generate Article** using the default values. Watch for agent status changes and article text in the output panel. If the editor requests a revision, the Python stream can stop early as described above.
+**1.4** Click **Generate Article** using the default values. Watch for agent status changes and article text in the output panel. If the editor requests a revision, the writer and editor run again.
 
 > **Troubleshooting:** If the page shows a JSON response instead of the UI, ensure you are running the updated `main.py` that mounts the static files. The `/api/article` endpoint still works at its original path; the static file mount serves the UI on every other route.
 
