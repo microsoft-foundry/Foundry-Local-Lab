@@ -2,14 +2,14 @@
  * Whisper Voice Transcription with Foundry Local
  * Transcribes WAV audio files using the OpenAI Whisper model running locally.
  *
- * Uses the Foundry Local SDK's built-in AudioClient for transcription,
+ * Uses the Foundry Local SDK's native AudioSession for transcription,
  * which handles all ONNX inference and audio preprocessing internally.
  *
  * Requires: foundry-local-sdk
  * Usage: node foundry-local-whisper.mjs [path-to-wav-file]
  */
 
-import { FoundryLocalManager } from "foundry-local-sdk";
+import { AudioSession, FoundryLocalManager, Item, Request } from "foundry-local-sdk";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -46,29 +46,15 @@ if (process.argv[2]) {
   }
 }
 
-// ---- Step 1: Start Foundry Local and prepare the model -------------------
-
-console.log(`Initialising Foundry Local with model: ${modelAlias}...`);
-const manager = FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-
-if (!model.isCached) {
-  console.log(`Downloading model: ${modelAlias} (this may take several minutes)...`);
-  await model.download();
-  console.log(`Download complete: ${modelAlias}`);
+async function transcribe(session, audioPath) {
+  const request = new Request()
+    .addItem(Item.audioFromUri(audioPath))
+    .setOptions({ additionalOptions: { language: "en" } });
+  const response = await session.processRequest(request);
+  const result = response.output.find((item) => item.type === "speechResult");
+  if (!result) throw new Error("Audio session returned no transcription.");
+  return result.text;
 }
-
-await model.load();
-console.log(`Model ready: ${model.id}`);
-
-// ---- Step 2: Create an AudioClient for transcription ---------------------
-
-const audioClient = model.createAudioClient();
-audioClient.settings.language = "en";
-console.log("Audio client ready.\n");
 
 // ---- Helper: split a WAV file into ≤30-second chunk files ----------------
 // Whisper's encoder processes exactly 30 seconds per pass. For longer files
@@ -125,46 +111,77 @@ function splitWavIntoChunks(wavPath) {
   return { chunkPaths, tmpDir, numChunks, duration: totalSamples / sampleRate };
 }
 
-// ---- Step 3: Transcribe each audio file ----------------------------------
+// ---- Step 1: Prepare the model -------------------------------------------
 
-for (const audioPath of audioFiles) {
-  const filename = path.basename(audioPath);
-  console.log("=".repeat(60));
-  console.log(`File: ${filename}`);
-  console.log("=".repeat(60));
+console.log(`Initialising Foundry Local with model: ${modelAlias}...`);
+const manager = FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
+let model;
+let session;
+let loaded = false;
+try {
+  model = await manager.catalog.getModel(modelAlias);
 
-  const t0 = Date.now();
-  const chunks = splitWavIntoChunks(audioPath);
-
-  let text;
-  if (!chunks) {
-    // Short audio (≤30 s) — single pass
-    const result = await audioClient.transcribe(audioPath);
-    text = result.text;
-  } else {
-    // Long audio — transcribe each chunk and concatenate
-    console.log(`  Audio is ${chunks.duration.toFixed(1)}s — splitting into ${chunks.numChunks} chunks of ${CHUNK_SECONDS}s`);
-    const parts = [];
-    for (let i = 0; i < chunks.chunkPaths.length; i++) {
-      const chunkDur = Math.min(CHUNK_SECONDS, chunks.duration - i * CHUNK_SECONDS);
-      process.stdout.write(`  Chunk ${i + 1}/${chunks.numChunks} (${chunkDur.toFixed(1)}s)... `);
-      const result = await audioClient.transcribe(chunks.chunkPaths[i]);
-      console.log("done");
-      if (result.text) parts.push(result.text);
-    }
-    text = parts.join(" ");
-    // Clean up temp files
-    for (const p of chunks.chunkPaths) fs.unlinkSync(p);
-    fs.rmdirSync(chunks.tmpDir);
+  if (!model.isCached) {
+    console.log(`Downloading model: ${modelAlias} (this may take several minutes)...`);
+    await model.download();
+    console.log(`Download complete: ${modelAlias}`);
   }
 
-  const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
-  console.log(text);
-  console.log(`(${elapsed}s)\n`);
+  await model.load();
+  loaded = true;
+  console.log(`Model ready: ${model.id}`);
+
+  // ---- Step 2: Create an AudioSession for transcription ------------------
+
+  session = new AudioSession(model);
+  console.log("Audio session ready.\n");
+
+  // ---- Step 3: Transcribe each audio file --------------------------------
+
+  for (const audioPath of audioFiles) {
+    const filename = path.basename(audioPath);
+    console.log("=".repeat(60));
+    console.log(`File: ${filename}`);
+    console.log("=".repeat(60));
+
+    const t0 = Date.now();
+    const chunks = splitWavIntoChunks(audioPath);
+
+    let text;
+    if (!chunks) {
+      // Short audio (≤30 s) — single pass
+      text = await transcribe(session, audioPath);
+    } else {
+      // Long audio — transcribe each chunk and concatenate
+      console.log(`  Audio is ${chunks.duration.toFixed(1)}s — splitting into ${chunks.numChunks} chunks of ${CHUNK_SECONDS}s`);
+      const parts = [];
+      for (let i = 0; i < chunks.chunkPaths.length; i++) {
+        const chunkDur = Math.min(CHUNK_SECONDS, chunks.duration - i * CHUNK_SECONDS);
+        process.stdout.write(`  Chunk ${i + 1}/${chunks.numChunks} (${chunkDur.toFixed(1)}s)... `);
+        const result = await transcribe(session, chunks.chunkPaths[i]);
+        console.log("done");
+        if (result) parts.push(result);
+      }
+      text = parts.join(" ");
+      // Clean up temp files
+      for (const p of chunks.chunkPaths) fs.unlinkSync(p);
+      fs.rmdirSync(chunks.tmpDir);
+    }
+
+    const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+    console.log(text);
+    console.log(`(${elapsed}s)\n`);
+  }
+
+  console.log(`Done — transcribed ${audioFiles.length} file(s).`);
+} finally {
+  try {
+    session?.dispose();
+  } finally {
+    try {
+      if (loaded) await model.unload();
+    } finally {
+      manager.dispose();
+    }
+  }
 }
-
-console.log(`Done — transcribed ${audioFiles.length} file(s).`);
-
-// Cleanup: unload the model to release resources
-await model.unload();
-manager.stopWebService();

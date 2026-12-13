@@ -10,7 +10,7 @@
     "start": "node main.mjs"
   },
   "dependencies": {
-    "foundry-local-sdk": "^1.2.0",
+    "foundry-local-sdk": "2.5.0",
     "openai": "^4.0.0"
   }
 }

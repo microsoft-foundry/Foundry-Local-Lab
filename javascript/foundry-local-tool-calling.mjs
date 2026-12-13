@@ -111,51 +111,61 @@ async function main() {
   // Step 1: Start Foundry Local and get the model
   console.log("Starting Foundry Local service...");
   const manager = FoundryLocalManager.create({ appName: "ToolCallingDemo" });
-  manager.startWebService();
+  let model;
+  let loaded = false;
+  try {
+    manager.startWebService();
 
-  const model = await manager.catalog.getModel(alias);
-  if (!model.isCached) {
-    console.log(`Downloading ${alias}...`);
-    await model.download();
+    model = await manager.catalog.getModel(alias);
+    if (!model.isCached) {
+      console.log(`Downloading ${alias}...`);
+      await model.download();
+    }
+    await model.load();
+    loaded = true;
+
+    // ChatClient rejects null message content, which tool calls can contain.
+    // The OpenAI client accepts that standard message over the local service.
+    const client = new OpenAI({
+      baseURL: manager.urls[0] + "/v1",
+      apiKey: "foundry-local",
+    });
+
+    // Step 3: Send a message that should trigger tool calls
+    const messages = [
+      {
+        role: "system",
+        content:
+          "You are a helpful assistant. Use the provided tools to answer questions.",
+      },
+      { role: "user", content: "What is the weather like in London?" },
+    ];
+
+    console.log("\nUser: What is the weather like in London?\n");
+    const result = await runToolCallConversation({
+      client,
+      modelId: model.id,
+      messages,
+      tools,
+    });
+
+    if (result.toolCalls.length > 0) {
+      console.log("\nFinal response:");
+      console.log(result.finalMessage.content);
+    } else {
+      console.log("Response:", result.assistantMessage.content);
+    }
+  } finally {
+    try {
+      try {
+        if (manager.isWebServiceRunning) manager.stopWebService();
+      } finally {
+        if (loaded) await model.unload();
+      }
+    } finally {
+      manager.dispose();
+    }
   }
-  await model.load();
-
-  // Step 2: Connect the OpenAI client to Foundry Local's compatible endpoint.
-  // ChatClient validates content as non-empty strings, but tool-call messages
-  // can have null content. The OpenAI client accepts that standard message.
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  // Step 3: Send a message that should trigger tool calls
-  const messages = [
-    {
-      role: "system",
-      content:
-        "You are a helpful assistant. Use the provided tools to answer questions.",
-    },
-    { role: "user", content: "What is the weather like in London?" },
-  ];
-
-  console.log("\nUser: What is the weather like in London?\n");
-  const result = await runToolCallConversation({
-    client,
-    modelId: model.id,
-    messages,
-    tools,
-  });
-
-  if (result.toolCalls.length > 0) {
-    console.log("\nFinal response:");
-    console.log(result.finalMessage.content);
-  } else {
-    console.log("Response:", result.assistantMessage.content);
-  }
-
-  // Cleanup: unload the model to release resources
-  await model.unload();
-  manager.stopWebService();
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
