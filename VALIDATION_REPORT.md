@@ -214,6 +214,22 @@ These checks ran on Windows x64 with model and execution-provider downloads enab
 | C# Whisper | The default `whisper-medium` download and `openai-whisper-medium-cuda-gpu:3` load succeeded after provider setup. Transcription failed on the first WAV: the runtime reported `nvrtc64_120_0.dll` missing and a cuDNN Flash Attention graph error. |
 | Part 10 builder | `onnxruntime-genai` 0.20.0 installed, but builder help failed because `onnx_ir` was missing. Installing builder prerequisites from the configured package source encountered TLS timeouts and a package integrity mismatch; no integrity check was bypassed. The Hugging Face model configuration was reachable, but conversion, cache registration and inference were not run. |
 
+### Part 8 repeat comparison
+
+One additional unmodified default-model evaluation ran sequentially in each track on the same Windows x64 machine, with the same dataset, prompt variants, SDK versions and model variants as the completed runs above. Python and JavaScript used `Phi-3.5-mini-instruct-generic-cpu:2`; C# used `phi-3.5-mini-instruct-trtrtx-gpu:2`. All three repeats completed.
+
+Before the repeats, this check defined practical screening tolerances on the displayed, rounded scores: an absolute difference of at most 0.05 for combined scores, 0.10 for each rule score, and one point for each 1–5 judge score. The combined threshold is a five-percentage-point screen; the rule threshold accommodates a small change in discrete keyword coverage, and the judge threshold allows one ordinal step. These are comparison choices, not statistically established bounds or quality guarantees.
+
+| Track | Baseline combined: first → repeat | Specialised combined: first → repeat | Per-case comparison |
+|---|---|---|---|
+| Python | 0.95 → 0.95 | 0.97 → 0.97 | All ten rule scores, judge scores, keyword fractions and length/forbidden-term checks were unchanged. |
+| JavaScript | 0.95 → 0.95 | 0.97 → 0.97 | All ten rule scores, judge scores, keyword fractions and length/forbidden-term checks were unchanged. |
+| C# | 0.93 → 0.95 | 0.94 → 0.96 | Seven of ten rule scores changed; three exceeded the 0.10 case tolerance. All ten judge scores remained 5/5, and length checks were unchanged. One forbidden-term check changed from fail to pass. |
+
+For C#, the changed rule scores were baseline cases 2: 0.87 → 1.00, 3: 0.93 → 0.87 and 4: 0.87 → 1.00; specialised cases 1: 1.00 → 0.93, 2: 1.00 → 0.93, 3: 0.87 → 0.93 and 4: 0.67 → 0.93. The forbidden-term change occurred in specialised case 4. All combined-score changes were within the 0.05 screen; C# case-level variation exceeded its rule-score screen despite the aggregate. The samples do not define an overall per-case pass threshold.
+
+These are observations from two runs per track, not proof of general reproducibility or factual accuracy. Identical displayed scores do not establish identical model responses.
+
 ## Checks and limitations
 
 | Check | Result |
@@ -264,7 +280,7 @@ No labels, comments, closures or merges were performed. The issue statuses above
 
 | ID | Area | Finding | Category | Severity | Decision / evidence | Linked issue |
 |---|---|---|---|---|---|---|
-| C1 | Part 8 / all tracks | Judge output could crash Python or silently produce a default score. | Broken sample | Medium | Fixed parsing and added focused Python and JavaScript tests. Default-model runs completed both scorecards in all three tracks; earlier small-model runs stopped on invalid judge output. Repeat-run reproducibility remains unverified. | — |
+| C1 | Part 8 / all tracks | Judge output could crash Python or silently produce a default score. | Broken sample | Medium | Fixed parsing and added focused Python and JavaScript tests. Default-model runs and one repeat completed both scorecards in all three tracks; earlier small-model runs stopped on invalid judge output. C# showed case-level variation in the repeat; broader reproducibility remains unverified. | — |
 | C2 | Part 10 | The linked Olive recipes repository returned HTTP 404. | Broken link | Low | Replaced the link with reachable Olive documentation; the current Microsoft Learn guide still links to the unavailable repository. An upstream report is a candidate, not filed. | — |
 | C3 | NPU validation script | The script used a hard-coded local checkout path and asserted historical device, version and execution results. | Script | Medium | Fixed the paths and reporting, added a build preflight, and labelled log indicators as inconclusive. The actual NPU run remains blocked. | — |
 | C4 | C# / main project | Agent Framework 1.29.0 was unavailable from the configured package source. | Dependency availability | High | Selected stable 1.28.0; the actual project restored and built, and a cached-model copy exercised the Agent Framework complete and streaming calls. Later releases and default-model runs remain unverified. | — |
