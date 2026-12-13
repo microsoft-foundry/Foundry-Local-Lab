@@ -2,7 +2,7 @@
 
 Issues encountered while building and testing this workshop on a **Snapdragon X Elite (ARM64)** device running Windows, with Foundry Local SDK v0.9.0, CLI v0.8.117, and .NET SDK 10.0.
 
-> **Last hardware validation:** 2026-03-11. These reports describe the versions listed below, not necessarily the current SDK. They have not yet been revalidated on Snapdragon hardware after the SDK migration. In JavaScript SDK 1.2.x, `completeStreamingChat()` returns an async iterable rather than the callback used by the earlier SDK.
+> **Last hardware validation:** 2026-03-11. These reports describe the versions listed below, not necessarily the current SDK. They have not yet been revalidated on Snapdragon hardware after the SDK migration. The current JavaScript samples use SDK 2.5.0.
 
 On Windows, run `.\validate-npu-workaround.ps1` from the repository root to build and exercise the C# samples. The samples may download models. The script records any NPU-related log indicators, but those indicators alone do not prove which hardware ran inference.
 
@@ -91,9 +91,9 @@ However, users must remember the `-r` flag every time, which is easy to forget.
 
 ## 4. JavaScript Whisper — Audio Transcription Returns Empty/Binary Output
 
-**Status:** The historical empty/binary output did not reproduce on Windows x64 with JavaScript SDK 1.2.4 and cached `whisper-tiny`; a different short WAV produced text with some recognition errors. The result reported a duration of zero for a 23.4-second recording. SDK 2.5.0 and the original historical file remain unverified.
+**Status:** The historical empty/binary output did not reproduce on Windows x64 with JavaScript SDK 1.2.4 and cached `whisper-tiny`; a different short WAV produced text with some recognition errors and reported a duration of zero for a 23.4-second recording. A short-file SDK 2.5.0 `AudioSession` check also returned text, but misrecognised product names and returned no duration. The original historical file remains unverified.
 **Severity:** Major
-**Component:** JavaScript Whisper implementation (`foundry-local-whisper.mjs`) / `model.createAudioClient()`
+**Component:** JavaScript Whisper implementation (`foundry-local-whisper.mjs`) / `AudioSession`
 **Historical reproduction:** With JavaScript SDK v0.9.x, `node foundry-local-whisper.mjs` returned empty or binary output instead of text transcription.
 
 ```
@@ -106,7 +106,7 @@ File: zava-product-description.wav
 
 Originally only the 5th audio file returned empty; as of v0.9.x, all 5 files returned a single byte (`\ufffd`) instead of transcribed text. In the later x64 check, `zava-customer-inquiry.wav` produced a nonempty transcript without replacement characters, although product names were misrecognised. The historical `zava-product-description.wav` is not present in the current fixtures.
 
-**Expected:** `createAudioClient()` should return text transcription matching the Python/C# implementations.
+**Expected:** `AudioSession` should return a usable text transcription. Compare names and other details with the recording; accuracy can vary across models and tracks.
 
 ---
 

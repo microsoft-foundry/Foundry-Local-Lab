@@ -45,16 +45,16 @@ Think of the model as a listener taking notes. A recording enters the speech mod
 WAV file → prepare local Whisper model → transcribe → compare the text
 ```
 
-The Python and C# samples create an `AudioItem` from the file path and send it to a native `AudioSession`. JavaScript uses an SDK audio client. All three request English transcription. C# consumes streamed speech segments internally, then prints the completed transcript for each file or chunk.
+The samples create an audio item from the file path and send it to a native `AudioSession`. All three request English transcription. C# consumes streamed speech segments internally, then prints the completed transcript for each file or chunk.
 
 | Step | Python sample | JavaScript sample | C# sample |
 |------|---------------|-------------------|-----------|
 | Select a model | `manager.catalog.get_model()` | `catalog.getModel()` | `catalog.GetModelAsync()` |
 | Prepare it | `model.download()` and `model.load()` | `model.download()` and `model.load()` | `model.DownloadAsync()` and `model.LoadAsync()` |
-| Transcribe | `AudioSession.process_request()` | `audioClient.transcribe()` | `AudioSession.ProcessStreamingRequestAsync()` |
-| Read text | `transcription_text(response)` extracts text from response items | `result.text` | The sample joins `SpeechSegmentItem.Text` values |
+| Transcribe | `AudioSession.process_request()` | `session.processRequest()` | `AudioSession.ProcessStreamingRequestAsync()` |
+| Read text | `transcription_text(response)` extracts text from response items | Find the `speechResult` item and read `result.text` | The sample joins `SpeechSegmentItem.Text` values |
 
-> **Note:** [Microsoft Learn audio guidance](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-transcribe-audio) demonstrates native audio sessions and audio items. The Python and C# samples follow that request pattern; the Python sample also handles text inside `MessageItem` responses. The JavaScript sample currently uses an audio-client method.
+> **Note:** [Microsoft Learn audio guidance](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-transcribe-audio) demonstrates native audio sessions and audio items. The Python sample also handles text inside `MessageItem` responses.
 
 ---
 
@@ -146,7 +146,7 @@ node javascript/foundry-local-whisper.mjs samples/audio/zava-customer-inquiry.wa
 
 For PowerShell, use the same commands with `javascript\foundry-local-whisper.mjs` and `samples\audio\zava-customer-inquiry.wav` in the final command.
 
-The sample uses `model.createAudioClient()`, sets `settings.language` to `"en"`, and prints `result.text`. It unloads the model and stops the web service after successful processing.
+The sample creates an `AudioSession`, sets the request language to `"en"`, and prints the `speechResult` item's text. It disposes the session and manager and unloads the model in `finally`; it doesn't start a web service.
 
 ### C#
 
@@ -215,20 +215,28 @@ with AudioSession(model) as session:
 print(text)
 ```
 
-The session options request English transcription. The helper reads WAV frames with `wave` and cleans up its temporary directory when the context exits, including on an exception. The sample's `transcription_text()` helper joins text from `SpeechResultItem` and `TextItem` responses, as well as `TextItem` parts inside a `MessageItem`. It raises an error if no transcription text items are returned. JavaScript instead calls `audioClient.transcribe(audioPath)`.
+The session options request English transcription. The helper reads WAV frames with `wave` and cleans up its temporary directory when the context exits, including on an exception. The sample's `transcription_text()` helper joins text from `SpeechResultItem` and `TextItem` responses, as well as `TextItem` parts inside a `MessageItem`. It raises an error if no transcription text items are returned.
 
-### Compare the JavaScript client
+### Compare the JavaScript session
 
-The JavaScript sample currently uses an audio client rather than the native-session pattern above. This excerpt assumes the model is already loaded:
+The JavaScript sample uses a native session too. This excerpt assumes `AudioSession`, `Request`, and `Item` are imported and the model is already loaded:
 
 ```javascript
-const audioClient = model.createAudioClient();
-audioClient.settings.language = "en";
-const result = await audioClient.transcribe(audioPath);
-console.log(result.text);
+const session = new AudioSession(model);
+try {
+  const request = new Request()
+    .addItem(Item.audioFromUri(audioPath))
+    .setOptions({ additionalOptions: { language: "en" } });
+  const response = await session.processRequest(request);
+  const result = response.output.find(item => item.type === "speechResult");
+  if (!result) throw new Error("Audio session returned no transcription.");
+  console.log(result.text);
+} finally {
+  session.dispose();
+}
 ```
 
-The `audioPath` points to the original short WAV or one of the temporary chunks for a longer recording. The [Microsoft Learn audio guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-transcribe-audio) also shows a native JavaScript `AudioSession` approach; it is not the path used by this repository's current JavaScript sample.
+The `audioPath` points to the original short WAV or one of the temporary chunks for a longer recording. The full sample creates one session and reuses it for each file or chunk.
 
 ### Compare the C# session
 
@@ -257,6 +265,8 @@ The full helper returns `transcript.ToString()`. Disposing the response items, f
 ## Exercise 4 - Compare Short and Long Recordings
 
 First compare the short transcript with the text in the generator. Pay particular attention to product names, numbers, and technical terms. Model output may vary, so a plausible transcript is not necessarily a correct one.
+
+In a Windows x64 check with JavaScript SDK 2.5.0, a short recording produced text but misrecognised product names; no audio duration was returned. The sample's printed elapsed time is processing time, not the recording's duration.
 
 Then try a longer recording and note how the implementations differ:
 

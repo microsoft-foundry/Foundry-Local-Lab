@@ -86,7 +86,7 @@ cd javascript
 npm install
 ```
 
-The workshop's `package.json` specifies the SDK version for its examples. In the [v2.5.0 repository release](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk/js/package.json), the JavaScript package is version 1.2.0; the package version and repository release number are not the same. Don't mix that API with examples from a different package major version.
+The workshop's `package.json` pins `foundry-local-sdk` 2.5.0. The v2 JavaScript source is under [`sdk_v2/js`](https://github.com/microsoft/Foundry-Local/tree/v2.5.0/sdk_v2/js); the older `sdk/js` directory describes the legacy implementation. Don't mix examples from different package major versions.
 
 </details>
 
@@ -115,7 +115,7 @@ A **catalogue** lists models available to the SDK; it does not mean every model 
 | JavaScript | `const manager = FoundryLocalManager.create({ appName: "app-name" })`, then `await manager.catalog.getModels()` |
 | C# | `CreateAsync(config, logger)`, then `FoundryLocalManager.Instance.GetCatalogAsync()` and `ListModelsAsync()` |
 
-The Python singleton access is part of the current Python API. JavaScript's `create()` returns its manager: `FoundryLocalManager.instance` is not a public JavaScript API in package 1.2.0.
+The Python singleton access is part of the current Python API. In JavaScript 2.5.0, use the manager returned by `create()` and dispose it when finished.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
@@ -143,27 +143,31 @@ finally:
 <details>
 <summary><h3>📘 JavaScript</h3></summary>
 
-Try this complete JavaScript 1.2.0 example after installing the workshop dependencies. Save it as `inspect-catalog.mjs` in `javascript`, then run `node inspect-catalog.mjs`:
+Try this complete JavaScript 2.5.0 example after installing the workshop dependencies. Save it as `inspect-catalog.mjs` in `javascript`, then run `node inspect-catalog.mjs`:
 
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 
 const manager = FoundryLocalManager.create({ appName: "CatalogExercise" });
-const catalog = manager.catalog;
-const models = await catalog.getModels();
-console.log(`Available aliases: ${models.length}`);
+try {
+  const catalog = manager.catalog;
+  const models = await catalog.getModels();
+  console.log(`Available aliases: ${models.length}`);
 
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Alias: ${model.alias}; selected ID: ${model.id}`);
-for (const variant of model.variants) {
-  const info = variant.info;
-  console.log(`${variant.id}: ${info.runtime?.deviceType ?? "unknown device"}`);
-  console.log(`  Provider: ${info.runtime?.executionProvider ?? "unknown"}`);
-  console.log(`  Size (MB): ${info.fileSizeMb ?? "unknown"}; licence: ${info.license ?? "unknown"}`);
+  const model = await catalog.getModel("phi-3.5-mini");
+  console.log(`Alias: ${model.alias}; selected ID: ${model.id}`);
+  for (const variant of model.variants) {
+    const info = variant.info;
+    console.log(`${variant.id}: ${info.runtime?.deviceType ?? "unknown device"}`);
+    console.log(`  Provider: ${info.runtime?.executionProvider ?? "unknown"}`);
+    console.log(`  Size (MB): ${info.fileSizeMb ?? "unknown"}; licence: ${info.license ?? "unknown"}`);
+  }
+} finally {
+  manager.dispose();
 }
 ```
 
-**Expected outcome:** You see the number of aliases, the selected ID, and the IDs and available metadata for that alias's variants. The number and fields vary by device and catalogue. If that alias is absent, choose one from `foundry model list`. Inspecting the catalogue doesn't download the model. This example follows the [versioned JavaScript model API](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk/js/src/imodel.ts) and [metadata types](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk/js/src/types.ts).
+**Expected outcome:** You see the number of aliases, the selected ID, and the IDs and available metadata for that alias's variants. The number and fields vary by device and catalogue. If that alias is absent, choose one from `foundry model list`. Inspecting the catalogue doesn't download the model. This example follows the [versioned JavaScript model API](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/imodel.ts) and [metadata types](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/types.ts).
 
 </details>
 
@@ -193,7 +197,7 @@ Now follow the model's journey. A **cache** is storage on disk; loading moves th
 2. Obtain the model object with `manager.catalog.get_model(alias)` in Python, `await manager.catalog.getModel(alias)` in JavaScript, or `await catalog.GetModelAsync(alias)` in C#.
 3. Check that the lookup succeeded. Download if needed, then load it. After use, unload it and clean up resources.
 
-For a complete chat example, read the matching workshop sample: [`python/foundry-local.py`](../python/foundry-local.py), [`javascript/foundry-local.mjs`](../javascript/foundry-local.mjs), or [`csharp/BasicChat.cs`](../csharp/BasicChat.cs). Part 3 guides you through running it. The Python sample uses `finally` for cleanup; the JavaScript and C# samples unload on their normal path, so add error-safe cleanup when adapting them.
+For a complete chat example, read the matching workshop sample: [`python/foundry-local.py`](../python/foundry-local.py), [`javascript/foundry-local.mjs`](../javascript/foundry-local.mjs), or [`csharp/BasicChat.cs`](../csharp/BasicChat.cs). Part 3 guides you through running it. The Python and JavaScript samples use `finally` for cleanup; the C# sample unloads on its normal path, so add error-safe cleanup when adapting it.
 
 | Step | Python | JavaScript | C# |
 |------|--------|------------|----|
@@ -236,53 +240,68 @@ Native inference runs in the application process. It is a useful starting point 
 
 The local web service exposes an OpenAI-compatible REST endpoint. Use it when an OpenAI SDK or another HTTP client needs to call the model. Start the service before reading its assigned URL, and append `/v1` for the OpenAI client as shown in Part 3. A dynamically assigned port avoids assuming that a fixed port is free.
 
-> **Note:** The JavaScript 1.2.0 `completeStreamingChat()` returns an async iterable, consumed with `for await`, not a callback. The newer native `ChatSession` examples use a different API; follow the sample for your installed SDK version. See the [1.2.0 client source](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk/js/src/openai/chatClient.ts) and the [current native chat guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions).
+> **Note:** JavaScript SDK 2.5.0 uses `ChatSession` for the native example below. Its older direct `ChatClient` is deprecated and has a different response format. See the [native chat guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions).
 
-Try native streaming and SDK lifecycle inspection together. Save this complete JavaScript 1.2.0 example as `native-lifecycle.mjs` in `javascript` and run `node native-lifecycle.mjs`:
+Try native streaming and SDK lifecycle inspection together. Save this complete JavaScript 2.5.0 example as `native-lifecycle.mjs` in `javascript` and run `node native-lifecycle.mjs`:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
+import { ChatSession, FoundryLocalManager, Item, Request } from "foundry-local-sdk";
 
 const manager = FoundryLocalManager.create({ appName: "NativeLifecycle" });
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log("Cached before:", (await catalog.getCachedModels()).map(m => m.id));
-
-if (!model.isCached) await model.download();
-await model.load();
+let model;
+let session;
+let loaded = false;
 try {
+  const catalog = manager.catalog;
+  model = await catalog.getModel("phi-3.5-mini");
+  console.log("Cached before:", (await catalog.getCachedModels()).map(m => m.id));
+  if (!model.isCached) await model.download();
+  await model.load();
+  loaded = true;
   console.log("Loaded:", (await catalog.getLoadedModels()).map(m => m.id));
-  const chat = model.createChatClient();
-  for await (const chunk of chat.completeStreamingChat([
-    { role: "user", content: "What is the golden ratio?" }
-  ])) {
-    const text = chunk.choices?.[0]?.delta?.content;
-    if (text) process.stdout.write(text);
+  session = new ChatSession(model);
+  const request = new Request().addItem(Item.userMessage("What is the golden ratio?"));
+  const stream = session.processStreamingRequest(request);
+  for await (const item of stream) {
+    if (item.type === "text" && item.textType === "default") process.stdout.write(item.text);
   }
+  await stream.response;
   console.log();
-} finally {
+  session.dispose();
+  session = undefined;
   await model.unload();
+  loaded = false;
+  console.log("Loaded after unload:", (await catalog.getLoadedModels()).map(m => m.id));
+  console.log("Cached after unload:", (await catalog.getCachedModels()).map(m => m.id));
+} finally {
+  try {
+    session?.dispose();
+  } finally {
+    try {
+      if (loaded) await model.unload();
+    } finally {
+      manager.dispose();
+    }
+  }
 }
-console.log("Loaded after unload:", (await catalog.getLoadedModels()).map(m => m.id));
-console.log("Cached after unload:", (await catalog.getCachedModels()).map(m => m.id));
 ```
 
 **Expected outcome:** Text arrives in chunks. After unloading, the model no longer appears as loaded by this manager, but remains cached. Other models may also appear in the lists. This example does not start the web service. If your device needs additional execution-provider setup, consult the [official integration guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
 
-Python and C# learners can follow the complete examples in the [native chat guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions), then compare the results with their Part 3 HTTP sample. The current guide uses `ChatSession`; do not combine it with the older JavaScript client above.
+Python and C# learners can follow the complete examples in the [native chat guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions), then compare the results with their Part 3 HTTP sample.
 
 ### Exercise 6: Check Model Versions and Catalogue Updates
 
-The available model catalogue changes over time. In the JavaScript 1.2.0 catalogue exercise, add the following after obtaining `model` to compare the selected variant with the catalogue's latest matching version:
+The available model catalogue changes over time. In the JavaScript 2.5.0 catalogue exercise, add the following after obtaining `model` to compare the selected variant with the catalogue's latest matching version:
 
 ```javascript
 const latest = await catalog.getLatestVersion(model);
 console.log(`Selected: ${model.id}; latest matching version: ${latest.id}`);
 ```
 
-**Expected outcome:** The IDs can match or differ. This checks the SDK's catalogue metadata; it does not force a refresh, download, load, or upgrade a model. Review the variant, size, licence, and hardware compatibility before choosing a different version. The method is documented in the [versioned catalogue source](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk/js/src/catalog.ts).
+**Expected outcome:** The IDs can match or differ. This checks the SDK's catalogue metadata; it does not force a refresh, download, load, or upgrade a model. Review the variant, size, licence, and hardware compatibility before choosing a different version. The method is documented in the [versioned catalogue source](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/catalog.ts).
 
-The old Python `refresh_catalog()`, `is_model_upgradeable()`, and `upgrade_model()` examples belong to a legacy API. The JavaScript 1.2.0 source makes `updateModels()` private, so don't call it directly. For Python, C#, and newer JavaScript releases, check the installed version's [current reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) and migration guide before attempting an explicit refresh or upgrade; this lab does not claim an equivalent public operation without a verified API.
+The old Python `refresh_catalog()`, `is_model_upgradeable()`, and `upgrade_model()` examples belong to a legacy API. Check the installed version's [current reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) and migration guide before attempting an explicit refresh or upgrade; this lab does not claim an equivalent public operation without a verified API.
 
 ### Exercise 7: Compare a Reasoning Model
 

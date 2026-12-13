@@ -41,6 +41,7 @@ This is a **hands-on workshop** for building AI applications with [Foundry Local
 - **Location:** `javascript/`, `zava-creative-writer-local/src/javascript/`
 - **Dependencies:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
 - **Key packages:** `foundry-local-sdk`, `openai`
+- **Foundry Local SDK:** Both JavaScript manifests pin `foundry-local-sdk` 2.5.0.
 - **Module system:** ES modules (`.mjs` files, `"type": "module"`)
 - **Min version:** Node.js 22+
 - **Run:** `cd javascript && npm install && node foundry-local.mjs`
@@ -69,9 +70,10 @@ This is a **hands-on workshop** for building AI applications with [Foundry Local
 
 ### JavaScript
 - ES module syntax: `import ... from "..."`.
-- Use `OpenAI` from `"openai"` and `FoundryLocalManager` from `"foundry-local-sdk"`.
-- SDK init pattern: `const manager = FoundryLocalManager.create({ appName })` → `manager.startWebService()` → `await manager.catalog.getModel(alias)`.
-- Streaming: `for await (const chunk of stream)`.
+- Create the manager with `FoundryLocalManager.create({ appName })`, then get and load a model through `manager.catalog`.
+- For native chat, use `ChatSession`, `Request` and `Item`; consume `processStreamingRequest()` with `for await` and dispose the session and manager.
+- The Whisper sample uses `AudioSession` and `Item.audioFromUri()`; inspect the returned `speechResult` text.
+- For OpenAI-compatible HTTP samples, start the web service and use `OpenAI` from `"openai"` with the discovered URL.
 - Top-level `await` is used throughout.
 
 ### C#
@@ -87,8 +89,9 @@ This is a **hands-on workshop** for building AI applications with [Foundry Local
 - The `tool_call_id` in tool result messages must match the `id` from the model's tool call.
 - The samples use OpenAI-compatible clients; C# defines tools with `ChatTool.CreateFunctionTool()`.
 
-### ChatClient (Native SDK Client)
-- JavaScript SDK 1.2.x: `model.createChatClient()` offers `completeChat(messages, tools?)` and an async-iterable `completeStreamingChat(messages, tools?)`.
+### Native SDK Clients
+- JavaScript SDK 2.5.0 supports native `ChatSession` and `AudioSession`. Its legacy direct `ChatClient` and `AudioClient` are deprecated; `completeStreamingChat()` returns an async iterable.
+- The JavaScript tool-calling sample retains OpenAI-compatible HTTP because direct `ChatClient` message validation rejects null-content assistant tool calls.
 - Native APIs vary by SDK version; use examples from the [current SDK reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) for the installed package.
 
 ### Reasoning Models

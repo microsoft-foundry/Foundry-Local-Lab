@@ -240,7 +240,7 @@ foundry run phi-3.5-mini        # Start an interactive chat
 
 - Speech-to-text transcription using OpenAI Whisper running locally
 - Privacy-first audio processing - audio never leaves your device
-- Python, JavaScript, and C# tracks with `client.audio.transcriptions.create()` (Python/JS) and `AudioClient.TranscribeAudioAsync()` (C#)
+- Python, JavaScript, and C# tracks; the JavaScript sample uses a native `AudioSession`
 - Includes Zava-themed sample audio files for hands-on practice
 
 **Code samples:**

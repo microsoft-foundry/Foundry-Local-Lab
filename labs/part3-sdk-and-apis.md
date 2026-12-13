@@ -2,13 +2,13 @@
 
 # Part 3: Using the Foundry Local SDK with OpenAI
 
-> **Goal:** Connect an OpenAI client to a local model and observe a streaming response.
+> **Goal:** Connect to a local model and observe a streaming response.
 
 ## Overview
 
-In Part 2 you discovered how the Foundry Local SDK prepares a model. In this lab you'll connect that model to an OpenAI-compatible client and ask it a question.
+In Part 2 you discovered how the Foundry Local SDK prepares a model. In this lab you'll ask it a question through a native session or an OpenAI-compatible client.
 
-The SDK manages the **control plane**: finding, downloading, and loading the model. The OpenAI client uses the **data plane**: it sends a chat request to the optional local web service and receives the answer. Choose Python, JavaScript, or C#; each track teaches the same workflow.
+The SDK manages the **control plane**: finding, downloading, and loading the model. For the **data plane**, an OpenAI client can send a chat request to the optional local web service, while a native session runs in-process. Choose Python, JavaScript, or C#.
 
 ![SDK Architecture](../images/part3-sdk-architecture.png)
 
@@ -17,10 +17,10 @@ The SDK manages the **control plane**: finding, downloading, and loading the mod
 By the end of this lab you will be able to:
 
 - Prepare a model with the Foundry Local SDK.
-- Start the optional web service and discover its local URL.
-- Connect an OpenAI SDK client and send a chat completion request.
+- Describe the optional web service and its local URL.
+- Send a chat completion request using a native session or an OpenAI SDK client.
 - Explain how streaming differs from receiving a complete response.
-- Identify an alternative native in-process chat API.
+- Compare native in-process chat with OpenAI-compatible HTTP.
 
 ---
 
@@ -96,8 +96,8 @@ Open the complete sample for your track and trace these steps before running it:
 
 1. **Initialise the manager** and get a model by alias from its catalogue.
 2. **Download and load the model** so that it is ready for inference.
-3. **Start the web service** and read its assigned URL. The client appends `/v1` to that URL. The samples may start the service before or after preparing the model.
-4. **Send a chat completion** using the loaded model's ID. Print each text chunk as it arrives, then clean up.
+3. **Choose the request path:** Python and C# use the local web service and an OpenAI client. JavaScript creates a native `ChatSession`, so it doesn't start the web service.
+4. **Send a chat completion** using the loaded model. Print each text chunk as it arrives, then clean up.
 
 <details>
 <summary><b>🐍 Python - <code>python/foundry-local.py</code></b></summary>
@@ -121,7 +121,7 @@ Read [`foundry-local.mjs`](../javascript/foundry-local.mjs), then run it from th
 node foundry-local.mjs
 ```
 
-The manager is the return value of `FoundryLocalManager.create()`. The sample gets a model from `manager.catalog`, loads it, and uses `manager.urls[0]` after starting the web service. Its `for await` loop prints streamed text. Do not use the private `FoundryLocalManager.instance` property with JavaScript SDK 1.2.0.
+The manager is the return value of `FoundryLocalManager.create()`. The sample gets and loads a model through `manager.catalog`, then creates a `ChatSession` and a `Request`. Its `for await` loop prints text items from `processStreamingRequest()`. The session, model, and manager are cleaned up in `finally`.
 
 </details>
 
@@ -153,13 +153,13 @@ Once your sample runs, change one thing at a time and compare the results:
 3. Try a non-streaming completion: the client returns the complete answer rather than printing chunks as they arrive. Follow the [integration guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) for your language and installed SDK.
 4. Change the alias to another available chat model. Compare response time and quality, not just download size.
 
-The sample's `model.id` is the selected model ID used in the request; an alias is the short name used for catalogue lookup. Keep those roles distinct when editing the code.
+An alias is the short name used for catalogue lookup; `model.id` identifies the selected variant. HTTP clients use that ID in their requests, while the JavaScript native session is created from the model object.
 
 ### Exercise 4: Try Native Chat
 
-The OpenAI client above sends requests over a local HTTP endpoint. Native chat runs in-process and doesn't require starting that endpoint. This is useful when your application doesn't need an external HTTP client.
+The Python and C# examples above use a local HTTP endpoint. The JavaScript example uses native chat, which runs in-process and doesn't require starting that endpoint. This is useful when your application doesn't need an external HTTP client.
 
-The APIs differ by SDK generation. For example, JavaScript package 1.2.0 uses `model.createChatClient()` and its `completeStreamingChat()` returns an async iterable, not a callback. The [current native chat guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) instead demonstrates the newer `ChatSession` API in each language. Use the complete example and dependency versions belonging to the API you choose.
+The APIs differ by SDK generation. JavaScript package 2.5.0 supports `ChatSession`; its older direct `ChatClient` is deprecated. The [native chat guide](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) demonstrates native sessions. Use the complete example and dependency versions belonging to the API you choose.
 
 ---
 
