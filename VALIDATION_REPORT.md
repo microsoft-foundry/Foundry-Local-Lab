@@ -212,11 +212,27 @@ These checks ran on Windows x64 with model and execution-provider downloads enab
 | C# tool calling | On a later run, execution-provider setup reported success and the default `qwen2.5-0.5b` downloaded, but the selected OpenVINO NPU variant failed to load because an experimental ONNX Runtime function was unavailable. The tool call and its final answer were not reached. |
 | C# evaluation | After execution-provider setup reported success, the default `phi-3.5-mini-instruct-trtrtx-gpu:2` model completed both five-case scorecards. Baseline combined score was 0.93 and specialised was 0.94; the model judge gave all ten answers 5/5. These automatic scores do not establish answer quality. |
 | C# Whisper | The default `whisper-medium` download and `openai-whisper-medium-cuda-gpu:3` load succeeded after provider setup. Transcription failed on the first WAV: the runtime reported `nvrtc64_120_0.dll` missing and a cuDNN Flash Attention graph error. |
-| Part 10 builder | `onnxruntime-genai` 0.20.0 installed, but builder help failed because `onnx_ir` was missing. Installing builder prerequisites from the configured package source encountered TLS timeouts and a package integrity mismatch; no integrity check was bypassed. The Hugging Face model configuration was reachable, but conversion, cache registration and inference were not run. |
+| Part 10 builder | `onnxruntime-genai` 0.20.0 installed, but builder help failed because `onnx_ir` was missing. Installing builder prerequisites from the configured package source encountered TLS timeouts and a package integrity mismatch. One subsequent retry again failed the integrity check; it was not bypassed. The Hugging Face model configuration was reachable, but conversion, cache registration and inference were not run. |
 
 ### Part 9 long-audio follow-up
 
-The original default Python and JavaScript runs both omitted substantial passages from `zava-full-project-walkthrough.wav` despite printing the final sentence. A separate bounded Python SDK 2.5.0 check used the same `openai-whisper-medium-generic-cpu:4` model variant and English option on the recording's 30–60 second segment. It returned only `the`. Splitting that same interval into two 15-second requests returned much more of the wording in the generator's reference text, although words at the boundaries and the full transcript were not systematically assessed. This is one segment on one machine; it does not establish a general cause, a universally reliable chunk size, or C# behaviour. Review complete transcripts against their recordings.
+The original default Python and JavaScript runs both omitted substantial passages from `zava-full-project-walkthrough.wav` despite printing the final sentence. A separate bounded Python SDK 2.5.0 check used the same `openai-whisper-medium-generic-cpu:4` model variant and English option on the recording's 30–60 second segment. It returned only `the`. Splitting that same interval into two 15-second requests returned much more of the wording in the generator's reference text. This single segment did not establish a reliable chunk size.
+
+Before a subsequent A/B run, the comparison defined **ordered word recall** as the longest common subsequence of lowercase ASCII alphanumeric word tokens divided by the number of reference tokens in `samples/audio/generate_samples.py`. This ignores case and punctuation but doesn't normalise spoken numbers or product names; it measures word overlap, not meaning or factual accuracy. A change to 15 seconds required an improvement of at least 0.05 in the unweighted six-file mean in each completed track, with no file decreasing by more than 0.02. These are practical screens, not statistical guarantees.
+
+Session-local copies of the Python, JavaScript and C# samples processed the six checked-in WAVs on Windows x64 with SDK 2.5.0, English and `openai-whisper-medium-generic-cpu:4`, once with 30-second chunks and once with 15-second chunks. Copies used a session-local model cache; C# explicitly selected the CPU variant and skipped provider downloads. Its 15-second batch reached the last file before the five-minute guard stopped it; that file completed separately in a new session with the same model and chunk size. Rounded recall scores were identical across the three tracks:
+
+| Recording | 30 seconds | 15 seconds |
+|---|---:|---:|
+| Customer inquiry | 1.000 | 1.000 |
+| Full project walkthrough | 0.717 | 0.752 |
+| Product review | 0.926 | 0.543 |
+| Project planning | 0.876 | 0.570 |
+| Support call | 0.988 | 0.988 |
+| Workshop setup | 0.940 | 0.933 |
+| **Unweighted mean** | **0.908** | **0.798** |
+
+The shorter chunks improved the long file's score but reduced it substantially for two others, so the predeclared screen failed and the samples retain 30-second chunks. These are single runs per setting on one CPU variant, with the C# final file run separately; they do not prove general parity, accuracy or the cause of omissions. Review complete transcripts against their recordings.
 
 ### Part 8 repeat comparison
 
@@ -301,7 +317,7 @@ No labels, comments, closures or merges were performed. The issue statuses above
 | C15 | Part 11 / all tracks | The lab instructed learners to compare the answer with tool results, but the samples did not display the returned results. | Sample output | Medium | Print each simulated tool result before the final answer in all three tracks. Python and JavaScript output regressions passed, the default Python run displayed the result, and C# passed a strict build; C# live output remains unverified. | — |
 | C16 | Part 11 / all tracks | A model can return empty answer text after a tool call, while the samples reported process success or displayed no useful answer. | Sample error handling | Medium | Report empty direct or post-tool answers as errors. Focused Python and JavaScript tests cover both paths, and live Qwen3 checks exercised the post-tool error in both tracks. C# passed a strict build but its live answer path remains unverified. | — |
 | C17 | Part 12 / shared UI | After an editor failure during a C# revision, the UI displayed the error but all four agent badges still showed `done`. | Status reporting | Medium | Added researcher-start events on revision in all tracks and editor-start events in the C# and JavaScript revision flows. A deterministic JavaScript revision-then-error stream in Edge displayed the error and left the editor badge `running`, not `error`. Shared UI error-state handling and a passing browser regression remain outstanding. | — |
-| C18 | Part 9 / long audio | Default Python and JavaScript transcripts omitted substantial passages despite reaching the final sentence. | Model / SDK behaviour | High | A separate Python 30-second segment returned only `the`; two 15-second subsegments returned much more reference wording. Added learner guidance; the cause, a reliable chunking strategy and C# parity remain unverified. | — |
+| C18 | Part 9 / long audio | Default Python and JavaScript transcripts omitted substantial passages despite reaching the final sentence. | Model / SDK behaviour | High | A six-file, three-track CPU comparison found 15-second chunks improved one long-file score but reduced two others substantially. Retained 30-second chunks and added learner guidance; the cause, a reliable chunking strategy and broader parity remain unverified. | — |
 
 Historical known issues 1–3 and 5 link to upstream reports closed as completed; those closures do not prove that the current SDK was validated on Snapdragon hardware. The current SDK 2.5.0 package includes `net8.0`, `net9.0` and `netstandard2.0` assemblies. The JavaScript Whisper issue remains unverified and has no confirmed matching issue link.
 

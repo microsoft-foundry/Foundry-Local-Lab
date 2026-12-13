@@ -276,7 +276,7 @@ Then try a longer recording and note how the implementations differ:
 | JavaScript | Finds the format and data chunks in a PCM WAV, writes temporary chunks for files longer than 30 seconds, and joins their transcripts. |
 | C# | Finds the format and data chunks in a PCM WAV and uses temporary 30-second chunks before joining the results. |
 
-> **Important:** Chunking doesn't guarantee a complete transcript. In a Windows x64 test, the Python and JavaScript `whisper-medium` samples reached the end of the long recording but omitted substantial passages within it. Review the entire transcript against the source, not just its start and end. Results can vary by model and device; full accuracy and parity across tracks remain unverified.
+> **Important:** Chunking doesn't guarantee a complete transcript. In a Windows x64 test, the Python and JavaScript `whisper-medium` samples reached the end of the long recording but omitted substantial passages within it. A 15-second comparison recovered more of that recording but missed more words in two others. Review the entire transcript against the source, not just its start and end. Results can vary by model and device.
 
 The JavaScript and C# chunkers support uncompressed PCM WAV files with 8-, 16-, 24- or 32-bit samples; they reject malformed or unsupported formats. Compressed audio, MP3, and M4A are not established as supported by these repository samples. All three samples clean up temporary chunk files after processing, including when transcription fails. Use only recordings you are authorised to process.
 
