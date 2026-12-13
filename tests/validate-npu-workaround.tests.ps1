@@ -38,6 +38,7 @@ exit 0
             $ErrorActionPreference = "Stop"
         }
         $text = Get-Content -LiteralPath $log -Raw
+        if ($text.Contains([char]0)) { throw "Log contains invalid text encoding." }
         if ($scenario -eq "success") {
             if ($result -ne 0) { throw "Expected success, got exit code $result." }
             foreach ($sample in @("chat", "agent", "rag", "multi", "eval", "whisper", "toolcall")) {

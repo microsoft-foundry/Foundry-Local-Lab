@@ -32,20 +32,21 @@ if (-not (Get-Command $DotNetPath -ErrorAction SilentlyContinue)) {
 Write-Host "Building the workshop project. Output is saved to $LogPath"
 try {
     $ErrorActionPreference = "Continue"
-    & $DotNetPath build $csproj --nologo *>> $LogPath
+    $buildOutput = & $DotNetPath build $csproj --nologo 2>&1
     $buildExitCode = $LASTEXITCODE
 } finally {
     $ErrorActionPreference = "Stop"
 }
+$buildOutput | Out-String | Add-Content -LiteralPath $LogPath -Encoding UTF8
 if ($buildExitCode -ne 0) {
-    Add-Content -LiteralPath $LogPath -Value "Build failed with exit code $buildExitCode; samples were not run."
+    Add-Content -LiteralPath $LogPath -Encoding UTF8 -Value "Build failed with exit code $buildExitCode; samples were not run."
     Write-Error "Build failed with exit code $buildExitCode; see $LogPath."
     exit $buildExitCode
 }
 
 $summary = foreach ($sample in $samples) {
     Write-Host "Running sample: $sample"
-    Add-Content -LiteralPath $LogPath -Value "`n--- Sample: $sample ---"
+    Add-Content -LiteralPath $LogPath -Encoding UTF8 -Value "`n--- Sample: $sample ---"
     try {
         $ErrorActionPreference = "Continue"
         $output = & $DotNetPath run --no-build --project $csproj -- $sample 2>&1
@@ -53,7 +54,7 @@ $summary = foreach ($sample in $samples) {
     } finally {
         $ErrorActionPreference = "Stop"
     }
-    $output | Add-Content -LiteralPath $LogPath
+    $output | Out-String | Add-Content -LiteralPath $LogPath -Encoding UTF8
     $text = $output | Out-String
     [PSCustomObject]@{
         Sample = $sample
@@ -62,9 +63,9 @@ $summary = foreach ($sample in $samples) {
     }
 }
 
-Add-Content -LiteralPath $LogPath -Value "`n--- Summary ---"
-$summary | Format-Table -AutoSize | Out-String | Add-Content -LiteralPath $LogPath
-Add-Content -LiteralPath $LogPath -Value "Check the selected model and runtime logs on the target hardware; this script does not prove NPU execution or that a historical workaround is still needed."
+Add-Content -LiteralPath $LogPath -Encoding UTF8 -Value "`n--- Summary ---"
+$summary | Format-Table -AutoSize | Out-String | Add-Content -LiteralPath $LogPath -Encoding UTF8
+Add-Content -LiteralPath $LogPath -Encoding UTF8 -Value "Check the selected model and runtime logs on the target hardware; this script does not prove NPU execution or that a historical workaround is still needed."
 $summary | Format-Table -AutoSize
 Write-Host "Validation log: $LogPath"
 
