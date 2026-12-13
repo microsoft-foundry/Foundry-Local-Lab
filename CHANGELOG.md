@@ -20,6 +20,7 @@ All notable changes to this workshop are documented below.
 - Replaced an unavailable Olive recipes link with the reachable Olive documentation.
 - Corrected the JavaScript web server's path to the shared Zava UI.
 - Updated the platform information link after the upstream anchor changed.
+- Ignore newly generated sample WAV files and local environment-file variants.
 
 ---
 
