@@ -2,46 +2,46 @@
 
 # Bagian 4: Membangun Aplikasi RAG dengan Foundry Local
 
-## Ikhtisar
+## Gambaran Umum
 
-Model Bahasa Besar sangat kuat, tetapi mereka hanya mengetahui apa yang ada dalam data pelatihan mereka. **Retrieval-Augmented Generation (RAG)** menyelesaikan ini dengan memberikan konteks relevan kepada model saat waktu kueri - diambil dari dokumen, basis data, atau basis pengetahuan Anda sendiri.
+Model Bahasa Besar memang canggih, tetapi hanya mengetahui hal-hal yang ada dalam data pelatihannya. **Retrieval-Augmented Generation (RAG)** mengatasi hal ini dengan memberikan konteks yang relevan kepada model saat kueri diajukan—diambil dari dokumen, basis data, atau basis pengetahuan Anda sendiri.
 
-Dalam lab ini Anda akan membangun pipeline RAG lengkap yang berjalan **sepenuhnya di perangkat Anda** menggunakan Foundry Local. Tidak ada layanan cloud, tidak ada basis data vektor, tidak ada API embeddings - hanya pengambilan lokal dan model lokal.
+Dalam lab ini, Anda akan membangun pipeline RAG lengkap yang berjalan **sepenuhnya di perangkat Anda** menggunakan Foundry Local. Tanpa layanan cloud, tanpa basis data vektor, tanpa API embedding—hanya pengambilan lokal dan model lokal.
 
 ## Tujuan Pembelajaran
 
-Pada akhir lab ini Anda akan dapat:
+Di akhir lab ini, Anda akan mampu:
 
-- Menjelaskan apa itu RAG dan mengapa penting untuk aplikasi AI
+- Menjelaskan apa itu RAG dan mengapa RAG penting bagi aplikasi AI
 - Membangun basis pengetahuan lokal dari dokumen teks
-- Mengimplementasikan fungsi pengambilan sederhana untuk menemukan konteks relevan
+- Menerapkan fungsi pengambilan sederhana untuk menemukan konteks yang relevan
 - Menyusun prompt sistem yang mendasarkan model pada fakta yang diambil
-- Menjalankan pipeline penuh Retrieve → Augment → Generate di perangkat
-- Memahami pertukaran antara pengambilan kata kunci sederhana dan pencarian vektor
+- Menjalankan pipeline Ambil → Perkaya → Hasilkan secara penuh di perangkat
+- Memahami kompromi antara pengambilan kata kunci sederhana dan pencarian vektor
 
 ---
 
 ## Prasyarat
 
-- Menyelesaikan [Bagian 3: Menggunakan Foundry Local SDK dengan OpenAI](part3-sdk-and-apis.md)
-- Foundry Local CLI terpasang dan model `phi-3.5-mini` sudah diunduh
+- Selesaikan [Bagian 3: Menggunakan Foundry Local SDK dengan OpenAI](part3-sdk-and-apis.md)
+- CLI Foundry Local telah terpasang dan `phi-3.5-mini` model telah diunduh
 
 ---
 
 ## Konsep: Apa itu RAG?
 
-Tanpa RAG, LLM hanya dapat menjawab dari data pelatihannya - yang mungkin sudah usang, tidak lengkap, atau tidak menyertakan informasi pribadi Anda:
+Tanpa RAG, LLM hanya dapat menjawab berdasarkan data pelatihannya—yang mungkin sudah usang, tidak lengkap, atau tidak memuat informasi pribadi Anda:
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-Dengan RAG, Anda **mengambil** dokumen relevan terlebih dahulu, lalu **menambahkan** konteks tersebut ke prompt sebelum **menghasilkan** jawaban:
+Dengan RAG, Anda **mengambil** dokumen yang relevan terlebih dahulu, lalu **memperkaya** prompt dengan konteks tersebut sebelum **menghasilkan** respons:
 
-![RAG Pipeline](../../../translated_images/id/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![Pipeline RAG](../../../translated_images/id/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-Wawasan kunci: **model tidak perlu "tahu" jawabannya; ia hanya perlu membaca dokumen yang tepat.**
+Inti pentingnya: **model tidak perlu "mengetahui" jawabannya; model hanya perlu membaca dokumen yang tepat.**
 
 ---
 
@@ -49,12 +49,12 @@ Wawasan kunci: **model tidak perlu "tahu" jawabannya; ia hanya perlu membaca dok
 
 ### Latihan 1: Memahami Basis Pengetahuan
 
-Buka contoh RAG untuk bahasa Anda dan periksa basis pengetahuan:
+Buka contoh RAG untuk bahasa pemrograman Anda dan periksa basis pengetahuannya:
 
 <details>
 <summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
 
-Basis pengetahuan adalah daftar sederhana dari kamus dengan bidang `title` dan `content`:
+Basis pengetahuan adalah daftar sederhana yang berisi kamus dengan kolom `title` dan `content` :
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,18 +73,18 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... lebih banyak entri
+    # ... more entries
 ]
 ```
 
-Setiap entri mewakili "potongan" pengetahuan - sepotong informasi terfokus pada satu topik.
+Setiap entri mewakili "potongan" pengetahuan—informasi terfokus tentang satu topik.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript: <code>javascript/foundry-local-rag.mjs</code></b></summary>
 
-Basis pengetahuan menggunakan struktur yang sama sebagai array objek:
+Basis pengetahuan menggunakan struktur yang sama berupa larik objek:
 
 ```javascript
 const KNOWLEDGE_BASE = [
@@ -100,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... lebih banyak entri
+  // ... more entries
 ];
 ```
 
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **Dalam aplikasi nyata**, basis pengetahuan biasanya berasal dari file di disk, basis data, indeks pencarian, atau API. Untuk lab ini, kita menggunakan daftar di memori agar lebih sederhana.
+> **Dalam aplikasi nyata**, basis pengetahuan akan bersumber dari file di disk, basis data, indeks pencarian, atau API. Untuk lab ini, kita menggunakan daftar dalam memori agar tetap sederhana.
 
 ---
 
 ### Latihan 2: Memahami Fungsi Pengambilan
 
-Langkah pengambilan menemukan potongan paling relevan untuk pertanyaan pengguna. Contoh ini menggunakan **tumpang tindih kata kunci** - menghitung berapa banyak kata dalam query yang juga muncul di setiap potongan:
+Langkah pengambilan menemukan potongan yang paling relevan dengan pertanyaan pengguna. Contoh ini menggunakan **tumpang tindih kata kunci** —menghitung jumlah kata dalam kueri yang juga muncul di setiap potongan:
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -202,16 +202,16 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 </details>
 
 **Cara kerjanya:**
-1. Pisahkan query menjadi kata-kata individu
-2. Untuk setiap potongan pengetahuan, hitung berapa banyak kata query muncul di potongan tersebut
-3. Urutkan berdasarkan skor tumpang tindih (tertinggi terlebih dahulu)
-4. Kembalikan top-k potongan yang paling relevan
+1. Pisahkan kueri menjadi kata-kata satu per satu
+2. Untuk setiap potongan pengetahuan, hitung jumlah kata kueri yang muncul di dalam potongan tersebut
+3. Urutkan berdasarkan skor tumpang tindih (dari yang tertinggi)
+4. Kembalikan k potongan paling relevan
 
-> **Pertukaran:** Tumpang tindih kata kunci sederhana tetapi terbatas; ia tidak memahami sinonim atau makna. Sistem RAG produksi biasanya menggunakan **vektor embedding** dan **basis data vektor** untuk pencarian semantik. Namun, tumpang tindih kata kunci adalah titik mulai yang baik dan tidak memerlukan dependensi tambahan.
+> **Kompromi:** Tumpang tindih kata kunci sederhana tetapi terbatas; metode ini tidak memahami sinonim atau makna. Sistem RAG produksi biasanya menggunakan **vektor embedding** dan **basis data vektor** untuk pencarian semantik. Namun, tumpang tindih kata kunci merupakan titik awal yang bagus dan tidak memerlukan dependensi tambahan.
 
 ---
 
-### Latihan 3: Memahami Prompt yang Diperkuat
+### Latihan 3: Memahami Prompt yang Diperkaya
 
 Konteks yang diambil disisipkan ke dalam **prompt sistem** sebelum dikirim ke model:
 
@@ -224,10 +224,10 @@ system_prompt = (
 )
 ```
 
-Keputusan desain kunci:
-- **"HANYA informasi yang diberikan"** - mencegah model membuat halusinasi fakta yang tidak ada dalam konteks
-- **"Jika konteks tidak mengandung cukup informasi, katakan begitu"** - mendorong jawaban jujur "Saya tidak tahu"
-- Konteks ditempatkan di pesan sistem agar memengaruhi semua respons
+Keputusan desain utama:
+- **"HANYA informasi yang diberikan"** —mencegah model mengarang fakta yang tidak ada dalam konteks
+- **"Jika konteks tidak memuat informasi yang cukup, katakan demikian"** —mendorong jawaban jujur seperti "Saya tidak tahu"
+- Konteks ditempatkan di pesan sistem sehingga memengaruhi semua respons
 
 ---
 
@@ -255,10 +255,10 @@ dotnet run rag
 
 Anda akan melihat tiga hal tercetak:
 1. **Pertanyaan** yang diajukan
-2. **Konteks yang diambil** - potongan yang dipilih dari basis pengetahuan
-3. **Jawaban** - dihasilkan oleh model menggunakan hanya konteks tersebut
+2. **Konteks yang diambil** —potongan yang dipilih dari basis pengetahuan
+3. **Jawaban** —dihasilkan oleh model hanya dengan menggunakan konteks tersebut
 
-Contoh output:
+Contoh keluaran:
 ```
 Question: How do I install Foundry Local and what hardware does it support?
 
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-Perhatikan bagaimana jawaban model **berdasarkan** pada konteks yang diambil - hanya menyebutkan fakta dari dokumen basis pengetahuan.
+Perhatikan bahwa jawaban model **berlandaskan** pada konteks yang diambil—jawaban hanya menyebutkan fakta dari dokumen basis pengetahuan.
 
 ---
 
-### Latihan 5: Bereksperimen dan Memperluas
+### Latihan 5: Bereksperimen dan Mengembangkan
 
-Coba modifikasi berikut untuk memperdalam pemahaman Anda:
+Coba perubahan berikut untuk memperdalam pemahaman Anda:
 
-1. **Ubah pertanyaannya** - tanya sesuatu yang ADA dalam basis pengetahuan versus yang TIDAK ADA:
+1. **Ubah pertanyaan** —tanyakan sesuatu yang ADA dalam basis pengetahuan, lalu sesuatu yang TIDAK ADA:
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← Dalam konteks
-   question = "How much does Foundry Local cost?"                       # ← Tidak dalam konteks
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Apakah model benar mengatakan "Saya tidak tahu" ketika jawaban tidak ada dalam konteks?
+   Apakah model dengan benar mengatakan "Saya tidak tahu" ketika jawabannya tidak ada dalam konteks?
 
-2. **Tambah potongan pengetahuan baru** - tambahkan entri baru ke `KNOWLEDGE_BASE`:
+2. **Tambahkan potongan pengetahuan baru** —tambahkan entri baru ke `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Sekarang tanyakan pertanyaan harga lagi.
+   Sekarang ajukan kembali pertanyaan tentang harga.
 
-3. **Ubah `top_k`** - ambil lebih banyak atau lebih sedikit potongan:
+3. **Ubah `top_k`** —ambil lebih banyak atau lebih sedikit potongan:
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Lebih banyak konteks
-   context_chunks = retrieve(question, top_k=1)  # Lebih sedikit konteks
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
    Bagaimana jumlah konteks memengaruhi kualitas jawaban?
 
-4. **Hapus instruksi dasar** - ubah prompt sistem menjadi hanya "Anda adalah asisten yang membantu." dan lihat apakah model mulai berhalusinasi fakta.
+4. **Hapus instruksi untuk mendasarkan jawaban** —ubah prompt sistem menjadi "Anda adalah asisten yang membantu." saja dan lihat apakah model mulai mengarang fakta.
 
 ---
 
-## Penjelajahan Mendalam: Mengoptimalkan RAG untuk Performa di Perangkat
+## Pembahasan Mendalam: Mengoptimalkan RAG untuk Performa di Perangkat
 
-Menjalankan RAG di perangkat memperkenalkan keterbatasan yang tidak Anda hadapi di cloud: RAM terbatas, tanpa GPU khusus (eksekusi CPU/NPU), dan jendela konteks model yang kecil. Keputusan desain berikut secara langsung mengatasi keterbatasan ini dan berdasar pada pola dari aplikasi RAG lokal gaya produksi yang dibangun dengan Foundry Local.
+Menjalankan RAG di perangkat menimbulkan batasan yang tidak dihadapi di cloud: RAM terbatas, tanpa GPU khusus (CPU/eksekusi NPU), serta jendela konteks model yang kecil. Keputusan desain di bawah ini secara langsung mengatasi batasan tersebut dan didasarkan pada pola dari aplikasi RAG lokal bergaya produksi yang dibangun dengan Foundry Local.
 
-### Strategi Pembagian Potongan: Jendela Geser Ukuran Tetap
+### Strategi Pemotongan: Jendela Geser Berukuran Tetap
 
-Pembagian potongan - bagaimana Anda memecah dokumen menjadi bagian-bagian - adalah salah satu keputusan paling berdampak di sistem RAG manapun. Untuk skenario perangkat, **jendela geser ukuran tetap dengan tumpang tindih** adalah titik mulai yang disarankan:
+Pemotongan—cara Anda membagi dokumen menjadi beberapa bagian—merupakan salah satu keputusan paling berdampak dalam sistem RAG. Untuk skenario di perangkat, **jendela geser berukuran tetap dengan tumpang tindih** merupakan titik awal yang disarankan:
 
 | Parameter | Nilai yang Disarankan | Alasan |
-|-----------|----------------------|--------|
-| **Ukuran potongan** | ~200 token | Menjaga konteks yang diambil tetap ringkas, memberi ruang di jendela konteks Phi-3.5 Mini untuk prompt sistem, histori percakapan, dan keluaran yang dihasilkan |
-| **Tumpang tindih** | ~25 token (12,5%) | Mencegah kehilangan informasi di batas potongan - penting untuk prosedur dan instruksi langkah demi langkah |
-| **Tokenisasi** | Pemisahan spasi putih | Tanpa dependensi, tidak perlu pustaka tokenizer. Semua anggaran komputasi tetap di LLM |
+|-----------|------------------|-----|
+| **Ukuran potongan** | ~200 token | Menjaga konteks yang diambil tetap ringkas, sehingga menyisakan ruang di jendela konteks Phi-3.5 Mini untuk prompt sistem, riwayat percakapan, dan keluaran yang dihasilkan |
+| **Tumpang tindih** | ~25 token (12.5%) | Mencegah hilangnya informasi pada batas potongan—penting untuk prosedur dan instruksi langkah demi langkah |
+| **Tokenisasi** | Pemisahan berdasarkan spasi | Tanpa dependensi, tidak memerlukan pustaka tokenizer. Seluruh anggaran komputasi tetap tersedia untuk LLM |
 
-Tumpang tindih bekerja seperti jendela geser: setiap potongan baru mulai 25 token sebelum potongan sebelumnya berakhir, sehingga kalimat yang melintasi batas potongan muncul di kedua potongan.
+Tumpang tindih berfungsi seperti jendela geser: setiap potongan baru dimulai 25 token sebelum akhir potongan sebelumnya, sehingga kalimat yang melintasi batas potongan muncul di kedua potongan.
 
-> **Kenapa tidak strategi lain?**
-> - **Pemecahan berbasis kalimat** menghasilkan ukuran potongan yang tidak terduga; beberapa prosedur keselamatan adalah kalimat panjang tunggal yang tidak akan terbagi dengan baik
-> - **Pemecahan sadar bagian** (berdasarkan judul `##`) membuat ukuran potongan sangat bervariasi - beberapa terlalu kecil, lainnya terlalu besar untuk jendela konteks model
-> - **Pembagian semantik** (deteksi topik berbasis embedding) memberikan kualitas pengambilan terbaik, tapi membutuhkan model kedua di memori bersama Phi-3.5 Mini - berisiko pada perangkat dengan memori 8-16 GB yang terbagi
+> **Mengapa bukan strategi lain?**
+> - **Pemisahan berbasis kalimat** menghasilkan ukuran potongan yang tidak dapat diprediksi; beberapa prosedur keselamatan terdiri dari satu kalimat panjang yang tidak dapat dipisahkan dengan baik
+> - **Pemisahan yang memperhatikan bagian** (pada `##` judul) menghasilkan ukuran potongan yang sangat beragam—ada yang terlalu kecil, ada pula yang terlalu besar untuk jendela konteks model
+> - **Pemotongan semantik** (deteksi topik berbasis embedding) memberikan kualitas pengambilan terbaik, tetapi memerlukan model kedua di memori selain Phi-3.5 Mini—berisiko pada perangkat keras dengan memori bersama 8–16 GB
 
 ### Meningkatkan Pengambilan: Vektor TF-IDF
 
-Pendekatan tumpang tindih kata kunci dalam lab ini bekerja, tetapi jika Anda ingin pengambilan yang lebih baik tanpa menambah model embedding, **TF-IDF (Term Frequency-Inverse Document Frequency)** adalah pilihan tengah yang sangat bagus:
+Pendekatan tumpang tindih kata kunci di lab ini berfungsi, tetapi jika Anda menginginkan pengambilan yang lebih baik tanpa menambahkan model embedding, **TF-IDF (Term Frequency-Inverse Document Frequency)** merupakan jalan tengah yang sangat baik:
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,54 +343,54 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-TF-IDF mengonversi setiap potongan menjadi vektor numerik berdasarkan betapa pentingnya setiap kata dalam potongan tersebut *relatif terhadap semua potongan*. Saat waktu kueri, pertanyaan juga divedektori dengan cara yang sama dan dibandingkan menggunakan kemiripan kosinus. Anda dapat mengimplementasikannya dengan SQLite dan JavaScript/Python murni - tanpa basis data vektor, tanpa API embedding.
+TF-IDF mengubah setiap potongan menjadi vektor numerik berdasarkan tingkat pentingnya setiap kata dalam potongan tersebut *dibandingkan dengan semua potongan*. Saat kueri diajukan, pertanyaan diubah menjadi vektor dengan cara yang sama lalu dibandingkan menggunakan kemiripan kosinus. Anda dapat menerapkannya dengan SQLite dan JavaScript murni/Python—tanpa basis data vektor dan tanpa API embedding.
 
-> **Performa:** Kemiripan kosinus TF-IDF pada potongan ukuran tetap biasanya mencapai **~1ms pengambilan**, dibandingkan ~100-500ms saat model embedding mengkodekan setiap kueri. Semua dokumen 20+ dapat dipotong dan diindeks dalam waktu kurang dari satu detik.
+> **Performa:** Kemiripan kosinus TF-IDF pada potongan berukuran tetap biasanya mencapai **~pengambilan dalam 1 md**, dibandingkan dengan ~100–500 md ketika model embedding mengodekan setiap kueri. Lebih dari 20 dokumen dapat dipotong dan diindeks dalam waktu kurang dari satu detik.
 
-### Mode Edge/Compact untuk Perangkat Terbatas
+### Edge/Mode Ringkas untuk Perangkat dengan Sumber Daya Terbatas
 
-Saat dijalankan di perangkat dengan hardware sangat terbatas (laptop lama, tablet, perangkat lapangan), Anda dapat mengurangi penggunaan sumber daya dengan mengecilkan tiga pengaturan:
+Saat dijalankan pada perangkat keras yang sangat terbatas (laptop lama, tablet, perangkat lapangan), Anda dapat mengurangi penggunaan sumber daya dengan mengecilkan tiga parameter:
 
-| Pengaturan | Mode Standar | Mode Edge/Compact |
-|------------|--------------|-------------------|
+| Pengaturan | Mode Standar | Edge/Mode Ringkas |
+|---------|--------------|-------------------|
 | **Prompt sistem** | ~300 token | ~80 token |
-| **Maks token output** | 1024 | 512 |
-| **Potongan yang diambil (top-k)** | 5 | 3 |
+| **Token keluaran maks.** | 1024 | 512 |
+| **Potongan yang diambil (k teratas)** | 5 | 3 |
 
-Lebih sedikit potongan yang diambil berarti konteks lebih sedikit untuk diproses model, yang mengurangi latensi dan tekanan memori. Prompt sistem yang lebih singkat membebaskan lebih banyak jendela konteks untuk jawaban sebenarnya. Pertukaran ini sangat berharga di perangkat di mana setiap token jendela konteks berarti.
+Lebih sedikit potongan yang diambil berarti lebih sedikit konteks yang harus diproses model, sehingga mengurangi latensi dan tekanan pada memori. Prompt sistem yang lebih pendek menyediakan lebih banyak ruang di jendela konteks untuk jawaban itu sendiri. Kompromi ini sepadan pada perangkat yang setiap token dalam jendela konteksnya sangat berarti.
 
 ### Satu Model di Memori
 
-Salah satu prinsip penting untuk RAG di perangkat: **hanya muat satu model**. Jika Anda menggunakan model embedding untuk pengambilan *dan* model bahasa untuk generasi, Anda membagi sumber daya NPU/RAM terbatas di antara dua model. Pengambilan ringan (tumpang tindih kata kunci, TF-IDF) menghindari ini sepenuhnya:
+Salah satu prinsip terpenting untuk RAG di perangkat: **muat hanya satu model**. Jika Anda menggunakan model embedding untuk pengambilan *dan* model bahasa untuk pembuatan, Anda membagi sumber daya NPU/RAM yang terbatas di antara dua model. Pengambilan ringan (tumpang tindih kata kunci, TF-IDF) sepenuhnya menghindari hal ini:
 
-- Tidak ada model embedding yang bersaing dengan LLM untuk memori
-- Startup lebih cepat - hanya satu model yang dimuat
-- Penggunaan memori dapat diprediksi - LLM mendapat semua sumber daya yang tersedia
-- Bekerja di mesin dengan memori serendah 8 GB
+- Tidak ada model embedding yang bersaing dengan LLM dalam penggunaan memori
+- Waktu mulai dingin lebih cepat—hanya satu model yang perlu dimuat
+- Penggunaan memori yang dapat diprediksi—LLM mendapatkan semua sumber daya yang tersedia
+- Berfungsi pada mesin dengan RAM hanya 8 GB
 
 ### SQLite sebagai Penyimpanan Vektor Lokal
 
-Untuk koleksi dokumen kecil hingga menengah (ratusan hingga ribuan potongan rendah), **SQLite cukup cepat** untuk pencarian kemiripan kosinus brute-force dan tidak memerlukan infrastruktur tambahan:
+Untuk koleksi dokumen kecil hingga menengah (ratusan hingga beberapa ribu potongan), **SQLite cukup cepat** untuk pencarian kemiripan kosinus brute-force dan tidak memerlukan infrastruktur tambahan:
 
-- File `.db` tunggal di disk - tanpa proses server, tanpa konfigurasi
-- Termasuk di setiap runtime bahasa utama (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
-- Menyimpan potongan dokumen beserta vektor TF-IDF mereka dalam satu tabel
+- Satu `.db` file di disk—tanpa proses server, tanpa konfigurasi
+- Tersedia bersama runtime bahasa pemrograman utama (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
+- Menyimpan potongan dokumen beserta vektor TF-IDF-nya dalam satu tabel
 - Tidak perlu Pinecone, Qdrant, Chroma, atau FAISS pada skala ini
 
 ### Ringkasan Performa
 
-Pilihan desain ini digabungkan untuk memberikan RAG yang responsif di perangkat konsumen:
+Pilihan desain ini menghasilkan RAG yang responsif pada perangkat keras konsumen:
 
-| Metrik | Performa Di Perangkat |
+| Metrik | Performa di Perangkat |
 |--------|----------------------|
-| **Latensi pengambilan** | ~1ms (TF-IDF) hingga ~5ms (tumpang tindih kata kunci) |
-| **Kecepatan ingest** | 20 dokumen dipotong dan diindeks dalam waktu < 1 detik |
-| **Model di memori** | 1 (hanya LLM - tanpa model embedding) |
+| **Latensi pengambilan** | ~1 md (TF-IDF) hingga ~5 md (tumpang tindih kata kunci) |
+| **Kecepatan pemasukan data** | 20 dokumen dipotong dan diindeks dalam < 1 detik |
+| **Model di memori** | 1 (Hanya LLM—tanpa model embedding) |
 | **Overhead penyimpanan** | < 1 MB untuk potongan + vektor di SQLite |
-| **Cold start** | Muatan model tunggal, tanpa startup runtime embedding |
-| **Batas hardware** | 8 GB RAM, CPU-only (tidak perlu GPU) |
+| **Waktu mulai dingin** | Memuat satu model, tanpa waktu mulai runtime embedding |
+| **Spesifikasi perangkat keras minimum** | RAM 8 GB, hanya CPU (tidak memerlukan GPU) |
 
-> **Kapan ingin upgrade:** Jika Anda mengelola ratusan dokumen panjang, tipe konten campuran (tabel, kode, prosa), atau perlu pemahaman semantik kueri, pertimbangkan menambahkan model embedding dan beralih ke pencarian kemiripan vektor. Untuk sebagian besar kasus penggunaan di perangkat dengan kumpulan dokumen yang terfokus, TF-IDF + SQLite memberikan hasil hebat dengan penggunaan sumber daya minimal.
+> **Kapan perlu meningkatkan:** Jika Anda menangani ratusan dokumen panjang, jenis konten campuran (tabel, kode, prosa), atau memerlukan pemahaman semantik atas kueri, pertimbangkan untuk menambahkan model embedding dan beralih ke pencarian kemiripan vektor. Untuk sebagian besar kasus penggunaan di perangkat dengan kumpulan dokumen yang terfokus, TF-IDF + SQLite memberikan hasil yang sangat baik dengan penggunaan sumber daya minimal.
 
 ---
 
@@ -398,50 +398,57 @@ Pilihan desain ini digabungkan untuk memberikan RAG yang responsif di perangkat 
 
 | Konsep | Deskripsi |
 |---------|-------------|
-| **Pengambilan** | Menemukan dokumen relevan dari basis pengetahuan berdasarkan kueri pengguna |
-| **Penambahan** | Menyisipkan dokumen yang diambil ke dalam prompt sebagai konteks |
-| **Generasi** | LLM menghasilkan jawaban yang didasarkan pada konteks yang disediakan |
-| **Pembagian potongan** | Memecah dokumen besar menjadi bagian lebih kecil dan terfokus |
-| **Dasar** | Membatasi model hanya menggunakan konteks yang diberikan (mengurangi halusinasi) |
-| **Top-k** | Jumlah potongan paling relevan yang diambil |
+| **Pengambilan** | Menemukan dokumen yang relevan dari basis pengetahuan berdasarkan kueri pengguna |
+| **Pengayaan** | Menyisipkan dokumen yang diambil ke dalam prompt sebagai konteks |
+| **Pembuatan** | LLM menghasilkan jawaban yang berlandaskan konteks yang diberikan |
+| **Pemotongan** | Memecah dokumen besar menjadi bagian-bagian yang lebih kecil dan terfokus |
+| **Pendasaran** | Membatasi model agar hanya menggunakan konteks yang diberikan (mengurangi halusinasi) |
+| **k teratas** | Jumlah potongan paling relevan yang diambil |
 
 ---
 
 ## RAG dalam Produksi vs. Lab Ini
 
-| Aspek | Lab Ini | Optimalisasi Di Perangkat | Produksi Cloud |
-|--------|----------|------------------------|---------------|
-| **Basis pengetahuan** | Daftar di memori | File di disk, SQLite | Basis data, indeks pencarian |
+| Aspek | Lab Ini | Dioptimalkan untuk Perangkat | Produksi Cloud |
+|--------|----------|--------------------|-----------------|
+| **Basis pengetahuan** | Daftar dalam memori | File di disk, SQLite | Basis data, indeks pencarian |
 | **Pengambilan** | Tumpang tindih kata kunci | TF-IDF + kemiripan kosinus | Embedding vektor + pencarian kemiripan |
-| **Embeddings** | Tidak diperlukan | Tidak - vektor TF-IDF | Model embedding (lokal atau cloud) |
-| **Penyimpanan vektor** | Tidak diperlukan | SQLite (file `.db` tunggal) | FAISS, Chroma, Azure AI Search, dll. |
-| **Pembagian potongan** | Manual | Jendela geser ukuran tetap (~200 token, tumpang tindih 25 token) | Pembagian semantik atau rekursif |
+| **Embedding** | Tidak diperlukan | Tidak ada—vektor TF-IDF | Model embedding (lokal atau cloud) |
+| **Penyimpanan vektor** | Tidak diperlukan | SQLite (satu `.db` file) | FAISS, Chroma, Azure AI Search, dll. |
+| **Pemotongan** | Manual | Jendela geser berukuran tetap (~200 token, tumpang tindih 25 token) | Pemotongan semantik atau rekursif |
 | **Model di memori** | 1 (LLM) | 1 (LLM) | 2+ (embedding + LLM) |
-| **Latensi pengambilan** | ~5ms | ~1ms | ~100-500ms |
+| **Latensi pengambilan** | ~5 md | ~1 md | ~100–500 md |
 | **Skala** | 5 dokumen | Ratusan dokumen | Jutaan dokumen |
 
-Polapola yang Anda pelajari di sini (ambil, tambahkan, hasilkan) sama pada skala mana pun. Metode pengambilan meningkat, tetapi arsitektur keseluruhan tetap identik. Kolom tengah menunjukkan apa yang dapat dicapai di perangkat dengan teknik ringan, sering menjadi titik manis untuk aplikasi lokal di mana Anda menukar skala cloud demi privasi, kemampuan offline, dan latensi nol ke layanan eksternal.
+Pola yang Anda pelajari di sini (mengambil, memperkaya, menghasilkan) sama pada skala apa pun. Metode pengambilan dapat ditingkatkan, tetapi arsitektur keseluruhan tetap sama. Kolom tengah menunjukkan hal yang dapat dicapai di perangkat dengan teknik ringan, yang sering kali menjadi pilihan ideal untuk aplikasi lokal karena Anda menukar skala cloud dengan privasi, kemampuan bekerja offline, dan tanpa latensi ke layanan eksternal.
 
 ---
 
-## Poin Penting
+## Hal-Hal Penting
 
-| Konsep | Apa yang Anda Pelajari |
-|---------|-----------------------|
-| Pola RAG | Ambil + Tambah + Hasilkan: berikan model konteks yang tepat dan model dapat menjawab pertanyaan tentang data Anda |
-| Di perangkat | Semua berjalan secara lokal tanpa API cloud atau langganan database vektor |
-| Instruksi pembumian | Batasan prompt sistem sangat penting untuk mencegah halusinasi |
-| Tumpang tindih kata kunci | Titik awal sederhana tapi efektif untuk pengambilan |
-| TF-IDF + SQLite | Jalur peningkatan ringan yang menjaga pengambilan di bawah 1ms tanpa model embed |
-| Satu model di memori | Hindari memuat model embed bersama dengan LLM pada perangkat dengan sumber daya terbatas |
-| Ukuran chunk | Sekitar 200 token dengan tumpang tindih menyeimbangkan presisi pengambilan dan efisiensi jendela konteks |
-| Mode edge/compact | Gunakan chunk lebih sedikit dan prompt lebih pendek untuk perangkat yang sangat terbatas |
-| Pola universal | Arsitektur RAG yang sama bekerja untuk sumber data apa pun: dokumen, basis data, API, atau wiki |
+| Konsep | Hal yang Dipelajari |
+|---------|------------------|
+| Pola RAG | Ambil + Perkaya + Hasilkan: berikan konteks yang tepat kepada model agar dapat menjawab pertanyaan tentang data Anda |
+| Di perangkat | Semuanya berjalan secara lokal tanpa API cloud atau langganan basis data vektor |
+| Instruksi grounding | Batasan pada system prompt sangat penting untuk mencegah halusinasi |
+| Tumpang tindih kata kunci | Titik awal yang sederhana tetapi efektif untuk pengambilan |
+| TF-IDF + SQLite | Jalur peningkatan ringan yang menjaga pengambilan di bawah 1 md tanpa model embedding |
+| Satu model dalam memori | Hindari memuat model embedding bersama LLM pada perangkat dengan sumber daya terbatas |
+| Ukuran chunk | Sekitar 200 token dengan tumpang tindih menyeimbangkan ketepatan pengambilan dan efisiensi jendela konteks |
+| Perangkat edge/mode ringkas | Gunakan lebih sedikit chunk dan prompt yang lebih pendek untuk perangkat yang sangat terbatas |
+| Pola universal | Arsitektur RAG yang sama berfungsi untuk sumber data apa pun: dokumen, basis data, API, atau wiki |
 
-> **Ingin melihat aplikasi RAG penuh di perangkat?** Lihat [Gas Field Local RAG](https://github.com/leestott/local-rag), agen RAG offline gaya produksi yang dibangun dengan Foundry Local dan Phi-3.5 Mini yang menunjukkan pola optimasi ini dengan set dokumen dunia nyata.
+> **Ingin melihat aplikasi RAG lengkap yang berjalan di perangkat?** Lihat [Gas Field Local RAG](https://github.com/leestott/local-rag), agen RAG offline bergaya produksi yang dibuat dengan Foundry Local dan Phi-3.5 Mini, yang mendemonstrasikan pola pengoptimalan ini dengan kumpulan dokumen dunia nyata.
 
 ---
 
-## Langkah Selanjutnya
+## Langkah Berikutnya
 
-Lanjutkan ke [Bagian 5: Membangun Agen AI](part5-single-agents.md) untuk belajar cara membangun agen cerdas dengan persona, instruksi, dan percakapan multi-putaran menggunakan Microsoft Agent Framework.
+Lanjutkan ke [Bagian 5: Membangun Agen AI](part5-single-agents.md) untuk mempelajari cara membangun agen cerdas dengan persona, instruksi, dan percakapan multi-giliran menggunakan Microsoft Agent Framework.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Penafian**:
+Dokumen ini telah diterjemahkan menggunakan layanan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Meskipun kami berupaya untuk mencapai akurasi, harap diketahui bahwa terjemahan otomatis mungkin mengandung kesalahan atau ketidakakuratan. Dokumen asli dalam bahasa aslinya harus dianggap sebagai sumber yang sah. Untuk informasi penting, disarankan menggunakan terjemahan profesional oleh manusia. Kami tidak bertanggung jawab atas kesalahpahaman atau penafsiran yang keliru yang timbul dari penggunaan terjemahan ini.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

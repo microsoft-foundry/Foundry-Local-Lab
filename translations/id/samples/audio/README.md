@@ -1,28 +1,42 @@
-# Contoh File Audio untuk Bagian 7 - Transkripsi Suara Whisper
+# Contoh file audio untuk Bagian 9: Transkripsi suara Whisper
 
-File WAV ini dibuat menggunakan `pyttsx3` (text-to-speech Windows SAPI5) dan bertema seputar **produk Zava DIY** dari demo Creative Writer.
+File WAV ini menggunakan `pyttsx3` sintesis teks-ke-ucapan dan bertema **produk DIY Zava** dari demo Creative Writer. File yang disertakan dibuat di Windows menggunakan SAPI5.
 
-## Membuat sampel
+## Buat sampel
 
-```bash
-# Dari akar repositori - membutuhkan .venv dengan pyttsx3 terpasang
-.venv\Scripts\Activate.ps1          # Windows
+Instal `pyttsx3` di lingkungan Python Anda, lalu jalankan generator dari direktori root repositori:
+
+```powershell
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
-## File Sampel
+```bash
+python -m pip install pyttsx3
+python samples/audio/generate_samples.py
+```
 
-| File | Skenario | Durasi |
-|------|----------|--------|
-| `zava-customer-inquiry.wav` | Pelanggan bertanya tentang **Zava ProGrip Cordless Drill** - torsi, masa pakai baterai, tas pembawa | ~15 detik |
-| `zava-product-review.wav` | Pelanggan meninjau **Zava UltraSmooth Interior Paint** - cakupan, waktu kering, VOC rendah | ~22 detik |
-| `zava-support-call.wav` | Panggilan dukungan tentang **Zava TitanLock Tool Chest** - kunci pengganti, pelapis laci tambahan | ~20 detik |
-| `zava-project-planning.wav` | DIYer merencanakan dek halaman belakang dengan **Zava EcoBoard Composite Decking** & lampu BrightBeam | ~25 detik |
-| `zava-workshop-setup.wav` | Penjelasan lengkap tentang bengkel menggunakan **semua lima produk Zava** | ~32 detik |
-| `zava-full-project-walkthrough.wav` | Penjelasan panjang renovasi garasi menggunakan **semua produk Zava** (untuk pengujian audio panjang, lihat [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | ~4 menit |
+Generator melewati file yang sudah ada dan tidak kosong. Untuk membuat ulang sampel, pindahkan atau hapus terlebih dahulu file WAV tertentu yang ingin Anda ganti. File WAV baru diabaikan oleh Git; enam sampel yang sudah ada dan dilacak tetap dilacak.
+
+## File sampel
+
+| File | Skenario | Durasi yang disertakan |
+|------|----------|----------|
+| `zava-customer-inquiry.wav` | Pelanggan bertanya tentang **Bor Tanpa Kabel Zava ProGrip** - torsi, masa pakai baterai, tas jinjing | 23,4 detik |
+| `zava-product-review.wav` | Pelanggan mengulas **Cat Interior Zava UltraSmooth** - daya tutup, waktu pengeringan, VOC rendah | 34,9 detik |
+| `zava-support-call.wav` | Panggilan dukungan tentang **Kotak Perkakas Zava TitanLock** - kunci pengganti, pelapis laci tambahan | 30,6 detik |
+| `zava-project-planning.wav` | Penggemar DIY merencanakan dek halaman belakang menggunakan **Papan Dek Komposit Zava EcoBoard** dan lampu BrightBeam | 38,3 detik |
+| `zava-workshop-setup.wav` | Tur lengkap bengkel yang menggunakan **kelima produk Zava** | 48,9 detik |
+| `zava-full-project-walkthrough.wav` | Tur renovasi garasi yang diperpanjang menggunakan **semua produk Zava** (untuk pengujian audio berdurasi panjang, lihat [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | 251,8 detik |
 
 ## Catatan
 
-- File WAV telah **ditambahkan** ke repositori (tercantum di `. Untuk membuat file .wav baru jalankan skrip di atas untuk menghasilkan skrip baru atau ubah untuk membuat skrip baru.
-- Skrip menggunakan suara **Microsoft David** (Bahasa Inggris AS) pada 160 WPM untuk hasil transkripsi yang jelas.
-- Semua skenario merujuk ke produk dari [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
+- Skrip mengutamakan suara bahasa Inggris AS atau suara David yang telah terpasang; jika keduanya tidak tersedia, skrip menggunakan suara pertama yang terpasang atau suara bawaan mesin. Skrip mengatur kecepatan bicara menjadi 160 kata per menit. Durasi dan suara yang dihasilkan bergantung pada platform dan suara yang terpasang.
+- Semua skenario merujuk pada produk dari [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Penafian**:
+Dokumen ini telah diterjemahkan menggunakan layanan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Meskipun kami berupaya untuk mencapai akurasi, harap diketahui bahwa terjemahan otomatis mungkin mengandung kesalahan atau ketidakakuratan. Dokumen asli dalam bahasa aslinya harus dianggap sebagai sumber yang sah. Untuk informasi penting, disarankan menggunakan terjemahan profesional oleh manusia. Kami tidak bertanggung jawab atas kesalahpahaman atau penafsiran yang keliru yang timbul dari penggunaan terjemahan ini.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

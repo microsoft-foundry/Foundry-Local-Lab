@@ -1,81 +1,89 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Bagian 7: Penulis Kreatif Zava - Aplikasi Puncak
+# Bagian 7: Zava Creative Writer - Aplikasi Puncak
 
-> **Tujuan:** Mengeksplorasi aplikasi multi-agen gaya produksi di mana empat agen khusus berkolaborasi untuk menghasilkan artikel berkualitas majalah untuk Zava Retail DIY - berjalan sepenuhnya di perangkat Anda dengan Foundry Local.
+> **Tujuan:** Jelajahi aplikasi multiagen tempat empat agen khusus bekerja sama untuk menyusun artikel DIY Zava Retail menggunakan model lokal.
 
-Ini adalah **laboratorium puncak** dari lokakarya. Ini menggabungkan semua yang telah Anda pelajari - integrasi SDK (Bagian 3), pengambilan data dari data lokal (Bagian 4), persona agen (Bagian 5), dan orkestrasi multi-agen (Bagian 6) - menjadi aplikasi lengkap yang tersedia dalam **Python**, **JavaScript**, dan **C#**.
+Ini adalah **lab puncak** lokakarya ini. Lab ini menyatukan semua yang telah Anda pelajari—integrasi SDK (Bagian 3), pengambilan data lokal (Bagian 4), persona agen (Bagian 5), dan orkestrasi multiagen (Bagian 6) —menjadi aplikasi lengkap yang tersedia dalam **Python**, **JavaScript**, dan **C#**.
 
 ---
 
-## Apa yang Akan Anda Eksplorasi
+## Hal yang Akan Anda Jelajahi
 
-| Konsep | Di Mana di Zava Writer |
+| Konsep | Lokasi dalam Zava Writer |
 |---------|----------------------------|
-| Pemuatan model 4 langkah | Modul konfigurasi bersama memulai Foundry Local |
-| Pengambilan gaya RAG | Agen produk mencari katalog lokal |
+| Persiapan model | Konfigurasi bersama memilih, mengunduh, dan memuat model lokal |
+| Pengambilan bergaya RAG | Agen produk mencari di katalog lokal |
 | Spesialisasi Agen | 4 agen dengan prompt sistem yang berbeda |
-| Output streaming | Penulis menghasilkan token secara real-time |
-| Penyerahan terstruktur | Peneliti → JSON, Editor → keputusan JSON |
-| Loop umpan balik | Editor dapat memicu eksekusi ulang (maks 2 kali percobaan) |
+| Output streaming | Writer menghasilkan token secara waktu nyata |
+| Serah terima terstruktur | Researcher → JSON, Editor → keputusan JSON |
+| Siklus umpan balik | Editor dapat meminta hingga dua kali revisi |
 
 ---
 
 ## Arsitektur
 
-Zava Creative Writer menggunakan **pipeline berurutan dengan umpan balik yang digerakkan evaluator**. Ketiga implementasi bahasa mengikuti arsitektur yang sama:
+Zava Creative Writer menggunakan **pipeline berurutan dengan umpan balik yang dipandu evaluator**. Ketiga implementasi bahasa mengikuti arsitektur yang sama:
 
-![Arsitektur Penulis Kreatif Zava](../../../translated_images/id/part7-zava-architecture.6abd0d700b667bf6.webp)
+![Arsitektur Zava Creative Writer](../../../translated_images/id/part7-zava-architecture.6abd0d700b667bf6.webp)
 
 ### Empat Agen
 
-| Agen | Masukan | Keluaran | Tujuan |
+| Agen | Input | Output | Tujuan |
 |-------|-------|--------|---------|
-| **Peneliti** | Topik + umpan balik opsional | `{"web": [{url, name, description}, ...]}` | Mengumpulkan riset latar belakang melalui LLM |
-| **Pencarian Produk** | String konteks produk | Daftar produk yang cocok | Query yang dibuat oleh LLM + pencarian kata kunci terhadap katalog lokal |
-| **Penulis** | Riset + produk + tugas + umpan balik | Teks artikel yang streaming (dipisah pada `---`) | Membuat draf artikel berkualitas majalah secara real time |
-| **Editor** | Artikel + umpan balik penulis | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Meninjau kualitas, memicu percobaan ulang jika diperlukan |
+| **Researcher** | Topik + umpan balik opsional | `{"web": [{url, name, description}, ...]}` | Mengumpulkan riset latar belakang melalui LLM |
+| **Pencarian Produk** | String konteks produk | Daftar produk yang cocok | Kueri yang dihasilkan LLM + pencarian kata kunci pada katalog lokal |
+| **Writer** | Riset + produk + tugas + umpan balik | Teks artikel yang dialirkan (dipisahkan pada `---`) | Menyusun artikel berkualitas majalah secara waktu nyata |
+| **Editor** | Artikel + umpan balik mandiri dari writer | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Meninjau kualitas, memicu percobaan ulang jika diperlukan |
 
 ### Alur Pipeline
 
-1. **Peneliti** menerima topik dan menghasilkan catatan riset terstruktur (JSON)
-2. **Pencarian Produk** mencari katalog produk lokal menggunakan istilah pencarian yang dibuat oleh LLM
-3. **Penulis** menggabungkan riset + produk + tugas menjadi artikel streaming, menambahkan umpan balik diri setelah pemisah `---`
-4. **Editor** meninjau artikel dan mengembalikan putusan JSON:
+1. **Researcher** menerima topik dan menghasilkan catatan riset terstruktur (JSON)
+2. **Pencarian Produk** mencari di katalog produk lokal menggunakan istilah pencarian yang dihasilkan LLM
+3. **Writer** menggabungkan riset + produk + tugas menjadi artikel streaming, lalu menambahkan umpan balik mandiri setelah `---` pemisah
+4. **Editor** meninjau artikel dan memberikan keputusan JSON:
    - `"accept"` → pipeline selesai
-   - `"revise"` → umpan balik dikirim kembali ke Peneliti dan Penulis (maks 2 kali percobaan)
+   - `"revise"` → umpan balik dikirim kembali ke Researcher dan Writer (maks. 2 percobaan ulang)
+
+> **Penting:** Researcher menghasilkan catatan menggunakan model; ia tidak menelusuri web atau memverifikasi sumber. Periksa semua fakta dan sitasi sebelum menggunakan artikel. Keputusan Editor juga dihasilkan oleh model dan tidak menjamin kualitas.
+
+Jika Editor menghasilkan JSON yang tidak valid atau keputusan yang tidak dikenali, pipeline melaporkan kesalahan alih-alih menganggap artikel diterima.
 
 ---
 
 ## Prasyarat
 
-- Selesaikan [Bagian 6: Alur Kerja Multi-Agen](part6-multi-agent-workflows.md)
-- Foundry Local CLI terpasang dan model `phi-3.5-mini` sudah diunduh
+- Selesaikan [Bagian 6: Alur Kerja Multiagen](part6-multi-agent-workflows.md)
+- Perangkat yang didukung dan ruang disk yang cukup untuk `phi-3.5-mini` model, yang akan diunduh oleh sampel jika diperlukan
+- Python 3.11–3.14 untuk layanan Python; Node.js 22 atau yang lebih baru untuk JavaScript; atau .NET 10 SDK untuk C#
 
 ---
 
 ## Latihan
 
-### Latihan 1 - Jalankan Penulis Kreatif Zava
+### Latihan 1 - Jalankan Zava Creative Writer
 
-Pilih bahasa Anda dan jalankan aplikasinya:
+Pilih bahasa Anda, lalu jalankan aplikasinya:
 
 <details>
 <summary><strong>🐍 Python - Layanan Web FastAPI</strong></summary>
 
-Versi Python berjalan sebagai **layanan web** dengan REST API, mendemonstrasikan cara membangun backend produksi.
+Versi Python berjalan sebagai **layanan web** lokal dengan REST API. Ini adalah contoh lokakarya, bukan backend yang diperkuat untuk produksi.
 
-**Pengaturan:**
+**Penyiapan (macOS/Linux):**
 ```bash
 cd zava-creative-writer-local/src/api
 python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
 source venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-pip install -r requirements.txt
+**Penyiapan (Windows PowerShell):**
+```powershell
+cd zava-creative-writer-local\src\api
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 **Jalankan:**
@@ -83,9 +91,9 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-**Uji:**
+**Uji dari terminal lain (bash):**
 ```bash
-curl -X POST http://localhost:8000/api/article \
+curl --no-buffer -X POST http://localhost:8000/api/article \
   -H "Content-Type: application/json" \
   -d '{
     "research": "DIY home improvement trends",
@@ -94,16 +102,26 @@ curl -X POST http://localhost:8000/api/article \
   }'
 ```
 
-Respons mengalir kembali sebagai pesan JSON yang dipisah baris baru yang menunjukkan kemajuan setiap agen.
+**Uji dari terminal lain (PowerShell):**
+```powershell
+$body = @{
+    research = "DIY home improvement trends"
+    products = "power tools and paints"
+    assignment = "Write an article about weekend renovation projects for DIY enthusiasts"
+} | ConvertTo-Json
+Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/article -ContentType "application/json" -Body $body
+```
+
+Endpoint ini mendeklarasikan `text/event-stream` tetapi mengirimkan JSON yang dibatasi baris baru, bukan Server-Sent Events. PowerShell mungkin menampung respons. Revisi Editor dan catatan evaluasi akhir masing-masing muncul pada baris JSON tersendiri.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript - CLI Node.js</strong></summary>
 
-Versi JavaScript berjalan sebagai **aplikasi CLI**, mencetak kemajuan agen dan artikel langsung ke konsol.
+Versi JavaScript berjalan sebagai **aplikasi CLI**, yang mencetak progres agen dan artikel langsung ke konsol.
 
-**Pengaturan:**
+**Penyiapan:**
 ```bash
 cd zava-creative-writer-local/src/javascript
 npm install
@@ -115,19 +133,19 @@ node main.mjs
 ```
 
 Anda akan melihat:
-1. Foundry Local memuat model (dengan bar kemajuan jika mengunduh)
-2. Setiap agen dieksekusi secara berurutan dengan pesan status
-3. Artikel streaming ke konsol secara real time
-4. Keputusan terima/revisi dari editor
+1. Status pengunduhan dan pemuatan model Foundry Local
+2. Setiap agen berjalan secara berurutan dengan pesan status
+3. Artikel dialirkan ke konsol secara waktu nyata
+4. Keputusan Editor: terima/atau revisi
 
 </details>
 
 <details>
 <summary><strong>💜 C# - Aplikasi Konsol .NET</strong></summary>
 
-Versi C# berjalan sebagai **aplikasi konsol .NET** dengan pipeline dan output streaming yang sama.
+Versi C# berjalan sebagai aplikasi konsol **..NET** dengan pipeline dan output streaming yang sama.
 
-**Pengaturan:**
+**Penyiapan:**
 ```bash
 cd zava-creative-writer-local/src/csharp
 dotnet restore
@@ -138,7 +156,7 @@ dotnet restore
 dotnet run
 ```
 
-Pola output sama seperti versi JavaScript - pesan status agen, artikel streaming, dan putusan editor.
+Pola output sama seperti versi JavaScript—pesan status agen, artikel yang dialirkan, dan keputusan Editor.
 
 </details>
 
@@ -149,70 +167,63 @@ Pola output sama seperti versi JavaScript - pesan status agen, artikel streaming
 Setiap implementasi bahasa memiliki komponen logis yang sama. Bandingkan strukturnya:
 
 **Python** (`src/api/`):
-| Berkas | Tujuan |
+| File | Tujuan |
 |------|---------|
-| `foundry_config.py` | Manajer Foundry Local bersama, model, dan klien (inisialisasi 4 langkah) |
-| `orchestrator.py` | Koordinasi pipeline dengan loop umpan balik |
+| `foundry_config.py` | Pengelola Foundry Local, model, dan klien bersama |
+| `orchestrator.py` | Koordinasi pipeline dengan siklus umpan balik |
 | `main.py` | Endpoint FastAPI (`POST /api/article`) |
-| `agents/researcher/researcher.py` | Riset berbasis LLM dengan keluaran JSON |
-| `agents/product/product.py` | Query yang dibuat oleh LLM + pencarian kata kunci |
+| `agents/researcher/researcher.py` | Riset berbasis LLM dengan output JSON |
+| `agents/product/product.py` | Kueri yang dihasilkan LLM + pencarian kata kunci |
 | `agents/writer/writer.py` | Pembuatan artikel streaming |
-| `agents/editor/editor.py` | Keputusan terima/revisi berbasis JSON |
+| `agents/editor/editor.py` | Keputusan terima/atau revisi berbasis JSON |
 
 **JavaScript** (`src/javascript/`):
-| Berkas | Tujuan |
+| File | Tujuan |
 |------|---------|
-| `foundryConfig.mjs` | Konfigurasi Foundry Local bersama (inisialisasi 4 langkah dengan bar kemajuan) |
-| `main.mjs` | Orchestrator + titik masuk CLI |
+| `foundryConfig.mjs` | Konfigurasi Foundry Local bersama dan status pengunduhan |
+| `main.mjs` | Orkestrator + titik masuk CLI |
 | `researcher.mjs` | Agen riset berbasis LLM |
-| `product.mjs` | Pembuatan query LLM + pencarian kata kunci |
+| `product.mjs` | Pembuatan kueri LLM + pencarian kata kunci |
 | `writer.mjs` | Pembuatan artikel streaming (generator async) |
-| `editor.mjs` | Keputusan terima/revisi JSON |
+| `editor.mjs` | Terima JSON/atau keputusan revisi |
 | `products.mjs` | Data katalog produk |
 
 **C#** (`src/csharp/`):
-| Berkas | Tujuan |
+| File | Tujuan |
 |------|---------|
-| `Program.cs` | Pipeline lengkap: pemuatan model, agen, orchestrator, loop umpan balik |
-| `ZavaCreativeWriter.csproj` | Proyek .NET 9 dengan paket Foundry Local + OpenAI |
+| `Program.cs` | Pipeline lengkap: pemuatan model, agen, orkestrator, siklus umpan balik |
+| `ZavaCreativeWriter.csproj` | Proyek .NET 10 dengan paket Foundry Local + OpenAI |
 
-> **Catatan desain:** Python memisahkan setiap agen ke dalam berkas/direktori sendiri (baik untuk tim besar). JavaScript menggunakan satu modul per agen (baik untuk proyek sedang). C# menyimpan semuanya dalam satu berkas dengan fungsi lokal (baik untuk contoh mandiri). Dalam produksi, pilih pola yang sesuai konvensi tim Anda.
+> **Catatan desain:** Python memisahkan setiap agen ke dalam filenya sendiri/direktori (cocok untuk tim yang lebih besar). JavaScript menggunakan satu modul per agen (cocok untuk proyek berukuran sedang). C# menempatkan semuanya dalam satu file dengan fungsi lokal (cocok untuk contoh mandiri). Dalam produksi, pilih pola yang sesuai dengan konvensi tim Anda.
 
 ---
 
 ### Latihan 3 - Telusuri Konfigurasi Bersama
 
-Setiap agen dalam pipeline berbagi satu klien model Foundry Local tunggal. Pelajari cara ini disiapkan di setiap bahasa:
+Setiap agen dalam pipeline menggunakan klien model Foundry Local yang sama. Pelajari cara penyiapannya dalam setiap bahasa:
 
 <details>
 <summary><strong>🐍 Python - foundry_config.py</strong></summary>
 
 ```python
-from foundry_local import FoundryLocalManager
+import openai
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 MODEL_ALIAS = "phi-3.5-mini"
-
-# Langkah 1: Buat manajer dan mulai layanan Foundry Local
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Langkah 2: Periksa apakah model sudah diunduh
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(MODEL_ALIAS)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if not is_cached:
-    manager.download_model(MODEL_ALIAS)
-
-# Langkah 3: Muat model ke dalam memori
-manager.load_model(MODEL_ALIAS)
-model_id = manager.get_model_info(MODEL_ALIAS).id
-
-# Klien OpenAI bersama
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
+FoundryLocalManager.initialize(Configuration(app_name="zava-creative-writer"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model(MODEL_ALIAS)
+if model is None:
+    raise RuntimeError(f"Model not found in catalog: {MODEL_ALIAS}")
+if not model.is_cached:
+    model.download()
+model.load()
+manager.start_web_service()
+model_id = model.id
+client = openai.OpenAI(base_url=f"{manager.urls[0]}/v1", api_key="not-required")
 ```
 
-Semua agen mengimpor `from foundry_config import client, model_id`.
+Cuplikan ini menunjukkan cara alias menjadi model yang dimuat dan klien HTTP lokal. Semua agen mengimpor `client` dan `model_id`; file lengkap juga menangani kegagalan penyiapan serta menutup klien, layanan, model, dan pengelola saat dimatikan.
 
 </details>
 
@@ -223,11 +234,11 @@ Semua agen mengimpor `from foundry_config import client, model_id`.
 import { FoundryLocalManager } from "foundry-local-sdk";
 import { OpenAI } from "openai";
 
-FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const MODEL_ALIAS = "phi-3.5-mini";
+const manager = FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
+manager.startWebService();
 
-// Periksa cache → unduh → muat (pola SDK baru)
+// Check cache → download → load (new SDK pattern)
 const catalog = manager.catalog;
 const model = await catalog.getModel(MODEL_ALIAS);
 if (!model.isCached) {
@@ -241,12 +252,12 @@ const modelId = model.id;
 export { client, modelId };
 ```
 
-Semua agen mengimpor `{ client, modelId } from "./foundryConfig.mjs"`.
+Cuplikan ini memulai layanan dan menyiapkan model sebelum membuat klien. Semua agen mengimpor `{ client, modelId } from "./foundryConfig.mjs"`.
 
 </details>
 
 <details>
-<summary><strong>💜 C# - bagian atas Program.cs</strong></summary>
+<summary><strong>💜 C# - bagian awal Program.cs</strong></summary>
 
 ```csharp
 await FoundryLocalManager.CreateAsync(
@@ -256,6 +267,7 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+// The full sample discovers and, if needed, registers execution providers here.
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);
@@ -272,19 +284,19 @@ var chatClient = new OpenAIClient(key, new OpenAIClientOptions
 }).GetChatClient(catalogModel.Id);
 ```
 
-`chatClient` kemudian diteruskan ke semua fungsi agen dalam berkas yang sama.
+Fungsi agen menggunakan `chatClient` bersama dalam file yang sama. Sampel lengkap juga menemukan penyedia eksekusi, yaitu komponen runtime yang dapat mengaktifkan akselerasi perangkat keras.
 
 </details>
 
-> **Pola kunci:** Pola pemuatan model (mulai layanan → cek cache → unduh → muat) memastikan pengguna melihat kemajuan dengan jelas dan model hanya diunduh sekali. Ini adalah praktik terbaik untuk aplikasi Foundry Local apa pun.
+> **Pola utama:** Pilih model, unduh jika diperlukan, lalu muat sebelum mengirim permintaan. Sampel Python memulai layanan web setelah pemuatan; sampel JavaScript dan C# memulainya terlebih dahulu. Masing-masing menggunakan URL layanan yang ditetapkan secara dinamis.
 
 ---
 
-### Latihan 4 - Pahami Loop Umpan Balik
+### Latihan 4 - Pahami Siklus Umpan Balik
 
-Loop umpan balik adalah yang membuat pipeline ini "cerdas" - Editor dapat mengirimkan pekerjaan kembali untuk revisi. Telusuri logikanya:
+Siklus umpan baliklah yang membuat pipeline ini "cerdas"—Editor dapat mengirim pekerjaan kembali untuk direvisi. Telusuri logikanya:
 
-```
+```text
 Orchestrator:
   1. researcher.research(topic, "No Feedback")    ← first pass
   2. product.findProducts(productContext)
@@ -300,77 +312,83 @@ Orchestrator:
 ```
 
 **Pertanyaan untuk dipertimbangkan:**
-- Mengapa batas retry diatur ke 2? Apa yang terjadi jika Anda meningkatkannya?
-- Mengapa peneliti mendapatkan `researchFeedback` tapi penulis mendapatkan `editorFeedback`?
-- Apa yang terjadi jika editor selalu berkata "revise"?
+- Mengapa batas percobaan ulang ditetapkan 2? Apa yang terjadi jika Anda menaikkannya?
+- Mengapa Researcher mendapatkan `researchFeedback` sedangkan Writer mendapatkan `editorFeedback`?
+- Apa yang terjadi jika Editor selalu mengatakan "revisi"?
 
 ---
 
-### Latihan 5 - Modifikasi Agen
+### Latihan 5 - Ubah Agen
 
-Cobalah mengubah perilaku salah satu agen dan amati bagaimana hal itu mempengaruhi pipeline:
+Coba ubah perilaku salah satu agen dan amati pengaruhnya terhadap pipeline:
 
-| Modifikasi | Apa yang diubah |
+| Perubahan | Yang diubah |
 |-------------|----------------|
-| **Editor lebih ketat** | Ubah prompt sistem editor agar selalu meminta setidaknya satu revisi |
-| **Artikel lebih panjang** | Ubah prompt penulis dari "800-1000 kata" menjadi "1500-2000 kata" |
-| **Produk berbeda** | Tambah atau ubah produk dalam katalog produk |
-| **Topik riset baru** | Ubah `researchContext` default ke subjek berbeda |
-| **Peneliti hanya JSON** | Buat peneliti mengembalikan 10 item bukan 3-5 |
+| **Editor yang lebih ketat** | Ubah prompt sistem Editor agar selalu meminta setidaknya satu revisi |
+| **Artikel yang lebih panjang** | Ubah prompt Writer dari "800-1000 kata" menjadi "1500-2000 kata" |
+| **Produk berbeda** | Tambahkan atau ubah produk dalam katalog produk |
+| **Topik riset baru** | Ubah nilai default `researchContext` menjadi topik yang berbeda |
+| **Researcher khusus JSON** | Buat Researcher mengembalikan 10 item, bukan 3-5 |
 
-> **Tip:** Karena ketiga bahasa mengimplementasikan arsitektur yang sama, Anda bisa membuat modifikasi yang sama di bahasa yang paling Anda kuasai.
+> **Tips:** Karena ketiga bahasa menerapkan arsitektur yang sama, Anda dapat membuat perubahan yang sama dalam bahasa yang paling Anda kuasai.
 
 ---
 
-### Latihan 6 - Tambah Agen Kelima
+### Latihan 6 - Tambahkan Agen Kelima
 
-Perluas pipeline dengan agen baru. Beberapa ide:
+Perluas pipeline dengan agen baru. Berikut beberapa gagasan:
 
-| Agen | Di Mana dalam pipeline | Tujuan |
+| Agen | Lokasi dalam pipeline | Tujuan |
 |-------|-------------------|---------|
-| **Pemeriksa Fakta** | Setelah Penulis, sebelum Editor | Verifikasi klaim terhadap data riset |
-| **Pengoptimal SEO** | Setelah editor menerima | Tambah deskripsi meta, kata kunci, slug |
-| **Ilustrator** | Setelah editor menerima | Buat prompt gambar untuk artikel |
-| **Penerjemah** | Setelah editor menerima | Terjemahkan artikel ke bahasa lain |
+| **Pemeriksa Fakta** | Setelah Writer, sebelum Editor | Memverifikasi klaim berdasarkan data riset |
+| **Pengoptimal SEO** | Setelah Editor menyetujui | Menambahkan deskripsi meta, kata kunci, slug |
+| **Ilustrator** | Setelah Editor menyetujui | Menghasilkan prompt gambar untuk artikel |
+| **Penerjemah** | Setelah Editor menyetujui | Menerjemahkan artikel ke bahasa lain |
 
 **Langkah-langkah:**
 1. Tulis prompt sistem agen
-2. Buat fungsi agen (sesuai pola yang ada dalam bahasa Anda)
-3. Sisipkan di orchestrator pada titik tepat
-4. Perbarui output/logging untuk menunjukkan kontribusi agen baru
+2. Buat fungsi agen (dengan mengikuti pola yang sudah ada dalam bahasa Anda)
+3. Masukkan agen ke dalam orkestrator di posisi yang tepat
+4. Perbarui pencatatan/output untuk menampilkan kontribusi agen baru
 
 ---
 
-## Cara Foundry Local dan Kerangka Agen Bekerja Bersama
+## Cara Kerja Foundry Local dan Agen Secara Bersama
 
-Aplikasi ini mendemonstrasikan pola yang direkomendasikan untuk membangun sistem multi-agen dengan Foundry Local:
+Aplikasi ini menggunakan pemanggilan chat biasa dan prompt terarah untuk membuat agen khusus. Orkestrasi ditulis dalam aplikasi, bukan disediakan oleh kerangka kerja agen:
 
 | Lapisan | Komponen | Peran |
 |-------|-----------|------|
 | **Runtime** | Foundry Local | Mengunduh, mengelola, dan menyajikan model secara lokal |
-| **Klien** | OpenAI SDK | Mengirim chat completion ke endpoint lokal |
-| **Agen** | Prompt sistem + panggilan chat | Perilaku khusus melalui instruksi terfokus |
-| **Orchestrator** | Koordinator pipeline | Mengelola aliran data, penjadwalan, dan loop umpan balik |
-| **Kerangka** | Microsoft Agent Framework | Menyediakan abstraksi dan pola `ChatAgent` |
+| **Klien** | OpenAI SDK | Mengirim penyelesaian chat ke endpoint lokal |
+| **Agen** | Prompt sistem + pemanggilan chat | perilaku khusus melalui instruksi terarah |
+| **Orkestrator** | Koordinator pipeline | Mengelola alur data, urutan, dan siklus umpan balik |
 
-Inti pemahaman: **Foundry Local menggantikan backend cloud, bukan arsitektur aplikasi.** Pola agen yang sama, strategi orkestrasi, dan penyerahan terstruktur yang bekerja dengan model cloud juga bekerja sama persis dengan model lokal — Anda hanya mengarahkan klien ke endpoint lokal, bukan endpoint Azure.
+Inti pemahamannya: gagasan orkestrasi umum yang sama dapat digunakan dengan endpoint lokal. Kemampuan model, kualitas output, dan API yang didukung mungkin berbeda dari layanan cloud. Untuk pendekatan terpisah berbasis kerangka kerja, lihat [Foundry Local dengan Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 ---
 
 ## Poin Penting
 
-| Konsep | Apa yang Anda Pelajari |
+| Konsep | Hal yang Dipelajari |
 |---------|-----------------|
-| Arsitektur produksi | Cara menyusun aplikasi multi-agen dengan konfigurasi bersama dan agen terpisah |
-| Pemuatan model 4 langkah | Praktik terbaik inisialisasi Foundry Local dengan kemajuan terlihat pengguna |
-| Spesialisasi Agen | Masing-masing dari 4 agen memiliki instruksi fokus dan format output spesifik |
-| Generasi streaming | Penulis menghasilkan token secara real time, memungkinkan UI responsif |
-| Loop umpan balik | Retry yang digerakkan editor meningkatkan kualitas output tanpa intervensi manusia |
-| Pola lintas bahasa | Arsitektur yang sama bekerja di Python, JavaScript, dan C# |
-| Lokal = siap produksi | Foundry Local menyajikan API kompatibel OpenAI sama seperti di cloud |
+| Arsitektur aplikasi | Cara menyusun contoh multiagen dengan konfigurasi bersama dan agen terpisah |
+| Persiapan model | Cara memilih, menyimpan dalam cache, memuat, dan menghubungkan ke model |
+| Spesialisasi Agen | Masing-masing dari 4 agen memiliki instruksi terarah dan format output tertentu |
+| Pembuatan streaming | Writer menghasilkan token secara waktu nyata, sehingga antarmuka pengguna lebih responsif |
+| Siklus umpan balik | Percobaan ulang yang dipicu Editor dapat meminta revisi, tetapi output tetap perlu ditinjau |
+| Pola lintas bahasa | Arsitektur yang sama berfungsi dalam Python, JavaScript, dan C# |
+| API lokal | Foundry Local menyediakan endpoint yang kompatibel dengan OpenAI untuk inferensi lokal |
 
 ---
 
-## Langkah Selanjutnya
+## Langkah Berikutnya
 
-Lanjutkan ke [Bagian 8: Pengembangan Berbasis Evaluasi](part8-evaluation-led-development.md) untuk membangun kerangka evaluasi sistematis bagi agen Anda, menggunakan dataset emas, pengecekan berbasis aturan, dan penilaian LLM-sebagai-juri.
+Lanjutkan ke [Bagian 8: Pengembangan Berbasis Evaluasi](part8-evaluation-led-development.md) untuk membangun kerangka evaluasi sistematis bagi agen Anda menggunakan set data acuan, pemeriksaan berbasis aturan, dan penilaian LLM sebagai juri.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Penafian**:
+Dokumen ini telah diterjemahkan menggunakan layanan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Meskipun kami berupaya untuk mencapai akurasi, harap diketahui bahwa terjemahan otomatis mungkin mengandung kesalahan atau ketidakakuratan. Dokumen asli dalam bahasa aslinya harus dianggap sebagai sumber yang sah. Untuk informasi penting, disarankan menggunakan terjemahan profesional oleh manusia. Kami tidak bertanggung jawab atas kesalahpahaman atau penafsiran yang keliru yang timbul dari penggunaan terjemahan ini.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

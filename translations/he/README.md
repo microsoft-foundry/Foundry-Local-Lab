@@ -2,22 +2,22 @@
   <img src="https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg" alt="Foundry Local" width="280" />
 </p>
 
-# סדנת Foundry Local – בניית יישומי AI במכשיר
+# סדנת Foundry Local — בניית אפליקציות AI במכשיר
 
-סדנה מעשית להרצת דגמי שפה על המחשב האישי שלך ובניית אפליקציות חכמות עם [Foundry Local](https://foundrylocal.ai) ו-[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
+סדנה מעשית להפעלת מודלי שפה במחשב שלכם ולבניית יישומים חכמים באמצעות [Foundry Local](https://foundrylocal.ai) ו- [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
 
-> **מה זה Foundry Local?** Foundry Local הוא זמן ריצה קל משקל המאפשר לך להוריד, לנהל ולשרת דגמי שפה באופן מלא על החומרה שלך. הוא מציע **API תואם OpenAI** כך שכל כלי או SDK שמדבר OpenAI יכולים להתחבר – ללא צורך בחשבון ענן.
+> **מהו Foundry Local?** Foundry Local היא סביבת ריצה קלת משקל שמאפשרת להוריד, לנהל ולהגיש מודלי שפה באופן מלא בחומרה שלכם. היא מספקת **API תואם OpenAI** כך שכל כלי או SDK שתומכים ב-OpenAI יכולים להתחבר — ללא צורך בחשבון בענן.
 
-### 🌐 תמיכה רב-לשונית
+### 🌐 תמיכה בריבוי שפות
 
-#### נתמך באמצעות GitHub Action (אוטומטי ותמיד מעודכן)
+#### נתמכות באמצעות GitHub Action (אוטומטי ותמיד מעודכן)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[ערבית](../ar/README.md) | [בנגלית](../bn/README.md) | [בולגרית](../bg/README.md) | [בורמזית (מיאנמר)](../my/README.md) | [סינית (מפושטת)](../zh-CN/README.md) | [סינית (מסורתית, הונג קונג)](../zh-HK/README.md) | [סינית (מסורתית, מקאו)](../zh-MO/README.md) | [סינית (מסורתית, טאיוואן)](../zh-TW/README.md) | [קרואטית](../hr/README.md) | [צ'כית](../cs/README.md) | [דנית](../da/README.md) | [הולנדית](../nl/README.md) | [אסטונית](../et/README.md) | [פינית](../fi/README.md) | [צרפתית](../fr/README.md) | [גרמנית](../de/README.md) | [יוונית](../el/README.md) | [עברית](./README.md) | [הינדית](../hi/README.md) | [הונגרית](../hu/README.md) | [אינדונזית](../id/README.md) | [איטלקית](../it/README.md) | [יפנית](../ja/README.md) | [קנדית](../kn/README.md) | [חמרית](../km/README.md) | [קוריאנית](../ko/README.md) | [ליטאית](../lt/README.md) | [מלאית](../ms/README.md) | [מלאלאם](../ml/README.md) | [מרתית](../mr/README.md) | [נפאלית](../ne/README.md) | [פידג'ין ניגרי](../pcm/README.md) | [נורווגית](../no/README.md) | [פרסית (פארסית)](../fa/README.md) | [פולנית](../pl/README.md) | [פורטוגזית (ברזיל)](../pt-BR/README.md) | [פורטוגזית (פורטוגל)](../pt-PT/README.md) | [פנג'אבית (גורמוקי)](../pa/README.md) | [רומנית](../ro/README.md) | [רוסית](../ru/README.md) | [סרבית (קירילית)](../sr/README.md) | [סלובקית](../sk/README.md) | [סלובנית](../sl/README.md) | [ספרדית](../es/README.md) | [סווהילית](../sw/README.md) | [שבדית](../sv/README.md) | [טגלוג (פיליפינית)](../tl/README.md) | [טמילית](../ta/README.md) | [טלוגו](../te/README.md) | [תאית](../th/README.md) | [טורקית](../tr/README.md) | [אוקראינית](../uk/README.md) | [אורדו](../ur/README.md) | [וויאטנמית](../vi/README.md)
+[ערבית](../ar/README.md) | [בנגלית](../bn/README.md) | [בולגרית](../bg/README.md) | [בורמזית (מיאנמר)](../my/README.md) | [סינית (מפושטת)](../zh-CN/README.md) | [סינית (מסורתית, הונג קונג)](../zh-HK/README.md) | [סינית (מסורתית, מקאו)](../zh-MO/README.md) | [סינית (מסורתית, טאיוואן)](../zh-TW/README.md) | [קרואטית](../hr/README.md) | [צ'כית](../cs/README.md) | [דנית](../da/README.md) | [הולנדית](../nl/README.md) | [אסטונית](../et/README.md) | [פינית](../fi/README.md) | [צרפתית](../fr/README.md) | [גרמנית](../de/README.md) | [יוונית](../el/README.md) | [עברית](./README.md) | [הינדית](../hi/README.md) | [הונגרית](../hu/README.md) | [אינדונזית](../id/README.md) | [איטלקית](../it/README.md) | [יפנית](../ja/README.md) | [קנאדה](../kn/README.md) | [חמרית](../km/README.md) | [קוריאנית](../ko/README.md) | [ליטאית](../lt/README.md) | [מלאית](../ms/README.md) | [מלאיאלאם](../ml/README.md) | [מראטהית](../mr/README.md) | [נפאלית](../ne/README.md) | [פידג'ין ניגרית](../pcm/README.md) | [נורווגית](../no/README.md) | [פרסית (פרסית)](../fa/README.md) | [פולנית](../pl/README.md) | [פורטוגזית (ברזיל)](../pt-BR/README.md) | [פורטוגזית (פורטוגל)](../pt-PT/README.md) | [פנג'אבית (גורמוקי)](../pa/README.md) | [רומנית](../ro/README.md) | [רוסית](../ru/README.md) | [סרבית (קירילית)](../sr/README.md) | [סלובקית](../sk/README.md) | [סלובנית](../sl/README.md) | [ספרדית](../es/README.md) | [סווהילית](../sw/README.md) | [שוודית](../sv/README.md) | [טגלוג (פיליפינית)](../tl/README.md) | [טמילית](../ta/README.md) | [טלוגו](../te/README.md) | [תאית](../th/README.md) | [טורקית](../tr/README.md) | [אוקראינית](../uk/README.md) | [אורדו](../ur/README.md) | [וייטנאמית](../vi/README.md)
 
-> **מעדיף לשכפל מקומית?**
+> **מעדיפים לשכפל את המאגר באופן מקומי?**
 >
-> מאגר זה כולל מעל 50 תרגומים לשפות שמגדילים משמעותית את גודל ההורדה. כדי לשכפל ללא תרגומים, השתמש ב-sparse checkout:
+> מאגר זה כולל תרגומים ליותר מ-50 שפות, מה שמגדיל משמעותית את גודל ההורדה. כדי לשכפל את המאגר ללא התרגומים, השתמשו ב-sparse checkout:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -33,56 +33,56 @@
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> זה נותן לך את כל מה שאתה צריך כדי להשלים את הקורס במהירות הורדה גבוהה הרבה יותר.
+> כך תקבלו את כל מה שנחוץ להשלמת הקורס, בהורדה מהירה הרבה יותר.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ---
 
-## יעדי למידה
+## יעדי הלמידה
 
-בסיום הסדנה תוכל:
+בסוף הסדנה תוכלו:
 
 | # | יעד |
 |---|-----------|
-| 1 | להתקין את Foundry Local ולנהל דגמים עם CLI |
-| 2 | לשלוט ב-Foundry Local SDK API לניהול דגמים בתכנות |
-| 3 | להתחבר לשרת האינפרנס המקומי בעזרת SDKs של Python, JavaScript ו-C# |
-| 4 | לבנות צינור Retrieval-Augmented Generation (RAG) המאפשר מענה מבוסס על הנתונים האישיים שלך |
-| 5 | ליצור סוכני AI עם הוראות ופרסונות קבועות |
-| 6 | לארגן זרימות עבודה של סוכנים מרובים עם לולאות משוב |
-| 7 | לחקור אפליקציית קאפסטון בייצור – Zava Creative Writer |
-| 8 | לבנות מסגרות הערכה עם ערכי זהב ודירוג LLM כשופט |
-| 9 | לתמלל קול עם Whisper – דיבור לטקסט במכשיר תוך שימוש ב-Foundry Local SDK |
-| 10 | לקמפל ולהריץ דגמים מותאמים אישית או Hugging Face עם ONNX Runtime GenAI ו-Foundry Local |
-| 11 | לאפשר דגמים מקומיים לבצע קריאות לפונקציות חיצוניות עם דפוס tool-calling |
-| 12 | לבנות ממשק משתמש מבוסס דפדפן ל-Zava Creative Writer עם סטרימינג בזמן אמת |
+| 1 | להתקין את Foundry Local ולנהל מודלים באמצעות ה-CLI |
+| 2 | לשלוט ב-API של Foundry Local SDK לניהול מודלים באופן תכנותי |
+| 3 | להתחבר לשרת ההסקה המקומי באמצעות Python, JavaScript ו-C# SDKs |
+| 4 | לבנות תהליך (RAG) של Generation מוגבר באחזור, המבסס תשובות על הנתונים שלכם |
+| 5 | ליצור סוכני AI עם הוראות מתמשכות ואישיויות |
+| 6 | לתזמר תהליכי עבודה מרובי-סוכנים עם לולאות משוב |
+| 7 | להכיר אפליקציית גמר בסגנון ייצור — Zava Creative Writer |
+| 8 | לבנות מסגרות הערכה עם מערכי נתונים לדוגמה וניקוד LLM-as-judge |
+| 9 | לתמלל אודיו באמצעות Whisper — המרת דיבור לטקסט במכשיר באמצעות Foundry Local SDK |
+| 10 | לקמפל ולהריץ מודלים מותאמים אישית או מודלים מ-Hugging Face באמצעות ONNX Runtime GenAI ו-Foundry Local |
+| 11 | לאפשר למודלים מקומיים לקרוא לפונקציות חיצוניות באמצעות תבנית קריאה לכלים |
+| 12 | לבנות ממשק משתמש מבוסס דפדפן עבור Zava Creative Writer עם הזרמה בזמן אמת |
 
 ---
 
-## דרישות מוקדמות
+## דרישות קדם
 
 | דרישה | פרטים |
 |-------------|---------|
-| **חומרה** | מינימום 8GB RAM (מומלץ 16GB); CPU תומך AVX2 או GPU נתמך |
-| **מערכת הפעלה** | Windows 10/11 (x64/ARM), Windows Server 2025, או macOS 13+ |
-| **Foundry Local CLI** | התקן דרך `winget install Microsoft.FoundryLocal` (Windows) או `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). ראה את [מדריך ההתחלה](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) לפרטים. |
-| **סביבת ריצה לשפה** | **Python 3.9+** ו/או **.NET 9.0+** ו/או **Node.js 18+** |
-| **Git** | לשכפל את המאגר |
+| **חומרה** | הדרישות משתנות בהתאם למודל ולספק הביצוע; יש לוודא שיש מספיק זיכרון ושטח דיסק עבור הגרסה שנבחרה. |
+| **מערכת הפעלה** | Windows, macOS במחשבי Apple silicon או Linux נתמכת. ראו [פלטפורמות נתמכות](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
+| **Foundry Local CLI** | התקינו באמצעות `winget install Microsoft.FoundryLocal` (Windows) או `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). ראו את [מדריך ה-CLI](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) ואת [המהדורות](https://github.com/microsoft/Foundry-Local/releases) לפרטי ההתקנה. |
+| **סביבת זמן ריצה לשפות** | **Python 3.11–3.14**, **.‏NET 10 SDK**, או **Node.js 22+**, בהתאם למסלול שתבחרו |
+| **Git** | לשכפול המאגר הזה |
 
 ---
 
-## התחלה מהירה
+## תחילת העבודה
 
 ```bash
-# 1. שכפל את המאגר
-git clone https://github.com/microsoft-foundry/foundry-local-lab.git
-cd foundry-local-lab
+# 1. Clone the repository
+git clone https://github.com/microsoft-foundry/Foundry-Local-Lab.git
+cd Foundry-Local-Lab
 
-# 2. אמת ש-Foundry Local מותקן
-foundry model list              # הצג את הדגמים הזמינים
-foundry model run phi-3.5-mini  # התחל שיחה אינטראקטיבית
+# 2. Verify Foundry Local is installed
+foundry model list              # List available models
+foundry run phi-3.5-mini        # Start an interactive chat
 
-# 3. בחר את מסלול השפה שלך (ראה את מעבדת חלק 2 להתקנה מלאה)
+# 3. Choose your language track (see Part 2 lab for full setup)
 ```
 
 | שפה | התחלה מהירה |
@@ -95,57 +95,57 @@ foundry model run phi-3.5-mini  # התחל שיחה אינטראקטיבית
 
 ## חלקי הסדנה
 
-### חלק 1: התחלה עם Foundry Local
+### חלק 1: תחילת העבודה עם Foundry Local
 
-**מדריך מעבדה:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
+**מדריך המעבדה:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
 
-- מה זה Foundry Local ואיך הוא עובד
-- התקנת CLI ב-Windows ו-macOS
-- בחינת דגמים – רשימה, הורדה, הרצה
-- הבנת כינויים לדגמים ויציאות דינמיות
-
----
-
-### חלק 2: מעמיק ב-Foundry Local SDK
-
-**מדריך מעבדה:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
-
-- למה להשתמש ב-SDK על פני CLI לפיתוח אפליקציות
-- הפניה מלאה ל-API של SDK ב-Python, JavaScript ו-C#
-- ניהול שירות, גלישה בקטלוג, מחזור חיים של דגם (הורדה, טעינה, פריקה)
-- דפוסי התחלה מהירה: Bootstrap ב-Python, `init()` ב-JavaScript, `CreateAsync()` ב-C#
-- מטא-דאטה של `FoundryModelInfo`, כינויים ובחירת דגם מיטבית לחומרה
+- מהו Foundry Local וכיצד הוא פועל
+- התקנת ה-CLI ב-Windows וב-macOS
+- היכרות עם מודלים — הצגה, הורדה והרצה
+- הבנת כינויים למודלים ויציאות דינמיות
 
 ---
 
-### חלק 3: SDKs ו-APIs
+### חלק 2: העמקה ב-Foundry Local SDK
 
-**מדריך מעבדה:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
+**מדריך המעבדה:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
 
-- התחברות ל-Foundry Local ב-Python, JavaScript ו-C#
-- שימוש ב-Foundry Local SDK לניהול השירות בתכנות
-- סטרימינג של תגובות צ'אט דרך API תואם OpenAI
-- הפניה לשיטות SDK לכל שפה
+- למה להשתמש ב-SDK לפיתוח יישומים במקום ב-CLI
+- תבניות SDK עדכניות עבור Python, JavaScript ו-C#
+- ניהול שירותים, עיון בקטלוג ומחזור החיים של מודלים (הורדה, טעינה, פריקה)
+- תבניות התחלה מהירה: Python `initialize()`, JavaScript `create()`, C# `CreateAsync()`
+- מטא-נתונים של מודלים, כינויים ובחירת גרסה בהתאם לחומרה
+
+---
+
+### חלק 3: ערכות SDK וממשקי API
+
+**מדריך המעבדה:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
+
+- התחברות ל-Foundry Local מתוך Python, JavaScript ו-C#
+- שימוש ב-Foundry Local SDK לניהול תכנותי של השירות
+- הזרמת השלמות צ'אט באמצעות ה-API התואם ל-OpenAI
+- מדריך עזר לשיטות ה-SDK בכל שפה
 
 **דוגמאות קוד:**
 
 | שפה | קובץ | תיאור |
 |----------|------|-------------|
-| Python | `python/foundry-local.py` | צ'אט בסיסי בזרם |
-| C# | `csharp/BasicChat.cs` | צ'אט בזרם עם .NET |
-| JavaScript | `javascript/foundry-local.mjs` | צ'אט בזרם עם Node.js |
+| Python | `python/foundry-local.py` | צ'אט בסיסי בהזרמה |
+| C# | `csharp/BasicChat.cs` | צ'אט בהזרמה עם .NET |
+| JavaScript | `javascript/foundry-local.mjs` | צ'אט בהזרמה עם Node.js |
 
 ---
 
-### חלק 4: Retrieval-Augmented Generation (RAG)
+### חלק 4: Generation מוגבר באחזור (‏RAG)
 
-**מדריך מעבדה:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
+**מדריך המעבדה:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
 
-- מה זה RAG ומדוע הוא חשוב
-- בניית בסיס ידע בזיכרון
-- שליפת מילות מפתח עם ניקוד
-- יצירת פקודות מערכת מונחות
-- הרצת צינור RAG מלא במכשיר
+- מהו RAG ולמה הוא חשוב
+- בניית מאגר ידע בזיכרון
+- אחזור על סמך חפיפה של מילות מפתח עם ניקוד
+- הרכבת הנחיות מערכת המעוגנות במידע
+- הפעלת תהליך RAG מלא במכשיר
 
 **דוגמאות קוד:**
 
@@ -159,70 +159,70 @@ foundry model run phi-3.5-mini  # התחל שיחה אינטראקטיבית
 
 ### חלק 5: בניית סוכני AI
 
-**מדריך מעבדה:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
+**מדריך המעבדה:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
 
-- מהו סוכן AI (בניגוד לקריאה ישירה ל-LLM)
-- דפוס `ChatAgent` ו-Microsoft Agent Framework
-- הוראות מערכת, פרסונות ושיחות רב-סיבוביות
-- פלט מובנה (JSON) מהסוכנים
+- מהו סוכן AI (לעומת קריאה ישירה ל-LLM)
+- התבנית `ChatAgent` ו-Microsoft Agent Framework
+- הוראות מערכת, אישיויות ושיחות מרובות תורות
+- פלט מובנה (‏JSON) מסוכנים
 
 **דוגמאות קוד:**
 
 | שפה | קובץ | תיאור |
 |----------|------|-------------|
 | Python | `python/foundry-local-with-agf.py` | סוכן יחיד עם Agent Framework |
-| C# | `csharp/SingleAgent.cs` | סוכן יחיד (דפוס ChatAgent) |
-| JavaScript | `javascript/foundry-local-with-agent.mjs` | סוכן יחיד (דפוס ChatAgent) |
+| C# | `csharp/SingleAgent.cs` | סוכן יחיד (תבנית ChatAgent) |
+| JavaScript | `javascript/foundry-local-with-agent.mjs` | סוכן יחיד (תבנית ChatAgent) |
 
 ---
 
-### חלק 6: זרימות עבודה של סוכנים מרובים
+### חלק 6: תהליכי עבודה מרובי-סוכנים
 
-**מדריך מעבדה:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
+**מדריך המעבדה:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
 
-- צינורות עם סוכנים מרובים: חוקר → כותב → עורך
-- ארגון עוקב ולולאות משוב
-- שיתוף תצורה ומעברים מובנים
-- עיצוב זרימת עבודה של סוכנים מרובים משלך
+- צינורות מרובי-סוכנים: חוקר → כותב → עורך
+- תזמור סדרתי ולולאות משוב
+- תצורה משותפת והעברת מידע מובנית
+- תכנון תהליך עבודה משלכם עם מספר סוכנים
 
 **דוגמאות קוד:**
 
 | שפה | קובץ | תיאור |
 |----------|------|-------------|
-| Python | `python/foundry-local-multi-agent.py` | צינור שלושה סוכנים |
-| C# | `csharp/MultiAgent.cs` | צינור שלושה סוכנים |
-| JavaScript | `javascript/foundry-local-multi-agent.mjs` | צינור שלושה סוכנים |
+| Python | `python/foundry-local-multi-agent.py` | צינור בן שלושה סוכנים |
+| C# | `csharp/MultiAgent.cs` | צינור בן שלושה סוכנים |
+| JavaScript | `javascript/foundry-local-multi-agent.mjs` | צינור בן שלושה סוכנים |
 
 ---
 
-### חלק 7: Zava Creative Writer – אפליקציית קאפסטון
+### חלק 7: Zava Creative Writer — אפליקציית גמר
 
-**מדריך מעבדה:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
+**מדריך המעבדה:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
 
-- אפליקציה בסגנון ייצור עם 4 סוכנים מתמחים
-- צינור עוקב עם לולאות משוב מונעות על ידי מעריך
-- פלט בזרם, חיפוש קטלוג מוצר, מעברים מובנים ב-JSON
-- יישום מלא ב-Python (FastAPI), JavaScript (Node.js CLI) ו-C# (.NET קונסולה)
+- אפליקציה מרובת-סוכנים בסגנון ייצור, הכוללת 4 סוכנים ייעודיים
+- צינור סדרתי עם לולאות משוב המונעות בידי מעריך
+- פלט זורם, חיפוש בקטלוג מוצרים והעברות JSON מובנות
+- מימוש מלא ב-Python (FastAPI), JavaScript (CLI של Node.js), ו-C# (מסוף .NET)
 
 **דוגמאות קוד:**
 
-| שפה | ספרייה | תיאור |
+| שפה | תיקייה | תיאור |
 |----------|-----------|-------------|
-| Python | `zava-creative-writer-local/src/api/` | שירות רשת FastAPI עם אורסטרטור |
-| JavaScript | `zava-creative-writer-local/src/javascript/` | אפליקציית CLI של Node.js |
-| C# | `zava-creative-writer-local/src/csharp/` | אפליקציית קונסולה .NET 9 |
+| Python | `zava-creative-writer-local/src/api/` | שירות אינטרנט FastAPI עם מתזמר |
+| JavaScript | `zava-creative-writer-local/src/javascript/` | יישום CLI של Node.js |
+| C# | `zava-creative-writer-local/src/csharp/` | יישום מסוף .NET 10 |
 
 ---
 
-### חלק 8: פיתוח מודרך הערכה
+### חלק 8: פיתוח מונחה הערכה
 
-**מדריך מעבדה:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
+**מדריך המעבדה:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
 
-- לבנות מסגרת הערכה שיטתית לסוכני AI עם ערכי זהב
-- בדיקות מבוססות כללים (אורך, כיסוי מילות מפתח, מונחים אסורים) + דירוג LLM כשופט
-- השוואה צד לצד של וריאציות פקודות עם כרטיסי ניקוד מצטברים
-- מרחיב את דפוס סוכן העורך של Zava מהחלק 7 אל ערכת בדיקות לא מקוונת
-- מסלולים ב-Python, JavaScript ו-C#
+- בניית מסגרת הערכה שיטתית לסוכני AI באמצעות מערכי נתונים לדוגמה
+- בדיקות מבוססות כללים (אורך, כיסוי מילות מפתח, מונחים אסורים) + ניקוד LLM-as-judge
+- השוואה זו לצד זו של גרסאות הנחיות, עם כרטיסי ניקוד מצטברים
+- מרחיב את תבנית סוכן העורך של Zava מחלק 7 לחבילת בדיקות לא מקוונת
+- מסלולי Python, JavaScript ו-C# מסלולים
 
 **דוגמאות קוד:**
 
@@ -234,98 +234,99 @@ foundry model run phi-3.5-mini  # התחל שיחה אינטראקטיבית
 
 ---
 
-### חלק 9: תמלול קול עם Whisper
+### חלק 9: תמלול קולי באמצעות Whisper
 
-**מדריך מעבדה:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
-- תמלול דיבור לטקסט באמצעות OpenAI Whisper הפועל מקומית  
-- עיבוד שמע תוך שמירה על פרטיות - השמע לעולם לא עוזב את המכשיר שלך  
-- מסלולי Python, JavaScript ו-C# עם `client.audio.transcriptions.create()` (Python/JS) ו-`AudioClient.TranscribeAudioAsync()` (C#)  
-- כולל קבצי שמע לדוגמה בסגנון זאבה לתרגול מעשי  
+**מדריך המעבדה:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
 
-**דוגמאות קוד:**  
+- תמלול דיבור לטקסט באמצעות OpenAI Whisper שפועל באופן מקומי
+- עיבוד אודיו עם עדיפות לפרטיות — האודיו לעולם אינו עוזב את המכשיר שלכם
+- מסלולי Python, JavaScript ו-C# מסלולים; דוגמת JavaScript משתמשת ב- `AudioSession`
+- כולל קובצי אודיו לדוגמה בנושא Zava לתרגול מעשי
 
-| Language | File | Description |  
-|----------|------|-------------|  
-| Python | `python/foundry-local-whisper.py` | תמלול קולי של Whisper |  
-| C# | `csharp/WhisperTranscription.cs` | תמלול קולי של Whisper |  
-| JavaScript | `javascript/foundry-local-whisper.mjs` | תמלול קולי של Whisper |  
+**דוגמאות קוד:**
 
-> **הערה:** מעבדה זו משתמשת ב **Foundry Local SDK** להורדה וטעינה תכ-programmatית של מודל Whisper, ולאחר מכן שולחת שמע לנקודת קצה תואמת OpenAI הפועלת באופן מקומי לתמלול. מודל Whisper (`whisper`) מופיע בקטלוג Foundry Local ופועל כולו על המכשיר - לא נדרשים מפתחות API לענן או גישה לרשת.
+| שפה | קובץ | תיאור |
+|----------|------|-------------|
+| Python | `python/foundry-local-whisper.py` | תמלול קולי באמצעות Whisper |
+| C# | `csharp/WhisperTranscription.cs` | תמלול קולי באמצעות Whisper |
+| JavaScript | `javascript/foundry-local-whisper.mjs` | תמלול קולי באמצעות Whisper |
 
----
-
-### חלק 10: שימוש במודלים מותאמים אישית או Hugging Face  
-
-**מדריך מעבדה:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)  
-
-- הידור מודלים של Hugging Face לפורמט ONNX אופטימלי באמצעות בונה מודלי GenAI ל-ONNX Runtime  
-- הידור מותאם לחומרה (CPU, NVIDIA GPU, DirectML, WebGPU) וקואנטיזציה (int4, fp16, bf16)  
-- יצירת קבצי תצורת תבנית שיחה עבור Foundry Local  
-- הוספת מודלים מוכללים למטמון Foundry Local  
-- הרצת מודלים מותאמים באמצעות CLI, REST API ו-SDK של OpenAI  
-- דוגמה להדגמה: הידור מלא של Qwen/Qwen3-0.6B   
+> **הערה:** הדוגמאות משתמשות ב-Foundry Local SDK כדי להוריד ולטעון מודל Whisper, ולאחר מכן לתמלל באמצעות הפעלות שמע או לקוחות מקוריים. בדקו בקטלוג אילו כינויים של Whisper זמינים. הורדת מודלים דורשת גישה לאינטרנט; ההסקה מתבצעת באופן מקומי.
 
 ---
 
-### חלק 11: קריאת כלים עם מודלים מקומיים  
+### חלק 10: שימוש במודלים מותאמים אישית או במודלים של Hugging Face
 
-**מדריך מעבדה:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)  
+**מדריך המעבדה:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
 
-- לאפשר למודלים מקומיים לקרוא לפונקציות חיצוניות (קריאת כלים / פונקציות)  
-- הגדרת סכמות כלים בפורמט קריאת הפונקציות של OpenAI  
-- טיפול בזרימת שיחה של קריאת כלים רב-סבבית  
-- ביצוע קריאות כלים במכשיר והחזרת תוצאות למודל  
-- בחירת המודל הנכון לתרחישי קריאת כלים (Qwen 2.5, Phi-4-mini)  
-- שימוש ב`ChatClient` המובנה ב-SDK לקריאת כלים (JavaScript)  
-
-**דוגמאות קוד:**  
-
-| Language | File | Description |  
-|----------|------|-------------|  
-| Python | `python/foundry-local-tool-calling.py` | קריאת כלים עם כלים למזג אוויר ואוכלוסייה |  
-| C# | `csharp/ToolCalling.cs` | קריאת כלים עם .NET |  
-| JavaScript | `javascript/foundry-local-tool-calling.mjs` | קריאת כלים עם ChatClient |  
+- הידור מודלים של Hugging Face לפורמט ONNX מיטבי באמצעות בונה המודלים ONNX Runtime GenAI
+- הידור מותאם לחומרה (מעבד, כרטיס NVIDIA GPU, DirectML, WebGPU) וכימות (int4, fp16, bf16)
+- יצירת קובצי תצורה לתבניות צ'אט עבור Foundry Local
+- הוספת מודלים מהודרים למטמון של Foundry Local
+- הרצת מודלים מותאמים אישית דרך ה-CLI, ה-REST API ו-OpenAI SDK
+- דוגמה לעיון: הידור Qwen/Qwen3-0.6B מקצה לקצה
 
 ---
 
-### חלק 12: בניית ממשק אינטרנטי ל-Zava Creative Writer  
+### חלק 11: קריאה לכלים באמצעות מודלים מקומיים
 
-**מדריך מעבדה:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)  
+**מדריך המעבדה:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
 
-- הוספת ממשק קדמי בדפדפן ל-Zava Creative Writer  
-- הפצת ממשק מאוחד מ-Python (FastAPI), JavaScript (Node.js HTTP) ו-C# (ASP.NET Core)  
-- צריכת NDJSON זורם בדפדפן באמצעות Fetch API ו-ReadableStream  
-- סמלוני סטטוס חיים של סוכן וזרימת טקסט למאמר בזמן אמת  
+- הפעלת מודלים מקומיים לקריאה לפונקציות חיצוניות (כלים/קריאה לפונקציות)
+- הגדרת סכמות לכלים באמצעות פורמט הקריאה לפונקציות של OpenAI
+- טיפול בזרימת השיחה הרב-תורית של קריאה לכלים
+- ביצוע קריאות לכלים באופן מקומי והחזרת התוצאות למודל
+- בדיקת יכולות המודל לפני שימוש בקריאה לכלים
+- שימוש בלקוחות תואמי OpenAI לצורך קריאה לכלים
 
-**קוד (ממשק משותף):**  
+**דוגמאות קוד:**
 
-| File | Description |  
-|------|-------------|  
-| `zava-creative-writer-local/ui/index.html` | פריסת עמוד |  
-| `zava-creative-writer-local/ui/style.css` | עיצוב |  
-| `zava-creative-writer-local/ui/app.js` | לוגיקת קורא זרם ועדכון DOM |  
-
-**הוספות בשרת:**  
-
-| Language | File | Description |  
-|----------|------|-------------|  
-| Python | `zava-creative-writer-local/src/api/main.py` | עודכן להפצת ממשק סטטי |  
-| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | שרת HTTP חדש שעוטף את האורקסטרטור |  
-| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | פרויקט API מינימלי חדש ב-ASP.NET Core |  
+| שפה | קובץ | תיאור |
+|----------|------|-------------|
+| Python | `python/foundry-local-tool-calling.py` | קריאה לכלים של מזג אוויר/כלי אוכלוסייה |
+| C# | `csharp/ToolCalling.cs` | קריאה לכלים באמצעות .NET |
+| JavaScript | `javascript/foundry-local-tool-calling.mjs` | קריאה לכלים באמצעות לקוח OpenAI |
 
 ---
 
-### חלק 13: סיום הסדנה  
+### חלק 12: בניית ממשק משתמש אינטרנטי עבור Zava Creative Writer
 
-**מדריך מעבדה:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)  
+**מדריך המעבדה:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
 
-- סיכום כל מה שבנית בכל 12 החלקים  
-- רעיונות להרחבה נוספת של האפליקציות שלך  
-- קישורים למשאבים ולתיעוד  
+- הוספת ממשק משתמש מבוסס דפדפן ל-Zava Creative Writer
+- הגשת ממשק המשתמש המשותף באמצעות Python (FastAPI), JavaScript (Node.js HTTP), ו-C# (ASP.NET Core)
+- צריכת NDJSON בזרימה בדפדפן באמצעות Fetch API ו-ReadableStream
+- תגי מצב פעיל של סוכן והזרמת טקסט של מאמר בזמן אמת
+
+**קוד (ממשק משתמש משותף):**
+
+| קובץ | תיאור |
+|------|-------------|
+| `zava-creative-writer-local/ui/index.html` | פריסת העמוד |
+| `zava-creative-writer-local/ui/style.css` | עיצוב |
+| `zava-creative-writer-local/ui/app.js` | לוגיקת קורא הזרם ועדכון ה-DOM |
+
+**תוספות לקצה העורפי:**
+
+| שפה | קובץ | תיאור |
+|----------|------|-------------|
+| Python | `zava-creative-writer-local/src/api/main.py` | עודכן כדי להגיש ממשק משתמש סטטי |
+| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | שרת HTTP חדש העוטף את המתזמר |
+| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | פרויקט API מינימלי חדש של ASP.NET Core |
 
 ---
 
-## מבנה הפרויקט  
+### חלק 13: סיום הסדנה
+
+**מדריך המעבדה:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
+
+- סיכום של כל מה שבניתם לאורך כל 12 החלקים
+- רעיונות נוספים להרחבת היישומים שלכם
+- קישורים למשאבים ולתיעוד
+
+---
+
+## מבנה הפרויקט
 
 ```
 ├── python/                        # Python examples
@@ -373,10 +374,10 @@ foundry model run phi-3.5-mini  # התחל שיחה אינטראקטיבית
 │       │   ├── server.mjs         # HTTP server with UI (Part 12)
 │       │   ├── foundryConfig.mjs
 │       │   └── package.json
-│       ├── csharp/                # .NET 9 console app
+│       ├── csharp/                # .NET 10 console app
 │       │   ├── Program.cs
 │       │   └── ZavaCreativeWriter.csproj
-│       └── csharp-web/            # .NET 9 web API (Part 12)
+│       └── csharp-web/            # .NET 10 web API (Part 12)
 │           ├── Program.cs
 │           └── ZavaCreativeWriterWeb.csproj
 ├── labs/                          # Step-by-step lab guides
@@ -402,35 +403,35 @@ foundry model run phi-3.5-mini  # התחל שיחה אינטראקטיבית
 ├── LICENSE                        # MIT licence
 └── README.md
 ```
-  
----
-
-## משאבים  
-
-| Resource | Link |  
-|----------|------|  
-| אתר Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |  
-| קטלוג מודלים | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |  
-| Foundry Local ב-GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |  
-| מדריך התחלה מהירה | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |  
-| הפניה ל-SDK של Foundry Local | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |  
-| מסגרת העבודה של Microsoft Agent | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |  
-| OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |  
-| ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |  
 
 ---
 
-## רישיון  
+## משאבים
 
-חומר הסדנה מוצע למטרות חינוכיות בלבד.  
+| משאב | קישור |
+|----------|------|
+| אתר Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
+| קטלוג המודלים | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
+| מאגר GitHub של Foundry Local | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
+| מדריך תחילת העבודה | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
+| עיון ב-Foundry Local SDK | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) |
+| Microsoft Agent Framework | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
+| OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
+| ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
 
 ---
 
-**בנייה מהנה! 🚀**
+## רישיון
+
+הפרויקט הזה מופץ תחת רישיון [MIT](../../LICENSE).
+
+---
+
+**בהצלחה בבנייה! 🚀**
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**כתב ויתור**:  
-מסמך זה תורגם באמצעות שירות התרגום האוטומטי [Co-op Translator](https://github.com/Azure/co-op-translator). בעוד שאנו שואפים לדיוק, יש להיות מודעים לכך שתרגומים אוטומטיים עשויים להכיל שגיאות או אי-דיוקים. המסמך המקורי בשפת המקור נחשב למקור הסמכותי. למידע קריטי מומלץ להיעזר בתרגום מקצועי אנושי. איננו אחראים לכל הבנה שגויה או פרשנות שגויה הנובעת מהשימוש בתרגום זה.
+**כתב ויתור**:
+מסמך זה תורגם באמצעות שירות תרגום אוטומטי [Co-op Translator](https://github.com/Azure/co-op-translator). למרות שאנו שואפים לדיוק, יש לקחת בחשבון שתרגומים אוטומטיים עלולים להכיל שגיאות או אי-דיוקים. יש להחשיב את המסמך המקורי בשפתו הטבעית כמקור הסמכות. למידע קריטי מומלץ להשתמש בתרגום מקצועי על ידי מתרגם אדם. אנו לא אחראים לכל אי-הבנה או פירוש שגוי הנובע מהשימוש בתרגום זה.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

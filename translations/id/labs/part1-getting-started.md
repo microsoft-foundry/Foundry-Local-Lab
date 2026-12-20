@@ -4,23 +4,23 @@
 
 ## Apa itu Foundry Local?
 
-[Foundry Local](https://foundrylocal.ai) memungkinkan Anda menjalankan model bahasa AI sumber terbuka **secara langsung di komputer Anda** - tanpa perlu internet, tanpa biaya cloud, dan privasi data yang lengkap. Ini:
+[Foundry Local](https://foundrylocal.ai) memungkinkan Anda menjalankan model AI **langsung di komputer Anda**, tanpa langganan Azure. Koneksi internet diperlukan untuk mengunduh model dan penyedia eksekusi untuk pertama kalinya; setelah penyiapan, inferensi berjalan secara lokal. Foundry Local:
 
-- **Mengunduh dan menjalankan model secara lokal** dengan optimisasi perangkat keras otomatis (GPU, CPU, atau NPU)
-- **Menyediakan API kompatibel OpenAI** sehingga Anda dapat menggunakan SDK dan alat yang sudah dikenal
-- **Tidak memerlukan langganan Azure** atau pendaftaran - hanya instal dan mulai membangun
+- **Mengunduh dan menjalankan model secara lokal** dengan optimasi perangkat keras otomatis (GPU, CPU, atau NPU)
+- **Menyediakan API yang kompatibel dengan OpenAI** agar Anda dapat menggunakan SDK dan alat yang sudah familier
+- **Tidak memerlukan langganan Azure** atau pendaftaran—cukup instal dan mulai membuat
 
-Anggap saja seperti memiliki AI pribadi yang berjalan sepenuhnya di mesin Anda.
+Anggap saja Anda memiliki AI pribadi yang berjalan sepenuhnya di komputer Anda.
 
 ## Tujuan Pembelajaran
 
-Pada akhir lab ini Anda akan dapat:
+Di akhir lab ini, Anda akan dapat:
 
-- Menginstal Foundry Local CLI di sistem operasi Anda
-- Memahami apa itu alias model dan bagaimana cara kerjanya
+- Menginstal CLI Foundry Local di sistem operasi Anda
+- Memahami alias model dan cara kerjanya
 - Mengunduh dan menjalankan model AI lokal pertama Anda
-- Mengirim pesan chat ke model lokal melalui baris perintah
-- Memahami perbedaan antara model AI lokal dan yang dihosting di cloud
+- Mengirim pesan obrolan ke model lokal dari baris perintah
+- Memahami perbedaan antara model AI lokal dan model AI yang dihosting di cloud
 
 ---
 
@@ -28,17 +28,16 @@ Pada akhir lab ini Anda akan dapat:
 
 ### Persyaratan Sistem
 
-| Persyaratan | Minimum | Direkomendasikan |
-|-------------|---------|------------------|
-| **RAM** | 8 GB | 16 GB |
-| **Ruang Disk** | 5 GB (untuk model) | 10 GB |
-| **CPU** | 4 core | 8+ core |
-| **GPU** | Opsional | NVIDIA dengan CUDA 11.8+ |
-| **OS** | Windows 10/11 (x64/ARM), Windows Server 2025, macOS 13+ | - |
+| Persyaratan | Minimum | Disarankan |
+|-------------|---------|-------------|
+| **RAM** | Bervariasi menurut model | 8 GB atau lebih untuk contoh lokakarya |
+| **Ruang disk** | Bervariasi menurut model dan penyedia eksekusi | 10 GB ruang kosong untuk unduhan lokakarya |
+| **CPU / GPU / NPU** | Perangkat dan penyedia eksekusi yang didukung | Lihat [panduan perangkat keras](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli#execution-providers) untuk perangkat Anda |
+| **Sistem operasi** | Windows, macOS di Apple silicon, atau Linux yang didukung | Lihat [informasi platform](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported) |
 
-> **Catatan:** Foundry Local secara otomatis memilih varian model terbaik sesuai perangkat keras Anda. Jika Anda memiliki GPU NVIDIA, akan menggunakan akselerasi CUDA. Jika Anda memiliki NPU Qualcomm, akan menggunakan itu. Jika tidak, akan menggunakan varian CPU yang dioptimalkan.
+> **Catatan:** Alias memilih varian yang tersedia untuk perangkat keras Anda. Penyedia CPU, GPU, dan NPU yang tersedia bergantung pada perangkat, driver, dan model Anda.
 
-### Instal Foundry Local CLI
+### Instal CLI Foundry Local
 
 **Windows** (PowerShell):
 ```powershell
@@ -51,7 +50,7 @@ brew tap microsoft/foundrylocal
 brew install foundrylocal
 ```
 
-> **Catatan:** Saat ini Foundry Local hanya mendukung Windows dan macOS. Linux belum didukung untuk saat ini.
+**Linux:** Lihat [rilis Foundry Local](https://github.com/microsoft/Foundry-Local/releases) untuk mengetahui paket Linux yang tersedia dan persyaratan platform.
 
 Verifikasi instalasi:
 ```bash
@@ -64,42 +63,31 @@ foundry --version
 
 ### Latihan 1: Jelajahi Model yang Tersedia
 
-Foundry Local menyertakan katalog model sumber terbuka yang sudah dioptimalkan sebelumnya. Daftarkan mereka:
+Foundry Local menyertakan katalog model sumber terbuka yang telah dioptimalkan sebelumnya. Tampilkan daftarnya:
 
 ```bash
 foundry model list
 ```
 
-Anda akan melihat model seperti:
-- `phi-3.5-mini` - model 3.8 miliar parameter dari Microsoft (cepat, kualitas bagus)
-- `phi-4-mini` - model Phi terbaru yang lebih canggih
-- `phi-4-mini-reasoning` - model Phi dengan penalaran rantai pemikiran (`<think>` tag)
-- `phi-4` - model Phi terbesar dari Microsoft (10.4 GB)
-- `qwen2.5-0.5b` - sangat kecil dan cepat (baik untuk perangkat dengan sumber daya terbatas)
-- `qwen2.5-7b` - model serbaguna kuat dengan dukungan pemanggilan alat
-- `qwen2.5-coder-7b` - dioptimalkan untuk pembuatan kode
-- `deepseek-r1-7b` - model penalaran yang kuat
-- `gpt-oss-20b` - model sumber terbuka besar (lisensi MIT, 12.5 GB)
-- `whisper-base` - transkripsi suara ke teks (383 MB)
-- `whisper-large-v3-turbo` - transkripsi akurasi tinggi (9 GB)
+Katalog ini mencakup model obrolan seperti `phi-3.5-mini`, `phi-4-mini`, `qwen2.5-0.5b` dan `qwen3-0.6b`, serta model ucapan seperti `whisper-base` dan `whisper-large-v3-turbo`. Ketersediaan, ukuran unduhan, dan fitur yang didukung berbeda-beda menurut varian model. Gunakan `foundry model info <alias>` dan `foundry model list --variants` untuk memeriksa katalog terkini.
 
-> **Apa itu alias model?** Alias seperti `phi-3.5-mini` adalah jalan pintas. Saat Anda menggunakan alias, Foundry Local secara otomatis mengunduh varian terbaik untuk perangkat keras spesifik Anda (CUDA untuk GPU NVIDIA, atau dioptimalkan CPU jika tidak). Anda tidak perlu khawatir memilih varian yang tepat.
+> **Apa itu alias model?** Alias seperti `phi-3.5-mini` adalah nama model singkat. Foundry Local memilih varian yang tersedia untuk perangkat keras Anda; tentukan ID varian jika Anda memerlukan perangkat tertentu.
 
 ### Latihan 2: Jalankan Model Pertama Anda
 
-Unduh dan mulai mengobrol dengan model secara interaktif:
+Unduh model dan mulai mengobrol dengannya secara interaktif:
 
 ```bash
-foundry model run phi-3.5-mini
+foundry run phi-3.5-mini
 ```
 
-Pertama kali Anda menjalankan ini, Foundry Local akan:
+Saat pertama kali menjalankannya, Foundry Local akan:
 1. Mendeteksi perangkat keras Anda
-2. Mengunduh varian model optimal (bisa memakan waktu beberapa menit)
-3. Memuat model ke memori
-4. Memulai sesi chat interaktif
+2. Mengunduh varian model yang optimal (proses ini mungkin memerlukan beberapa menit)
+3. Memuat model ke dalam memori
+4. Memulai sesi obrolan interaktif
 
-Coba tanyakan beberapa pertanyaan:
+Coba ajukan beberapa pertanyaan:
 ```
 You: What is the golden ratio?
 You: Can you explain it as if I were 10 years old?
@@ -108,45 +96,52 @@ You: Write a haiku about mathematics
 
 Ketik `exit` atau tekan `Ctrl+C` untuk keluar.
 
-### Latihan 3: Unduh Model Terlebih Dahulu
+### Latihan 3: Unduh Model Sebelumnya
 
-Jika Anda ingin mengunduh model tanpa memulai chat:
+Jika Anda ingin mengunduh model tanpa memulai obrolan:
 
 ```bash
 foundry model download phi-3.5-mini
 ```
 
-Cek model mana yang sudah diunduh di mesin Anda:
+Periksa model yang sudah diunduh di komputer Anda:
 
 ```bash
 foundry cache list
 ```
 
-### Latihan 4: Pahami Arsitektur
+### Latihan 4: Pahami Arsitekturnya
 
-Foundry Local berjalan sebagai **layanan HTTP lokal** yang mengeluarkan API REST kompatibel OpenAI. Artinya:
+SDK dapat menjalankan inferensi di aplikasi Anda, atau menyediakan **layanan HTTP lokal** opsional dengan REST API yang kompatibel dengan OpenAI. Untuk contoh berbasis layanan dalam lokakarya ini:
 
-1. Layanan mulai pada **port dinamis** (port berbeda setiap kali)
-2. Anda menggunakan SDK untuk menemukan URL endpoint yang sebenarnya
-3. Anda dapat menggunakan **klien OpenAI kompatibel apa pun** untuk berkomunikasi dengannya
+1. Mulai layanan lokal saat klien Anda memerlukan akses HTTP.
+2. Temukan titik akhirnya alih-alih mengasumsikan nomor port. Gunakan `foundry server status` untuk layanan CLI, atau informasi titik akhir SDK untuk layanan yang dikelola SDK.
+3. Gunakan pustaka klien yang kompatibel untuk mengirim permintaan ke titik akhir tersebut.
 
 ![Arsitektur Foundry Local](../../../translated_images/id/part1-architecture.f6887b84d23f9e1d.webp)
 
-> **Penting:** Foundry Local memberikan **port dinamis** setiap kali dijalankan. Jangan pernah menetapkan nomor port statis seperti `localhost:5272`. Selalu gunakan SDK untuk menemukan URL saat ini (misal `manager.endpoint` di Python atau `manager.urls[0]` di JavaScript).
+> **Penting:** Layanan lokal dapat menggunakan port dinamis atau port yang dikonfigurasi. Periksa titik akhir yang sedang digunakan sebelum mengirim permintaan; jangan menganggap port contoh sama dengan port di komputer Anda.
 
 ---
 
-## Poin Penting
+## Inti Penting
 
-| Konsep | Apa yang Anda Pelajari |
-|---------|-----------------------|
-| AI di perangkat | Foundry Local menjalankan model sepenuhnya di perangkat Anda tanpa cloud, tanpa kunci API, dan tanpa biaya |
-| Alias model | Alias seperti `phi-3.5-mini` otomatis memilih varian terbaik untuk perangkat keras Anda |
-| Port dinamis | Layanan berjalan di port dinamis; selalu gunakan SDK untuk menemukan endpoint |
-| CLI dan SDK | Anda dapat berinteraksi dengan model melalui CLI (`foundry model run`) atau secara programatik melalui SDK |
+| Konsep | Yang Anda Pelajari |
+|---------|------------------|
+| AI di perangkat | Inferensi berjalan di perangkat Anda; unduhan awal model dan penyedia memerlukan akses internet |
+| Alias model | Alias seperti `phi-3.5-mini` secara otomatis memilih varian terbaik untuk perangkat keras Anda |
+| Port layanan | Periksa titik akhir layanan alih-alih mengasumsikan nomor port |
+| CLI dan SDK | Gunakan CLI (`foundry run`) atau SDK; layanan HTTP SDK bersifat opsional |
 
 ---
 
-## Langkah Selanjutnya
+## Langkah Berikutnya
 
-Lanjutkan ke [Bagian 2: Penjelajahan Mendalam Foundry Local SDK](part2-foundry-local-sdk.md) untuk menguasai API SDK dalam mengelola model, layanan, dan caching secara programatik.
+Lanjutkan ke [Bagian 2: Pendalaman SDK Foundry Local](part2-foundry-local-sdk.md) untuk menguasai API SDK dalam mengelola model, layanan, dan cache secara terprogram.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Penafian**:
+Dokumen ini telah diterjemahkan menggunakan layanan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Meskipun kami berupaya untuk mencapai akurasi, harap diketahui bahwa terjemahan otomatis mungkin mengandung kesalahan atau ketidakakuratan. Dokumen asli dalam bahasa aslinya harus dianggap sebagai sumber yang sah. Untuk informasi penting, disarankan menggunakan terjemahan profesional oleh manusia. Kami tidak bertanggung jawab atas kesalahpahaman atau penafsiran yang keliru yang timbul dari penggunaan terjemahan ini.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->
