@@ -2,22 +2,22 @@
   <img src="https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg" alt="Foundry Local" width="280" />
 </p>
 
-# Atelier Foundry Local - Construiește aplicații AI pe dispozitiv
+# Atelier Foundry Local - Creați aplicații AI pe dispozitiv
 
-Un atelier practic pentru rularea modelelor de limbaj pe propriul computer și crearea de aplicații inteligente cu [Foundry Local](https://foundrylocal.ai) și [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
+Un atelier practic pentru rularea modelelor lingvistice pe propriul computer și crearea de aplicații inteligente cu [Foundry Local](https://foundrylocal.ai) și [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
 
-> **Ce este Foundry Local?** Foundry Local este un runtime ușor care îți permite să descarci, să gestionezi și să servești modele de limbaj direct pe hardware-ul tău. Oferă o **API compatibilă cu OpenAI** astfel încât orice instrument sau SDK care comunică cu OpenAI se poate conecta - nu este nevoie de un cont cloud.
+> **Ce este Foundry Local?** Foundry Local este un runtime ușor care vă permite să descărcați, să gestionați și să serviți modele lingvistice în întregime pe hardware-ul propriu. Expune un **API compatibil cu OpenAI** astfel încât orice instrument sau SDK care comunică prin OpenAI se poate conecta — nu este necesar un cont cloud.
 
-### 🌐 Suport Multi-limbă
+### 🌐 Suport multilingv
 
-#### Suportat prin GitHub Action (Automatizat și Întotdeauna Actualizat)
+#### Acceptat prin GitHub Action (Automatizat și mereu actualizat)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabic](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgarian](../bg/README.md) | [Burmese (Myanmar)](../my/README.md) | [Chinese (Simplified)](../zh-CN/README.md) | [Chinese (Traditional, Hong Kong)](../zh-HK/README.md) | [Chinese (Traditional, Macau)](../zh-MO/README.md) | [Chinese (Traditional, Taiwan)](../zh-TW/README.md) | [Croatian](../hr/README.md) | [Czech](../cs/README.md) | [Danish](../da/README.md) | [Dutch](../nl/README.md) | [Estonian](../et/README.md) | [Finnish](../fi/README.md) | [French](../fr/README.md) | [German](../de/README.md) | [Greek](../el/README.md) | [Hebrew](../he/README.md) | [Hindi](../hi/README.md) | [Hungarian](../hu/README.md) | [Indonesian](../id/README.md) | [Italian](../it/README.md) | [Japanese](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korean](../ko/README.md) | [Lithuanian](../lt/README.md) | [Malay](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian Pidgin](../pcm/README.md) | [Norwegian](../no/README.md) | [Persian (Farsi)](../fa/README.md) | [Polish](../pl/README.md) | [Portuguese (Brazil)](../pt-BR/README.md) | [Portuguese (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romanian](./README.md) | [Russian](../ru/README.md) | [Serbian (Cyrillic)](../sr/README.md) | [Slovak](../sk/README.md) | [Slovenian](../sl/README.md) | [Spanish](../es/README.md) | [Swahili](../sw/README.md) | [Swedish](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkish](../tr/README.md) | [Ukrainian](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamese](../vi/README.md)
+[Arabă](../ar/README.md) | [Bengaleză](../bn/README.md) | [Bulgară](../bg/README.md) | [Birmană (Myanmar)](../my/README.md) | [Chineză (Simplificată)](../zh-CN/README.md) | [Chineză (Tradițională, Hong Kong)](../zh-HK/README.md) | [Chineză (Tradițională, Macao)](../zh-MO/README.md) | [Chineză (Tradițională, Taiwan)](../zh-TW/README.md) | [Croată](../hr/README.md) | [Cehă](../cs/README.md) | [Daneză](../da/README.md) | [Neerlandeză](../nl/README.md) | [Estonă](../et/README.md) | [Finlandeză](../fi/README.md) | [Franceză](../fr/README.md) | [Germană](../de/README.md) | [Greacă](../el/README.md) | [Ebraică](../he/README.md) | [Hindi](../hi/README.md) | [Maghiară](../hu/README.md) | [Indoneziană](../id/README.md) | [Italiană](../it/README.md) | [Japoneză](../ja/README.md) | [Kannada](../kn/README.md) | [Khmeră](../km/README.md) | [Coreeană](../ko/README.md) | [Lituaniană](../lt/README.md) | [Malaeză](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepaleză](../ne/README.md) | [Pidgin nigeriană](../pcm/README.md) | [Norvegiană](../no/README.md) | [Persană (Farsi)](../fa/README.md) | [Poloneză](../pl/README.md) | [Portugheză (Brazilia)](../pt-BR/README.md) | [Portugheză (Portugalia)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Română](./README.md) | [Rusă](../ru/README.md) | [Sârbă (Chirilică)](../sr/README.md) | [Slovacă](../sk/README.md) | [Slovenă](../sl/README.md) | [Spaniolă](../es/README.md) | [Swahili](../sw/README.md) | [Suedeză](../sv/README.md) | [Tagalog (Filipineză)](../tl/README.md) | [Tamilă](../ta/README.md) | [Telugu](../te/README.md) | [Thailandeză](../th/README.md) | [Turcă](../tr/README.md) | [Ucraineană](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnameză](../vi/README.md)
 
 > **Preferi să clonezi local?**
 >
-> Acest depozit include peste 50 de traduceri de limbă, ceea ce crește semnificativ dimensiunea descărcării. Pentru a clona fără traduceri, folosește sparse checkout:
+> Acest depozit include traduceri în peste 50 de limbi, ceea ce mărește semnificativ dimensiunea descărcării. Pentru a clona fără traduceri, folosește checkout parțial:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -33,56 +33,56 @@ Un atelier practic pentru rularea modelelor de limbaj pe propriul computer și c
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Astfel vei avea tot ce îți trebuie pentru a finaliza cursul, cu o descărcare mult mai rapidă.
+> Astfel vei obține tot ce îți trebuie pentru a parcurge cursul, cu o descărcare mult mai rapidă.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ---
 
-## Obiective de Învățare
+## Obiective de învățare
 
-La finalul acestui atelier vei putea:
+La finalul acestui atelier, vei putea să:
 
 | # | Obiectiv |
 |---|-----------|
-| 1 | Instalează Foundry Local și gestionează modelele cu CLI |
-| 2 | Stăpânește API-ul Foundry Local SDK pentru management programatic al modelelor |
-| 3 | Conectează-te la serverul local de inferență folosind SDK-urile Python, JavaScript și C# |
-| 4 | Construiește un pipeline Retrieval-Augmented Generation (RAG) care fundamentează răspunsurile pe datele tale proprii |
-| 5 | Creează agenți AI cu instrucțiuni și personalități persistente |
-| 6 | Orchestrază fluxuri de lucru multi-agent cu bucle de feedback |
-| 7 | Explorează o aplicație capstone de producție - Zava Creative Writer |
-| 8 | Construiește cadre de evaluare cu seturi de date aurite și scoruri LLM ca judecător |
-| 9 | Transcrie audio cu Whisper - recunoaștere vocală pe dispozitiv folosind Foundry Local SDK |
-| 10 | Compilează și rulează modele personalizate sau Hugging Face cu ONNX Runtime GenAI și Foundry Local |
-| 11 | Permite modelelor locale să apeleze funcții externe cu modelul tool-calling |
-| 12 | Construiește o interfață bazată pe browser pentru Zava Creative Writer cu streaming în timp real |
+| 1 | Instalezi Foundry Local și gestionezi modele cu CLI-ul |
+| 2 | Stăpânești API-ul SDK-ului Foundry Local pentru gestionarea programatică a modelelor |
+| 3 | Te conectezi la serverul local de inferență folosind SDK-urile Python, JavaScript și C# SDK-uri |
+| 4 | Construiești o soluție de generare augmentată prin recuperare (RAG) conductă care ancorează răspunsurile în propriile date |
+| 5 | Creezi agenți AI cu instrucțiuni persistente și personalități |
+| 6 | Orchestrezi fluxuri de lucru cu mai mulți agenți și bucle de feedback |
+| 7 | Explorezi o aplicație demonstrativă de producție — Zava Creative Writer |
+| 8 | Construiești cadre de evaluare cu seturi de date de referință și evaluare LLM-as-judge |
+| 9 | Transcrii audio cu Whisper — conversie vocală în text pe dispozitiv, folosind SDK-ul Foundry Local |
+| 10 | Compilezi și rulezi modele personalizate sau Hugging Face cu ONNX Runtime GenAI și Foundry Local |
+| 11 | Permiți modelelor locale să apeleze funcții externe prin modelul de apelare a instrumentelor |
+| 12 | Construiești o interfață web pentru Zava Creative Writer cu streaming în timp real |
 
 ---
 
-## Cerințe
+## Cerințe preliminare
 
 | Cerință | Detalii |
 |-------------|---------|
-| **Hardware** | Minimum 8 GB RAM (recomandat 16 GB); CPU compatibil AVX2 sau GPU suportat |
-| **Sistem de operare** | Windows 10/11 (x64/ARM), Windows Server 2025 sau macOS 13+ |
-| **Foundry Local CLI** | Instalează cu `winget install Microsoft.FoundryLocal` (Windows) sau `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Vezi [ghidul de început](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) pentru detalii. |
-| **Runtime limbaj** | **Python 3.9+** și/sau **.NET 9.0+** și/sau **Node.js 18+** |
+| **Hardware** | Cerințele variază în funcție de model și de furnizorul de execuție; asigură-te că ai suficientă memorie și spațiu pe disc pentru varianta selectată. |
+| **Sistem de operare** | Windows, macOS pe Apple silicon sau Linux acceptat. Consultă [platformele acceptate](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
+| **CLI-ul Foundry Local** | Instalează prin `winget install Microsoft.FoundryLocal` (Windows) sau `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Consultă [referința CLI](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) și [versiunile](https://github.com/microsoft/Foundry-Local/releases) pentru detalii despre instalare. |
+| **Runtime de limbaj** | **Python 3.11–3.14**, **.SDK-ul .NET 10**, sau **Node.js 22+**, în funcție de parcursul ales |
 | **Git** | Pentru clonarea acestui depozit |
 
 ---
 
-## Începutul Lucrului
+## Noțiuni introductive
 
 ```bash
-# 1. Clonați depozitul
-git clone https://github.com/microsoft-foundry/foundry-local-lab.git
-cd foundry-local-lab
+# 1. Clone the repository
+git clone https://github.com/microsoft-foundry/Foundry-Local-Lab.git
+cd Foundry-Local-Lab
 
-# 2. Verificați dacă Foundry Local este instalat
-foundry model list              # Listați modelele disponibile
-foundry model run phi-3.5-mini  # Porniți o discuție interactivă
+# 2. Verify Foundry Local is installed
+foundry model list              # List available models
+foundry run phi-3.5-mini        # Start an interactive chat
 
-# 3. Alegeți fluxul de limbă (vedeți laboratorul Partea 2 pentru configurare completă)
+# 3. Choose your language track (see Part 2 lab for full setup)
 ```
 
 | Limbaj | Pornire rapidă |
@@ -93,59 +93,59 @@ foundry model run phi-3.5-mini  # Porniți o discuție interactivă
 
 ---
 
-## Părți ale Atelierului
+## Părțile atelierului
 
-### Partea 1: Început cu Foundry Local
+### Partea 1: Noțiuni introductive despre Foundry Local
 
-**Ghid lab:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
+**Ghid de laborator:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
 
 - Ce este Foundry Local și cum funcționează
-- Instalarea CLI pe Windows și macOS
-- Explorarea modelelor - listare, descărcare, rulare
-- Înțelegerea alias-urilor modelelor și a porturilor dinamice
+- Instalarea CLI-ului pe Windows și macOS
+- Explorarea modelelor — listare, descărcare, rulare
+- Înțelegerea aliasurilor modelelor și a porturilor dinamice
 
 ---
 
-### Partea 2: Deep Dive în SDK Foundry Local
+### Partea 2: Explorarea aprofundată a SDK-ului Foundry Local
 
-**Ghid lab:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
+**Ghid de laborator:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
 
-- De ce să folosești SDK în loc de CLI pentru dezvoltarea aplicațiilor
-- Referință completă API SDK pentru Python, JavaScript și C#
-- Managementul serviciilor, navigarea catalogului, ciclul de viață al modelelor (descărcare, încărcare, descărcare din memorie)
-- Modele rapide de pornire: bootstrap constructor Python, `init()` JavaScript, `CreateAsync()` C#
-- Metadatele `FoundryModelInfo`, alias-uri și selecția modelelor optime pentru hardware
+- De ce să folosești SDK-ul în locul CLI-ului pentru dezvoltarea de aplicații
+- Modele actuale de utilizare a SDK-urilor pentru Python, JavaScript și C#
+- Gestionarea serviciului, explorarea catalogului, ciclul de viață al modelelor (descărcare, încărcare, descărcare din memorie)
+- Modele de pornire rapidă: Python `initialize()`, JavaScript `create()`, C# `CreateAsync()`
+- Metadatele modelelor, aliasuri și selectarea variantelor în funcție de hardware
 
 ---
 
 ### Partea 3: SDK-uri și API-uri
 
-**Ghid lab:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
+**Ghid de laborator:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
 
 - Conectarea la Foundry Local din Python, JavaScript și C#
-- Utilizarea Foundry Local SDK pentru a gestiona serviciul programatic
-- Streaming chat completions prin API compatibil OpenAI
-- Referință metode SDK pentru fiecare limbaj
+- Utilizarea SDK-ului Foundry Local pentru gestionarea programatică a serviciului
+- Streaming pentru completările de chat prin API-ul compatibil cu OpenAI
+- Referință pentru metodele SDK în fiecare limbaj
 
 **Exemple de cod:**
 
 | Limbaj | Fișier | Descriere |
 |----------|------|-------------|
-| Python | `python/foundry-local.py` | Chat de streaming de bază |
-| C# | `csharp/BasicChat.cs` | Chat de streaming cu .NET |
-| JavaScript | `javascript/foundry-local.mjs` | Chat de streaming cu Node.js |
+| Python | `python/foundry-local.py` | Chat de bază cu streaming |
+| C# | `csharp/BasicChat.cs` | Chat cu streaming folosind .NET |
+| JavaScript | `javascript/foundry-local.mjs` | Chat cu streaming folosind Node.js |
 
 ---
 
-### Partea 4: Retrieval-Augmented Generation (RAG)
+### Partea 4: Generare augmentată prin recuperare (RAG)
 
-**Ghid lab:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
+**Ghid de laborator:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
 
 - Ce este RAG și de ce este important
-- Construirea unei baze de cunoștințe în memorie
-- Recuperare prin suprapunere de cuvinte cheie cu scorare
-- Compunerea prompturilor sistem fundamentate
-- Rularea unui pipeline RAG complet pe dispozitiv
+- Crearea unei baze de cunoștințe în memorie
+- Recuperare bazată pe suprapunerea cuvintelor-cheie, cu scorare
+- Compunerea prompturilor de sistem ancorate în surse
+- Rularea unei conducte RAG complete pe dispozitiv
 
 **Exemple de cod:**
 
@@ -157,14 +157,14 @@ foundry model run phi-3.5-mini  # Porniți o discuție interactivă
 
 ---
 
-### Partea 5: Construirea Agenților AI
+### Partea 5: Crearea agenților AI
 
-**Ghid lab:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
+**Ghid de laborator:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
 
-- Ce este un agent AI (versus un apel brut LLM)
+- Ce este un agent AI (față de un apel LLM simplu)
 - Modelul `ChatAgent` și Microsoft Agent Framework
-- Instrucțiuni sistem, personalități și conversații multi-tur
-- Ieșire structurată (JSON) de la agenți
+- Instrucțiuni de sistem, personalități și conversații cu mai multe runde
+- Rezultat structurat (JSON) de la agenți
 
 **Exemple de cod:**
 
@@ -176,33 +176,33 @@ foundry model run phi-3.5-mini  # Porniți o discuție interactivă
 
 ---
 
-### Partea 6: Fluxuri de lucru Multi-Agent
+### Partea 6: Fluxuri de lucru cu mai mulți agenți
 
-**Ghid lab:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
+**Ghid de laborator:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
 
-- Pipeline-uri multi-agent: Cercetător → Scriitor → Editor
+- Conducte cu mai mulți agenți: Cercetător → Redactor → Editor
 - Orchestrare secvențială și bucle de feedback
-- Configurație partajată și predări structurate
-- Proiectează propriul tău flux de lucru multi-agent
+- Configurare partajată și transferuri structurate
+- Proiectarea propriului flux de lucru cu mai mulți agenți
 
 **Exemple de cod:**
 
 | Limbaj | Fișier | Descriere |
 |----------|------|-------------|
-| Python | `python/foundry-local-multi-agent.py` | Pipeline cu trei agenți |
-| C# | `csharp/MultiAgent.cs` | Pipeline cu trei agenți |
-| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Pipeline cu trei agenți |
+| Python | `python/foundry-local-multi-agent.py` | Conductă cu trei agenți |
+| C# | `csharp/MultiAgent.cs` | Conductă cu trei agenți |
+| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Conductă cu trei agenți |
 
 ---
 
-### Partea 7: Zava Creative Writer - Aplicație Capstone
+### Partea 7: Zava Creative Writer — aplicație de sinteză
 
-**Ghid lab:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
+**Ghid de laborator:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
 
-- O aplicație multi-agent de producție cu 4 agenți specializați
-- Pipeline secvențial cu bucle de feedback conduse de evaluator
-- Ieșire în streaming, căutare catalog produse, predări JSON structurate
-- Implementare completă în Python (FastAPI), JavaScript (CLI Node.js) și C# (consolă .NET)
+- O aplicație cu mai mulți agenți, în stil de producție, cu 4 agenți specializați
+- Conductă secvențială cu bucle de feedback ghidate de evaluator
+- Rezultate în streaming, căutare în catalogul de produse, transferuri JSON structurate
+- Implementare completă în Python (FastAPI), JavaScript (CLI Node.js)și C# (consolă .NET)
 
 **Exemple de cod:**
 
@@ -210,19 +210,19 @@ foundry model run phi-3.5-mini  # Porniți o discuție interactivă
 |----------|-----------|-------------|
 | Python | `zava-creative-writer-local/src/api/` | Serviciu web FastAPI cu orchestrator |
 | JavaScript | `zava-creative-writer-local/src/javascript/` | Aplicație CLI Node.js |
-| C# | `zava-creative-writer-local/src/csharp/` | Aplicație consolă .NET 9 |
+| C# | `zava-creative-writer-local/src/csharp/` | Aplicație de consolă .NET 10 |
 
 ---
 
-### Partea 8: Dezvoltare condusă de evaluare
+### Partea 8: Dezvoltare ghidată de evaluare
 
-**Ghid lab:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
+**Ghid de laborator:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
 
-- Construiește un cadru sistematic de evaluare pentru agenții AI folosind seturi de date aurite
-- Verificări bazate pe reguli (lungime, acoperire cuvinte cheie, termeni interziși) + scorare LLM ca judecător
-- Comparare paralelă a variantelor de prompt cu rapoarte agregate
-- Extinde modelul agent Zava Editor din Partea 7 într-un test offline
-- Trasee Python, JavaScript și C#
+- Construiește un cadru sistematic de evaluare pentru agenții AI, folosind seturi de date de referință
+- Verificări bazate pe reguli (lungime, acoperirea cuvintelor-cheie, termeni interziși) + scorare LLM-as-judge
+- Compararea alăturată a variantelor de prompt cu fișe de scor agregate
+- Extinde modelul agentului Zava Editor din Partea 7 într-o suită de testare offline
+- Parcursuri Python, JavaScript și C# de lucru
 
 **Exemple de cod:**
 
@@ -236,90 +236,91 @@ foundry model run phi-3.5-mini  # Porniți o discuție interactivă
 
 ### Partea 9: Transcriere vocală cu Whisper
 
-**Ghid lab:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
-- Transcriere speech-to-text folosind OpenAI Whisper care rulează local
-- Procesare audio cu confidențialitate - audio-ul nu părăsește niciodată dispozitivul tău
-- Trasee Python, JavaScript și C# cu `client.audio.transcriptions.create()` (Python/JS) și `AudioClient.TranscribeAudioAsync()` (C#)
-- Include fișiere audio de probă tematice Zava pentru practică hands-on
+**Ghid de laborator:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
+
+- Transcriere vocală în text folosind OpenAI Whisper rulat local
+- Procesare audio axată pe confidențialitate — sunetul nu părăsește niciodată dispozitivul
+- Parcursuri Python, JavaScript și C# de lucru; exemplul JavaScript folosește un `AudioSession`
+- Include fișiere audio demonstrative cu tema Zava pentru exerciții practice
 
 **Exemple de cod:**
 
-| Language | File | Description |
+| Limbaj | Fișier | Descriere |
 |----------|------|-------------|
 | Python | `python/foundry-local-whisper.py` | Transcriere vocală Whisper |
 | C# | `csharp/WhisperTranscription.cs` | Transcriere vocală Whisper |
 | JavaScript | `javascript/foundry-local-whisper.mjs` | Transcriere vocală Whisper |
 
-> **Notă:** Acest laborator utilizează **Foundry Local SDK** pentru a descărca și încărca programatic modelul Whisper, apoi trimite audio către endpoint-ul local compatibil OpenAI pentru transcriere. Modelul Whisper (`whisper`) este listat în catalogul Foundry Local și rulează complet pe dispozitiv - nu sunt necesare chei API cloud sau acces la rețea.
+> **Notă:** Exemplele folosesc Foundry Local SDK pentru a descărca și încărca un model Whisper, apoi pentru a transcrie folosind sesiuni sau clienți audio nativi. Consultați catalogul pentru aliasurile Whisper disponibile. Descărcarea modelelor necesită acces la internet; inferența se execută local.
 
 ---
 
 ### Partea 10: Utilizarea modelelor personalizate sau Hugging Face
 
-**Ghidul laboratorului:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
+**Ghid de laborator:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
 
-- Compilarea modelelor Hugging Face în format ONNX optimizat folosind ONNX Runtime GenAI model builder
+- Compilarea modelelor Hugging Face în format ONNX optimizat folosind generatorul de modele ONNX Runtime GenAI
 - Compilare specifică hardware-ului (CPU, GPU NVIDIA, DirectML, WebGPU) și cuantizare (int4, fp16, bf16)
-- Crearea fișierelor de configurare chat-template pentru Foundry Local
-- Adăugarea modelelor compilate în cache-ul Foundry Local
+- Crearea fișierelor de configurare pentru șabloanele de chat din Foundry Local
+- Adăugarea modelelor compilate în memoria cache Foundry Local
 - Rularea modelelor personalizate prin CLI, REST API și OpenAI SDK
-- Exemplu de referință: compilarea Qwen/Qwen3-0.6B end-to-end
+- Exemplu de referință: compilarea Qwen/Qwen3-0.6B de la un capăt la altul
 
 ---
 
-### Partea 11: Apelarea uneltelor cu modele locale
+### Partea 11: Apelarea instrumentelor cu modele locale
 
-**Ghidul laboratorului:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
+**Ghid de laborator:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
 
-- Permiterea ca modelele locale să apeleze funcții externe (apelarea uneltelor/functii)
-- Definirea schemelor uneltelor folosind formatul OpenAI pentru apelarea funcțiilor
-- Gestionarea fluxului conversațional multi-turn pentru apelarea uneltelor
-- Executarea apelurilor uneltelor local și returnarea rezultatelor către model
-- Alegerea modelului potrivit pentru scenarii de apelare unelte (Qwen 2.5, Phi-4-mini)
-- Utilizarea `ChatClient` nativ din SDK pentru apelarea uneltelor (JavaScript)
+- Permiteți modelelor locale să apeleze funcții externe (instrument/apelare de funcții)
+- Definiți schemele instrumentelor folosind formatul de apelare a funcțiilor OpenAI
+- Gestionați fluxul conversației cu apeluri de instrumente în mai multe runde
+- Executați local apelurile instrumentelor și returnați rezultatele modelului
+- Verificați capabilitățile modelului înainte de a folosi apelarea instrumentelor
+- Folosiți clienți compatibili cu OpenAI pentru apelarea instrumentelor
 
 **Exemple de cod:**
 
-| Language | File | Description |
+| Limbaj | Fișier | Descriere |
 |----------|------|-------------|
-| Python | `python/foundry-local-tool-calling.py` | Apelare unelte cu unelte meteo/populație |
-| C# | `csharp/ToolCalling.cs` | Apelare unelte cu .NET |
-| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Apelare unelte cu ChatClient |
+| Python | `python/foundry-local-tool-calling.py` | Apelarea instrumentelor pentru vreme/instrumente de populație |
+| C# | `csharp/ToolCalling.cs` | Apelarea instrumentelor cu .NET |
+| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Apelarea instrumentelor cu clientul OpenAI |
 
 ---
 
-### Partea 12: Construirea unei interfețe web pentru Zava Creative Writer
+### Partea 12: Crearea unei interfețe web pentru Zava Creative Writer
 
-**Ghidul laboratorului:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
+**Ghid de laborator:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
 
-- Adăugarea unei interfețe front-end bazate pe browser pentru Zava Creative Writer
-- Servirea interfeței UI partajate din Python (FastAPI), JavaScript (Node.js HTTP) și C# (ASP.NET Core)
-- Consumarea fluxului NDJSON în browser cu Fetch API și ReadableStream
-- Badge-uri de stare agent live și streaming în timp real al textului articolului
+- Adăugați un front-end bazat pe browser la Zava Creative Writer
+- Serviți interfața partajată folosind Python (FastAPI), JavaScript (HTTP Node.js), și C# (ASP.NET Core)
+- Consumați NDJSON în flux în browser folosind Fetch API și ReadableStream
+- Insigne pentru starea agentului în direct și transmiterea în timp real a textului articolului
 
-**Cod (UI partajat):**
+**Cod (interfață partajată):**
 
-| File | Description |
+| Fișier | Descriere |
 |------|-------------|
-| `zava-creative-writer-local/ui/index.html` | Layout-ul paginii |
+| `zava-creative-writer-local/ui/index.html` | Aspectul paginii |
 | `zava-creative-writer-local/ui/style.css` | Stilizare |
-| `zava-creative-writer-local/ui/app.js` | Logică citire stream și actualizare DOM |
+| `zava-creative-writer-local/ui/app.js` | Logica de citire a fluxului și de actualizare a DOM-ului |
 
-**Adăugiri backend:**
+**Adăugiri la backend:**
 
-| Language | File | Description |
+| Limbaj | Fișier | Descriere |
 |----------|------|-------------|
-| Python | `zava-creative-writer-local/src/api/main.py` | Actualizat pentru a servi UI static |
-| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Nou server HTTP ce înfășoară orchestratorul |
-| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Proiect nou API minimal ASP.NET Core |
+| Python | `zava-creative-writer-local/src/api/main.py` | Actualizat pentru a servi interfața statică |
+| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Server HTTP nou care încadrează orchestratorul |
+| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Proiect API minimal ASP.NET Core nou |
 
 ---
 
-### Partea 13: Workshop terminat
+### Partea 13: Atelier încheiat
 
-**Ghidul laboratorului:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
+**Ghid de laborator:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
 
-- Rezumat al tot ceea ce ați construit în toate cele 12 părți
+- Rezumatul tuturor lucrurilor create în cele 12 părți
 - Idei suplimentare pentru extinderea aplicațiilor
 - Linkuri către resurse și documentație
 
@@ -373,10 +374,10 @@ foundry model run phi-3.5-mini  # Porniți o discuție interactivă
 │       │   ├── server.mjs         # HTTP server with UI (Part 12)
 │       │   ├── foundryConfig.mjs
 │       │   └── package.json
-│       ├── csharp/                # .NET 9 console app
+│       ├── csharp/                # .NET 10 console app
 │       │   ├── Program.cs
 │       │   └── ZavaCreativeWriter.csproj
-│       └── csharp-web/            # .NET 9 web API (Part 12)
+│       └── csharp-web/            # .NET 10 web API (Part 12)
 │           ├── Program.cs
 │           └── ZavaCreativeWriterWeb.csproj
 ├── labs/                          # Step-by-step lab guides
@@ -407,13 +408,13 @@ foundry model run phi-3.5-mini  # Porniți o discuție interactivă
 
 ## Resurse
 
-| Resource | Link |
+| Resursă | Link |
 |----------|------|
-| Site Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
-| Catalog modele | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
-| GitHub Foundry Local | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
-| Ghid de pornire | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Referință SDK Foundry Local | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
+| Site-ul Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
+| Catalogul de modele | [foundrylocal.ai/modele](https://www.foundrylocal.ai/models) |
+| Foundry Local pe GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
+| Ghid de inițiere | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
+| Referință Foundry Local SDK | [Microsoft Learn - Referință SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) |
 | Microsoft Agent Framework | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
@@ -422,15 +423,15 @@ foundry model run phi-3.5-mini  # Porniți o discuție interactivă
 
 ## Licență
 
-Acest material de workshop este oferit în scopuri educaționale.
+Acest proiect este licențiat în conformitate cu [licența MIT](../../LICENSE).
 
 ---
 
-**Construiește cu plăcere! 🚀**
+**Spor la construit!! 🚀**
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Declinare de responsabilitate**:  
-Acest document a fost tradus folosind serviciul de traducere AI [Co-op Translator](https://github.com/Azure/co-op-translator). Deși ne străduim pentru acuratețe, vă rugăm să rețineți că traducerile automate pot conține erori sau inexactități. Documentul original în limba sa nativă trebuie considerat sursa autoritară. Pentru informații critice, se recomandă traducerea profesională umană. Nu suntem responsabili pentru eventuale neînțelegeri sau interpretări greșite rezultate din utilizarea acestei traduceri.
+**Declinare a responsabilității**:
+Acest document a fost tradus folosind serviciul de traducere AI [Co-op Translator](https://github.com/Azure/co-op-translator). În timp ce ne străduim pentru acuratețe, vă rugăm să rețineți că traducerile automate pot conține erori sau inexactități. Documentul original în limba sa nativă trebuie considerat sursa autorizată. Pentru informații critice, se recomandă traducerea profesională realizată de un om. Nu ne asumăm responsabilitatea pentru eventualele neînțelegeri sau interpretări greșite care decurg din utilizarea acestei traduceri.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

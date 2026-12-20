@@ -1,10 +1,10 @@
-# Упутства за кодирање агента
+# Упутства за агента за програмирање
 
-Овај фајл пружа контекст за AI кодирање агенте (GitHub Copilot, Copilot Workspace, Codex, итд.) који раде у овом репозиторијуму.
+Ова датотека пружа контекст за AI агенте за програмирање (GitHub Copilot, Copilot Workspace, Codex итд.) који раде у овом репозиторијуму.
 
 ## Преглед пројекта
 
-Ово је **практични радионичарски рад** за изградњу AI апликација са [Foundry Local](https://foundrylocal.ai) — лаком покретачем који преузима, управља и сервира језичке моделе у потпуности на уређају преко OpenAI- компатибилног API-ја. Радионица укључује корак-по-корак лабораторијске водиче и покретачке примерке кода у Python-у, JavaScript-у и C#-у.
+Ово је **практична радионица** за прављење AI апликација помоћу алатке [Foundry Local](https://foundrylocal.ai) — лаганог окружења за извршавање које преузима, управља језичким моделима и опслужује их у потпуности на уређају преко API-ја компатибилног са OpenAI-јем. Радионица садржи детаљна упутства за лабораторијске вежбе и примере кода који се могу покренути у Python-у, JavaScript-у и C-у.#.
 
 ## Структура репозиторијума
 
@@ -12,7 +12,7 @@
 ├── labs/                              # Markdown lab guides (Parts 1–13)
 ├── python/                            # Python code samples (Parts 2–6, 8–9, 11)
 ├── javascript/                        # JavaScript/Node.js code samples (Parts 2–6, 8–9, 11)
-├── csharp/                            # C# / .NET 9 code samples (Parts 2–6, 8–9, 11)
+├── csharp/                            # C# / .NET 10 code samples (Parts 2–6, 8–9, 11)
 ├── zava-creative-writer-local/        # Part 7 capstone app + Part 12 UI (Python/JS/C#)
 │   ├── ui/                            # Shared browser UI (vanilla HTML/CSS/JS)
 │   └── src/
@@ -28,126 +28,133 @@
 └── AGENTS.md                          # This file
 ```
 
-## Детаљи језика и оквира
+## Детаљи о језицима и оквирима
 
 ### Python
 - **Локација:** `python/`, `zava-creative-writer-local/src/api/`
 - **Зависности:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
-- **Кључне пакете:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
-- **Минимална верзија:** Python 3.9+
+- **Кључни пакети:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
+- **Подржани распон верзија за радионицу:** Python 3.11–3.14 (захтев за Agent Framework конектор)
 - **Покретање:** `cd python && pip install -r requirements.txt && python foundry-local.py`
 
 ### JavaScript
 - **Локација:** `javascript/`, `zava-creative-writer-local/src/javascript/`
 - **Зависности:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
-- **Кључне пакете:** `foundry-local-sdk`, `openai`
-- **Систем модула:** ES модули (`.mjs` фајлови, `"type": "module"`)
-- **Минимална верзија:** Node.js 18+
+- **Кључни пакети:** `foundry-local-sdk`, `openai`
+- **Foundry Local SDK:** У оба JavaScript манифеста је фиксирана верзија `foundry-local-sdk` 2.5.0.
+- **Систем модула:** ES модули (`.mjs` датотеке, `"type": "module"`)
+- **Минимална верзија:** Node.js 22+
 - **Покретање:** `cd javascript && npm install && node foundry-local.mjs`
 
-### C#
+### C##
 - **Локација:** `csharp/`, `zava-creative-writer-local/src/csharp/`
-- **Фајлови пројекта:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
-- **Кључне пакете:** `Microsoft.AI.Foundry.Local` (не-Windows), `Microsoft.AI.Foundry.Local.WinML` (Windows — надскуп са QNN EP), `OpenAI`, `Microsoft.Agents.AI.OpenAI`
-- **Циљ:** .NET 9.0 (условни TFM: `net9.0-windows10.0.26100` на Windows-у, `net9.0` иначе)
+- **Датотеке пројекта:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
+- **Кључни пакети:** `Microsoft.AI.Foundry.Local`, `OpenAI`, `Microsoft.Agents.AI.OpenAI`
+- **Циљна платформа:** .NET 10.0 (условни TFM: `net10.0-windows10.0.26100` у Windows-у, `net10.0` другде)
 - **Покретање:** `cd csharp && dotnet run [chat|rag|agent|multi]`
 
-## Конвенције кодирања
+## Конвенције програмирања
 
 ### Опште
-- Сви примери кода су **самостални примери у једном фајлу** — нема заједничких библиотека или абстракција.
-- Сваке пример се покреће независно након инсталације својих зависности.
-- API кључеви су увек постављени на `"foundry-local"` — Foundry Local користи ово као резервисану вредност.
-- Основни URL-ови користе `http://localhost:<port>/v1` — порт је динамичан и открива се током извршавања преко SDK-а (`manager.urls[0]` у JS, `manager.endpoint` у Python-у).
-- Foundry Local SDK управља покретањем сервиса и откривањем ендпоинта; преферирајте SDK образце уместо фиксних портова.
+- Сви примери кода су **самостални примери у једној датотеци** — нема заједничких библиотека помоћних функција нити апстракција.
+- Сваки пример може да се покрене засебно након инсталирања сопствених зависности.
+- API кључеви су очигледно лажне заменске вредности, као што су `"foundry-local"` или `"not-required"`.
+- Откријте динамички URL локалне услуге током извршавања (`manager.urls[0]` у Python-у и JavaScript-у), а затим додајте `/v1` за OpenAI клијент.
+- Foundry Local SDK управља покретањем услуге и откривањем крајње тачке; дајте предност обрасцима SDK-а уместо портовима уписаним директно у код.
 
 ### Python
-- Користити `openai` SDK са `OpenAI(base_url=..., api_key="not-required")`.
-- Користити `FoundryLocalManager()` из `foundry_local` за SDK-ом управљани животни циклус сервиса.
-- Стреаминг: итерација преко `stream` објекта са `for chunk in stream:`.
-- Нема типских анотација у примерима (одржати примере концизном за учеснике радионице).
+- Користите `openai` SDK са `OpenAI(base_url=..., api_key="not-required")`.
+- Иницијализујте `FoundryLocalManager` помоћу `Configuration` из `foundry_local_sdk`, а затим користите `FoundryLocalManager.instance` за животни циклус којим управља SDK.
+- Стримовање: пролазите кроз `stream` објекат са `for chunk in stream:`.
+- Узорци не садрже анотације типова (како би били сажетији за полазнике радионице).
 
 ### JavaScript
-- ES модулски синтакс: `import ... from "..."`.
-- Користити `OpenAI` из `"openai"` и `FoundryLocalManager` из `"foundry-local-sdk"`.
-- Образац иницијализације SDK-а: `FoundryLocalManager.create({ appName })` → `FoundryLocalManager.instance` → `manager.startWebService()` → `await catalog.getModel(alias)`.
-- Стреаминг: `for await (const chunk of stream)`.
-- Топ-левел `await` коришћен кроз целу базу.
+- Синтакса ES модула: `import ... from "..."`.
+- Направите менаџер помоћу `FoundryLocalManager.create({ appName })`, а затим преузмите и учитајте модел преко `manager.catalog`.
+- За изворни ћаскајући интерфејс користите `ChatSession`, `Request` и `Item`; обрађујте `processStreamingRequest()` помоћу `for await` и ослободите ресурсе сесије и менаџера.
+- Пример за Whisper користи `AudioSession` и `Item.audioFromUri()`; проверите враћени `speechResult` текст.
+- За HTTP примере компатибилне са OpenAI-јем, покрените веб-услугу и користите `OpenAI` из `"openai"` са откривеним URL-ом.
+- На највишем нивоу `await` се користи у целом пројекту.
 
-### C#
-- Nullable је омогућено, implicit usings, .NET 9.
-- Користити `FoundryLocalManager.StartServiceAsync()` за SDK-ом управљани животни циклус.
-- Стреаминг: `CompleteChatStreaming()` са `foreach (var update in completionUpdates)`.
-- Главни `csharp/Program.cs` је CLI рутер који позива статичке `RunAsync()` методе.
+### C##
+- Омогућене су nullable референце и имплицитни using-и; .NET 10.
+- Користите `FoundryLocalManager.CreateAsync()` и `manager.StartWebServiceAsync()` за животни циклус којим управља SDK.
+- Стримовање: `CompleteChatStreaming()` помоћу `foreach (var update in completionUpdates)`.
+- Главни `csharp/Program.cs` је CLI рутер који преусмерава позиве на статичке `RunAsync()` методе.
 
-### Позив алата
-- Само одређени модели подржавају позив алата: **Qwen 2.5** породица (`qwen2.5-*`) и **Phi-4-mini** (`phi-4-mini`).
-- Шеме алата прате OpenAI JSON формат за позив функција (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
-- Конверзација користи мулти-турн образац: корисник → асистент (tool_calls) → алат (резултати) → асистент (коначни одговор).
-- `tool_call_id` у порукама са резултатом алата мора одговарати `id` из позива алата модела.
-- Python користи OpenAI SDK директно; JavaScript користи нативни SDK `ChatClient` (`model.createChatClient()`); C# користи OpenAI SDK са `ChatTool.CreateFunctionTool()`.
+### Позивање алата
+- Подршка за позивање алата разликује се у зависности од модела и варијанте; проверите тренутне метаподатке каталога.
+- Шеме алата прате JSON формат за позивање функција OpenAI-ја (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
+- Разговор користи образац са више потеза: корисник → асистент (tool_calls) → алат (резултати) → асистент (коначни одговор).
+- Вредност `tool_call_id` у порукама са резултатима алата мора да се подудара са вредношћу `id` из позива алата модела.
+- Примери користе клијенте компатибилне са OpenAI-јем; C## дефинише алате помоћу `ChatTool.CreateFunctionTool()`.
 
-### ChatClient (Нативни SDK клијент)
-- JavaScript: `model.createChatClient()` враћа `ChatClient` са `completeChat(messages, tools?)` и `completeStreamingChat(messages, callback)`.
-- C#: `model.GetChatClientAsync()` враћа стандардни `ChatClient` који се може користити без увоза OpenAI NuGet пакета.
-- Python нема нативни ChatClient — користити OpenAI SDK са `manager.endpoint` и `manager.api_key`.
-- **Важно:** ЈаваСкрипт `completeStreamingChat` користи **позив по позиву (callback) образац**, а не асинхрони итератор.
+### Клијенти изворног SDK-а
+- JavaScript SDK 2.5.0 подржава изворне `ChatSession` и `AudioSession`. Застарели директни `ChatClient` и `AudioClient` су застарели; `completeStreamingChat()` враћа асинхрони итерабилни објекат.
+- JavaScript пример за позивање алата и даље користи HTTP компатибилан са OpenAI-јем, јер директна `ChatClient` провера ваљаности поруке одбија позиве алата асистента са null садржајем.
+- Изворни API-ји се разликују у зависности од верзије SDK-а; користите примере из [актуелне референце SDK-а](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) за инсталирани пакет.
 
-### Размишљајући модели
-- `phi-4-mini-reasoning` умотава размишљање у `<think>...</think>` тагове пре коначног одговора.
-- Парсирајте тагове да одвојите размишљање од одговора када је потребно.
+### Модели за закључивање
+- Ознаке закључивања зависе од модела. Проверите документацију изабраног модела пре него што их обрађујете.
 
-## Лабораторијски Водичи
+## Упутства за лабораторијске вежбе
 
-Лабораторијски фајлови су у `labs/` као Markdown. Следе доследну структуру:
-- Заглавље са логом
-- Наслов и позив на циљ
+Датотеке лабораторијских вежби налазе се у директоријуму `labs/` у формату Markdown. Имају доследну структуру:
+- Слика логотипа у заглављу
+- Позивни оквир са насловом и циљем
 - Преглед, циљеви учења, предуслови
-- Секције са објашњењем концепата и дијаграмима
-- Нумерисани задаци са кодом и очекиваним излазом
-- Резиме табела, кључни закључци, додатна литература
-- Линк за навигацију до наредног дела
+- Одељци са објашњењем концепата и дијаграмима
+- Нумерисане вежбе са блоковима кода и очекиваним излазом
+- Табела са резимеом, кључни закључци, додатна литература
+- Веза за навигацију до следећег дела
 
-Када уређујете лабораторијски садржај:
-- Одржати постојећи Markdown стил форматирања и хијерархију секција.
-- Код блокови морају да дефинишу језик (`python`, `javascript`, `csharp`, `bash`, `powershell`).
-- Пружити и баш и PowerShell варијанте за shell команде где је ОС важно.
-- Користити стилове позива: `> **Напомена:**`, `> **Савет:**`, и `> **Троке:**`.
-- Табеле се користе у формату са `| Заглавље | Заглавље |`.
+Приликом уређивања садржаја лабораторијских вежби:
+- Задржите постојећи стил обликовања Markdown-а и хијерархију одељака.
+- У блоковима кода мора бити наведен језик (`python`, `javascript`, `csharp`, `bash`, `powershell`).
+- Када је оперативни систем битан, наведите и bash и PowerShell варијанте наредби љуске.
+- Користите `> **Note:**`, `> **Tip:**`, као и `> **Troubleshooting:**` стилове позивних оквира.
+- Табеле користе `| Header | Header |` формат са усправним цртама.
 
-## Команде за грађење и тестирање
+## Наредбе за изградњу и тестирање
 
-| Акција | Команда |
+| Радња | Наредба |
 |--------|---------|
 | **Python примери** | `cd python && pip install -r requirements.txt && python <script>.py` |
 | **JS примери** | `cd javascript && npm install && node <script>.mjs` |
-| **C# примери** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
+| **C## примери** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
 | **Zava Python** | `cd zava-creative-writer-local/src/api && pip install -r requirements.txt && uvicorn main:app` |
 | **Zava JS** | `cd zava-creative-writer-local/src/javascript && npm install && node main.mjs` |
-| **Zava JS (web)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
-| **Zava C#** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
-| **Zava C# (web)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
-| **Foundry Local CLI** | `foundry model list`, `foundry model run <model>`, `foundry service status` |
-| **Генерисање дијаграма** | `npx mmdc -i <input>.mmd -o <output>.svg` (захтева root `npm install`) |
+| **Zava JS (веб)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
+| **Zava C##** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
+| **Zava C## (веб)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
+| **Foundry Local CLI** | `foundry model list`, `foundry run <model>`, `foundry server status` |
+| **Генерисање дијаграма** | `npx mmdc -i <input>.mmd -o <output>.svg` (захтева root привилегије `npm install`) |
 
 ## Спољне зависности
 
-- **Foundry Local CLI** мора бити инсталиран на рачунару програмера (`winget install Microsoft.FoundryLocal` или `brew install foundrylocal`).
-- **Foundry Local сервис** ради локално и излаже OpenAI компатибилан REST API на динамичком порту.
-- Није потребно коришћење cloud сервиса, API кључева или Azure претплата да би се покренуо било који пример.
-- Део 10 (прилагођени модели) додатно захтева `onnxruntime-genai` и преузима тежине модела са Hugging Face.
+- **Foundry Local CLI** се користи за CLI вежбе (`winget install Microsoft.FoundryLocal` или `brew tap microsoft/foundrylocal && brew install foundrylocal`).
+- Опционална компонента SDK-а **веб-услуга Foundry Local** излаже REST API компатибилан са OpenAI-јем на динамичком порту.
+- За покретање било ког примера нису потребне услуге у облаку, API кључеви нити Azure претплате.
+- Део 10 (прилагођени модели) додатно захтева `onnxruntime-genai` и преузима тежине модела са Hugging Face-а.
 
-## Фајлови који НЕ смеју бити објављени у репозиторијум
+## Датотеке које не треба уносити у репозиторијум
 
-`.gitignore` искључује (и јесте искључено у већини случајева):
+Датотека `.gitignore` треба да искључује (и то чини за већину):
 - `.venv/` — Python виртуелна окружења
 - `node_modules/` — npm зависности
-- `models/` — компајлирани ONNX модел излаз (велики бинарни фајлови, генерисани у делу 10)
-- `cache_dir/` — кеш за преузимање модела са Hugging Face
-- `.olive-cache/` — радни директоријум Microsoft Olive
-- `samples/audio/*.wav` — генерисани аудио примери (поновно генерисани преко `python samples/audio/generate_samples.py`)
-- Стандардни Python build артефакти (`__pycache__/`, `*.egg-info/`, `dist/`, итд.)
+- `models/` — компајлирани ONNX излаз модела (велике бинарне датотеке које генерише Део 10)
+- `cache_dir/` — кеш преузетих модела са Hugging Face-а
+- `.olive-cache/` — радни директоријум Microsoft Olive-а
+- `samples/audio/*.wav` — генерисани аудио узорци (који се поново генеришу помоћу `python samples/audio/generate_samples.py`)
+- Стандардни артефакти изградње за Python (`__pycache__/`, `*.egg-info/`, `dist/`, итд.)
 
 ## Лиценца
 
-MIT — види `LICENSE`.
+MIT — погледајте `LICENSE`.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Изјава о одрицању одговорности**:
+Овај документ је преведен коришћењем услуге за аутоматски превод [Co-op Translator](https://github.com/Azure/co-op-translator). Иако тежимо тачности, имајте у виду да аутоматски преводи могу садржати грешке или нетачности. Оригинални документ на његовом изворном језику треба сматрати ауторитативним извором. За критичне информације препоручује се професионални људски превод. Нисмо одговорни за било каква неспоразума или погрешна тумачења која произилазе из коришћења овог превода.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->
