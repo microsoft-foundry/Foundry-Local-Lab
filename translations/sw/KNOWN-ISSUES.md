@@ -1,19 +1,21 @@
 # Masuala Yanayojulikana — Warsha ya Foundry Local
 
-Masuala yaliyojitokeza wakati wa kujenga na kujaribu warsha hii kwenye kifaa cha **Snapdragon X Elite (ARM64)** kinachoendesha Windows, pamoja na Foundry Local SDK v0.9.0, CLI v0.8.117, na .NET SDK 10.0.
+Masuala yaliyokumbana nayo wakati wa kuunda na kujaribu warsha hii kwenye **Snapdragon X Elite (ARM64)** kifaa kinachoendesha Windows, chenye Foundry Local SDK v0.9.0, CLI v0.8.117, na .NET SDK 10.0.
 
-> **Ilikadiriwa mwisho:** 2026-03-11
+> **Uthibitishaji wa mwisho wa maunzi:** 2026-03-11. Ripoti hizi zinaeleza matoleo yaliyoorodheshwa hapa chini, na huenda zisionyeshe SDK ya sasa. Bado hazijathibitishwa tena kwenye maunzi ya Snapdragon baada ya uhamishaji wa SDK. Sampuli za sasa za JavaScript zinatumia SDK 2.5.0.
+
+Kwenye Windows, endesha `.\validate-npu-workaround.ps1` kutoka kwenye mzizi wa hazina ili kujenga na kujaribu sampuli za C## Sampuli zinaweza kupakua modeli. Hati hurekodi viashiria vyovyote vya kumbukumbu vinavyohusiana na NPU, lakini viashiria hivyo pekee havithibitishi ni maunzi gani yaliyotumika kuendesha inference.
 
 ---
 
-## 1. CPU ya Snapdragon X Elite Haijatambuliwa na ONNX Runtime
+## 1. CPU ya Snapdragon X Elite Haitambuliwi na ONNX Runtime
 
-**Hali:** Wazi
-**Ukali:** Onyo (haizuizi)
-**Sehemu:** ONNX Runtime / cpuinfo
-**Kuzaa Tena:** Kila kuanzishwa kwa huduma ya Foundry Local kwenye vifaa vya Snapdragon X Elite
+**Hali:** Ripoti ya awali ya upstream [microsoft/Foundry-Local#492](https://github.com/microsoft/Foundry-Local/issues/492) ilifungwa; tabia ya sasa haijathibitishwa tena
+**Ukali:** Onyo (isiyozuia utendaji)
+**Kipengele:** ONNX Runtime / cpuinfo
+**Uzalishaji upya wa awali:** Kila mara huduma ya Foundry Local ilipoanzishwa kwenye kifaa cha Snapdragon X Elite kilichojaribiwa
 
-Kila wakati huduma ya Foundry Local inaanza, onyo mbili hutolewa:
+Kwa SDK ya awali, kila mara huduma ya Foundry Local ilipoanzishwa, ilitoa maonyo mawili:
 
 ```
 Error in cpuinfo: Unknown chip model name 'Snapdragon(R) X Elite - X1E78100 - Qualcomm(R) Oryon(TM) CPU'.
@@ -21,57 +23,57 @@ Please add new Windows on Arm SoC/chip support to arm/windows/init.c!
 onnxruntime cpuid_info warning: Unknown CPU vendor. cpuinfo_vendor value: 0
 ```
 
-**Athari:** Onyo hizi ni za kidunia tu — utambuzi hufanya kazi kwa usahihi. Hata hivyo, zinaonekana kila mara na zinaweza kuchanganya washiriki wa warsha. Maktaba ya ONNX Runtime cpuinfo inahitaji kusasishwa ili itambue nyimbo za CPU za Qualcomm Oryon.
+**Athari ya awali:** Inference ilifanya kazi licha ya maonyo hayo. Mchanganyiko wa SDK na kifaa cha sasa haujajaribiwa.
 
-**Imetarajiwa:** Snapdragon X Elite inapaswa kutambuliwa kama CPU inayoungwa mkono ya ARM64 bila kutoa ujumbe wa makosa ya kiwango cha hitilafu.
+**Kilichotarajiwa:** Snapdragon X Elite inapaswa kutambuliwa kama CPU ya ARM64 inayotumika bila kutoa ujumbe wa kiwango cha hitilafu.
 
 ---
 
-## 2. SingleAgent NullReferenceException Katika Mwendeshaji wa Kwanza
+## 2. SingleAgent NullReferenceException Inapotumika kwa Mara ya Kwanza
 
-**Hali:** Wazi (wakati mwingine)
-**Ukali:** Hatari (kugonga)
-**Sehemu:** Foundry Local C# SDK + Microsoft Agent Framework
-**Kuzaa Tena:** Endesha `dotnet run agent` — hugonga mara moja baada ya kupakia modeli
+**Hali:** Ripoti ya awali ya upstream [microsoft/Foundry-Local#496](https://github.com/microsoft/Foundry-Local/issues/496) ilifungwa; tabia ya sasa haijathibitishwa tena
+**Ukali:** Muhimu (kuacha kufanya kazi)
+**Kipengele:** Foundry Local C## SDK + Microsoft Agent Framework
+**Uzalishaji upya wa awali:** Kwa matoleo yaliyoorodheshwa hapa chini, `dotnet run agent` ilianguka mara tu baada ya modeli kupakiwa.
 
 ```
 System.NullReferenceException: Object reference not set to an instance of an object.
    at Examples.SingleAgent.RunAsync() in SingleAgent.cs:line 37
 ```
 
-**Muktadha:** Mstari wa 37 unaita `model.IsCachedAsync(default)`. Hitilafu ilitokea wakati wa mwendeshaji wa kwanza baada ya `foundry service stop` mpya. Miondoko inayofuata kwa msimbo uleule iliweza kufanikiwa.
+**Muktadha:** Katika toleo la awali, mstari wa 37 uliita `model.IsCachedAsync(default)`. Kuanguka kulitokea mara ya kwanza baada ya kusimamisha huduma. Uendeshaji uliofuata kwa kutumia msimbo uleule ulifaulu. Sampuli na amri za CLI zimebadilika tangu wakati huo; toleo la sasa bado linahitaji kuthibitishwa kwenye maunzi.
 
-**Athari:** Muda mrefu — inaashiria hali ya mshindano katika kuanzishwa kwa huduma katika SDK au utafutaji wa katalogi. Msimbo wa `GetModelAsync()` unaweza kurudi kabla huduma haijakomaa kabisa.
+**Athari:** Hutokea mara kwa mara — huashiria hali ya race katika uanzishaji wa huduma au uulizaji wa katalogi wa SDK. Wito wa `GetModelAsync()` unaweza kurudi kabla huduma haijawa tayari kabisa.
 
-**Imetarajiwa:** `GetModelAsync()` inapaswa kuzuia hadi huduma ianze kabisa au kurudisha ujumbe wa makosa wazi ikiwa huduma haijakomaa.
+**Kilichotarajiwa:** `GetModelAsync()` inapaswa kusubiri hadi huduma iwe tayari au irudishe ujumbe wazi wa hitilafu ikiwa huduma haijamaliza kujianzisha.
 
 ---
 
-## 3. SDK ya C# Inahitaji RuntimeIdentifier Wilde
+## 3. C## SDK Inahitaji RuntimeIdentifier Iwekwe Wazi
 
-**Hali:** Wazi — inafuatiliwa katika [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497)
-**Ukali:** Pengo katika nyaraka
-**Sehemu:** kifurushi cha NuGet `Microsoft.AI.Foundry.Local`
-**Kuzaa Tena:** Tengeneza mradi wa .NET 8+ bila `<RuntimeIdentifier>` kwenye `.csproj`
+**Hali:** Ripoti ya awali ya upstream [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497) ilifungwa. Kwenye Windows x64, nakala ya sampuli iliyotumia SDK 2.5.0 ilijengwa na kuendesha mazungumzo kwa modeli iliyohifadhiwa kwenye kache bila RID iliyowekwa wazi. ARM64 na macOS bado hazijathibitishwa.
+**Ukali:** Pengo la nyaraka
+**Kipengele:** `Microsoft.AI.Foundry.Local` Kifurushi cha NuGet
+**Uzalishaji upya wa awali:** Unda mradi wa .NET 8+ bila `<RuntimeIdentifier>` kwenye `.csproj`
 
-Ujenzi unashindwa kwa:
+Ujenzi unashindwa kwa ujumbe huu:
 
 ```
 NETSDK1047: Assets file doesn't have a target for 'net8.0/win-arm64'.
 ```
 
-**Muzizi wa tatizo:** Hitaji la RID linatarajiwa — SDK huleta binary za asili (P/Invoke kwa `Microsoft.AI.Foundry.Local.Core` na ONNX Runtime), kwa hivyo .NET inahitaji kujua maktaba ya jukwaa maalum ya kutatua.
+**Muktadha wa awali:** SDK ya awali ilisambaza faili asilia na ilihitaji vipengee maalum vya jukwaa vitatuliwe. Jaribio la Windows x64 lililotajwa hapo juu halithibitishi kama suluhisho lilelile linahitajika kwenye majukwaa mengine au matoleo mengine ya SDK.
 
-Hii imedokumentiwa kwenye MS Learn ([Jinsi ya kutumia chat completions za asili](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp)), ambapo maelekezo ya kuendesha yanaonyesha:
+Hili limeandikwa kwenye MS Learn ([Jinsi ya kutumia ukamilishaji wa mazungumzo asilia](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp)), ambapo maagizo ya uendeshaji yanaonyesha:
 
 ```bash
 dotnet run -r:win-x64
 dotnet run -r:win-arm64
 ```
 
-Hata hivyo, watumiaji wanapaswa kukumbuka kipi `-r` kila wakati, jambo ambalo ni rahisi kusahau.
+Hata hivyo, watumiaji lazima wakumbuke `-r` bendera hiyo kila mara, jambo ambalo ni rahisi kusahau.
 
-**Ufumbuzi wa muda:** Ongeza utambuzi otomatiki kwenye `.csproj` yako ili `dotnet run` ifanye kazi bila bendera zozote:
+**Suluhisho la muda:** Ongeza njia mbadala ya utambuzi otomatiki kwenye `.csproj` ili `dotnet run` ifanye kazi bila bendera zozote:
 
 ```xml
 <PropertyGroup Condition="'$(RuntimeIdentifier)'==''">
@@ -79,20 +81,20 @@ Hata hivyo, watumiaji wanapaswa kukumbuka kipi `-r` kila wakati, jambo ambalo ni
 </PropertyGroup>
 ```
 
-`$(NETCoreSdkRuntimeIdentifier)` ni mali ya MSBuild inayotatua RID ya mashine mwenyeji moja kwa moja. Miradi ya kung'arisha ya SDK tayari hutumia mtindo huu. Bendera za wazi `-r` bado zinazingatiwa inapowekwa.
+`$(NETCoreSdkRuntimeIdentifier)` ni sifa iliyojengewa ndani ya MSBuild inayotatua RID ya mashine mwenyeji kiotomatiki. Miradi ya majaribio ya SDK yenyewe tayari hutumia muundo huu. Bendera za `-r` wazi bado hutumika zinapotolewa.
 
-> **Kumbuka:** `.csproj` ya warsha inashirikisha utambuzi huu otomatiki ili `dotnet run` ifanye kazi moja kwa moja kwenye jukwaa lolote.
+> **Dokezo:** Warsha `.csproj` inajumuisha njia hii mbadala ili `dotnet run` ifanye kazi moja kwa moja kwenye jukwaa lolote.
 
-**Imetarajiwa:** Kiolezo cha `.csproj` katika nyaraka za MS Learn kinapaswa kujumuisha mfano huu wa utambuzi otomatiki ili watumiaji wasilitaje kipi `-r`.
+**Kilichotarajiwa:** Kiolezo cha `.csproj` kwenye nyaraka za MS Learn kinapaswa kujumuisha muundo huu wa utambuzi otomatiki ili watumiaji wasihitaji kukumbuka bendera ya `-r` .
 
 ---
 
-## 4. JavaScript Whisper — Ubadilishaji wa Sauti Hurejea Tokeo Tupu/Kibinafsi
+## 4. JavaScript Whisper — Unukuzi wa Sauti Unarudisha Matokeo Tupu/ya Nambari Pacha
 
-**Hali:** Wazi (mara mojaiki — imezidi kuwa mbaya tangu ripoti ya awali)
-**Ukali:** Kuu
-**Sehemu:** Utekelezaji wa JavaScript Whisper (`foundry-local-whisper.mjs`) / `model.createAudioClient()`
-**Kuzaa Tena:** Endesha `node foundry-local-whisper.mjs` — faili zote za sauti hurejea matokeo tupu au ya binary badala ya maneno yaliyotafsiriwa
+**Hali:** Matokeo tupu ya awali ya/nambari pacha hayakujirudia kwenye Windows x64 kwa JavaScript SDK 1.2.4 na `whisper-tiny`iliyohifadhiwa kwenye kache; faili tofauti fupi ya WAV ilitoa maandishi yenye baadhi ya makosa ya utambuzi na kuripoti muda wa sifuri kwa rekodi ya sekunde 23.4. Jaribio la SDK 2.5.0 kwenye faili fupi `AudioSession` pia lilirudisha maandishi, lakini lilikosea kutambua majina ya bidhaa na halikurudisha muda. Faili ya awali ya kihistoria bado haijathibitishwa.
+**Ukali:** Kubwa
+**Kipengele:** Utekelezaji wa JavaScript Whisper (`foundry-local-whisper.mjs`) / `AudioSession`
+**Uzalishaji upya wa awali:** Kwa JavaScript SDK v0.9.x, `node foundry-local-whisper.mjs` ilirudisha matokeo tupu au ya nambari pacha badala ya unukuzi wa maandishi.
 
 ```
 ============================================================
@@ -102,20 +104,20 @@ File: zava-product-description.wav
 (1.2s)
 ```
 
-Awali faili ya sauti ya tano tu ilirudisha tupu; kuanzia v0.9.x, faili zote 5 hurudisha bajeti moja (`\ufffd`) badala ya maneno yaliyotafsiriwa. Utekelezaji wa Python Whisper ukitumia OpenAI SDK hutafsiri faili hizo kwa usahihi.
+Mwanzoni, faili ya sauti ya 5 pekee ndiyo ilirudisha matokeo tupu; kufikia v0.9.x, faili zote 5 zilirudisha baiti moja (`\ufffd`) badala ya maandishi yaliyonukuliwa. Katika jaribio la baadaye la x64, `zava-customer-inquiry.wav` ilitoa unukuzi usio tupu bila vibambo vya kubadilisha, ingawa majina ya bidhaa hayakutambuliwa vizuri. Faili ya kihistoria ya `zava-product-description.wav` haipo kwenye faili za majaribio za sasa.
 
-**Imetarajiwa:** `createAudioClient()` inapaswa kurudisha tafsiri ya maandishi inayolingana na utekelezaji wa Python/C#.
+**Kilichotarajiwa:** `AudioSession` inapaswa kurudisha unukuzi wa maandishi unaoweza kutumika. Linganisha majina na maelezo mengine na rekodi; usahihi unaweza kutofautiana kulingana na modeli na nyimbo.
 
 ---
 
-## 5. SDK ya C# Hutoa tu net8.0 — Hakuna Lengo Rasmi la .NET 9 au .NET 10
+## 5. C# ya Kihistoria# Mfumo Lengwa wa SDK 0.9.0
 
-**Hali:** Wazi
-**Ukali:** Pengo katika nyaraka
-**Sehemu:** kifurushi cha NuGet `Microsoft.AI.Foundry.Local` v0.9.0
-**Amri ya kusakinisha:** `dotnet add package Microsoft.AI.Foundry.Local`
+**Hali:** Uchunguzi wa kihistoria wa SDK 0.9.0; ripoti inayohusiana ya upstream [microsoft/Foundry-Local#499](https://github.com/microsoft/Foundry-Local/issues/499) ilifungwa
+**Ukali:** Pengo la nyaraka
+**Kipengele:** `Microsoft.AI.Foundry.Local` Kifurushi cha NuGet v0.9.0
+**Amri ya usakinishaji:** `dotnet add package Microsoft.AI.Foundry.Local`
 
-Kifurushi cha NuGet kinatoa mfumo mmoja tu wa lengo:
+Kifurushi cha NuGet kina mfumo lengwa mmoja tu:
 
 ```
 lib/
@@ -123,62 +125,32 @@ lib/
     Microsoft.AI.Foundry.Local.dll
 ```
 
-Hakuna TFM ya `net9.0` au `net10.0` iliyojumuishwa. Kinyume chake, kifurushi cha mshirika `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) hutolewa na `net8.0`, `net9.0`, `net10.0`, `net472`, na `netstandard2.0`.
+Hakuna `net9.0` au `net10.0` TFM iliyojumuishwa. Kinyume chake, kifurushi shirikishi `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) kinajumuisha `net8.0`, `net9.0`, `net10.0`, `net472`, na `netstandard2.0`.
 
-### Upimaji wa Ulinganifu
+### Majaribio ya Utangamano
 
-| Mfumo wa Lengo | Jenga | Endesha | Maelezo |
-|-----------------|-------|---------|---------|
-| net8.0 | ✅ | ✅ | Umeungwa rasmi mkono |
-| net9.0 | ✅ | ✅ | Inajengwa kupitia forward-compat — inayotumika katika mifano ya warsha |
-| net10.0 | ✅ | ✅ | Inajengwa na kuendesha kupitia forward-compat na runtime ya .NET 10.0.3 |
+| Mfumo lengwa | Jenga | Endesha | Maelezo |
+|-----------------|-------|-----|-------|
+| net8.0 | ✅ | ✅ | Inatumika rasmi |
+| net9.0 | ✅ | ✅ | Hujengwa kwa kutumia utangamano wa matoleo yajayo — limetumika kwenye sampuli za warsha |
+| net10.0 | ✅ | ✅ | Hujengwa na kuendeshwa kwa kutumia utangamano wa matoleo yajayo pamoja na .NET 10.0.3 runtime |
 
-Kipande cha net8.0 huchukua vipengele vya runtime mpya kupitia mfumo wa forward-compat ya .NET, hivyo ujenzi unafanikiwa. Hata hivyo, hii haijandikwa wala kujaribiwa na timu ya SDK.
+Assembly ya net8.0 hupakiwa kwenye runtimes mpya kupitia utaratibu wa .NET wa utangamano wa matoleo yajayo, kwa hiyo ujenzi hufaulu. Hata hivyo, hili halijaandikwa wala kujaribiwa na timu ya SDK.
 
-### Kwa nini Mifano Lengo net9.0
-
-1. **.NET 9 ni toleo thabiti la hivi karibuni** — washiriki wengi wa warsha wanaitumia
-2. **Forward compatibility inafanya kazi** — kipengele cha net8.0 cha kifurushi cha NuGet kinaendeshwa kwenye runtime ya .NET 9 bila matatizo
-3. **.NET 10 (preview/RC)** ni mpya mno kwa lengo la warsha inayostahili kila mtu
-
-**Imetarajiwa:** Matoleo yajayo ya SDK yanapaswa kuzingatia kuongeza TFMs `net9.0` na `net10.0` pamoja na `net8.0` kufuata mtindo wa `Microsoft.Agents.AI.OpenAI` na kutoa msaada uliothibitishwa kwa runtimes mpya.
-
----
-
-## 6. Muunganisho wa ChatClient wa JavaScript Hutumia Callbacks, Siyo Async Iterators
-
-**Hali:** Wazi
-**Ukali:** Pengo katika nyaraka
-**Sehemu:** `foundry-local-sdk` JavaScript v0.9.x — `ChatClient.completeStreamingChat()`
-
-`ChatClient` inayorejeshwa na `model.createChatClient()` hutoa njia ya `completeStreamingChat()`, lakini inatumia **mtindo wa callback** badala ya kurudisha itereta async:
-
-```javascript
-// ❌ Hii HAUFANYI kazi — hutoa "stream si ya async iterable"
-for await (const chunk of chatClient.completeStreamingChat(messages)) { ... }
-
-// ✅ Mchoro sahihi — pitia callback
-await chatClient.completeStreamingChat(messages, (chunk) => {
-  process.stdout.write(chunk.choices?.[0]?.delta?.content ?? "");
-});
-```
-
-**Athari:** Waendelezaji wanaojua mtindo wa iteration async wa OpenAI SDK (`for await`) watapata makosa yanayochanganya. Callback lazima iwe kazi halali au SDK hutoroka "Callback must be a valid function."
-
-**Imetarajiwa:** Andika mtindo wa callback katika rejeleo la SDK. Vinginevyo, saidia mtindo wa async iterable ili kuendana na OpenAI SDK.
+Kifurushi cha SDK 2.5.0 kilichosakinishwa kina `net8.0`, `net9.0` na `netstandard2.0` assembly. Warsha inalenga .NET 10; miradi yote mitatu ilijengwa kwenye Windows x64, lakini tabia ya sasa ya runtime kwenye kifaa cha kihistoria cha ARM64 haijathibitishwa tena. Jedwali linaonyesha majaribio ya awali pekee.
 
 ---
 
 ## Maelezo ya Mazingira
 
-| Sehemu | Toleo |
+| Kipengele | Toleo |
 |-----------|---------|
-| OS | Windows 11 ARM64 |
-| Vifaa | Snapdragon X Elite (X1E78100) |
+| Mfumo wa uendeshaji | Windows 11 ARM64 |
+| Maunzi | Snapdragon X Elite (X1E78100) |
 | Foundry Local CLI | 0.8.117 |
-| Foundry Local SDK (C#) | 0.9.0 |
+| Foundry Local SDK (C##) | 0.9.0 |
 | Microsoft.Agents.AI.OpenAI | 1.0.0-rc3 |
-| OpenAI C# SDK | 2.9.0 |
+| OpenAI C## SDK | 2.9.0 |
 | .NET SDK | 9.0.312, 10.0.104 |
 | foundry-local-sdk (Python) | 0.5.x |
 | foundry-local-sdk (JS) | 0.9.x |
@@ -188,6 +160,6 @@ await chatClient.completeStreamingChat(messages, (chunk) => {
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Kifungu cha Kutolewa Dhima**:
-Hati hii imetafsiriwa kwa kutumia huduma ya utafsiri wa AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kwa usahihi, tafadhali fahamu kwamba tafsiri zilizotautomatwa zinaweza kuwa na makosa au upungufu wa usahihi. Hati ya asili kwa lugha yake ya asili inapaswa kuzingatiwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu iliyofanywa na binadamu inashauriwa. Hatuwajibiki kwa kutoelewana au tafsiri potofu zinazotokana na matumizi ya tafsiri hii.
+**Kionyozo**:
+Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kupata usahihi, tafadhali fahamu kwamba tafsiri za kiotomatiki zinaweza kuwa na makosa au upungufu wa usahihi. Hati ya asili katika lugha yake halisi inapaswa kuchukuliwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu inayofanywa na binadamu inapendekezwa. Hatutojibu kwa kuelewa vibaya au tafsiri potofu zinazotokea kutokana na matumizi ya tafsiri hii.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

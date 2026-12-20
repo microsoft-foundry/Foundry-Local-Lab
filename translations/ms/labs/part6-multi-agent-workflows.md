@@ -1,311 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Bahagian 6: Aliran Kerja Multi-Ejen
+# Bahagian 6: Aliran Kerja Berbilang Ejen
 
-> **Matlamat:** Gabungkan pelbagai ejen khusus ke dalam rangkaian berkoordinasi yang membahagikan tugas kompleks antara ejen yang bekerjasama - semuanya berjalan secara tempatan dengan Foundry Local.
+> **Matlamat:** Hubungkan ejen khusus ke dalam aliran kerja setempat yang berjujukan dan fahami cara maklumat dihantar antara ejen.
 
-## Kenapa Multi-Ejen?
+## Mengapa Berbilang Ejen?
 
-Satu ejen boleh mengendalikan banyak tugas, tetapi aliran kerja yang kompleks mendapat manfaat daripada **Pengkhususan**. Daripada satu ejen cuba menyelidik, menulis, dan menyunting secara serentak, anda pecahkan kerja itu ke dalam peranan yang fokus:
+Dalam Bahagian 5, anda memberikan satu ejen sebuah peranan. Aliran kerja berbilang ejen membahagikan tugas yang lebih besar kepada peranan yang lebih kecil: contohnya, satu ejen mencadangkan nota, ejen lain menulis draf, dan ejen ketiga menyemaknya.
 
-![Multi-Agent Workflow](../../../translated_images/ms/part6-multi-agent-flow.8814fb729ce55c93.webp)
+Pemisahan ini menjadikan setiap langkah lebih mudah diperiksa, tetapi hasilnya tidak secara automatik menjadi tepat. Setiap ejen boleh mengulangi atau memperkenalkan ralat, jadi sahkan dakwaan penting dengan sumber yang boleh dipercayai.
+
+![Aliran Kerja Berbilang Ejen](../../../translated_images/ms/part6-multi-agent-flow.8814fb729ce55c93.webp)
 
 | Corak | Penerangan |
 |---------|-------------|
-| **Bersiri** | Keluaran Ejen A memberi input kepada Ejen B → Ejen C |
-| **Gelung maklum balas** | Ejen penilai boleh menghantar kerja balik untuk semakan semula |
-| **Konteks dikongsi** | Semua ejen menggunakan model/endpoint yang sama, tetapi arahan berbeza |
-| **Keluaran berjenis** | Ejen menghasilkan keputusan berstruktur (JSON) untuk penyerahan yang boleh dipercayai |
+| Berjujukan | Output satu langkah menjadi input kepada langkah seterusnya. |
+| Gelung maklum balas | Maklum balas penilai mencetuskan semakan, tertakluk pada peraturan untuk berhenti. |
+| Model dikongsi | Ejen menggunakan model atau titik akhir setempat yang sama tetapi arahan yang berbeza. Ini tidak secara automatik berkongsi sejarah perbualan mereka. |
+| Serahan berstruktur | Struktur yang disahkan, seperti objek JSON, boleh menjadikan output lebih mudah diproses. |
 
 ---
 
 ## Latihan
 
-### Latihan 1 - Jalankan Saluran Multi-Ejen
+### Latihan 1 - Jalankan Aliran Kerja Berbilang Ejen
 
-Bengkel merangkumi aliran kerja Penyelidik → Penulis → Penyunting secara lengkap.
+Sampel menggunakan urutan Penyelidik → Penulis → Editor. Pilih bahasa dan jalankan sampel lengkap dari direktori akar repositori. Muat turun model dan penyedia pelaksanaan buat kali pertama mungkin mengambil masa.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Persediaan:**
-```bash
+Dengan Python 3.11–3.14, sediakan persekitaran bengkel:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Jalankan:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**Apa yang berlaku:**
-1. **Penyelidik** menerima topik dan mengembalikan fakta dalam bentuk poin peluru
-2. **Penulis** mengambil hasil penyelidikan dan draf satu pos blog (3-4 perenggan)
-3. **Penyunting** mengkaji artikel untuk kualiti dan mengembalikan TERIMA atau SEMAK SEMULA
+Pada macOS atau Linux:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+Baca [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py). Ia mencipta tiga objek Agent Framework `Agent` menggunakan satu `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Persediaan:**
 ```bash
 cd javascript
 npm install
-```
-
-**Jalankan:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**Saluran tiga peringkat yang sama** - Penyelidik → Penulis → Penyunting.
+Baca [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs). Ia menggunakan tiga contoh `ChatAgent`yang ditulis sendiri, bukan Microsoft Agent Framework. Contoh-contoh ini berkongsi klien OpenAI yang disasarkan kepada perkhidmatan setempat; pembungkus berbilang ejen ini tidak mengekalkan sejarah perbualan.
+
+Gunakan Node.js 22 atau yang lebih baharu, seperti yang dinyatakan dalam `package.json`.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Persediaan:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Jalankan:**
-```bash
 dotnet run multi
 ```
 
-**Saluran tiga peringkat yang sama** - Penyelidik → Penulis → Penyunting.
+Baca [`MultiAgent.cs`](../../../csharp/MultiAgent.cs). Ia menggunakan `AsAIAgent()` untuk mencipta tiga ejen Agent Framework daripada satu klien sembang OpenAI setempat. Projek ini menyasarkan .NET 10.
 
 </details>
 
----
+**Hasil yang dijangka:** Program ini mencetak nota penyelidikan, draf dan keputusan editorial. Sampel Python menggunakan `phi-4-mini`; sampel JavaScript dan C# menggunakan `phi-3.5-mini`. Output dan ketersediaan model berbeza-beza. Pilih alias sembang lain yang tersedia jika perlu.
 
-### Latihan 2 - Anatomi Saluran
+### Latihan 2 - Jejaki Serahan
 
-Kaji bagaimana ejen ditakrif dan disambungkan:
+Cari tiga panggilan ini dalam sampel anda dan jejaki datanya:
 
-**1. Klien model dikongsi**
+1. Ejen **Penyelidik** menerima topik dan menghasilkan nota.
+2. Ejen **Penulis** menerima nota tersebut dan menghasilkan draf artikel.
+3. Ejen **Editor** menerima nota dan draf, lalu menghasilkan keputusan.
 
-Semua ejen berkongsi model Foundry Local yang sama:
+Dalam Python dan JavaScript, serahan menggunakan `.text`hasil sebelumnya; C# menyisipkan objek respons yang dipulangkan ke dalam gesaan seterusnya. Kod tersebut memanggil setiap ejen secara jelas mengikut turutan. Walaupun Python dan C# menggunakan ejen **Agent Framework**, tiada satu pun daripada tiga contoh ini membina aliran kerja Agent Framework: penjujukannya ditulis sendiri dalam kod aplikasi.
 
-```python
-# Python - FoundryLocalClient mengendalikan segala-galanya
-from agent_framework_foundry_local import FoundryLocalClient
+**Hasil yang dijangka:** Anda boleh mengenal pasti dengan tepat teks yang diterima oleh setiap ejen. Penyelidik tidak mempunyai alat carian web dalam sampel ini: “penyelidikannya” dijana daripada pengetahuan sedia ada model, bukan bukti yang disahkan. Editor boleh membandingkan draf dengan nota, tetapi tidak boleh menentukan secara bebas sama ada nota itu benar.
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
-
-```javascript
-// JavaScript - OpenAI SDK diarahkan kepada Foundry Local
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
-
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
-
-**2. arahan khusus**
-
-Setiap ejen mempunyai persona yang berbeza:
-
-| Ejen | Arahan (ringkasan) |
-|-------|----------------------|
-| Penyelidik | "Berikan fakta penting, statistik, dan latar belakang. Susun sebagai poin peluru." |
-| Penulis | "Tulis pos blog yang menarik (3-4 perenggan) berdasarkan nota penyelidikan. Jangan cipta fakta." |
-| Penyunting | "Kaji dari segi kejelasan, tatabahasa, dan konsistensi fakta. Keputusan: TERIMA atau SEMAK SEMULA." |
-
-**3. Aliran data antara ejen**
-
-```python
-# Langkah 1 - output daripada penyelidik menjadi input kepada penulis
-research_result = await researcher.run(f"Research: {topic}")
-
-# Langkah 2 - output daripada penulis menjadi input kepada editor
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# Langkah 3 - editor menyemak kedua-dua penyelidikan dan artikel
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **Maklumat utama:** Setiap ejen menerima konteks kumulatif daripada ejen sebelumnya. Penyunting melihat kedua-dua penyelidikan asal dan draf - ini membolehkannya menyemak konsistensi fakta.
-
----
+> **Petua:** Keputusan `ACCEPT` atau `REVISE` hanyalah teks yang dijana dalam contoh ini. Sampel mencetaknya; ia tidak menghuraikannya, mencuba semula atau menguatkuasakan peraturan penerbitan.
 
 ### Latihan 3 - Tambah Ejen Keempat
 
-Perluaskan saluran dengan menambah ejen baru. Pilih satu:
+Kembangkan salinan sampel pilihan anda dengan menambah penulis tajuk utama selepas panggilan editor. Arahkannya supaya mencadangkan tiga tajuk utama yang berbeza dan berikan draf kepadanya. Gunakan corak pembinaan yang sama seperti ejen sedia ada: Python `Agent(client=client, ...)`, JavaScript `new ChatAgent({ client, modelId: model.id, ... })`, atau C# `chatClient.AsAIAgent(...)`.
 
-| Ejen | Tujuan | Arahan |
-|-------|---------|-------------|
-| **Pemeriksa Fakta** | Sahkan tuntutan dalam artikel | `"Anda mengesahkan tuntutan fakta. Untuk setiap tuntutan, nyatakan sama ada ia disokong oleh nota penyelidikan. Pulangkan JSON dengan item yang disahkan/tidak disahkan."` |
-| **Penulis Tajuk** | Cipta tajuk menarik | `"Jana 5 pilihan tajuk untuk artikel. Variasikan gaya: informatif, klik umpan, soalan, senarai, emosi."` |
-| **Media Sosial** | Cipta pos promosi | `"Cipta 3 pos media sosial mempromosikan artikel ini: satu untuk Twitter (280 aksara), satu untuk LinkedIn (nada profesional), satu untuk Instagram (santai dengan cadangan emoji)."` |
+Sisipkan contoh yang sepadan selepas keputusan editor dicetak, tetapi sebelum pembersihan. Petikan kod ini menggunakan pemboleh ubah yang telah dicipta oleh sampel; ia bukan program kendiri.
 
 <details>
-<summary><strong>🐍 Python - tambah Penulis Tajuk</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# Selepas penyunting menerima, hasilkan tajuk utama
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+Letakkan petikan kod ini di dalam blok `try` sedia ada supaya klien masih terbuka.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - tambah Penulis Tajuk</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# - tambah Penulis Tajuk</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
----
+**Hasil yang dijangka:** Langkah baharu itu mencetak cadangan tajuk utama berdasarkan draf. Dalam urutan sedia ada, langkah ini berjalan tanpa mengira keputusan editor. Jika anda mahu langkah ini berjalan hanya selepas penerimaan, laksanakan dan sahkan keputusan itu secara jelas dan bukannya menganggap keputusan teks boleh dipercayai.
 
-### Latihan 4 - Reka Bentuk Saluran Kerja Sendiri
+Sebagai alternatif, anda boleh menambah “penyemak fakta” yang membandingkan dakwaan dengan nota yang diberikan. Huraikannya sebagai **penyemak ketekalan** melainkan jika ia mempunyai akses kepada sumber bebas yang boleh dipercayai.
 
-Reka saluran multi-ejen untuk domain yang berbeza. Berikut beberapa idea:
+### Latihan 4 - Reka Aliran Kerja
 
-| Domain | Ejen | Aliran |
-|--------|--------|------|
-| **Ulasan Kod** | Penganalisis → Penyemak → Penyingkat | Analisis struktur kod → semak untuk isu → hasilkan laporan ringkas |
-| **Sokongan Pelanggan** | Pengklasifikasi → Penjawab → QA | Klasifikasi tiket → draf jawapan → semak kualiti |
-| **Pendidikan** | Pembuat Kuiz → Peniru Pelajar → Penilai | Jana kuiz → simulasi jawapan → nilai dan terangkan |
-| **Analisis Data** | Penafsir → Penganalisis → Pelapor | Tafsir permintaan data → analisis corak → tulis laporan |
+Pilih domain dan huraikan input serta output setiap peranan sebelum menulis kod:
 
-**Langkah:**
-1. Takrif 3+ ejen dengan `arahan` berbeza
-2. Tentukan aliran data - apa yang diterima dan dihasilkan oleh setiap ejen?
-3. Laksanakan saluran menggunakan corak dari Latihan 1-3
-4. Tambah gelung maklum balas jika satu ejen perlu menilai kerja ejen lain
+| Domain | Contoh urutan |
+|--------|------------------|
+| Semakan kod | Penganalisis → Penyemak → Perumus |
+| Sokongan pelanggan | Pengelas → Pemberi respons → Pemeriksa kualiti |
+| Pendidikan | Pembuat kuiz → Penjawab → Penggred |
+| Analisis data | Pentafsir → Penganalisis → Pelapor |
+
+1. Takrifkan tiga peranan dan arahannya.
+2. Tentukan maklumat yang dihantar kepada setiap langkah dan tindakan jika respons tiada.
+3. Laksanakan versi berjujukan menggunakan sampel untuk bahasa anda.
+4. Sebagai pilihan, tambahkan gelung semakan dengan bilangan percubaan maksimum dan hasil yang jelas apabila had dicapai.
+
+**Hasil yang dijangka:** Anda boleh menerangkan turutan panggilan, konteks yang diterima setiap peranan dan bila aliran kerja berhenti. Menambah gelung maklum balas ialah pengembangan, bukannya ciri yang sudah tersedia dalam sampel.
 
 ---
 
 ## Corak Orkestrasi
 
-Berikut corak orkestrasi yang digunakan pada mana-mana sistem multi-ejen (dibelajari dengan mendalam dalam [Bahagian 7](part7-zava-creative-writer.md)):
+### Saluran Paip Berjujukan
 
-### Saluran Bersiri
+![Saluran Paip Berjujukan](../../../translated_images/ms/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-![Sequential Pipeline](../../../translated_images/ms/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
-
-Setiap ejen memproses keluaran dari ejen sebelumnya. Mudah dan boleh diramalkan.
+Dalam saluran paip berjujukan, setiap peringkat berjalan selepas peringkat sebelumnya. Proses ini mudah dinyahpepijat kerana anda boleh memeriksa setiap serahan.
 
 ### Gelung Maklum Balas
 
-![Feedback Loop](../../../translated_images/ms/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
+![Gelung Maklum Balas](../../../translated_images/ms/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-Ejen penilai boleh mencetus semula pelaksanaan peringkat awal. Penulis Zava menggunakan ini: penyunting boleh menghantar maklum balas kembali kepada penyelidik dan penulis.
+Penyemak boleh meminta percubaan semula. Laksanakan keputusan yang jelas, had percubaan dan pengendalian ralat; keputusan model semata-mata bukan mekanisme kawalan yang boleh diharap.
 
 ### Konteks Dikongsi
 
-![Shared Context](../../../translated_images/ms/part6-shared-context.63704188ab4995e4.webp)
+![Konteks Dikongsi](../../../translated_images/ms/part6-shared-context.63704188ab4995e4.webp)
 
-Semua ejen berkongsi `foundry_config` yang sama supaya mereka menggunakan model dan endpoint yang sama.
+Klien atau model yang dikongsi menjimatkan persediaan, tetapi dengan sendirinya tidak berkongsi sejarah perbualan. Sampel menghantar nota dan draf secara jelas dalam gesaan. Untuk saluran paip yang lebih besar, [orkestrasi berjujukan Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) menyediakan pembina aliran kerja; serahan perbualannya berbeza daripada gesaan yang ditulis sendiri ini, jadi rujuk panduan dan bukannya mengandaikan tingkah lakunya sama.
 
 ---
 
-## Perkara Penting
+## Perkara Utama
 
-| Konsep | Apa yang Anda Pelajari |
+| Konsep | Perkara yang Dipelajari |
 |---------|-----------------|
-| Pengkhususan Ejen | Setiap ejen melakukan satu tugas dengan baik menggunakan arahan fokus |
-| Penyerahan data | Keluaran dari satu ejen menjadi input ke ejen seterusnya |
-| Gelung maklum balas | Penilai boleh mencetuskan percubaan semula untuk kualiti lebih baik |
-| Keluaran berstruktur | Respons berformat JSON membolehkan komunikasi ejen-ke-ejen yang boleh dipercayai |
-| Orkestrasi | Penyelarasan mengurus susunan saluran dan pengendalian ralat |
-| Corak pengeluaran | Digunakan dalam [Bahagian 7: Zava Creative Writer](part7-zava-creative-writer.md) |
+| Pengkhususan | Arahan memberikan peranan yang berbeza kepada setiap ejen. |
+| Serahan | Kod aplikasi menghantar output terpilih kepada langkah seterusnya. |
+| Orkestrasi | Sampel memanggil ejen secara berjujukan; sampel tidak menggunakan pembina aliran kerja rangka kerja. |
+| Pengesahan | Penyelidikan yang dijana dan keputusan editorial memerlukan semakan bebas. |
+| Maklum balas | Percubaan semula dan syarat berhenti mesti dilaksanakan secara jelas. |
 
----
+## Sumber
+
+- [Penyepaduan Foundry Local untuk Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [Penyepaduan OpenAI untuk Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [Orkestrasi berjujukan](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
 
 ## Langkah Seterusnya
 
-Teruskan ke [Bahagian 7: Zava Creative Writer - Aplikasi Capstone](part7-zava-creative-writer.md) untuk terokai aplikasi multi-ejen gaya pengeluaran dengan 4 ejen khusus, output strim, pencarian produk, dan gelung maklum balas - tersedia dalam Python, JavaScript, dan C#.
+Teruskan ke [Bahagian 7: Penulis Kreatif Zava](part7-zava-creative-writer.md) untuk meneroka aplikasi berbilang ejen yang lebih besar.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Penafian**:  
-Dokumen ini telah diterjemahkan menggunakan perkhidmatan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Walaupun kami berusaha untuk ketepatan, sila maklum bahawa terjemahan automatik mungkin mengandungi kesilapan atau ketidaktepatan. Dokumen asal dalam bahasa asalnya harus dianggap sebagai sumber yang sahih. Untuk maklumat penting, terjemahan manusia profesional adalah disyorkan. Kami tidak bertanggungjawab atas sebarang salah faham atau salah tafsir yang timbul daripada penggunaan terjemahan ini.
+**Penafian**:
+Dokumen ini telah diterjemahkan menggunakan perkhidmatan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Walaupun kami berusaha untuk ketepatan, sila ambil maklum bahawa terjemahan automatik mungkin mengandungi kesilapan atau ketidaktepatan. Dokumen asal dalam bahasa asalnya harus dianggap sebagai sumber yang sahih. Untuk maklumat penting, terjemahan oleh manusia profesional adalah disyorkan. Kami tidak bertanggungjawab terhadap sebarang salah faham atau salah tafsir yang timbul daripada penggunaan terjemahan ini.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

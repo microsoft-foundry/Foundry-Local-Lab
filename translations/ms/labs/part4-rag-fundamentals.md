@@ -2,59 +2,59 @@
 
 # Bahagian 4: Membina Aplikasi RAG dengan Foundry Local
 
-## Gambaran Keseluruhan
+## Gambaran keseluruhan
 
-Model Bahasa Besar sangat hebat, tetapi mereka hanya tahu apa yang terdapat dalam data latihan mereka. **Penjanaan Berpandu Pengambilan (RAG)** menyelesaikan ini dengan memberi model konteks yang relevan pada masa pertanyaan - diambil dari dokumen anda sendiri, pangkalan data, atau pangkalan ilmu.
+Model Bahasa Besar berkuasa, tetapi model ini hanya mengetahui perkara yang terdapat dalam data latihannya. **Penjanaan Diperkukuh dengan Carian (RAG)** menyelesaikan masalah ini dengan memberikan konteks yang relevan kepada model pada masa pertanyaan — diambil daripada dokumen, pangkalan data atau pangkalan pengetahuan anda sendiri.
 
-Dalam makmal ini anda akan membina saluran RAG lengkap yang dijalankan **sepenuhnya pada peranti anda** menggunakan Foundry Local. Tiada perkhidmatan awan, tiada pangkalan data vektor, tiada API penanaman - hanya pengambilan tempatan dan model tempatan.
+Dalam makmal ini, anda akan membina saluran paip RAG lengkap yang berjalan **sepenuhnya pada peranti anda** menggunakan Foundry Local. Tiada perkhidmatan awan, pangkalan data vektor atau API pembenaman — hanya pencarian setempat dan model setempat.
 
 ## Objektif Pembelajaran
 
-Pada akhir makmal ini anda akan dapat:
+Pada akhir makmal ini, anda akan dapat:
 
-- Terangkan apa itu RAG dan mengapa ia penting untuk aplikasi AI
-- Bina pangkalan ilmu tempatan daripada dokumen teks
-- Laksana fungsi pengambilan mudah untuk mencari konteks yang relevan
-- Susun prompt sistem yang mendasarkan model pada fakta yang diambil
-- Jalankan saluran Panggil → Tambah → Jana sepenuhnya dalam peranti
-- Fahami pertukaran antara pengambilan kata kunci mudah dan carian vektor
+- Menerangkan maksud RAG dan sebab kepentingannya untuk aplikasi AI
+- Membina pangkalan pengetahuan setempat daripada dokumen teks
+- Melaksanakan fungsi pencarian ringkas untuk mencari konteks yang relevan
+- Menggubah gesaan sistem yang membumikan model pada fakta yang diperoleh
+- Menjalankan saluran paip Dapatkan → Tambah → Jana sepenuhnya pada peranti
+- Memahami kompromi antara pencarian kata kunci ringkas dengan carian vektor
 
 ---
 
 ## Prasyarat
 
-- Selesaikan [Bahagian 3: Menggunakan Foundry Local SDK dengan OpenAI](part3-sdk-and-apis.md)
-- Foundry Local CLI dipasang dan model `phi-3.5-mini` dimuat turun
+- Lengkapkan [Bahagian 3: Menggunakan Foundry Local SDK dengan OpenAI](part3-sdk-and-apis.md)
+- Foundry Local CLI dipasang dan `phi-3.5-mini` model dimuat turun
 
 ---
 
-## Konsep: Apa itu RAG?
+## Konsep: Apakah itu RAG?
 
-Tanpa RAG, LLM hanya boleh menjawab dari data latihannya - yang mungkin sudah lapuk, tidak lengkap, atau tidak mengandungi maklumat peribadi anda:
+Tanpa RAG, LLM hanya boleh menjawab berdasarkan data latihannya — yang mungkin lapuk, tidak lengkap atau tidak mengandungi maklumat peribadi anda:
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-Dengan RAG, anda **mengambil** dokumen yang relevan dahulu, kemudian **menambah** prompt dengan konteks itu sebelum **menghasilkan** jawapan:
+Dengan RAG, anda **mendapatkan** dokumen yang relevan dahulu, kemudian **menambah** konteks tersebut pada gesaan sebelum **menjana** jawapan:
 
-![RAG Pipeline](../../../translated_images/ms/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![Saluran Paip RAG](../../../translated_images/ms/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-Intipati utama: **model tidak perlu "tahu" jawapan; ia hanya perlu membaca dokumen yang betul.**
+Kesimpulan utama: **model tidak perlu "mengetahui" jawapannya; model hanya perlu membaca dokumen yang betul.**
 
 ---
 
 ## Latihan Makmal
 
-### Latihan 1: Fahami Pangkalan Ilmu
+### Latihan 1: Memahami Pangkalan Pengetahuan
 
-Buka contoh RAG untuk bahasa anda dan periksa pangkalan ilmu:
+Buka contoh RAG untuk bahasa anda dan periksa pangkalan pengetahuan:
 
 <details>
 <summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
 
-Pangkalan ilmu adalah senarai mudah kamus dengan medan `title` dan `content`:
+Pangkalan pengetahuan ialah senarai kamus ringkas dengan medan `title` dan `content` :
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,18 +73,18 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... lebih banyak entri
+    # ... more entries
 ]
 ```
 
-Setiap entri mewakili "potongan" ilmu - maklumat fokus tentang satu topik.
+Setiap entri mewakili satu "segmen" pengetahuan — maklumat tertumpu tentang satu topik.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript: <code>javascript/foundry-local-rag.mjs</code></b></summary>
 
-Pangkalan ilmu menggunakan struktur sama seperti array objek:
+Pangkalan pengetahuan menggunakan struktur yang sama seperti tatasusunan objek:
 
 ```javascript
 const KNOWLEDGE_BASE = [
@@ -100,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... lebih banyak entri
+  // ... more entries
 ];
 ```
 
@@ -109,7 +109,7 @@ const KNOWLEDGE_BASE = [
 <details>
 <summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
 
-Pangkalan ilmu menggunakan senarai tuple bernama:
+Pangkalan pengetahuan menggunakan senarai tuple bernama:
 
 ```csharp
 private static readonly List<(string Title, string Content)> KnowledgeBase =
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **Dalam aplikasi sebenar**, pangkalan ilmu biasanya datang daripada fail di cakera, pangkalan data, indeks carian, atau API. Untuk makmal ini, kami gunakan senarai dalam memori untuk kemudahan.
+> **Dalam aplikasi sebenar**, pangkalan pengetahuan akan diperoleh daripada fail pada cakera, pangkalan data, indeks carian atau API. Untuk makmal ini, kami menggunakan senarai dalam memori supaya lebih mudah.
 
 ---
 
-### Latihan 2: Fahami Fungsi Pengambilan
+### Latihan 2: Memahami Fungsi Pencarian
 
-Langkah pengambilan mencari potongan paling relevan untuk soalan pengguna. Contoh ini menggunakan **pertindihan kata kunci** - kira berapa banyak perkataan dalam pertanyaan juga terdapat dalam setiap potongan:
+Langkah pencarian mencari segmen yang paling relevan untuk soalan pengguna. Contoh ini menggunakan **pertindihan kata kunci** — mengira bilangan perkataan dalam pertanyaan yang turut muncul dalam setiap segmen:
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -203,17 +203,17 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 
 **Cara ia berfungsi:**
 1. Pisahkan pertanyaan kepada perkataan individu
-2. Untuk setiap potongan ilmu, kira berapa banyak perkataan pertanyaan muncul dalam potongan itu
-3. Susun mengikut skor pertindihan (tertinggi dahulu)
-4. Pulangkan top-k potongan paling relevan
+2. Bagi setiap segmen pengetahuan, kira bilangan perkataan pertanyaan yang muncul dalam segmen tersebut
+3. Isih mengikut skor pertindihan (tertinggi dahulu)
+4. Kembalikan segmen paling relevan yang teratas
 
-> **Pertukaran:** Pertindihan kata kunci mudah tetapi terhad; ia tidak faham sinonim atau makna. Sistem RAG produksi biasanya menggunakan **vektor penanaman** dan **pangkalan data vektor** untuk carian semantik. Namun, pertindihan kata kunci adalah titik permulaan yang baik dan tidak memerlukan pergantungan tambahan.
+> **Kompromi:** Pertindihan kata kunci ringkas tetapi terhad; kaedah ini tidak memahami sinonim atau makna. Sistem RAG produksi biasanya menggunakan **vektor pembenaman** dan **pangkalan data vektor** untuk carian semantik. Walau bagaimanapun, pertindihan kata kunci ialah titik permulaan yang baik dan tidak memerlukan kebergantungan tambahan.
 
 ---
 
-### Latihan 3: Fahami Prompt Berpengayaan
+### Latihan 3: Memahami Gesaan Diperkaya
 
-Konteks yang diambil disuntik ke dalam **prompt sistem** sebelum dihantar ke model:
+Konteks yang diperoleh dimasukkan ke dalam **gesaan sistem** sebelum dihantar kepada model:
 
 ```python
 system_prompt = (
@@ -225,13 +225,13 @@ system_prompt = (
 ```
 
 Keputusan reka bentuk utama:
-- **"HANYA maklumat yang diberikan"** - mengelakkan model daripada mereka fakta yang tidak ada dalam konteks
-- **"Jika konteks tidak cukup, kata begitu"** - menggalakkan jawapan jujur "Saya tidak tahu"
-- Konteks diletakkan dalam mesej sistem supaya ia membentuk semua jawapan
+- **"HANYA maklumat yang diberikan"** - menghalang model daripada mereka-reka fakta yang tiada dalam konteks
+- **"Jika konteks tidak mengandungi maklumat yang mencukupi, nyatakan demikian"** - menggalakkan jawapan jujur seperti "Saya tidak tahu"
+- Konteks diletakkan dalam mesej sistem supaya membentuk semua jawapan
 
 ---
 
-### Latihan 4: Jalankan Saluran RAG
+### Latihan 4: Menjalankan Saluran Paip RAG
 
 Jalankan contoh lengkap:
 
@@ -253,10 +253,10 @@ cd csharp
 dotnet run rag
 ```
 
-Anda patut nampak tiga perkara dicetak:
+Anda sepatutnya melihat tiga perkara dicetak:
 1. **Soalan** yang ditanya
-2. **Konteks yang diambil** - potongan yang dipilih daripada pangkalan ilmu
-3. **Jawapan** - dijana oleh model menggunakan hanya konteks itu
+2. **Konteks yang diperoleh** - segmen yang dipilih daripada pangkalan pengetahuan
+3. **Jawapan** - dijana oleh model dengan menggunakan konteks itu sahaja
 
 Contoh output:
 ```
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-Perhatikan bagaimana jawapan model **berpijak** pada konteks yang diambil - ia hanya menyebut fakta dari dokumen pangkalan ilmu.
+Perhatikan bahawa jawapan model **berpaksikan** pada konteks yang diperoleh — jawapan itu hanya menyebut fakta daripada dokumen pangkalan pengetahuan.
 
 ---
 
-### Latihan 5: Eksperimen dan Kembangkan
+### Latihan 5: Bereksperimen dan Mengembangkan
 
-Cubalah pengubahsuaian ini untuk memperdalam pemahaman anda:
+Cuba pengubahsuaian ini untuk memperdalam pemahaman anda:
 
-1. **Tukar soalan** - tanya sesuatu YANG ADA dalam pangkalan ilmu berbanding sesuatu yang TIDAK ADA:
+1. **Tukar soalan** - tanya sesuatu yang ADA dalam pangkalan pengetahuan berbanding sesuatu yang TIADA:
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← Dalam konteks
-   question = "How much does Foundry Local cost?"                       # ← Tidak dalam konteks
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Adakah model betul mengatakan "Saya tidak tahu" apabila jawapan tidak dalam konteks?
+   Adakah model menyatakan "Saya tidak tahu" dengan betul apabila jawapannya tiada dalam konteks?
 
-2. **Tambah potongan ilmu baru** - tambah entri baru ke `KNOWLEDGE_BASE`:
+2. **Tambah segmen pengetahuan baharu** - tambah entri baharu pada `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Sekarang tanya soalan harga sekali lagi.
+   Kemudian tanya soalan harga sekali lagi.
 
-3. **Tukar `top_k`** - ambil lebih banyak atau kurang potongan:
+3. **Ubah `top_k`** - dapatkan lebih banyak atau lebih sedikit segmen:
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Lebih konteks
-   context_chunks = retrieve(question, top_k=1)  # Kurang konteks
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
-   Bagaimana kuantiti konteks mempengaruhi kualiti jawapan?
+   Bagaimanakah jumlah konteks mempengaruhi kualiti jawapan?
 
-4. **Hapus arahan grounding** - tukar prompt sistem kepada hanya "Anda adalah pembantu yang membantu." dan lihat jika model mula mereka fakta.
+4. **Buang arahan pembumian** - ubah gesaan sistem kepada "Anda ialah pembantu yang membantu." sahaja dan lihat sama ada model mula mereka-reka fakta.
 
 ---
 
-## Penyelaman Mendalam: Mengoptimumkan RAG untuk Prestasi Dalam Peranti
+## Kupasan Mendalam: Mengoptimumkan RAG untuk Prestasi Pada Peranti
 
-Menjalankan RAG dalam peranti memperkenalkan kekangan yang tidak dihadapi dalam awan: RAM terhad, tiada GPU khusus (pelaksanaan CPU/NPU), dan tetingkap konteks model kecil. Keputusan reka bentuk di bawah terus menangani kekangan ini dan berdasarkan corak aplikasi RAG tempatan gaya produksi yang dibina dengan Foundry Local.
+Menjalankan RAG pada peranti membawa kekangan yang tidak anda hadapi di awan: RAM terhad, tiada GPU khusus (CPU/pelaksanaan NPU), dan tetingkap konteks model yang kecil. Keputusan reka bentuk di bawah menangani kekangan ini secara langsung dan berdasarkan corak daripada aplikasi RAG setempat gaya produksi yang dibina dengan Foundry Local.
 
-### Strategi Pecahan: Tetingkap Gelangsar Saiz Tetap
+### Strategi Pembahagian Segmen: Tetingkap Gelongsor Saiz Tetap
 
-Pecahan - bagaimana anda membahagikan dokumen kepada bahagian - adalah salah satu keputusan paling berimpak dalam sistem RAG. Bagi senario dalam peranti, **tetingkap gelangsar saiz tetap dengan pertindihan** adalah titik permulaan yang disyorkan:
+Pembahagian segmen — cara anda memecahkan dokumen kepada bahagian — ialah antara keputusan yang paling memberi kesan dalam mana-mana sistem RAG. Untuk senario pada peranti, **tetingkap gelongsor saiz tetap dengan pertindihan** ialah titik permulaan yang disyorkan:
 
-| Parameter | Nilai Disyorkan | Kenapa |
-|-----------|-----------------|--------|
-| **Saiz potongan** | ~200 token | Menjaga konteks yang diambil padat, memberi ruang dalam tetingkap konteks Phi-3.5 Mini untuk prompt sistem, sejarah perbualan, dan hasil janakuasa |
-| **Pertindihan** | ~25 token (12.5%) | Mencegah kehilangan maklumat di sempadan potongan - penting untuk prosedur dan arahan langkah demi langkah |
-| **Tokenisasi** | Pisah berdasarkan ruang kosong | Tiada pergantungan, tiada perpustakaan tokeniser diperlukan. Semua bajet pengiraan kekal dengan LLM |
+| Parameter | Nilai Disyorkan | Sebab |
+|-----------|------------------|-----|
+| **Saiz segmen** | ~200 token | Mengekalkan konteks yang diperoleh supaya ringkas, sekali gus menyediakan ruang dalam tetingkap konteks Phi-3.5 Mini untuk gesaan sistem, sejarah perbualan dan output yang dijana |
+| **Pertindihan** | ~25 token (12.5%) | Mengelakkan kehilangan maklumat pada sempadan segmen — penting untuk prosedur dan arahan langkah demi langkah |
+| **Pengesanan token** | Pemisahan ruang putih | Tiada kebergantungan, tidak memerlukan pustaka tokenizer. Seluruh belanjawan pengiraan kekal untuk LLM |
 
-Pertindihan berfungsi seperti tetingkap gelangsar: setiap potongan baru bermula 25 token sebelum potongan sebelumnya berakhir, jadi ayat yang melintasi sempadan potongan muncul dalam kedua-dua potongan.
+Pertindihan berfungsi seperti tetingkap gelongsor: setiap segmen baharu bermula 25 token sebelum penghujung segmen sebelumnya, jadi ayat yang merentasi sempadan segmen muncul dalam kedua-dua segmen.
 
-> **Kenapa bukan strategi lain?**
-> - **Pisah ayat** menghasilkan saiz potongan tidak menentu; beberapa prosedur keselamatan adalah ayat panjang tunggal yang tidak mudah dipisah
-> - **Pisah berdasarkan bahagian** (pada tajuk `##`) menghasilkan saiz potongan sangat berbeza - ada yang terlalu kecil, ada yang terlalu besar untuk tetingkap konteks model
-> - **Pecahan semantik** (pengesanan topik berdasarkan penanaman) memberi kualiti pengambilan terbaik, tetapi memerlukan model kedua dalam memori selain Phi-3.5 Mini - berisiko pada perkakasan dengan memori berkongsi 8-16 GB
+> **Mengapa bukan strategi lain?**
+> - **Pemisahan berasaskan ayat** menghasilkan saiz segmen yang tidak menentu; sesetengah prosedur keselamatan terdiri daripada satu ayat panjang yang tidak dapat dipisahkan dengan baik
+> - **Pemisahan yang mengambil kira bahagian** (pada `##` tajuk) menghasilkan saiz segmen yang sangat berbeza — sesetengahnya terlalu kecil, yang lain pula terlalu besar untuk tetingkap konteks model
+> - **Pembahagian semantik** (pengesanan topik berasaskan pembenaman) memberikan kualiti pencarian terbaik, tetapi memerlukan model kedua dalam memori bersama Phi-3.5 Mini — berisiko pada perkakasan dengan memori kongsi 8-16 GB
 
-### Peningkatan Pengambilan: Vektor TF-IDF
+### Meningkatkan Pencarian: Vektor TF-IDF
 
-Pendekatan pertindihan kata kunci dalam makmal ini berfungsi, tetapi jika anda mahu pengambilan lebih baik tanpa menambah model penanaman, **TF-IDF (Kekerapan Terma-Kebalikan Kekerapan Dokumen)** adalah pertengahan yang sangat baik:
+Pendekatan pertindihan kata kunci dalam makmal ini berfungsi, tetapi jika anda mahukan pencarian yang lebih baik tanpa menambah model pembenaman, **TF-IDF (Kekerapan Istilah-Kekerapan Dokumen Songsang)** ialah pilihan pertengahan yang sangat baik:
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,112 +343,112 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-TF-IDF menukar setiap potongan menjadi vektor bernombor berdasarkan betapa pentingnya setiap kata dalam potongan itu *berbanding semua potongan*. Pada masa pertanyaan, soalan juga vektorkan cara yang sama dan dibandingkan menggunakan persamaan kosinus. Anda boleh laksanakan ini dengan SQLite dan JavaScript/Python tulen - tiada pangkalan data vektor, tiada API penanaman.
+TF-IDF menukarkan setiap segmen kepada vektor berangka berdasarkan kepentingan setiap perkataan dalam segmen tersebut *berbanding semua segmen*. Pada masa pertanyaan, soalan itu divektorkan dengan cara yang sama dan dibandingkan menggunakan keserupaan kosinus. Anda boleh melaksanakannya dengan SQLite dan JavaScript tulen/Python — tanpa pangkalan data vektor atau API pembenaman.
 
-> **Prestasi:** Persamaan kosinus TF-IDF pada potongan saiz tetap biasanya mencapai **~1ms untuk pengambilan**, berbanding ~100-500ms apabila model penanaman mengekod setiap pertanyaan. Semua 20+ dokumen boleh dipotong dan diindeks dalam kurang dari seminit.
+> **Prestasi:** Keserupaan kosinus TF-IDF pada segmen saiz tetap biasanya mencapai **~pencarian 1ms**, berbanding dengan ~100-500ms apabila model pembenaman mengekod setiap pertanyaan. Kesemua 20+ dokumen boleh dibahagikan kepada segmen dan diindeks dalam masa kurang daripada satu saat.
 
-### Mod Edge/Kompaun untuk Peranti Terhad
+### Edge/Mod Ringkas untuk Peranti Berkekangan
 
-Apabila berjalan pada perkakasan sangat terhad (laptop lama, tablet, peranti lapangan), anda boleh kurangkan penggunaan sumber dengan mengecilkan tiga tetapan:
+Apabila berjalan pada perkakasan yang sangat terkekang (komputer riba lama, tablet, peranti lapangan), anda boleh mengurangkan penggunaan sumber dengan mengecilkan tiga tetapan:
 
-| Tetapan | Mod Standard | Mod Edge/Kompaun |
-|---------|--------------|------------------|
-| **Prompt sistem** | ~300 token | ~80 token |
-| **Jumlah token output maks** | 1024 | 512 |
-| **Potongan yang diambil (top-k)** | 5 | 3 |
+| Tetapan | Mod Standard | Mod Ringkas/Edge |
+|---------|--------------|-------------------|
+| **Gesaan sistem** | ~300 token | ~80 token |
+| **Token output maksimum** | 1024 | 512 |
+| **Segmen yang diperoleh (top-k)** | 5 | 3 |
 
-Potongan yang diambil lebih sedikit bermakna kurang konteks untuk model proses, yang mengurangkan kelewatan dan tekanan memori. Prompt sistem yang lebih pendek membolehkan lebih banyak ruang tetingkap konteks untuk jawapan sebenar. Pertukaran ini berbaloi di peranti di mana setiap token tetingkap konteks penting.
+Kurang segmen yang diperoleh bermakna kurang konteks untuk diproses oleh model, sekali gus mengurangkan kependaman dan tekanan memori. Gesaan sistem yang lebih pendek menyediakan lebih banyak ruang dalam tetingkap konteks untuk jawapan sebenar. Kompromi ini berbaloi pada peranti yang setiap token dalam tetingkap konteks amat bernilai.
 
-### Model Tunggal dalam Memori
+### Satu Model dalam Memori
 
-Salah satu prinsip paling penting untuk RAG dalam peranti: **pastikan hanya satu model dimuat**. Jika anda gunakan model penanaman untuk pengambilan *dan* model bahasa untuk penjanaan, anda membahagi sumber NPU/RAM terhad antara dua model. Pengambilan ringan (pertindihan kata kunci, TF-IDF) mengelakkan ini sepenuhnya:
+Salah satu prinsip paling penting untuk RAG pada peranti: **pastikan hanya satu model dimuatkan**. Jika anda menggunakan model pembenaman untuk pencarian *dan* model bahasa untuk penjanaan, anda membahagikan sumber NPU/RAM yang terhad antara dua model. Pencarian ringan (pertindihan kata kunci, TF-IDF) mengelakkan perkara ini sepenuhnya:
 
-- Tiada model penanaman bersaing dengan LLM untuk memori
-- Mulakan sejuk lebih pantas - hanya satu model untuk dimuat
-- Penggunaan memori boleh diramal - LLM mendapat semua sumber yang ada
-- Berfungsi pada mesin dengan serendah 8 GB RAM
+- Tiada model pembenaman bersaing dengan LLM untuk mendapatkan memori
+- Permulaan sejuk lebih pantas — hanya satu model untuk dimuatkan
+- Penggunaan memori yang boleh dijangka — LLM mendapat semua sumber yang tersedia
+- Berfungsi pada mesin dengan RAM serendah 8 GB
 
-### SQLite sebagai Storan Vektor Tempatan
+### SQLite sebagai Storan Vektor Setempat
 
-Untuk koleksi dokumen kecil hingga sederhana (ratusan hingga ribuan potongan), **SQLite cukup pantas** untuk carian persamaan kosinus brute-force dan tiada infrastruktur tambahan:
+Untuk koleksi dokumen kecil hingga sederhana (ratusan hingga beberapa ribu segmen), **SQLite cukup pantas** untuk carian keserupaan kosinus secara brute-force dan tidak memerlukan infrastruktur:
 
-- Fail `.db` tunggal di cakera - tiada proses pelayan, tiada konfigurasi
-- Disertakan dengan setiap runtime bahasa utama (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
-- Simpan potongan dokumen bersama vector TF-IDF mereka dalam satu jadual
-- Tiada perlu Pinecone, Qdrant, Chroma, atau FAISS pada skala ini
+- Satu `.db` fail pada cakera — tiada proses pelayan atau konfigurasi
+- Disertakan dengan setiap persekitaran masa jalan bahasa utama (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
+- Menyimpan segmen dokumen bersama vektor TF-IDF dalam satu jadual
+- Tidak perlu menggunakan Pinecone, Qdrant, Chroma atau FAISS pada skala ini
 
 ### Ringkasan Prestasi
 
-Pilihan reka bentuk ini digabung untuk membekalkan RAG responsif pada perkakasan pengguna:
+Pilihan reka bentuk ini bergabung untuk memberikan RAG yang responsif pada perkakasan pengguna:
 
-| Metrik | Prestasi Dalam Peranti |
-|--------|-----------------------|
-| **Kelewatan pengambilan** | ~1ms (TF-IDF) hingga ~5ms (pertindihan kata kunci) |
-| **Kelajuan pengambilan data** | 20 dokumen dipotong dan diindeks dalam < 1 saat |
-| **Model dalam memori** | 1 (LLM sahaja - tiada model penanaman) |
-| **Lebihan storan** | < 1 MB untuk potongan + vektor dalam SQLite |
-| **Mula sejuk** | Muat model tunggal, tiada permulaan runtime penanaman |
-| **Perkakasan minima** | 8 GB RAM, CPU sahaja (tiada GPU diperlukan) |
+| Metrik | Prestasi Pada Peranti |
+|--------|----------------------|
+| **Kependaman pencarian** | ~1ms (TF-IDF) hingga ~5ms (pertindihan kata kunci) |
+| **Kelajuan pemuatan** | 20 dokumen dibahagikan kepada segmen dan diindeks dalam < 1 saat |
+| **Model dalam memori** | 1 (LLM sahaja — tiada model pembenaman) |
+| **Overhed storan** | < 1 MB untuk segmen + vektor dalam SQLite |
+| **Permulaan sejuk** | Pemuatan satu model, tiada permulaan masa jalan pembenaman |
+| **Keperluan perkakasan minimum** | RAM 8 GB, CPU sahaja (tiada GPU diperlukan) |
 
-> **Bila untuk naik taraf:** Jika anda berkembang kepada ratusan dokumen panjang, jenis kandungan campuran (jadual, kod, prosa), atau perlukan kefahaman semantik pertanyaan, pertimbangkan tambah model penanaman dan tukar ke carian persamaan vektor. Bagi kebanyakan kes penggunaan dalam peranti dengan set dokumen fokus, TF-IDF + SQLite beri hasil cemerlang dengan penggunaan sumber minima.
+> **Bila perlu menaik taraf:** Jika anda mengembangkan skala kepada ratusan dokumen panjang, jenis kandungan bercampur (jadual, kod, prosa), atau memerlukan pemahaman semantik pertanyaan, pertimbangkan untuk menambah model pembenaman dan beralih kepada carian keserupaan vektor. Bagi kebanyakan kes penggunaan pada peranti dengan set dokumen yang tertumpu, TF-IDF + SQLite memberikan hasil yang sangat baik dengan penggunaan sumber minimum.
 
 ---
 
 ## Konsep Utama
 
 | Konsep | Penerangan |
-|--------|------------|
-| **Pengambilan** | Mencari dokumen relevan dari pangkalan ilmu berdasarkan pertanyaan pengguna |
-| **Pengayaan** | Menyisipkan dokumen yang diambil ke dalam prompt sebagai konteks |
-| **Penjanaan** | LLM menjana jawapan berpandukan konteks yang disediakan |
-| **Pecahan** | Memecah dokumen besar menjadi potongan kecil dan fokus |
-| **Grounding** | Mengehadkan model hanya menggunakan konteks yang diberi (mengurangkan halusinasi) |
-| **Top-k** | Jumlah potongan paling relevan yang diambil |
+|---------|-------------|
+| **Pencarian** | Mencari dokumen relevan daripada pangkalan pengetahuan berdasarkan pertanyaan pengguna |
+| **Penambahan** | Memasukkan dokumen yang diperoleh ke dalam gesaan sebagai konteks |
+| **Penjanaan** | LLM menghasilkan jawapan yang berpaksikan konteks yang diberikan |
+| **Pembahagian segmen** | Memecahkan dokumen besar kepada bahagian kecil yang tertumpu |
+| **Pembumian** | Mengehadkan model supaya hanya menggunakan konteks yang diberikan (mengurangkan halusinasi) |
+| **Top-k** | Bilangan segmen paling relevan untuk diperoleh |
 
 ---
 
-## RAG dalam Produksi vs. Makmal Ini
+## RAG dalam Produksi berbanding Makmal Ini
 
-| Aspek | Makmal Ini | Optimum Dalam Peranti | Produksi Awan |
-|-------|------------|-----------------------|---------------|
-| **Pangkalan ilmu** | Senarai dalam memori | Fail di cakera, SQLite | Pangkalan data, indeks carian |
-| **Pengambilan** | Pertindihan kata kunci | TF-IDF + persamaan kosinus | Vektor penanaman + carian persamaan |
-| **Penanaman** | Tiada diperlukan | Tiada - vektor TF-IDF | Model penanaman (tempatan atau awan) |
-| **Storan vektor** | Tiada diperlukan | SQLite (fail `.db` tunggal) | FAISS, Chroma, Azure AI Search, dll. |
-| **Pecahan** | Manual | Tetingkap gelangsar saiz tetap (~200 token, 25 token pertindihan) | Pecahan semantik atau rekursif |
-| **Model dalam memori** | 1 (LLM) | 1 (LLM) | 2+ (penanaman + LLM) |
-| **Latensi pengambilan** | ~5ms | ~1ms | ~100-500ms |
+| Aspek | Makmal Ini | Dioptimumkan untuk Peranti | Produksi Awan |
+|--------|----------|--------------------|-----------------|
+| **Pangkalan pengetahuan** | Senarai dalam memori | Fail pada cakera, SQLite | Pangkalan data, indeks carian |
+| **Pencarian** | Pertindihan kata kunci | TF-IDF + keserupaan kosinus | Pembenaman vektor + carian keserupaan |
+| **Pembenaman** | Tidak diperlukan | Tiada — vektor TF-IDF | Model pembenaman (setempat atau awan) |
+| **Storan vektor** | Tidak diperlukan | SQLite (satu `.db` fail) | FAISS, Chroma, Azure AI Search dan sebagainya |
+| **Pembahagian segmen** | Manual | Tetingkap gelongsor saiz tetap (~200 token, pertindihan 25 token) | Pembahagian semantik atau rekursif |
+| **Model dalam memori** | 1 (LLM) | 1 (LLM) | 2+ (pembenaman + LLM) |
+| **Kependaman pemerolehan** | ~5ms | ~1ms | ~100-500ms |
 | **Skala** | 5 dokumen | Ratusan dokumen | Jutaan dokumen |
 
-Corak yang anda pelajari di sini (mengambil, menambah, menjana) adalah sama pada mana-mana skala. Kaedah pengambilan bertambah baik, tetapi seni bina keseluruhan kekal sama. Lajur tengah menunjukkan apa yang boleh dicapai pada peranti dengan teknik ringan, sering menjadi titik terbaik untuk aplikasi tempatan di mana anda menukar skala awan untuk privasi, keupayaan luar talian, dan latensi sifar ke perkhidmatan luaran.
+Corak yang anda pelajari di sini (peroleh, tambah konteks, jana) adalah sama pada sebarang skala. Kaedah pemerolehan bertambah baik, tetapi seni bina keseluruhan kekal sama. Lajur tengah menunjukkan perkara yang boleh dicapai pada peranti dengan teknik ringan, yang selalunya menjadi pilihan terbaik untuk aplikasi setempat apabila anda mengutamakan privasi, keupayaan luar talian dan sifar kependaman kepada perkhidmatan luaran berbanding skala awan.
 
 ---
 
-## Penjelasan Utama
+## Pengajaran Utama
 
-| Konsep | Apa yang Anda Pelajari |
-|---------|-----------------------|
-| Corak RAG | Ambil + Tambah + Jana: beri model konteks yang betul dan ia boleh menjawab soalan tentang data anda |
-| Pada peranti | Segala-galanya dijalankan secara tempatan tanpa API awan atau langganan pangkalan data vektor |
-| Arahan penempatan | Sekatan tunda sistem adalah kritikal untuk mencegah halusinasi |
-| Pertindihan kata kunci | Titik permulaan yang mudah tetapi berkesan untuk pengambilan |
-| TF-IDF + SQLite | Laluan peningkatan ringan yang memastikan pengambilan bawah 1ms tanpa model penggayaan |
-| Satu model dalam memori | Elakkan memuat model penggayaan bersama LLM pada perkakasan terhad |
-| Saiz potongan | Lebih kurang 200 token dengan pertindihan mengimbangi ketepatan pengambilan dan kecekapan tetingkap konteks |
-| Mod tepi/kompak | Gunakan potongan lebih sedikit dan tunda yang lebih pendek untuk peranti yang sangat terhad |
-| Corak universa | Seni bina RAG yang sama berfungsi untuk mana-mana sumber data: dokumen, pangkalan data, API, atau wiki |
+| Konsep | Perkara yang Dipelajari |
+|---------|------------------|
+| Corak RAG | Peroleh + Tambah konteks + Jana: berikan model konteks yang betul dan model itu boleh menjawab soalan tentang data anda |
+| Pada peranti | Semuanya berjalan secara setempat tanpa API awan atau langganan pangkalan data vektor |
+| Arahan pembumian | Kekangan gesaan sistem amat penting untuk mengelakkan halusinasi |
+| Pertindihan kata kunci | Permulaan yang mudah tetapi berkesan untuk pemerolehan |
+| TF-IDF + SQLite | Laluan naik taraf ringan yang mengekalkan pemerolehan di bawah 1ms tanpa model pembenaman |
+| Satu model dalam memori | Elakkan memuatkan model pembenaman bersama LLM pada perkakasan yang mempunyai kekangan |
+| Saiz cebisan | Kira-kira 200 token dengan pertindihan mengimbangi ketepatan pemerolehan dan kecekapan tetingkap konteks |
+| Edge/mod kompak | Gunakan cebisan yang lebih sedikit dan gesaan yang lebih pendek untuk peranti yang mempunyai kekangan ketat |
+| Corak universal | Seni bina RAG yang sama berfungsi untuk sebarang sumber data: dokumen, pangkalan data, API atau wiki |
 
-> **Ingin melihat aplikasi RAG sepenuhnya pada peranti?** Lihat [Gas Field Local RAG](https://github.com/leestott/local-rag), ejen RAG luar talian gaya produksi yang dibina dengan Foundry Local dan Phi-3.5 Mini yang mempamerkan corak pengoptimuman ini dengan set dokumen dunia sebenar.
+> **Ingin melihat aplikasi RAG pada peranti yang lengkap?** Lihat [Gas Field Local RAG](https://github.com/leestott/local-rag), ejen RAG luar talian bertaraf pengeluaran yang dibina menggunakan Foundry Local dan Phi-3.5 Mini, yang menunjukkan corak pengoptimuman ini dengan set dokumen dunia sebenar.
 
 ---
 
 ## Langkah Seterusnya
 
-Teruskan ke [Bahagian 5: Membina Ejen AI](part5-single-agents.md) untuk belajar bagaimana membina agen pintar dengan persona, arahan, dan perbualan berbilang pusingan menggunakan Rangka Kerja Ejen Microsoft.
+Teruskan ke [Bahagian 5: Membina Ejen AI](part5-single-agents.md) untuk mengetahui cara membina ejen pintar dengan persona, arahan dan perbualan berbilang giliran menggunakan Microsoft Agent Framework.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Penafian**:  
-Dokumen ini telah diterjemahkan menggunakan perkhidmatan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Walaupun kami berusaha untuk ketepatan, sila ambil maklum bahawa terjemahan automatik mungkin mengandungi kesilapan atau ketidaktepatan. Dokumen asal dalam bahasa asalnya harus dianggap sebagai sumber yang sahih. Untuk maklumat penting, disyorkan terjemahan profesional oleh manusia. Kami tidak bertanggungjawab atas sebarang salah faham atau salah tafsir yang timbul daripada penggunaan terjemahan ini.
+**Penafian**:
+Dokumen ini telah diterjemahkan menggunakan perkhidmatan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Walaupun kami berusaha untuk ketepatan, sila ambil maklum bahawa terjemahan automatik mungkin mengandungi kesilapan atau ketidaktepatan. Dokumen asal dalam bahasa asalnya harus dianggap sebagai sumber yang sahih. Untuk maklumat penting, terjemahan oleh manusia profesional adalah disyorkan. Kami tidak bertanggungjawab terhadap sebarang salah faham atau salah tafsir yang timbul daripada penggunaan terjemahan ini.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

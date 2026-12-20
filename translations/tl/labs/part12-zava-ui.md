@@ -1,77 +1,83 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Bahagi 12: Paggawa ng Web UI para sa Zava Creative Writer
+# Bahagi 12: Pagbuo ng Web UI para sa Zava Creative Writer
 
-> **Layunin:** Magdagdag ng browser-based na front end sa Zava Creative Writer upang mapanood mo ang multi-agent pipeline na tumatakbo nang real time, na may live na mga badge ng katayuan ng ahente at na-stream na teksto ng artikulo, lahat ay pinagsilbihan mula sa isang lokal na web server.
+> **Layunin:** Magdagdag ng browser-based na front end sa Zava Creative Writer para mapanood mo nang real time ang pagtakbo ng multi-agent pipeline, kasama ang mga live na badge ng status ng agent at nag-i-stream na teksto ng artikulo, na ihinahatid lahat mula sa iisang lokal na web server.
 
-Sa [Bahagi 7](part7-zava-creative-writer.md) na-explore mo ang Zava Creative Writer bilang isang **CLI application** (JavaScript, C#) at isang **headless API** (Python). Sa lab na ito, ikokonekta mo ang isang shared na **vanilla HTML/CSS/JavaScript** na front end sa bawat backend para makipag-interact ang mga user sa pipeline gamit ang browser sa halip na terminal.
+Sa [Bahagi 7](part7-zava-creative-writer.md) ginalugad mo ang Zava Creative Writer bilang isang **CLI application** (JavaScript, C#) at isang **headless API** (Python). Sa lab na ito, ikokonekta mo ang isang pinagsasaluhang **vanilla HTML/CSS/JavaScript** na front end sa bawat backend para makipag-ugnayan ang mga user sa pipeline sa pamamagitan ng browser sa halip na terminal.
 
 ---
 
-## Ano ang Matututunan Mo
+## Mga Matututuhan Mo
 
-| Layunin | Deskripsyon |
-|---------|-------------|
-| Mag-serve ng static files mula sa backend | I-mount ang HTML/CSS/JS directory kasabay ng iyong API route |
-| Gumamit ng streaming NDJSON sa browser | Gamitin ang Fetch API na may `ReadableStream` para basahin ang newline-delimited JSON |
-| Pagsamahin ang streaming protocol | Siguraduhing ang Python, JavaScript, at C# backends ay naglalabas ng parehas na format ng mensahe |
-| Progressive UI updates | I-update ang mga badge ng status ng agent at i-stream ang teksto ng artikulo token-by-token |
-| Magdagdag ng HTTP layer sa CLI app | Balutin ang umiiral na orchestrator logic sa isang Express-style server (JS) o ASP.NET Core minimal API (C#) |
+| Layunin | Paglalarawan |
+|-----------|-------------|
+| Maghatid ng mga static file mula sa backend | I-mount ang isang HTML/CSS/JS directory kasabay ng iyong API route |
+| Gumamit ng streaming NDJSON sa browser | Gamitin ang Fetch API kasama ang `ReadableStream` para magbasa ng JSON na pinaghihiwalay ng newline |
+| Mga mensaheng ini-stream | Paghambingin ang mga mensahe ng progreso ng mga backend at ang mga kilalang pagkakaiba ng mga ito |
+| Mga unti-unting pag-update ng UI | I-update ang mga badge ng status ng agent at i-stream ang teksto ng artikulo, token kada token |
+| Magdagdag ng HTTP layer sa isang CLI app | Balutin ang kasalukuyang lohika ng orchestrator sa isang server na tulad ng Express (JS) o ASP.NET Core minimal API (C#) |
 
 ---
 
 ## Arkitektura
 
-Ang UI ay isang set ng static files (`index.html`, `style.css`, `app.js`) na ginagamit ng lahat ng tatlong backend. Bawat backend ay may dalawang route:
+Iisang set ng mga static file ang UI (`index.html`, `style.css`, `app.js`) na pinagsasaluhan ng tatlong backend. Inilalantad ng bawat backend ang parehong dalawang route:
 
-![Zava UI architecture — shared front end with three backends](../../../images/part12-architecture.svg)
+![Arkitektura ng Zava UI — iisang front end para sa tatlong backend](../../../images/part12-architecture.svg)
 
-| Ruta | Metodo | Layunin |
+| Route | Paraan | Layunin |
 |-------|--------|---------|
-| `/` | GET | Nagse-serve ng static UI |
-| `/api/article` | POST | Pinapatakbo ang multi-agent pipeline at nag-stream ng NDJSON |
+| `/` | GET | Naghahatid ng static UI |
+| `/api/article` | POST | Pinapatakbo ang multi-agent pipeline at ini-stream ang mga mensahe ng progreso |
 
-Ang front end ay nagpapadala ng JSON na body at binabasa ang sagot bilang stream ng newline-delimited JSON na mga mensahe. Bawat mensahe ay may field na `type` na ginagamit ng UI para i-update ang tamang panel:
+Nagpapadala ang front end ng JSON body at binabasa ang tugon bilang JSON na pinaghihiwalay ng newline (NDJSON). Pinoproseso nito ang mga linyang object na may `type` field para ma-update ang tamang panel at hindi pinapansin ang iba pang linya ng JSON:
 
-| Uri ng Mensahe | Kahulugan |
-|----------------|-----------|
-| `message` | Update sa status (hal. "Nagsisimula ang researcher agent task...") |
-| `researcher` | Handa na ang resulta ng research |
-| `marketing` | Handa na ang resulta ng product search |
-| `writer` | Nagsimula o natapos ang writer (may `{ start: true }` o `{ complete: true }`) |
-| `partial` | Isang streamed na token mula sa Writer (may `{ text: "..." }`) |
-| `editor` | Handa na ang hatol ng editor |
+Naglalaman ang request body ng `research`, `products`, at mga `assignment` string field. Bagama't itinatakda ng mga backend ang response media type sa `text/event-stream`, hindi nila ginagamit ang framing ng Server-Sent Events (`data:` mga linya at delimiter na walang laman na linya).
+
+Naglalabas ang Python backend ng bawat mensahe ng progreso at ng huling evaluation array sa magkakahiwalay na linya ng JSON. Hindi pa nabeberipikang magkapareho ang kilos ng tatlong backend.
+
+| Uri ng mensahe | Kahulugan |
+|-------------|---------|
+| `message` | Update ng status (hal. "Sinisimulan ang gawain ng researcher agent...") |
+| `researcher` | Handa na ang mga resulta ng pananaliksik |
+| `marketing` | Handa na ang mga resulta ng paghahanap ng produkto |
+| `writer` | Nagsimula o natapos ang Writer (naglalaman ng `{ start: true }` o `{ complete: true }`) |
+| `partial` | Iisang naka-stream na token mula sa Writer (naglalaman ng `{ text: "..." }`) |
+| `editor` | Handa na ang hatol ng Editor |
 | `error` | May nangyaring mali |
 
-![Message type routing in the browser](../../../images/part12-message-types.svg)
+![Pagruruta ng uri ng mensahe sa browser](../../../images/part12-message-types.svg)
 
-![Streaming sequence — Browser to Backend communication](../../../images/part12-streaming-sequence.svg)
+![Pagkakasunod-sunod ng streaming — komunikasyon ng Browser at Backend](../../../images/part12-streaming-sequence.svg)
 
 ---
 
-## Mga Kailangan
+## Mga Kinakailangan
 
-- Tapusin ang [Bahagi 7: Zava Creative Writer](part7-zava-creative-writer.md)
-- Na-install ang Foundry Local CLI at na-download ang modelong `phi-3.5-mini`
+- Kumpletuhin ang [Bahagi 7: Zava Creative Writer](part7-zava-creative-writer.md)
+- Isang sinusuportahang platform ng Foundry Local: Windows 11, bersyon 24H2 (build 26100) o mas bago, o macOS/Linux sa isang sinusuportahang arkitektura. Tingnan ang [Sanggunian ng Foundry Local SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) para sa mga detalye ng platform.
+- Ang runtime para sa backend na balak mong patakbuhin: **Python 3.11–3.14**, **Node.js 22 o mas bago**, o ang **.NET 10 SDK**.
+- Internet access at sapat na espasyo sa disk para sa unang pagtakbo. Ginagamit ng bawat backend ang SDK para mag-download ng `phi-3.5-mini` kung wala pa ito sa cache; hindi kailangang i-install ang Foundry Local CLI o paunang i-download ang modelo.
 - Isang modernong web browser (Chrome, Edge, Firefox, o Safari)
 
 ---
 
-## Ang Shared UI
+## Ang Pinagsasaluhang UI
 
-Bago hawakan ang anumang backend code, maglaan ng sandali para i-explore ang front end na gagamitin ng tatlong language tracks. Ang mga files ay nasa `zava-creative-writer-local/ui/`:
+Bago galawin ang anumang code ng backend, maglaan ng sandali para tuklasin ang front end na gagamitin sa tatlong language track. Nasa `zava-creative-writer-local/ui/`:
 
 | File | Layunin |
 |------|---------|
-| `index.html` | Layout ng pahina: input form, mga badge ng katayuan ng ahente, lugar para sa output ng artikulo, mga collapsible detail panels |
-| `style.css` | Minimal na styling gamit ang kulay ng status badge (waiting, running, done, error) |
+| `index.html` | Layout ng page: form ng input, mga badge ng status ng agent, lugar ng output ng artikulo, at mga panel ng detalye na maaaring tiklupin |
+| `style.css` | Payak na estilo na may mga kulay ng status badge (naghihintay, tumatakbo, tapos, error) |
 | `app.js` | Fetch call, `ReadableStream` line reader, at lohika sa pag-update ng DOM |
 
-> **Tip:** Buksan ang `index.html` nang direkta sa iyong browser para makita ang layout nang preview. Hindi pa ito gagana dahil wala pang backend, pero makikita mo ang istruktura.
+> **Tip:** Buksan ang `index.html` nang direkta sa browser mo para silipin ang layout. Wala pang gagana dahil wala pang backend, pero makikita mo ang istruktura.
 
 ### Paano Gumagana ang Stream Reader
 
-Ang pangunahing function sa `app.js` ay binabasa ang response body chunk-by-chunk at naghahati sa bawat newline:
+Ang sumusunod na sipi mula sa `app.js` ay nagbabasa sa response body nang paisa-isang chunk at naghahati nito sa mga hangganan ng newline:
 
 ```javascript
 async function readStream(response) {
@@ -84,32 +90,40 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // panatilihin ang hindi kumpletong huling linya
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-Ang bawat parsed na mensahe ay ipinapasa sa `handleMessage()`, na ina-update ang kaukulang elemento sa DOM batay sa `msg.type`.
+Ipinapasa ang bawat na-parse na mensahe sa `handleMessage()`, na nag-a-update ng kaugnay na elemento ng DOM batay sa `msg.type`. Basahin ang buong function sa `app.js` para makita kung paano nito pinangangasiwaan ang natitirang buffer pagkatapos matapos ang stream.
 
 ---
 
 ## Mga Ehersisyo
 
-### Ehersisyo 1: Patakbuhin ang Python Backend gamit ang UI
+### Ehersisyo 1: Patakbuhin ang Python Backend kasama ang UI
 
-Ang Python (FastAPI) variant ay may streaming API endpoint na. Ang tanging pagbabago ay ang pag-mount ng `ui/` folder bilang static files.
+Ang Python (FastAPI) variant ay mayroon nang streaming API endpoint. Ang tanging pagbabago ay i-mount ang `ui/` folder bilang mga static file.
 
-**1.1** Pumunta sa Python API directory at i-install ang mga dependencies:
+**1.1** Pumunta sa direktoryo ng Python API at i-install ang mga dependency:
 
 ```bash
 cd zava-creative-writer-local/src/api
@@ -121,7 +135,7 @@ cd zava-creative-writer-local\src\api
 pip install -r requirements.txt
 ```
 
-**1.2** Patakbuhin ang server:
+**1.2** Simulan ang server:
 
 ```bash
 uvicorn main:app --reload --port 8000
@@ -131,27 +145,29 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** Buksan ang browser sa `http://localhost:8000`. Makikita mo dapat ang Zava Creative Writer UI na may tatlong text fields at isang "Generate Article" na button.
+**1.3** Buksan ang browser mo sa `http://localhost:8000`. Dapat makita mo ang UI ng Zava Creative Writer na may tatlong text field at button na "Generate Article".
 
-**1.4** I-click ang **Generate Article** gamit ang default na mga halaga. Panoorin ang mga badge ng status ng agent na magbago mula "Waiting" papuntang "Running" hanggang "Done" habang natatapos ang bawat ahente, at makita ang teksto ng artikulo na na-stream sa output panel token by token.
+**1.4** I-click ang **Generate Article** gamit ang mga default na value. Panoorin ang mga pagbabago sa status ng agent at ang teksto ng artikulo sa output panel. Kung hihiling ng rebisyon ang editor, tatakbo muli ang writer at editor.
 
-> **Pag-aayos ng Problema:** Kung nagpapakita ang page ng JSON response sa halip na UI, siguraduhing pinapatakbo mo ang updated na `main.py` na nag-mount ng static files. Gumagana pa rin ang `/api/article` endpoint sa orihinal nitong path; ang static file mount ay nagsisilbi sa UI sa lahat ng ibang ruta.
+Kung magbalik ang editor ng di-wastong JSON o hindi kinikilalang desisyon, magpapadala ng error ang backend sa halip na ipagpalagay na aprubado ang artikulo.
 
-**Paano ito gumagana:** Ang updated na `main.py` ay nagdadagdag ng isang linya sa ibaba:
+> **Pag-troubleshoot:** Kung JSON response ang ipinapakita ng page sa halip na UI, tiyaking pinapatakbo mo ang na-update na `main.py` na nagmi-mount sa mga static file. Gumagana pa rin ang `/api/article` endpoint sa orihinal nitong path; inihahatid ng static file mount ang UI sa lahat ng iba pang route.
+
+**Paano ito gumagana:** Ang na-update na `main.py` ay nagdaragdag ng iisang linya sa dulo:
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-Ito ay nagseserbisyo sa bawat file mula sa `zava-creative-writer-local/ui/` bilang static asset, na may `index.html` bilang default na dokumento. Ang `/api/article` POST route ay narehistro bago pa ang static mount kaya ito ay mas prayoridad.
+Inihahatid nito ang bawat file mula sa `zava-creative-writer-local/ui/` bilang static asset, kung saan ang `index.html` ang default na dokumento. Inirerehistro ang `/api/article` POST route bago ang static mount kaya ito ang inuuna.
 
 ---
 
 ### Ehersisyo 2: Magdagdag ng Web Server sa JavaScript Variant
 
-Ang JavaScript variant ay kasalukuyang CLI application (`main.mjs`). Isang bagong file, `server.mjs`, ang binalot ang mga parehong agent modules sa likod ng HTTP server at nagseserbisyo ng shared UI.
+Kasalukuyang CLI application ang JavaScript variant (`main.mjs`). Isang bagong file, `server.mjs`, ang bumabalot sa parehong agent module sa likod ng isang HTTP server at naghahatid ng pinagsasaluhang UI.
 
-**2.1** Pumunta sa JavaScript directory at i-install ang mga dependencies:
+**2.1** Pumunta sa direktoryo ng JavaScript at i-install ang mga dependency:
 
 ```bash
 cd zava-creative-writer-local/src/javascript
@@ -163,7 +179,7 @@ cd zava-creative-writer-local\src\javascript
 npm install
 ```
 
-**2.2** Patakbuhin ang web server:
+**2.2** Simulan ang web server:
 
 ```bash
 node server.mjs
@@ -173,7 +189,7 @@ node server.mjs
 node server.mjs
 ```
 
-Makikita mo dapat:
+Dapat mong makita ang:
 
 ```
 Starting Foundry Local service...
@@ -184,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** Buksan ang `http://localhost:3000` sa iyong browser at i-click ang **Generate Article**. Gumagana ang parehong UI nang parehas sa JavaScript backend.
+**2.3** Buksan ang `http://localhost:3000` sa browser mo at i-click ang **Generate Article**. Inihahatid ng JavaScript backend ang parehong UI; ihambing ang mga mensahe ng status nito sa Python backend.
 
-**Pag-aralan ang code:** Buksan ang `server.mjs` at pansinin ang mga pangunahing pattern:
+**Pag-aralan ang code:** Buksan ang `server.mjs` at tandaan ang mahahalagang pattern:
 
-- **Static file serving** ay gumagamit ng built-in na Node.js na `http`, `fs`, at `path` modules nang walang karagdagang external framework.
-- **Path-traversal protection** ay nagno-normalize ng hiniling na path at sinisigurong nananatili ito sa loob ng `ui/` directory.
-- **NDJSON streaming** ay gumagamit ng `sendLine()` helper na nagsasaayos ng bawat object, tinatanggal ang internal na newlines, at nagdadagdag ng trailing newline.
-- **Agent orchestration** ay nire-reuse ang umiiral na `researcher.mjs`, `product.mjs`, `writer.mjs`, at `editor.mjs` modules nang walang pagbabago.
+- **Paghahatid ng mga static file** Gumagamit ng built-in na `http`, `fs`ng Node.js, at mga `path` module nang hindi nangangailangan ng panlabas na framework.
+- **Proteksyon laban sa path traversal** ino-normalize ang hinihinging path at tinitiyak na nananatili ito sa loob ng `ui/` direktoryo.
+- **NDJSON streaming** gumagamit ng isang `sendLine()` helper na nagseseryalisa sa bawat object, nag-aalis ng mga panloob na newline, at nagdaragdag ng newline sa dulo.
+- **Orkestrasyon ng agent** muling gumagamit ng mga kasalukuyang `researcher.mjs`, `product.mjs`, `writer.mjs`, at `editor.mjs` module nang walang pagbabago.
 
 <details>
-<summary>Key excerpt from server.mjs</summary>
+<summary>Mahalagang sipi mula sa server.mjs</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// Mananaliksik
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// Manunulat (nagsasahimpapawid)
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -218,7 +234,7 @@ for await (const token of write(...)) {
 
 ### Ehersisyo 3: Magdagdag ng Minimal API sa C# Variant
 
-Ang C# variant ay kasalukuyang console application. Isang bagong proyekto, `csharp-web`, ang gumagamit ng ASP.NET Core minimal APIs para i-expose ang parehong pipeline bilang web service.
+Kasalukuyang console application ang C# variant. Gumagamit ang isang bagong proyekto, `csharp-web`, ng ASP.NET Core minimal API para ilantad ang parehong pipeline bilang isang web service.
 
 **3.1** Pumunta sa C# web project at i-restore ang mga package:
 
@@ -242,7 +258,7 @@ dotnet run
 dotnet run
 ```
 
-Makikita mo dapat:
+Dapat mong makita ang:
 
 ```
 Starting Foundry Local service...
@@ -253,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**3.3** Buksan ang `http://localhost:5000` sa iyong browser at i-click ang **Generate Article**.
+**3.3** Buksan ang `http://localhost:5000` sa browser mo at i-click ang **Generate Article**.
 
-**Pag-aralan ang code:** Buksan ang `Program.cs` sa `csharp-web` directory at pansinin:
+**Pag-aralan ang code:** Buksan ang `Program.cs` sa `csharp-web` direktoryo at tandaan ang mga sumusunod:
 
-- Ginagamit ng project file ang `Microsoft.NET.Sdk.Web` sa halip na `Microsoft.NET.Sdk`, na nagdadagdag ng ASP.NET Core support.
-- Ang mga static files ay sine-serve gamit ang `UseDefaultFiles` at `UseStaticFiles` na nakaturo sa shared na `ui/` directory.
-- Ang `/api/article` endpoint ay sumusulat ng mga NDJSON line nang diretso sa `HttpContext.Response` at nag-flush pagkatapos ng bawat linya para sa real-time streaming.
-- Ang lahat ng agent logic (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) ay kapareho ng console version.
+- Gumagamit ang project file ng `Microsoft.NET.Sdk.Web` sa halip na `Microsoft.NET.Sdk`, na nagdaragdag ng suporta para sa ASP.NET Core.
+- Inihahatid ang mga static file sa pamamagitan ng `UseDefaultFiles` at `UseStaticFiles` na nakaturo sa pinagsasaluhang `ui/` direktoryo.
+- Ang `/api/article` endpoint ay direktang nagsusulat ng mga linya ng NDJSON sa `HttpContext.Response` at nagfa-flush pagkatapos ng bawat linya para sa real-time na streaming.
+- Pareho ang lahat ng lohika ng agent (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) sa bersyon ng console.
 
 <details>
-<summary>Key excerpt from csharp-web/Program.cs</summary>
+<summary>Mahalagang sipi mula sa csharp-web/Program.cs</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -298,33 +314,33 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ---
 
-### Ehersisyo 4: I-explore ang Agent Status Badges
+### Ehersisyo 4: Suriin ang mga Badge ng Status ng Agent
 
-Ngayon na may gumaganang UI ka na, tingnan kung paano ina-update ng front end ang mga status badges.
+Ngayong nasuri mo na ang UI, tingnan kung paano ina-update ng front end ang mga badge ng status. Nakadepende ang aktuwal na progreso sa backend, modelo, at matagumpay na pagkumpleto ng stream.
 
-**4.1** Buksan ang `zava-creative-writer-local/ui/app.js` sa iyong editor.
+**4.1** Buksan ang `zava-creative-writer-local/ui/app.js` sa editor mo.
 
-**4.2** Hanapin ang function na `handleMessage()`. Mapapansin mo kung paano nito nire-redirect ang mga uri ng mensahe sa mga update sa DOM:
+**4.2** Hanapin ang `handleMessage()` function. Pansinin kung paano nito itinatapat ang mga uri ng mensahe sa mga update ng DOM:
 
-| Uri ng Mensahe | Aksyon sa UI |
-|----------------|--------------|
-| `message` na naglalaman ng "researcher" | Itinatakda ang Researcher badge na "Running" |
-| `researcher` | Itinatakda ang Researcher badge na "Done" at pinupuno ang Research Results panel |
-| `marketing` | Itinatakda ang Product Search badge na "Done" at pinupuno ang Product Matches panel |
-| `writer` na may `data.start` | Itinatakda ang Writer badge na "Running" at nililinis ang output ng artikulo |
-| `partial` | Dinadagdag ang token text sa output ng artikulo |
-| `writer` na may `data.complete` | Itinatakda ang Writer badge na "Done" |
-| `editor` | Itinatakda ang Editor badge na "Done" at pinupuno ang Editor Feedback panel |
+| Uri ng mensahe | Aksyon ng UI |
+|-------------|-----------|
+| `message` na naglalaman ng "researcher" | Itinatakda ang badge ng Researcher sa "Running" |
+| `researcher` | Itinatakda ang badge ng Researcher sa "Done" at pinupunan ang panel ng Research Results |
+| `marketing` | Itinatakda ang badge ng Product Search sa "Done" at pinupunan ang panel ng Product Matches |
+| `writer` na may `data.start` | Itinatakda ang badge ng Writer sa "Running" at nililinis ang output ng artikulo |
+| `partial` | Idinaragdag ang teksto ng token sa output ng artikulo |
+| `writer` na may `data.complete` | Itinatakda ang badge ng Writer sa "Done" |
+| `editor` | Itinatakda ang badge ng Editor sa "Done" at pinupunan ang panel ng Editor Feedback |
 
-**4.3** Buksan ang mga collapsible na panel na "Research Results", "Product Matches", at "Editor Feedback" sa ibaba ng artikulo para matingnan ang raw JSON na ginawa ng bawat ahente.
+**4.3** Buksan ang mga panel na maaaring tiklupin na "Research Results", "Product Matches", at "Editor Feedback" sa ibaba ng artikulo para siyasatin ang raw JSON na ginawa ng bawat agent.
 
 ---
 
-### Ehersisyo 5: I-customize ang UI (Stretch)
+### Ehersisyo 5: Ipasadya ang UI (Dagdag na hamon)
 
-Subukan ang isa o higit pang mga sumusunod na pagbuti:
+Subukan ang isa o higit pa sa mga pagpapahusay na ito:
 
-**5.1 Magdagdag ng word count.** Pagkatapos matapos ang Writer, ipakita ang bilang ng salita ng artikulo sa ilalim ng output panel. Maaari mo itong i-compute sa `handleMessage` kapag `type === "writer"` at `data.complete` ay totoo:
+**5.1 Magdagdag ng bilang ng salita.** Pagkatapos ng Writer, ipakita ang bilang ng mga salita sa artikulo sa ibaba ng output panel. Maaari mo itong kalkulahin sa `handleMessage` kapag `type === "writer"` at `data.complete` ay true:
 
 ```javascript
 case "writer":
@@ -336,54 +352,55 @@ case "writer":
   break;
 ```
 
-**5.2 Magdagdag ng retry indicator.** Kapag humiling ang Editor ng rebisyon, muling tumatakbo ang pipeline. Ipakita ang banner na "Revision 1" o "Revision 2" sa status panel. Makinig para sa uri ng `message` na naglalaman ng "Revision" at i-update ang bagong DOM element.
+**5.2 Magdagdag ng tagapagpahiwatig ng muling pagsubok.** Kapag humiling ng rebisyon ang Editor, tatakbo muli ang pipeline. Magpakita ng banner na "Revision 1" o "Revision 2" sa panel ng status. Makinig sa isang `message` uri na naglalaman ng "Revision" at mag-update ng bagong elemento ng DOM.
 
-**5.3 Dark mode.** Magdagdag ng toggle button at isang `.dark` class sa `<body>`. I-override ang background, text, at kulay ng panel sa `style.css` gamit ang `body.dark` selector.
+**5.3 Dark mode.** Magdagdag ng toggle button at isang `.dark` class sa `<body>`. I-override ang mga kulay ng background, teksto, at panel sa `style.css` gamit ang isang `body.dark` selector.
 
 ---
 
 ## Buod
 
-| Ano ang ginawa mo | Paano |
-|-------------------|-------|
-| Nag-serve ng UI mula sa Python backend | Naka-mount ang `ui/` folder gamit ang `StaticFiles` sa FastAPI |
+| Mga ginawa mo | Paano |
+|-------------|-----|
+| Inihatid ang UI mula sa Python backend | In-mount ang `ui/` folder gamit ang `StaticFiles` sa FastAPI |
 | Nagdagdag ng HTTP server sa JavaScript variant | Gumawa ng `server.mjs` gamit ang built-in na Node.js `http` module |
-| Nagdagdag ng web API sa C# variant | Gumawa ng bagong `csharp-web` project gamit ang ASP.NET Core minimal APIs |
-| Gumamit ng streaming NDJSON sa browser | Ginamit ang `fetch()` na may `ReadableStream` at line-by-line JSON parsing |
-| Naka-update ang UI nang real time | Kino-connect ang uri ng mensahe sa mga update sa DOM (badges, teksto, collapsible panels) |
+| Nagdagdag ng web API sa C# bersyon | Gumawa ng bagong `csharp-web` proyekto gamit ang mga minimal API ng ASP.NET Core |
+| Gumamit ng streaming NDJSON sa browser | Gumamit ng `fetch()` kasama ng `ReadableStream` at pag-parse ng JSON kada linya |
+| In-update ang UI nang real time | Ini-map ang mga uri ng mensahe sa mga update ng DOM (mga badge, teksto, at napapalawak na panel) |
 
 ---
 
-## Pangunahing Mga Aral
+## Mahahalagang Punto
 
-1. Ang **shared static front end** ay maaaring gumana sa anumang backend na gumagamit ng parehong streaming protocol, pinapalakas ang halaga ng OpenAI-compatible API na pattern.
-2. Ang **Newline-delimited JSON (NDJSON)** ay isang simpleng streaming format na katutubong gumagana sa browser `ReadableStream` API.
-3. Ang **Python variant** ang may pinakamaliit na pagbabago dahil may FastAPI na itong endpoint; ang mga JavaScript at C# variants ay kailangan ng manipis na HTTP wrapper.
-4. Ang pagkopya ng UI bilang **vanilla HTML/CSS/JS** ay nakakaiwas sa build tools, dependencies ng framework, at dagdag na komplikasyon para sa mga learner ng workshop.
-5. Ang parehong mga agent modules (Researcher, Product, Writer, Editor) ay nire-reuse nang walang pagbabago; ang transport layer lang ang nagbabago.
+1. Ang **iisang static na front end** ay maaaring gumana sa anumang backend na gumagamit ng parehong streaming protocol, na muling nagpapatibay sa halaga ng pattern ng API na katugma ng OpenAI.
+2. **JSON na nililimitahan ng bagong linya (NDJSON)** ay isang tuwirang format ng streaming na likas na sinusuportahan ng browser `ReadableStream` API.
+3. Ang **bersyon ng Python** ay nangangailangan ng pinakamaliit na pagbabago dahil mayroon na itong endpoint ng FastAPI; ang mga bersyon ng JavaScript at C# ay nangangailangan ng manipis na HTTP wrapper.
+4. Ang pagpapanatili sa UI bilang **vanilla HTML/CSS/JS** ay umiiwas sa mga build tool, dependency sa framework, at karagdagang komplikasyon para sa mga kalahok sa workshop.
+5. Ang parehong mga module ng ahente (Researcher, Product, Writer, Editor) ay muling ginagamit nang walang pagbabago; transport layer lamang ang nagbabago.
 
 ---
 
-## Karagdagang Basahin
+## Karagdagang Babasahin
 
-| Resource | Link |
+| Sanggunian | Link |
 |----------|------|
-| MDN: Using Readable Streams | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
-| FastAPI Static Files | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
-| ASP.NET Core Static Files | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
-| NDJSON Specification | [ndjson.org](https://ndjson.org) |
+| MDN: Paggamit ng Readable Streams | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
+| Mga Static File ng FastAPI | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
+| Mga Static File ng ASP.NET Core | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
+| Espesipikasyon ng NDJSON | [ndjson.org](https://ndjson.org) |
 | Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 
 ---
 
-Magpatuloy sa [Bahagi 13: Workshop Complete](part13-workshop-complete.md) para sa isang buod ng lahat ng iyong nagawa sa workshop na ito.
+Magpatuloy sa [Bahagi 13: Tapos na ang Workshop](part13-workshop-complete.md) para sa buod ng lahat ng ginawa mo sa buong workshop na ito.
 
 ---
-[← Bahagi 11: Pagtawag ng Kasangkapan](part11-tool-calling.md) | [Bahagi 13: Kumpleto ang Workshop →](part13-workshop-complete.md)
+
+[← Bahagi 11: Pagtawag sa Tool](part11-tool-calling.md) | [Bahagi 13: Tapos na ang Workshop →](part13-workshop-complete.md)
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Paunawa**:  
-Ang dokumentong ito ay isinalin gamit ang AI translation service na [Co-op Translator](https://github.com/Azure/co-op-translator). Bagamat nagsusumikap kami para sa katumpakan, pakitandaan na ang mga awtomatikong pagsasalin ay maaaring maglaman ng mga pagkakamali o hindi pagkakatugma. Ang orihinal na dokumento sa kanyang orihinal na wika ang dapat ituring na pinagmumulan ng katotohanan. Para sa mahahalagang impormasyon, inirerekomenda ang propesyonal na human translation. Hindi kami mananagot sa anumang hindi pagkakaintindihan o maling interpretasyon na nagmula sa paggamit ng pagsasaling ito.
+**Pagtatanggi**:
+Ang dokumentong ito ay isinalin gamit ang serbisyo ng AI translation na [Co-op Translator](https://github.com/Azure/co-op-translator). Bagama't nagsusumikap kami para sa katumpakan, pakatandaan na ang awtomatikong pagsasalin ay maaaring maglaman ng mga pagkakamali o hindi pagkakatugma. Ang orihinal na dokumento sa orihinal nitong wika ang dapat ituring na pangunahing sanggunian. Para sa mahahalagang impormasyon, inirerekomenda ang propesyonal na pagsasalin ng tao. Hindi kami mananagot sa anumang maling pagkakaintindi o maling interpretasyon na nagmula sa paggamit ng pagsasaling ito.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

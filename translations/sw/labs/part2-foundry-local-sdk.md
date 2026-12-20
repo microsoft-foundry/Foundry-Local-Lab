@@ -1,72 +1,80 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Sehemu ya 2: Undani wa SDK ya Foundry Local
+# Sehemu ya 2: Uchambuzi wa Kina wa SDK ya Foundry Local
 
-> **Lengo:** Kuwa mtaalamu wa SDK ya Foundry Local kusimamia mifano, huduma, na kuhifadhi kwa njia ya programu - na kuelewa kwa nini SDK inashauriwa badala ya CLI kwa ajili ya kujenga programu.
+> **Lengo:** Tumia SDK ya Foundry Local kugundua na kudhibiti modeli za ndani, na uelewe wakati wa kutumia huduma ya wavuti ya ndani.
 
 ## Muhtasari
 
-Katika Sehemu ya 1 ulitumia **Foundry Local CLI** kupakua na kuendesha mifano kwa njia ya ushirikiano. CLI ni nzuri kwa uchunguzi, lakini unapo jenga programu halisi unahitaji **uduari wa programu**. SDK ya Foundry Local inakupa hilo - inasimamia **dhibiti ndege** (kuanza huduma, kugundua mifano, kupakua, kupakia) ili msimbo wa programu yako uweze kuzingatia **ndege ya data** (kutuma maelekezo, kupokea maelezo kamili).
+Katika Sehemu ya 1 ulitumia kiolesura cha mstari wa amri cha Foundry Local (CLI) kuchunguza modeli. Sasa unaweza kufanya kazi hiyo hiyo kutoka kwenye programu ukitumia kifurushi cha ukuzaji programu (SDK). Ichukulie SDK kama sehemu ya programu yako inayotayarisha modeli; kisha msimbo wako wa mazungumzo unaweza kuitumia kujibu maswali.
 
-Maabara hii inakufundisha uso wote wa API ya SDK kupitia Python, JavaScript, na C#. Mwisho wake utaelewa kila njia inayopatikana na lini kutumia kila moja.
+Utachunguza mzunguko wa maisha wa modeli kwa kutumia Python, JavaScript au C#. Chagua lugha moja na fanya mazoezi kwa kasi yako mwenyewe. [Rejeleo la sasa la SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) ndilo rejeleo rasmi la API nzima.
 
 ## Malengo ya Kujifunza
 
 Mwisho wa maabara hii utaweza:
 
-- Eleza kwa nini SDK inapendekezwa kuliko CLI kwa maendeleo ya programu
-- Sakinisha SDK ya Foundry Local kwa Python, JavaScript, au C#
-- Tumia `FoundryLocalManager` kuanza huduma, kusimamia mifano, na kuulizia katalogi
-- Orodhesha, pakua, pakia, na toa mifano kwa njia ya programu
-- Chunguza metadata ya mfano kwa kutumia `FoundryModelInfo`
-- Elewa tofauti kati ya katalogi, cache, na mifano iliyopakuliwa
-- Tumia msanidi bootstrap (Python) na muundo wa `create()` + katalogi (JavaScript)
-- Elewa muundo mpya wa SDK ya C# na API yake ya vitu
+- Kueleza tofauti kati ya CLI na SDK.
+- Kuanzisha meneja na kupata modeli katika katalogi yake.
+- Kueleza tofauti kati ya kupakua, kupakia na kushusha modeli.
+- Kueleza majina bandia, matoleo ya maunzi na watoa huduma za utekelezaji.
+- Kuchagua kati ya uelekezaji wa hitimisho wa ndani na huduma ya hiari ya wavuti ya ndani.
 
 ---
 
-## Mahitaji
+## Mahitaji ya Awali
 
-| Hitaji | Maelezo |
-|-------------|---------|
-| **Foundry Local CLI** | Imewekwa na iko kwenye `PATH` yako ([Sehemu ya 1](part1-getting-started.md)) |
-| **Lugha ya mtiririko** | **Python 3.9+** na/au **Node.js 18+** na/au **.NET 9.0+** |
+Kamilisha [Sehemu ya 1](part1-getting-started.md). Kwa mifano ya warsha, tumia Python 3.11–3.14, Node.js 22 au toleo jipya zaidi, au SDK ya .NET 10. Wigo wa matoleo ya Python pia unazingatia utegemezi wa Agent Framework unaotumika katika mazoezi yajayo.
+
+CLI ni muhimu kwa kuchunguza katalogi, lakini SDK ya sasa haihitaji CLI kwenye kifaa cha mtumiaji wa mwisho cha programu. Unahitaji ufikiaji wa intaneti ili kupakua vifurushi, modeli na, ikiwezekana, watoa huduma za utekelezaji kwa mara ya kwanza.
+
+> **Dokezo:** Mradi wa warsha wa C# unalenga .NET 10, toleo lenye usaidizi wa muda mrefu. Usaidizi wa .NET 9 uliisha tarehe 10 Novemba 2026; tazama [mzunguko wa maisha wa .NET](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
 
 ---
 
-## Dhana: SDK dhidi ya CLI - Kwa Nini Utumie SDK?
+## Dhana: SDK na CLI
 
-| Kipengele | CLI (amri `foundry`) | SDK (`foundry-local-sdk`) |
-|--------|------------------------|--------------------------|
-| **Matumizi** | Uchunguzi, majaribio ya mikono | Muunganisho wa programu |
-| **Usimamizi wa huduma** | Mikono: `foundry service start` | Kiotomatiki: `manager.start_service()` (Python) / `manager.startWebService()` (JS/C#) |
-| **Ugunduzi wa bandari** | Soma kutoka matokeo ya CLI | `manager.endpoint` (Python) / `manager.urls[0]` (JS/C#) |
-| **Kupakua mfano** | `foundry model download alias` | `manager.download_model(alias)` (Python) / `model.download()` (JS/C#) |
-| **Usimamizi wa makosa** | Msimbo wa kutoka, stderr | Isimoshi, makosa yenye aina |
-| **Uendeshaji wa mfumo** | Skripti za shell | Muunganisho wa lugha asilia |
-| **Ueneaji** | Inahitaji CLI kwenye mashine ya mtumiaji mwisho | SDK ya C# inaweza kujitegemea (haina hitaji la CLI) |
+Zana zote mbili hudhibiti modeli za ndani, lakini zinakidhi mahitaji tofauti. Tumia CLI kwa maingiliano; tumia SDK wakati programu yako inahitaji kujidhibiti modeli.
 
-> **Ufahamu muhimu:** SDK inasimamia mzunguko mzima wa maisha: kuanza huduma, kuangalia cache, kupakua mifano isiyopatikana, kuipakia, na kugundua endpoint, kwa mistari michache ya msimbo. Programu yako haihitaji kuchambua matokeo ya CLI au kusimamia michakato ndogo.
+| Kazi | CLI | SDK |
+|------|-----|-----|
+| Kugundua modeli | `foundry model list` | Kuvinjari katalogi ya meneja |
+| Kupakua modeli | `foundry model download <alias>` | Kupakua kupitia kifaa cha modeli |
+| Kukagua seva | `foundry server status` | Kuanzisha huduma ya hiari ya wavuti na kusoma URL zake |
+| Kuendesha uelekezaji wa hitimisho | Amri za CLI | Uelekezaji wa hitimisho wa ndani ya mchakato, au kituo cha mwisho cha ndani kinachooana na OpenAI |
+
+Eneo la **udhibiti** hutayarisha modeli: huitafuta, huipakua, huipakia na kuishusha. Eneo la **data** hushughulikia uelekezaji wa hitimisho: kutuma kidokezo na kupokea jibu lililozalishwa. Uelekezaji wa hitimisho wa ndani hauhitaji seva ya HTTP; SDK ya nje ya uelekezaji wa hitimisho hutumia huduma ya hiari ya wavuti ya ndani.
 
 ---
 
 ## Mazoezi ya Maabara
 
-### Zoëzi 1: Sakinisha SDK
+### Zoezi la 1: Kusakinisha SDK
+
+Tumia faili ya utegemezi ya mradi wa warsha badala ya kuchanganya msimbo kutoka vizazi tofauti vya SDK. Kagua faili katika nakala yako ya hazina ili kuona matoleo yaliyosakinishwa kwa hakika.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+Kutoka kwenye mzizi wa hazina, tengeneza mazingira pepe na uyaamilishe:
+
+```powershell
+cd python
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Kwenye macOS au Linux, tumia:
+
 ```bash
-pip install foundry-local-sdk
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Thibitisha usakinishaji:
-
-```python
-from foundry_local import FoundryLocalManager
-print("SDK installed successfully")
-```
+Kifurushi cha sasa ni `foundry-local-sdk`, kinachoingizwa kama `foundry_local_sdk`. Uingizaji na uanzishaji wa zamani wa kijenzi ni wa SDK iliyopitwa na wakati; tazama `foundry_local` mwongozo wa uhamishaji [📘 JavaScript](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -74,1160 +82,270 @@ print("SDK installed successfully")
 <summary><h3>📘 JavaScript</h3></summary>
 
 ```bash
-npm install foundry-local-sdk
+cd javascript
+npm install
 ```
 
-Thibitisha usakinishaji:
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-console.log("SDK installed successfully");
-```
+Warsha `package.json` imebana toleo kuwa `foundry-local-sdk` 2.5.0. Msimbo chanzo wa JavaScript v2 uko chini ya [`sdk_v2/js`](https://github.com/microsoft/Foundry-Local/tree/v2.5.0/sdk_v2/js); saraka ya zamani ya `sdk/js` inaeleza utekelezaji uliopitwa na wakati. Usichanganye mifano ya matoleo makuu tofauti ya kifurushi.
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-Kuna vifurushi viwili vya NuGet:
-
-| Kifurushi | Jukwaa | Maelezo |
-|---------|----------|-------------|
-| `Microsoft.AI.Foundry.Local` | Msalaba-jukwaa | Hufanya kazi Windows, Linux, macOS |
-| `Microsoft.AI.Foundry.Local.WinML` | Windows pekee | Huongeza kasi ya vifaa vya WinML; hupakua na kusanidua wasambazaji wa utekelezaji wa plugin (mfano QNN kwa Qualcomm NPU) |
-
-**Mipangilio ya Windows:**
-
 ```bash
-dotnet new console -n foundry-sdk-demo
-cd foundry-sdk-demo
-```
-
-Hariri faili ya `.csproj`:
-
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <!-- Windows: windows-specific TFM so WinML (QNN EP plugin) can load -->
-    <TargetFramework Condition="$([MSBuild]::IsOSPlatform('Windows'))">net9.0-windows10.0.26100</TargetFramework>
-    <!-- Non-Windows: plain TFM (WinML is not available) -->
-    <TargetFramework Condition="!$([MSBuild]::IsOSPlatform('Windows'))">net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-  <!-- WinML requires these properties on Windows -->
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
-    <WindowsPackageType>None</WindowsPackageType>
-    <EnableCoreMrtTooling>false</EnableCoreMrtTooling>
-  </PropertyGroup>
-
-  <!-- Windows: WinML is a superset (base SDK + QNN EP plugin) -->
-  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local.WinML" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <!-- Non-Windows: base SDK only -->
-  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.10" />
-  </ItemGroup>
-</Project>
-```
-
-> **Kumbuka:** Kwa Windows, kifurushi cha WinML ni sehemu kamili inayojumuisha SDK ya msingi pamoja na msambazaji wa utekelezaji wa QNN. Kwa Linux/macOS, SDK ya msingi hutumika badala yake. TFM ya masharti na marejeleo ya vifurushi huweka mradi kuwa msalaba-jukwaa kikamilifu.
-
-Tengeneza `nuget.config` kwenye mzizi wa mradi:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<configuration>
-  <packageSources>
-    <clear />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-    <add key="ORT" value="https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/ORT/nuget/v3/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="nuget.org">
-      <package pattern="*" />
-    </packageSource>
-    <packageSource key="ORT">
-      <package pattern="*Foundry*" />
-    </packageSource>
-  </packageSourceMapping>
-</configuration>
-```
-
-Rudisha vifurushi:
-
-```bash
+cd csharp
 dotnet restore
+dotnet build
 ```
+
+Kwa mradi mpya, [rejeleo la sasa la SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) linatumia `Microsoft.AI.Foundry.Local`. Mipangilio ya mradi mahususi kwa jukwaa, kitambulisho cha wakati wa utekelezaji na vitegemezi vya hiari vya GPU ya Linux ni muhimu: fuata rejeleo hilo na [mradi rasmi wa seva ya wavuti](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server), badala ya kunakili masafa ya zamani ya kifurushi cha WinML. [Ukurasa wa kifurushi cha NuGet](https://www.nuget.org/packages/Microsoft.AI.Foundry.Local) unaorodhesha matoleo yaliyotolewa.
+
+> **Dokezo:** Usanidi wa mradi wa mfano rasmi unaweza kulenga .NET 9. Kagua toleo linalolengwa na uubadilishe utumie mfumo unaoungwa mkono kabla ya kuutumia kama mradi mpya; thibitisha matokeo kwenye jukwaa lako.
 
 </details>
 
----
+### Zoezi la 2: Kuchunguza Katalogi
 
-### Zoëzi 2: Anzisha Huduma na Orodhesha Katalogi
+Katalogi **huorodhesha modeli zinazopatikana kwa SDK; haimaanishi kwamba kila modeli imepakuliwa. Anza na mwongozo mfupi wa kuanza haraka wa lugha yako katika** rejeleo la sasa la SDK [. Huunda meneja na kuorodhesha modeli bila kupakia yoyote.](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current#quickstart)Lugha
 
-Kitu cha kwanza ambacho programu yoyote hufanya ni kuanzisha huduma ya Foundry Local na kugundua mifano inayopatikana.
+| Uanzishaji na katalogi | Python |
+|----------|------------------------------|
+| , kisha | `FoundryLocalManager.initialize(Configuration(app_name="app-name"))`JavaScript `FoundryLocalManager.instance.catalog.list_models()` |
+| , kisha | `const manager = FoundryLocalManager.create({ appName: "app-name" })`C `await manager.catalog.getModels()` |
+| , kisha# | `CreateAsync(config, logger)`na `FoundryLocalManager.Instance.GetCatalogAsync()` Ufikiaji wa singleton wa Python ni sehemu ya API ya sasa ya Python. Katika JavaScript 2.5.0, tumia meneja unaorejeshwa na `ListModelsAsync()` |
+
+na uufunge unapomaliza. `create()` 🐍 Python
 
 <details>
-<summary><h3>🐍 Python</h3></summary>
+<summary><h3>Hifadhi mfano huu kama</h3></summary>
+
+katika `inspect_catalog.py` , kisha uendeshe `python`kutoka kwenye saraka hiyo: `python inspect_catalog.py` Matokeo yanayotarajiwa
 
 ```python
-from foundry_local import FoundryLocalManager
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
-# Unda meneja na anza huduma
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Orodhesha modeli zote zinazopatikana kwenye katalogi
-catalog = manager.list_catalog_models()
-print(f"Models available in catalog: {len(catalog)}")
-
-for model in catalog:
-    print(f"  - {model.alias} ({model.id})")
-    print(f"    Task: {model.task}, Size: {model.file_size_mb} MB")
-    print(f"    Device: {model.device_type}, Provider: {model.publisher}")
+FoundryLocalManager.initialize(Configuration(app_name="CatalogExercise"))
+manager = FoundryLocalManager.instance
+try:
+    models = manager.catalog.list_models()
+    print(f"Available aliases: {len(models)}")
+    for model in models[:10]:
+        print(model.alias)
+finally:
+    manager.close()
 ```
 
-#### Python SDK - Njia za Usimamizi wa Huduma
-
-| Njia | Sahihi | Maelezo |
-|--------|-----------|-------------|
-| `is_service_running()` | `() -> bool` | Angalia ikiwa huduma inaendeshwa |
-| `start_service()` | `() -> None` | Anzisha huduma ya Foundry Local |
-| `service_uri` | `@property -> str` | URI ya msaada wa huduma |
-| `endpoint` | `@property -> str` | Endpoint ya API (URI ya huduma + `/v1`) |
-| `api_key` | `@property -> str` | Funguo ya API (kutoka kwenye mazingira au kielekezi cha chaguo-msingi) |
-
-#### Python SDK - Njia za Usimamizi wa Katalogi
-
-| Njia | Sahihi | Maelezo |
-|--------|-----------|-------------|
-| `list_catalog_models()` | `() -> list[FoundryModelInfo]` | Orodhesha mifano yote katika katalogi |
-| `refresh_catalog()` | `() -> None` | Sasisha katalogi kutoka huduma |
-| `get_model_info()` | `(alias_or_model_id: str, raise_on_not_found=false) -> FoundryModelInfo \| None` | Pata taarifa za mfano maalum |
+**Idadi na hadi majina bandia kumi yataonekana. Hakuna modeli inayopakuliwa kwa kuorodhesha hivi. Meneja hufungwa hata kama kuorodhesha kutashindwa.:** 📘 JavaScript
 
 </details>
 
 <details>
-<summary><h3>📘 JavaScript</h3></summary>
+<summary><h3>Jaribu mfano huu kamili wa JavaScript 2.5.0 baada ya kusakinisha vitegemezi vya warsha. Uhifadhi kama</h3></summary>
+
+katika `inspect-catalog.mjs` , kisha uendeshe `javascript`Matokeo yanayotarajiwa `node inspect-catalog.mjs`:
 
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 
-// Unda meneja na anza huduma
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const manager = FoundryLocalManager.create({ appName: "CatalogExercise" });
+try {
+  const catalog = manager.catalog;
+  const models = await catalog.getModels();
+  console.log(`Available aliases: ${models.length}`);
 
-// Vinjari orodha ya bidhaa
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Model alias: ${model.alias}`);
-console.log(`Model ID:    ${model.id}`);
-console.log(`Cached:      ${model.isCached}`);
+  const model = await catalog.getModel("phi-3.5-mini");
+  console.log(`Alias: ${model.alias}; selected ID: ${model.id}`);
+  for (const variant of model.variants) {
+    const info = variant.info;
+    console.log(`${variant.id}: ${info.runtime?.deviceType ?? "unknown device"}`);
+    console.log(`  Provider: ${info.runtime?.executionProvider ?? "unknown"}`);
+    console.log(`  Size (MB): ${info.fileSizeMb ?? "unknown"}; licence: ${info.license ?? "unknown"}`);
+  }
+} finally {
+  manager.dispose();
+}
 ```
 
-#### JavaScript SDK - Njia za Meneja
-
-| Njia | Sahihi | Maelezo |
-|--------|-----------|-------------|
-| `FoundryLocalManager.create()` | `(options: { appName: string }) => void` | Anzisha singleton ya SDK |
-| `FoundryLocalManager.instance` | `FoundryLocalManager` | Pata meneja singleton |
-| `manager.startWebService()` | `() => Promise<void>` | Anzisha huduma ya wavuti ya Foundry Local |
-| `manager.urls` | `string[]` | Orodha ya URL za msingi kwa huduma |
-
-#### JavaScript SDK - Njia za Katalogi na Mfano
-
-| Njia | Sahihi | Maelezo |
-|--------|-----------|-------------|
-| `manager.catalog` | `Catalog` | Pata katalogi ya mfano |
-| `catalog.getModel()` | `(alias: string) => Promise<Model>` | Pata kitu cha mfano kwa jina la utani |
+**Utaona idadi ya majina bandia, kitambulisho kilichochaguliwa, na vitambulisho pamoja na metadata inayopatikana ya matoleo ya jina hilo bandia. Idadi na sehemu za taarifa hutofautiana kulingana na kifaa na katalogi. Ikiwa jina hilo bandia halipo, chagua mojawapo kutoka:** . Kukagua katalogi hakupakui modeli. Mfano huu unafuata `foundry model list`API ya modeli ya JavaScript yenye matoleo [na](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/imodel.ts) aina za metadata [💜 C](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/types.ts).
 
 </details>
 
 <details>
-<summary><h3>💜 C#</h3></summary>
+<summary><h3>Katika#</h3></summary>
 
-SDK ya C# toleo v0.8.0+ inatumia usanifu wa vitu wenye vitu kama `Configuration`, `Catalog`, na `Model`:
+, weka yafuatayo mara tu baada ya [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs)Endesha `var catalog = await manager.GetCatalogAsync(default);`:
 
 ```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// Step 1: Configure
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-// Step 2: Create the manager
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 3: Browse the catalog
-var catalog = await manager.GetCatalogAsync(default);
 var models = await catalog.ListModelsAsync(default);
-
-Console.WriteLine($"Models available in catalog: {models.Count()}");
-
-foreach (var model in models)
-{
-    Console.WriteLine($"  - {model.Alias} ({model.ModelId})");
-}
+Console.WriteLine($"Available aliases: {models.Count}");
+foreach (var entry in models.Take(10))
+    Console.WriteLine(entry.Alias);
 ```
 
-#### C# SDK - Madarasa Muhimu
-
-| Darasa | Kusudi |
-|-------|---------|
-| `Configuration` | Weka jina la app, kiwango cha kumbukumbu, saraka ya cache, URL za server ya wavuti |
-| `FoundryLocalManager` | Sehemu kuu ya kuingia - inaundwa kupitia `CreateAsync()`, inapatikana kupitia `.Instance` |
-| `Catalog` | Vinjari, tafuta, na pata mifano kutoka katalogi |
-| `Model` | Inaonyesha mfano maalum - pakua, pakia, pata wateja |
-
-#### C# SDK - Njia za Meneja na Katalogi
-
-| Njia | Maelezo |
-|--------|-------------|
-| `FoundryLocalManager.CreateAsync(config, logger)` | Anzisha meneja |
-| `FoundryLocalManager.Instance` | Pata meneja singleton |
-| `manager.GetCatalogAsync()` | Pata katalogi ya mfano |
-| `catalog.ListModelsAsync()` | Orodhesha mifano yote inayopatikana |
-| `catalog.GetModelAsync(alias: "alias")` | Pata mfano maalum kwa jina la utani |
-| `catalog.GetCachedModelsAsync()` | Orodhesha mifano zilizopakuliwa |
-| `catalog.GetLoadedModelsAsync()` | Orodhesha mifano zilizopakiwa sasa |
-
-> **Kumbuka Muundo wa C#:** SDK ya C# toleo v0.8.0+ hurekebisha ili programu iwe **hujiendesha yenyewe**; haihitaji CLI ya Foundry Local kwenye mashine ya mtumiaji mwisho. SDK inasimamia usimamizi wa mfano na utoaji wa taarifa kiasili.
+kutoka `dotnet run chat` Matokeo yanayotarajiwa `csharp`. **Idadi na hadi majina bandia kumi yataonekana kabla ya mfano kuendelea kupakua na kupakia modeli uliyochagua. Kipande hiki kinaongezwa kwenye mbinu iliyopo; si programu inayojitegemea.:** Ili kukagua metadata katika nyimbo mbalimbali, tumia
 
 </details>
 
----
+na `foundry model info phi-3.5-mini` bila kutegemea sehemu kutoka API ya zamani ya `foundry model list --variants` . `FoundryModelInfo` Zoezi la 3: Kupakua, Kupakia na Kushusha
 
-### Zoëzi 3: Pakua na Pakia Mfano
+### Sasa fuatilia safari ya modeli. Akiba
 
-SDK inatenganisha kupakua (kwenye diski) na kupakia (ndani ya kumbukumbu). Hii inakuwezesha kupakua mifano kabla wakati wa usanidi na kuipakia unapotaka.
+ni hifadhi iliyo kwenye diski; kupakia huhamisha modeli iliyochaguliwa hadi kwenye mazingira ya utekelezaji kwa ajili ya uelekezaji wa hitimisho. Kuishusha huiondoa kwenye kumbukumbu lakini hakufuti nakala iliyopakuliwa kwenye akiba. **Chagua jina bandia kutoka** au katalogi ya SDK. Jina bandia
 
-<details>
-<summary><h3>🐍 Python</h3></summary>
+1. ni jina fupi kama vile `foundry model list` , au **Pata kifaa cha modeli ukitumia** katika Python, `phi-4-mini`, `phi-3.5-mini`katika JavaScript, au `qwen2.5-0.5b`.
+2. katika C `manager.catalog.get_model(alias)` Hakikisha kwamba utafutaji umefanikiwa. Pakua modeli ikiwa inahitajika, kisha ipakie. Baada ya kuitumia, ishushe na usafishe rasilimali. `await manager.catalog.getModel(alias)` Kwa mfano kamili wa mazungumzo, soma mfano wa warsha unaolingana: `await catalog.GetModelAsync(alias)` , au#.
+3. . Sehemu ya 3 inakuongoza jinsi ya kuuendesha. Mifano ya Python na JavaScript hutumia
 
-```python
-from foundry_local import FoundryLocalManager
+kusafisha; mfano wa C [`python/foundry-local.py`](../../../python/foundry-local.py), [`javascript/foundry-local.mjs`](../../../javascript/foundry-local.mjs)huishusha modeli katika njia yake ya kawaida, kwa hivyo ongeza usafishaji unaoshughulikia hitilafu unapoubadilisha. [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs)Hatua `finally` Python# JavaScript
 
-alias = "phi-3.5-mini"
+| C | Pakua | Pakia | Shusha# |
+|------|--------|------------|----|
+| Hizi ni shughuli mahususi zinazofanywa kwenye modeli uliyopata katika hatua ya 2, si programu zinazojitegemea. Nakala iliyopakuliwa hubaki kwenye akiba baada ya kuishusha, kwa hivyo unaweza kuitumia tena utakapoendesha baadaye. | `model.download()` | `await model.download()` | `await model.DownloadAsync()` |
+| Jaribu mzunguko kamili wa maisha ukitumia CLI kwanza; badilisha jina bandia ikiwa halipatikani: | `model.load()` | `await model.load()` | `await model.LoadAsync()` |
+| Matokeo yanayotarajiwa | `model.unload()` | `await model.unload()` | `await model.UnloadAsync()` |
 
-# Chaguo A: Hatua kwa hatua kwa mkono
-manager = FoundryLocalManager()
-manager.start_service()
+Modeli iliyohifadhiwa kwenye akiba bado inaorodheshwa baada ya kushushwa. Upakuaji wa kwanza unaweza kuchukua muda. Amri hizi hudhibiti daemon ya CLI; programu za SDK hudhibiti mazingira yao ya utekelezaji ya ndani ya mchakato na zinaweza kuwa na usanidi au maeneo ya akiba tofauti. Usidhani kwamba orodha ya modeli zilizopakiwa ya daemon ndiyo orodha ya modeli zilizopakiwa ya programu ya SDK. Tazama
 
-# Angalia cache kwanza
-cached = manager.list_cached_models()
-model_info = manager.get_model_info(alias)
-is_cached = any(m.id == model_info.id for m in cached) if model_info else False
+rejeleo la CLI
 
-if not is_cached:
-    print(f"Downloading {alias}...")
-    manager.download_model(alias)
-
-print(f"Loading {alias}...")
-loaded = manager.load_model(alias)
-print(f"Loaded: {loaded.id}")
-print(f"Endpoint: {manager.endpoint}")
-
-# Chaguo B: Bootstrapping ya mstari mmoja (inayopendekezwa)
-# Pita jina la utani kwenye muanzishaji - huanzisha huduma, inapakua, na inapakia moja kwa moja
-manager = FoundryLocalManager(alias)
-print(f"Ready! Endpoint: {manager.endpoint}")
+```bash
+foundry model download phi-3.5-mini
+foundry cache list
+foundry model load phi-3.5-mini
+foundry model list --loaded
+foundry model unload phi-3.5-mini
+foundry cache list
 ```
 
-#### Python - Njia za Usimamizi wa Mfano
+**Ili kuona mzunguko huo wa maisha kupitia SDK, tumia mfano kamili wa JavaScript katika Zoezi la 5 hapa chini. Hukagua modeli zilizo kwenye akiba na zilizopakiwa kupitia meneja wake kabla na baada ya operesheni.:** Dokezo [Upakuaji wa kwanza unaweza kuchukua dakika kadhaa na kutumia nafasi kubwa ya diski. Upatikanaji, ukubwa wa modeli na maunzi yanayooana vinaweza kubadilika, kwa hivyo kagua katalogi ya sasa badala ya kutegemea orodha isiyobadilika. Mradi wa](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli).
 
-| Njia | Sahihi | Maelezo |
-|--------|-----------|-------------|
-| `download_model()` | `(alias_or_model_id, token=None, force=False) -> FoundryModelInfo` | Pakua mfano hadi cache ya eneo la ndani |
-| `load_model()` | `(alias_or_model_id, ttl=600) -> FoundryModelInfo` | Paka mfano kwenye server ya maelezo kamili |
-| `unload_model()` | `(alias_or_model_id, force=False) -> None` | Toa mfano kutoka server |
-| `list_loaded_models()` | `() -> list[FoundryModelInfo]` | Orodhesha mifano yote inayopakiwa sasa |
+chanzo cha juu
 
-#### Python - Njia za Usimamizi wa Cache
+> **unaeleza familia za modeli zikiwemo GPT-OSS, Qwen, DeepSeek, Mistral na Phi; si kila modeli au toleo lake linalopatikana kwenye kila kifaa.:** Zoezi la 4: Kuelewa Matoleo na Maunzi [Toleo](https://github.com/microsoft/Foundry-Local) ni modeli iliyoandaliwa kwa mazingira ya utekelezaji au kifaa mahususi. Mtoa huduma wa utekelezaji
 
-| Njia | Sahihi | Maelezo |
-|--------|-----------|-------------|
-| `get_cache_location()` | `() -> str` | Pata njia ya saraka ya cache |
-| `list_cached_models()` | `() -> list[FoundryModelInfo]` | Orodhesha mifano yote iliyopakuliwa |
+### EP
 
-</details>
+huunganisha uelekezaji wa hitimisho na maunzi kama vile CPU, GPU au NPU. Jina bandia huruhusu SDK kuchagua toleo linalofaa kati ya yale yanayopatikana; halihakikishi kifaa fulani au utendaji bora zaidi katika kila usanidi. **Endesha** na **ili kukagua chaguo zinazopatikana. Kwa metadata na mbinu za uteuzi mahususi za SDK, angalia rejeleo la toleo lililosakinishwa.** (Metadata inaweza kukusaidia kulinganisha kazi ya modeli, ukubwa, leseni na matoleo yanayopatikana kabla ya kuipakua. Kagua maelezo haya kwenye katalogi ya sasa; modeli inayofaa kwa mazungumzo si lazima ifae kwa unukuzi wa sauti au kuita zana.) Mwongozo wa sasa wa
 
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
+muunganisho wa uelekezaji wa hitimisho `foundry model list --variants` unajumuisha usajili wa watoa huduma za utekelezaji katika mifano yake. Usaidizi wa maunzi na usanidi hutofautiana kulingana na jukwaa na toleo la kifurushi. Usidhani kwamba kuna kifurushi tofauti cha WinML au kwamba mtoa huduma fulani wa NPU yupo: kagua usanidi rasmi wa mradi na watoa huduma wanaopatikana kwenye kifaa chako. `foundry model info <alias>` Zoezi la 5: Uelekezaji wa Hitimisho wa Ndani au HTTP ya Ndani?
+
+Uelekezaji wa hitimisho wa ndani huendeshwa katika mchakato wa programu. Ni mwanzo mzuri wakati programu hiyo pekee ndiyo inahitaji modeli. Mwongozo wa
+
+mazungumzo ya ndani [una mifano kamili ya sasa kwa kila lugha.](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) Huduma ya wavuti ya ndani hufichua kituo cha mwisho cha REST kinachooana na OpenAI. Itumie wakati SDK ya OpenAI au mteja mwingine wa HTTP anahitaji kuita modeli. Anzisha huduma kabla ya kusoma URL iliyopewa, na uongeze
+
+### kwa mteja wa OpenAI kama inavyoonyeshwa katika Sehemu ya 3. Lango linalotolewa kiotomatiki huepusha kudhani kwamba lango maalum halitumiki.
+
+Dokezo [SDK ya JavaScript 2.5.0 hutumia](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) kwa mfano wa ndani ulio hapa chini. Njia yake ya zamani ya moja kwa moja
+
+imepitwa na wakati na ina muundo tofauti wa jibu. Tazama `/v1` mwongozo wa mazungumzo ya ndani
+
+> **Jaribu utiririshaji wa ndani pamoja na ukaguzi wa mzunguko wa maisha wa SDK. Hifadhi mfano huu kamili wa JavaScript 2.5.0 kama:** katika `ChatSession` na uendeshe `ChatClient` Matokeo yanayotarajiwa [Maandishi huwasili kwa vipande. Baada ya kushusha modeli, haionekani tena kama modeli iliyopakiwa na meneja huyu, lakini bado iko kwenye akiba. Modeli nyingine zinaweza pia kuonekana kwenye orodha. Mfano huu hauanzishi huduma ya wavuti. Ikiwa kifaa chako kinahitaji usanidi wa ziada wa mtoa huduma wa utekelezaji, tazama](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions).
+
+mwongozo rasmi wa muunganisho `native-lifecycle.mjs` . `javascript` . `node native-lifecycle.mjs`:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-// Njia hatua kwa hatua
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (!model.isCached) {
-  console.log(`Downloading ${alias}...`);
-  await model.download();
-}
-
-console.log(`Loading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-```
-
-#### JavaScript - Njia za Mfano
-
-| Njia | Sahihi | Maelezo |
-|--------|-----------|-------------|
-| `model.isCached` | `boolean` | Ikiwa mfano tayari umepakuliwa |
-| `model.download()` | `() => Promise<void>` | Pakua mfano hadi cache ya ndani |
-| `model.load()` | `() => Promise<void>` | Paka kwenye server ya maelezo kamili |
-| `model.unload()` | `() => Promise<void>` | Toa kutoka server ya maelezo kamili |
-| `model.id` | `string` | Kitambulisho cha kipekee cha mfano |
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "phi-3.5-mini";
-
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// View available variants
-Console.WriteLine($"Model: {model.Alias}");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  Variant: {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load into memory
-Console.WriteLine("Loading...");
-await model.LoadAsync(default);
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-#### C# - Njia za Mfano
-
-| Njia | Maelezo |
-|--------|-------------|
-| `model.DownloadAsync(progress?)` | Pakua tofauti iliyochaguliwa |
-| `model.LoadAsync()` | Paka mfano ndani ya kumbukumbu |
-| `model.UnloadAsync()` | Toa mfano |
-| `model.SelectVariant(variant)` | Chagua toleo la mfano (CPU/GPU/NPU) |
-| `model.SelectedVariant` | Toleo la sasa lililochaguliwa |
-| `model.Variants` | Tofauti zote zinazo patikana za mfano huu |
-| `model.GetPathAsync()` | Pata njia ya faili la eneo la ndani |
-| `model.GetChatClientAsync()` | Pata mteja wa mazungumzo wa asili (haina hitaji la SDK ya OpenAI) |
-| `model.GetAudioClientAsync()` | Pata mteja wa sauti kwa uandishi wa maandishi |
-
-</details>
-
----
-
-### Zoëzi 4: Chunguza Metadata ya Mfano
-
-Kitu cha `FoundryModelInfo` kina metadata tajiri kuhusu kila mfano. Kuelewa maeneo haya kunakusaidia kuchagua mfano sahihi kwa programu yako.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Pata maelezo ya kina kuhusu mfano maalum
-info = manager.get_model_info("phi-3.5-mini")
-if info:
-    print(f"Alias:              {info.alias}")
-    print(f"Model ID:           {info.id}")
-    print(f"Version:            {info.version}")
-    print(f"Task:               {info.task}")
-    print(f"Device Type:        {info.device_type}")
-    print(f"Execution Provider: {info.execution_provider}")
-    print(f"File Size (MB):     {info.file_size_mb}")
-    print(f"Publisher:          {info.publisher}")
-    print(f"License:            {info.license}")
-    print(f"Tool Calling:       {info.supports_tool_calling}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Alias:              ${model.alias}`);
-console.log(`Model ID:           ${model.id}`);
-console.log(`Cached:             ${model.isCached}`);
-```
-
-</details>
-
-#### Maeneo ya FoundryModelInfo
-
-| Sehemu | Aina | Maelezo |
-|-------|------|-------------|
-| `alias` | string | Jina fupi (mfano `phi-3.5-mini`) |
-| `id` | string | Kitambulisho cha kipekee cha mfano |
-| `version` | string | Toleo la mfano |
-| `task` | string | `chat-completions` au `automatic-speech-recognition` |
-| `device_type` | DeviceType | CPU, GPU, au NPU |
-| `execution_provider` | string | Muunganisho wa wakati wa utekelezaji (CUDA, CPU, QNN, WebGPU, n.k.) |
-| `file_size_mb` | int | Ukubwa kwenye diski kwa MB |
-| `supports_tool_calling` | bool | Ikiwa mfano unasaidia kuita kazi/vifaa |
-| `publisher` | string | Aliyetangaza mfano |
-| `license` | string | Jina la leseni |
-| `uri` | string | URI ya mfano |
-| `prompt_template` | dict/null | Kiolezo cha mwito, ikiwa ipo |
-
----
-
-### Zoëzi 5: Simamia Mzunguko wa Maisha wa Mfano
-
-Mazoezi ya mzunguko mzima wa maisha: orodha → pakua → paka → tumia → toa.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-alias = "qwen2.5-0.5b"  # Mfano mdogo kwa majaribio ya haraka
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 1. Angalia kile kilicho katika katalogi
-catalog = manager.list_catalog_models()
-print(f"Catalog: {len(catalog)} models")
-
-# 2. Angalia kile kilicho tayari kupakuliwa
-cached = manager.list_cached_models()
-print(f"Cached: {len(cached)} models")
-for m in cached:
-    print(f"  - {m.alias} ({m.file_size_mb} MB)")
-
-# 3. Pakua mfano
-print(f"\nDownloading {alias}...")
-manager.download_model(alias)
-print("Download complete")
-
-# 4. Thibitisha kuwa sasa iko kwenye cache
-cached = manager.list_cached_models()
-print(f"Cached after download: {len(cached)} models")
-
-# 5. Ipakue
-print(f"\nLoading {alias}...")
-loaded_info = manager.load_model(alias)
-print(f"Loaded: {loaded_info.id}")
-
-# 6. Angalia kile kilicho pakuliwa
-loaded = manager.list_loaded_models()
-print(f"\nLoaded models: {len(loaded)}")
-for m in loaded:
-    print(f"  - {m.alias} ({m.id})")
-
-# 7. Iondoshe
-print(f"\nUnloading {alias}...")
-manager.unload_model(alias)
-loaded = manager.list_loaded_models()
-print(f"Loaded models after unload: {len(loaded)}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "qwen2.5-0.5b"; // Mfano mdogo kwa majaribio ya haraka
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// 1. Pata mfano kutoka kwenye katalogi
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.alias} (${model.id})`);
-console.log(`Cached: ${model.isCached}`);
-
-// 2. Pakua ikiwa inahitajika
-if (!model.isCached) {
-  console.log(`\nDownloading ${alias}...`);
-  await model.download();
-  console.log("Download complete");
-}
-
-// 3. Upakie
-console.log(`\nLoading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-
-// 4. Uondoe pakiti yake
-console.log(`\nUnloading ${alias}...`);
-await model.unload();
-console.log("Unloaded");
-```
-
-</details>
-
----
-
-### Zo упражения 6: Mifumo ya Kuanzia Haraka
-
-Kila lugha hutoa njia ya mkato kuanzisha huduma na kupakia mfano katika wito mmoja. Hizi ni **mifumo iliyo pendekezwa** kwa matumizi mengi ya programu.
-
-<details>
-<summary><h3>🐍 Python - Kuanzisha kwa Constructor</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-# Pitia jina mbadala kwa constructor - inashughulikia kila kitu:
-# 1. Inaanzisha huduma ikiwa haijawashwa
-# 2. Inapakua mfano ikiwa haujohifadhiwa
-# 3. Inapakia mfano kwenye seva ya uchambuzi
-manager = FoundryLocalManager("phi-3.5-mini")
-
-# Tayari kutumika mara moja
-print(f"Endpoint: {manager.endpoint}")
-print(f"Model ID: {manager.get_model_info('phi-3.5-mini').id}")
-```
-
-Kipengele `bootstrap` (chaguo-msingi `True`) hudhibiti tabia hii. Weka `bootstrap=False` ikiwa unataka udhibiti wa mikono:
-
-```python
-# Mode ya mwongozo - hakuna kinachotokea kiotomatiki
-manager = FoundryLocalManager(bootstrap=False)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript - `create()` + Katalogi</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// create() + startWebService() + catalog.getModel() hushughulikia kila kitu:
-// 1. Huanzisha huduma
-// 2. Hupata mfano kutoka kwenye katalogi
-// 3. Hushusha ikiwa inahitajika na huingiza mfano
-FoundryLocalManager.create({ appName: "QuickStart" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// Tayari kutumiwa mara moja
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-console.log(`Model ID: ${model.id}`);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - `CreateAsync()` + Katalogi</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var config = new Configuration
-{
-    AppName = "QuickStart",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-> **Kumbuka C#:** SDK ya C# inatumia `Configuration` kudhibiti jina la programu, uandikishaji wa kumbukumbu, folda za cache, na hata kuweka bandari maalum ya seva ya wavuti. Hii inafanya iwe yenye uwezo zaidi wa kubadilika kati ya SDK tatu.
-
-</details>
-
----
-
-### Zo упражения 7: ChatClient Asili (Hakuna SDK ya OpenAI Inahitajika)
-
-SDK za JavaScript na C# hutoa njia rahisi ya `createChatClient()` inayorejesha mteja wa mazungumzo wa asili — hakuna haja ya kusakinisha au kubadilisha SDK ya OpenAI tofauti.
-
-<details>
-<summary><h3>📘 JavaScript - <code>model.createChatClient()</code></h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// Tengeneza ChatClient moja kwa moja kutoka kwa modeli — hakuna haja ya kuingiza OpenAI
-const chatClient = model.createChatClient();
-
-// completeChat hurudisha kitu cha majibu kinacholingana na OpenAI
-const response = await chatClient.completeChat([
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// Streaming inatumia muundo wa callback
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "Explain quantum computing briefly." }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
+import { ChatSession, FoundryLocalManager, Item, Request } from "foundry-local-sdk";
+
+const manager = FoundryLocalManager.create({ appName: "NativeLifecycle" });
+let model;
+let session;
+let loaded = false;
+try {
+  const catalog = manager.catalog;
+  model = await catalog.getModel("phi-3.5-mini");
+  console.log("Cached before:", (await catalog.getCachedModels()).map(m => m.id));
+  if (!model.isCached) await model.download();
+  await model.load();
+  loaded = true;
+  console.log("Loaded:", (await catalog.getLoadedModels()).map(m => m.id));
+  session = new ChatSession(model);
+  const request = new Request().addItem(Item.userMessage("What is the golden ratio?"));
+  const stream = session.processStreamingRequest(request);
+  for await (const item of stream) {
+    if (item.type === "text" && item.textType === "default") process.stdout.write(item.text);
+  }
+  await stream.response;
+  console.log();
+  session.dispose();
+  session = undefined;
+  await model.unload();
+  loaded = false;
+  console.log("Loaded after unload:", (await catalog.getLoadedModels()).map(m => m.id));
+  console.log("Cached after unload:", (await catalog.getCachedModels()).map(m => m.id));
+} finally {
+  try {
+    session?.dispose();
+  } finally {
+    try {
+      if (loaded) await model.unload();
+    } finally {
+      manager.dispose();
     }
   }
-);
-```
-
-`ChatClient` pia inaunga mkono kuitwa zana — pita zana kama hoja ya pili:
-
-```javascript
-const response = await chatClient.completeChat(messages, tools);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - <code>model.GetChatClientAsync()</code></h3></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// Get a native chat client — no OpenAI NuGet package needed
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it exactly like the OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **Lini kutumia mfumo gani:**
-> - **`createChatClient()`** — Kubuni haraka, utegemezi mdogo, msimbo rahisi
-> - **SDK ya OpenAI** — Udhibiti kamili wa vigezo (joto, top_p, tokeni za kusimama, n.k.), bora kwa matumizi ya uzalishaji
-
----
-
-### Zo упражения 8: Tofauti za Mfano na Uteuzi wa Vifaa
-
-Modeli zinaweza kuwa na **tofauti** kadhaa zilizo boreshwa kwa vifaa tofauti. SDK huchagua toleo bora kiotomatiki, lakini pia unaweza kuangalia na kuchagua kwa mikono.
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "VariantDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-
-// Orodhesha aina zote zinazopatikana
-console.log(`Model: ${model.alias}`);
-console.log(`Variants: ${model.variants.length}`);
-for (const variant of model.variants) {
-  console.log(`  - ${variant.modelId}`);
-  console.log(`    Device: ${variant.deviceType}, Provider: ${variant.executionProvider}`);
-}
-
-// SDK hujichagua moja kwa moja aina bora kwa vifaa vyako
-// Ili kubadilisha, tumia selectVariant():
-// model.selectVariant(model.variants[0]);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-Console.WriteLine($"Model: {model.Alias}");
-Console.WriteLine($"Selected variant: {model.SelectedVariant?.Info.ModelId}");
-Console.WriteLine($"All variants:");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  - {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// To select a specific variant:
-// model.SelectVariant(model.Variants.First());
-```
-
-</details>
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-Katika Python, SDK huchagua toleo bora kulingana na vifaa kiotomatiki. Tumia `get_model_info()` kuona kilichochaguliwa:
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected model: {info.id}")
-print(f"Device: {info.device_type}")
-print(f"Provider: {info.execution_provider}")
-```
-
-</details>
-
-#### Modeli Zaine Tofauti za NPU
-
-Modeli zingine zina toleo lililoborezwa kwa NPU kwa vifaa vyenye Neural Processing Units (Qualcomm Snapdragon, Intel Core Ultra):
-
-| Mfano | Tofauti ya NPU Inapatikana |
-|-------|:---:|
-| phi-3.5-mini | ✅ |
-| phi-3-mini-128k | ✅ |
-| phi-3-mini-4k | ✅ |
-| deepseek-r1-14b | ✅ |
-| deepseek-r1-7b | ✅ |
-| qwen2.5-1.5b | ✅ |
-| qwen2.5-7b | ✅ |
-
-> **Kidokezo:** Kwenye vifaa vya NPU, SDK huchagua toleo la NPU kiotomatiki wakati linapatikana. Huna haja ya kubadilisha msimbo wako. Kwa miradi ya C# kwenye Windows, ongeza kifurushi cha NuGet `Microsoft.AI.Foundry.Local.WinML` kuwezesha msambazaji wa utekelezaji wa QNN — QNN hutolewa kama plugin EP kupitia WinML.
-
----
-
-### Zo упражения 9: Kuboresha Modeli na Kusasisha Katalogi
-
-Katalogi ya modeli husasishwa mara kwa mara. Tumia njia hizi kuangalia na kutekeleza sasisho.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-alias = "phi-3.5-mini"
-
-# Sasisha orodha kupata orodha ya modeli za hivi karibuni
-manager.refresh_catalog()
-
-# Angalia kama modeli iliyohifadhiwa ina toleo jipya zaidi linalopatikana
-if manager.is_model_upgradeable(alias):
-    print(f"{alias} has a newer version available!")
-    manager.upgrade_model(alias)
-    print("Upgrade complete")
-else:
-    print(f"{alias} is up to date")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "UpgradeDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Sasisha katalogi kupakua orodha ya modeli za hivi karibuni
-await manager.catalog.updateModels();
-console.log("Catalog refreshed");
-
-// Orodhesha modeli zote zinazopatikana baada ya kusasisha
-const models = await manager.catalog.getModels();
-console.log(`${models.length} models available`);
-```
-
-</details>
-
----
-
-### Zo упражения 10: Kufanya kazi na Modeli za Ufikiri
-
-Mfano **phi-4-mini-reasoning** una kufikiri kwa mnyororo wa mawazo (chain-of-thought). Hujifunga kwa alama `<think>...</think>` kabla ya kutoa jibu la mwisho. Hii ni muhimu kwa kazi zinazohitaji mantiki za hatua nyingi, hisabati, au kutatua matatizo.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-import openai
-from foundry_local import FoundryLocalManager
-
-# phi-4-mini-reasoning ni takriban 4.6 GB
-manager = FoundryLocalManager("phi-4-mini-reasoning")
-
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-model_id = manager.get_model_info("phi-4-mini-reasoning").id
-
-response = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "What is 17 × 23?"}],
-)
-
-content = response.choices[0].message.content
-
-# Mfano huweka mawazo yake ndani ya lebo za <think>...</think>
-if "<think>" in content and "</think>" in content:
-    think_start = content.index("<think>") + len("<think>")
-    think_end = content.index("</think>")
-    thinking = content[think_start:think_end].strip()
-    answer = content[think_end + len("</think>"):].strip()
-    print(f"Thinking: {thinking}")
-    print(f"Answer: {answer}")
-else:
-    print(content)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ReasoningDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-4-mini-reasoning");
-if (!model.isCached) await model.download();
-await model.load();
-
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-const response = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is 17 × 23?" }],
-});
-
-const content = response.choices[0].message.content;
-
-// Tafsiri fikiria mnyororo wa mawazo
-const thinkMatch = content.match(/<think>([\s\S]*?)<\/think>/);
-if (thinkMatch) {
-  console.log(`Thinking: ${thinkMatch[1].trim()}`);
-  console.log(`Answer: ${content.replace(/<think>[\s\S]*?<\/think>/, "").trim()}`);
-} else {
-  console.log(content);
 }
 ```
 
-</details>
+**.:** . [.](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
 
-> **Lini kutumia modeli za ufikiri:**
-> - Matatizo ya hisabati na mantiki
-> - Kazi za upangaji wa hatua nyingi
-> - Uundaji wa msimbo mgumu
-> - Kazi ambapo kuonyesha kazi kunaboresha usahihi
->
-> **Kifurushi:** Modeli za ufikiri hutengeneza tokeni zaidi (sehemu ya `<think>`) na huchukua muda mrefu. Kwa maswali rahisi, mfano wa kawaida kama phi-3.5-mini ni wa kasi zaidi.
+> **Utatuzi wa matatizo:** Uzalishaji asilia unaweza kuhitaji kumbukumbu nyingi kwa akiba ya muktadha wa modeli. Ikiwa ugawaji wa kumbukumbu hautafaulu, funga programu nyingine zinazotumia kumbukumbu nyingi au ujaribu modeli ndogo zaidi, kama vile `qwen2.5-0.5b`, kwa kubadilisha jina la utani. Matokeo na mahitaji ya kumbukumbu hutofautiana kulingana na modeli na kifaa.
 
----
+Python na C# wanafunzi wanaweza kufuata mifano kamili katika [mwongozo wa mazungumzo asilia](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions), kisha kulinganisha matokeo na mfano wao wa HTTP wa Sehemu ya 3.
 
-### Zo упражения 11: Kuelewa Majina Mbadala na Uteuzi wa Vifaa
+### Zoezi la 6: Angalia Matoleo ya Modeli na Masasisho ya Katalogi
 
-Unapopita **jina mbadala** (kama `phi-3.5-mini`) badala ya kitambulisho kamili cha mfano, SDK huchagua toleo bora kwa vifaa vyako kiotomatiki:
-
-| Vifaa | Msambazaji wa Utekelezaji Ulioteuliwa |
-|----------|---------------------------|
-| NVIDIA GPU (CUDA) | `CUDAExecutionProvider` |
-| Qualcomm NPU | `QNNExecutionProvider` (kupitia plugin ya WinML) |
-| Intel NPU | `OpenVINOExecutionProvider` |
-| AMD GPU | `VitisAIExecutionProvider` |
-| NVIDIA RTX | `NvTensorRTRTXExecutionProvider` |
-| Kifaa chochote (mara ya dharura) | `CPUExecutionProvider` au `WebGpuExecutionProvider` |
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Jina la utani linaelekeza kwa toleo bora zaidi kwa vifaa VYAKO
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected variant: {info.id}")
-print(f"Execution provider: {info.execution_provider}")
-print(f"Device type: {info.device_type}")
-```
-
-> **Kidokezo:** Tumia majina mbadala kila wakati kwenye msimbo wa programu yako. Unapoweka kwenye mashine ya mtumiaji, SDK huchagua toleo bora kwa wakati wa utekelezaji - CUDA kwa NVIDIA, QNN kwa Qualcomm, CPU mahali pengine.
-
----
-
-### Zo упражения 12: Chaguzi za Usanidi wa C#
-
-Darasa la `Configuration` la SDK ya C# hutoa udhibiti wa kina wa wakati wa utekelezaji:
-
-```csharp
-var config = new Configuration
-{
-    AppName = "MyApp",
-    LogLevel = Microsoft.AI.Foundry.Local.LogLevel.Information,
-
-    // Pin a specific port (useful for debugging)
-    Web = new Configuration.WebService
-    {
-        Urls = "http://127.0.0.1:55588"
-    },
-
-    // Custom directories
-    AppDataDir = "./foundry_local_data",
-    ModelCacheDir = "{AppDataDir}/model_cache",
-    LogsDir = "{AppDataDir}/logs"
-};
-```
-
-| Mali | Chaguo-msingi | Maelezo |
-|----------|---------|-------------|
-| `AppName` | (inahitajika) | Jina la programu yako |
-| `LogLevel` | `Information` | Kiwango cha uandikishaji kumbukumbu |
-| `Web.Urls` | (kinachobadilika) | Weka bandari maalum kwa seva ya wavuti |
-| `AppDataDir` | Kawaida ya OS | Saraka msingi kwa data ya programu |
-| `ModelCacheDir` | `{AppDataDir}/model_cache` | Mahali ambapo modeli huhifadhiwa |
-| `LogsDir` | `{AppDataDir}/logs` | Mahali ambapo kumbukumbu huandikwa |
-
----
-
-### Zo упражения 13: Matumizi ya Kivinjari (JavaScript Pekee)
-
-SDK ya JavaScript ina toleo linalofaa kivinjari. Kwenye kivinjari, lazima uanze huduma kwa mkono kupitia CLI na uainishe URL ya mwenyeji:
+Katalogi ya modeli zinazopatikana hubadilika kadiri muda unavyopita. Katika zoezi la katalogi la JavaScript 2.5.0, ongeza yafuatayo baada ya kupata `model` ili kulinganisha toleo lililochaguliwa na toleo la hivi karibuni linalolingana kwenye katalogi:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk/browser";
-
-// Anzisha huduma kwa mkono kwanza:
-//   anza huduma ya foundry
-// Kisha tumia URL kutoka kwa matokeo ya CLI
-FoundryLocalManager.create({ appName: "BrowserDemo" });
-const manager = FoundryLocalManager.instance;
-
-// Vinjari kwenye katalogi
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-
-if (!model.isCached) {
-  await model.download();
-}
-await model.load();
+const latest = await catalog.getLatestVersion(model);
+console.log(`Selected: ${model.id}; latest matching version: ${latest.id}`);
 ```
 
-> **Mabingwa ya kivinjari:** Toa la kivinjari haliiungi mkono `startWebService()`. Lazima uhakikishe Huduma ya Foundry Local inakimbia kabla ya kutumia SDK kwenye kivinjari.
+**Matokeo yanayotarajiwa:** Vitambulisho vinaweza kulingana au kutofautiana. Hili hukagua metadata ya katalogi ya SDK; halilazimishi kuonyesha upya, kupakua, kupakia, au kusasisha modeli. Kagua toleo, ukubwa, leseni na uoanifu wa maunzi kabla ya kuchagua toleo tofauti. Mbinu hii imeandikwa katika [chanzo cha katalogi chenye matoleo](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/catalog.ts).
+
+Python ya zamani `refresh_catalog()`, `is_model_upgradeable()`na `upgrade_model()` mifano ni ya API iliyopitwa na wakati. Angalia marejeleo ya sasa ya toleo lililosakinishwa na mwongozo wa uhamishaji kabla ya kujaribu kuonyesha upya au kusasisha moja kwa moja; maabara hii haidai kuwa kuna operesheni ya umma inayolingana bila API iliyothibitishwa. [marejeleo ya sasa](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) na mwongozo wa uhamishaji kabla ya kujaribu kuonyesha upya au kusasisha moja kwa moja; maabara hii haidai kuwa kuna operesheni ya umma inayolingana bila API iliyothibitishwa.
+
+### Zoezi la 7: Linganisha Modeli ya Ufikiri
+
+Jaribu jina la utani la pili la modeli ya mazungumzo linalopatikana kwenye kifaa chako. Ikiwa katalogi inatoa `phi-4-mini-reasoning` kwa maunzi yako, ilinganishe na modeli nyingine ya mazungumzo inayopatikana kwa kutumia swali lilelile la hesabu. Kadi ya modeli ya Microsoft [kadi ya modeli](https://huggingface.co/microsoft/Phi-4-mini-reasoning) inaeleza kuwa inalenga fikra za kihisabati.
+
+Kwa mfano, baada ya kuangalia majina ya utani katika `foundry model list`, endesha yafuatayo kando:
+
+```bash
+foundry complete phi-3.5-mini "What is 17 times 23?"
+foundry complete phi-4-mini-reasoning "What is 17 times 23?"
+```
+
+**Matokeo yanayotarajiwa:** Linganisha majibu na 391 na uangalie muda wa kujibu na urefu wa matokeo. Modeli zinaweza kutoa majibu tofauti au yasiyo sahihi. Modeli ya ufikiri inaweza kujumuisha alama mahususi za modeli; usidhani modeli zote huonyesha ufikiri au hutumia lebo zilezile. Ikiwa jina la utani la modeli ya ufikiri halipatikani, linganisha modeli mbili za mazungumzo zinazopatikana badala yake.
+
+Ikiwa modeli haipatikani au haipakii, orodhesha katalogi tena na ujaribu toleo linalooana. Angalia [marejeleo ya CLI](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) na marejeleo ya SDK ya toleo ulilosakinisha kabla ya kubadilisha mipangilio ya maunzi.
 
 ---
 
-## Marejeleo Kamili ya API
+## Mambo Muhimu ya Kukumbuka
 
-### Python
+| Dhana | Ulichojifunza |
+|---------|------------------|
+| Katalogi na akiba | Modeli zinazopatikana na modeli zilizopakuliwa ni orodha tofauti. |
+| Mzunguko wa maisha | Gundua → pakua → pakia → tumia → ondoa. |
+| Majina ya utani | Majina mafupi husaidia kuchagua toleo linalofaa la maunzi miongoni mwa yanayopatikana. |
+| Asilia na REST | Uendeshaji wa ukisiaji ndani ya mchakato hauhitaji huduma ya wavuti; wateja wanaooana na OpenAI hutumia kituo cha hiari cha ndani. |
+| Matoleo | Vizazi tofauti vya SDK vina API tofauti; tumia mifano inayolingana na kifurushi ulichosakinisha. |
 
-| Kundi | Njia | Maelezo |
-|----------|--------|-------------|
-| **Anzishi** | `FoundryLocalManager(alias?, bootstrap=True)` | Tengeneza meneja; hiari anzisha kwa mfano |
-| **Huduma** | `is_service_running()` | Angalia kama huduma inaendeshwa |
-| **Huduma** | `start_service()` | Anzisha huduma |
-| **Huduma** | `endpoint` | URL ya mwisho wa API |
-| **Huduma** | `api_key` | Funguo ya API |
-| **Katalogi** | `list_catalog_models()` | Orodhesha modeli zote zinazopatikana |
-| **Katalogi** | `refresh_catalog()` | Sasisha katalogi |
-| **Katalogi** | `get_model_info(alias_or_model_id)` | Pata metadata ya mfano |
-| **Cache** | `get_cache_location()` | Njia ya folda ya cache |
-| **Cache** | `list_cached_models()` | Orodhesha modeli zilizopakuliwa |
-| **Mfano** | `download_model(alias_or_model_id)` | Pakua mfano |
-| **Mfano** | `load_model(alias_or_model_id, ttl=600)` | Pakia mfano |
-| **Mfano** | `unload_model(alias_or_model_id)` | Ondoa mzigo wa mfano |
-| **Mfano** | `list_loaded_models()` | Orodhesha modeli zilizo pakizwa |
-| **Mfano** | `is_model_upgradeable(alias_or_model_id)` | Angalia kama toleo jipya linapatikana |
-| **Mfano** | `upgrade_model(alias_or_model_id)` | Boresha mfano hadi toleo jipya |
-| **Huduma** | `httpx_client` | Mteja wa HTTPX uliotayarishwa kwa wito za moja kwa moja API |
+## Nyenzo
 
-### JavaScript
+- [Marejeleo ya sasa ya SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [Mwongozo wa uhamishaji wa SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [Muunganisho wa Inference SDK](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Ukamilishaji wa mazungumzo asilia](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
 
-| Kundi | Njia | Maelezo |
-|----------|--------|-------------|
-| **Anzishi** | `FoundryLocalManager.create(options)` | Anzisha SDK singleton |
-| **Anzishi** | `FoundryLocalManager.instance` | Pata meneja singleton |
-| **Huduma** | `manager.startWebService()` | Anzisha huduma ya wavuti |
-| **Huduma** | `manager.urls` | Msururu wa URL za msingi za huduma |
-| **Katalogi** | `manager.catalog` | Pata katalogi ya modeli |
-| **Katalogi** | `catalog.getModel(alias)` | Pata kitu cha mfano kwa jina mbadala (hurudisha Ahadi) |
-| **Mfano** | `model.isCached` | Je, mfano umeshapakuliwa? |
-| **Mfano** | `model.download()` | Pakua mfano |
-| **Mfano** | `model.load()` | Pakia mfano |
-| **Mfano** | `model.unload()` | Ondoa mzigo wa mfano |
-| **Mfano** | `model.id` | Kitambulisho cha kipekee cha mfano |
-| **Mfano** | `model.alias` | Jina mbadala la mfano |
-| **Mfano** | `model.createChatClient()` | Pata mteja wa mazungumzo wa asili (hakuna SDK ya OpenAI inahitajika) |
-| **Mfano** | `model.createAudioClient()` | Pata mteja wa sauti kwa uandishi wa maneno |
-| **Mfano** | `model.removeFromCache()` | Ondoa mfano kutoka cache ya ndani |
-| **Mfano** | `model.selectVariant(variant)` | Chagua toleo la vifaa maalum |
-| **Mfano** | `model.variants` | Msururu wa toleo linapatikana kwa mfano huu |
-| **Mfano** | `model.isLoaded()` | Angalia ikiwa mfano umejazwa sasa |
-| **Katalogi** | `catalog.getModels()` | Orodhesha modeli zote zinazopatikana |
-| **Katalogi** | `catalog.getCachedModels()` | Orodhesha modeli zilizopakuliwa |
-| **Katalogi** | `catalog.getLoadedModels()` | Orodhesha modeli zilizo pakizwa sasa |
-| **Katalogi** | `catalog.updateModels()` | Sasisha katalogi kutoka huduma |
-| **Huduma** | `manager.stopWebService()` | Zima huduma ya wavuti ya Foundry Local |
+## Hatua Zinazofuata
 
-### C# (v0.8.0+)
-
-| Kundi | Njia | Maelezo |
-|----------|--------|-------------|
-| **Anzishi** | `FoundryLocalManager.CreateAsync(config, logger)` | Anzisha meneja |
-| **Anzishi** | `FoundryLocalManager.Instance` | Pata singleton |
-| **Katalogi** | `manager.GetCatalogAsync()` | Pata katalogi |
-| **Katalogi** | `catalog.ListModelsAsync()` | Orodhesha modeli zote |
-| **Katalogi** | `catalog.GetModelAsync(alias)` | Pata mfano maalum |
-| **Katalogi** | `catalog.GetCachedModelsAsync()` | Orodhesha modeli zilizopakuliwa |
-| **Katalogi** | `catalog.GetLoadedModelsAsync()` | Orodhesha modeli zilizopakuliwa |
-| **Mfano** | `model.DownloadAsync(progress?)` | Pakua mfano |
-| **Mfano** | `model.LoadAsync()` | Pakia mfano |
-| **Mfano** | `model.UnloadAsync()` | Ondoa mzigo wa mfano |
-| **Mfano** | `model.SelectVariant(variant)` | Chagua toleo la vifaa |
-| **Mfano** | `model.GetChatClientAsync()` | Pata mteja wa mazungumzo asilia |
-| **Mfano** | `model.GetAudioClientAsync()` | Pata mteja wa uandishi wa sauti |
-| **Mfano** | `model.GetPathAsync()` | Pata njia ya faili ya eneo la ndani |
-| **Katalogi** | `catalog.GetModelVariantAsync(alias, variant)` | Pata toleo maalum la vifaa |
-| **Katalogi** | `catalog.UpdateModelsAsync()` | Sasisha katalogi |
-| **Seva** | `manager.StartWebServerAsync()` | Anzisha seva ya wavuti ya REST |
-| **Seva** | `manager.StopWebServerAsync()` | Zima seva ya wavuti ya REST |
-| **Usanidi** | `config.ModelCacheDir` | Folda ya cache |
-
----
-
-## Muhimu Kuzingatia
-
-| Dhana | Uliyojifunza |
-|---------|-----------------|
-| **SDK dhidi ya CLI** | SDK hutoa udhibiti wa programu - muhimu kwa programu |
-| **Ndege ya udhibiti** | SDK inadhibiti huduma, modeli, na cache |
-| **Bandari za mabadiliko** | Tumia kila wakati `manager.endpoint` (Python) au `manager.urls[0]` (JS/C#) - usiweka bandari thabiti |
-| **Majina mbadala** | Tumia majina mbadala kwa kuchagua toleo bora kwa vifaa kiotomatiki |
-| **Kuanzia kwa haraka** | Python: `FoundryLocalManager(alias)`, JS: `FoundryLocalManager.create()` + `await catalog.getModel(alias)` |
-| **Ubunifu upya wa C#** | v0.8.0+ ni kujitegemea - hakuna CLI inahitajika kwenye mashine za watumiaji wa mwisho |
-| **Mzunguko wa maisha ya Mfano** | Katalogi → Pakua → Pakuzi → Tumia → Toa mzigo |
-| **FoundryModelInfo** | Metadata tajiri: kazi, kifaa, ukubwa, leseni, msaada wa zana inayoita |
-| **ChatClient** | `createChatClient()` (JS) / `GetChatClientAsync()` (C#) kwa matumizi bila OpenAI |
-| **Aina** | Mifano ina aina maalum za vifaa (CPU, GPU, NPU); huchaguliwa moja kwa moja |
-| **Maboresha** | Python: `is_model_upgradeable()` + `upgrade_model()` kuweka mifano ikiwa ya kisasa |
-| **Kusasisha katalogi** | `refresh_catalog()` (Python) / `updateModels()` (JS) kugundua mifano mipya |
-
----
-
-## Rasilimali
-
-| Rasilimali | Kiungo |
-|----------|------|
-| Marejeleo ya SDK (lugha zote) | [Microsoft Learn - Marejeleo ya SDK ya Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Unganisha na SDK za uchambuzi | [Microsoft Learn - Muunganisho wa SDK za Uchambuzi](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) |
-| Marejeleo ya API ya C# SDK | [Foundry Local C# API Reference](https://aka.ms/fl-csharp-api-ref) |
-| Sampuli za C# SDK | [GitHub - Sampuli za Foundry Local SDK](https://aka.ms/foundrylocalSDK) |
-| Tovuti ya Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
-
----
-
-## Hatua Zifuatazo
-
-Endelea na [Sehemu ya 3: Kutumia SDK na OpenAI](part3-sdk-and-apis.md) kuunganisha SDK na maktaba ya mteja wa OpenAI na kujenga programu yako ya kwanza ya kukamilisha mazungumzo.
+Endelea hadi [Sehemu ya 3: Kutumia SDK na OpenAI](part3-sdk-and-apis.md) ili kuunganisha mteja wa OpenAI na modeli ya ndani.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Kang’amuzi**:
-Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kwa usahihi, tafadhali fahamu kuwa tafsiri za kiotomatiki zinaweza kuwa na makosa au ukosefu wa usahihi. Hati ya asili katika lugha yake ya asili inapaswa kuzingatiwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya mtaalamu wa binadamu inapendekezwa. Hatutawajibika kwa kutoelewana au tafsiri isiyo sahihi inayotokana na matumizi ya tafsiri hii.
+**Kionyozo**:
+Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kupata usahihi, tafadhali fahamu kwamba tafsiri za kiotomatiki zinaweza kuwa na makosa au upungufu wa usahihi. Hati ya asili katika lugha yake halisi inapaswa kuchukuliwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu inayofanywa na binadamu inapendekezwa. Hatutojibu kwa kuelewa vibaya au tafsiri potofu zinazotokea kutokana na matumizi ya tafsiri hii.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

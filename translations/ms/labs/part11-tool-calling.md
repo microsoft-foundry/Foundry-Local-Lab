@@ -1,111 +1,103 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Bahagian 11: Panggilan Alat dengan Model Tempatan
+# Bahagian 11: Panggilan Alat dengan Model Setempat
 
-> **Matlamat:** Membolehkan model tempatan anda memanggil fungsi luaran (alat) supaya ia boleh mendapatkan data masa nyata, melakukan pengiraan, atau berinteraksi dengan API — semua berjalan secara peribadi pada peranti anda.
+> **Matlamat:** Dayakan model setempat anda untuk memanggil fungsi luaran (alat) supaya model boleh mendapatkan data masa nyata, melakukan pengiraan atau berinteraksi dengan API — semuanya berjalan secara peribadi pada peranti anda.
 
-## Apakah Panggilan Alat?
+## Apakah Itu Panggilan Alat?
 
-Panggilan alat (juga dikenali sebagai **panggilan fungsi**) membolehkan model bahasa meminta pelaksanaan fungsi yang anda tentukan. Daripada meneka jawapan, model mengenal pasti bila alat akan membantu dan memulangkan permintaan berstruktur untuk kod anda laksanakan. Aplikasi anda menjalankan fungsi, menghantar hasil kembali, dan model memasukkan maklumat itu ke dalam jawapan akhir.
+Panggilan alat (juga dikenali sebagai **panggilan fungsi**) membolehkan model bahasa meminta pelaksanaan fungsi yang anda takrifkan. Daripada meneka jawapan, model mengenal pasti apabila alat boleh membantu lalu mengembalikan permintaan berstruktur untuk dilaksanakan oleh kod anda. Aplikasi anda menjalankan fungsi itu, menghantar hasilnya semula, dan model menggunakan maklumat tersebut dalam jawapan akhirnya.
 
-![Tool-calling flow](../../../images/tool-calling-flow.svg)
+![Aliran panggilan alat](../../../images/tool-calling-flow.svg)
 
-Corak ini penting untuk membina agen yang boleh:
+Corak ini penting untuk membina ejen yang boleh:
 
-- **Mencari data langsung** (cuaca, harga saham, pertanyaan pangkalan data)
+- **Mencari data terkini** (cuaca, harga saham, pertanyaan pangkalan data)
 - **Melakukan pengiraan tepat** (matematik, penukaran unit)
 - **Mengambil tindakan** (menghantar e-mel, membuat tiket, mengemas kini rekod)
-- **Akses sistem peribadi** (API dalaman, sistem fail)
+- **Mengakses sistem peribadi** (API dalaman, sistem fail)
 
 ---
 
-## Bagaimana Panggilan Alat Berfungsi
+## Cara Panggilan Alat Berfungsi
 
 Aliran panggilan alat mempunyai empat peringkat:
 
-| Peringkat | Apa yang Berlaku |
-|-----------|------------------|
-| **1. Tentukan alat** | Anda menghuraikan fungsi yang tersedia menggunakan Skema JSON — nama, penerangan, dan parameter |
-| **2. Model membuat keputusan** | Model menerima mesej anda serta definisi alat. Jika alat diperlukan, ia mengembalikan respons `tool_calls` bukannya jawapan teks |
-| **3. Laksana secara tempatan** | Kod anda mengurai panggilan alat, menjalankan fungsi, dan mengumpul hasil |
-| **4. Jawapan akhir** | Anda menghantar hasil alat kembali ke model, yang menghasilkan respons akhir |
+| Peringkat | Perkara yang Berlaku |
+|-------|-------------|
+| **1. Takrifkan alat** | Anda menerangkan fungsi yang tersedia menggunakan JSON Schema — nama, perihalan dan parameter |
+| **2. Model membuat keputusan** | Model menerima mesej anda bersama takrifan alat. Jika alat boleh membantu, model mengembalikan `tool_calls` respons dan bukannya jawapan teks |
+| **3. Laksanakan secara setempat** | Kod anda menghuraikan panggilan alat, menjalankan fungsi dan mendapatkan hasilnya |
+| **4. Jawapan akhir** | Anda menghantar hasil alat kembali kepada model, yang kemudian menghasilkan jawapan akhirnya |
 
-> **Titik penting:** Model tidak pernah melaksanakan kod. Ia hanya *meminta* supaya alat dipanggil. Aplikasi anda yang menentukan sama ada permintaan itu diterima — ini memastikan anda mempunyai kawalan penuh.
+> **Perkara utama:** Model tidak pernah melaksanakan kod. Model hanya *meminta* agar alat dipanggil. Aplikasi anda menentukan sama ada permintaan itu akan dipenuhi — ini memastikan anda mempunyai kawalan penuh.
 
 ---
 
-## Model Mana yang Menyokong Panggilan Alat?
+## Model Manakah yang Menyokong Panggilan Alat?
 
-Tidak semua model menyokong panggilan alat. Dalam katalog Foundry Local sekarang, model berikut mempunyai keupayaan panggilan alat:
+Bukan semua model menyokong panggilan alat. Katalog ini merangkumi model seperti `qwen2.5-0.5b`, `qwen3-0.6b` dan `phi-4-mini` yang menyatakan bahawa keupayaan ini disokong. Ketersediaan, keupayaan dan saiz muat turun mungkin berbeza mengikut varian dan berubah apabila katalog dikemas kini.
 
-| Model | Saiz | Panggilan Alat |
-|-------|------|:-------------:|
-| qwen2.5-0.5b | 822 MB | ✅ |
-| qwen2.5-1.5b | 1.8 GB | ✅ |
-| qwen2.5-7b | 6.3 GB | ✅ |
-| qwen2.5-14b | 11.3 GB | ✅ |
-| qwen2.5-coder-0.5b | 822 MB | ✅ |
-| qwen2.5-coder-1.5b | 1.8 GB | ✅ |
-| qwen2.5-coder-7b | 6.3 GB | ✅ |
-| qwen2.5-coder-14b | 11.3 GB | ✅ |
-| phi-4-mini | 4.6 GB | ✅ |
-| phi-3.5-mini | 2.6 GB | ❌ |
-| phi-4 | 10.4 GB | ❌ |
+Semak model yang anda ingin gunakan:
 
-> **Petua:** Untuk makmal ini kami menggunakan **qwen2.5-0.5b** — ia kecil (muat turun 822 MB), pantas, dan mempunyai sokongan panggilan alat yang boleh dipercayai.
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+Cari `supportsToolCalling` dan periksa varian yang dipilih sebelum menjalankan contoh. Makmal ini menggunakan `qwen2.5-0.5b`; model yang disokong masih boleh menghasilkan panggilan alat yang tidak dijangka atau memilih untuk tidak memanggil alat.
 
 ---
 
 ## Objektif Pembelajaran
 
-Menjelang akhir makmal ini anda akan dapat:
+Pada akhir makmal ini, anda akan dapat:
 
-- Terangkan corak panggilan alat dan kenapa ia penting untuk agen AI
-- Tentukan skema alat menggunakan format panggilan fungsi OpenAI
-- Tangani aliran perbualan panggilan alat berbilang giliran
-- Laksanakan panggilan alat secara tempatan dan kembalikan hasil kepada model
-- Pilih model yang sesuai untuk senario panggilan alat
+- Menerangkan corak panggilan alat dan sebab corak ini penting untuk ejen AI
+- Mentakrifkan skema alat menggunakan format panggilan fungsi OpenAI
+- Mengendalikan aliran perbualan panggilan alat berbilang giliran
+- Melaksanakan panggilan alat secara setempat dan mengembalikan hasil kepada model
+- Memilih model yang sesuai untuk senario panggilan alat
 
 ---
 
 ## Prasyarat
 
 | Keperluan | Butiran |
-|-----------|---------|
-| **Foundry Local CLI** | Telah dipasang dan terdapat dalam `PATH` anda ([Bahagian 1](part1-getting-started.md)) |
-| **Foundry Local SDK** | SDK Python, JavaScript, atau C# telah dipasang ([Bahagian 2](part2-foundry-local-sdk.md)) |
+|-------------|---------|
+| **Foundry Local CLI** | Dipasang dan pada `PATH` ([Bahagian 1](part1-getting-started.md)) |
+| **Foundry Local SDK** | Python, JavaScript atau C# SDK dipasang ([Bahagian 2](part2-foundry-local-sdk.md)) |
 | **Model panggilan alat** | qwen2.5-0.5b (akan dimuat turun secara automatik) |
 
 ---
 
 ## Latihan
 
-### Latihan 1 — Memahami Aliran Panggilan Alat
+### Latihan 1 — Fahami Aliran Panggilan Alat
 
-Sebelum menulis kod, kaji rajah urutan berikut:
+Sebelum menulis kod, teliti rajah jujukan ini:
 
-![Tool-calling sequence diagram](../../../images/tool-calling-sequence.svg)
+![Rajah jujukan panggilan alat](../../../images/tool-calling-sequence.svg)
 
 **Pemerhatian utama:**
 
-1. Anda menentukan alat dahulu sebagai objek Skema JSON
-2. Respons model mengandungi `tool_calls` bukannya kandungan biasa
-3. Setiap panggilan alat mempunyai `id` unik yang anda mesti rujuk semasa mengembalikan hasil
-4. Model melihat semua mesej sebelumnya *dan* hasil alat semasa menghasilkan jawapan akhir
-5. Berbilang panggilan alat boleh berlaku dalam satu respons
+1. Anda mentakrifkan alat terlebih dahulu sebagai objek JSON Schema
+2. Respons model mengandungi `tool_calls` dan bukannya kandungan biasa
+3. Setiap panggilan alat mempunyai `id` unik yang perlu anda rujuk apabila mengembalikan hasil
+4. Model melihat semua mesej terdahulu *serta* hasil alat semasa menjana jawapan akhir
+5. Beberapa panggilan alat boleh berlaku dalam satu respons
 
-> **Perbincangan:** Kenapa model memulangkan panggilan alat dan bukan melaksanakan fungsi secara langsung? Apakah kelebihan keselamatan yang ia berikan?
+> **Perbincangan:** Mengapakah model mengembalikan panggilan alat dan bukannya melaksanakan fungsi secara langsung? Apakah kelebihan keselamatan yang diberikan?
 
 ---
 
-### Latihan 2 — Menentukan Skema Alat
+### Latihan 2 — Mentakrifkan Skema Alat
 
-Alat ditentukan menggunakan format panggilan fungsi OpenAI yang standard. Setiap alat perlu:
+Alat ditakrifkan menggunakan format panggilan fungsi OpenAI standard. Setiap alat memerlukan:
 
 - **`type`**: Sentiasa `"function"`
-- **`function.name`**: Nama fungsi yang menggambarkan (contoh `get_weather`)
-- **`function.description`**: Penerangan jelas — model gunakan ini untuk menentukan bila perlu memanggil alat
-- **`function.parameters`**: Objek Skema JSON yang menerangkan argumen yang dijangka
+- **`function.name`**: Nama fungsi yang deskriptif (cth. `get_weather`)
+- **`function.description`**: Perihalan yang jelas — model menggunakannya untuk menentukan masa alat perlu dipanggil
+- **`function.parameters`**: Objek JSON Schema yang menerangkan argumen yang dijangka
 
 ```json
 {
@@ -127,16 +119,18 @@ Alat ditentukan menggunakan format panggilan fungsi OpenAI yang standard. Setiap
 }
 ```
 
-> **Amalan terbaik untuk penerangan alat:**
-> - Jadi spesifik: "Dapatkan cuaca semasa untuk bandar tertentu" lebih baik daripada "Dapatkan cuaca"
-> - Terangkan parameter dengan jelas: model membaca penerangan ini untuk mengisi nilai yang betul
-> - Tandakan parameter wajib dan pilihan — ini membantu model menentukan apa yang perlu ditanya
+> **Amalan terbaik untuk perihalan alat:**
+> - Berikan butiran khusus: “Dapatkan cuaca semasa bagi bandar tertentu” lebih baik daripada “Dapatkan cuaca”
+> - Terangkan parameter dengan jelas: model membaca perihalan ini untuk mengisi nilai yang betul
+> - Tandakan parameter yang wajib berbanding pilihan — ini membantu model menentukan perkara yang perlu ditanya
 
 ---
 
 ### Latihan 3 — Jalankan Contoh Panggilan Alat
 
-Setiap contoh bahasa mentakrifkan dua alat (`get_weather` dan `get_population`), menghantar soalan yang mencetuskan penggunaan alat, melaksanakan alat secara tempatan, dan mengembalikan hasil untuk jawapan akhir.
+Setiap sampel bahasa mentakrifkan dua alat (`get_weather` dan `get_population`), menghantar soalan yang mungkin mencetuskan penggunaan alat, melaksanakan alat yang diminta secara setempat, dan menghantar hasilnya semula untuk mendapatkan jawapan akhir.
+
+Alat sampel mengembalikan **data simulasi**: cuaca ditetapkan secara kod dan nilai populasi diambil daripada jadual carian kecil. Alat ini tidak menghubungi perkhidmatan cuaca atau mendapatkan maklumat masa nyata. Model juga mungkin memilih untuk tidak menggunakan alat, mengembalikan respons kosong atau memberikan jawapan akhir yang tidak tepat. Oleh itu, bandingkan jawapannya dengan hasil alat yang dipaparkan. Permintaan fungsi yang dicetak sebagai teks biasa bukan panggilan alat berstruktur dan tidak akan dilaksanakan oleh sampel.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
@@ -159,22 +153,25 @@ pip install -r requirements.txt
 python foundry-local-tool-calling.py
 ```
 
-**Output dijangka:**
+> **Penyelesaian masalah:** Pada Windows, jika output yang diubah hala mencetuskan `UnicodeEncodeError`, jalankan `$env:PYTHONIOENCODING = "utf-8"` dalam PowerShell sebelum memulakan sampel.
+
+**Output yang dijangka:**
 ```
-Starting Foundry Local service...
+Initializing Foundry Local...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({'city': 'London'})
+  Tool result: {"city": "London", "temperature": "18\u00b0C", "condition": "Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Penerangan kod** (`python/foundry-local-tool-calling.py`):
+**Panduan kod** (`python/foundry-local-tool-calling.py`):
 
 ```python
-# Takrifkan alatan sebagai senarai skema fungsi
+# Define tools as a list of function schemas
 tools = [
     {
         "type": "function",
@@ -192,7 +189,7 @@ tools = [
     }
 ]
 
-# Hantar dengan alatan — model mungkin mengembalikan panggilan_alatan dan bukan kandungan
+# Send with tools — the model may return tool_calls instead of content
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -200,9 +197,9 @@ response = client.chat.completions.create(
     tool_choice="auto",
 )
 
-# Periksa jika model mahu memanggil alat
+# Check if the model wants to call a tool
 if response.choices[0].message.tool_calls:
-    # Laksanakan alat dan hantar keputusan kembali
+    # Execute the tool and send the result back
     ...
 ```
 
@@ -222,36 +219,33 @@ npm install
 node foundry-local-tool-calling.mjs
 ```
 
-**Output dijangka:**
+**Output yang dijangka:**
 ```
 Starting Foundry Local service...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Penerangan kod** (`javascript/foundry-local-tool-calling.mjs`):
+**Panduan kod** (`javascript/foundry-local-tool-calling.mjs`):
 
-Contoh ini menggunakan `ChatClient` asli Foundry Local SDK dan bukan OpenAI SDK, memperlihatkan kemudahan kaedah `createChatClient()`:
+Foundry Local SDK memuatkan model dan memulakan perkhidmatan setempat. Sampel menghantar `model.id` sebagai `modelId` kepada pembantu, yang menggunakan OpenAI SDK untuk menghantar mesej dan takrifan alat:
 
 ```javascript
-// Dapatkan ChatClient terus dari objek model
-const chatClient = model.createChatClient();
-
-// Hantar dengan alat — ChatClient mengendalikan format yang serasi dengan OpenAI
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// Periksa panggilan alat
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // Laksanakan alat dan hantar hasil kembali
-    ...
-}
 ```
+
+Selebihnya sampel menyemak `assistantMessage.tool_calls`, menjalankan setiap fungsi setempat yang diminta dan menghantar hasilnya semula kepada model. Output berbeza mengikut model dan larian; sahkan jawapan akhir dengan hasil alat.
 
 </details>
 
@@ -269,7 +263,7 @@ dotnet restore
 dotnet run toolcall
 ```
 
-**Output dijangka:**
+**Output yang dijangka:**
 ```
 Starting Foundry Local service...
 Loading model: qwen2.5-0.5b...
@@ -277,14 +271,15 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18\u00B0C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Penerangan kod** (`csharp/ToolCalling.cs`):
+**Panduan kod** (`csharp/ToolCalling.cs`):
 
-C# menggunakan pembantu `ChatTool.CreateFunctionTool` untuk menentukan alat:
+C# menggunakan pembantu `ChatTool.CreateFunctionTool` untuk mentakrifkan alat:
 
 ```csharp
 ChatTool getWeatherTool = ChatTool.CreateFunctionTool(
@@ -317,7 +312,7 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 
 ### Latihan 4 — Aliran Perbualan Panggilan Alat
 
-Memahami struktur mesej adalah penting. Berikut adalah aliran lengkap, menunjukkan tatasusunan `messages` pada setiap peringkat:
+Memahami struktur mesej adalah penting. Berikut ialah aliran lengkap yang menunjukkan `messages` tatasusunan pada setiap peringkat:
 
 **Peringkat 1 — Permintaan awal:**
 ```json
@@ -327,7 +322,7 @@ Memahami struktur mesej adalah penting. Berikut adalah aliran lengkap, menunjukk
 ]
 ```
 
-**Peringkat 2 — Model membalas dengan `tool_calls` (bukan kandungan):**
+**Peringkat 2 — Model membalas dengan tool_calls (dan bukannya kandungan):**
 ```json
 {
   "role": "assistant",
@@ -360,16 +355,16 @@ Memahami struktur mesej adalah penting. Berikut adalah aliran lengkap, menunjukk
 
 **Peringkat 4 — Model menghasilkan jawapan akhir menggunakan hasil alat.**
 
-> **Penting:** `tool_call_id` dalam mesej alat mesti sepadan dengan `id` dari panggilan alat. Ini cara model mengaitkan hasil dengan permintaan.
+> **Penting:** Nilai `tool_call_id` dalam mesej alat mesti sepadan dengan nilai `id` daripada panggilan alat. Inilah cara model memadankan hasil dengan permintaan.
 
 ---
 
-### Latihan 5 — Berbilang Panggilan Alat
+### Latihan 5 — Beberapa Panggilan Alat
 
-Model boleh meminta beberapa panggilan alat dalam satu respons. Cuba ubah mesej pengguna untuk mencetuskan panggilan berganda:
+Model boleh meminta beberapa panggilan alat dalam satu respons. Cuba ubah mesej pengguna untuk mencetuskan beberapa panggilan:
 
 ```python
-# Dalam Python — tukar mesej pengguna:
+# In Python — change the user message:
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Use the provided tools to answer questions."},
     {"role": "user", "content": "What is the weather and population of London?"},
@@ -377,24 +372,24 @@ messages = [
 ```
 
 ```javascript
-// Dalam JavaScript — tukar mesej pengguna:
+// In JavaScript — change the user message:
 const messages = [
   { role: "system", content: "You are a helpful assistant. Use the provided tools to answer questions." },
   { role: "user", content: "What is the weather and population of London?" },
 ];
 ```
 
-Model sepatutnya memulangkan dua `tool_calls` — satu untuk `get_weather` dan satu untuk `get_population`. Kod anda sudah mengendalikan ini kerana ia melalui semua panggilan alat.
+Model mungkin mengembalikan dua `tool_calls` — satu untuk `get_weather` dan satu untuk `get_population`. Sampel mengendalikan beberapa panggilan dengan mengulanginya, tetapi model mungkin memilih untuk membuat lebih sedikit panggilan atau menjawab secara langsung.
 
-> **Cuba:** Ubah mesej pengguna dan jalankan contoh semula. Adakah model memanggil kedua-dua alat?
+> **Cuba:** Ubah mesej pengguna dan jalankan sampel sekali lagi. Adakah model memanggil kedua-dua alat?
 
 ---
 
-### Latihan 6 — Tambah Alat Sendiri
+### Latihan 6 — Tambahkan Alat Anda Sendiri
 
-Kembangkan salah satu contoh dengan alat baru. Contohnya, tambah alat `get_time`:
+Kembangkan salah satu sampel dengan alat baharu. Contohnya, tambahkan alat `get_time` :
 
-1. Tentukan skema alat:
+1. Takrifkan skema alat:
 ```json
 {
   "type": "function",
@@ -415,67 +410,46 @@ Kembangkan salah satu contoh dengan alat baru. Contohnya, tambah alat `get_time`
 }
 ```
 
-2. Tambah logik pelaksanaan:
+2. Tambahkan logik pelaksanaan:
 ```python
 # Python
 def execute_tool(name, arguments):
     if name == "get_time":
         city = arguments.get("city", "Unknown")
-        # Dalam aplikasi sebenar, gunakan perpustakaan zon masa
+        # In a real app, use a timezone library
         return json.dumps({"city": city, "time": "14:30 GMT"})
-    # ... alat sedia ada ...
+    # ... existing tools ...
 ```
 
-3. Tambah alat ke dalam tatasusunan `tools` dan uji dengan soalan: "Berapakah masa di Tokyo?"
+3. Tambahkan alat itu pada tatasusunan `tools` dan uji dengan: “Pukul berapakah sekarang di Tokyo?”
 
-> **Cabaran:** Tambah alat yang melakukan pengiraan, seperti `convert_temperature` yang menukarkan antara Celsius dan Fahrenheit. Uji dengan soalan: "Tukar 100°F ke Celsius."
+> **Cabaran:** Tambahkan alat untuk melakukan pengiraan, seperti alat `convert_temperature` yang menukar antara Celsius dengan Fahrenheit. Uji dengan: “Tukarkan 100°F kepada Celsius.”
 
 ---
 
-### Latihan 7 — Panggilan Alat dengan ChatClient SDK (JavaScript)
+### Latihan 7 — Bandingkan klien panggilan alat setempat
 
-Contoh JavaScript sudah menggunakan `ChatClient` asli SDK berbanding OpenAI SDK. Ini ciri kemudahan yang menghilangkan keperluan membina klien OpenAI sendiri:
+Sampel Python dan JavaScript menggunakan OpenAI SDK dengan titik akhir REST setempat Foundry Local. Foundry Local SDK turut menyediakan API sesi natif yang tidak memerlukan klien HTTP.
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// ChatClient dicipta terus dari objek model
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// completeChat menerima alat sebagai parameter kedua
-const response = await chatClient.completeChat(messages, tools);
-```
-
-Bandingkan dengan pendekatan Python yang menggunakan OpenAI SDK secara jelas:
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-Kedua-dua corak adalah sah. `ChatClient` lebih mudah; OpenAI SDK memberikan akses penuh kepada semua parameter OpenAI.
-
-> **Cuba:** Ubah contoh JavaScript untuk menggunakan OpenAI SDK dan bukannya `ChatClient`. Anda perlu `import OpenAI from "openai"` dan bina klien dengan titik hujung daripada `manager.urls[0]`.
+Bandingkan gelung permintaan dan hasil alat dalam sampel dengan contoh JavaScript dalam [Gunakan panggilan alat dengan Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local). Dalam kedua-dua pendekatan, aplikasi anda mengendalikan fungsi yang diminta dan mengembalikan hasilnya kepada model.
 
 ---
 
 ### Latihan 8 — Memahami tool_choice
 
-Parameter `tool_choice` mengawal sama ada model *mesti* menggunakan alat atau boleh memilih secara bebas:
+Parameter `tool_choice` meminta cara model patut menggunakan alat:
 
 | Nilai | Tingkah laku |
-|-------|--------------|
-| `"auto"` | Model menentukan sama ada memanggil alat (lalai) |
-| `"none"` | Model tidak akan memanggil sebarang alat walaupun disediakan |
-| `"required"` | Model mesti memanggil sekurang-kurangnya satu alat |
-| `{"type": "function", "function": {"name": "get_weather"}}` | Model mesti memanggil alat yang ditentukan |
+|-------|-----------|
+| `"auto"` | Model menentukan sama ada hendak memanggil alat (lalai) |
+| `"none"` | Model tidak akan memanggil sebarang alat, walaupun alat disediakan |
+| `"required"` | Minta sekurang-kurangnya satu panggilan alat (usaha terbaik) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | Minta alat yang dinamakan (usaha terbaik) |
 
-Cuba setiap pilihan dalam contoh Python:
+Cuba setiap pilihan dalam sampel Python:
 
 ```python
-# Paksa model untuk memanggil get_weather
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -484,42 +458,42 @@ response = client.chat.completions.create(
 )
 ```
 
-> **Nota:** Tidak semua pilihan `tool_choice` disokong oleh setiap model. Jika model tidak menyokong `"required"`, mungkin ia mengabaikan tetapan itu dan berkelakuan seperti `"auto"`.
+> **Nota:** Sokongan berbeza mengikut model. Pilihan `"required"` dan fungsi bernama ialah usaha terbaik, jadi sentiasa semak respons untuk melihat sama ada terdapat panggilan alat sebelum memprosesnya.
 
 ---
 
-## Perangkap Biasa
+## Perkara Lazim yang Menjadi Masalah
 
 | Masalah | Penyelesaian |
-|---------|--------------|
-| Model tidak pernah memanggil alat | Pastikan anda menggunakan model yang menyokong panggilan alat (contohnya qwen2.5-0.5b). Semak jadual di atas. |
-| `tool_call_id` tidak sepadan | Sentiasa guna `id` dari respons panggilan alat, bukan nilai keras |
-| Model memulangkan JSON rosak dalam `arguments` | Model lebih kecil kadangkala menghasilkan JSON tidak sah. Bungkus `JSON.parse()` dalam try/catch |
-| Model memanggil alat yang tidak wujud | Tambah pengendali lalai dalam fungsi `execute_tool` anda |
-| Gelung panggilan alat tanpa henti | Tetapkan bilangan maksimum pusingan (contoh: 5) untuk mengelakkan gelung tanpa kawalan |
+|---------|----------|
+| Model tidak pernah memanggil alat | Semak keupayaan panggilan alat model dan cuba gesaan yang memerlukan salah satu alat yang ditakrifkan. |
+| `tool_call_id` tidak sepadan | Sentiasa gunakan nilai `id` daripada respons panggilan alat, bukan nilai yang ditetapkan secara kod |
+| Model mengembalikan JSON tidak sah dalam `arguments` | Model yang lebih kecil kadangkala menghasilkan JSON tidak sah. Balut `JSON.parse()` dalam try/catch |
+| Model memanggil alat yang tidak wujud | Tambahkan pengendali lalai dalam fungsi `execute_tool` anda |
+| Gelung panggilan alat tanpa henti | Tetapkan bilangan pusingan maksimum (cth. 5) untuk mengelakkan gelung tanpa henti |
 
 ---
 
-## Kesimpulan Utama
+## Perkara Penting
 
-1. **Panggilan alat** membolehkan model meminta pelaksanaan fungsi daripada meneka jawapan
-2. Model **tidak pernah melaksanakan kod**; aplikasi anda yang menentukan apa yang dijalankan
-3. Alat ditentukan sebagai objek **Skema JSON** mengikut format panggilan fungsi OpenAI
-4. Perbualan menggunakan **corak berbilang giliran**: pengguna, pembantu (tool_calls), alat (keputusan), pembantu (jawapan akhir)
-5. Sentiasa guna **model yang menyokong panggilan alat** (Qwen 2.5, Phi-4-mini)
-6. `createChatClient()` SDK menyediakan cara mudah untuk membuat permintaan panggilan alat tanpa membina klien OpenAI
-
----
-
-Teruskan ke [Bahagian 12: Membangun UI Web untuk Penulis Kreatif Zava](part12-zava-ui.md) untuk menambah antara muka berasaskan pelayar kepada saluran multi-agen dengan penstriman masa nyata.
+1. **Panggilan alat** membolehkan model meminta pelaksanaan fungsi dan bukannya meneka jawapan
+2. Model **tidak pernah melaksanakan kod**; aplikasi anda menentukan perkara yang hendak dijalankan
+3. Alat ditakrifkan sebagai objek **JSON Schema** mengikut format panggilan fungsi OpenAI
+4. Perbualan menggunakan corak **berbilang giliran**: pengguna, kemudian pembantu (tool_calls), kemudian alat (hasil), kemudian jawapan akhir (pembantu)
+5. Sentiasa pastikan bahawa **model dan varian**.
+6. yang anda pilih menyokong panggilan alat. Gunakan titik akhir setempat yang serasi dengan OpenAI atau API sesi natif SDK untuk menghantar permintaan panggilan alat
 
 ---
 
-[← Bahagian 10: Model Tersuai](part10-custom-models.md) | [Bahagian 12: UI Penulis Zava →](part12-zava-ui.md)
+Teruskan ke [Bahagian 12: Membina UI Web untuk Zava Creative Writer](part12-zava-ui.md) untuk menambahkan bahagian hadapan berasaskan pelayar pada saluran paip berbilang ejen dengan penstriman masa nyata.
+
+---
+
+[← Bahagian 10: Model Tersuai](part10-custom-models.md) | [Bahagian 12: UI Zava Writer →](part12-zava-ui.md)
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Penafian**:  
-Dokumen ini telah diterjemahkan menggunakan perkhidmatan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Walaupun kami berusaha untuk ketepatan, sila maklum bahawa terjemahan automatik mungkin mengandungi kesilapan atau ketidaktepatan. Dokumen asal dalam bahasa asalnya harus dianggap sebagai sumber yang sahih. Untuk maklumat penting, terjemahan profesional oleh manusia adalah disyorkan. Kami tidak bertanggungjawab atas sebarang salah faham atau salah tafsir yang timbul daripada penggunaan terjemahan ini.
+**Penafian**:
+Dokumen ini telah diterjemahkan menggunakan perkhidmatan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Walaupun kami berusaha untuk ketepatan, sila ambil maklum bahawa terjemahan automatik mungkin mengandungi kesilapan atau ketidaktepatan. Dokumen asal dalam bahasa asalnya harus dianggap sebagai sumber yang sahih. Untuk maklumat penting, terjemahan oleh manusia profesional adalah disyorkan. Kami tidak bertanggungjawab terhadap sebarang salah faham atau salah tafsir yang timbul daripada penggunaan terjemahan ini.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

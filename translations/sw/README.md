@@ -2,22 +2,22 @@
   <img src="https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg" alt="Foundry Local" width="280" />
 </p>
 
-# Warsha ya Foundry Local - Jenga Programu za AI Kwenye Kifaa
+# Warsha ya Foundry Local - Tengeneza Programu za AI kwenye Kifaa Chako
 
-Warsha ya vitendo ya kuendesha mifano ya lugha kwenye mashine yako mwenyewe na kujenga programu zenye akili kwa kutumia [Foundry Local](https://foundrylocal.ai) na [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
+Warsha ya vitendo ya kutumia miundo ya lugha kwenye kompyuta yako na kutengeneza programu mahiri kwa kutumia [Foundry Local](https://foundrylocal.ai) na [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
 
-> **Foundry Local ni nini?** Foundry Local ni mazingira nyepesi ya kuendesha yanayokuruhusu kupakua, kusimamia, na kuhudumia mifano ya lugha kwa kabisa kwenye vifaa vyako. Inatoa **API inayolingana na OpenAI** hivyo chombo chochote au SDK kinachozungumza OpenAI kinaweza kuunganishwa - hakihitaji akaunti ya wingu.
+> **Foundry Local ni nini?** Foundry Local ni mfumo mwepesi wa uendeshaji unaokuwezesha kupakua, kudhibiti na kutoa miundo ya lugha kwenye maunzi yako yote. Hutoa **API inayooana na OpenAI** ili zana au SDK yoyote inayotumia OpenAI iweze kuunganishwa - bila kuhitaji akaunti ya wingu.
 
-### 🌐 Msaada wa Lugha Nyingi
+### 🌐 Usaidizi wa Lugha Nyingi
 
-#### Inatangiwa kupitia Kitendo cha GitHub (Kiotomatiki & Daima Kinasasishwa)
+#### Inatumika kupitia GitHub Action (Kiotomatiki na Husasishwa Kila Wakati)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabic](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgarian](../bg/README.md) | [Burmese (Myanmar)](../my/README.md) | [Chinese (Simplified)](../zh-CN/README.md) | [Chinese (Traditional, Hong Kong)](../zh-HK/README.md) | [Chinese (Traditional, Macau)](../zh-MO/README.md) | [Chinese (Traditional, Taiwan)](../zh-TW/README.md) | [Croatian](../hr/README.md) | [Czech](../cs/README.md) | [Danish](../da/README.md) | [Dutch](../nl/README.md) | [Estonian](../et/README.md) | [Finnish](../fi/README.md) | [French](../fr/README.md) | [German](../de/README.md) | [Greek](../el/README.md) | [Hebrew](../he/README.md) | [Hindi](../hi/README.md) | [Hungarian](../hu/README.md) | [Indonesian](../id/README.md) | [Italian](../it/README.md) | [Japanese](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korean](../ko/README.md) | [Lithuanian](../lt/README.md) | [Malay](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian Pidgin](../pcm/README.md) | [Norwegian](../no/README.md) | [Persian (Farsi)](../fa/README.md) | [Polish](../pl/README.md) | [Portuguese (Brazil)](../pt-BR/README.md) | [Portuguese (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romanian](../ro/README.md) | [Russian](../ru/README.md) | [Serbian (Cyrillic)](../sr/README.md) | [Slovak](../sk/README.md) | [Slovenian](../sl/README.md) | [Spanish](../es/README.md) | [Swahili](./README.md) | [Swedish](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkish](../tr/README.md) | [Ukrainian](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamese](../vi/README.md)
+[Kiarabu](../ar/README.md) | [Kibengali](../bn/README.md) | [Kibulgaria](../bg/README.md) | [Kiburma (Myanmar)](../my/README.md) | [Kichina (Kilichorahisishwa)](../zh-CN/README.md) | [Kichina (Cha Jadi, Hong Kong)](../zh-HK/README.md) | [Kichina (Cha Jadi, Macau)](../zh-MO/README.md) | [Kichina (Cha Jadi, Taiwan)](../zh-TW/README.md) | [Kikroeshia](../hr/README.md) | [Kicheki](../cs/README.md) | [Kidenmaki](../da/README.md) | [Kiholanzi](../nl/README.md) | [Kiestonia](../et/README.md) | [Kifini](../fi/README.md) | [Kifaransa](../fr/README.md) | [Kijerumani](../de/README.md) | [Kigiriki](../el/README.md) | [Kiebrania](../he/README.md) | [Kihindi](../hi/README.md) | [Kihungaria](../hu/README.md) | [Kiindonesia](../id/README.md) | [Kiitaliano](../it/README.md) | [Kijapani](../ja/README.md) | [Kikannada](../kn/README.md) | [Kikambodia](../km/README.md) | [Kikorea](../ko/README.md) | [Kilithuania](../lt/README.md) | [Kimalei](../ms/README.md) | [Kimalayalam](../ml/README.md) | [Kimarathi](../mr/README.md) | [Kinepali](../ne/README.md) | [Pidgin ya Nigeria](../pcm/README.md) | [Kinorwe](../no/README.md) | [Kiajemi (Kiajemi)](../fa/README.md) | [Kipolandi](../pl/README.md) | [Kireno (Brazili)](../pt-BR/README.md) | [Kireno (Ureno)](../pt-PT/README.md) | [Kipunjabi (Gurmukhi)](../pa/README.md) | [Kiromania](../ro/README.md) | [Kirusi](../ru/README.md) | [Kiserbia (Kisiriliki)](../sr/README.md) | [Kislovakia](../sk/README.md) | [Kislovenia](../sl/README.md) | [Kihispania](../es/README.md) | [Kiswahili](./README.md) | [Kiswidi](../sv/README.md) | [Kitagalogi (Kifilipino)](../tl/README.md) | [Kitamili](../ta/README.md) | [Kitelugu](../te/README.md) | [Kithai](../th/README.md) | [Kituruki](../tr/README.md) | [Kiukraini](../uk/README.md) | [Kiurdu](../ur/README.md) | [Kivietinamu](../vi/README.md)
 
-> **Unapendelea Kwenye Nakala Mitaa?**
+> **Ungependa Kuiga Hifadhi Kwenye Kompyuta Yako?**
 >
-> Rejesta hii inajumuisha tafsiri za lugha zaidi ya 50 ambayo huongeza sana ukubwa wa kupakua. Ili kunakili bila tafsiri, tumia sparse checkout:
+> Hifadhi hii ina tafsiri za lugha zaidi ya 50, jambo linaloongeza sana ukubwa wa upakuaji. Ili kuiga bila tafsiri, tumia sparse checkout:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -33,7 +33,7 @@ Warsha ya vitendo ya kuendesha mifano ya lugha kwenye mashine yako mwenyewe na k
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Hii inakupa kila kitu unachohitaji kukamilisha kozi kwa upakuaji wa kasi zaidi.
+> Hii inakupa kila kitu kinachohitajika kukamilisha kozi kwa upakuaji wa haraka zaidi.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ---
@@ -44,48 +44,48 @@ Mwisho wa warsha hii utaweza:
 
 | # | Lengo |
 |---|-----------|
-| 1 | Sakinisha Foundry Local na usimamishe mifano kwa CLI |
-| 2 | Shuuru API ya SDK ya Foundry Local kwa usimamizi wa mifano kwa mpango |
-| 3 | Unganisha kwenye seva la inference la ndani kwa kutumia SDK za Python, JavaScript, na C# |
-| 4 | Jenga mnyororo wa Matengenezo ya Ukuaji wa Uzalishaji (RAG) unaosimamia majibu kwa data yako mwenyewe |
-| 5 | Tengeneza mawakala wa AI wenye maelekezo ya kudumu na utu wa matumizi |
-| 6 | Ratibu mtiririko wa kazi wa mawakala wengi na mizunguko ya maoni |
-| 7 | Chunguza programu ya uzalishaji wa daraja la juu - Mwandishi wa Ubunifu wa Zava |
-| 8 | Jenga mfumo wa tathmini kwa kutumia seti za dhahabu na alama za LLM kama hakimu |
-| 9 | Andika sauti kwa maandishi kwa Whisper - hotuba-kwa-maandishi kwenye kifaa kwa kutumia SDK ya Foundry Local |
-| 10 | Kusanya na endesha mifano maalum au ya Hugging Face kwa ONNX Runtime GenAI na Foundry Local |
-| 11 | Wezesha mifano ya ndani kupiga simu za nje kwa mtindo wa kuitwa kwa zana |
-| 12 | Jenga muonekano wa kivinjari kwa Mwandishi wa Ubunifu wa Zava kwa mtiririko wa moja kwa moja |
+| 1 | Kusakinisha Foundry Local na kudhibiti miundo kwa kutumia CLI |
+| 2 | Kumudu API ya Foundry Local SDK kwa ajili ya usimamizi wa miundo kupitia programu |
+| 3 | Kuunganisha kwenye seva ya uelekezaji hitimisho ya ndani kwa kutumia Python, JavaScript na C# SDK |
+| 4 | Kutengeneza mfumo wa Uzalishaji Ulioongezewa kwa Urejeshaji (RAG) unaoweka majibu kwenye muktadha wa data yako mwenyewe |
+| 5 | Kutengeneza mawakala wa AI wenye maagizo na haiba zinazodumu |
+| 6 | Kupanga mtiririko wa kazi wa mawakala wengi wenye mizunguko ya mrejesho |
+| 7 | Kuchunguza programu ya mwisho ya matumizi halisi - Zava Creative Writer |
+| 8 | Kutengeneza mifumo ya tathmini kwa kutumia seti za data za marejeo na ukadiriaji wa LLM-as-judge |
+| 9 | Kunakili sauti kwa Whisper - kubadilisha matamshi kuwa maandishi kwenye kifaa kwa kutumia Foundry Local SDK |
+| 10 | Kukompaili na kuendesha miundo maalum au ya Hugging Face kwa kutumia ONNX Runtime GenAI na Foundry Local |
+| 11 | Kuwezesha miundo ya ndani kuita vitendaji vya nje kwa kutumia muundo wa kuita zana |
+| 12 | Kutengeneza kiolesura cha mtumiaji cha kivinjari kwa Zava Creative Writer chenye utiririshaji wa wakati halisi |
 
 ---
 
-## Masharti
+## Masharti ya Awali
 
 | Sharti | Maelezo |
 |-------------|---------|
-| **Vifaa** | Angalau 8 GB RAM (16 GB inashauriwa); CPU yenye uwezo wa AVX2 au GPU inayoungwa mkono |
-| **Mfumo wa Uendeshaji** | Windows 10/11 (x64/ARM), Windows Server 2025, au macOS 13+ |
-| **CLI ya Foundry Local** | Sakinisha kupitia `winget install Microsoft.FoundryLocal` (Windows) au `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Angalia [mwongozo wa kuanza](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) kwa maelezo. |
-| **Runtime ya Lugha** | **Python 3.9+** na/au **.NET 9.0+** na/au **Node.js 18+** |
-| **Git** | Kwa kunakili rejesta hii |
+| **Maunzi** | Mahitaji hutofautiana kulingana na modeli na mtoa huduma wa utekelezaji; hakikisha kuna kumbukumbu na nafasi ya diski ya kutosha kwa lahaja iliyochaguliwa. |
+| **Mfumo wa uendeshaji** | Windows, macOS kwenye Apple silicon, au Linux inayotumika. Tazama [majukwaa yanayotumika](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
+| **Foundry Local CLI** | Sakinisha kupitia `winget install Microsoft.FoundryLocal` (Windows) au `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Tazama [marejeleo ya CLI](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) na [matoleo](https://github.com/microsoft/Foundry-Local/releases) kwa maelezo ya usakinishaji. |
+| **Mazingira ya lugha** | **Python 3.11–3.14**, **.NET 10 SDK**, au **Node.js 22+**, kulingana na mkondo uliochagua |
+| **Git** | Kwa ajili ya kuiga hifadhi hii |
 
 ---
 
-## Jinsi ya Kuanzisha
+## Kuanza
 
 ```bash
-# 1. Nakili hifadhidata
-git clone https://github.com/microsoft-foundry/foundry-local-lab.git
-cd foundry-local-lab
+# 1. Clone the repository
+git clone https://github.com/microsoft-foundry/Foundry-Local-Lab.git
+cd Foundry-Local-Lab
 
-# 2. Thibitisha Foundry Local imewekwa
-foundry model list              # Orodhesha mifano iliyopo
-foundry model run phi-3.5-mini  # Anza mazungumzo ya kuingiliana
+# 2. Verify Foundry Local is installed
+foundry model list              # List available models
+foundry run phi-3.5-mini        # Start an interactive chat
 
-# 3. Chagua njia ya lugha yako (angalia kiwanda cha Sehemu ya 2 kwa usanidi kamili)
+# 3. Choose your language track (see Part 2 lab for full setup)
 ```
 
-| Lugha | Anza Haraka |
+| Lugha | Mwanzo wa Haraka |
 |----------|-------------|
 | **Python** | `cd python && pip install -r requirements.txt && python foundry-local.py` |
 | **C#** | `cd csharp && dotnet run` |
@@ -95,26 +95,26 @@ foundry model run phi-3.5-mini  # Anza mazungumzo ya kuingiliana
 
 ## Sehemu za Warsha
 
-### Sehemu ya 1: Kuanzisha na Foundry Local
+### Sehemu ya 1: Kuanza na Foundry Local
 
 **Mwongozo wa maabara:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
 
-- Foundry Local ni nini na jinsi inavyofanya kazi
+- Foundry Local ni nini na inavyofanya kazi
 - Kusakinisha CLI kwenye Windows na macOS
-- Kuchunguza mifano - orodha, kupakua, kuendesha
-- Kuelewa majina ya kifupi ya mifano na bandari zinazobadilika
+- Kuchunguza miundo - kuorodhesha, kupakua, kuendesha
+- Kuelewa lakabu za modeli na milango inayobadilika
 
 ---
 
-### Sehemu ya 2: Ukingo wa SDK wa Foundry Local
+### Sehemu ya 2: Uchambuzi wa Kina wa Foundry Local SDK
 
 **Mwongozo wa maabara:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
 
-- Kwa nini kutumia SDK badala ya CLI kwa maendeleo ya programu
-- Marejeleo kamili ya API ya SDK kwa Python, JavaScript, na C#
-- Usimamizi wa huduma, kuvinjari orodha, mizunguko ya maisha ya mfano (pakua, chomeka, toa)
-- Mifumo ya kuanza haraka: kujenga Python, JavaScript `init()`, C# `CreateAsync()`
-- Metadata ya `FoundryModelInfo`, majina ya kifupi, na mchaguzi wa modeli bora kwa vifaa
+- Kwa nini utumie SDK badala ya CLI unapotengeneza programu
+- Miundo ya sasa ya SDK kwa Python, JavaScript na C#
+- Usimamizi wa huduma, kuvinjari katalogi, mzunguko wa maisha wa modeli (kupakua, kupakia, kuondoa)
+- Miundo ya kuanza haraka: Python `initialize()`, JavaScript `create()`, C# `CreateAsync()`
+- Metadata ya modeli, lakabu na uteuzi wa lahaja kulingana na maunzi
 
 ---
 
@@ -122,32 +122,32 @@ foundry model run phi-3.5-mini  # Anza mazungumzo ya kuingiliana
 
 **Mwongozo wa maabara:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
 
-- Kuunganisha na Foundry Local kutoka Python, JavaScript, na C#
-- Kutumia SDK ya Foundry Local kusimamia huduma kwa mpango
-- Mkondo wa mazungumzo ya moja kwa moja kwa API inayolingana na OpenAI
+- Kuunganisha na Foundry Local kutoka Python, JavaScript na C#
+- Kutumia Foundry Local SDK kudhibiti huduma kupitia programu
+- Kutiririsha ukamilishaji wa gumzo kupitia API inayooana na OpenAI
 - Marejeleo ya mbinu za SDK kwa kila lugha
 
-**Mifano ya Kanuni:**
+**Mifano ya msimbo:**
 
 | Lugha | Faili | Maelezo |
 |----------|------|-------------|
-| Python | `python/foundry-local.py` | Mazungumzo ya mto wa msingi |
-| C# | `csharp/BasicChat.cs` | Mazungumzo ya mto na .NET |
-| JavaScript | `javascript/foundry-local.mjs` | Mazungumzo ya mto na Node.js |
+| Python | `python/foundry-local.py` | Gumzo la msingi linalotiririshwa |
+| C# | `csharp/BasicChat.cs` | Gumzo linalotiririshwa kwa kutumia .NET |
+| JavaScript | `javascript/foundry-local.mjs` | Gumzo linalotiririshwa kwa Node.js |
 
 ---
 
-### Sehemu ya 4: Utoaji wa Maarifa (RAG)
+### Sehemu ya 4: Uzalishaji Ulioongezewa kwa Urejeshaji (RAG)
 
 **Mwongozo wa maabara:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
 
 - RAG ni nini na kwa nini ni muhimu
-- Kujenga msingi wa maarifa ndani ya kumbukumbu
-- Urejeshaji wa maneno muhimu kwa alama
-- Kuunda maelekezo ya mfumo yaliyo na msingi
-- Kuendesha mnyororo kamili wa RAG kwenye kifaa
+- Kutengeneza hifadhi ya maarifa kwenye kumbukumbu
+- Urejeshaji kwa kulinganisha maneno muhimu na ukadiriaji
+- Kutunga vidokezo vya mfumo vilivyowekwa kwenye muktadha
+- Kuendesha mfumo kamili wa RAG kwenye kifaa
 
-**Mifano ya Kanuni:**
+**Mifano ya msimbo:**
 
 | Lugha | Faili |
 |----------|------|
@@ -157,74 +157,74 @@ foundry model run phi-3.5-mini  # Anza mazungumzo ya kuingiliana
 
 ---
 
-### Sehemu ya 5: Kujenga Wakala wa AI
+### Sehemu ya 5: Kutengeneza Mawakala wa AI
 
 **Mwongozo wa maabara:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
 
-- Wakafu wa AI ni nini (tofa mtu moja kwa moja wa LLM)
-- Mfumo wa ChatAgent na Microsoft Agent Framework
-- Maelekezo ya mfumo, utu wa mawakala, na mazungumzo ya mizunguko mingi
-- Matokeo yaliyo na muundo (JSON) kutoka kwa mawakala
+- Wakala wa AI ni nini (ikilinganishwa na wito ghafi wa LLM)
+- Muundo wa `ChatAgent` na Microsoft Agent Framework
+- Maagizo ya mfumo, haiba na mazungumzo ya zamu nyingi
+- Matokeo yaliyopangwa (JSON) kutoka kwa mawakala
 
-**Mifano ya Kanuni:**
+**Mifano ya msimbo:**
 
 | Lugha | Faili | Maelezo |
 |----------|------|-------------|
-| Python | `python/foundry-local-with-agf.py` | Wakafu mmoja na Agent Framework |
-| C# | `csharp/SingleAgent.cs` | Wakafu mmoja (mfumo wa ChatAgent) |
-| JavaScript | `javascript/foundry-local-with-agent.mjs` | Wakafu mmoja (mfumo wa ChatAgent) |
+| Python | `python/foundry-local-with-agf.py` | Wakala mmoja kwa kutumia Agent Framework |
+| C# | `csharp/SingleAgent.cs` | Wakala mmoja (muundo wa ChatAgent) |
+| JavaScript | `javascript/foundry-local-with-agent.mjs` | Wakala mmoja (muundo wa ChatAgent) |
 
 ---
 
-### Sehemu ya 6: Mtiririko wa Kazi wa Wakala Wengi
+### Sehemu ya 6: Mitiririko ya Kazi ya Mawakala Wengi
 
 **Mwongozo wa maabara:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
 
-- Mnyororo wa mawakala wengi: Mtafiti → Mwandishi → Mhariri
-- Uratibu wa mfululizo na mizunguko ya maoni
-- Usaidizi wa usanidi ulio sambazwa na mawasilisho yaliyo na muundo
-- Kubuni mtiririko wako wa mawakala wengi
+- Mifumo ya mawakala wengi: Mtafiti → Mwandishi → Mhariri
+- Upangaji mfuatano na mizunguko ya mrejesho
+- Usanidi wa pamoja na makabidhiano yaliyopangwa
+- Kubuni mtiririko wako wa kazi wa mawakala wengi
 
-**Mifano ya Kanuni:**
+**Mifano ya msimbo:**
 
 | Lugha | Faili | Maelezo |
 |----------|------|-------------|
-| Python | `python/foundry-local-multi-agent.py` | Mnyororo wa mawakala watatu |
-| C# | `csharp/MultiAgent.cs` | Mnyororo wa mawakala watatu |
-| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Mnyororo wa mawakala watatu |
+| Python | `python/foundry-local-multi-agent.py` | Mfumo wa mawakala watatu |
+| C# | `csharp/MultiAgent.cs` | Mfumo wa mawakala watatu |
+| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Mfumo wa mawakala watatu |
 
 ---
 
-### Sehemu ya 7: Mwandishi wa Ubunifu wa Zava - Programu ya Capstone
+### Sehemu ya 7: Zava Creative Writer - Programu ya Mwisho ya Matumizi
 
 **Mwongozo wa maabara:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
 
-- Programu ya mtindo wa uzalishaji yenye mawakala 4 maalum
-- Mnyororo wa mfululizo na mizunguko ya maoni inayosimamiwa na mtathmini
-- Matokeo ya mtiririko, utafutaji wa orodha ya bidhaa, mawasilisho yaliyo na muundo wa JSON
-- Utekelezaji kamili kwa Python (FastAPI), JavaScript (Node.js CLI), na C# (konsoli ya .NET)
+- Programu ya mawakala wengi ya kiwango cha uzalishaji yenye mawakala 4 waliobobea
+- Mfumo mfuatano wenye mizunguko ya mrejesho inayoongozwa na mtathmini
+- Matokeo yanayotiririshwa, utafutaji wa katalogi ya bidhaa, makabidhiano ya JSON yaliyopangwa
+- Utekelezaji kamili katika Python (FastAPI), JavaScript (CLI ya Node.js), na C# (konsoli ya .NET)
 
-**Mifano ya Kanuni:**
+**Mifano ya msimbo:**
 
 | Lugha | Saraka | Maelezo |
 |----------|-----------|-------------|
-| Python | `zava-creative-writer-local/src/api/` | Huduma ya wavuti ya FastAPI na mratibu |
+| Python | `zava-creative-writer-local/src/api/` | Huduma ya wavuti ya FastAPI yenye kipangaji |
 | JavaScript | `zava-creative-writer-local/src/javascript/` | Programu ya CLI ya Node.js |
-| C# | `zava-creative-writer-local/src/csharp/` | Programu ya konsoli ya .NET 9 |
+| C# | `zava-creative-writer-local/src/csharp/` | Programu ya konsoli ya .NET 10 |
 
 ---
 
-### Sehemu ya 8: Maendeleo ya Kutegemea Tathmini
+### Sehemu ya 8: Uendelezaji Unaoongozwa na Tathmini
 
 **Mwongozo wa maabara:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
 
-- Jenga mfumo wa tathmini wa mfumo kwa mawakala wa AI kwa kutumia seti za dhahabu
-- Ukaguzi unaotegemea sheria (urefu, usambazaji wa maneno muhimu, maneno yasiyoruhusiwa) + alama za LLM kama hakimu
-- Ulinganisho sambamba wa aina za maelekezo kwa karatasi za alama jumla
-- Inanukuu mfumo wa mfuatiliaji Zava Editor kutoka Sehemu ya 7 hadi jaribio la nje la mtandao
-- Njia za Python, JavaScript, na C#
+- Tengeneza mfumo wa tathmini wa kimfumo kwa mawakala wa AI kwa kutumia seti za data za marejeo
+- Ukaguzi unaotegemea kanuni (urefu, ufunikaji wa maneno muhimu, istilahi zilizopigwa marufuku) + ukadiriaji wa LLM-as-judge
+- Ulinganisho wa lahaja za vidokezo kando kwa kando kwa kutumia kadi za alama za jumla
+- Hupanua muundo wa wakala wa Zava Editor kutoka Sehemu ya 7 na kuugeuza kuwa seti ya majaribio ya nje ya mtandao
+- Mikondo ya Python, JavaScript na C# tracks
 
-**Mifano ya Kanuni:**
+**Mifano ya msimbo:**
 
 | Lugha | Faili | Maelezo |
 |----------|------|-------------|
@@ -234,94 +234,95 @@ foundry model run phi-3.5-mini  # Anza mazungumzo ya kuingiliana
 
 ---
 
-### Sehemu ya 9: Kutoa Matini kwa Sauti kwa Whisper
+### Sehemu ya 9: Unukuzi wa Sauti kwa Whisper
 
 **Mwongozo wa maabara:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
-- Ubadilishaji wa hotuba-kwa-maandishi ukitumia OpenAI Whisper unaoendesha kwa ndani
-- Usindikaji wa sauti unaolinda faragha - sauti haijiungi na kifaa chako
-- Nyimbo za Python, JavaScript, na C# zikiwa na `client.audio.transcriptions.create()` (Python/JS) na `AudioClient.TranscribeAudioAsync()` (C#)
+
+- Unukuzi wa matamshi kuwa maandishi kwa kutumia OpenAI Whisper inayoendeshwa ndani ya kifaa
+- Uchakataji wa sauti unaotanguliza faragha - sauti haitoki kamwe kwenye kifaa chako
+- Mikondo ya Python, JavaScript na C# tracks; sampuli ya JavaScript hutumia `AudioSession`
 - Inajumuisha faili za sauti za mfano zenye mandhari ya Zava kwa mazoezi ya vitendo
 
 **Mifano ya msimbo:**
 
 | Lugha | Faili | Maelezo |
 |----------|------|-------------|
-| Python | `python/foundry-local-whisper.py` | Ubadilishaji wa sauti kwa kutumia Whisper |
-| C# | `csharp/WhisperTranscription.cs` | Ubadilishaji wa sauti kwa kutumia Whisper |
-| JavaScript | `javascript/foundry-local-whisper.mjs` | Ubadilishaji wa sauti kwa kutumia Whisper |
+| Python | `python/foundry-local-whisper.py` | Unukuzi wa sauti kwa Whisper |
+| C# | `csharp/WhisperTranscription.cs` | Unukuzi wa sauti ya Whisper |
+| JavaScript | `javascript/foundry-local-whisper.mjs` | Unukuzi wa sauti ya Whisper |
 
-> **Kumbuka:** maabara hii inatumia **Foundry Local SDK** kupakua na kupakia mfano wa Whisper kupitia programu, kisha kutuma sauti kwa kituo cha OpenAI kilicho ndani kwa ajili ya ubadilishaji. Mfano wa Whisper (`whisper`) umeorodheshwa kwenye katalo ya Foundry Local na unaendesha kabisa kwenye kifaa chako - hakuna funguo za API za wingu wala upatikanaji wa mtandao unaohitajika.
+> **Kumbuka:** Mifano hutumia Foundry Local SDK kupakua na kupakia modeli ya Whisper, kisha kufanya unukuzi kwa kutumia vipindi asilia vya sauti au wateja. Angalia katalogi ili kuona lakabu za Whisper zinazopatikana. Upakuaji wa modeli unahitaji ufikiaji wa intaneti; ukisiaji hufanyika ndani ya kifaa.
 
 ---
 
-### Sehemu ya 10: Kutumia Mifano Maalum au ya Hugging Face
+### Sehemu ya 10: Kutumia Modeli Maalum au za Hugging Face
 
 **Mwongozo wa maabara:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
 
-- Kuunda mifano ya Hugging Face kwa muundo ulioboreshwa wa ONNX kwa kutumia mtengenezaji wa modeli ya ONNX Runtime GenAI
-- Uundaji maalum kwa vifaa (CPU, NVIDIA GPU, DirectML, WebGPU) na kupunguza ukubwa (int4, fp16, bf16)
-- Kuunda faili za usanidi wa templeti ya mazungumzo kwa Foundry Local
-- Kuongeza mifano iliyoundwa kwenye hifadhidata ya Foundry Local
-- Kuendesha mifano maalum kupitia CLI, REST API, na OpenAI SDK
-- Mfano wa marejeleo: kuunda modeli ya Qwen/Qwen3-0.6B hatua kwa hatua
+- Kukompaila modeli za Hugging Face katika umbizo la ONNX lililoboreshwa kwa kutumia kiunda modeli cha ONNX Runtime GenAI
+- Kukompaila mahususi kwa maunzi (CPU, NVIDIA GPU, DirectML, WebGPU) na upimaji wa kiasi (int4, fp16, bf16)
+- Kuunda faili za usanidi wa violezo vya mazungumzo kwa Foundry Local
+- Kuongeza modeli zilizokompailiwa kwenye akiba ya Foundry Local
+- Kuendesha modeli maalum kupitia CLI, REST API na OpenAI SDK
+- Mfano wa rejea: kukompaila/Qwen3-0.6B kuanzia mwanzo hadi mwisho
 
 ---
 
-### Sehemu ya 11: Kupiga Simu za Zana Kwa Mifano ya Ndani
+### Sehemu ya 11: Kuita Zana kwa Modeli za Ndani
 
 **Mwongozo wa maabara:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
 
-- Kuruhusu mifano ya ndani kupiga simu kwa kazi za nje (kupiga simu kwa zana/kazi)
-- Eleza mbinu za zana kwa kutumia muundo wa kupiga simu wa kazi wa OpenAI
-- Simamia mzungumzo wa multi-turn wa kupiga simu kwa zana
-- Tekeleza simu za zana ndani na rudisha matokeo kwa mfano
-- Chagua mfano sahihi kwa hali za kupiga simu kwa zana (Qwen 2.5, Phi-4-mini)
-- Tumia `ChatClient` ya asili ya SDK kwa kupiga simu za zana (JavaScript)
+- Wezesha modeli za ndani kuita vitendaji vya nje (zana/kuita vitendaji)
+- Fafanua michoro ya zana kwa kutumia umbizo la OpenAI la kuita vitendaji
+- Shughulikia mtiririko wa mazungumzo ya hatua nyingi wa kuita zana
+- Tekeleza miito ya zana ndani ya kifaa na urudishe matokeo kwa modeli
+- Kagua uwezo wa modeli kabla ya kutumia uitiwaji wa zana
+- Tumia wateja wanaooana na OpenAI kwa ajili ya kuita zana
 
 **Mifano ya msimbo:**
 
 | Lugha | Faili | Maelezo |
 |----------|------|-------------|
-| Python | `python/foundry-local-tool-calling.py` | Kupiga simu kwa zana za hali ya hewa/idadi ya watu |
-| C# | `csharp/ToolCalling.cs` | Kupiga simu kwa zana na .NET |
-| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Kupiga simu kwa zana na ChatClient |
+| Python | `python/foundry-local-tool-calling.py` | Kuita zana za hali ya hewa na/zana za idadi ya watu |
+| C# | `csharp/ToolCalling.cs` | Kuita zana kwa .NET |
+| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Kuita zana kwa mteja wa OpenAI |
 
 ---
 
-### Sehemu ya 12: Kujenga UI ya Wavuti kwa Mwandishi wa Ubunifu wa Zava
+### Sehemu ya 12: Kuunda Kiolesura cha Wavuti cha Zava Creative Writer
 
 **Mwongozo wa maabara:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
 
-- Ongeza sehemu ya mbele ya kivinjari kwa Mwandishi wa Ubunifu wa Zava
-- Tumikia UI iliyoshirikiwa kutoka Python (FastAPI), JavaScript (Node.js HTTP), na C# (ASP.NET Core)
-- Tumia usambazaji wa NDJSON kwenye kivinjari kwa kutumia Fetch API na ReadableStream
-- Bango la hali ya wakala hai na usambazaji wa maandishi wa makala kwa wakati halisi
+- Ongeza kiolesura cha mbele kinachotegemea kivinjari kwenye Zava Creative Writer
+- Toa kiolesura cha pamoja kutoka Python (FastAPI), JavaScript (Node.js HTTP), na C# (ASP.NET Core)
+- Tumia NDJSON ya mtiririko kwenye kivinjari kwa Fetch API na ReadableStream
+- Beji za hali ya wakala za moja kwa moja na utiririshaji wa maandishi ya makala kwa wakati halisi
 
-**Msimbo (UI iliyoshirikiwa):**
+**Msimbo (kiolesura cha pamoja):**
 
 | Faili | Maelezo |
 |------|-------------|
-| `zava-creative-writer-local/ui/index.html` | Mpangilio wa ukurasa |
-| `zava-creative-writer-local/ui/style.css` | Mtindo |
-| `zava-creative-writer-local/ui/app.js` | Msomaji wa mto na mantiki ya sasisho la DOM |
+| `zava-creative-writer-local/ui/index.html` | Muundo wa ukurasa |
+| `zava-creative-writer-local/ui/style.css` | Mitindo |
+| `zava-creative-writer-local/ui/app.js` | Mantiki ya kusoma mtiririko na kusasisha DOM |
 
-**Kuongeza upande wa nyuma:**
+**Nyongeza za upande wa nyuma:**
 
 | Lugha | Faili | Maelezo |
 |----------|------|-------------|
-| Python | `zava-creative-writer-local/src/api/main.py` | Imesasishwa kuhudumia UI ya statiki |
-| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Seva mpya ya HTTP inayozunguka mratibu |
+| Python | `zava-creative-writer-local/src/api/main.py` | Imesasishwa ili kutoa kiolesura tuli |
+| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Seva mpya ya HTTP inayofunga orchestrator |
 | C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Mradi mpya wa API ndogo ya ASP.NET Core |
 
 ---
 
-### Sehemu ya 13: Warsha Imeisha
+### Sehemu ya 13: Warsha Imekamilika
 
 **Mwongozo wa maabara:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
 
-- Muhtasari wa kila kitu uliojenga katika sehemu zote 12
-- Mibono zaidi ya kuongeza programu zako
-- Viungo vya rasilimali na nyaraka
+- Muhtasari wa kila kitu ulichojenga katika sehemu zote 12
+- Mawazo zaidi ya kupanua programu zako
+- Viungo vya nyenzo na nyaraka
 
 ---
 
@@ -373,10 +374,10 @@ foundry model run phi-3.5-mini  # Anza mazungumzo ya kuingiliana
 │       │   ├── server.mjs         # HTTP server with UI (Part 12)
 │       │   ├── foundryConfig.mjs
 │       │   └── package.json
-│       ├── csharp/                # .NET 9 console app
+│       ├── csharp/                # .NET 10 console app
 │       │   ├── Program.cs
 │       │   └── ZavaCreativeWriter.csproj
-│       └── csharp-web/            # .NET 9 web API (Part 12)
+│       └── csharp-web/            # .NET 10 web API (Part 12)
 │           ├── Program.cs
 │           └── ZavaCreativeWriterWeb.csproj
 ├── labs/                          # Step-by-step lab guides
@@ -405,16 +406,16 @@ foundry model run phi-3.5-mini  # Anza mazungumzo ya kuingiliana
 
 ---
 
-## Rasilimali
+## Nyenzo
 
-| Rasilimali | Kiungo |
+| Nyenzo | Kiungo |
 |----------|------|
 | Tovuti ya Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 | Katalogi ya modeli | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
-| Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
+| GitHub ya Foundry Local | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
 | Mwongozo wa kuanza | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Marejeleo ya Foundry Local SDK | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Mfumo wa Wakala wa Microsoft | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
+| Marejeo ya Foundry Local SDK | [Microsoft Learn - Marejeo ya SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) |
+| Microsoft Agent Framework | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
 
@@ -422,15 +423,15 @@ foundry model run phi-3.5-mini  # Anza mazungumzo ya kuingiliana
 
 ## Leseni
 
-Nyenzo za warsha hii zinatolewa kwa madhumuni ya elimu.
+Mradi huu umepewa leseni chini ya [leseni ya MIT](../../LICENSE).
 
 ---
 
-**Jenga kwa furaha! 🚀**
+**Furahia kujenga! 🚀**
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Tangazo la Kukana**:
-Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Wakati tunajitahidi kwa usahihi, tafadhali fahamu kuwa tafsiri za moja kwa moja zinaweza kuwa na makosa au upotoshaji. Hati ya asili katika lugha yake ya asili inapaswa kuchukuliwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu inayotolewa na binadamu inapendekezwa. Hatuna dhamana kwa maelewano potofu au tafsiri zisizo sahihi zinazotokana na matumizi ya tafsiri hii.
+**Kionyozo**:
+Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kupata usahihi, tafadhali fahamu kwamba tafsiri za kiotomatiki zinaweza kuwa na makosa au upungufu wa usahihi. Hati ya asili katika lugha yake halisi inapaswa kuchukuliwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu inayofanywa na binadamu inapendekezwa. Hatutojibu kwa kuelewa vibaya au tafsiri potofu zinazotokea kutokana na matumizi ya tafsiri hii.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

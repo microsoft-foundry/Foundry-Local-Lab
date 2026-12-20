@@ -1,311 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Bahagi 6: Multi-Agent Workflows
+# Bahagi 6: Mga Daloy ng Trabahong Multi-Agent
 
-> **Layunin:** Pagsamahin ang maraming espesyalistang ahente sa magkakaugnay na mga pipeline na naghahati ng kumplikadong mga gawain sa mga nagkakatuwang ahente - lahat ay tumatakbo nang lokal gamit ang Foundry Local.
+> **Layunin:** Pag-ugnayin ang mga espesyalisadong agent sa isang lokal at sunod-sunod na daloy ng trabaho, at unawain kung paano ipinapasa ang impormasyon sa pagitan nila.
 
 ## Bakit Multi-Agent?
 
-Isang ahente lang ang kayang humawak ng maraming gawain, ngunit ang mga kumplikadong workflow ay nakikinabang sa **Espesyalisasyon**. Sa halip na isang ahente ang sumusubok mag-research, magsulat, at mag-edit nang sabay-sabay, hinahati mo ang trabaho sa mga nakatuong papel:
+Sa Bahagi 5, binigyan mo ng tungkulin ang isang agent. Hinahati ng daloy ng trabahong multi-agent ang mas malaking gawain sa mas maliliit na tungkulin: halimbawa, may agent na nagmumungkahi ng mga tala, may isa pang sumusulat ng burador, at may ikatlong sumusuri nito.
 
-![Multi-Agent Workflow](../../../translated_images/tl/part6-multi-agent-flow.8814fb729ce55c93.webp)
+Dahil sa paghihiwalay na ito, mas madaling siyasatin ang bawat hakbang, pero hindi nito awtomatikong ginagawang tama ang mga resulta. Maaaring maulit o makapagdagdag ng mga pagkakamali ang bawat agent, kaya tiyakin ang mahahalagang pahayag gamit ang mga mapagkakatiwalaang sanggunian.
 
-| Pattern | Paglalarawan |
-|---------|--------------|
-| **Sunod-sunod** | Ang output ng Agent A ay ginagamit ng Agent B → Agent C |
-| **Feedback loop** | Isang evaluator agent ang maaaring magbalik ng trabaho para baguhin |
-| **Pinagsamang konteksto** | Lahat ng ahente ay gumagamit ng iisang modelo/endpoint, pero may iba't ibang mga tagubilin |
-| **Typed output** | Ang mga ahente ay gumagawa ng istrukturadong resulta (JSON) para sa maaasahang pagpapasa |
+![Daloy ng Trabahong Multi-Agent](../../../translated_images/tl/part6-multi-agent-flow.8814fb729ce55c93.webp)
+
+| Padron | Paglalarawan |
+|---------|-------------|
+| Sunod-sunod | Nagiging input ng susunod na hakbang ang output ng naunang hakbang. |
+| Ikot ng puna | Nag-uudyok ng rebisyon ang puna ng tagasuri, ayon sa isang tuntunin sa paghinto. |
+| Iisang modelo | Iisang lokal na modelo o endpoint ang ginagamit ng mga agent, pero magkaiba ang mga tagubilin sa kanila. Hindi nito awtomatikong pinagsasaluhan ang mga kasaysayan ng kanilang pag-uusap. |
+| Nakabalangkas na pagpasa | Maaaring mapadali ng napatunayang istruktura, gaya ng JSON object, ang pagproseso ng mga output. |
 
 ---
 
-## Mga Pagsasanay
+## Mga Ehersisyo
 
-### Pagsasanay 1 - Patakbuhin ang Multi-Agent Pipeline
+### Ehersisyo 1 - Patakbuhin ang Multi-Agent Pipeline
 
-Kasama sa workshop ang kumpletong Researcher → Writer → Editor workflow.
+Gumagamit ang mga halimbawa ng pagkakasunod-sunod na Researcher → Writer → Editor. Pumili ng wika at patakbuhin ang buong halimbawa mula sa ugat ng repository. Maaaring magtagal ang unang pag-download ng modelo at execution provider.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Setup:**
-```bash
+Gamit ang Python 3.11–3.14, ihanda ang kapaligiran ng workshop:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Patakbuhin:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**Ano ang nangyayari:**
-1. **Researcher** ay tumatanggap ng paksa at nagbabalik ng mga bullet-point na impormasyon
-2. **Writer** ay kumukuha ng research at gumagawa ng draft ng blog post (3-4 na talata)
-3. **Editor** ay nire-review ang artikulo para sa kalidad at nagbabalik ng TANGGAP o BAGUHIN
+Sa macOS o Linux:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+Basahin [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py)Lumilikha ito ng tatlong object na Agent Framework `Agent` gamit ang iisang `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Setup:**
 ```bash
 cd javascript
 npm install
-```
-
-**Patakbuhin:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**Parehong tatlong-yugto na pipeline** - Researcher → Writer → Editor.
+Basahin [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs)Gumagamit ito ng tatlong instance ng pasadyang isinulat na `ChatAgent`halimbawa, hindi ng Microsoft Agent Framework. Gumagamit ang mga instance ng iisang OpenAI client na nakaturo sa lokal na serbisyo; hindi nagtatago ng kasaysayan ng pag-uusap ang multi-agent wrapper na ito.
+
+Gamitin ang Node.js 22 o mas bago, gaya ng nakasaad sa `package.json`.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Setup:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Patakbuhin:**
-```bash
 dotnet run multi
 ```
 
-**Parehong tatlong-yugto na pipeline** - Researcher → Writer → Editor.
+Basahin [`MultiAgent.cs`](../../../csharp/MultiAgent.cs)Gumagamit ito ng `AsAIAgent()` upang lumikha ng tatlong Agent Framework agent mula sa iisang lokal na OpenAI chat client. .NET 10 ang target ng proyekto.
 
 </details>
 
----
+**Inaasahang resulta:** Nagpi-print ang programa ng mga tala sa pananaliksik, isang burador, at hatol ng editor. Ginagamit ng halimbawa sa Python ang `phi-4-mini`; ginagamit naman ng JavaScript at C# ang `phi-3.5-mini`. Nag-iiba-iba ang output at kung aling mga modelo ang magagamit. Kung kinakailangan, pumili ng ibang available na chat alias.
 
-### Pagsasanay 2 - Anatomiya ng Pipeline
+### Ehersisyo 2 - Subaybayan ang Pagpasa
 
-Pag-aralan kung paano dinepina at kinokonekta ang mga ahente:
+Hanapin ang tatlong tawag na ito sa iyong halimbawa at subaybayan ang data:
 
-**1. Pinagsamang model client**
+1. Tumatanggap ang **Researcher** ng paksa at gumagawa ng mga tala.
+2. Tumatanggap ang **Writer** ng mga talang iyon at bumubuo ng artikulo.
+3. Tumatanggap ang **Editor** ng mga tala at ng burador, at gumagawa ng hatol.
 
-Lahat ng ahente ay gumagamit ng iisang Foundry Local na modelo:
+Sa Python at JavaScript, ginagamit ng pagpasa ang `.text`ng naunang resulta; ini-interpolate naman ng C# ang mga response object na ibinalik sa susunod na prompt. Tahasang tinatawag ng code ang bawat agent ayon sa pagkakasunod-sunod. Bagama't ginagamit ng Python at C# ang mga agent ng Agent Framework **,**, wala sa tatlong halimbawang ito ang bumubuo ng workflow ng Agent Framework: manu-manong isinulat na code ng application ang nagtatakda ng pagkakasunod-sunod.
 
-```python
-# Python - Pinangangasiwaan ng FoundryLocalClient ang lahat
-from agent_framework_foundry_local import FoundryLocalClient
+**Inaasahang resulta:** Matutukoy mo nang eksakto kung anong teksto ang natatanggap ng bawat agent. Walang tool para sa paghahanap sa web ang Researcher sa mga halimbawang ito: mula sa dati nang kaalaman ng modelo nabubuo ang “pananaliksik” nito, hindi mula sa napagtibay na ebidensiya. Maaaring ihambing ng Editor ang burador at mga tala, pero hindi nito malayang matitiyak na totoo ang mga tala.
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
+> **Tip:** Ang hatol na `ACCEPT` o `REVISE` ay teksto lang na nabuo ng modelo rito. Ipi-print ito ng mga halimbawa; hindi nila ito binibigyang-kahulugan, inuulit ang pagsubok, o ipinapatupad ang mga tuntunin sa paglalathala.
 
-```javascript
-// JavaScript - OpenAI SDK na naka-turo sa Foundry Local
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
+### Ehersisyo 3 - Magdagdag ng Ikaapat na Agent
 
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
+Palawakin ang kopya ng napili mong halimbawa sa pamamagitan ng pagdaragdag ng headline writer pagkatapos ng tawag sa editor. Atasan itong magmungkahi ng tatlong magkakaibang headline at ipasa rito ang burador. Gamitin ang kaparehong paraan ng pagbuo sa mga kasalukuyang agent: Python `Agent(client=client, ...)`, JavaScript `new ChatAgent({ client, modelId: model.id, ... })`, o C# `chatClient.AsAIAgent(...)`.
 
-**2. Espesyalisadong mga tagubilin**
-
-Bawat ahente ay may natatanging persona:
-
-| Ahente | Mga Tagubilin (buod) |
-|--------|-----------------------|
-| Researcher | "Magbigay ng mahahalagang katotohanan, estadistika, at background. I-organisa bilang mga bullet points." |
-| Writer | "Sumulat ng kapana-panabik na blog post (3-4 na talata) mula sa mga tala sa pananaliksik. Huwag mag-imbento ng mga katotohanan." |
-| Editor | "Suriin para sa kalinawan, gramatika, at pisikal na katumpakan. Pasya: TANGGAP o BAGUHIN." |
-
-**3. Daloy ng datos sa pagitan ng mga ahente**
-
-```python
-# Hakbang 1 - ang output mula sa mananaliksik ay nagiging input sa manunulat
-research_result = await researcher.run(f"Research: {topic}")
-
-# Hakbang 2 - ang output mula sa manunulat ay nagiging input sa editor
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# Hakbang 3 - nire-review ng editor ang parehong pananaliksik at artikulo
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **Pangunahing pananaw:** Bawat ahente ay tumatanggap ng pinagsamang konteksto mula sa mga naunang ahente. Nakikita ng editor ang parehong orihinal na pananaliksik at draft - ito ay nagpapahintulot upang suriin ang pagiging totoo.
-
----
-
-### Pagsasanay 3 - Magdagdag ng Ika-Apat na Ahente
-
-Palawakin ang pipeline sa pamamagitan ng pagdagdag ng bagong ahente. Pumili ng isa:
-
-| Ahente | Layunin | Mga Tagubilin |
-|--------|---------|---------------|
-| **Fact-Checker** | Suriin ang mga pahayag sa artikulo | `"Sinusuri mo ang mga katotohanang pahayag. Para sa bawat pahayag, ipahayag kung ito ay suportado ng mga tala sa pananaliksik. Magbalik ng JSON na may napatunayan/hindi napatunayang mga item."` |
-| **Headline Writer** | Gumawa ng mga catchy na pamagat | `"Gumawa ng 5 opsyon sa headline para sa artikulo. Baguhin ang estilo: impormatibo, clickbait, tanong, listicle, emosyonal."` |
-| **Social Media** | Gumawa ng mga promotional posts | `"Gumawa ng 3 social media posts para i-promote ang artikulong ito: isa para sa Twitter (280 na karakter), isa para sa LinkedIn (propesyonal na tono), isa para sa Instagram (kaswal na may mga mungkahi ng emoji)."` |
+Ilagay ang katumbas na halimbawa pagkatapos mai-print ang hatol ng editor, pero bago linisin ang mga resource. Ginagamit ng mga snippet na ito ang mga variable na nagawa na ng mga halimbawa; hindi magkakahiwalay na program ang mga ito.
 
 <details>
-<summary><strong>🐍 Python - pagdagdag ng Headline Writer</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# Pagkatapos tanggapin ng editor, gumawa ng mga ulo ng balita
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+Panatilihin ang snippet sa loob ng kasalukuyang `try` block para manatiling bukas ang client.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - pagdagdag ng Headline Writer</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# - pagdagdag ng Headline Writer</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
+**Inaasahang resulta:** Magpi-print ang bagong hakbang ng mga mungkahing headline batay sa burador. Sa kasalukuyang pagkakasunod-sunod, tatakbo ito anuman ang hatol ng editor. Kung gusto mong tumakbo lamang ito kapag tinanggap ang burador, tahasang ipatupad at patunayan ang pasyang iyon sa halip na ipagpalagay na maaasahan ang hatol na teksto.
+
+Sa halip, maaari kang magdagdag ng “fact checker” na naghahambing ng mga pahayag sa mga ibinigay na tala. Ilarawan ito bilang **tagasuri ng pagkakatugma** maliban kung may access ito sa mga independiyente at mapagkakatiwalaang sanggunian.
+
+### Ehersisyo 4 - Magdisenyo ng Workflow
+
+Pumili ng larangan at ilarawan ang mga input at output ng bawat tungkulin bago magsulat ng code:
+
+| Larangan | Halimbawang pagkakasunod-sunod |
+|--------|------------------|
+| Pagsusuri ng code | Tagasuri → Reviewer → Tagabuod |
+| Suporta sa customer | Classifier → Tagasagot → Tagasuri ng kalidad |
+| Edukasyon | Tagagawa ng pagsusulit → Tagasagot → Tagapagmarka |
+| Pagsusuri ng datos | Interpreter → Analyst → Reporter |
+
+1. Tukuyin ang tatlong tungkulin at ang mga tagubilin para sa mga ito.
+2. Magpasya kung anong impormasyon ang ipinapasa sa bawat hakbang at kung ano ang mangyayari kapag walang natanggap na tugon.
+3. Magpatupad ng sunod-sunod na bersyon gamit ang halimbawang para sa iyong wika.
+4. Opsyonal na magdagdag ng ikot ng rebisyon na may takdang maximum na bilang ng pagsubok at malinaw na kinalabasan kapag naabot ang limitasyon.
+
+**Inaasahang resulta:** Maipaliliwanag mo ang pagkakasunod-sunod ng mga tawag, ang kontekstong natatanggap ng bawat tungkulin, at kung kailan humihinto ang workflow. Dagdag na hakbang ang pagdaragdag ng ikot ng puna; hindi ito tampok na mayroon na sa halimbawa.
+
 ---
 
-### Pagsasanay 4 - Disenyo ng Sariling Workflow
-
-Disenyuhin ang multi-agent pipeline para sa ibang larangan. Narito ang ilang ideya:
-
-| Larangan | Mga Ahente | Daloy |
-|----------|------------|-------|
-| **Code Review** | Analyser → Reviewer → Summariser | Suriin ang istruktura ng code → suriin para sa mga isyu → gumawa ng ulat buod |
-| **Customer Support** | Classifier → Responder → QA | Uriin ang ticket → gumawa ng draft ng sagot → suriin ang kalidad |
-| **Edukasyon** | Quiz Maker → Student Simulator → Grader | Gumawa ng quiz → simulahin ang mga sagot → bigyan ng grado at ipaliwanag |
-| **Data Analysis** | Interpreter → Analyst → Reporter | I-interpret ang kahilingan ng datos → suriin ang mga pattern → sumulat ng ulat |
-
-**Mga Hakbang:**
-1. Tukuyin ang 3+ ahente na may natatanging `instructions`
-2. Pumili ng daloy ng datos - ano ang tinatanggap at gawa ng bawat ahente?
-3. Ipatupad ang pipeline gamit ang mga pattern mula sa Mga Pagsasanay 1-3
-4. Magdagdag ng feedback loop kung may isang ahenteng susuri sa trabaho ng iba
-
----
-
-## Mga Orchestration Patterns
-
-Narito ang mga pattern ng orchestration na naaangkop sa anumang multi-agent system (pinag-aaralan nang malalim sa [Bahagi 7](part7-zava-creative-writer.md)):
+## Mga Padron ng Orkestra
 
 ### Sunod-sunod na Pipeline
 
-![Sequential Pipeline](../../../translated_images/tl/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
+![Sunod-sunod na Pipeline](../../../translated_images/tl/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-Bawat ahente ay pinoproseso ang output ng naunang ahente. Simple at predictable.
+Sa sunod-sunod na pipeline, tumatakbo ang bawat yugto pagkatapos ng naunang yugto. Madali itong i-debug dahil masusuri mo ang bawat pagpasa.
 
-### Feedback Loop
+### Ikot ng Puna
 
-![Feedback Loop](../../../translated_images/tl/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
+![Ikot ng Puna](../../../translated_images/tl/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-Isang evaluator agent ay maaaring mag-trigger ng muling pagpapatakbo ng mas maagang yugto. Ginagamit ito ng Zava Writer: maaring magpadala ng feedback ang editor pabalik sa researcher at writer.
+Maaaring humiling ang reviewer ng isa pang pagsubok. Magpatupad ng tahasang pasya, limitasyon sa bilang ng pagsubok, at paghawak ng error; hindi maaasahang mekanismo ng pagkontrol ang hatol lang ng isang modelo.
 
-### Pinagsamang Konteksto
+### Pinagsasaluhang Konteksto
 
-![Shared Context](../../../translated_images/tl/part6-shared-context.63704188ab4995e4.webp)
+![Pinagsasaluhang Konteksto](../../../translated_images/tl/part6-shared-context.63704188ab4995e4.webp)
 
-Lahat ng ahente ay gumagamit ng iisang `foundry_config` kaya pareho ang modelo at endpoint.
-
----
-
-## Mga Pangunahing Punto
-
-| Konsepto | Iyong Natutunan |
-|----------|-----------------|
-| Espesyalisasyon ng Ahente | Bawat ahente ay mahusay sa isang gawain gamit ang mga nakatuong tagubilin |
-| Pagpapasa ng Datos | Ang output mula sa isang ahente ay nagiging input sa susunod |
-| Feedback loops | Isang evaluator ay maaaring mag-trigger ng mga ulitin para sa mas mataas na kalidad |
-| Istrakturadong output | Ang mga response na naka-JSON format ay nagbibigay ng maaasahang komunikasyon ng ahente sa ahente |
-| Orkestrasyon | Isang coordinator ang namamahala sa pagkakasunod-sunod ng pipeline at paghawak ng error |
-| Mga pattern sa produksyon | Ginamit sa [Bahagi 7: Zava Creative Writer](part7-zava-creative-writer.md) |
+Nakatitipid sa paghahanda ang iisang client o modelo, pero hindi nito kusang pinagsasaluhan ang kasaysayan ng pag-uusap. Tahasang ipinapasa ng mga halimbawa ang mga tala at burador sa mga prompt. Para sa mas malalaking pipeline, [sunod-sunod na orkestra ng Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) ang nagbibigay ng mga workflow builder; naiiba ang paraan ng pagpasa ng pag-uusap nito sa mga prompt na isinulat nang mano-mano, kaya sumangguni sa gabay sa halip na ipagpalagay na magkapareho ang asal ng mga ito.
 
 ---
 
-## Susunod na Hakbang
+## Mahahalagang Punto
 
-Magpatuloy sa [Bahagi 7: Zava Creative Writer - Capstone Application](part7-zava-creative-writer.md) upang tuklasin ang isang production-style na multi-agent app na may 4 na espesyalistang ahente, streaming output, paghahanap ng produkto, at feedback loops - magagamit sa Python, JavaScript, at C#.
+| Konsepto | Mga Natutuhan Mo |
+|---------|-----------------|
+| Espesyalisasyon | Nagbibigay ang mga tagubilin sa bawat agent ng natatanging tungkulin. |
+| Pagpasa | Ipinapasa ng code ng application ang mga piling output sa mga susunod na hakbang. |
+| Orkestra | Sunod-sunod na tinatawag ng mga halimbawa ang mga agent; hindi sila gumagamit ng workflow builder ng isang framework. |
+| Pagpapatunay | Kailangang suriin nang hiwalay ang pananaliksik na nabuo ng modelo at ang mga hatol ng editor. |
+| Puna | Kailangang tahasang ipatupad ang mga muling pagsubok at kundisyon sa paghinto. |
+
+## Mga Sanggunian
+
+- [Integrasyon ng Foundry Local para sa Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [Integrasyon ng OpenAI para sa Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [Sunod-sunod na orkestra](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
+
+## Mga Susunod na Hakbang
+
+Magpatuloy sa [Bahagi 7: Malikhaing Manunulat na Zava](part7-zava-creative-writer.md) upang tuklasin ang isang mas malaking application na multi-agent.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Paunawa**:
-Ang dokumentong ito ay isinalin gamit ang serbisyong AI na pagsasalin na [Co-op Translator](https://github.com/Azure/co-op-translator). Bagamat nagsusumikap kami para sa kawastuhan, mangyaring tandaan na ang mga awtomatikong pagsasalin ay maaaring maglaman ng mga pagkakamali o kamalian. Ang orihinal na dokumento sa kanyang likas na wika ang dapat ituring na pangunahing sanggunian. Para sa mahahalagang impormasyon, inirerekomenda ang propesyonal na pagsasaling pang-tao. Hindi kami mananagot sa anumang hindi pagkakaunawaan o maling interpretasyon na nagmumula sa paggamit ng pagsasaling ito.
+**Pagtatanggi**:
+Ang dokumentong ito ay isinalin gamit ang serbisyo ng AI translation na [Co-op Translator](https://github.com/Azure/co-op-translator). Bagama't nagsusumikap kami para sa katumpakan, pakatandaan na ang awtomatikong pagsasalin ay maaaring maglaman ng mga pagkakamali o hindi pagkakatugma. Ang orihinal na dokumento sa orihinal nitong wika ang dapat ituring na pangunahing sanggunian. Para sa mahahalagang impormasyon, inirerekomenda ang propesyonal na pagsasalin ng tao. Hindi kami mananagot sa anumang maling pagkakaintindi o maling interpretasyon na nagmula sa paggamit ng pagsasaling ito.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

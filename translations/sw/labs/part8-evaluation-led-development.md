@@ -1,81 +1,82 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Sehemu ya 8: Maendelezaji Yanayozingatia Tathmini na Foundry Local
+# Sehemu ya 8: Maendeleo Yanayoongozwa na Tathmini kwa Foundry Local
 
-> **Lengo:** Jenga mfumo wa tathmini unaojaribu na kutoa alama kwa mawakala wako wa AI kwa mfumo ulioratibiwa, ukitumia mfano huo huo wa ndani kama wakala anayejaribiwa na kama hakimu, ili uweze kurekebisha maelekezo kwa ujasiri kabla ya kusafirisha.
+> **Lengo:** Jenga mfumo wa tathmini unaojaribu na kupima ubora wa mawakala wako wa AI kwa utaratibu, ukitumia modeli ileile ya ndani kama wakala anayojaribiwa na pia kama mtathmini, ili uweze kuboresha vidokezi kwa uhakika kabla ya kusambaza.
 
-## Kwa Nini Maendeleo Yanayozingatia Tathmini?
+## Kwa Nini Maendeleo Yanayoongozwa na Tathmini?
 
-Unapojenga mawakala wa AI, "inaonekana sawa" si ya kutosha. **Maendeleo yanayozingatia tathmini** hutilia maanani matokeo ya wakala kama vile ni msimbo: unaandika majaribio kwanza, hupima ubora, na hufanya usafirishaji pale alama zitakapofikia kikomo.
+Unapounda mawakala wa AI, kusema “inaonekana sawa” hakutoshi. **Maendeleo yanayoongozwa na tathmini** huchukulia matokeo ya wakala kama msimbo: unaandika majaribio kwanza, unapima ubora, na unasambaza tu pale alama zinapofikia kiwango kinachohitajika.
 
-Katika Mwandishi wa Ubunifu wa Zava (Sehemu 7), **wakala Mhariri** awali hufanya kazi kama mtathmini mdogo; huamua KUBALI au KUBORESHA. Maabara hii inafanya mtindo huo kuwa mfumo wa tathmini unaoweza kurudiwa ambao unaweza kutumia kwa wakala au mchakato wowote.
+Katika Zava Creative Writer (Sehemu ya 7), **wakala wa Kihariri** tayari hufanya kazi kama mtathmini wa msingi; huamua KUBALI au REKEBISHA. Maabara hii inarasimisha mtindo huo kuwa mfumo wa tathmini unaoweza kurudiwa na kutumika kwa wakala au mchakato wowote.
 
 | Tatizo | Suluhisho |
 |---------|----------|
-| Mabadiliko ya maelekezo yanavuruga ubora kimya kimya | **Muhtasari wa dhahabu** unakamata mabadiliko yaliyopungua |
-| Upendeleo wa "inafanya kazi kwa mfano mmoja" | **Mifano mingi ya majaribio** huonyesha matukio magumu |
-| Tathmini ya ubora unaotegemea maoni | **Alama kwa kutumia kanuni + LLM kama hakimu** hutoa nambari |
-| Hakuna njia ya kulinganisha aina za maelekezo | **Kuendesha tathmini sambamba** kwa alama jumla |
+| Mabadiliko ya vidokezi huharibu ubora bila kutambuliwa | **Seti ya data ya marejeo** hubaini kurudi nyuma kwa ubora |
+| Upendeleo wa “inafanya kazi kwa mfano mmoja” | **Visa vingi vya majaribio** hufichua hali za pembeni |
+| Tathmini ya ubora ya kibinafsi | **Upimaji unaotegemea kanuni + LLM kama mtathmini** hutoa nambari |
+| Hakuna njia ya kulinganisha matoleo ya vidokezi | **Uendeshaji wa tathmini sambamba** wenye alama za jumla |
 
 ---
 
-## Dhahania Muhimu
+## Dhana Muhimu
 
-### 1. Kundi la Dhahabu
+### 1. Seti za Data za Marejeo
 
-**Kundi la dhahabu** ni seti iliyochaguliwa ya kesi za mtihani zenye matokeo yanayotarajiwa yanayojulikana. Kila kesi ya mtihani ina:
+Seti ya data ya **marejeo** ni mkusanyiko uliopangwa wa visa vya majaribio vyenye matokeo yanayotarajiwa na yanayojulikana. Kila kisa cha jaribio kina:
 
-- **Ingizo**: Maelekezo au swali la kumtumia wakala
-- **Matokeo yanayotarajiwa**: Majibu sahihi au ya ubora wa juu yanayotakiwa kuwa nayo (maneno muhimu, muundo, ukweli)
-- **Kundi**: Ugawaji kwa ajili ya ripoti (mfano "usahihi wa kiuhalisia", "lugha", "ukuridhifu kamili")
+- **Ingizo**: Kidokezi au swali la kumtumia wakala
+- **Matokeo yanayotarajiwa**: Yale ambayo jibu sahihi au la ubora wa juu linapaswa kuwa nayo (maneno muhimu, muundo, ukweli)
+- **Aina**: Uwekaji katika makundi kwa ajili ya kuripoti (k.m. “usahihi wa ukweli”, “toni”, “ukamilifu”)
 
-### 2. Ukaguzi wa Kwa Kanuni
+### 2. Ukaguzi Unaotegemea Kanuni
 
-Ukaguzi wa haraka, unaoamuliwa, usiohitaji LLM:
+Ukaguzi wa haraka na wenye matokeo thabiti ambao hauhitaji LLM:
 
-| Ukaguzi | Kinasisitiza nini |
+| Ukaguzi | Unachopima |
 |-------|--------------|
-| **Mipaka ya urefu** | Jibu halifupi sana (kupuuza) wala halizidi (kulizunguka) |
-| **Maneno muhimu yanayohitajika** | Jibu linataja maneno au vitu vilivyotarajiwa |
-| **Thibitisho la muundo** | JSON inaweza kusomeka, vichwa vya Markdown vipo |
-| **Maudhui yaliyoruhusiwa** | Hakuna majina ya bidhaa yaliyobuniwa, hakuna kutajwa washindani |
+| **Vikomo vya urefu** | Jibu si fupi kupita kiasi (la juu juu) wala refu kupita kiasi (lenye maelezo mengi yasiyo ya lazima) |
+| **Maneno muhimu yanayohitajika** | Jibu linataja maneno au huluki zinazotarajiwa |
+| **Uthibitishaji wa umbizo** | JSON inaweza kuchanganuliwa, vichwa vya Markdown vipo |
+| **Maudhui yaliyokatazwa** | Hakuna majina ya chapa yaliyobuniwa, wala kutajwa kwa washindani |
 
-### 3. LLM Kama Hakimu
+### 3. LLM kama Mtathmini
 
-Tumia **mfano wa ndani ule ule** kupima matokeo yake (au matokeo ya aina tofauti ya maelekezo). Hakimu hupokea:
+Tumia **modeli ileile ya ndani** kutathmini matokeo yake yenyewe (au matokeo kutoka kwa toleo tofauti la kidokezi). Mtathmini hupokea:
 
 - Swali la awali
 - Jibu la wakala
-- Vigezo vya kupima
+- Vigezo vya upimaji
 
-Na hurudisha alama iliyo na muundo. Hii ni kama mtindo wa Mhariri kutoka Sehemu 7 lakini ikiendeshwa kwa mfumo wa mtihani kwa kupanga.
+Kisha hutoa alama iliyopangwa. Hii inafanana na mtindo wa Kihariri wa Sehemu ya 7, lakini inatumika kwa utaratibu katika mkusanyiko mzima wa majaribio.
 
-### 4. Mzunguko wa Marekebisho unaoongozwa na Tathmini
+### 4. Mzunguko wa Marudio Unaotokana na Tathmini
 
-![Eval-driven iteration loop](../../../images/eval-loop-flowchart.svg)
+![Mzunguko wa marudio unaotokana na tathmini](../../../images/eval-loop-flowchart.svg)
 
 ---
 
-## Mahitaji
+## Masharti ya Awali
 
-| Hitaji | Maelezo |
+| Sharti | Maelezo |
 |-------------|---------|
-| **CLI ya Foundry Local** | Imesakinishwa na mfano umepakuliwa |
-| **Mazingira ya lugha** | **Python 3.9+** na/au **Node.js 18+** na/au **.NET 9+ SDK** |
-| **Imekamilika** | [Sehemu 5: Wakala Peke Yake](part5-single-agents.md) na [Sehemu 6: Mchakato wa Wakala Wengi](part6-multi-agent-workflows.md) |
+| **SDK ya Foundry Local** | Mifano hutumia SDK moja kwa moja; kusakinisha CLI ya Foundry Local ni hiari. Hupakua modeli `phi-3.5-mini` ikiwa bado haijahifadhiwa kwenye akiba, kwa hiyo ruhusu ufikiaji wa intaneti na nafasi ya kutosha kwenye diski kwa mara ya kwanza inapoendeshwa. |
+| **Jukwaa linalotumika** | Windows 11, toleo la 24H2 (muundo wa 26100) au toleo jipya zaidi; SDK pia inatumia macOS na Linux kwenye usanifu unaotumika. Tazama [marejeleo ya SDK ya Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) kwa maelezo ya majukwaa. |
+| **Mazingira ya lugha** | Tumia mazingira ya lugha ya wimbo uliochagua: **Python 3.11–3.14**, **Node.js 22 au toleo jipya zaidi**, au **.SDK ya NET 10**. |
+| **Iliyokamilishwa** | [Sehemu ya 5: Mawakala Binafsi](part5-single-agents.md) na [Sehemu ya 6: Mitiririko ya Kazi ya Mawakala Wengi](part6-multi-agent-workflows.md) |
 
 ---
 
 ## Mazoezi ya Maabara
 
-### Zoefisho 1 - Endesha Mfumo wa Tathmini
+### Zoezi la 1 - Endesha Mfumo wa Tathmini
 
-Warsha hii ina mfano kamili wa tathmini unaojaribu wakala wa Foundry Local dhidi ya kundi la dhahabu la maswali yanayohusiana na Zava DIY.
+Warsha hii inajumuisha mfano kamili wa tathmini unaojaribu wakala wa Foundry Local dhidi ya seti ya data ya marejeo yenye maswali yanayohusiana na Zava DIY.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Kuweka Maandalizi:**
+**Usanidi:**
 ```bash
 cd python
 python -m venv venv
@@ -94,19 +95,19 @@ python foundry-local-eval.py
 ```
 
 **Kinachotokea:**
-1. Inajiunga na Foundry Local na kupakia mfano
-2. Inaainisha kundi la dhahabu lenye kesi 5 za majaribio (maswali ya bidhaa za Zava)
-3. Inaendesha aina mbili za maelekezo dhidi ya kesi zote za majaribio
-4. Inatoa alama kwa kila jibu kwa kutumia **ukaguzi wa kanuni** (urefu, maneno muhimu, muundo)
-5. Inatoa alama kwa kila jibu kwa kutumia **LLM kama hakimu** (mfano ule ule unatoa alama ubora 1-5)
-6. Inachapisha karatasi ya alama ikilinganisha aina zote mbili za maelekezo
+1. Huunganisha na Foundry Local na kupakia modeli
+2. Hufafanua seti ya data ya marejeo yenye visa 5 vya majaribio (Maswali kuhusu bidhaa za Zava)
+3. Huendesha matoleo mawili ya vidokezi kwa kila kisa cha jaribio
+4. Hupima kila jibu kwa kutumia **ukaguzi unaotegemea kanuni** (urefu, maneno muhimu, umbizo)
+5. Hupima kila jibu kwa kutumia **LLM kama mtathmini** (modeli ileile hupima ubora kwa alama ya 1–5)
+6. Huchapisha jedwali la alama linalolinganisha matoleo yote mawili ya kidokezi
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Kuweka Maandalizi:**
+**Usanidi:**
 ```bash
 cd javascript
 npm install
@@ -117,14 +118,14 @@ npm install
 node foundry-local-eval.mjs
 ```
 
-**Mchakato wa tathmini ule ule:** kundi la dhahabu, kuendesha maelekezo mara mbili, alama kwa kanuni + LLM, karatasi ya alama.
+**Mchakato uleule wa tathmini:** seti ya data ya marejeo, uendeshaji wa vidokezi viwili, upimaji unaotegemea kanuni + LLM, jedwali la alama.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Kuweka Maandalizi:**
+**Usanidi:**
 ```bash
 cd csharp
 dotnet restore
@@ -135,15 +136,15 @@ dotnet restore
 dotnet run eval
 ```
 
-**Mchakato wa tathmini ule ule:** kundi la dhahabu, kuendesha maelekezo mara mbili, alama kwa kanuni + LLM, karatasi ya alama.
+**Mchakato uleule wa tathmini:** seti ya data ya marejeo, uendeshaji wa vidokezi viwili, upimaji unaotegemea kanuni + LLM, jedwali la alama.
 
 </details>
 
 ---
 
-### Zoefisho 2 - Elewa Kundi la Dhahabu
+### Zoezi la 2 - Elewa Seti ya Data ya Marejeo
 
-Chunguza kesi za majaribio zilizoainishwa kwenye mfano wa tathmini. Kila kesi ya mtihani ina:
+Chunguza visa vya majaribio vilivyofafanuliwa kwenye mfano wa tathmini. Kila kisa cha jaribio kina:
 
 ```
 {
@@ -154,17 +155,17 @@ Chunguza kesi za majaribio zilizoainishwa kwenye mfano wa tathmini. Kila kesi ya
 ```
 
 **Maswali ya kuzingatia:**
-1. Kwa nini thamani zinatarajiwa ni **maneno muhimu** badala ya sentensi kamili?
-2. Unahitaji kesi ngapi za majaribio kwa tathmini ya kuaminika?
-3. Ni makundi gani ungeongeza kwa matumizi yako binafsi?
+1. Kwa nini thamani zinazotarajiwa ni **maneno muhimu** badala ya sentensi kamili?
+2. Unahitaji visa vingapi vya majaribio ili tathmini iwe ya kuaminika?
+3. Ungeongeza aina zipi kwa programu yako mwenyewe?
 
 ---
 
-### Zoefisho 3 - Elewa Tofauti ya Alama za Kanuni vs LLM Kama Hakimu
+### Zoezi la 3 - Elewa Upimaji Unaotegemea Kanuni dhidi ya LLM kama Mtathmini
 
-Mfumo wa tathmini hutumia **tabaka mbili za alama**:
+Mfumo wa tathmini unatumia **tabaka mbili za upimaji**:
 
-#### Ukaguzi wa Kanuni (haraka, unaoamuliwa)
+#### Ukaguzi Unaotegemea Kanuni (wa haraka na wenye matokeo thabiti)
 
 ```
 ✓ Length: 50-500 words       → 1 point
@@ -174,9 +175,9 @@ Mfumo wa tathmini hutumia **tabaka mbili za alama**:
 Rule score: 0.58 / 1.0
 ```
 
-#### LLM kama Hakimu (zaidi ubora, wa maana)
+#### LLM kama Mtathmini (wa kina na wa ubora)
 
-Mfano huo huo wa ndani hufanya kama hakimu kwa kutumia rubiki yenye muundo:
+Modeli ileile ya ndani hutumika kama mtathmini kwa kutumia rubriki iliyopangwa:
 
 ```
 Rate this response on a scale of 1-5:
@@ -192,22 +193,22 @@ and provides practical advice, but could include safety equipment.
 ```
 
 **Maswali ya kuzingatia:**
-1. Ni lini ungeamini ukaguzi wa kanuni zaidi kuliko LLM kama hakimu?
-2. Je, mfano unaweza kuhakiki matokeo yake kwa uhakika? Ni vikwazo gani?
-3. Ni vipi hii inalinganishwa na mtindo wa mhariri kutoka Sehemu 7?
+1. Ni lini ungeamini ukaguzi unaotegemea kanuni zaidi kuliko LLM kama mtathmini?
+2. Je, modeli inaweza kutathmini matokeo yake yenyewe kwa kutegemewa? Kuna vikwazo gani?
+3. Hii inalinganishwaje na mtindo wa wakala wa Kihariri kutoka Sehemu ya 7?
 
 ---
 
-### Zoefisho 4 - Linganisha Aina za Maelekezo
+### Zoezi la 4 - Linganisha Matoleo ya Vidokezi
 
-Mfano unaendesha **aina mbili za maelekezo** dhidi ya kesi mbalimbali za majaribio:
+Mfano huu huendesha **matoleo mawili ya vidokezi** kwa kutumia visa vilevile vya majaribio:
 
-| Aina | Mtindo wa Maelekezo wa Mfumo |
+| Toleo | Mtindo wa Kidokezi cha Mfumo |
 |---------|-------------------|
-| **Asili** | Kawaida: "Wewe ni msaidizi mwema" |
-| **Mtaalamu** | Maelezo: "Wewe ni mtaalamu wa Zava DIY anayependekeza bidhaa maalum na kutoa mwongozo hatua kwa hatua" |
+| **Msingi** | Jumla: “Wewe ni msaidizi mwenye manufaa” |
+| **Maalumu** | Yenye maelezo: “Wewe ni mtaalamu wa Zava DIY anayependekeza bidhaa mahususi na kutoa mwongozo wa hatua kwa hatua” |
 
-Baada ya kuendesha, utaona karatasi ya alama kama hii:
+Baada ya kuendesha, utaona jedwali la alama kama hili:
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
@@ -220,74 +221,76 @@ Baada ya kuendesha, utaona karatasi ya alama kama hii:
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
+Nambari hizi ni za kuonyesha mfano, si matokeo yanayotarajiwa. Ikiwa mtathmini atarudisha nambari ya JSON kutoka 1 hadi 5 badala ya kitu kilichoombwa, mifano huhifadhi alama bila maelezo ya sababu. Pia huweka alama kwenye jibu lisilo la JSON lenye alama moja iliyopewa lebo au alama iliyo kwenye mstari wake wa kwanza. Majibu mengine batili husimamisha tathmini badala ya kubuni alama. Kukamilika kwa uendeshaji mmoja hakuhakikishi kuwa uendeshaji wa baadaye utakamilika au utatoa alama zilezile. Alama si uthibitisho wa usahihi wa ukweli, kwa hiyo kagua majibu na uyalinganishe na marejeleo yanayoaminika.
+
 **Mazoezi:**
-1. Endesha tathmini na kumbuka alama za kila aina
-2. Badilisha maelekezo maalum zaidi. Alama inaongezeka?
-3. Ongeza aina ya tatu ya maelekezo na linganisha zote tatu.
-4. Jaribu kubadilisha jina la mfano (mfano `phi-4-mini` dhidi ya `phi-3.5-mini`) na linganisha matokeo.
+1. Endesha tathmini na uandike alama za kila toleo
+2. Badilisha kidokezi maalumu kiwe na maelezo mahususi zaidi. Je, alama inaongezeka?
+3. Ongeza toleo la tatu la kidokezi na ulinganishe matoleo yote matatu.
+4. Jaribu kubadilisha jina linganishi la modeli (k.m. `phi-4-mini` dhidi ya `phi-3.5-mini`) na ulinganishe matokeo.
 
 ---
 
-### Zoefisho 5 - Tumia Tathmini kwa Wakala Wako
+### Zoezi la 5 - Tumia Tathmini kwa Wakala Wako Mwenyewe
 
-Tumia mfumo wa tathmini kama mfano kwa mawakala wako:
+Tumia mfumo wa tathmini kama kiolezo cha mawakala wako mwenyewe:
 
-1. **Eleza kundi lako la dhahabu**: andika kesi 5 hadi 10 za majaribio zilizo na maneno muhimu yanayotarajiwa.
-2. **Andika maelekezo ya mfumo**: maelekezo ya wakala unayotaka kujaribu.
+1. **Fafanua seti yako ya data ya marejeo**: andika visa 5 hadi 10 vya majaribio vyenye maneno muhimu yanayotarajiwa.
+2. **Andika kidokezi cha mfumo wako**: maelekezo ya wakala unayotaka kuyajaribu.
 3. **Endesha tathmini**: pata alama za msingi.
-4. **Rudia**: rekebisha maelekezo, endesha tena, linganisha.
-5. **Weka kizingiti**: mfano "usisafirisha chini ya alama 0.75 ya jumla".
+4. **Fanya marudio**: rekebisha kidokezi, endesha tena na ulinganishe.
+5. **Weka kizingiti**: k.m. “usisambaze ikiwa alama ya jumla iko chini ya 0.75”.
 
 ---
 
-### Zoefisho 6 - Unganishi na Mtindo wa Mhariri wa Zava
+### Zoezi la 6 - Uhusiano na Mtindo wa Kihariri wa Zava
 
-Rudi nyuma kwa wakala Mhariri wa Mwandishi wa Ubunifu wa Zava (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
+Angalia tena wakala wa Kihariri wa Zava Creative Writer (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
 
 ```python
-# Mhariri ni LLM-kama-mhukumu katika uzalishaji:
+# The editor is an LLM-as-judge in production:
 {"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}
 ```
 
-Hii ni **dhahania ile ile** kama LLM kama hakimu ya Sehemu 8, lakini imejumuishwa kwenye mchakato wa uzalishaji badala ya mfumo wa majaribio nje ya mtandao. Mitindo yote miwili:
+Hii ni **dhana ileile** kama LLM kama mtathmini ya Sehemu ya 8, lakini imejumuishwa kwenye mchakato wa uzalishaji badala ya mkusanyiko wa majaribio ya nje ya mtiririko. Mitindo yote miwili:
 
-- Hutumia toleo la JSON lenye muundo kutoka kwa mfano.
-- Hutumia vigezo vya ubora vilivyoainishwa kwenye maelekezo ya mfumo.
-- Hutoa uamuzi wa kupitisha/kushindwa.
+- Hutumia matokeo ya JSON yaliyopangwa kutoka kwa modeli.
+- Hutumia vigezo vya ubora vilivyofafanuliwa kwenye kidokezi cha mfumo.
+- Hufanya uamuzi wa kufaulu/au kufeli.
 
-**Tofauti:** Mhariri hufanya kazi uzalishaji (kila ombi). Mfumo wa tathmini hufanya kazi maendeleo (kabla ya usafirishaji).
+**Tofauti:** Kihariri huendeshwa kwenye mazingira ya uzalishaji (kwa kila ombi). Mfumo wa tathmini huendeshwa wakati wa uendelezaji (kabla ya kusambaza).
 
 ---
 
-## Muhimu wa Kujifunza
+## Mambo Muhimu ya Kukumbuka
 
-| Dhahania | Muhimu |
+| Dhana | Jambo la Kukumbuka |
 |---------|----------|
-| **Kundi la dhahabu** | Chagua kesi za mtihani mapema; ni majaribio ya mabadiliko ya AI |
-| **Ukaguzi wa kanuni** | Haraka, unaoamuliwa, huchota makosa dhahiri (urefu, maneno muhimu, muundo) |
-| **LLM kama hakimu** | Alama ya ubora yenye maana kwa kutumia mfano wa ndani ule ule |
-| **Kulinganisha maelekezo** | Endesha aina nyingi ya maelekezo dhidi ya seti moja kuchagua bora |
-| **Faida ya kifaa** | Tathmini zote zinafanyika ndani: hakuna gharama za API, hakuna mipaka ya kasi, hakuna data kuondoka kwa kifaa chako |
-| **Tathmini kabla ya usafirishaji** | Weka kizingiti cha ubora na thibitisha uzinduzi kwa alama za tathmini |
+| **Seti za data za marejeo** | Panga visa vya majaribio mapema; hivyo ndivyo majaribio yako ya kurudi nyuma kwa AI |
+| **Ukaguzi unaotegemea kanuni** | Wa haraka, wenye matokeo thabiti, na hubaini hitilafu zilizo wazi (urefu, maneno muhimu, umbizo) |
+| **LLM kama mtathmini** | Upimaji wa ubora wa kina kwa kutumia modeli ileile ya ndani |
+| **Ulinganisho wa vidokezi** | Endesha matoleo mengi dhidi ya mkusanyiko uleule wa majaribio ili kuchagua bora zaidi |
+| **Faida ya kutumia kifaa chako** | Tathmini zote huendeshwa ndani ya kifaa: hakuna gharama za API, hakuna vikomo vya kasi, na hakuna data inayotoka kwenye mashine yako |
+| **Tathmini kabla ya kusambaza** | Weka viwango vya ubora na zuia matoleo yasitolewe ikiwa alama za tathmini hazijafikia kiwango |
 
 ---
 
-## Hatua Zifuatazo
+## Hatua Zinazofuata
 
-- **Ongeza wingi**: Ongeza kesi za mtihani na makundi katika kundi lako la dhahabu.
-- **Jumlisha**: Jumuisha tathmini ndani ya mchakato wako wa CI/CD.
-- **Hakimu wa hali ya juu**: Tumia mfano mkubwa kama hakimu wakati ukijaribu matokeo ya mfano mdogo.
-- **Fuatilia kwa muda**: Hifadhi matokeo ya tathmini ili kulinganisha kati ya toleo la maelekezo na mfano.
+- **Panua**: Ongeza visa na aina zaidi za majaribio kwenye seti yako ya data ya marejeo.
+- **Fanya otomatiki**: Jumuisha tathmini kwenye mchakato wako wa CI/CD.
+- **Watathmini wa hali ya juu**: Tumia modeli kubwa zaidi kama mtathmini unapojaribu matokeo ya modeli ndogo.
+- **Fuatilia baada ya muda**: Hifadhi matokeo ya tathmini ili kulinganisha matoleo mbalimbali ya vidokezi na modeli.
 
 ---
 
 ## Maabara Inayofuata
 
-Endelea na [Sehemu 9: Ubadilishaji sauti kuwa maandishi kwa Whisper](part9-whisper-voice-transcription.md) kuchunguza sauti-kuwa-maandishi moja kwa moja kwa kutumia Foundry Local SDK.
+Endelea na [Sehemu ya 9: Unukuzi wa Sauti kwa Whisper](part9-whisper-voice-transcription.md) ili kuchunguza ubadilishaji wa sauti kuwa maandishi kwenye kifaa kwa kutumia SDK ya Foundry Local.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Kiamshi**:  
-Hati hii imetafsiriwa kwa kutumia huduma ya utafsiri wa AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kuwa sahihi, tafadhali fahamu kuwa tafsiri za kiotomatiki zinaweza kuwa na makosa au kutokubaliana. Hati ya asili katika lugha yake ya asili inapaswa kuzingatiwa kama chanzo cha mamlaka. Kwa taarifa muhimu, inapendekezwa kutumia utafsiri wa kitaalamu wa binadamu. Hatuhusiki kwa kutoelewana au tafsiri potofu zinazotokana na matumizi ya tafsiri hii.
+**Kionyozo**:
+Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kupata usahihi, tafadhali fahamu kwamba tafsiri za kiotomatiki zinaweza kuwa na makosa au upungufu wa usahihi. Hati ya asili katika lugha yake halisi inapaswa kuchukuliwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu inayofanywa na binadamu inapendekezwa. Hatutojibu kwa kuelewa vibaya au tafsiri potofu zinazotokea kutokana na matumizi ya tafsiri hii.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

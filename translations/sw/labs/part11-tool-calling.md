@@ -1,111 +1,103 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Sehemu ya 11: Kupiga Zana kwa Modeli za Ndani
+# Sehemu ya 11: Kuita Zana kwa Miundo ya Ndani
 
-> **Lengo:** Ruhusu modeli yako ya ndani kupiga simu za nje (zile zana) ili iweze kupata data za wakati halisi, kufanya mahesabu, au kuingiliana na API — zote zikifanywa kwa faragha kwenye kifaa chako.
+> **Lengo:** Wezesha modeli yako ya ndani kuita vitendaji vya nje (zana) ili iweze kupata data ya wakati halisi, kufanya hesabu au kuingiliana na API — yote yakitekelezwa kwa faragha kwenye kifaa chako.
 
-## Kwa Nini Kupiga Simu Zana?
+## Kuita Zana ni Nini?
 
-Kupiga simu za zana (pia huitwa **kupiga simu za kazi**) huruhusu modeli ya lugha kuomba utekelezaji wa kazi unazozitengeneza. Badala ya kubahatisha jibu, modeli hutambua wakati zana itakavyosaidia na kurudisha ombi lililoandaliwa ili msimbo wako utekeleze. Programu yako inaendesha kazi, inatuma matokeo nyuma, na modeli hujumuisha habari hiyo kwenye jibu lake la mwisho.
+Kuita zana (pia kunakojulikana kama **kuita vitendaji**) huwezesha modeli ya lugha kuomba utekelezaji wa vitendaji unavyofafanua. Badala ya kubahatisha jibu, modeli hutambua wakati ambapo zana inaweza kusaidia na kurudisha ombi lenye muundo ili msimbo wako ulitekeleze. Programu yako hutekeleza kitendaji, hutuma matokeo tena, na modeli hujumuisha maelezo hayo katika jibu lake la mwisho.
 
-![Tool-calling flow](../../../images/tool-calling-flow.svg)
+![Mtiririko wa kuita zana](../../../images/tool-calling-flow.svg)
 
-Mfumo huu ni muhimu kwa kujenga mawakala wanaoweza:
+Muundo huu ni muhimu kwa kuunda mawakala wanaoweza:
 
-- **Kuchukua data ya moja kwa moja** (hali ya hewa, bei za hisa, maswali ya hifadhidata)
-- **Kufanya mahesabu sahihi** (hesabu, kubadilisha vipimo)
-- **Kutenda matendo** (kutuma barua pepe, kuunda tiketi, kusasisha rekodi)
-- **Kupata mifumo binafsi** (API za ndani, mifumo ya faili)
+- **Kutafuta data ya sasa** (hali ya hewa, bei za hisa, maswali ya hifadhidata)
+- **Kufanya hesabu sahihi** (hisabati, ubadilishaji wa vipimo)
+- **Kutekeleza vitendo** (kutuma barua pepe, kuunda tiketi, kusasisha rekodi)
+- **Kufikia mifumo ya faragha** (API za ndani, mifumo ya faili)
 
 ---
 
-## Jinsi Kupiga Simu Zana Kunywea
+## Jinsi Kuita Zana Kunavyofanya Kazi
 
-Mtiririko wa kupiga simu za zana una hatua nne:
+Mtiririko wa kuita zana una hatua nne:
 
 | Hatua | Kinachotokea |
-|-------|--------------|
-| **1. Eleza zana** | Ufafanua kazi zinazopatikana kwa kutumia JSON Schema — jina, maelezo, na vigezo |
-| **2. Modeli inaamua** | Modeli inapokea ujumbe wako pamoja na maelezo ya zana. Ikiwa zana ingesaidia, inarudisha jibu la `tool_calls` badala ya jibu la maandishi |
-| **3. Tekeleza ndani** | Msimbo wako huchambua simu ya zana, inatekeleza kazi, na kukusanya matokeo |
-| **4. Jibu la mwisho** | Unatumia matokeo ya zana kumtumia modeli, ambayo hutengeneza jibu lake la mwisho |
+|-------|-------------|
+| **1. Fafanua zana** | Unaeleza vitendaji vinavyopatikana kwa kutumia JSON Schema — jina, maelezo na vigezo |
+| **2. Modeli hufanya uamuzi** | Modeli hupokea ujumbe wako pamoja na ufafanuzi wa zana. Ikiwa zana inaweza kusaidia, hurudisha `tool_calls` jibu badala ya jibu la maandishi |
+| **3. Tekeleza ndani ya kifaa** | Msimbo wako huchanganua mwito wa zana, huendesha kitendaji na kukusanya matokeo |
+| **4. Jibu la mwisho** | Unatuma matokeo ya zana kwa modeli, ambayo hutayarisha jibu lake la mwisho |
 
-> **Mambo ya muhimu:** Modeli haitekelezi msimbo kamwe. Inatoa *ombi* tu liitwe zana. Programu yako inaamua kama itaheshimu ombi hilo — hii inakuweka chini ya udhibiti kamili.
+> **Jambo kuu:** Modeli haiendeshi kamwe msimbo. Hu *omba* tu zana iitwe. Programu yako huamua kama itakubali ombi hilo — hivyo unabaki na udhibiti kamili.
 
 ---
 
-## Modeli Gani Zinazounga Mkono Kupiga Simu Zana?
+## Ni Miundo Gani Inayotumia Kuita Zana?
 
-Siyo modeli zote zinaweza kupiga simu za zana. Katika orodha ya Foundry Local ya sasa, modeli zifuatazo zina uwezo wa kupiga simu zana:
+Si kila modeli inayotumia kuita zana. Katalogi inajumuisha modeli kama `qwen2.5-0.5b`, `qwen3-0.6b` na `phi-4-mini` zinazotangaza uwezo huu. Upatikanaji, uwezo na ukubwa wa vipakuliwa vinaweza kutofautiana kulingana na lahaja, na kubadilika kadiri katalogi inavyosasishwa.
 
-| Modeli | Ukubwa | Kupiga Simu Zana |
-|--------|---------|:----------------:|
-| qwen2.5-0.5b | 822 MB | ✅ |
-| qwen2.5-1.5b | 1.8 GB | ✅ |
-| qwen2.5-7b   | 6.3 GB  | ✅ |
-| qwen2.5-14b  | 11.3 GB | ✅ |
-| qwen2.5-coder-0.5b | 822 MB | ✅ |
-| qwen2.5-coder-1.5b | 1.8 GB | ✅ |
-| qwen2.5-coder-7b   | 6.3 GB | ✅ |
-| qwen2.5-coder-14b  | 11.3 GB | ✅ |
-| phi-4-mini | 4.6 GB  | ✅ |
-| phi-3.5-mini | 2.6 GB | ❌ |
-| phi-4       | 10.4 GB | ❌ |
+Angalia modeli unayopanga kutumia:
 
-> **Vidokezo:** Kwa mazoezi haya tunatumia **qwen2.5-0.5b** — ni ndogo (822 MB kupakua), haraka, na ina msaada wa kuaminika wa kupiga simu za zana.
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+Tafuta `supportsToolCalling` na kagua lahaja iliyochaguliwa kabla ya kuendesha mfano. Mafunzo haya yanatumia `qwen2.5-0.5b`; modeli inayotumika bado inaweza kutoa mwito wa zana usiotarajiwa au kuchagua kutoiita.
 
 ---
 
 ## Malengo ya Kujifunza
 
-Mwisho wa mazoezi haya utaweza:
+Mwisho wa mafunzo haya utaweza:
 
-- Kufafanua mfano wa kupiga simu zana na kwa nini ni muhimu kwa mawakala wa AI
-- Kueleza schema za zana kwa kutumia muundo wa OpenAI wa kupiga simu kazi
-- Kudhibiti mtiririko wa mazungumzo ya zana ya zamu nyingi
-- Kutekeleza simu za zana ndani yako na kurudisha matokeo kwenye modeli
-- Kuchagua modeli sahihi kwa hali za kupiga simu zana
+- Kueleza muundo wa kuita zana na kwa nini ni muhimu kwa mawakala wa AI
+- Kufafanua michoro ya zana kwa kutumia muundo wa OpenAI wa kuita vitendaji
+- Kushughulikia mtiririko wa mazungumzo ya zamu nyingi ya kuita zana
+- Kutekeleza miito ya zana ndani ya kifaa na kurudisha matokeo kwa modeli
+- Kuchagua modeli inayofaa kwa hali zinazohitaji kuita zana
 
 ---
 
-## Mahitaji Muhimu
+## Mahitaji ya Awali
 
-| Mahitaji | Maelezo |
-|----------|---------|
-| **CLI ya Foundry Local** | Imesakinishwa na iko kwenye `PATH` yako ([Sehemu 1](part1-getting-started.md)) |
-| **SDK ya Foundry Local** | SDK ya Python, JavaScript, au C# imewekwa ([Sehemu 2](part2-foundry-local-sdk.md)) |
-| **Modeli inayopiga simu zana** | qwen2.5-0.5b (itapakuliwa moja kwa moja) |
+| Sharti | Maelezo |
+|-------------|---------|
+| **CLI ya Foundry Local** | Imesakinishwa kwenye `PATH` ([Sehemu ya 1](part1-getting-started.md)) |
+| **SDK ya Foundry Local** | Python, JavaScript au C# SDK imesakinishwa ([Sehemu ya 2](part2-foundry-local-sdk.md)) |
+| **Modeli inayoweza kuita zana** | qwen2.5-0.5b (itapakuliwa kiotomatiki) |
 
 ---
 
 ## Mazoezi
 
-### Zoezi 1 — Elewa Mtiririko wa Kupiga Simu za Zana
+### Zoezi la 1 — Elewa Mtiririko wa Kuita Zana
 
-Kabla ya kuandika msimbo, chunguza mchoro huu wa utaratibu:
+Kabla ya kuandika msimbo, soma mchoro huu wa mfuatano:
 
-![Tool-calling sequence diagram](../../../images/tool-calling-sequence.svg)
+![Mchoro wa mfuatano wa kuita zana](../../../images/tool-calling-sequence.svg)
 
-**Matukio muhimu:**
+**Mambo muhimu ya kuzingatia:**
 
-1. Unaeleza zana mapema kama vitu vya JSON Schema
-2. Jibu la modeli lina `tool_calls` badala ya maudhui ya kawaida
-3. Kila simu ya zana ina `id` ya kipekee lazima uitaje unapotoa matokeo
-4. Modeli inaona ujumbe wote uliopita *pamoja na* matokeo ya zana wakati wa kutoa jibu la mwisho
-5. Simu nyingi za zana zinaweza kutokea katika jibu moja
+1. Unafafanua zana mapema kama vitu vya JSON Schema
+2. Jibu la modeli huwa na `tool_calls` badala ya maudhui ya kawaida
+3. Kila mwito wa zana una `id` ya kipekee unayopaswa kurejelea unaporejesha matokeo
+4. Modeli huona ujumbe wote uliotangulia *pamoja na* matokeo ya zana inapozalisha jibu la mwisho
+5. Miito mingi ya zana inaweza kutokea katika jibu moja
 
-> **Majadiliano:** Kwa nini modeli hurudisha simu za zana badala ya kutekeleza kazi moja kwa moja? Faida gani za usalama hii inaleta?
+> **Majadiliano:** Kwa nini modeli hurudisha miito ya zana badala ya kutekeleza vitendaji moja kwa moja? Hili linatoa faida gani za usalama?
 
 ---
 
-### Zoezi 2 — Eleza Schema za Zana
+### Zoezi la 2 — Kufafanua Michoro ya Zana
 
-Zana zinaelezwa kwa kutumia muundo wa kawaida wa OpenAI wa kupiga simu kazi. Kila zana inahitaji:
+Zana hufafanuliwa kwa kutumia muundo wa kawaida wa OpenAI wa kuita vitendaji. Kila zana inahitaji:
 
 - **`type`**: Daima `"function"`
-- **`function.name`**: Jina la kazi linaloelezea (mfano, `get_weather`)
-- **`function.description`**: Maelezo wazi — modeli hutumia hii kuamua wakati wa kupiga simu zana
-- **`function.parameters`**: Kitu cha JSON Schema kinachoelezea hoja zinazotarajiwa
+- **`function.name`**: Jina la kitendaji linaloeleweka (kwa mfano, `get_weather`)
+- **`function.description`**: Maelezo yaliyo wazi — modeli huyatumia kuamua wakati wa kuita zana
+- **`function.parameters`**: Kitu cha JSON Schema kinachoeleza hoja zinazotarajiwa
 
 ```json
 {
@@ -127,21 +119,23 @@ Zana zinaelezwa kwa kutumia muundo wa kawaida wa OpenAI wa kupiga simu kazi. Kil
 }
 ```
 
-> **Mafunzo bora kwa maelezo ya zana:**
-> - Kuwa maalum: "Pata hali ya hewa ya sasa kwa jiji fulani" ni bora kuliko "Pata hali ya hewa"
-> - Elezea vigezo kwa uwazi: modeli huchukua maelezo haya kujaza thamani sahihi
-> - Taja vigezo vilivyohitajika na visivyo vya lazima — hii husaidia modeli kujua itahitaji kuuliza nini
+> **Mbinu bora za kuandika maelezo ya zana:**
+> - Eleza kwa umahususi: "Pata hali ya hewa ya sasa ya jiji fulani" ni bora kuliko "Pata hali ya hewa"
+> - Eleza vigezo kwa uwazi: modeli husoma maelezo haya ili kujaza thamani zinazofaa
+> - Weka alama kwa vigezo vinavyohitajika dhidi ya vile vya hiari — hili husaidia modeli kuamua cha kuuliza
 
 ---
 
-### Zoezi 3 — Endesha Mifano ya Kupiga Simu za Zana
+### Zoezi la 3 — Endesha Mifano ya Kuita Zana
 
-Kila sampuli ya lugha inaeleza zana mbili (`get_weather` na `get_population`), inatuma swali linalochochea matumizi ya zana, inatekeleza zana ndani, na kutuma matokeo nyuma kwa jibu la mwisho.
+Kila mfano wa lugha hufafanua zana mbili (`get_weather` na `get_population`), hutuma swali linaloweza kusababisha matumizi ya zana, hutekeleza zana zozote zilizoombwa ndani ya kifaa, kisha hutuma matokeo tena ili kupata jibu la mwisho.
+
+Zana za mfano hurudisha **data ya kubuniwa**: hali ya hewa imewekwa moja kwa moja kwenye msimbo, na thamani za idadi ya watu hutoka kwenye jedwali dogo la utafutaji. Haziwasiliani na huduma ya hali ya hewa wala kupata taarifa za moja kwa moja. Modeli inaweza pia kuchagua kutotumia zana, kurudisha jibu tupu au kutoa jibu la mwisho lisilo sahihi, kwa hiyo linganisha jibu lake na matokeo ya zana yaliyoonyeshwa. Ombi la kitendaji lililochapishwa kama maandishi ya kawaida si mwito wa zana wenye muundo na halitekelezwi na mifano.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Mahitaji:**
+**Mahitaji ya Awali:**
 ```bash
 cd python
 python -m venv venv
@@ -159,13 +153,16 @@ pip install -r requirements.txt
 python foundry-local-tool-calling.py
 ```
 
-**Matokeo Yanayotarajiwa:**
+> **Utatuzi wa Matatizo:** Kwenye Windows, ikiwa kuelekeza upya matokeo kunasababisha `UnicodeEncodeError`, endesha `$env:PYTHONIOENCODING = "utf-8"` katika PowerShell kabla ya kuanzisha mfano.
+
+**Matokeo yanayotarajiwa:**
 ```
-Starting Foundry Local service...
+Initializing Foundry Local...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({'city': 'London'})
+  Tool result: {"city": "London", "temperature": "18\u00b0C", "condition": "Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
@@ -174,7 +171,7 @@ The current weather in London is 18°C and partly cloudy.
 **Maelezo ya msimbo** (`python/foundry-local-tool-calling.py`):
 
 ```python
-# Tafsiri zana kama orodha ya mifumo ya kazi
+# Define tools as a list of function schemas
 tools = [
     {
         "type": "function",
@@ -192,7 +189,7 @@ tools = [
     }
 ]
 
-# Tuma kwa zana — mfano unaweza kurudisha tool_calls badala ya maudhui
+# Send with tools — the model may return tool_calls instead of content
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -200,9 +197,9 @@ response = client.chat.completions.create(
     tool_choice="auto",
 )
 
-# Angalia ikiwa mfano unataka kuita zana
+# Check if the model wants to call a tool
 if response.choices[0].message.tool_calls:
-    # Tekeleza zana na tuma matokeo kurudi nyuma
+    # Execute the tool and send the result back
     ...
 ```
 
@@ -211,7 +208,7 @@ if response.choices[0].message.tool_calls:
 <details>
 <summary><strong>🟨 JavaScript (Node.js)</strong></summary>
 
-**Mahitaji:**
+**Mahitaji ya Awali:**
 ```bash
 cd javascript
 npm install
@@ -222,13 +219,14 @@ npm install
 node foundry-local-tool-calling.mjs
 ```
 
-**Matokeo Yanayotarajiwa:**
+**Matokeo yanayotarajiwa:**
 ```
 Starting Foundry Local service...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
@@ -236,29 +234,25 @@ The current weather in London is 18°C and partly cloudy.
 
 **Maelezo ya msimbo** (`javascript/foundry-local-tool-calling.mjs`):
 
-Mfano huu unatumia `ChatClient` asilia wa SDK ya Foundry Local badala ya SDK ya OpenAI, unaonyesha urahisi wa njia ya `createChatClient()`:
+SDK ya Foundry Local hupakia modeli na kuanzisha huduma ya ndani. Mfano hutuma `model.id` kama `modelId` kwa kisaidizi, kinachotumia OpenAI SDK kutuma ujumbe na ufafanuzi wa zana:
 
 ```javascript
-// Pata ChatClient moja kwa moja kutoka kwa kitu cha mfano
-const chatClient = model.createChatClient();
-
-// Tuma kwa zana — ChatClient hushughulikia muundo unaolingana na OpenAI
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// Angalia kwa wito wa zana
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // Tekeleza zana na tuma matokeo kurudi
-    ...
-}
 ```
+
+Sehemu iliyosalia ya mfano hukagua `assistantMessage.tool_calls`, huendesha kila kitendaji cha ndani kilichoombwa, na kutuma matokeo tena kwa modeli. Matokeo hutofautiana kulingana na modeli na uendeshaji; hakiki jibu la mwisho kwa kulilinganisha na matokeo ya zana.
 
 </details>
 
 <details>
 <summary><strong>🟦 C# (.NET)</strong></summary>
 
-**Mahitaji:**
+**Mahitaji ya Awali:**
 ```bash
 cd csharp
 dotnet restore
@@ -269,7 +263,7 @@ dotnet restore
 dotnet run toolcall
 ```
 
-**Matokeo Yanayotarajiwa:**
+**Matokeo yanayotarajiwa:**
 ```
 Starting Foundry Local service...
 Loading model: qwen2.5-0.5b...
@@ -277,6 +271,7 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18\u00B0C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
@@ -284,7 +279,7 @@ The current weather in London is 18°C and partly cloudy.
 
 **Maelezo ya msimbo** (`csharp/ToolCalling.cs`):
 
-C# inatumia msaidizi `ChatTool.CreateFunctionTool` kufafanua zana:
+C# hutumia kisaidizi cha `ChatTool.CreateFunctionTool` kufafanua zana:
 
 ```csharp
 ChatTool getWeatherTool = ChatTool.CreateFunctionTool(
@@ -315,11 +310,11 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 
 ---
 
-### Zoezi 4 — Mtiririko wa Mazungumzo ya Kupiga Simu za Zana
+### Zoezi la 4 — Mtiririko wa Mazungumzo ya Kuita Zana
 
-Kuelewa muundo wa ujumbe ni muhimu. Huu hapa mtiririko kamili, unaonyesha safu ya `messages` katika kila hatua:
+Kuelewa muundo wa ujumbe ni muhimu sana. Huu hapa mtiririko kamili, unaoonyesha safu ya `messages` katika kila hatua:
 
-**Hatua 1 — Ombi la awali:**
+**Hatua ya 1 — Ombi la awali:**
 ```json
 [
   {"role": "system", "content": "You are a helpful assistant. Use the provided tools."},
@@ -327,7 +322,7 @@ Kuelewa muundo wa ujumbe ni muhimu. Huu hapa mtiririko kamili, unaonyesha safu y
 ]
 ```
 
-**Hatua 2 — Modeli inajibu na tool_calls (si maudhui):**
+**Hatua ya 2 — Modeli hujibu kwa tool_calls (siyo maudhui):**
 ```json
 {
   "role": "assistant",
@@ -344,7 +339,7 @@ Kuelewa muundo wa ujumbe ni muhimu. Huu hapa mtiririko kamili, unaonyesha safu y
 }
 ```
 
-**Hatua 3 — Unaongeza ujumbe wa msaidizi NA matokeo ya zana:**
+**Hatua ya 3 — Unaongeza ujumbe wa msaidizi NA matokeo ya zana:**
 ```json
 [
   {"role": "system", "content": "..."},
@@ -358,18 +353,18 @@ Kuelewa muundo wa ujumbe ni muhimu. Huu hapa mtiririko kamili, unaonyesha safu y
 ]
 ```
 
-**Hatua 4 — Modeli hutengeneza jibu la mwisho kwa kutumia matokeo ya zana.**
+**Hatua ya 4 — Modeli hutoa jibu la mwisho kwa kutumia matokeo ya zana.**
 
-> **Muhimu:** `tool_call_id` katika ujumbe wa zana lazima uendane na `id` ya simu ya zana. Hili ndilo njia modeli huhusisha matokeo na maombi.
+> **Muhimu:** ya `tool_call_id` katika ujumbe wa zana lazima ilingane na `id` kutoka kwenye mwito wa zana. Hivi ndivyo modeli inavyohusisha matokeo na maombi.
 
 ---
 
-### Zoezi 5 — Simu Nyingi za Zana
+### Zoezi la 5 — Miito Mingi ya Zana
 
-Modeli inaweza kuomba simu kadhaa za zana katika jibu moja. Jaribu kubadilisha ujumbe wa mtumiaji kusababisha simu nyingi:
+Modeli inaweza kuomba miito kadhaa ya zana katika jibu moja. Jaribu kubadilisha ujumbe wa mtumiaji ili kusababisha miito mingi:
 
 ```python
-# Katika Python — badilisha ujumbe wa mtumiaji:
+# In Python — change the user message:
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Use the provided tools to answer questions."},
     {"role": "user", "content": "What is the weather and population of London?"},
@@ -377,24 +372,24 @@ messages = [
 ```
 
 ```javascript
-// Katika JavaScript — badilisha ujumbe wa mtumiaji:
+// In JavaScript — change the user message:
 const messages = [
   { role: "system", content: "You are a helpful assistant. Use the provided tools to answer questions." },
   { role: "user", content: "What is the weather and population of London?" },
 ];
 ```
 
-Modeli inapaswa kurudisha `tool_calls` mbili — moja kwa `get_weather` na moja kwa `get_population`. Msimbo wako tayari unashughulikia hili kwa kwenda kupitia simu zote za zana.
+Modeli inaweza kurudisha miito miwili ya `tool_calls` — mmoja wa `get_weather` na mwingine wa `get_population`. Mfano hushughulikia miito mingi kwa kuipitia moja baada ya nyingine, lakini modeli inaweza kuchagua miito michache au kujibu moja kwa moja.
 
-> **Jaribu:** Badilisha ujumbe wa mtumiaji na endesha tena sampuli. Je, modeli inaita zana zote mbili?
+> **Jaribu:** Badilisha ujumbe wa mtumiaji na uendeshe mfano tena. Je, modeli huita zana zote mbili?
 
 ---
 
-### Zoezi 6 — Ongeza Zana Yako
+### Zoezi la 6 — Ongeza Zana Yako Mwenyewe
 
-Panua moja ya sampuli na zana mpya. Kwa mfano, ongeza zana ya `get_time`:
+Panua mmoja wa mifano kwa zana mpya. Kwa mfano, ongeza zana ya `get_time` :
 
-1. Eleza schema ya zana:
+1. Fafanua mchoro wa zana:
 ```json
 {
   "type": "function",
@@ -421,61 +416,40 @@ Panua moja ya sampuli na zana mpya. Kwa mfano, ongeza zana ya `get_time`:
 def execute_tool(name, arguments):
     if name == "get_time":
         city = arguments.get("city", "Unknown")
-        # Katika programu halisi, tumia maktaba ya eneo la wakati
+        # In a real app, use a timezone library
         return json.dumps({"city": city, "time": "14:30 GMT"})
-    # ... zana zilizopo ...
+    # ... existing tools ...
 ```
 
-3. Ongeza zana kwenye safu ya `tools` na jaribu: "Saa gani Tokyo?"
+3. Ongeza zana kwenye safu ya `tools` na ujaribu kwa kutumia: "Saa ngapi Tokyo?"
 
-> **Changamoto:** Ongeza zana inayofanya hesabu, kama `convert_temperature` inayobadilisha kati ya Celsius na Fahrenheit. Jaribu na: "Badilisha 100°F kwa Celsius."
+> **Changamoto:** Ongeza zana inayofanya hesabu, kama vile `convert_temperature` inayobadilisha kati ya Selsiasi na Farenhaiti. Ijaribu kwa kutumia: "Badilisha 100°F kuwa Selsiasi."
 
 ---
 
-### Zoezi 7 — Kupiga Simu Zana kwa ChatClient wa SDK (JavaScript)
+### Zoezi la 7 — Linganisha Wateja wa Ndani wa Kuita Zana
 
-Mfano wa JavaScript tayari unatumia `ChatClient` asilia wa SDK badala ya SDK ya OpenAI. Hii ni kipengele cha urahisi kinachokutoa usumbufu wa kutengeneza mteja wa OpenAI mwenyewe:
+Mifano ya Python na JavaScript hutumia OpenAI SDK pamoja na mwisho wa REST wa ndani wa Foundry Local. SDK ya Foundry Local pia hutoa API asilia ya vipindi ambayo haihitaji mteja wa HTTP.
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// ChatClient imetengenezwa moja kwa moja kutoka kwa kitu cha mfano
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// completeChat inakubali zana kama parameter ya pili
-const response = await chatClient.completeChat(messages, tools);
-```
-
-Linganishwa na njia ya Python inayotumia SDK ya OpenAI waziwazi:
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-Mifumo yote miwili ni halali. `ChatClient` ni rahisi zaidi; SDK ya OpenAI inakupa ufikiaji wa vigezo vyote vya OpenAI.
-
-> **Jaribu:** Badilisha sampuli ya JavaScript kutumia SDK ya OpenAI badala ya `ChatClient`. Utahitaji `import OpenAI from "openai"` na kutengeneza mteja kwa kiungo kutoka `manager.urls[0]`.
+Linganisha ombi na mzunguko wa matokeo ya zana katika mfano na mfano wa JavaScript katika [Tumia kuita zana na Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local). Katika mbinu zote mbili, programu yako hushughulikia kitendaji kilichoombwa na kurudisha matokeo yake kwa modeli.
 
 ---
 
-### Zoezi 8 — Kuelewa tool_choice
+### Zoezi la 8 — Kuelewa tool_choice
 
-Kigezo `tool_choice` hudhibiti kama modeli *lazima* itumie zana au inaweza kuchagua kwa uhuru:
+Kigezo cha `tool_choice` huomba jinsi modeli inavyopaswa kutumia zana:
 
 | Thamani | Tabia |
-|---------|--------|
-| `"auto"` | Modeli inaamua kama ipige simu ya zana (chaguo la kawaida) |
-| `"none"` | Modeli haitapiga simu za zana hata kama zimetolewa |
-| `"required"` | Modeli lazima ipige simu ya zana angalau moja |
-| `{"type": "function", "function": {"name": "get_weather"}}` | Modeli lazima ipige simu ya zana iliyobainishwa |
+|-------|-----------|
+| `"auto"` | Modeli huamua kama itaita zana (chaguomsingi) |
+| `"none"` | Modeli haitaita zana zozote, hata kama zimetolewa |
+| `"required"` | Omba angalau mwito mmoja wa zana (jitihada bora) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | Omba zana iliyotajwa (jitihada bora) |
 
-Jaribu kila chaguo kwenye sampuli ya Python:
+Jaribu kila chaguo katika mfano wa Python:
 
 ```python
-# Lazimisha mfano kuitisha get_weather
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -484,42 +458,42 @@ response = client.chat.completions.create(
 )
 ```
 
-> **Kumbuka:** Sio chaguzi zote za `tool_choice` zinaweza kuungwa mkono na modeli zote. Ikiwa modeli haikuunga mkono `"required"`, inaweza kupuuza mipangilio na kufanya kama `"auto"`.
+> **Dokezo:** Usaidizi hutofautiana kulingana na modeli. Chaguo za `"required"` na za kitendaji kilichotajwa hufanya juhudi bora tu, kwa hiyo hakikisha kila mara kama jibu lina miito ya zana kabla ya kuzichakata.
 
 ---
 
-## Makosa Yanayojirudia
+## Matatizo ya Kawaida
 
 | Tatizo | Suluhisho |
-|--------|-----------|
-| Modeli haipigi simu za zana | Hakikisha unatumia modeli inayopiga simu zana (mfano qwen2.5-0.5b). Angalia jedwali hapo juu. |
-| `tool_call_id` hailingani | Tumia daima `id` kutoka kwa jibu la simu ya zana, si thamani ngumu |
-| Modeli inarudisha JSON isiyo sahihi katika `arguments` | Modeli ndogo mara nyingine hutengeneza JSON isiyo sahihi. Fungua `JSON.parse()` kwa jaribu/kamata |
-| Modeli inapiga simu ya zana isiyopo | Ongeza mshughulikiaji asilia ndani ya `execute_tool` |
-| Mzunguko wa kupiga simu zana usioisha | Weka idadi ya zamu za juu (mfano 5) kuzuia mzunguko usio na mwisho |
+|---------|----------|
+| Modeli haiiti zana kamwe | Angalia kama modeli inaweza kuita zana na ujaribu kidokezo kinachohitaji mojawapo ya zana zilizofafanuliwa. |
+| `tool_call_id` kutolingana | Tumia kila mara `id` kutoka kwenye jibu la mwito wa zana, si thamani iliyowekwa moja kwa moja kwenye msimbo |
+| Modeli hurejesha JSON yenye muundo usio sahihi katika `arguments` | Modeli ndogo mara kwa mara hutoa JSON batili. Funga `JSON.parse()` ndani ya try/catch |
+| Modeli huita zana ambayo haipo | Ongeza kidhibiti chaguomsingi katika `execute_tool` kitendaji chako |
+| Mzunguko usioisha wa kuita zana | Weka idadi ya juu zaidi ya raundi (kwa mfano, 5) ili kuzuia mizunguko isiyodhibitiwa |
 
 ---
 
-## Muhimu Kumbuka
+## Mambo Muhimu ya Kukumbuka
 
-1. **Kupiga simu zana** huruhusu modeli kuomba utekelezaji wa kazi badala ya kubahatisha majibu
-2. Modeli **haitekelezi msimbo kamwe**; programu yako inaamua nini kitatekelezwa
-3. Zana zimefafanuliwa kama vitu vya **JSON Schema** kufuatia muundo wa kupiga simu kazi wa OpenAI
-4. Mazungumzo yanatumia **mfumo wa zamu nyingi**: mtumiaji, kisha msaidizi (tool_calls), kisha zana (matokeo), kisha msaidizi (jibu la mwisho)
-5. Tumia **modeli inayounga mkono kupiga simu zana** kila wakati (Qwen 2.5, Phi-4-mini)
-6. `createChatClient()` ya SDK inatoa njia rahisi ya kuomba kupiga simu zana bila kuunda mteja wa OpenAI
-
----
-
-Endelea na [Sehemu 12: Kuunda UI ya Wavuti kwa Mwandishi wa Zava Creative](part12-zava-ui.md) kuongeza kiolesura cha kivinjari kwenye mfululizo wa mawakala wengi kwa mtiririko wa moja kwa moja.
+1. **Kuita zana** huwezesha modeli kuomba utekelezaji wa vitendaji badala ya kubahatisha majibu
+2. Modeli **haiendeshi kamwe msimbo**; programu yako huamua kitakachoendeshwa
+3. Zana hufafanuliwa kama vitu vya **JSON Schema** vinavyofuata muundo wa OpenAI wa kuita vitendaji
+4. Mazungumzo hutumia muundo wa **zamu nyingi**: mtumiaji, kisha msaidizi (tool_calls), kisha zana (matokeo), kisha msaidizi (jibu la mwisho)
+5. Hakikisha kila mara kwamba **modeli na lahaja uliyochagua zinaweza kuita zana**.
+6. Tumia mwisho wa ndani unaooana na OpenAI au API asilia ya vipindi ya SDK kutuma maombi ya kuita zana
 
 ---
 
-[← Sehemu 10: Modeli Maalum](part10-custom-models.md) | [Sehemu 12: Zava Writer UI →](part12-zava-ui.md)
+Endelea hadi [Sehemu ya 12: Kuunda Kiolesura cha Wavuti cha Zava Creative Writer](part12-zava-ui.md) ili kuongeza sehemu ya mbele inayotegemea kivinjari kwenye mfumo wa mawakala wengi wenye utiririshaji wa wakati halisi.
+
+---
+
+[← Sehemu ya 10: Miundo Maalum](part10-custom-models.md) | [Sehemu ya 12: Kiolesura cha Zava Writer →](part12-zava-ui.md)
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Angalizo**:
-Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kuhakikisha usahihi, tafadhali fahamu kwamba tafsiri za kiotomatiki zinaweza kuwa na makosa au kasoro. Nguvu ya hati asili katika lugha yake ya asili inapaswa kuzingatiwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya mtaalamu wa binadamu inashauriwa. Hatutawajibika kwa kutilia shaka au tafsiri potofu zinazotokana na matumizi ya tafsiri hii.
+**Kionyozo**:
+Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kupata usahihi, tafadhali fahamu kwamba tafsiri za kiotomatiki zinaweza kuwa na makosa au upungufu wa usahihi. Hati ya asili katika lugha yake halisi inapaswa kuchukuliwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu inayofanywa na binadamu inapendekezwa. Hatutojibu kwa kuelewa vibaya au tafsiri potofu zinazotokea kutokana na matumizi ya tafsiri hii.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

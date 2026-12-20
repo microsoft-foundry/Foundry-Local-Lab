@@ -1,545 +1,194 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Bahagi 5: Paggawa ng AI Agents gamit ang Agent Framework
+# Bahagi 5: Pagbuo ng mga AI Agent gamit ang Agent Framework
 
-> **Layunin:** Gumawa ng iyong unang AI agent na may permanenteng mga tagubilin at isang tinukoy na persona, pinapagana ng lokal na modelo sa pamamagitan ng Foundry Local.
+> **Layunin:** Bumuo ng agent na may mga tagubilin at tinukoy na papel, na pinapagana ng isang lokal na modelo ng Foundry Local.
 
 ## Ano ang AI Agent?
 
-Isang AI agent ang nagpapabalot ng isang language model gamit ang **mga tagubilin ng sistema** na nagtatakda ng kanyang pag-uugali, personalidad, at mga limitasyon. Hindi tulad ng isang tawag sa chat completion, ang isang agent ay nagbibigay ng:
+Sa Bahagi 3, nagpadala ka ng prompt sa isang modelo. Nagdaragdag ang agent ng mga tagubilin at paraan para magpatakbo ng mga gawain gamit ang modelong iyon: halimbawa, maaari mo itong utusang kumilos bilang matulunging tagasuri ng code. Maaari ring gumamit ng mga tool o magpanatili ng kasaysayan ng pag-uusap ang ilang agent, pero kailangang i-configure ang mga kakayahang ito; hindi awtomatikong taglay ang mga ito dahil lang tinawag itong “agent”.
 
-- **Persona** - isang pare-parehong pagkakakilanlan ("Ikaw ay isang kapaki-pakinabang na tagasuri ng code")
-- **Memorya** - kasaysayan ng pag-uusap sa iba't ibang paglipas ng usapan
-- **Specialisation** - nakatutok na pag-uugali na pinapatakbo ng maayos na ginawa na mga tagubilin
+Sa lab na ito, magpapatakbo ka ng agent, babaguhin ang papel nito, at susubukan kung paano panatilihin ang konteksto sa pagitan ng mga palitan. Ang modelo pa rin ang bumubuo ng sagot, kaya suriin ang mahahalagang resulta.
 
-![ChatAgent Pattern](../../../translated_images/tl/part5-agent-pattern.36289d1421169525.webp)
-
----
+![Padron ng ChatAgent](../../../translated_images/tl/part5-agent-pattern.36289d1421169525.webp)
 
 ## Ang Microsoft Agent Framework
 
-Ang **Microsoft Agent Framework** (AGF) ay nagbibigay ng isang standard na abstraction ng agent na gumagana sa iba't ibang model backends. Sa workshop na ito, pinapares natin ito sa Foundry Local upang ang lahat ay tumakbo sa iyong makina - walang cloud na kailangan.
+[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) ay nagbibigay ng mga abstraksiyon para sa agent na gumagana sa iba't ibang provider ng modelo. Ginagamit ng Python ang integrasyon nito sa Foundry Local. Ang C# ay bumabalot sa isang pangkalahatang OpenAI-compatible na chat client na nakaturo sa lokal na serbisyo; sa kasalukuyan, hindi nakalista sa [gabay sa integrasyon ng Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) ng framework ang isang native na .NET provider. Sa halip, nagpapatupad ang halimbawa sa JavaScript ng maliit at **isinulat nang mano-mano** `ChatAgent` na wrapper para sa OpenAI client; hindi ito integrasyon sa Agent Framework.
 
-| Konsepto | Paglalarawan |
-|---------|-------------|
-| `FoundryLocalClient` | Python: humahawak ng pagsisimula ng serbisyo, pag-download/pag-load ng modelo, at lumilikha ng mga agent |
-| `client.as_agent()` | Python: lumilikha ng isang agent mula sa Foundry Local client |
-| `AsAIAgent()` | C#: extension method sa `ChatClient` - lumilikha ng isang `AIAgent` |
-| `instructions` | System prompt na humuhubog sa pag-uugali ng agent |
-| `name` | Label na nababasa ng tao, kapaki-pakinabang sa multi-agent na mga sitwasyon |
-| `agent.run(prompt)` / `RunAsync()` | Nagpapadala ng mensahe ng user at nagbabalik ng tugon ng agent |
-
-> **Tandaan:** Ang Agent Framework ay may Python at .NET SDK. Para sa JavaScript, nag-implement kami ng magaan na `ChatAgent` class na sumusunod sa parehong pattern gamit ang OpenAI SDK nang direkta.
+| Konsepto | Sa workshop na ito |
+|---------|------------------|
+| Client | Ikinokonekta ang agent sa isang lokal na modelo. |
+| Mga tagubilin | Inilalarawan ang papel at inaasahang asal. |
+| Pagpapatakbo | Nagpapadala ng gawain at tumatanggap ng tugon. |
+| Session o kasaysayan | Nagdadala ng mga naunang palitan kapag tahasang ginamit muli. |
 
 ---
 
 ## Mga Ehersisyo
 
-### Ehersisyo 1 - Unawain ang Agent Pattern
+### Ehersisyo 1 - Unawain ang Padron ng Agent
 
-Bago magsulat ng code, pag-aralan ang mga pangunahing bahagi ng isang agent:
+Pinagsasama ng agent ang isang model client, mga tagubilin, at isang pagtawag dito. Naiiba ang mga tagubilin sa mensahe ng user: inilalarawan ng mga ito ang patuloy na papel ng agent, samantalang binibigyan ito ng mensahe ng user ng gawain para sa kasalukuyang pagpapatakbo.
 
-1. **Model client** - kumokonekta sa OpenAI-compatible API ng Foundry Local
-2. **System instructions** - ang "personalidad" na prompt
-3. **Run loop** - magpadala ng input mula sa user, tumanggap ng output
+Isaalang-alang ang isang tagasuri ng code. Maaaring hilingin ng mga tagubilin nito na magbigay ng nakatutulong na puna; ibinibigay naman ng mensahe ng user ang code na susuriin. Paano kaya magbabago ang sagot kung sa halip ay hihilingin ng mga tagubilin ang isang maikling buod?
 
-> **Pag-isipan:** Paano naiiba ang mga system instructions sa karaniwang mensahe ng user? Ano ang mangyayari kung babaguhin mo ito?
+### Ehersisyo 2 - Patakbuhin ang Halimbawa ng Iisang Agent
 
----
-
-### Ehersisyo 2 - Patakbuhin ang Single-Agent Example
+Pumili ng isang wika. Maaaring mag-download ng modelo at mga execution provider sa unang pagpapatakbo, kaya maglaan ng oras at espasyo sa disk. Iba-iba ang ginagamit na alias ng mga halimbawa: ginagamit ng Python ang `phi-4-mini`; ginagamit naman ng JavaScript at C# ang `phi-3.5-mini`. Kung hindi available ang isang alias, pumili ng katugmang chat model mula sa `foundry model list`.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Mga Kinakailangan:**
-```bash
+Gumamit ng Python 3.11–3.14. Mula sa root ng repository, ihanda ang kapaligiran ng workshop:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Patakbuhin:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
 
-**Paliwanag ng Code** (`python/foundry-local-with-agf.py`):
+Sa macOS o Linux:
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    alias = "phi-4-mini"
-
-    # Pinamamahalaan ng FoundryLocalClient ang pagsisimula ng serbisyo, pag-download ng modelo, at paglo-load
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # Gumawa ng ahente gamit ang mga tagubilin ng sistema
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # Hindi streaming: kunin ang buong sagot nang sabay-sabay
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # Streaming: kunin ang mga resulta habang ginagawa
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
 
-**Mga Pangunahing Punto:**
-- `FoundryLocalClient(model_id=alias)` humahawak ng pagsisimula ng serbisyo, pag-download, at pag-load ng modelo sa isang hakbang
-- `client.as_agent()` lumilikha ng isang agent na may system instructions at pangalan
-- `agent.run()` sumusuporta sa parehong non-streaming at streaming na mga mode
-- I-install gamit ang `pip install agent-framework-foundry-local --pre`
+Basahin ang [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py). Ini-import nito ang `Agent` mula sa `agent_framework` at `FoundryLocalClient` mula sa `agent_framework.foundry`, ginagawa ang `FoundryLocalClient(model=alias)`, at ipinapasa ito sa `Agent(client=client, ...)`. Ini-print nito ang `result.text`, pagkatapos ay ginagamit ang `agent.run(..., stream=True)` para sa naka-stream na tugon. Inihahanda ng client ang modelo at lokal na serbisyong HTTP; isinasara ng halimbawa ang client at manager nito kapag nagsasara. Tingnan ang [opisyal na integrasyon ng Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Mga Kinakailangan:**
 ```bash
 cd javascript
 npm install
-```
-
-**Patakbuhin:**
-```bash
 node foundry-local-with-agent.mjs
 ```
 
-**Paliwanag ng Code** (`javascript/foundry-local-with-agent.mjs`):
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // Panatilihin ang kasaysayan ng pag-uusap para sa mga multi-turn na interaksyon
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-
-**Mga Pangunahing Punto:**
-- Gumagawa ang JavaScript ng sarili nitong `ChatAgent` class na sumusunod sa Python AGF na pattern
-- `this.history` nag-iimbak ng mga pag-ikot ng pag-uusap para sa suporta ng multi-turn
-- Malinaw na `startWebService()` → tseke ng cache → `model.download()` → `model.load()` ay nagbibigay ng buong visibility
+Gumamit ng Node.js 22 o mas bago. Basahin ang [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` na nagbabalik ng manager na nagpapasimula sa web service. Nilo-load ng halimbawa ang modelo at gumagawa ng OpenAI client gamit ang natuklasang URL at `/v1`. Ang sariling `ChatAgent` nito ang nagpapadala ng mga tagubilin, naka-save na kasaysayan, at mensahe ng user; sine-save nito ang bawat palitan sa isang array na nasa memorya.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Mga Kinakailangan:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Patakbuhin:**
-```bash
 dotnet run agent
 ```
 
-**Paliwanag ng Code** (`csharp/SingleAgent.cs`):
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-
-**Mga Pangunahing Punto:**
-- `AsAIAgent()` ay extension method mula sa `Microsoft.Agents.AI.OpenAI` - walang kailangang custom na `ChatAgent` class
-- `RunAsync()` ay nagbabalik ng buong tugon; `RunStreamingAsync()` ay nag-stream ng token kada token
-- I-install gamit ang `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3`
+Basahin ang [`SingleAgent.cs`](../../../csharp/SingleAgent.cs). Inihahanda ng halimbawa ang mga execution provider at isang modelo, sinisimulan ang lokal na serbisyo, at gumagawa ng OpenAI `ChatClient` na nakaturo sa natuklasang URL nito. `AsAIAgent()` binabalot ang client na iyon bilang isang Agent Framework `AIAgent`. `RunAsync()` na nagbabalik ng tugon; `RunStreamingAsync()` na nagbibigay ng mga update. Tinatarget ng proyekto ang .NET 10 at tinutukoy ang `Microsoft.Agents.AI.OpenAI` 1.28.0. Para sa mga mas bagong release, tingnan ang [mga tala sa release ng Agent Framework](https://github.com/microsoft/agent-framework/releases) at ang [opisyal na integrasyon ng OpenAI](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**Inaasahang resulta:** Ini-print ng Python at C# ang isang kumpletong biro at naka-stream na tugon. Isang kumpletong tugon naman ang ini-print ng halimbawa sa JavaScript. Nag-iiba ang pananalita depende sa modelo at pagpapatakbo.
 
-### Ehersisyo 3 - Palitan ang Persona
+> **Pag-troubleshoot:** Kung hindi makita o hindi ma-load ang modelo, tingnan ang mga available na alias at hardware sa Bahagi 1–2. Suriin ang mga bersiyon ng dependency sa manifest ng napiling proyekto sa halip na paghalu-haluin ang mga halimbawa mula sa mas lumang SDK.
 
-Baguhin ang `instructions` ng agent upang gumawa ng ibang persona. Subukan ang bawat isa at obserbahan kung paano nagbabago ang output:
+### Ehersisyo 3 - Baguhin ang Persona
 
-| Persona | Mga Tagubilin |
-|---------|---------------|
-| Code Reviewer | `"Ikaw ay isang eksperto sa pagsusuri ng code. Magbigay ng konstruktibong puna na nakatuon sa nabasang Madaling Basahin, pagganap, at katumpakan."` |
-| Travel Guide | `"Ikaw ay isang palakaibigang gabay sa paglalakbay. Magbigay ng personalisadong rekomendasyon para sa mga destinasyon, aktibidad, at lokal na pagkain."` |
-| Socratic Tutor | `"Ikaw ay isang Socratic tutor. Huwag magbigay ng direktang sagot - sa halip, gabayan ang estudyante gamit ang mga maingat na tanong."` |
-| Technical Writer | `"Ikaw ay isang technical writer. Ipaliwanag ang mga konsepto nang malinaw at maikli. Gumamit ng mga halimbawa. Iwasan ang jargon."` |
+Nakaaapekto ang mga tagubilin sa tugon ng agent. Subukan ang isa sa mga sumusunod na papel sa pamamagitan ng pagpapalit sa `instructions` teksto sa napili mong halimbawa:
 
-**Subukan ito:**
-1. Pumili ng persona mula sa talahanayan sa itaas
-2. Palitan ang string ng `instructions` sa code
-3. I-adjust ang prompt ng user upang umangkop (halimbawa ay suriin ng code reviewer ang isang function)
-4. Patakbuhin muli ang halimbawa at ikumpara ang output
+| Persona | Mga halimbawang tagubilin |
+|---------|----------------------|
+| Tagasuri ng code | “Magbigay ng nakatutulong na puna tungkol sa pagiging madaling basahin at kawastuhan.” |
+| Gabay sa paglalakbay | “Magmungkahi ng mga aktibidad para sa isang bisita at ipaliwanag nang maikli ang bawat pagpili.” |
+| Gurong Socratic | “Gabayan ang mag-aaral sa pamamagitan ng mga tanong sa halip na ibigay agad ang sagot.” |
+| Teknikal na manunulat | “Ipaliwanag nang malinaw ang mga teknikal na ideya at magsama ng maikling halimbawa.” |
 
-> **Tip:** Malaki ang epekto ng kalidad ng tagubilin sa kakayahan ng agent. Ang mga tiyak at maayos na istruktura na tagubilin ay nagbubunga ng mas mahusay na resulta kaysa sa malabo.
+1. Baguhin ang prompt ng user upang umangkop sa papel.
+2. Patakbuhin muli ang halimbawa at ihambing ang sagot sa orihinal.
+3. Gawing mas tiyak ang mga tagubilin at subukan muli.
 
----
+**Inaasahang resulta:** Dapat ipakita sa tugon ang bagong papel, bagaman hindi ginagarantiyahan ng mga tagubilin ang tama o sumusunod na output.
 
-### Ehersisyo 4 - Magdagdag ng Multi-Turn na Pag-uusap
+### Ehersisyo 4 - Panatilihin ang Konteksto sa Pagitan ng mga Palitan
 
-Palawakin ang halimbawa upang suportahan ang multi-turn chat loop upang magkaroon ka ng palitang pag-uusap sa agent.
+Hindi nangangahulugan ang mga tagubilin ng agent na awtomatikong magbabahagi ng pag-uusap ang magkakahiwalay na pagtawag dito. Ang isang **session** ay nagpapanatili ng konteksto para sa isang pag-uusap; gamitin itong muli sa parehong pagtawag. Hindi nagpapasa ng iisang session ang mga halimbawang iisang agent sa Python at C# ng workshop, kaya hindi dapat ipakita ang dalawang pagtawag ng mga ito bilang pagpapakita ng memorya. Para sa ehersisyong ito, palitan ang mga tagubilin ng agent ng “Isa kang matulunging assistant” bago palitan ang mga pagtawag.
 
-<details>
-<summary><strong>🐍 Python - multi-turn loop</strong></summary>
+Sa halimbawa sa Python, pagkatapos gawin ang `agent`, palitan ang mga bloke ng demonstrasyon na hindi nag-i-stream at nag-i-stream sa loob ng `try` ng:
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+Sa halimbawa sa C# , pagkatapos gawin ang `joker`, palitan ang code mula sa `var prompt` hanggang sa output ng streaming ng:
 
-<details>
-<summary><strong>📦 JavaScript - multi-turn loop</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+Mga karagdagan ito sa loob ng mga kasalukuyang pamamaraan ng halimbawa, hindi mga standalone na file. Sa JavaScript, pinananatili na ng halimbawa ng iisang agent ang `this.history`. Palitan ang kasalukuyang pagtawag sa `agent.run()` at pahayag na nagpi-print nito, bago ang paglilinis, ng:
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// (gamitin muli ang klase ng ChatAgent mula sa Ehersisyo 2)
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+Iisang instance ng agent ang ginagamit ng dalawang pagtawag. Nasa memorya lamang ang kasaysayan nito at mawawala kapag natapos ang proseso.
 
-<details>
-<summary><strong>💜 C# - multi-turn loop</strong></summary>
+**Inaasahang resulta:** Maaaring gamitin ng ikalawang tugon ang pangalang ibinigay sa unang palitan. Kung hindi, siyasatin ang mga mensahe o session at subukan muli; hindi deterministiko ang mga nabuong sagot. Tingnan ang [mga pag-uusap at memorya sa Agent Framework](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### Ehersisyo 5 - Humiling ng Nakaayos na Output
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-Pansinin kung paano naaalala ng agent ang mga naunang pag-ikot - magtanong ng follow-up na katanungan at makita ang konteksto na ipinagpapatuloy.
-
----
-
-### Ehersisyo 5 - Istrakturang Output
-
-Tagubilinan ang agent na laging tumugon sa isang partikular na format (halimbawa JSON) at i-parse ang resulta:
-
-<details>
-<summary><strong>🐍 Python - JSON output</strong></summary>
+Hilingin sa agent na magbalik ng JSON object na may mga field na `sentiment` at `summary` para sa isang maikling pangungusap. Nakabatay ang sumusunod na ehersisyo sa Python sa kasalukuyang halimbawa ng iisang agent: idagdag ang `import json` malapit sa mga import nito, palitan ang mga tagubilin ng agent ng `Return only JSON with string fields sentiment and summary.`, at palitan ang mga pagtawag para sa demonstrasyon sa loob ng `try` ng:
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+Sa JavaScript o C#, ilapat ang parehong pagbabago sa mga tagubilin at gamitin ang ibinalik na teksto ng halimbawa kasama ng `JSON.parse` o `System.Text.Json.JsonDocument.Parse`, ayon sa pagkakasunod. Pangasiwaan ang mga error sa pag-parse at tiyaking umiiral ang dalawang field at naglalaman ang mga ito ng mga string bago gamitin. Patakbuhin nang ilang beses ang halimbawa at ihambing ang mga hilaw na tugon kapag pumalya ang validation.
 
-<details>
-<summary><strong>💜 C# - JSON output</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **Tandaan:** Ang maliliit na lokal na modelo ay maaaring hindi laging makagawa ng ganap na valid na JSON. Maaari mong pagbutihin ang pagiging mapagkakatiwalaan sa pamamagitan ng pagsama ng isang halimbawa sa mga tagubilin at maging napakalinaw tungkol sa inaasahang format.
+**Inaasahang resulta:** Maaaring makakuha ka ng kapaki-pakinabang na JSON object, pero hindi ipinapatupad ng mga tagubilin lamang ang isang schema o ginagarantiyahan ang wastong tugon. Huwag ituring kailanman na naka-calibrate na probabilidad ang kumpiyansang iniulat mismo ng modelo. Para sa mga sinusuportahang opsyon para sa nakaayos na output, tingnan ang [gabay sa nakaayos na output ng Agent Framework](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
-## Mga Pangunahing Aral
+## Mahahalagang Punto
 
-| Konsepto | Ano ang Iyong Natutunan |
-|---------|------------------------|
-| Agent vs. raw LLM call | Ang agent ay nagpapabalot ng modelo gamit ang mga tagubilin at memorya |
-| System instructions | Ang pinakamahalagang paraan sa pagkontrol ng pag-uugali ng agent |
-| Multi-turn conversation | Ang mga agent ay maaaring magdala ng konteksto sa maraming pakikipag-ugnayan ng user |
-| Structured output | Maaaring ipatupad ng mga tagubilin ang format ng output (JSON, markdown, atbp.) |
-| Local execution | Lahat ay tumatakbo sa device gamit ang Foundry Local - walang cloud na kailangan |
-
----
+| Konsepto | Mga Natutuhan Mo |
+|---------|-----------------|
+| Papel | Ginagabayan ng mga tagubilin ang asal pero hindi ito ginagarantiyahan. |
+| Framework at custom na code | Gumagamit ang Python at C# ng Agent Framework; nagpapatupad ang JavaScript ng sarili nitong wrapper. |
+| Pag-uusap | Gamitin muli ang isang session o tahasang panatilihin ang kasaysayan upang madala ang konteksto. |
+| Nakaayos na output | I-parse at i-validate ang output ng modelo, kahit humiling ka ng JSON. |
+| Lokal na pagpapatakbo | Pinapatakbo ng Foundry Local ang modelo sa device; kailangan ng koneksiyon sa internet para sa mga paunang download. |
 
 ## Mga Susunod na Hakbang
 
-Sa **[Bahagi 6: Multi-Agent Workflows](part6-multi-agent-workflows.md)**, pagsasamahin mo ang maraming agent sa isang koordinadong pipeline kung saan bawat agent ay may espesyalisadong papel.
+Magpatuloy sa [Bahagi 6: Mga Workflow na may Maramihang Agent](part6-multi-agent-workflows.md) upang pag-ugnayin ang mga espesyalisadong agent sa isang pipeline.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Paunawa**:  
-Ang dokumentong ito ay isinalin gamit ang AI translation service na [Co-op Translator](https://github.com/Azure/co-op-translator). Bagamat nagsusumikap kami para sa katumpakan, pakitandaan na ang mga awtomatikong salin ay maaaring maglaman ng mga pagkakamali o hindi pagkakatumpak. Ang orihinal na dokumento sa kanyang sariling wika ang dapat ituring na opisyal na sanggunian. Para sa mahahalagang impormasyon, inirerekomenda ang propesyonal na pagsasaling-tao. Hindi kami mananagot sa anumang hindi pagkakaunawaan o maling pagkakaintindi na maaaring magmula sa paggamit ng salin na ito.
+**Pagtatanggi**:
+Ang dokumentong ito ay isinalin gamit ang serbisyo ng AI translation na [Co-op Translator](https://github.com/Azure/co-op-translator). Bagama't nagsusumikap kami para sa katumpakan, pakatandaan na ang awtomatikong pagsasalin ay maaaring maglaman ng mga pagkakamali o hindi pagkakatugma. Ang orihinal na dokumento sa orihinal nitong wika ang dapat ituring na pangunahing sanggunian. Para sa mahahalagang impormasyon, inirerekomenda ang propesyonal na pagsasalin ng tao. Hindi kami mananagot sa anumang maling pagkakaintindi o maling interpretasyon na nagmula sa paggamit ng pagsasaling ito.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

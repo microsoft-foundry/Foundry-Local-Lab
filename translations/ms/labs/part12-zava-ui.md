@@ -1,77 +1,83 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Bahagian 12: Membangun UI Web untuk Zava Creative Writer
+# Bahagian 12: Membina UI Web untuk Zava Creative Writer
 
-> **Matlamat:** Tambah hadapan berasaskan pelayar kepada Zava Creative Writer supaya anda boleh menonton saluran multi-ejen berjalan secara masa nyata, dengan lencana status ejen secara langsung dan teks artikel yang distrim, semuanya dihidangkan dari satu pelayan web tempatan.
+> **Matlamat:** Tambahkan bahagian hadapan berasaskan pelayar pada Zava Creative Writer supaya anda boleh melihat saluran paip berbilang ejen berjalan dalam masa nyata, dengan lencana status ejen langsung dan teks artikel yang distrim, semuanya disediakan daripada satu pelayan web setempat.
 
-Dalam [Bahagian 7](part7-zava-creative-writer.md) anda telah meneroka Zava Creative Writer sebagai **aplikasi CLI** (JavaScript, C#) dan **API tanpa kepala** (Python). Dalam makmal ini anda akan menyambungkan hadapan **vanila HTML/CSS/JavaScript** yang dikongsi kepada setiap backend supaya pengguna boleh berinteraksi dengan saluran melalui pelayar dan bukan terminal.
+Dalam [Bahagian 7](part7-zava-creative-writer.md) anda meneroka Zava Creative Writer sebagai **aplikasi CLI** (JavaScript, C#) dan **API tanpa antara muka** (Python). Dalam makmal ini, anda akan menyambungkan bahagian hadapan **HTML biasa/CSS/JavaScript** yang dikongsi kepada setiap bahagian belakang supaya pengguna boleh berinteraksi dengan saluran paip melalui pelayar dan bukannya terminal.
 
 ---
 
-## Apa yang Akan Anda Pelajari
+## Perkara yang Akan Anda Pelajari
 
 | Objektif | Penerangan |
 |-----------|-------------|
-| Hidangkan fail statik dari backend | Pasang direktori HTML/CSS/JS di sebelah laluan API anda |
-| Gunakan streaming NDJSON dalam pelayar | Gunakan Fetch API dengan `ReadableStream` untuk membaca JSON yang dibahagikan baris |
-| Protokol penstriman penyatuan | Pastikan backend Python, JavaScript, dan C# menghasilkan format mesej yang sama |
-| Kemas kini UI secara progresif | Kemas kini lencana status ejen dan strimkan teks artikel token demi token |
-| Tambah lapisan HTTP ke aplikasi CLI | Bungkus logik pengaturcara sedia ada dalam pelayan gaya Express (JS) atau API minimal ASP.NET Core (C#) |
+| Sediakan fail statik daripada bahagian belakang | Lekapkan direktori HTML/CSS/JS bersama-sama laluan API anda |
+| Gunakan NDJSON penstriman dalam pelayar | Gunakan Fetch API dengan `ReadableStream` untuk membaca JSON yang dipisahkan baris |
+| Mesej penstriman | Bandingkan mesej kemajuan bahagian belakang serta perbezaan yang diketahui |
+| Kemas kini UI secara berperingkat | Kemas kini lencana status ejen dan strim teks artikel token demi token |
+| Tambahkan lapisan HTTP pada aplikasi CLI | Balut logik pengatur cara sedia ada dalam pelayan gaya Express (JS) atau API minimum ASP.NET Core (C#) |
 
 ---
 
 ## Seni Bina
 
-UI adalah satu set fail statik tunggal (`index.html`, `style.css`, `app.js`) yang dikongsi oleh ketiga-tiga backend. Setiap backend mendedahkan dua laluan yang sama:
+UI ialah satu set fail statik (`index.html`, `style.css`, `app.js`) yang dikongsi oleh ketiga-tiga bahagian belakang. Setiap bahagian belakang menyediakan dua laluan yang sama:
 
-![Seni Bina UI Zava — hadapan dikongsi dengan tiga backend](../../../images/part12-architecture.svg)
+![Seni bina UI Zava — bahagian hadapan dikongsi dengan tiga bahagian belakang](../../../images/part12-architecture.svg)
 
 | Laluan | Kaedah | Tujuan |
 |-------|--------|---------|
-| `/` | GET | Menghidangkan UI statik |
-| `/api/article` | POST | Menjalankan saluran pelbagai ejen dan menstrim NDJSON |
+| `/` | GET | Menyediakan UI statik |
+| `/api/article` | POST | Menjalankan saluran paip berbilang ejen dan menstrim mesej kemajuan |
 
-Hadapan menghantar badan JSON dan membaca tindak balas sebagai aliran mesej JSON berbaris. Setiap mesej mempunyai medan `type` yang digunakan UI untuk mengemas kini panel yang betul:
+Bahagian hadapan menghantar isi JSON dan membaca respons sebagai JSON yang dipisahkan baris (NDJSON). Ia memproses baris objek dengan medan `type` untuk mengemas kini panel yang betul dan mengabaikan baris JSON yang lain:
+
+Isi permintaan mengandungi `research`, `products`dan medan rentetan `assignment` . Walaupun bahagian belakang menetapkan jenis media respons kepada `text/event-stream`, ia tidak menggunakan pembingkaian Peristiwa Dihantar Pelayan (`data:` baris dan pemisah baris kosong).
+
+Bahagian belakang Python mengeluarkan setiap mesej kemajuan dan tatasusunan penilaian akhir pada baris JSON tersendiri. Ketiga-tiga bahagian belakang belum disahkan berkelakuan sama.
 
 | Jenis mesej | Maksud |
 |-------------|---------|
-| `message` | Kemas kini status (contoh "Memulakan tugas ejen penyelidik...") |
-| `researcher` | Keputusan penyelidikan sudah sedia |
-| `marketing` | Keputusan carian produk sudah sedia |
+| `message` | Kemas kini status (cth. "Memulakan tugas ejen penyelidik...") |
+| `researcher` | Hasil penyelidikan sedia |
+| `marketing` | Hasil carian produk sedia |
 | `writer` | Penulis bermula atau selesai (mengandungi `{ start: true }` atau `{ complete: true }`) |
-| `partial` | Token tunggal distrim dari Penulis (mengandungi `{ text: "..." }`) |
-| `editor` | Keputusan editor sudah sedia |
-| `error` | Sesuatu tidak kena |
+| `partial` | Satu token distrim daripada Penulis (mengandungi `{ text: "..." }`) |
+| `editor` | Keputusan Editor sedia |
+| `error` | Berlaku ralat |
 
 ![Penghalaan jenis mesej dalam pelayar](../../../images/part12-message-types.svg)
 
-![Urusan penstriman — Komunikasi Pelayar ke Backend](../../../images/part12-streaming-sequence.svg)
+![Urutan penstriman — Komunikasi Pelayar ke Bahagian Belakang](../../../images/part12-streaming-sequence.svg)
 
 ---
 
 ## Prasyarat
 
-- Lengkapkan [Bahagian 7: Zava Creative Writer](part7-zava-creative-writer.md)
-- Foundry Local CLI dipasang dan model `phi-3.5-mini` dimuat turun
-- Pelayar web moden (Chrome, Edge, Firefox, atau Safari)
+- Selesaikan [Bahagian 7: Zava Creative Writer](part7-zava-creative-writer.md)
+- Platform Foundry Local yang disokong: Windows 11, versi 24H2 (binaan 26100) atau lebih baharu, atau macOS/Linux pada seni bina yang disokong. Lihat [rujukan SDK Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) untuk butiran platform.
+- Persekitaran masa jalan untuk bahagian belakang yang ingin anda jalankan: **Python 3.11–3.14**, **Node.js 22 atau lebih baharu**, atau **.SDK .NET 10**.
+- Akses Internet dan ruang cakera yang mencukupi untuk kali pertama dijalankan. Setiap bahagian belakang menggunakan SDK untuk memuat turun `phi-3.5-mini` jika belum dicache; pemasangan CLI Foundry Local atau pramuat turun model tidak diperlukan.
+- Pelayar web moden (Chrome, Edge, Firefox atau Safari)
 
 ---
 
-## UI yang Dikongsi
+## UI Dikongsi
 
-Sebelum menyentuh mana-mana kod backend, luangkan masa untuk meneroka hadapan yang akan digunakan oleh ketiga-tiga laluan bahasa. Fail-fail ini terletak di `zava-creative-writer-local/ui/`:
+Sebelum mengubah sebarang kod bahagian belakang, luangkan sedikit masa untuk meneroka bahagian hadapan yang akan digunakan oleh ketiga-tiga trek bahasa. Fail terletak di `zava-creative-writer-local/ui/`:
 
 | Fail | Tujuan |
 |------|---------|
-| `index.html` | Susun atur halaman: borang input, lencana status ejen, kawasan output artikel, panel butiran boleh lipat |
-| `style.css` | Gaya minimal dengan warna lencana status (menunggu, berjalan, selesai, ralat) |
-| `app.js` | Panggilan fetch, pembaca baris `ReadableStream`, dan logik kemas kini DOM |
+| `index.html` | Reka letak halaman: borang input, lencana status ejen, kawasan output artikel, panel butiran boleh kuncup |
+| `style.css` | Penggayaan minimum dengan keadaan warna lencana status (menunggu, berjalan, selesai, ralat) |
+| `app.js` | Panggilan Fetch, `ReadableStream` pembaca baris dan logik kemas kini DOM |
 
-> **Petua:** Buka `index.html` terus di pelayar anda untuk pratonton susun atur. Tiada apa akan berfungsi lagi kerana tiada backend, tetapi anda boleh lihat strukturnya.
+> **Petua:** Buka `index.html` terus dalam pelayar anda untuk melihat pratonton reka letak. Belum ada apa-apa yang berfungsi kerana tiada bahagian belakang, tetapi anda boleh melihat strukturnya.
 
-### Bagaimana Pembaca Aliran Berfungsi
+### Cara Pembaca Strim Berfungsi
 
-Fungsi utama dalam `app.js` membaca badan tindak balas sebahagian demi sebahagian dan memisahkannya pada sempadan baris baru:
+Petikan berikut daripada `app.js` membaca isi respons bahagian demi bahagian dan memisahkannya mengikut sempadan baris baharu:
 
 ```javascript
 async function readStream(response) {
@@ -84,30 +90,38 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // simpan baris yang tergantung tidak lengkap
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-Setiap mesej yang diurai dihantar ke `handleMessage()`, yang mengemas kini elemen DOM yang berkaitan berdasarkan `msg.type`.
+Setiap mesej yang dihuraikan dihantar kepada `handleMessage()`, yang mengemas kini elemen DOM yang berkaitan berdasarkan `msg.type`. Baca fungsi penuh dalam `app.js` untuk melihat cara ia mengendalikan penimbal yang tinggal selepas strim tamat.
 
 ---
 
 ## Latihan
 
-### Latihan 1: Jalankan Backend Python dengan UI
+### Latihan 1: Jalankan Bahagian Belakang Python dengan UI
 
-Varian Python (FastAPI) sudah mempunyai titik akhir API penstriman. Perubahan sahaja ialah memasang folder `ui/` sebagai fail statik.
+Varian Python (FastAPI) sudah mempunyai titik akhir API penstriman. Satu-satunya perubahan ialah melekapkan folder `ui/` sebagai fail statik.
 
 **1.1** Pergi ke direktori API Python dan pasang kebergantungan:
 
@@ -131,25 +145,27 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** Buka pelayar anda di `http://localhost:8000`. Anda harus melihat UI Zava Creative Writer dengan tiga medan teks dan butang "Generate Article".
+**1.3** Buka pelayar anda di `http://localhost:8000`. Anda sepatutnya melihat UI Zava Creative Writer dengan tiga medan teks dan butang "Jana Artikel".
 
-**1.4** Klik **Generate Article** menggunakan nilai lalai. Perhatikan lencana status ejen berubah daripada "Menunggu" ke "Berjalan" kepada "Selesai" apabila setiap ejen menyelesaikan tugas, dan lihat teks artikel distrim ke panel output token demi token.
+**1.4** Klik **Jana Artikel** dengan nilai lalai. Perhatikan perubahan status ejen dan teks artikel dalam panel output. Jika editor meminta semakan, penulis dan editor akan berjalan semula.
 
-> **Penyelesaian Masalah:** Jika halaman memaparkan tindak balas JSON bukannya UI, pastikan anda menjalankan `main.py` yang dikemas kini yang memasang fail statik. Titik akhir `/api/article` masih berfungsi pada laluan asalnya; pemasangan fail statik menghidangkan UI pada laluan lain.
+Jika editor mengembalikan JSON tidak sah atau keputusan yang tidak dikenali, bahagian belakang akan menghantar ralat dan bukannya menganggap artikel itu diluluskan.
 
-**Bagaimana ia berfungsi:** `main.py` yang dikemas kini menambah satu baris di bahagian bawah:
+> **Penyelesaian masalah:** Jika halaman memaparkan respons JSON dan bukannya UI, pastikan anda menjalankan `main.py` yang dikemas kini dan melekapkan fail statik. Titik akhir `/api/article` masih berfungsi pada laluan asalnya; lekapan fail statik menyediakan UI pada semua laluan lain.
+
+**Cara ia berfungsi:** Fail `main.py` yang dikemas kini menambahkan satu baris di bahagian bawah:
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-Ini menghidangkan setiap fail dari `zava-creative-writer-local/ui/` sebagai aset statik, dengan `index.html` sebagai dokumen lalai. Laluan POST `/api/article` didaftarkan sebelum pemasangan statik, jadi ia diutamakan.
+Ini menyediakan setiap fail daripada `zava-creative-writer-local/ui/` sebagai aset statik, dengan `index.html` sebagai dokumen lalai. Laluan `/api/article` POST didaftarkan sebelum lekapan statik, jadi ia mempunyai keutamaan.
 
 ---
 
-### Latihan 2: Tambah Pelayan Web kepada Varian JavaScript
+### Latihan 2: Tambahkan Pelayan Web pada Varian JavaScript
 
-Varian JavaScript sekarang adalah aplikasi CLI (`main.mjs`). Fail baru, `server.mjs`, membungkus modul ejen yang sama di belakang pelayan HTTP dan menghidangkan UI yang dikongsi.
+Varian JavaScript pada masa ini ialah aplikasi CLI (`main.mjs`). Fail baharu, `server.mjs`, membalut modul ejen yang sama di sebalik pelayan HTTP dan menyediakan UI yang dikongsi.
 
 **2.1** Pergi ke direktori JavaScript dan pasang kebergantungan:
 
@@ -173,7 +189,7 @@ node server.mjs
 node server.mjs
 ```
 
-Anda harus melihat:
+Anda sepatutnya melihat:
 
 ```
 Starting Foundry Local service...
@@ -184,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** Buka `http://localhost:3000` di pelayar dan klik **Generate Article**. UI yang sama berfungsi sama dengan backend JavaScript.
+**2.3** Buka `http://localhost:3000` dalam pelayar anda dan klik **Jana Artikel**. Bahagian belakang JavaScript menyediakan UI yang sama; bandingkan mesej statusnya dengan bahagian belakang Python.
 
-**Kajilah kod:** Buka `server.mjs` dan perhatikan corak utama:
+**Teliti kod:** Buka `server.mjs` dan perhatikan corak utama:
 
-- **Hidangan fail statik** menggunakan modul Node.js terbina dalam `http`, `fs`, dan `path` tanpa kerangka kerja luaran.
-- **Perlindungan laluan traversal** menormalkan laluan yang diminta dan mengesahkan ia kekal dalam direktori `ui/`.
-- **Penstriman NDJSON** menggunakan pembantu `sendLine()` yang menyahserial objek, menghilangkan baris baru dalaman, dan menambah baris baru di hujungnya.
-- **Pengaturcaraan ejen** menggunakan semula modul `researcher.mjs`, `product.mjs`, `writer.mjs`, dan `editor.mjs` sedia ada tanpa berubah.
+- **Penyediaan fail statik** menggunakan `http`, `fs`serta modul terbina dalam Node.js `path` tanpa memerlukan rangka kerja luaran.
+- **Perlindungan laluan traversal** menormalkan laluan yang diminta dan mengesahkan bahawa laluan itu kekal dalam direktori `ui/` .
+- **Penstriman NDJSON** menggunakan pembantu `sendLine()` yang mensiri setiap objek, membuang baris baharu dalaman dan menambahkan baris baharu di hujung.
+- **Pengaturan ejen** menggunakan semula modul `researcher.mjs`, `product.mjs`, `writer.mjs`dan `editor.mjs` tanpa perubahan.
 
 <details>
-<summary Petikan utama dari server.mjs</summary>
+<summary>Petikan utama daripada server.mjs</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// Penyelidik
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// Penulis (penstriman)
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -216,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### Latihan 3: Tambah API Minimal kepada Varian C#
+### Latihan 3: Tambahkan API Minimum pada Varian C# #
 
-Varian C# sekarang adalah aplikasi konsol. Projek baru, `csharp-web`, menggunakan API minimal ASP.NET Core untuk mendedahkan saluran yang sama sebagai perkhidmatan web.
+Varian C# pada masa ini ialah aplikasi konsol. Projek baharu, `csharp-web`, menggunakan API minimum ASP.NET Core untuk mendedahkan saluran paip yang sama sebagai perkhidmatan web.
 
-**3.1** Pergi ke projek web C# dan pulihkan pakej:
+**3.1** Pergi ke projek web C# # dan pulihkan pakej:
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -242,7 +258,7 @@ dotnet run
 dotnet run
 ```
 
-Anda harus melihat:
+Anda sepatutnya melihat:
 
 ```
 Starting Foundry Local service...
@@ -253,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**3.3** Buka `http://localhost:5000` di pelayar dan klik **Generate Article**.
+**3.3** Buka `http://localhost:5000` dalam pelayar anda dan klik **Jana Artikel**.
 
-**Kajilah kod:** Buka `Program.cs` dalam direktori `csharp-web` dan perhatikan:
+**Teliti kod:** Buka `Program.cs` dalam direktori `csharp-web` dan perhatikan:
 
-- Fail projek menggunakan `Microsoft.NET.Sdk.Web` bukannya `Microsoft.NET.Sdk`, yang menambah sokongan ASP.NET Core.
-- Fail statik dihidangkan melalui `UseDefaultFiles` dan `UseStaticFiles` yang menunjuk ke direktori `ui/` yang dikongsi.
-- Titik akhir `/api/article` menulis baris NDJSON terus ke `HttpContext.Response` dan membilas selepas setiap baris untuk penstriman masa nyata.
+- Fail projek menggunakan `Microsoft.NET.Sdk.Web` dan bukannya `Microsoft.NET.Sdk`, yang menambahkan sokongan ASP.NET Core.
+- Fail statik disediakan melalui `UseDefaultFiles` dan `UseStaticFiles` diarahkan ke direktori `ui/` yang dikongsi.
+- Titik akhir `/api/article` menulis baris NDJSON terus kepada `HttpContext.Response` dan mengosongkan penimbal selepas setiap baris untuk penstriman masa nyata.
 - Semua logik ejen (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) sama seperti versi konsol.
 
 <details>
-<summary Petikan utama dari csharp-web/Program.cs</summary>
+<summary>Petikan utama daripada csharp-web/Program.cs</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -298,33 +314,33 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ---
 
-### Latihan 4: Terokai Lencana Status Ejen
+### Latihan 4: Teroka Lencana Status Ejen
 
-Sekarang anda mempunyai UI berfungsi, lihat bagaimana hadapan mengemas kini lencana status.
+Kini setelah anda meneroka UI, lihat cara bahagian hadapan mengemas kini lencana status. Kemajuan sebenar bergantung pada bahagian belakang, model dan strim yang selesai dengan jayanya.
 
-**4.1** Buka `zava-creative-writer-local/ui/app.js` dalam penyunting anda.
+**4.1** Buka `zava-creative-writer-local/ui/app.js` dalam editor anda.
 
-**4.2** Cari fungsi `handleMessage()`. Perhatikan bagaimana ia memetakan jenis mesej kepada kemas kini DOM:
+**4.2** Cari fungsi `handleMessage()` . Perhatikan cara fungsi itu memetakan jenis mesej kepada kemas kini DOM:
 
 | Jenis mesej | Tindakan UI |
-|-------------|-------------|
-| `message` yang mengandungi "researcher" | Tetapkan lencana Researcher kepada "Berjalan" |
-| `researcher` | Tetapkan lencana Researcher kepada "Selesai" dan isi panel Keputusan Penyelidikan |
-| `marketing` | Tetapkan lencana Product Search kepada "Selesai" dan isi panel Padanan Produk |
-| `writer` dengan `data.start` | Tetapkan lencana Writer kepada "Berjalan" dan kosongkan output artikel |
-| `partial` | Tambah teks token ke output artikel |
-| `writer` dengan `data.complete` | Tetapkan lencana Writer kepada "Selesai" |
-| `editor` | Tetapkan lencana Editor kepada "Selesai" dan isi panel Maklum Balas Editor |
+|-------------|-----------|
+| `message` yang mengandungi "researcher" | Menetapkan lencana Researcher kepada "Berjalan" |
+| `researcher` | Menetapkan lencana Researcher kepada "Selesai" dan mengisi panel Hasil Penyelidikan |
+| `marketing` | Menetapkan lencana Product Search kepada "Selesai" dan mengisi panel Padanan Produk |
+| `writer` dengan `data.start` | Menetapkan lencana Writer kepada "Berjalan" dan mengosongkan output artikel |
+| `partial` | Menambahkan teks token pada output artikel |
+| `writer` dengan `data.complete` | Menetapkan lencana Writer kepada "Selesai" |
+| `editor` | Menetapkan lencana Editor kepada "Selesai" dan mengisi panel Maklum Balas Editor |
 
-**4.3** Buka panel boleh lipat "Keputusan Penyelidikan", "Padanan Produk", dan "Maklum Balas Editor" di bawah artikel untuk memeriksa JSON mentah yang dihasilkan setiap ejen.
+**4.3** Buka panel "Hasil Penyelidikan", "Padanan Produk" dan "Maklum Balas Editor" yang boleh dikuncup di bawah artikel untuk memeriksa JSON mentah yang dihasilkan oleh setiap ejen.
 
 ---
 
-### Latihan 5: Sesuaikan UI (Pilihan)
+### Latihan 5: Sesuaikan UI (Lanjutan)
 
 Cuba satu atau lebih penambahbaikan ini:
 
-**5.1 Tambah kiraan perkataan.** Selepas Penulis selesai, paparkan kiraan perkataan artikel di bawah panel output. Anda boleh mengira ini dalam `handleMessage` apabila `type === "writer"` dan `data.complete` adalah benar:
+**5.1 Tambahkan kiraan perkataan.** Selepas Penulis selesai, paparkan kiraan perkataan artikel di bawah panel output. Anda boleh mengiranya dalam `handleMessage` apabila `type === "writer"` dan `data.complete` bernilai benar:
 
 ```javascript
 case "writer":
@@ -336,54 +352,55 @@ case "writer":
   break;
 ```
 
-**5.2 Tambah penunjuk cuba semula.** Apabila Editor meminta semakan, saluran berjalan semula. Paparkan banner "Revision 1" atau "Revision 2" dalam panel status. Dengar untuk jenis `message` yang mengandungi "Revision" dan kemas kini elemen DOM baru.
+**5.2 Tambahkan penunjuk percubaan semula.** Apabila Editor meminta semakan, saluran paip berjalan semula. Paparkan sepanduk "Semakan 1" atau "Semakan 2" dalam panel status. Dengar jenis `message` yang mengandungi "Revision" dan kemas kini elemen DOM baharu.
 
-**5.3 Mod gelap.** Tambah butang togol dan kelas `.dark` pada `<body>`. Tulis semula warna latar belakang, teks, dan panel dalam `style.css` dengan pemilih `body.dark`.
-
----
-
-## Rumusan
-
-| Apa yang anda buat | Bagaimana |
-|--------------------|-----------|
-| Hidangkan UI dari backend Python | Pasang folder `ui/` dengan `StaticFiles` dalam FastAPI |
-| Tambah pelayan HTTP kepada varian JavaScript | Cipta `server.mjs` menggunakan modul terbina dalam Node.js `http` |
-| Tambah API web kepada varian C# | Cipta projek `csharp-web` baru dengan API minimal ASP.NET Core |
-| Gunakan streaming NDJSON dalam pelayar | Guna `fetch()` dengan `ReadableStream` dan parsing JSON baris demi baris |
-| Kemas kini UI secara masa nyata | Petakan jenis mesej ke kemas kini DOM (lencana, teks, panel boleh lipat) |
+**5.3 Mod gelap.** Tambahkan butang togol dan kelas `.dark` pada `<body>`. Gantikan warna latar belakang, teks dan panel dalam `style.css` dengan pemilih `body.dark` .
 
 ---
 
-## Poin Penting
+## Ringkasan
 
-1. **Hadapan statik berkongsi** boleh berfungsi dengan mana-mana backend yang bercakap protokol penstriman yang sama, mengukuhkan nilai corak API yang serasi OpenAI.
-2. **Newline-delimited JSON (NDJSON)** adalah format penstriman lancar yang berfungsi secara asli dengan API `ReadableStream` pelayar.
-3. Varian **Python** memerlukan perubahan paling sedikit kerana sudah ada titik akhir FastAPI; varian JavaScript dan C# memerlukan pembungkus HTTP nipis.
-4. Menjaga UI sebagai **vanilla HTML/CSS/JS** mengelakkan alat bina, kebergantungan kerangka, dan kerumitan tambahan untuk pelajar bengkel.
-5. Modul ejen yang sama (Researcher, Product, Writer, Editor) digunakan semula tanpa diubah; hanya lapisan penghantaran yang berubah.
+| Perkara yang anda lakukan | Cara |
+|-------------|-----|
+| Menyediakan UI daripada bahagian belakang Python | Melekapkan folder `ui/` dengan `StaticFiles` dalam FastAPI |
+| Menambahkan pelayan HTTP pada varian JavaScript | Mencipta `server.mjs` menggunakan `http` terbina dalam Node.js |
+| Menambah API web pada C# varian | Mencipta satu `csharp-web` projek dengan API minimal ASP.NET Core |
+| Menggunakan NDJSON penstriman dalam pelayar | Menggunakan `fetch()` dengan `ReadableStream` dan penghuraian JSON baris demi baris |
+| Mengemas kini UI dalam masa nyata | Memetakan jenis mesej kepada kemas kini DOM (lencana, teks, panel boleh kuncup) |
+
+---
+
+## Inti Pati
+
+1. Satu **bahagian hadapan statik yang dikongsi** boleh berfungsi dengan mana-mana bahagian belakang yang menggunakan protokol penstriman yang sama, sekali gus mengukuhkan nilai corak API yang serasi dengan OpenAI.
+2. **JSON yang dipisahkan dengan baris baharu (NDJSON)** ialah format penstriman ringkas yang berfungsi secara natif dengan `ReadableStream` API pelayar.
+3. Varian **Python** memerlukan perubahan paling sedikit kerana ia sudah mempunyai titik akhir FastAPI; varian JavaScript dan C# varian memerlukan pembalut HTTP yang nipis.
+4. Mengekalkan UI sebagai **HTML biasa/CSS/JS** mengelakkan alat binaan, kebergantungan rangka kerja dan kerumitan tambahan untuk peserta bengkel.
+5. Modul ejen yang sama (Penyelidik, Pengurus Produk, Penulis, Editor) digunakan semula tanpa pengubahsuaian; hanya lapisan pengangkutan yang berubah.
 
 ---
 
 ## Bacaan Lanjut
 
 | Sumber | Pautan |
-|--------|--------|
+|----------|------|
 | MDN: Menggunakan Readable Streams | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
-| FastAPI Fail Statik | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
-| ASP.NET Core Fail Statik | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
+| Fail Statik FastAPI | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
+| Fail Statik ASP.NET Core | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
 | Spesifikasi NDJSON | [ndjson.org](https://ndjson.org) |
 | Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 
 ---
 
-Teruskan ke [Bahagian 13: Bengkel Selesai](part13-workshop-complete.md) untuk rumusan segala yang anda telah bina sepanjang bengkel ini.
+Teruskan ke [Bahagian 13: Bengkel Selesai](part13-workshop-complete.md) untuk mendapatkan ringkasan tentang segala-galanya yang telah anda bina sepanjang bengkel ini.
 
 ---
-[← Bahagian 11: Panggilan Alat](part11-tool-calling.md) | [Bahagian 13: Bengkel Selesai →](part13-workshop-complete.md)
+
+[← Bahagian 11: Pemanggilan Alat](part11-tool-calling.md) | [Bahagian 13: Bengkel Selesai →](part13-workshop-complete.md)
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Penafian**:  
-Dokumen ini telah diterjemahkan menggunakan perkhidmatan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Walaupun kami berusaha untuk ketepatan, sila ambil perhatian bahawa terjemahan automatik mungkin mengandungi kesilapan atau ketidaktepatan. Dokumen asal dalam bahasa asalnya hendaklah dianggap sebagai sumber yang sahih. Untuk maklumat penting, terjemahan profesional oleh manusia adalah disyorkan. Kami tidak bertanggungjawab atas sebarang salah faham atau salah tafsir yang timbul daripada penggunaan terjemahan ini.
+**Penafian**:
+Dokumen ini telah diterjemahkan menggunakan perkhidmatan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Walaupun kami berusaha untuk ketepatan, sila ambil maklum bahawa terjemahan automatik mungkin mengandungi kesilapan atau ketidaktepatan. Dokumen asal dalam bahasa asalnya harus dianggap sebagai sumber yang sahih. Untuk maklumat penting, terjemahan oleh manusia profesional adalah disyorkan. Kami tidak bertanggungjawab terhadap sebarang salah faham atau salah tafsir yang timbul daripada penggunaan terjemahan ini.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,10 +1,10 @@
-# Arahan Ejen Pengaturcaraan
+# Arahan untuk Ejen Pengekodan
 
-Fail ini menyediakan konteks untuk ejen pengaturcaraan AI (GitHub Copilot, Copilot Workspace, Codex, dll.) yang bekerja dalam repositori ini.
+Fail ini menyediakan konteks untuk ejen pengekodan AI (GitHub Copilot, Copilot Workspace, Codex, dll.) yang bekerja dalam repositori ini.
 
 ## Gambaran Keseluruhan Projek
 
-Ini adalah **bengkel praktikal** untuk membina aplikasi AI dengan [Foundry Local](https://foundrylocal.ai) — persekitaran ringan yang memuat turun, mengurus, dan menyajikan model bahasa sepenuhnya pada peranti melalui API yang serasi dengan OpenAI. Bengkel ini merangkumi panduan makmal langkah demi langkah dan contoh kod boleh dijalankan dalam Python, JavaScript, dan C#.
+Ini ialah **bengkel amali** untuk membina aplikasi AI dengan [Foundry Local](https://foundrylocal.ai) — masa jalan ringan yang memuat turun, mengurus dan menyediakan model bahasa sepenuhnya pada peranti melalui API yang serasi dengan OpenAI. Bengkel ini merangkumi panduan makmal langkah demi langkah dan sampel kod yang boleh dijalankan dalam Python, JavaScript dan C#.
 
 ## Struktur Repositori
 
@@ -12,7 +12,7 @@ Ini adalah **bengkel praktikal** untuk membina aplikasi AI dengan [Foundry Local
 ├── labs/                              # Markdown lab guides (Parts 1–13)
 ├── python/                            # Python code samples (Parts 2–6, 8–9, 11)
 ├── javascript/                        # JavaScript/Node.js code samples (Parts 2–6, 8–9, 11)
-├── csharp/                            # C# / .NET 9 code samples (Parts 2–6, 8–9, 11)
+├── csharp/                            # C# / .NET 10 code samples (Parts 2–6, 8–9, 11)
 ├── zava-creative-writer-local/        # Part 7 capstone app + Part 12 UI (Python/JS/C#)
 │   ├── ui/                            # Shared browser UI (vanilla HTML/CSS/JS)
 │   └── src/
@@ -34,115 +34,115 @@ Ini adalah **bengkel praktikal** untuk membina aplikasi AI dengan [Foundry Local
 - **Lokasi:** `python/`, `zava-creative-writer-local/src/api/`
 - **Kebergantungan:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
 - **Pakej utama:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
-- **Versi minimum:** Python 3.9+
+- **Julat versi yang disokong untuk bengkel:** Python 3.11–3.14 (Keperluan penyambung Agent Framework)
 - **Jalankan:** `cd python && pip install -r requirements.txt && python foundry-local.py`
 
 ### JavaScript
 - **Lokasi:** `javascript/`, `zava-creative-writer-local/src/javascript/`
 - **Kebergantungan:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
 - **Pakej utama:** `foundry-local-sdk`, `openai`
+- **Foundry Local SDK:** Kedua-dua manifest JavaScript menetapkan versi `foundry-local-sdk` 2.5.0.
 - **Sistem modul:** Modul ES (`.mjs` fail, `"type": "module"`)
-- **Versi minimum:** Node.js 18+
+- **Versi minimum:** Node.js 22+
 - **Jalankan:** `cd javascript && npm install && node foundry-local.mjs`
 
 ### C#
 - **Lokasi:** `csharp/`, `zava-creative-writer-local/src/csharp/`
 - **Fail projek:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
-- **Pakej utama:** `Microsoft.AI.Foundry.Local` (bukan Windows), `Microsoft.AI.Foundry.Local.WinML` (Windows — superset dengan QNN EP), `OpenAI`, `Microsoft.Agents.AI.OpenAI`
-- **Sasaran:** .NET 9.0 (TFM bersyarat: `net9.0-windows10.0.26100` di Windows, `net9.0` di tempat lain)
+- **Pakej utama:** `Microsoft.AI.Foundry.Local`, `OpenAI`, `Microsoft.Agents.AI.OpenAI`
+- **Sasaran:** .NET 10.0 (TFM bersyarat: `net10.0-windows10.0.26100` pada Windows, `net10.0` di tempat lain)
 - **Jalankan:** `cd csharp && dotnet run [chat|rag|agent|multi]`
 
-## Konvensyen Pengaturcaraan
+## Konvensyen Pengekodan
 
 ### Umum
-- Semua contoh kod adalah **contoh fail tunggal berdiri sendiri** — tiada perpustakaan utiliti bersama atau abstraksi.
-- Setiap contoh berjalan secara berdikari setelah memasang kebergantungan sendiri.
-- Kekunci API sentiasa ditetapkan kepada `"foundry-local"` — Foundry Local menggunakan ini sebagai pemegang tempat.
-- URL asas menggunakan `http://localhost:<port>/v1` — port adalah dinamik dan ditemui semasa masa jalan melalui SDK (`manager.urls[0]` dalam JS, `manager.endpoint` dalam Python).
-- SDK Foundry Local mengendalikan permulaan servis dan penemuan endpoint; utamakan corak SDK berbanding port yang dikodkan keras.
+- Semua sampel kod ialah **contoh kendiri dalam satu fail** — tiada pustaka utiliti atau abstraksi kongsi.
+- Setiap sampel boleh dijalankan secara berasingan selepas memasang kebergantungannya sendiri.
+- Kunci API ialah pemegang tempat palsu yang jelas, seperti `"foundry-local"` atau `"not-required"`.
+- Temukan URL perkhidmatan setempat dinamik semasa masa jalan (`manager.urls[0]` dalam Python dan JavaScript), kemudian tambahkan `/v1` untuk klien OpenAI.
+- Foundry Local SDK mengendalikan permulaan perkhidmatan dan penemuan titik akhir; utamakan corak SDK berbanding port yang dikodkan secara tegar.
 
 ### Python
-- Gunakan SDK `openai` dengan `OpenAI(base_url=..., api_key="not-required")`.
-- Gunakan `FoundryLocalManager()` dari `foundry_local` untuk kitar hayat servis yang diurus SDK.
-- Streaming: iterasi ke atas objek `stream` dengan `for chunk in stream:`.
-- Tiada anotasi jenis dalam fail contoh (jaga contoh ringkas untuk pembelajar bengkel).
+- Gunakan `openai` SDK dengan `OpenAI(base_url=..., api_key="not-required")`.
+- Mulakan `FoundryLocalManager` dengan `Configuration` daripada `foundry_local_sdk`kemudian gunakan `FoundryLocalManager.instance` untuk kitar hayat yang diurus SDK.
+- Penstriman: ulangi `stream` objek dengan `for chunk in stream:`.
+- Tiada anotasi jenis dalam fail sampel (pastikan sampel ringkas untuk peserta bengkel).
 
 ### JavaScript
-- Syntax modul ES: `import ... from "..."`.
-- Gunakan `OpenAI` dari `"openai"` dan `FoundryLocalManager` dari `"foundry-local-sdk"`.
-- Corak inisialisasi SDK: `FoundryLocalManager.create({ appName })` → `FoundryLocalManager.instance` → `manager.startWebService()` → `await catalog.getModel(alias)`.
-- Streaming: `for await (const chunk of stream)`.
-- Top-level `await` digunakan secara meluas.
+- Sintaks modul ES: `import ... from "..."`.
+- Cipta pengurus dengan `FoundryLocalManager.create({ appName })`, kemudian dapatkan dan muatkan model melalui `manager.catalog`.
+- Untuk sembang natif, gunakan `ChatSession`, `Request` dan `Item`; gunakan `processStreamingRequest()` dengan `for await` dan lupuskan sesi serta pengurus.
+- Sampel Whisper menggunakan `AudioSession` dan `Item.audioFromUri()`; periksa `speechResult` teks yang dipulangkan.
+- Untuk sampel HTTP yang serasi dengan OpenAI, mulakan perkhidmatan web dan gunakan `OpenAI` daripada `"openai"` dengan URL yang ditemui.
+- Peringkat atas `await` digunakan di seluruh sampel.
 
 ### C#
-- Nullable diaktifkan, implicit usings, .NET 9.
-- Gunakan `FoundryLocalManager.StartServiceAsync()` untuk kitar hayat diurus SDK.
-- Streaming: `CompleteChatStreaming()` dengan `foreach (var update in completionUpdates)`.
-- `csharp/Program.cs` utama adalah router CLI yang menyampaikan ke kaedah statik `RunAsync()`.
+- Nullable didayakan, penggunaan tersirat, .NET 10.
+- Gunakan `FoundryLocalManager.CreateAsync()` dan `manager.StartWebServiceAsync()` untuk kitar hayat yang diurus SDK.
+- Penstriman: `CompleteChatStreaming()` dengan `foreach (var update in completionUpdates)`.
+- Utama `csharp/Program.cs` ialah penghala CLI yang menghantar kepada kaedah statik `RunAsync()` .
 
-### Panggilan Alat
-- Hanya model tertentu menyokong panggilan alat: keluarga **Qwen 2.5** (`qwen2.5-*`) dan **Phi-4-mini** (`phi-4-mini`).
-- Skema alat mengikuti format JSON panggilan fungsi OpenAI (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
-- Perbualan menggunakan corak multi-pusingan: pengguna → pembantu (tool_calls) → alat (keputusan) → pembantu (jawapan akhir).
-- `tool_call_id` dalam mesej keputusan alat mesti sepadan dengan `id` dari panggilan alat model.
-- Python menggunakan SDK OpenAI secara langsung; JavaScript menggunakan `ChatClient` SDK asli (`model.createChatClient()`); C# menggunakan SDK OpenAI dengan `ChatTool.CreateFunctionTool()`.
+### Pemanggilan Alat
+- Sokongan pemanggilan alat berbeza mengikut model dan variannya; semak metadata katalog semasa.
+- Skema alat mengikut format JSON pemanggilan fungsi OpenAI (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
+- Perbualan menggunakan corak berbilang giliran: pengguna → pembantu (tool_calls) → alat (hasil) → pembantu (jawapan akhir).
+- Bahagian `tool_call_id` dalam mesej hasil alat mesti sepadan dengan `id` daripada panggilan alat model.
+- Sampel menggunakan klien yang serasi dengan OpenAI; C# mentakrifkan alat dengan `ChatTool.CreateFunctionTool()`.
 
-### ChatClient (Klien SDK Asli)
-- JavaScript: `model.createChatClient()` mengembalikan `ChatClient` dengan `completeChat(messages, tools?)` dan `completeStreamingChat(messages, callback)`.
-- C#: `model.GetChatClientAsync()` mengembalikan `ChatClient` standard yang boleh digunakan tanpa mengimport pakej NuGet OpenAI.
-- Python tidak mempunyai ChatClient asli — gunakan SDK OpenAI dengan `manager.endpoint` dan `manager.api_key`.
-- **Penting:** `completeStreamingChat` JavaScript menggunakan corak **callback**, bukan iterasi async.
+### Klien SDK Natif
+- JavaScript SDK 2.5.0 menyokong natif `ChatSession` dan `AudioSession`. Versi lama yang menggunakan `ChatClient` dan `AudioClient` telah ditamatkan; `completeStreamingChat()` memulangkan iterabel tak segerak.
+- Sampel pemanggilan alat JavaScript mengekalkan HTTP yang serasi dengan OpenAI kerana `ChatClient` pengesahan mesej menolak panggilan alat pembantu dengan kandungan null.
+- API natif berbeza mengikut versi SDK; gunakan contoh daripada [rujukan SDK semasa](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) untuk pakej yang dipasang.
 
-### Model Penalaran
-- `phi-4-mini-reasoning` membungkus pemikirannya dalam tag `<think>...</think>` sebelum jawapan akhir.
-- Parse tag untuk memisahkan penalaran daripada jawapan bila perlu.
+### Model Penaakulan
+- Penanda penaakulan khusus untuk setiap model. Semak dokumentasi model yang dipilih sebelum menghuraikannya.
 
 ## Panduan Makmal
 
-Fail makmal ada di `labs/` sebagai Markdown. Mereka mengikuti struktur konsisten:
-- Imej header logo
-- Tajuk dan matlamat
-- Gambaran keseluruhan, Objektif Pembelajaran, Prasyarat
-- Seksyen penerangan konsep dengan diagram
-- Latihan bernombor dengan blok kod dan output dijangka
-- Jadual ringkasan, Pengajaran Utama, Bacaan Lanjut
+Fail makmal berada dalam `labs/` sebagai Markdown. Fail ini mengikut struktur yang konsisten:
+- Imej pengepala logo
+- Seruan tajuk dan matlamat
+- Gambaran Keseluruhan, Objektif Pembelajaran, Prasyarat
+- Bahagian penerangan konsep dengan rajah
+- Latihan bernombor dengan blok kod dan output yang dijangka
+- Jadual ringkasan, Perkara Penting, Bacaan Lanjut
 - Pautan navigasi ke bahagian seterusnya
 
-Semasa mengedit kandungan makmal:
-- Kekalkan gaya pemformatan Markdown dan hierarki seksyen yang sedia ada.
+Semasa menyunting kandungan makmal:
+- Kekalkan gaya pemformatan Markdown dan hierarki bahagian sedia ada.
 - Blok kod mesti menyatakan bahasa (`python`, `javascript`, `csharp`, `bash`, `powershell`).
-- Sediakan varian bash dan PowerShell untuk arahan shell di mana OS penting.
-- Gunakan gaya panggilan `> **Note:**`, `> **Tip:**`, dan `> **Troubleshooting:**`.
-- Jadual menggunakan format tiang `| Header | Header |`.
+- Sediakan varian bash dan PowerShell untuk arahan shell apabila sistem pengendalian berbeza.
+- Gunakan `> **Note:**`, `> **Tip:**`dan `> **Troubleshooting:**` gaya seruan.
+- Jadual menggunakan format `| Header | Header |` paip.
 
-## Perintah Bina & Uji
+## Arahan Bina & Ujian
 
-| Tindakan | Perintah |
+| Tindakan | Arahan |
 |--------|---------|
-| **Contoh Python** | `cd python && pip install -r requirements.txt && python <script>.py` |
-| **Contoh JS** | `cd javascript && npm install && node <script>.mjs` |
-| **Contoh C#** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
+| **Sampel Python** | `cd python && pip install -r requirements.txt && python <script>.py` |
+| **Sampel JS** | `cd javascript && npm install && node <script>.mjs` |
+| **Sampel C# sampel** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
 | **Zava Python** | `cd zava-creative-writer-local/src/api && pip install -r requirements.txt && uvicorn main:app` |
 | **Zava JS** | `cd zava-creative-writer-local/src/javascript && npm install && node main.mjs` |
 | **Zava JS (web)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
 | **Zava C#** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
 | **Zava C# (web)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
-| **Foundry Local CLI** | `foundry model list`, `foundry model run <model>`, `foundry service status` |
-| **Jana diagram** | `npx mmdc -i <input>.mmd -o <output>.svg` (memerlukan root `npm install`) |
+| **CLI Foundry Local** | `foundry model list`, `foundry run <model>`, `foundry server status` |
+| **Jana rajah** | `npx mmdc -i <input>.mmd -o <output>.svg` (memerlukan keistimewaan root `npm install`) |
 
 ## Kebergantungan Luaran
 
-- **Foundry Local CLI** mesti dipasang pada mesin pembangun (`winget install Microsoft.FoundryLocal` atau `brew install foundrylocal`).
-- **Servis Foundry Local** berjalan secara lokal dan mendedahkan API REST serasi OpenAI pada port dinamik.
-- Tiada servis awan, kekunci API, atau langganan Azure diperlukan untuk menjalankan mana-mana contoh.
-- Bahagian 10 (model khusus) juga memerlukan `onnxruntime-genai` dan memuat turun berat model dari Hugging Face.
+- **CLI Foundry Local** digunakan untuk latihan CLI (`winget install Microsoft.FoundryLocal` atau `brew tap microsoft/foundrylocal && brew install foundrylocal`).
+- Pilihan SDK **perkhidmatan web Foundry Local** menyediakan API REST yang serasi dengan OpenAI pada port dinamik.
+- Tiada perkhidmatan awan, kunci API atau langganan Azure diperlukan untuk menjalankan mana-mana sampel.
+- Bahagian 10 (model tersuai) juga memerlukan `onnxruntime-genai` dan memuat turun pemberat model daripada Hugging Face.
 
-## Fail Yang Tidak Boleh Dihantar
+## Fail yang Tidak Patut Dikomit
 
-`.gitignore` mesti mengecualikan (dan memang mengecualikan kebanyakan):
+Fail `.gitignore` sepatutnya mengecualikan (dan memang berbuat demikian bagi kebanyakan):
 - `.venv/` — persekitaran maya Python
 - `node_modules/` — kebergantungan npm
-- `models/` — output model ONNX terkompilasi (fail binari besar, dijana oleh Bahagian 10)
+- `models/` — output model ONNX yang dikompil (fail binari besar yang dijana oleh Bahagian 10)
 - `cache_dir/` — cache muat turun model Hugging Face
 - `.olive-cache/` — direktori kerja Microsoft Olive
 - `samples/audio/*.wav` — sampel audio yang dijana (dijana semula melalui `python samples/audio/generate_samples.py`)
@@ -150,11 +150,11 @@ Semasa mengedit kandungan makmal:
 
 ## Lesen
 
-MIT — rujuk `LICENSE`.
+MIT — lihat `LICENSE`.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Penafian**:  
-Dokumen ini telah diterjemahkan menggunakan perkhidmatan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Walaupun kami berusaha untuk ketepatan, sila ambil maklum bahawa terjemahan automatik mungkin mengandungi kesilapan atau ketidaktepatan. Dokumen asal dalam bahasa asalnya harus dianggap sebagai sumber yang sah. Untuk maklumat kritikal, terjemahan profesional oleh manusia adalah disyorkan. Kami tidak bertanggungjawab atas sebarang salah faham atau salah tafsir yang timbul daripada penggunaan terjemahan ini.
+**Penafian**:
+Dokumen ini telah diterjemahkan menggunakan perkhidmatan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Walaupun kami berusaha untuk ketepatan, sila ambil maklum bahawa terjemahan automatik mungkin mengandungi kesilapan atau ketidaktepatan. Dokumen asal dalam bahasa asalnya harus dianggap sebagai sumber yang sahih. Untuk maklumat penting, terjemahan oleh manusia profesional adalah disyorkan. Kami tidak bertanggungjawab terhadap sebarang salah faham atau salah tafsir yang timbul daripada penggunaan terjemahan ini.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->
