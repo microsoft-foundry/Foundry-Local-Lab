@@ -1,21 +1,21 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Część 8: Rozwój sterowany ewaluacją z Foundry Local
+# Część 8: Tworzenie oparte na ewaluacji z Foundry Local
 
-> **Cel:** Zbudować ramy ewaluacyjne, które systematycznie testują i oceniają twoich agentów AI, używając tego samego lokalnego modelu zarówno jako agenta testowanego, jak i sędziego, abyś mógł z przekonaniem iterować nad promptami przed wdrożeniem.
+> **Cel:** Zbuduj platformę ewaluacyjną, która systematycznie testuje i ocenia agentów AI, wykorzystując ten sam model lokalny zarówno jako testowanego agenta, jak i sędziego, aby móc pewnie iterować nad promptami przed wdrożeniem.
 
-## Dlaczego rozwój sterowany ewaluacją?
+## Dlaczego tworzenie oparte na ewaluacji?
 
-Podczas tworzenia agentów AI „wygląda dobrze” nie wystarcza. **Rozwój sterowany ewaluacją** traktuje wyniki agenta jak kod: najpierw piszesz testy, mierzysz jakość i wysyłasz dopiero, gdy wyniki osiągną próg.
+Podczas tworzenia agentów AI stwierdzenie „wygląda całkiem dobrze” nie wystarczy. **Tworzenie oparte na ewaluacji** traktuje wyniki agentów jak kod: najpierw piszesz testy, mierzysz jakość i wdrażasz rozwiązanie dopiero wtedy, gdy wyniki osiągną wymagany próg.
 
-W Zava Creative Writer (Część 7) **Agent Edytor** działa już jako lekki ewaluator; decyduje AKCEPTUJ lub POPRAW. Ten warsztat formalizuje ten wzorzec do powtarzalnych ram ewaluacji, które można zastosować do dowolnego agenta lub pipeline'u.
+W Zava Creative Writer (Części 7), **agent Editor** pełni już funkcję lekkiego ewaluatora; decyduje o zaakceptowaniu (ACCEPT) lub poprawieniu (REVISE). To laboratorium formalizuje ten wzorzec w postaci powtarzalnej platformy ewaluacyjnej, którą można zastosować do dowolnego agenta lub potoku.
 
 | Problem | Rozwiązanie |
-|---------|-------------|
-| Zmiany promptów cicho psują jakość | **Złoty zbiór danych** wykrywa regresje |
-| Stronniczość "działa na jednym przykładzie" | **Wiele przypadków testowych** ujawnia przypadki brzegowe |
-| Subiektywna ocena jakości | **Ocenianie regułowe + LLM jako sędzia** dostarcza liczb |
-| Brak możliwości porównania wariantów promptów | **Ewaluacje obok siebie** z ocenami zbiorczymi |
+|---------|----------|
+| Zmiany promptów po cichu obniżają jakość | **Złoty zbiór danych** wykrywa regresje |
+| Błąd polegający na tym, że „działa na jednym przykładzie” | **Wiele przypadków testowych** ujawnia przypadki brzegowe |
+| Subiektywna ocena jakości | **Ocena oparta na regułach i LLM-as-judge** dostarcza wartości liczbowych |
+| Brak sposobu na porównanie wariantów promptów | **Równoległe przebiegi ewaluacji** z wynikami zbiorczymi |
 
 ---
 
@@ -23,54 +23,55 @@ W Zava Creative Writer (Część 7) **Agent Edytor** działa już jako lekki ewa
 
 ### 1. Złote zbiory danych
 
-**Złoty zbiór danych** to wyselekcjonowany zestaw przypadków testowych z znanymi spodziewanymi wynikami. Każdy przypadek testowy zawiera:
+Złoty **zbiór danych** to wyselekcjonowany zestaw przypadków testowych ze znanymi oczekiwanymi wynikami. Każdy przypadek testowy zawiera:
 
-- **Wejście**: Prompt lub pytanie wysyłane do agenta
-- **Oczekiwany wynik**: Co powinna zawierać poprawna lub wysokiej jakości odpowiedź (słowa kluczowe, struktura, fakty)
-- **Kategoria**: Grupowanie do raportowania (np. „dokładność faktualna”, „ton”, „kompletność”)
+- **Dane wejściowe**: Prompt lub pytanie wysyłane do agenta
+- **Oczekiwany wynik**: Treść, którą powinna zawierać poprawna lub wysokiej jakości odpowiedź (słowa kluczowe, struktura, fakty)
+- **Kategoria**: Grupowanie na potrzeby raportowania (np. „dokładność faktów”, „ton”, „kompletność”)
 
-### 2. Kontrole regułowe
+### 2. Kontrole oparte na regułach
 
 Szybkie, deterministyczne kontrole, które nie wymagają LLM:
 
-| Kontrola | Co testuje |
-|----------|------------|
-| **Granice długości** | Odpowiedź nie jest zbyt krótka (leniwa) ani zbyt długa (rozprawna) |
-| **Wymagane słowa kluczowe** | Odpowiedź zawiera oczekiwane terminy lub byty |
-| **Walidacja formatu** | JSON jest parsowalny, obecne są nagłówki Markdown |
-| **Zabronione treści** | Brak zmyślonych nazw marek, brak wzmiankowań konkurencji |
+| Kontrola | Co sprawdza |
+|-------|--------------|
+| **Ograniczenia długości** | Odpowiedź nie jest zbyt krótka (lakoniczna) ani zbyt długa (rozwlekła) |
+| **Wymagane słowa kluczowe** | Odpowiedź zawiera oczekiwane terminy lub nazwy |
+| **Walidacja formatu** | JSON jest poprawny składniowo, obecne są nagłówki Markdown |
+| **Niedozwolona treść** | Brak zmyślonych nazw marek i wzmianek o konkurencji |
 
-### 3. LLM jako sędzia
+### 3. LLM-as-judge
 
-Użyj **tego samego lokalnego modelu** do oceniania własnych wyników (lub wyników innego wariantu promptu). Sędzia otrzymuje:
+Użyj **tego samego modelu lokalnego** do oceniania jego własnych wyników (lub wyników innego wariantu promptu). Sędzia otrzymuje:
 
 - Oryginalne pytanie
 - Odpowiedź agenta
-- Kryteria oceniania
+- Kryteria oceny
 
-I zwraca ustrukturyzowaną ocenę. To odzwierciedla wzorzec Edytora z Części 7, ale stosowane systematycznie w całym zestawie testowym.
+I zwraca ustrukturyzowaną ocenę. Odzwierciedla to wzorzec agenta Editor z Części 7, ale stosuje go systematycznie do całego zestawu testów.
 
-### 4. Pętla iteracji sterowana ewaluacją
+### 4. Pętla iteracji sterowanej ewaluacją
 
-![Eval-driven iteration loop](../../../images/eval-loop-flowchart.svg)
+![Pętla iteracji sterowanej ewaluacją](../../../images/eval-loop-flowchart.svg)
 
 ---
 
 ## Wymagania wstępne
 
 | Wymaganie | Szczegóły |
-|-----------|-----------|
-| **Foundry Local CLI** | Zainstalowany z pobranym modelem |
-| **Środowisko uruchomieniowe** | **Python 3.9+** i/lub **Node.js 18+** i/lub **.NET 9+ SDK** |
-| **Ukończone** | [Część 5: Pojedyncze Agenty](part5-single-agents.md) oraz [Część 6: Wieloagentowe Workflow](part6-multi-agent-workflows.md) |
+|-------------|---------|
+| **Foundry Local SDK** | Przykłady korzystają bezpośrednio z SDK; instalacja interfejsu wiersza poleceń Foundry Local jest opcjonalna. Pobierają model `phi-3.5-mini` jeśli nie ma go jeszcze w pamięci podręcznej, dlatego przy pierwszym uruchomieniu zapewnij dostęp do internetu i wystarczającą ilość miejsca na dysku. |
+| **Obsługiwana platforma** | Windows 11, wersja 24H2 (kompilacja 26100) lub nowsza; SDK obsługuje również systemy macOS i Linux na obsługiwanych architekturach. Szczegóły dotyczące platform znajdziesz w [dokumentacji Foundry Local SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) . |
+| **Środowisko uruchomieniowe języka** | Użyj środowiska uruchomieniowego odpowiedniego dla wybranego wariantu: **Python 3.11–3.14**, **Node.js 22 lub nowszy**, lub **.SDK .NET 10**. |
+| **Ukończone** | [Część 5: Pojedynczy agenci](part5-single-agents.md) i [Część 6: Przepływy pracy wielu agentów](part6-multi-agent-workflows.md) |
 
 ---
 
-## Ćwiczenia warsztatowe
+## Ćwiczenia laboratoryjne
 
-### Ćwiczenie 1 - Uruchom ramy ewaluacyjne
+### Ćwiczenie 1 — Uruchom platformę ewaluacyjną
 
-Warsztat zawiera kompletny przykład ewaluacji, który testuje agenta Foundry Local na podstawie złotego zbioru danych z pytaniami związanymi z Zava DIY.
+Warsztaty zawierają kompletny przykład ewaluacji, który testuje agenta Foundry Local na złotym zbiorze danych z pytaniami o Zava DIY.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
@@ -88,18 +89,18 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**Uruchom:**
+**Uruchomienie:**
 ```bash
 python foundry-local-eval.py
 ```
 
 **Co się dzieje:**
 1. Łączy się z Foundry Local i ładuje model
-2. Definiuje złoty zbiór danych z 5 przypadkami testowymi (pytania produktowe Zava)
-3. Uruchamia dwa warianty promptów dla każdego przypadku testowego
-4. Ocena każdej odpowiedzi za pomocą **kontroli regułowych** (długość, słowa kluczowe, format)
-5. Ocena każdej odpowiedzi za pomocą **LLM jako sędzia** (ten sam model ocenia jakość w skali 1-5)
-6. Drukuje kartę wyników porównującą oba warianty promptów
+2. Definiuje złoty zbiór danych z 5 przypadkami testowymi (pytania o produkty Zava)
+3. Uruchamia dwa warianty promptu dla każdego przypadku testowego
+4. Ocenia każdą odpowiedź za pomocą **kontroli opartych na regułach** (długość, słowa kluczowe, format)
+5. Ocenia każdą odpowiedź za pomocą **LLM-as-judge** (ten sam model ocenia jakość w skali od 1 do 5)
+6. Wyświetla kartę wyników porównującą oba warianty promptu
 
 </details>
 
@@ -112,12 +113,12 @@ cd javascript
 npm install
 ```
 
-**Uruchom:**
+**Uruchomienie:**
 ```bash
 node foundry-local-eval.mjs
 ```
 
-**Ta sama ścieżka ewaluacyjna:** złoty zbiór danych, podwójne uruchomienia promptów, oceny regułowe + LLM, karta wyników.
+**Ten sam potok ewaluacji:** złoty zbiór danych, uruchomienia dwóch wariantów promptu, ocena oparta na regułach i LLM, karta wyników.
 
 </details>
 
@@ -130,20 +131,20 @@ cd csharp
 dotnet restore
 ```
 
-**Uruchom:**
+**Uruchomienie:**
 ```bash
 dotnet run eval
 ```
 
-**Ta sama ścieżka ewaluacyjna:** złoty zbiór danych, podwójne uruchomienia promptów, oceny regułowe + LLM, karta wyników.
+**Ten sam potok ewaluacji:** złoty zbiór danych, uruchomienia dwóch wariantów promptu, ocena oparta na regułach i LLM, karta wyników.
 
 </details>
 
 ---
 
-### Ćwiczenie 2 - Poznaj złoty zbiór danych
+### Ćwiczenie 2 — Poznaj złoty zbiór danych
 
-Przeanalizuj przypadki testowe zdefiniowane w przykładzie ewaluacyjnym. Każdy przypadek testowy zawiera:
+Przeanalizuj przypadki testowe zdefiniowane w przykładzie ewaluacji. Każdy przypadek testowy zawiera:
 
 ```
 {
@@ -155,16 +156,16 @@ Przeanalizuj przypadki testowe zdefiniowane w przykładzie ewaluacyjnym. Każdy 
 
 **Pytania do rozważenia:**
 1. Dlaczego oczekiwane wartości to **słowa kluczowe** zamiast pełnych zdań?
-2. Ile przypadków testowych potrzebujesz do wiarygodnej ewaluacji?
-3. Jakie kategorie dodałbyś do własnej aplikacji?
+2. Ile przypadków testowych potrzeba, aby ewaluacja była wiarygodna?
+3. Jakie kategorie dodasz na potrzeby własnej aplikacji?
 
 ---
 
-### Ćwiczenie 3 - Poznaj różnicę między oceną regułową a LLM jako sędzią
+### Ćwiczenie 3 — Poznaj ocenianie oparte na regułach i LLM-as-judge
 
-Ramy ewaluacji wykorzystują **dwie warstwy oceniania**:
+Platforma ewaluacyjna wykorzystuje **dwie warstwy oceniania**:
 
-#### Kontrole regułowe (szybkie, deterministyczne)
+#### Kontrole oparte na regułach (szybkie, deterministyczne)
 
 ```
 ✓ Length: 50-500 words       → 1 point
@@ -174,9 +175,9 @@ Ramy ewaluacji wykorzystują **dwie warstwy oceniania**:
 Rule score: 0.58 / 1.0
 ```
 
-#### LLM jako sędzia (subtelne, jakościowe)
+#### LLM-as-judge (niuansowane, jakościowe)
 
-Ten sam lokalny model działa jako sędzia z ustrukturyzowanym rubrykiem:
+Ten sam model lokalny pełni funkcję sędziego, korzystając z ustrukturyzowanej rubryki oceny:
 
 ```
 Rate this response on a scale of 1-5:
@@ -192,22 +193,22 @@ and provides practical advice, but could include safety equipment.
 ```
 
 **Pytania do rozważenia:**
-1. Kiedy bardziej ufałbyś kontrolom regułowym niż LLM jako sędziemu?
-2. Czy model może rzetelnie ocenić własne wyjście? Jakie są ograniczenia?
-3. Jak to porównać z wzorcem Agenta Edytora z Części 7?
+1. Kiedy bardziej ufasz kontrolom opartym na regułach niż LLM-as-judge?
+2. Czy model może wiarygodnie oceniać własne wyniki? Jakie są ograniczenia?
+3. Jak to się ma do wzorca agenta Editor z Części 7?
 
 ---
 
-### Ćwiczenie 4 - Porównaj warianty promptów
+### Ćwiczenie 4 — Porównaj warianty promptu
 
-Przykład uruchamia **dwa warianty promptów** na tych samych przypadkach testowych:
+Przykład uruchamia **dwa warianty promptu** dla tych samych przypadków testowych:
 
-| Wariant | Styl systemowego promptu |
-|---------|--------------------------|
+| Wariant | Styl promptu systemowego |
+|---------|-------------------|
 | **Bazowy** | Ogólny: „Jesteś pomocnym asystentem” |
-| **Specjalistyczny** | Szczegółowy: „Jesteś ekspertem Zava DIY, który poleca konkretne produkty i udziela krok po kroku wskazówek” |
+| **Specjalistyczny** | Szczegółowy: „Jesteś ekspertem Zava DIY, który poleca konkretne produkty i przedstawia instrukcje krok po kroku” |
 
-Po uruchomieniu zobaczysz kartę wyników podobną do:
+Po uruchomieniu zobaczysz kartę wyników podobną do tej:
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
@@ -220,67 +221,76 @@ Po uruchomieniu zobaczysz kartę wyników podobną do:
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
+Te liczby mają charakter poglądowy i nie należy oczekiwać takich samych wyników. Jeśli sędzia zwróci liczbę JSON od 1 do 5 zamiast żądanego obiektu, przykłady zapiszą ocenę bez uzasadnienia. Oznaczają też odpowiedź niebędącą JSON-em, jeśli zawiera pojedynczą opisaną etykietą ocenę lub ocenę w pierwszym wierszu. Inne nieprawidłowe odpowiedzi zatrzymują ewaluację, zamiast powodować wymyślenie oceny. Zakończenie jednego przebiegu nie gwarantuje, że późniejszy przebieg zakończy się pomyślnie ani że uzyska te same wyniki. Oceny nie dowodzą poprawności faktów, dlatego sprawdź odpowiedzi i porównaj je z wiarygodnymi źródłami.
+
 **Ćwiczenia:**
-1. Uruchom ewaluację i zanotuj wyniki obu wariantów
-2. Zmień specjalistyczny prompt, aby był jeszcze bardziej konkretny. Czy wynik się poprawia?
+1. Uruchom ewaluację i zanotuj wyniki dla każdego wariantu
+2. Zmień prompt specjalistyczny, aby był jeszcze bardziej szczegółowy. Czy wynik się poprawi?
 3. Dodaj trzeci wariant promptu i porównaj wszystkie trzy.
-4. Spróbuj zmienić alias modelu (np. `phi-4-mini` vs `phi-3.5-mini`) i porównaj wyniki.
+4. Spróbuj zmienić alias modelu (np. `phi-4-mini` w porównaniu z `phi-3.5-mini`) i porównaj wyniki.
 
 ---
 
-### Ćwiczenie 5 - Zastosuj ewaluację do własnego agenta
+### Ćwiczenie 5 — Zastosuj ewaluację do własnego agenta
 
-Użyj ram ewaluacyjnych jako szablonu dla własnych agentów:
+Wykorzystaj platformę ewaluacyjną jako szablon dla własnych agentów:
 
-1. **Zdefiniuj swój złoty zbiór danych**: napisz 5 do 10 przypadków testowych ze spodziewanymi słowami kluczowymi.
-2. **Napisz swój prompt systemowy**: instrukcje dla agenta, które chcesz przetestować.
+1. **Zdefiniuj złoty zbiór danych**: przygotuj od 5 do 10 przypadków testowych z oczekiwanymi słowami kluczowymi.
+2. **Napisz prompt systemowy**: instrukcje agenta, które chcesz przetestować.
 3. **Uruchom ewaluację**: uzyskaj wyniki bazowe.
-4. **Iteruj**: dostosuj prompt, uruchom ponownie i porównuj.
-5. **Ustaw próg**: np. „nie wysyłaj poniżej 0.75 łącznej oceny”.
+4. **Iteruj**: dopracuj prompt, uruchom ponownie i porównaj wyniki.
+5. **Ustal próg**: np. „nie wdrażaj, jeśli łączny wynik jest niższy niż 0,75”.
 
 ---
 
-### Ćwiczenie 6 - Powiązanie ze wzorcem Zava Editor
+### Ćwiczenie 6 — Związek ze wzorcem Zava Editor
 
-Spójrz ponownie na agenta Edytora w Zava Creative Writer (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
+Wróć do agenta Editor w Zava Creative Writer (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
 
 ```python
-# Edytor jest LLM-jurym w produkcji:
+# The editor is an LLM-as-judge in production:
 {"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}
 ```
 
-To jest **ten sam koncept** co LLM jako sędzia z Części 8, ale osadzony w produkcyjnym pipeline zamiast w offline zestawie testowym. Oba wzorce:
+To **ta sama koncepcja** co LLM-as-judge w Części 8, ale osadzona w potoku produkcyjnym, a nie w zestawie testów uruchamianym poza produkcją. Oba wzorce:
 
-- Używają ustrukturyzowanego wyjścia JSON z modelu.
-- Stosują kryteria jakości zdefiniowane w promptcie systemowym.
-- Podejmują decyzję zaliczenia/niezaliczenia.
+- Korzystają z ustrukturyzowanych danych wyjściowych JSON generowanych przez model.
+- Stosują kryteria jakości określone w promptcie systemowym.
+- Podejmują decyzję/o zaliczeniu lub niezaliczeniu.
 
-**Różnica:** Edytor działa w produkcji (na każde żądanie). Ramy ewaluacyjne działają w fazie rozwoju (przed wdrożeniem).
+**Różnica:** Agent Editor działa w środowisku produkcyjnym (przy każdym żądaniu). Platforma ewaluacyjna działa w trakcie tworzenia (przed wdrożeniem).
 
 ---
 
-## Kluczowe wnioski
+## Najważniejsze wnioski
 
 | Pojęcie | Wniosek |
-|---------|---------|
-| **Złote zbiory danych** | Wczesne przygotuj przypadki testowe; są testami regresji dla AI |
-| **Kontrole regułowe** | Szybkie, deterministyczne, wyłapują oczywiste błędy (długość, słowa kluczowe, format) |
-| **LLM jako sędzia** | Subtelna ocena jakości z wykorzystaniem tego samego lokalnego modelu |
-| **Porównanie promptów** | Uruchom wiele wariantów na tym samym zestawie testowym, by wybrać najlepszy |
-| **Zaleta działania lokalnego** | Wszystkie ewaluacje działają lokalnie: brak kosztów API, limitów i wycieku danych |
-| **Ewaluacja przed wdrożeniem** | Ustaw progi jakości i blokuj wydania, jeśli jakości nie osiągnięto |
+|---------|----------|
+| **Złote zbiory danych** | Przygotuj przypadki testowe na wczesnym etapie; będą to testy regresji dla AI |
+| **Kontrole oparte na regułach** | Szybkie, deterministyczne i wykrywające oczywiste błędy (długość, słowa kluczowe, format) |
+| **LLM-as-judge** | Niuansowana ocena jakości z wykorzystaniem tego samego modelu lokalnego |
+| **Porównywanie promptów** | Uruchom wiele wariantów na tym samym zestawie testów, aby wybrać najlepszy |
+| **Zaleta działania na urządzeniu** | Wszystkie ewaluacje odbywają się lokalnie: bez kosztów API, limitów szybkości i wysyłania danych poza urządzenie |
+| **Ewaluacja przed wdrożeniem** | Ustal progi jakości i uzależnij wydania od wyników ewaluacji |
 
 ---
 
-## Kolejne kroki
+## Następne kroki
 
-- **Skaluj:** Dodaj więcej przypadków testowych i kategorii do swojego złotego zbioru.
-- **Automatyzuj:** Włącz ewaluację do swojego pipeline'u CI/CD.
-- **Zaawansowani sędziowie:** Użyj większego modelu jako sędzia podczas testowania wyników mniejszego modelu.
-- **Śledź w czasie:** Zapisuj wyniki ewaluacji, by porównywać wersje promptów i modeli.
+- **Zwiększ skalę**: Dodaj więcej przypadków testowych i kategorii do złotego zbioru danych.
+- **Zautomatyzuj**: Zintegruj ewaluację z potokiem/CI/CD.
+- **Zaawansowani sędziowie**: Użyj większego modelu jako sędziego, testując jednocześnie wyniki mniejszego modelu.
+- **Śledź wyniki w czasie**: Zapisuj wyniki ewaluacji, aby porównywać różne wersje promptów i modeli.
 
 ---
 
 ## Następne laboratorium
 
-Kontynuuj do [Część 9: Transkrypcja mowy z Whisper](part9-whisper-voice-transcription.md), aby poznać działanie konwersji mowy na tekst na urządzeniu za pomocą Foundry Local SDK.
+Przejdź do [Części 9: Transkrypcja głosu za pomocą Whisper](part9-whisper-voice-transcription.md) aby poznać lokalne przekształcanie mowy na tekst z użyciem Foundry Local SDK.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Zastrzeżenie**:
+Niniejszy dokument został przetłumaczony za pomocą usługi tłumaczenia AI [Co-op Translator](https://github.com/Azure/co-op-translator). Choć dążymy do dokładności, prosimy pamiętać, że automatyczne tłumaczenia mogą zawierać błędy lub niedokładności. Oryginalny dokument w jego języku źródłowym należy uznawać za autorytatywne źródło. W przypadku informacji krytycznych zalecane jest skorzystanie z profesjonalnego tłumaczenia wykonanego przez człowieka. Nie ponosimy odpowiedzialności za jakiekolwiek nieporozumienia lub błędne interpretacje wynikające z użycia tego tłumaczenia.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

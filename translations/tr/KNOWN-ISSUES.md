@@ -1,19 +1,21 @@
-# Bilinen Sorunlar — Foundry Local Workshop
+# Bilinen Sorunlar — Foundry Local Atölyesi
 
-Windows üzerinde çalışan Snapdragon X Elite (ARM64) cihazda Foundry Local SDK v0.9.0, CLI v0.8.117 ve .NET SDK 10.0 ile bu atölye çalışması oluşturulurken ve test edilirken karşılaşılan sorunlar.
+Bu atölyeyi bir **Snapdragon X Elite (ARM64)** cihazında Windows üzerinde, Foundry Local SDK v0.9.0, CLI v0.8.117 ve .NET SDK 10.0 ile oluşturup test ederken karşılaşılan sorunlar.
 
-> **Son doğrulama:** 2026-03-11
+> **Donanımın son doğrulaması:** 2026-03-11. Bu raporlar aşağıda listelenen sürümleri açıklamaktadır; mevcut SDK sürümüyle ilgili olmayabilir. SDK geçişinden sonra Snapdragon donanımında henüz yeniden doğrulanmamışlardır. Mevcut JavaScript örnekleri SDK 2.5.0 kullanmaktadır.
+
+Windows'ta, depodaki kök dizinden derlemek ve `.\validate-npu-workaround.ps1` C# örneklerini çalıştırıp denemek için komutunu çalıştırın. Örnekler modelleri indirebilir. Betik, NPU'yla ilgili günlük göstergelerini kaydeder; ancak bu göstergeler tek başına çıkarımın hangi donanımda çalıştırıldığını kanıtlamaz.
 
 ---
 
-## 1. Snapdragon X Elite CPU ONNX Runtime Tarafından Tanınmıyor
+## 1. ONNX Runtime Snapdragon X Elite CPU'sunu Tanımıyor
 
-**Durum:** Açık
-**Şiddet:** Uyarı (engelleyici değil)
+**Durum:** Geçmişteki üst proje raporu [microsoft/Foundry-Local#492](https://github.com/microsoft/Foundry-Local/issues/492) kapatıldı; mevcut davranış yeniden doğrulanmadı
+**Önem derecesi:** Uyarı (engelleyici değil)
 **Bileşen:** ONNX Runtime / cpuinfo
-**Yeniden Üretme:** Snapdragon X Elite donanımında her Foundry Local servis başlatma
+**Geçmişteki yeniden oluşturma adımları:** Test edilen Snapdragon X Elite cihazında Foundry Local hizmetinin her başlatılışı
 
-Her Foundry Local servisi başlatıldığında iki uyarı verilir:
+Önceki SDK sürümünde, Foundry Local hizmetinin her başlatılışında iki uyarı veriliyordu:
 
 ```
 Error in cpuinfo: Unknown chip model name 'Snapdragon(R) X Elite - X1E78100 - Qualcomm(R) Oryon(TM) CPU'.
@@ -21,57 +23,57 @@ Please add new Windows on Arm SoC/chip support to arm/windows/init.c!
 onnxruntime cpuid_info warning: Unknown CPU vendor. cpuinfo_vendor value: 0
 ```
 
-**Etkisi:** Uyarılar kozmetiktir — çıkarım doğru çalışır. Ancak, her çalıştırmada göründükleri için atölye katılımcılarını yanıltabilir. ONNX Runtime cpuinfo kütüphanesi Qualcomm Oryon CPU çekirdeklerini tanıyacak şekilde güncellenmeli.
+**Geçmişteki etki:** Uyarılara rağmen çıkarım çalışıyordu. Mevcut SDK ve cihaz bileşimi kontrol edilmedi.
 
-**Beklenen:** Snapdragon X Elite, hata seviyesinde mesaj vermeden desteklenen bir ARM64 CPU olarak tanınmalıdır.
+**Beklenen:** Snapdragon X Elite, hata düzeyindeki iletiler vermeden desteklenen bir ARM64 CPU olarak tanınmalıdır.
 
 ---
 
-## 2. SingleAgent İlk Çalıştırmada NullReferenceException Hatası
+## 2. İlk Çalıştırmada SingleAgent NullReferenceException Hatası
 
-**Durum:** Açık (aralıklı)
-**Şiddet:** Kritik (çökme)
+**Durum:** Geçmişteki üst proje raporu [microsoft/Foundry-Local#496](https://github.com/microsoft/Foundry-Local/issues/496) kapatıldı; mevcut davranış yeniden doğrulanmadı
+**Önem derecesi:** Kritik (çökme)
 **Bileşen:** Foundry Local C# SDK + Microsoft Agent Framework
-**Yeniden Üretme:** `dotnet run agent` çalıştır — model yüklemeden hemen sonra çöküyor
+**Geçmişteki yeniden oluşturma adımları:** Aşağıda listelenen sürümlerde, `dotnet run agent` model yüklendikten hemen sonra çöktü.
 
 ```
 System.NullReferenceException: Object reference not set to an instance of an object.
    at Examples.SingleAgent.RunAsync() in SingleAgent.cs:line 37
 ```
 
-**Bağlam:** 37. satırda `model.IsCachedAsync(default)` çağrılır. Çökme, `foundry service stop` sonrası ajanı ilk çalıştırmada oldu. Aynı kodla sonraki çalıştırmalar başarılı oldu.
+**Bağlam:** Geçmiş sürümde 37. satır `model.IsCachedAsync(default)`işlevini çağırıyordu. Çökme, hizmet durdurulduktan sonraki ilk çalıştırmada meydana geldi. Aynı kodla yapılan sonraki çalıştırmalar başarılı oldu. Örnek ve CLI komutları o zamandan beri değişti; mevcut sürümün donanımda doğrulanması gerekiyor.
 
-**Etkisi:** Aralıklı — SDK'nın servis başlatma veya katalog sorgusu sırasında bir yarış durumu olduğunu gösterir. `GetModelAsync()` çağrısı servis tam hazır olmadan dönebilir.
+**Etki:** Aralıklı — SDK'nın hizmet başlatma veya katalog sorgulama işlemlerinde bir yarış durumuna işaret ediyor. `GetModelAsync()` çağrısı, hizmet tamamen hazır olmadan dönebilir.
 
-**Beklenen:** `GetModelAsync()`, servis hazır olana kadar engellemeli veya servis tamamen başlatılmadıysa açık bir hata mesajı döndürmeli.
+**Beklenen:** `GetModelAsync()` hizmet hazır olana kadar beklemeli veya hizmet başlatılmayı tamamlamadıysa açık bir hata iletisi döndürmelidir.
 
 ---
 
-## 3. C# SDK Açıkça RuntimeIdentifier Gerektiriyor
+## 3. C# SDK, Açıkça Belirtilmiş RuntimeIdentifier Gerektiriyor
 
-**Durum:** Açık — [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497) üzerinde izleniyor
-**Şiddet:** Dokümantasyon eksikliği
+**Durum:** Geçmişteki üst proje raporu [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497) kapatıldı. Windows x64'te, SDK 2.5.0 kullanan bir örnek kopyası açık bir RID belirtmeden derlendi ve önbelleğe alınmış modelle sohbet çalıştırdı. ARM64 ve macOS doğrulanmadı.
+**Önem derecesi:** Belgelendirme eksiği
 **Bileşen:** `Microsoft.AI.Foundry.Local` NuGet paketi
-**Yeniden Üretme:** `.csproj` içerisinde `<RuntimeIdentifier>` olmadan .NET 8+ proje oluşturma
+**Geçmişteki yeniden oluşturma adımları:** Şunu içermeyen bir .NET 8+ projesi oluşturun: `<RuntimeIdentifier>` içinde `.csproj`
 
-Derleme aşağıdaki hata ile başarısız olur:
+Derleme şu hatayla başarısız oluyor:
 
 ```
 NETSDK1047: Assets file doesn't have a target for 'net8.0/win-arm64'.
 ```
 
-**Temel sebep:** RID gerekliliği beklenmektedir — SDK, yerel ikili dosyalar (P/Invoke aracılığıyla `Microsoft.AI.Foundry.Local.Core` ve ONNX Runtime) içerdiğinden, .NET platforma özgü kütüphaneyi çözümlemek zorundadır.
+**Geçmişteki bağlam:** Önceki SDK yerel ikili dosyalarla birlikte geliyordu ve platforma özgü varlıkların çözümlenmesini gerektiriyordu. Yukarıdaki Windows x64 kontrolü, aynı geçici çözümün diğer platformlarda veya diğer SDK sürümlerinde de gerekli olup olmadığını ortaya koymaz.
 
-Bu, MS Learn’de belgelenmiştir ([How to use native chat completions](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp)), burada çalışma talimatlarında şunu gösterir:
+Bu konu MS Learn'de belgelenmiştir: ([Yerel sohbet tamamlamalarını kullanma](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp)); burada çalıştırma yönergeleri şöyle gösterilir:
 
 ```bash
 dotnet run -r:win-x64
 dotnet run -r:win-arm64
 ```
 
-Ancak kullanıcılar her seferinde `-r` bayrağını hatırlamak zorundadır; bu kolay unutulabilir.
+Ancak kullanıcıların `-r` bayrağını her seferinde hatırlaması gerekir; bunu unutmak kolaydır.
 
-**Çözüm:** `dotnet run` parametresiz çalışsın diye `.csproj`'nize otomatik algılama geri dönüşü ekleyin:
+**Geçici çözüm:** Otomatik algılama yedeğini `.csproj` öğenize ekleyin; böylece `dotnet run` herhangi bir bayrak olmadan çalışır:
 
 ```xml
 <PropertyGroup Condition="'$(RuntimeIdentifier)'==''">
@@ -79,20 +81,20 @@ Ancak kullanıcılar her seferinde `-r` bayrağını hatırlamak zorundadır; bu
 </PropertyGroup>
 ```
 
-`$(NETCoreSdkRuntimeIdentifier)` dahili bir MSBuild özelliğidir ve çalışma ortamının RID’sini otomatik çözer. SDK’nın test projeleri zaten bu kalıbı kullanır. Sağlandığında açık `-r` bayrakları yine de geçerlidir.
+`$(NETCoreSdkRuntimeIdentifier)` ana makinenin RID'sine otomatik olarak çözümlenen yerleşik bir MSBuild özelliğidir. SDK'nın kendi test projeleri zaten bu yöntemi kullanıyor. Açıkça belirtilen `-r` bayraklar sağlandığında yine dikkate alınır.
 
-> **Not:** Atölye `.csproj` dosyası bu geri dönüşü içerir ve böylece `dotnet run` herhangi bir platformda kutudan çıktığı gibi çalışır.
+> **Not:** atölye `.csproj` bu yedek seçeneği içerir; böylece `dotnet run` her platformda kutudan çıktığı gibi çalışır.
 
-**Beklenen:** MS Learn dokümanlarındaki `.csproj` şablonu bu otomatik algılama kalıbını içermeli, böylece kullanıcılar `-r` bayrağını hatırlamak zorunda kalmasın.
+**Beklenen:** MS Learn belgelerindeki `.csproj` şablon, kullanıcıların `-r` bayrağını hatırlamasını gerektirmeyecek şekilde bu otomatik algılama yöntemini içermelidir.
 
 ---
 
-## 4. JavaScript Whisper — Ses Transkripsiyonu Boş/Veya İkili Çıktı Döndürüyor
+## 4. JavaScript Whisper — Ses Transkripsiyonu Boş/İkili Çıktı Döndürüyor
 
-**Durum:** Açık (gerileme — ilk rapordan bu yana kötüleşti)
-**Şiddet:** Önemli
-**Bileşen:** JavaScript Whisper uygulaması (`foundry-local-whisper.mjs`) / `model.createAudioClient()`
-**Yeniden Üretme:** `node foundry-local-whisper.mjs` çalıştır — tüm ses dosyaları metin transkripsiyonu yerine boş veya ikili çıktı döndürüyor
+**Durum:** Geçmişteki boş/ikili çıktı, JavaScript SDK 1.2.4 ve önbelleğe alınmış `whisper-tiny`ile Windows x64'te yeniden üretilemedi; farklı bir kısa WAV dosyası bazı tanıma hatalarıyla metin üretti ve 23,4 saniyelik bir kayıt için süreyi sıfır olarak bildirdi. SDK 2.5.0 ile yapılan kısa dosya `AudioSession` kontrolü de metin döndürdü, ancak ürün adlarını yanlış tanıdı ve süre döndürmedi. Geçmişte kullanılan özgün dosya hâlâ doğrulanmadı.
+**Önem derecesi:** Yüksek
+**Bileşen:** JavaScript Whisper uygulaması (`foundry-local-whisper.mjs`) / `AudioSession`
+**Geçmişteki yeniden oluşturma adımları:** JavaScript SDK v0.9.x ile, `node foundry-local-whisper.mjs` metin transkripsiyonu yerine boş veya ikili çıktı döndürdü.
 
 ```
 ============================================================
@@ -102,20 +104,20 @@ File: zava-product-description.wav
 (1.2s)
 ```
 
-Başlangıçta sadece 5. ses dosyası boş dönüyordu; v0.9.x’de tüm 5 dosya, metin yerine tek bayt (`\ufffd`) döndürüyor. OpenAI SDK kullanan Python Whisper uygulaması aynı dosyaları doğru şekilde transkribe ediyor.
+Başlangıçta yalnızca 5. ses dosyası boş dönüyordu; v0.9.x sürümünde 5 dosyanın tümü transkribe edilmiş metin yerine tek bir bayt döndürdü. Daha sonraki x64 kontrolünde, (`\ufffd`) yer değiştirme karakterleri içermeyen, boş olmayan bir transkript üretti; ancak ürün adları yanlış tanındı. Geçmişte kullanılan `zava-customer-inquiry.wav` mevcut test dosyalarında bulunmuyor. `zava-product-description.wav` Geçmişteki
 
-**Beklenen:** `createAudioClient()` Python/C# uygulamalarıyla uyumlu olarak metin transkripsiyonu döndürmeli.
+**Beklenen:** `AudioSession` kullanılabilir bir metin transkripsiyonu döndürmelidir. Adları ve diğer ayrıntıları kayıtla karşılaştırın; doğruluk modellere ve kayıtlara göre değişebilir.
 
 ---
 
-## 5. C# SDK Sadece net8.0 Gönderiyor — Resmi .NET 9 veya .NET 10 Hedefi Yok
+## 5. Geçmiş C# SDK 0.9.0 Hedef Çerçevesi
 
-**Durum:** Açık
-**Şiddet:** Dokümantasyon eksikliği
+**Durum:** Geçmiş SDK 0.9.0 gözlemi; ilgili üst proje raporu [microsoft/Foundry-Local#499](https://github.com/microsoft/Foundry-Local/issues/499) kapatıldı
+**Önem derecesi:** Belgelendirme eksiği
 **Bileşen:** `Microsoft.AI.Foundry.Local` NuGet paketi v0.9.0
-**Kurulum komutu:** `dotnet add package Microsoft.AI.Foundry.Local`
+**Yükleme komutu:** `dotnet add package Microsoft.AI.Foundry.Local`
 
-NuGet paketi yalnızca tek bir hedef framework gönderiyor:
+NuGet paketi yalnızca tek bir hedef çerçeve içeriyor:
 
 ```
 lib/
@@ -123,56 +125,26 @@ lib/
     Microsoft.AI.Foundry.Local.dll
 ```
 
-`net9.0` veya `net10.0` TFM dahil edilmemiş. Oysa, eşlik eden paket `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) `net8.0`, `net9.0`, `net10.0`, `net472` ve `netstandard2.0` gönderiyor.
+Hiçbir `net9.0` veya `net10.0` TFM dahil edilmemiş. Buna karşılık, eşlik eden paket `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) şunları içeriyor: `net8.0`, `net9.0`, `net10.0`, `net472`, ve `netstandard2.0`.
 
-### Uyumluluk Testi
+### Uyumluluk Testleri
 
-| Hedef Framework | Derleme | Çalışma | Notlar |
-|-----------------|---------|---------|--------|
-| net8.0 | ✅ | ✅ | Resmi olarak destekleniyor |
-| net9.0 | ✅ | ✅ | İleri uyumluluk ile derleniyor — atölye örneklerinde kullanılıyor |
-| net10.0 | ✅ | ✅ | .NET 10.0.3 runtime ile ileri uyumlulukla derlenip çalışıyor |
+| Hedef Çerçeve | Derleme | Çalıştırma | Notlar |
+|-----------------|-------|-----|-------|
+| net8.0 | ✅ | ✅ | Resmî olarak destekleniyor |
+| net9.0 | ✅ | ✅ | İleriye dönük uyumluluk sayesinde derleniyor — atölye örneklerinde kullanılıyor |
+| net10.0 | ✅ | ✅ | .NET 10.0.3 çalışma zamanı ile ileriye dönük uyumluluk sayesinde derleniyor ve çalışıyor |
 
-net8.0 derlemesi .NET’in ileri uyumluluk mekanizmasıyla yeni runtime’larda yüklenebiliyor, bu yüzden derleme başarılı. Ancak bu, SDK ekibi tarafından belgelenmemiş ve test edilmemiştir.
+net8.0 derlemesi, .NET'in ileriye dönük uyumluluk mekanizması sayesinde daha yeni çalışma zamanlarında yüklenir; dolayısıyla derleme başarılı olur. Ancak bu durum belgelenmemiştir ve SDK ekibi tarafından test edilmemiştir.
 
-### Örneklerin net9.0 Kullanmasının Sebebi
-
-1. **.NET 9 en güncel kararlı sürüm** — çoğu atölye katılımcısında yüklü olacak
-2. **İleri uyumluluk çalışıyor** — NuGet’taki net8.0 derlemesi .NET 9 runtime’da sorunsuz çalışıyor
-3. **.NET 10 (önizleme/RC)** herkes için çalışması gereken bir atölyede hedef olarak çok yeni
-
-**Beklenen:** Gelecek SDK sürümleri, `Microsoft.Agents.AI.OpenAI` paketinde kullanılan desenle uyumlu olması ve daha yeni runtime’lar için doğrulanmış destek sağlaması amacıyla `net8.0` yanında `net9.0` ve `net10.0` TFM’leri eklemeyi değerlendirmelidir.
+Yüklenen SDK 2.5.0 paketi şunları içeriyor: `net8.0`, `net9.0` ve `netstandard2.0` derlemeleri. Atölye .NET 10'u hedefliyor; üç projenin tümü Windows x64'te derlendi, ancak geçmişte kullanılan ARM64 cihazındaki mevcut çalışma zamanı davranışı yeniden doğrulanmadı. Tabloda yalnızca önceki testler kaydedilmiştir.
 
 ---
 
-## 6. JavaScript ChatClient Yayını Callback Kullanıyor, Async Iterator Değil
+## Ortam Ayrıntıları
 
-**Durum:** Açık
-**Şiddet:** Dokümantasyon eksikliği
-**Bileşen:** `foundry-local-sdk` JavaScript v0.9.x — `ChatClient.completeStreamingChat()`
-
-`model.createChatClient()` tarafından döndürülen `ChatClient` bir `completeStreamingChat()` metodu sağlar, ancak bu bir async iterable döndürmek yerine **callback kalıbı** kullanıyor:
-
-```javascript
-// ❌ Bu ÇALIŞMAZ — "stream async iterable değil" hatası verir
-for await (const chunk of chatClient.completeStreamingChat(messages)) { ... }
-
-// ✅ Doğru desen — bir geri çağırma fonksiyonu geçirin
-await chatClient.completeStreamingChat(messages, (chunk) => {
-  process.stdout.write(chunk.choices?.[0]?.delta?.content ?? "");
-});
-```
-
-**Etkisi:** OpenAI SDK’nın async iterasyon desenine aşina geliştiriciler kafa karıştırıcı hatalarla karşılaşacak. Callback geçerli bir fonksiyon olmalı yoksa SDK “Callback must be a valid function.” hatası fırlatıyor.
-
-**Beklenen:** SDK referansında callback deseni belgelenmeli. Alternatif olarak, tutarlılık için OpenAI SDK ile uyumlu async iterable deseni desteklenmeli.
-
----
-
-## Ortam Detayları
-
-| Bileşen | Versiyon |
-|---------|----------|
+| Bileşen | Sürüm |
+|-----------|---------|
 | İşletim Sistemi | Windows 11 ARM64 |
 | Donanım | Snapdragon X Elite (X1E78100) |
 | Foundry Local CLI | 0.8.117 |
@@ -184,3 +156,10 @@ await chatClient.completeStreamingChat(messages, (chunk) => {
 | foundry-local-sdk (JS) | 0.9.x |
 | Node.js | 18+ |
 | ONNX Runtime | 1.18+ |
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Feragatname**:
+Bu belge, AI çeviri hizmeti [Co-op Translator](https://github.com/Azure/co-op-translator) kullanılarak çevrilmiştir. Doğruluk için çaba sarf etsek de, otomatik çevirilerin hata veya yanlışlık içerebileceğini lütfen unutmayınız. Orijinal belge, kendi dilinde yetkili kaynak olarak kabul edilmelidir. Kritik bilgiler için profesyonel insan çevirisi önerilir. Bu çevirinin kullanımı sonucu ortaya çıkabilecek yanlış anlamalardan veya yanlış yorumlamalardan sorumlu değiliz.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,60 +1,60 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Bölüm 4: Foundry Local ile RAG Uygulaması Oluşturma
+# 4. bölüm: Foundry Local ile RAG uygulaması oluşturma
 
 ## Genel Bakış
 
-Büyük Dil Modelleri güçlüdür, ancak yalnızca eğitim verilerinde olanları bilirler. **Retrieval-Augmented Generation (RAG)**, modeli sorgu zamanında ilgili bağlamla besleyerek bunu çözer - kendi belgelerinizden, veritabanlarınızdan veya bilgi tabanlarınızdan çekilir.
+Büyük Dil Modelleri güçlüdür, ancak yalnızca eğitim verilerinde bulunanları bilirler. **Getirme Destekli Üretim (RAG)** sorgu sırasında kendi belgelerinizden, veritabanlarınızdan veya bilgi tabanlarınızdan alınan ilgili bağlamı modele sağlayarak bu sorunu çözer.
 
-Bu laboratuvarda, Foundry Local kullanarak **tamamen cihazınızda çalışan** eksiksiz bir RAG hattı oluşturacaksınız. Bulut hizmeti yok, vektör veritabanı yok, gömme API’si yok - sadece yerel getir ve yerel model.
+Bu laboratuvarda, çalışan eksiksiz bir RAG işlem hattı oluşturacaksınız **tamamen cihazınızda** Foundry Local kullanarak. Bulut hizmeti yok, vektör veritabanı yok, gömme API'si yok; yalnızca yerel getirme ve yerel bir model.
 
 ## Öğrenme Hedefleri
 
 Bu laboratuvarın sonunda şunları yapabileceksiniz:
 
-- RAG'ın ne olduğunu ve AI uygulamaları için neden önemli olduğunu açıklamak
+- RAG'nin ne olduğunu ve yapay zekâ uygulamaları için neden önemli olduğunu açıklamak
 - Metin belgelerinden yerel bir bilgi tabanı oluşturmak
 - İlgili bağlamı bulmak için basit bir getirme işlevi uygulamak
-- Modeli getirilen gerçeklere dayandıran bir sistem istemi oluşturmak
-- Tam Retrieve → Augment → Generate hattını cihaz üzerinde çalıştırmak
-- Basit anahtar kelime tabanlı getirme ile vektör arama arasındaki takasları anlamak
+- Modeli getirilen gerçek bilgilere dayandıran bir sistem istemi oluşturmak
+- Getir → Zenginleştir → Üret işlem hattının tamamını cihazda çalıştırmak
+- Basit anahtar sözcük getirme ile vektör araması arasındaki ödünleşimleri anlamak
 
 ---
 
 ## Ön Koşullar
 
-- [Bölüm 3: Foundry Local SDK ve OpenAI Kullanımı](part3-sdk-and-apis.md) tamamlanmış olmalı
-- Foundry Local CLI kurulu ve `phi-3.5-mini` modeli indirilmiş olmalı
+- Tamamlayın: [3. bölüm: OpenAI ile Foundry Local SDK'yı kullanma](part3-sdk-and-apis.md)
+- Foundry Local CLI yüklü ve `phi-3.5-mini` model indirilmiş olmalı
 
 ---
 
 ## Kavram: RAG Nedir?
 
-RAG olmadan, bir LLM yalnızca eğitim verilerinden cevap verebilir - bu eski, eksik veya özel bilgilerinizin olmadığı veriler olabilir:
+RAG olmadan bir LLM yalnızca eğitim verilerinden yanıt verebilir; bu veriler güncel olmayabilir, eksik olabilir veya özel bilgilerinizi içermeyebilir:
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-RAG ile önce ilgili belgeleri **getirirsiniz**, sonra o bağlamla istemi **zenginleştirir** ve en sonunda yanıtı **üretirsiniz**:
+RAG ile önce **getirirsiniz** ilgili belgeleri, ardından **zenginleştirirsiniz** üretmeden önce istemi bu bağlamla **yanıtı** oluşturmak için:
 
-![RAG Pipeline](../../../translated_images/tr/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![RAG İşlem Hattı](../../../translated_images/tr/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-Ana fikir: **modelin cevabı "bilmesi" gerekmez; sadece doğru belgeleri okuması yeterlidir.**
+Temel fikir: **modelin yanıtı "bilmesi" gerekmez; yalnızca doğru belgeleri okuması yeterlidir.**
 
 ---
 
-## Laboratuvar Egzersizleri
+## Laboratuvar Alıştırmaları
 
-### Egzersiz 1: Bilgi Tabanını Anlamak
+### Alıştırma 1: Bilgi Tabanını Anlama
 
-Dilinize ait RAG örneğini açın ve bilgi tabanını inceleyin:
+Kendi diliniz için RAG örneğini açın ve bilgi tabanını inceleyin:
 
 <details>
 <summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
 
-Bilgi tabanı, `title` ve `content` alanlarına sahip basit bir sözlük listesi:
+Bilgi tabanı, şu alanları içeren basit bir sözlükler listesidir: `title` ve `content` alanları:
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,18 +73,18 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... daha fazla kayıt
+    # ... more entries
 ]
 ```
 
-Her giriş bir “parça” bilgi temsil eder - tek bir konuya odaklanan bilgi parçası.
+Her girdi, tek bir konu hakkında odaklı bilgi parçası olan bir "parçayı" temsil eder.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript: <code>javascript/foundry-local-rag.mjs</code></b></summary>
 
-Bilgi tabanı, nesne dizisi yapısını kullanır:
+Bilgi tabanı, aynı yapıyı kullanan bir nesne dizisidir:
 
 ```javascript
 const KNOWLEDGE_BASE = [
@@ -100,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... daha fazla giriş
+  // ... more entries
 ];
 ```
 
@@ -109,7 +109,7 @@ const KNOWLEDGE_BASE = [
 <details>
 <summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
 
-Bilgi tabanı isimlendirilmiş tuple listesi olarak kullanılır:
+Bilgi tabanı, adlandırılmış demetlerden oluşan bir liste kullanır:
 
 ```csharp
 private static readonly List<(string Title, string Content)> KnowledgeBase =
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **Gerçek bir uygulamada**, bilgi tabanı dosyalardan, veritabanından, arama dizininden veya bir API’den gelir. Bu lab için işler basit tutmak amacıyla bellekte tutulur.
+> **Gerçek bir uygulamada**, bilgi tabanı diskteki dosyalardan, bir veritabanından, arama dizininden veya API'den alınırdı. Bu laboratuvarda işleri basit tutmak için bellekteki bir listeyi kullanıyoruz.
 
 ---
 
-### Egzersiz 2: Getirme İşlevini Anlamak
+### Alıştırma 2: Getirme İşlevini Anlama
 
-Getirme aşaması, kullanıcının sorusu için en ilgili parçaları bulur. Bu örnek **anahtar kelime örtüşmesi** kullanır - sorgudaki kaç kelimenin her parçada geçtiğini sayar:
+Getirme adımı, kullanıcının sorusuyla en ilgili parçaları bulur. Bu örnek **anahtar sözcük örtüşmesi** kullanır; sorgudaki kaç sözcüğün her parçada da bulunduğunu sayar:
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -201,17 +201,17 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 
 </details>
 
-**Nasıl çalışır:**
-1. Sorgu tek kelimelere bölünür
-2. Her bilgi parçasında kaç sorgu kelimesinin geçtiği sayılır
-3. Örtüşme skoruna göre sıralanır (en yüksek ilk)
-4. En alakalı top-k parça döndürülür
+**Nasıl çalışır?:**
+1. Sorguyu tek tek sözcüklere ayırır
+2. Her bilgi parçası için sorgudaki kaç sözcüğün o parçada bulunduğunu sayar
+3. Örtüşme puanına göre sıralar (en yüksek puan ilk sırada)
+4. En ilgili ilk-k parçayı döndürür
 
-> **Takas:** Anahtar kelime örtüşmesi basit ama sınırlıdır; eşanlamlıları veya anlamı anlama yetisi yoktur. Üretim RAG sistemleri genellikle **gömme vektörleri** ve **vektör veritabanı** kullanır semantik arama için. Ancak anahtar kelime örtüşmesi iyi bir başlangıçtır ve ekstra bağımlılık gerektirmez.
+> **Ödünleşim:** Anahtar sözcük örtüşmesi basittir ancak sınırlıdır; eş anlamlıları veya anlamı kavramaz. Üretim RAG sistemleri genellikle **gömme vektörleri** ve **vektör veritabanı** kullanarak anlamsal arama yapar. Ancak anahtar sözcük örtüşmesi harika bir başlangıçtır ve ek bağımlılık gerektirmez.
 
 ---
 
-### Egzersiz 3: Zenginleştirilmiş İstemi Anlamak
+### Alıştırma 3: Zenginleştirilmiş İstemi Anlama
 
 Getirilen bağlam, modele gönderilmeden önce **sistem istemine** eklenir:
 
@@ -224,16 +224,16 @@ system_prompt = (
 )
 ```
 
-Ana tasarım kararları:
-- **“SADECE sağlanan bilgi”** - modelin bağlamda olmayan gerçek dışı bilgi üretmesini engeller
-- **“Bağlam yeterli bilgi içermiyorsa bunu açıkla”** - dürüst “Bilmiyorum” cevabını teşvik eder
-- Bağlam, tüm cevapları etkileyen sistem mesajına yerleştirilir
+Temel tasarım kararları:
+- **"YALNIZCA sağlanan bilgiler"** - modelin bağlamda bulunmayan gerçekleri uydurmasını önler
+- **"Bağlam yeterli bilgi içermiyorsa bunu belirt"** - dürüstçe "Bilmiyorum" yanıtları verilmesini teşvik eder
+- Bağlam, tüm yanıtları şekillendirmesi için sistem mesajına yerleştirilir
 
 ---
 
-### Egzersiz 4: RAG Hattını Çalıştırmak
+### Alıştırma 4: RAG İşlem Hattını Çalıştırma
 
-Tam örneği çalıştırın:
+Eksiksiz örneği çalıştırın:
 
 **Python:**
 ```bash
@@ -253,10 +253,10 @@ cd csharp
 dotnet run rag
 ```
 
-Üç şey yazdırılmalı:
-1. Sorulan **soru**
-2. Bilgi tabanından seçilen **getirilen bağlam**
-3. Sadece o bağlamı kullanarak model tarafından oluşturulan **cevap**
+Yazdırılan üç öğe görmelisiniz:
+1. **Sorulan** soru
+2. **Getirilen bağlam** - bilgi tabanından seçilen parçalar
+3. **Yanıt** - model tarafından yalnızca bu bağlam kullanılarak oluşturulur
 
 Örnek çıktı:
 ```
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-Modelin cevabının, getirilen bağlama **dayandığını** fark edin - yalnızca bilgi tabanı belgelerinde geçen gerçekleri içeriyor.
+Model yanıtının **dayandırıldığına** dikkat edin: Yanıt getirilen bağlama dayanır ve yalnızca bilgi tabanı belgelerindeki gerçeklerden söz eder.
 
 ---
 
-### Egzersiz 5: Deney Yap ve Genişlet
+### Alıştırma 5: Deneyin ve Genişletin
 
-Anlayışınızı derinleştirmek için bu değişiklikleri deneyin:
+Anlayışınızı derinleştirmek için şu değişiklikleri deneyin:
 
-1. **Soruyu değiştirin** - bilgi tabanında olan ve olmayan bir soru sorun:
+1. **Soruyu değiştirin** - bilgi tabanında OLAN ve OLMAYAN bir şey sorun:
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← Bağlam içinde
-   question = "How much does Foundry Local cost?"                       # ← Bağlam dışında
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Bağlamda cevap yoksa model doğru şekilde “Bilmiyorum” diyor mu?
+   Yanıt bağlamda yoksa model doğru şekilde "Bilmiyorum" diyor mu?
 
-2. **Yeni bir bilgi parçası ekleyin** - `KNOWLEDGE_BASE`’e yeni bir giriş ekleyin:
+2. **Yeni bir bilgi parçası ekleyin** - yeni bir girişi şuraya ekleyin: `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Fiyatlandırma sorusunu tekrar sorun.
+   Şimdi fiyatlandırma sorusunu yeniden sorun.
 
-3. **`top_k` değerini değiştirin** - daha fazla veya daha az parça getirin:
+3. **Değiştirin `top_k`** - daha fazla veya daha az parça getirin:
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Daha fazla bağlam
-   context_chunks = retrieve(question, top_k=1)  # Daha az bağlam
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
-   Bağlam miktarı cevap kalitesini nasıl etkiler?
+   Bağlam miktarı yanıt kalitesini nasıl etkiliyor?
 
-4. **Dayandırma talimatını kaldırın** - sistem istemini sadece "Yardımcı bir asistansın." yapın ve modelin gerçek dışı bilgiler üretip üretmediğine bakın.
+4. **Temellendirme yönergesini kaldırın** - sistem istemini yalnızca "Yardımcı bir asistansın." olacak şekilde değiştirin ve modelin gerçekleri uydurmaya başlayıp başlamadığına bakın.
 
 ---
 
-## Derinlemesine: Cihaz Üzerinde RAG Performansını Optimize Etme
+## Derinlemesine İnceleme: Cihaz Üzerinde Performans için RAG'yi İyileştirme
 
-Cihazda RAG çalıştırmak, bulutta karşılaşmadığınız kısıtlamalar getirir: sınırlı RAM, özel GPU yok (CPU/NPU çalıştırma) ve küçük model bağlam penceresi. Aşağıdaki tasarım kararları doğrudan bu kısıtlamalarla ilgilenir ve Foundry Local ile yapılan üretim stili yerel RAG uygulamalarının desenlerine dayanır.
+RAG'yi cihazda çalıştırmak, bulutta karşılaşmayacağınız kısıtlamalar getirir: sınırlı RAM, özel GPU olmaması (CPU/NPU yürütmesi)ve küçük bir model bağlam penceresi. Aşağıdaki tasarım kararları bu kısıtlamaları doğrudan ele alır ve Foundry Local ile oluşturulan üretim tarzı yerel RAG uygulamalarındaki örüntülere dayanır.
 
-### Parçalama Stratejisi: Sabit-Boyutlu Kaydırmalı Pencere
+### Parçalama Stratejisi: Sabit Boyutlu Kayan Pencere
 
-Parçalama - belgeleri parçalara bölme şekliniz - herhangi bir RAG sisteminde en etkili kararlardan biridir. Cihaz ortamları için **örtüşmeli sabit boyutlu kaydırmalı pencere** önerilen başlangıçtır:
+Parçalama (belgeleri parçalara ayırma), herhangi bir RAG sistemindeki en etkili kararlardan biridir. Cihaz üzerinde kullanım senaryoları için **örtüşmeli sabit boyutlu kayan pencere** önerilen başlangıç yöntemidir:
 
 | Parametre | Önerilen Değer | Neden |
-|-----------|----------------|-------|
-| **Parça boyutu** | ~200 token | Getirilen bağlamı kompakt tutar, Phi-3.5 Mini bağlam penceresinde sistem istemi, konuşma geçmişi ve çıktı için yer bırakır |
-| **Örtüşme** | ~25 token (yüzde 12.5) | Parça sınırlarında bilgi kaybını önler - prosedürler ve adım adım talimatlar için önemli |
-| **Tokenizasyon** | Boşlukla ayırma | Hiçbir bağımlılık gerekmez, tokenizer kütüphanesine ihtiyaç yok. Tüm hesaplama bütçesi LLM’ye gider |
+|-----------|------------------|-----|
+| **Parça boyutu** | ~200 belirteç | Getirilen bağlamı derli toplu tutarak sistem istemi, konuşma geçmişi ve oluşturulan çıktı için Phi-3.5 Mini'nin bağlam penceresinde yer bırakır |
+| **Örtüşme** | ~25 belirteç (12.5%) | Parça sınırlarındaki bilgi kaybını önler; bu, prosedürler ve adım adım talimatlar için önemlidir |
+| **Belirteçleştirme** | Boşluklara göre bölme | Sıfır bağımlılık; belirteçleyici kitaplığı gerekmez. Tüm hesaplama bütçesi LLM'ye kalır |
 
-Örtüşme, kaydırmalı pencere gibi çalışır: Her yeni parça, öncekinin bitişinden 25 token öncesinde başlar, böylece parça sınırlarını aşan cümleler iki parçada da görünür.
+Örtüşme, kayan pencere gibi çalışır: Her yeni parça bir öncekinin bittiği yerden 25 belirteç önce başlar; böylece parça sınırını aşan cümleler iki parçada da yer alır.
 
-> **Neden diğer stratejiler değil?**
-> - **Cümle tabanlı parçalama**, parça boyutlarında tahmin edilemezlik yaratır; bazı güvenlik prosedürleri tek uzun cümledir, iyi bölünemez
-> - **Bölüm farkındalıklı parçalama** (örneğin `##` başlıklarında) parça boyutlarını çok çeşitlendirir - bazı parçalar çok küçük, bazıları model bağlam penceresi için çok büyük olur
-> - **Semantik parçalama** (gömme tabanlı konu tespiti) en iyi getiriyi sağlar, ancak Phi-3.5 Mini ile birlikte bellekte ikinci bir modeli tutmayı gerektirir - 8-16 GB paylaşımlı hafızalı donanımda risklidir
+> **Diğer stratejiler neden uygun değil??**
+> - **Cümle tabanlı bölme** öngörülemeyen parça boyutları üretir; bazı güvenlik prosedürleri bölünmesi uygun olmayan tek ve uzun cümlelerden oluşur
+> - **Bölüm farkındalıklı bölme** (şu öğelere göre: `##` başlıklar) çok farklı boyutlarda parçalar oluşturur; bazıları fazla küçük, bazılarıysa modelin bağlam penceresi için fazla büyük olur
+> - **Anlamsal parçalama** (gömme tabanlı konu algılama) en iyi getirme kalitesini sağlar, ancak Phi-3.5 Mini'nin yanında bellekte ikinci bir model gerektirir; 8-16 GB paylaşımlı belleğe sahip donanımlarda risklidir
 
-### Getirmeyi Geliştirme: TF-IDF Vektörleri
+### Getirmeyi İleri Taşıma: TF-IDF Vektörleri
 
-Bu labdaki anahtar kelime örtüşmesi çalışır, ancak gömme modeli eklemeden daha iyi getiri isterseniz, **TF-IDF (Terim Frekansı-Ters Belge Frekansı)** mükemmel orta yoldur:
+Bu laboratuvardaki anahtar sözcük örtüşmesi yaklaşımı işe yarar; ancak bir gömme modeli eklemeden daha iyi getirme istiyorsanız, **TF-IDF (Terim Sıklığı-Ters Belge Sıklığı)** mükemmel bir orta yoldur:
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,105 +343,112 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-TF-IDF, her parçayı, o parçadaki her kelimenin *tüm parçalara göre* önemine dayalı sayısal bir vektöre dönüştürür. Sorgu zamanı aynı şekilde vektörleştirilir ve kosinüs benzerliğiyle karşılaştırılır. SQLite ve saf JavaScript/Python ile uygulanabilir - vektör veritabanı veya gömme API’si gerekmez.
+TF-IDF, her sözcüğün o parça içindeki önemine göre her parçayı sayısal bir vektöre dönüştürür *tüm parçalara kıyasla*. Sorgu sırasında soru da aynı şekilde vektörleştirilir ve kosinüs benzerliği kullanılarak karşılaştırılır. Bunu SQLite ve saf JavaScript/Python ile uygulayabilirsiniz; vektör veritabanı veya gömme API'si gerekmez.
 
-> **Performans:** Sabit boyutlu parçalar üzerinde TF-IDF kosinüs benzerliği genellikle **~1ms getirme süresi** sağlar, gömme modeli ile her sorgunun kodlamasına göre (100-500ms). 20+ belge, 1 saniyeden kısa sürede parçalanıp indekslenebilir.
+> **Performans:** Sabit boyutlu parçalar üzerinde TF-IDF kosinüs benzerliğiyle getirme genellikle **~1 ms'de getirme**, sağlar; buna karşılık ~bir gömme modeli her sorguyu kodladığında bu süre 100-500 ms olur. 20'den fazla belgenin tamamı bir saniyeden kısa sürede parçalara ayrılıp dizine eklenebilir.
 
-### Kısıtlı Cihazlar için Edge/Compact Modu
+### Edge/Kısıtlı Cihazlar için Kompakt Mod
 
-Çok kısıtlı donanımda (eski dizüstü, tablet, saha cihazı) kaynak tüketimini azaltmak için üç ayarı küçültebilirsiniz:
+Kaynakları çok kısıtlı donanımlarda çalıştırırken (eski dizüstü bilgisayarlar, tabletler, saha cihazları)üç ayarı küçülterek kaynak kullanımını azaltabilirsiniz:
 
-| Ayar | Standart Mod | Edge/Compact Mod |
-|-------|--------------|-------------------|
-| **Sistem istemi** | ~300 token | ~80 token |
-| **Maks çıktı token** | 1024 | 512 |
-| **Getirilen parçalar (top-k)** | 5 | 3 |
+| Ayar | Standart Mod | Edge/Kompakt Mod |
+|---------|--------------|-------------------|
+| **Sistem istemi** | ~300 belirteç | ~80 belirteç |
+| **Maksimum çıktı belirteci** | 1024 | 512 |
+| **Getirilen parçalar (ilk-k)** | 5 | 3 |
 
-Daha az parça getirilmesi, modelin işleyeceği bağlamı azaltır, gecikme ve bellek baskısını düşürür. Daha kısa sistem istemi, cevaba ayrılan bağlam penceresinde daha fazla alan açar. Bu, bağlam penceresindeki her token’ın önemli olduğu cihazlarda değerli bir takastır.
+Daha az parça getirilmesi, modelin işleyeceği bağlamı azaltarak gecikmeyi ve bellek baskısını düşürür. Daha kısa bir sistem istemi, bağlam penceresinin daha büyük bölümünü gerçek yanıt için serbest bırakır. Bağlam penceresindeki her belirtecin önemli olduğu cihazlarda bu ödünleşime değer.
 
 ### Bellekte Tek Model
 
-Cihazda RAG için en önemli ilkelerden biri: **sadece bir model yüklü tutmak**. Hem getirme için gömme modeli hem yanıt için dil modeli kullanırsanız, sınırlı NPU/RAM kaynakları iki model arasında bölünür. Hafif getirme (anahtar kelime örtüşmesi, TF-IDF) bunu tamamen önler:
+Cihaz üzerindeki RAG için en önemli ilkelerden biri: **yalnızca bir modeli yüklü tutun**. Getirme için bir gömme modeli *ve* üretim için bir dil modeli kullanırsanız, sınırlı NPU/RAM kaynaklarını iki model arasında paylaştırırsınız. Hafif getirme yöntemleri (anahtar sözcük örtüşmesi, TF-IDF) bu sorunu tamamen ortadan kaldırır:
 
-- Gömme modeli LLM ile bellek için rekabet etmez
-- Daha hızlı soğuk başlatma - sadece bir model yüklenir
-- Öngörülebilir bellek kullanımı - LLM tüm kaynakları alır
-- 8 GB RAM gibi az bellekli makinelerde çalışır
+- LLM ile bellek için rekabet eden bir gömme modeli olmaz
+- Daha hızlı soğuk başlatma: yüklenmesi gereken tek model vardır
+- Öngörülebilir bellek kullanımı: LLM kullanılabilir tüm kaynakları alır
+- 8 GB kadar az RAM'e sahip makinelerde çalışır
 
-### SQLite Yerel Vektör Deposu
+### Yerel Vektör Deposu Olarak SQLite
 
-Küçük-orta belge koleksiyonları (yüzlerce ila bin altı parçalar) için **SQLite**, kaba kuvvet kosinüs benzerliği araması için yeterince hızlıdır ve sıfır altyapı gerektirir:
+Küçük ve orta ölçekli belge koleksiyonları için (yüzlerce ila birkaç bin parça), **SQLite yeterince hızlıdır** kaba kuvvet kosinüs benzerliği araması için ve hiç altyapı gerektirmez:
 
-- Tek `.db` dosyası disk üzerinde - sunucu süreci, yapılandırma yok
-- Her büyük dil çalışma zamanı ile gelir (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
-- Parçaları TF-IDF vektörleriyle birlikte tek tabloda saklar
-- Pinecone, Qdrant, Chroma veya FAISS gerekmez bu ölçekte
+- Tek bir `.db` diskteki dosya; sunucu işlemi veya yapılandırma gerekmez
+- Tüm başlıca dil çalışma zamanlarıyla birlikte gelir (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
+- Belge parçalarını TF-IDF vektörleriyle birlikte tek bir tabloda depolar
+- Bu ölçekte Pinecone, Qdrant, Chroma veya FAISS gerekmez
 
 ### Performans Özeti
 
-Bu tasarım tercihleri, tüketici donanımında duyarlı RAG sağlar:
+Bu tasarım tercihleri, tüketici donanımında hızlı yanıt veren RAG sağlar:
 
-| Ölçüt | Cihaz Üzerinde Performans |
-|--------|---------------------------|
-| **Getirme gecikmesi** | ~1ms (TF-IDF) ile ~5ms (anahtar kelime örtüşmesi) arası |
-| **İçeri alma hızı** | 20 belge < 1 saniyede parçalanıp indekslenir |
-| **Bellekte modeller** | 1 (yalnızca LLM, gömme yok) |
-| **Depolama yükü** | SQLite’ta parçalar + vektörler < 1 MB |
-| **Soğuk başlatma** | Tek model yüklenir, gömme çalışma zamanı başlamaz |
-| **Donanım sınırı** | 8 GB RAM, yalnızca CPU (GPU gerekmez) |
+| Ölçüt | Cihaz Üzerindeki Performans |
+|--------|----------------------|
+| **Getirme gecikmesi** | ~1 ms (TF-IDF) ile ~5 ms (anahtar sözcük örtüşmesi) |
+| **Veri alma hızı** | 20 belgenin parçalara ayrılıp dizine eklenmesi < 1 saniye |
+| **Bellekteki modeller** | 1 (Yalnızca LLM; gömme modeli yok) |
+| **Depolama ek yükü** | < SQLite'taki parçalar ve vektörler için 1 MB |
+| **Soğuk başlatma** | Tek model yüklemesi; gömme çalışma zamanı başlatılmaz |
+| **En düşük donanım gereksinimi** | 8 GB RAM, yalnızca CPU (GPU gerekmez) |
 
-> **Ne zaman yükseltilir:** Yüzlerce uzun belge, karışık içerik türleri (tablolar, kod, düz yazı) veya sorguların anlamsal anlaşılması gerekirse, gömme modeli ekleyip vektör benzerliği araması düşünün. Çoğu cihazda, odaklı belge setleri için TF-IDF + SQLite minimal kaynak ile mükemmel sonuç verir.
+> **Ne zaman yükseltmeli?:** Yüzlerce uzun belgeye, karma içerik türlerine (tablolara, koda, düzyazıya)ölçeklenirseniz veya sorguları anlamsal olarak anlamanız gerekirse, bir gömme modeli eklemeyi ve vektör benzerliği aramasına geçmeyi düşünün. Odaklanmış belge kümelerine sahip çoğu cihaz üzeri kullanım senaryosunda TF-IDF + SQLite, en az kaynak kullanımıyla mükemmel sonuçlar verir.
 
 ---
 
 ## Temel Kavramlar
 
-| Kavram | Tanım |
-|---------|--------|
-| **Getirme** | Kullanıcının sorgusuna göre bilgi tabanından alakalı belgeleri bulma |
+| Kavram | Açıklama |
+|---------|-------------|
+| **Getirme** | Kullanıcının sorgusuna göre bilgi tabanından ilgili belgeleri bulma |
 | **Zenginleştirme** | Getirilen belgeleri bağlam olarak isteme ekleme |
-| **Üretim** | LLM’nin sağlanan bağlama dayalı cevap üretmesi |
-| **Parçalama** | Büyük belgeleri daha küçük, odaklı parçalara bölme |
-| **Dayandırma** | Modelin sadece sağlanan bağlamı kullanmaya zorlanması (uydurmayı azaltır) |
-| **Top-k** | En alakalı k parça sayısı |
+| **Üretim** | LLM, sağlanan bağlama dayalı bir yanıt üretir |
+| **Parçalama** | Büyük belgeleri daha küçük, odaklı parçalara ayırma |
+| **Temellendirme** | Modeli yalnızca sağlanan bağlamı kullanacak şekilde kısıtlama (halüsinasyonları azaltır) |
+| **İlk-k** | Getirilecek en ilgili parça sayısı |
 
 ---
 
-## Üretimde RAG vs. Bu Laboratuvar
+## Üretimde RAG ve Bu Laboratuvar
 
-| Özellik | Bu Laboratuvar | Cihazda Optimize | Bulut Üretim |
-|---------|----------------|------------------|--------------|
-| **Bilgi tabanı** | Bellekte liste | Disk dosyaları, SQLite | Veritabanı, arama dizini |
-| **Getirme** | Anahtar kelime örtüşmesi | TF-IDF + kosinüs benzerliği | Vektör gömmeleri + benzerlik araması |
-| **Gömme** | Gerekmez | Gerekmez - TF-IDF vektörleri | Gömme modeli (yerel veya bulut) |
-| **Vektör deposu** | Gerekmez | SQLite (tek `.db` dosyası) | FAISS, Chroma, Azure AI Search vb. |
-| **Parçalama** | Manuel | Sabit boyutlu kaydırmalı pencere (~200 token, 25 token örtüşme) | Semantik veya yinelemeli parçalama |
-| **Bellekte model sayısı** | 1 (LLM) | 1 (LLM) | 2+ (gömme + LLM) |
-| **Alma gecikmesi** | ~5ms | ~1ms | ~100-500ms |
+| Özellik | Bu Laboratuvar | Cihaz Üzerinde İyileştirilmiş | Bulut Üretimi |
+|--------|----------|--------------------|-----------------|
+| **Bilgi tabanı** | Bellek içi liste | Diskteki dosyalar, SQLite | Veritabanı, arama dizini |
+| **Getirme** | Anahtar sözcük örtüşmesi | TF-IDF + kosinüs benzerliği | Vektör gömmeleri + benzerlik araması |
+| **Gömme** | Gerekmez | Gerekmez; TF-IDF vektörleri | Gömme modeli (yerel veya bulut) |
+| **Vektör deposu** | Gerekmez | SQLite (tek `.db` dosya) | FAISS, Chroma, Azure AI Search vb. |
+| **Parçalama** | El ile | Sabit boyutlu kayan pencere (~200 belirteç, 25 belirteç örtüşme) | Anlamsal veya özyinelemeli parçalama |
+| **Bellekteki modeller** | 1 (LLM) | 1 (LLM) | 2+ (gömme + LLM) |
+| **Getirme gecikmesi** | ~5ms | ~1ms | ~100-500ms |
 | **Ölçek** | 5 belge | Yüzlerce belge | Milyonlarca belge |
 
-Burada öğrendiğiniz kalıplar (alma, artırma, oluşturma) herhangi bir ölçekte aynıdır. Alma yöntemi gelişir, ancak genel mimari aynı kalır. Orta sütun, hafif tekniklerle cihaz üzerinde neler başarılabileceğini gösterir; genellikle bulut ölçeğini gizlilik, çevrimdışı çalışma ve dış hizmetlere sıfır gecikme ile değiştirdiğiniz yerel uygulamalar için ideal noktadır.
+Burada öğrendiğiniz kalıplar (getirme, zenginleştirme, üretme) her ölçekte aynıdır. Getirme yöntemi gelişir, ancak genel mimari aynı kalır. Ortadaki sütun, hafif tekniklerle cihaz üzerinde nelerin mümkün olduğunu gösterir. Bu, genellikle bulut ölçeğini gizlilik, çevrimdışı kullanım olanağı ve harici hizmetlere sıfır gecikme karşılığında bıraktığınız yerel uygulamalar için ideal noktadır.
 
 ---
 
-## Temel Çıkarımlar
+## Önemli Çıkarımlar
 
-| Kavram | Ne Öğrendiniz |
+| Kavram | Öğrendikleriniz |
 |---------|------------------|
-| RAG kalıbı | Alma + Artırma + Oluşturma: modele doğru bağlamı verin, verilerinizle ilgili soruları cevaplayabilir |
-| Cihaz üzerinde | Her şey yerel olarak çalışır, bulut API'leri veya vektör veritabanı abonelikleri yoktur |
-| Dayanak talimatları | Halüsinasyonu önlemek için sistem istemi kısıtlamaları kritiktir |
-| Anahtar kelime örtüşmesi | Basit ama etkili bir başlangıç noktasıdır |
-| TF-IDF + SQLite | Embedding modeli olmadan alma işlemini 1ms altında tutan hafif bir yükseltme yolu |
-| Bellekte tek model | Kısıtlı donanımda LLM ile birlikte embedding modeli yüklemekten kaçının |
-| Parça boyutu | Yaklaşık 200 token ve örtüşme, alma hassasiyeti ile bağlam pencere verimliliği arasında denge sağlar |
-| Kenar/kompakt mod | Çok kısıtlı cihazlar için daha az parça ve daha kısa istemler kullanın |
-| Evrensel kalıp | Aynı RAG mimarisi herhangi bir veri kaynağı için çalışır: belgeler, veritabanları, API'ler veya vikiler |
+| RAG kalıbı | Getir + Zenginleştir + Üret: modele doğru bağlamı sağlayın; böylece verilerinizle ilgili soruları yanıtlayabilir |
+| Cihaz üzerinde | Her şey, bulut API’leri veya vektör veritabanı abonelikleri olmadan yerel olarak çalışır |
+| Temellendirme yönergeleri | Halüsinasyonları önlemek için sistem istemindeki kısıtlamalar kritik önem taşır |
+| Anahtar kelime örtüşmesi | Getirme için basit ama etkili bir başlangıç noktası |
+| TF-IDF + SQLite | Gömme modeli gerektirmeden getirme işlemini 1ms’nin altında tutan hafif bir yükseltme yolu |
+| Bellekte tek model | Kısıtlı donanımlarda LLM’nin yanında bir gömme modeli yüklemekten kaçının |
+| Parça boyutu | Üst üste bindirmeyle birlikte yaklaşık 200 token kullanmak, getirme hassasiyeti ile bağlam penceresi verimliliğini dengeler |
+| Uç/kompakt mod | Kısıtlı kaynaklara sahip cihazlarda daha az parça ve daha kısa istemler kullanın |
+| Evrensel kalıp | Aynı RAG mimarisi her türlü veri kaynağıyla çalışır: belgeler, veritabanları, API’ler veya vikiler |
 
-> **Tam bir cihazda RAG uygulaması görmek ister misiniz?** Bu optimizasyon kalıplarını gerçek dünya belge seti ile gösteren Foundry Local ve Phi-3.5 Mini ile oluşturulmuş üretim tarzı çevrimdışı RAG ajanı [Gas Field Local RAG](https://github.com/leestott/local-rag)’a göz atın.
+> **Tamamen cihaz üzerinde çalışan bir RAG uygulamasını görmek?** mi istiyorsunuz? Göz atın: [Gas Field Local RAG](https://github.com/leestott/local-rag), gerçek dünyadan bir belge kolemesiyle bu optimizasyon kalıplarını gösteren, Foundry Local ve Phi-3.5 Mini ile oluşturulmuş üretim kalitesinde çevrimdışı bir RAG aracısı.
 
 ---
 
 ## Sonraki Adımlar
 
-Kişilikler, talimatlar ve çok tur konuşmalar kullanarak Microsoft Agent Framework ile akıllı ajanlar oluşturmayı öğrenmek için [Bölüm 5: AI Ajanları Oluşturma](part5-single-agents.md)'ya devam edin.
+Şu bölüme geçin: [Bölüm 5: Yapay Zekâ Aracıları Oluşturma](part5-single-agents.md) Microsoft Agent Framework kullanarak kişilikler, yönergeler ve çok turlu konuşmalarla akıllı aracıların nasıl oluşturulacağını öğrenmek için.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Feragatname**:
+Bu belge, AI çeviri hizmeti [Co-op Translator](https://github.com/Azure/co-op-translator) kullanılarak çevrilmiştir. Doğruluk için çaba sarf etsek de, otomatik çevirilerin hata veya yanlışlık içerebileceğini lütfen unutmayınız. Orijinal belge, kendi dilinde yetkili kaynak olarak kabul edilmelidir. Kritik bilgiler için profesyonel insan çevirisi önerilir. Bu çevirinin kullanımı sonucu ortaya çıkabilecek yanlış anlamalardan veya yanlış yorumlamalardan sorumlu değiliz.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

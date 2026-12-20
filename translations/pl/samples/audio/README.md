@@ -1,28 +1,42 @@
-# Przykładowe pliki audio do części 7 - Transkrypcja głosu Whisper
+# Przykładowe pliki audio do części 9: transkrypcja głosu Whisper
 
-Te pliki WAV zostały wygenerowane przy użyciu `pyttsx3` (Windows SAPI5 syntezator mowy) i są tematyką dotyczącą **produktów Zava DIY** z demonstracji Creative Writer.
+Te pliki WAV wykorzystują `pyttsx3` syntezę mowy i są tematycznie związane z **produktami Zava DIY** z demonstracji Creative Writer. Pliki w repozytorium zostały wygenerowane w systemie Windows przy użyciu SAPI5.
 
-## Generowanie próbek
+## Generowanie przykładów
 
-```bash
-# Z katalogu głównego repozytorium - wymaga .venv z zainstalowanym pyttsx3
-.venv\Scripts\Activate.ps1          # Windows
+Zainstaluj `pyttsx3` w środowisku Python, a następnie uruchom generator z katalogu głównego repozytorium:
+
+```powershell
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
-## Przykładowe pliki
+```bash
+python -m pip install pyttsx3
+python samples/audio/generate_samples.py
+```
 
-| Plik | Scenariusz | Czas trwania |
-|------|------------|--------------|
-| `zava-customer-inquiry.wav` | Klient pyta o **Zava ProGrip Cordless Drill** - moment obrotowy, żywotność baterii, etui transportowe | ~15 sek |
-| `zava-product-review.wav` | Klient ocenia **Zava UltraSmooth Interior Paint** - krycie, czas schnięcia, niska zawartość VOC | ~22 sek |
-| `zava-support-call.wav` | Telefon do wsparcia dotyczący **Zava TitanLock Tool Chest** - zapasowe klucze, dodatkowe wykładziny do szuflad | ~20 sek |
-| `zava-project-planning.wav` | Majster planuje taras w ogrodzie z wykorzystaniem **Zava EcoBoard Composite Decking** & lamp BrightBeam | ~25 sek |
-| `zava-workshop-setup.wav` | Prezentacja kompletnego warsztatu z użyciem **wszystkich pięciu produktów Zava** | ~32 sek |
-| `zava-full-project-walkthrough.wav` | Rozbudowany opis remontu garażu z użyciem **wszystkich produktów Zava** (do testów z długim audio, zobacz [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | ~4 min |
+Generator pomija istniejące pliki, które nie są puste. Aby wygenerować przykład ponownie, najpierw przenieś lub usuń konkretny plik WAV, który chcesz zastąpić. Nowe pliki WAV są ignorowane przez Git; sześć istniejących śledzonych przykładów nadal jest śledzonych.
+
+## Pliki przykładowe
+
+| Plik | Scenariusz | Czas trwania pliku w repozytorium |
+|------|----------|----------|
+| `zava-customer-inquiry.wav` | Klient pyta o **wiertarkę akumulatorową Zava ProGrip** — moment obrotowy, czas pracy akumulatora, walizkę | 23,4 s |
+| `zava-product-review.wav` | Klient ocenia **farbę do wnętrz Zava UltraSmooth** — wydajność, czas schnięcia, niska zawartość LZO | 34,9 s |
+| `zava-support-call.wav` | Rozmowa z działem pomocy technicznej na temat **skrzyni narzędziowej Zava TitanLock** — zapasowych kluczy, dodatkowych wkładek do szuflad | 30,6 s |
+| `zava-project-planning.wav` | Majsterkowicz planuje budowę tarasu na podwórku z użyciem **kompozytowych desek tarasowych Zava EcoBoard** i lamp BrightBeam | 38,3 s |
+| `zava-workshop-setup.wav` | Przegląd kompletnego warsztatu z wykorzystaniem **wszystkich pięciu produktów Zava** | 48,9 s |
+| `zava-full-project-walkthrough.wav` | Rozszerzony przegląd remontu garażu z wykorzystaniem **wszystkich produktów Zava** (Do testowania długich nagrań zobacz [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | 251,8 s |
 
 ## Uwagi
 
-- Pliki WAV są **zatwierdzone** w repozytorium (wymienione w `. Aby utworzyć nowe pliki .wav uruchom skrypt powyżej, aby wygenerować nowe skrypty lub zmodyfikuj aby utworzyć nowe skrypty.
-- Skrypt używa głosu **Microsoft David** (angielski US) z prędkością 160 WPM dla jasnych wyników transkrypcji.
-- Wszystkie scenariusze odwołują się do produktów z [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
+- Skrypt preferuje zainstalowany głos w języku angielskim amerykańskim lub głos Davida; jeśli żaden z nich nie jest dostępny, używa pierwszego zainstalowanego głosu lub głosu domyślnego silnika. Ustawia tempo mowy na 160 słów na minutę. Czas trwania wygenerowanego nagrania i użyty głos zależą od platformy oraz zainstalowanych głosów.
+- Wszystkie scenariusze odnoszą się do produktów firmy [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Zastrzeżenie**:
+Niniejszy dokument został przetłumaczony za pomocą usługi tłumaczenia AI [Co-op Translator](https://github.com/Azure/co-op-translator). Choć dążymy do dokładności, prosimy pamiętać, że automatyczne tłumaczenia mogą zawierać błędy lub niedokładności. Oryginalny dokument w jego języku źródłowym należy uznawać za autorytatywne źródło. W przypadku informacji krytycznych zalecane jest skorzystanie z profesjonalnego tłumaczenia wykonanego przez człowieka. Nie ponosimy odpowiedzialności za jakiekolwiek nieporozumienia lub błędne interpretacje wynikające z użycia tego tłumaczenia.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

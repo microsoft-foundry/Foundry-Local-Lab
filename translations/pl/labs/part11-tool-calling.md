@@ -1,111 +1,103 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Część 11: Wywoływanie narzędzi z lokalnymi modelami
+# Część 11: Wywoływanie narzędzi za pomocą modeli lokalnych
 
-> **Cel:** Umożliwienie Twojemu lokalnemu modelowi wywoływania zewnętrznych funkcji (narzędzi), aby mógł pobierać dane w czasie rzeczywistym, wykonywać obliczenia lub komunikować się z API — wszystko działa prywatnie na Twoim urządzeniu.
+> **Cel:** Umożliwienie lokalnemu modelowi wywoływania funkcji zewnętrznych (narzędzia) dzięki czemu może pobierać dane w czasie rzeczywistym, wykonywać obliczenia lub korzystać z interfejsów API — wszystko prywatnie, na Twoim urządzeniu.
 
 ## Czym jest wywoływanie narzędzi?
 
-Wywoływanie narzędzi (znane również jako **wywoływanie funkcji**) pozwala modelowi językowemu na żądanie wykonania zdefiniowanych przez Ciebie funkcji. Zamiast zgadywać odpowiedź, model rozpoznaje, kiedy narzędzie mogłoby pomóc, i zwraca ustrukturyzowane żądanie do wykonania przez Twój kod. Twoja aplikacja uruchamia funkcję, odsyła wynik, a model uwzględnia tę informację w ostatecznej odpowiedzi.
+Wywoływanie narzędzi (znane również jako **wywoływanie funkcji**) pozwala modelowi językowemu zażądać wykonania zdefiniowanych przez Ciebie funkcji. Zamiast zgadywać odpowiedź, model rozpoznaje, kiedy przydałoby się narzędzie, i zwraca uporządkowane żądanie do wykonania przez Twój kod. Aplikacja uruchamia funkcję, odsyła wynik, a model uwzględnia te informacje w odpowiedzi końcowej.
 
-![Tool-calling flow](../../../images/tool-calling-flow.svg)
+![Przebieg wywoływania narzędzi](../../../images/tool-calling-flow.svg)
 
-Ten wzorzec jest kluczowy do budowania agentów, którzy mogą:
+Ten wzorzec ma kluczowe znaczenie przy tworzeniu agentów, które potrafią:
 
-- **Pobierać dane na żywo** (pogoda, ceny akcji, zapytania do bazy danych)
-- **Wykonywać precyzyjne obliczenia** (matematyka, konwersje jednostek)
-- **Wykonywać działania** (wysyłać maile, tworzyć zgłoszenia, aktualizować rekordy)
-- **Dostęp do prywatnych systemów** (wewnętrzne API, systemy plików)
+- **Wyszukiwać bieżące dane** (pogodę, ceny akcji, zapytania do baz danych)
+- **Wykonywać precyzyjne obliczenia** (matematyczne, przeliczenia jednostek)
+- **Podejmować działania** (wysyłać wiadomości e-mail, tworzyć zgłoszenia, aktualizować rekordy)
+- **Uzyskiwać dostęp do systemów prywatnych** (wewnętrznych interfejsów API, systemów plików)
 
 ---
 
 ## Jak działa wywoływanie narzędzi
 
-Proces wywoływania narzędzi ma cztery etapy:
+Przebieg wywoływania narzędzi obejmuje cztery etapy:
 
 | Etap | Co się dzieje |
-|-------|--------------|
-| **1. Definiowanie narzędzi** | Opisujesz dostępne funkcje używając JSON Schema — nazwa, opis i parametry |
-| **2. Decyzja modelu** | Model odbiera Twoją wiadomość wraz z definicjami narzędzi. Jeśli narzędzie by pomogło, zwraca odpowiedź `tool_calls` zamiast treści tekstowej |
-| **3. Lokalne wykonanie** | Twój kod interpretuje wywołanie narzędzia, uruchamia funkcję i zbiera wynik |
-| **4. Ostateczna odpowiedź** | Wysyłasz wynik narzędzia z powrotem do modelu, który generuje końcową odpowiedź |
+|-------|-------------|
+| **1. Zdefiniuj narzędzia** | Opisujesz dostępne funkcje za pomocą JSON Schema — podając nazwę, opis i parametry |
+| **2. Model podejmuje decyzję** | Model otrzymuje Twoją wiadomość oraz definicje narzędzi. Jeśli któreś narzędzie może się przydać, zwraca `tool_calls` odpowiedź zamiast odpowiedzi tekstowej |
+| **3. Wykonaj lokalnie** | Twój kod analizuje wywołanie narzędzia, uruchamia funkcję i zbiera wynik |
+| **4. Odpowiedź końcowa** | Odsyłasz wynik działania narzędzia do modelu, który tworzy odpowiedź końcową |
 
-> **Kluczowa sprawa:** Model nigdy nie wykonuje kodu. Tylko *prosi* o wywołanie narzędzia. Twoja aplikacja decyduje, czy spełnić to żądanie — to daje Ci pełną kontrolę.
+> **Kluczowa kwestia:** Model nigdy nie wykonuje kodu. Jedynie *żąda* wywołania narzędzia. To Twoja aplikacja decyduje, czy spełnić to żądanie — dzięki temu zachowujesz pełną kontrolę.
 
 ---
 
 ## Które modele obsługują wywoływanie narzędzi?
 
-Nie każdy model obsługuje wywoływanie narzędzi. W aktualnym katalogu Foundry Local modele z tą funkcjonalnością to:
+Nie każdy model obsługuje wywoływanie narzędzi. Katalog zawiera modele, takie jak `qwen2.5-0.5b`, `qwen3-0.6b` i `phi-4-mini` które deklarują obsługę tej funkcji. Dostępność, możliwości i rozmiary pobieranych plików mogą się różnić w zależności od wariantu i zmieniać wraz z aktualizacją katalogu.
 
-| Model | Rozmiar | Wywoływanie narzędzi |
-|-------|---------|:--------------------:|
-| qwen2.5-0.5b | 822 MB | ✅ |
-| qwen2.5-1.5b | 1.8 GB | ✅ |
-| qwen2.5-7b | 6.3 GB | ✅ |
-| qwen2.5-14b | 11.3 GB | ✅ |
-| qwen2.5-coder-0.5b | 822 MB | ✅ |
-| qwen2.5-coder-1.5b | 1.8 GB | ✅ |
-| qwen2.5-coder-7b | 6.3 GB | ✅ |
-| qwen2.5-coder-14b | 11.3 GB | ✅ |
-| phi-4-mini | 4.6 GB | ✅ |
-| phi-3.5-mini | 2.6 GB | ❌ |
-| phi-4 | 10.4 GB | ❌ |
+Sprawdź model, którego zamierzasz użyć:
 
-> **Wskazówka:** W tym laboratorium używamy **qwen2.5-0.5b** — jest mały (pobranie 822 MB), szybki i ma niezawodne wsparcie dla wywoływania narzędzi.
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+Poszukaj `supportsToolCalling` i sprawdź wybrany wariant przed uruchomieniem przykładu. W tym laboratorium używamy `qwen2.5-0.5b`; nawet obsługiwany model może nieoczekiwanie wywołać narzędzie lub nie zdecydować się na jego wywołanie.
 
 ---
 
 ## Cele nauki
 
-Po zakończeniu tego laboratorium będziesz potrafił:
+Po ukończeniu tego laboratorium będziesz umieć:
 
-- Wyjaśnić wzorzec wywoływania narzędzi i dlaczego jest istotny dla agentów AI
-- Definiować schematy narzędzi korzystając z formatu wywoływania funkcji OpenAI
-- Obsługiwać konwersację wieloetapową wywoływania narzędzi
-- Wykonywać lokalnie wywołania narzędzi i przesyłać wyniki do modelu
-- Wybrać odpowiedni model do scenariuszy wywoływania narzędzi
+- Wyjaśnić wzorzec wywoływania narzędzi i jego znaczenie dla agentów AI
+- Definiować schematy narzędzi w formacie wywoływania funkcji OpenAI
+- Obsługiwać wieloetapowy przebieg rozmowy z wywoływaniem narzędzi
+- Wykonywać wywołania narzędzi lokalnie i zwracać wyniki modelowi
+- Wybierać odpowiedni model do zadań związanych z wywoływaniem narzędzi
 
 ---
 
 ## Wymagania wstępne
 
 | Wymaganie | Szczegóły |
-|-----------|-----------|
-| **Foundry Local CLI** | Zainstalowany i dostępny w Twojej ścieżce `PATH` ([Część 1](part1-getting-started.md)) |
-| **Foundry Local SDK** | Zainstalowany SDK w Pythonie, JavaScript lub C# ([Część 2](part2-foundry-local-sdk.md)) |
-| **Model z obsługą wywoływania narzędzi** | qwen2.5-0.5b (zostanie pobrany automatycznie) |
+|-------------|---------|
+| **Interfejs wiersza poleceń Foundry Local** | Zainstalowany i dostępny w Twoim `PATH` ([Część 1](part1-getting-started.md)) |
+| **Zestaw SDK Foundry Local** | Python, JavaScript lub C# zestaw SDK zainstalowany ([Część 2](part2-foundry-local-sdk.md)) |
+| **Model obsługujący wywoływanie narzędzi** | qwen2.5-0.5b (zostanie pobrany automatycznie) |
 
 ---
 
 ## Ćwiczenia
 
-### Ćwiczenie 1 — Zrozumienie przepływu wywoływania narzędzi
+### Ćwiczenie 1 — poznaj przebieg wywoływania narzędzi
 
 Zanim napiszesz kod, przeanalizuj ten diagram sekwencji:
 
-![Tool-calling sequence diagram](../../../images/tool-calling-sequence.svg)
+![Diagram sekwencji wywoływania narzędzi](../../../images/tool-calling-sequence.svg)
 
 **Kluczowe obserwacje:**
 
-1. Definiujesz narzędzia wcześniej jako obiekty JSON Schema
-2. Odpowiedź modelu zawiera `tool_calls` zamiast standardowej treści
-3. Każde wywołanie narzędzia ma unikalne `id`, do którego musisz się odwołać przy zwracaniu wyników
-4. Model widzi wszystkie poprzednie wiadomości *plus* wyniki narzędzi podczas generowania ostatecznej odpowiedzi
-5. W jednej odpowiedzi może być wiele wywołań narzędzi
+1. Definiujesz narzędzia z wyprzedzeniem jako obiekty JSON Schema
+2. Odpowiedź modelu zawiera `tool_calls` zamiast zwykłej treści
+3. Każde wywołanie narzędzia ma unikatowy `id` do którego musisz się odwołać przy zwracaniu wyników
+4. Model widzi wszystkie wcześniejsze wiadomości *oraz* wyniki działania narzędzi podczas generowania odpowiedzi końcowej
+5. W jednej odpowiedzi może wystąpić kilka wywołań narzędzi
 
-> **Dyskusja:** Dlaczego model zwraca wywołania narzędzi, zamiast wykonywać funkcje bezpośrednio? Jakie to ma zalety z punktu widzenia bezpieczeństwa?
+> **Omówienie:** Dlaczego model zwraca wywołania narzędzi, zamiast samodzielnie wykonywać funkcje? Jakie korzyści dla bezpieczeństwa to zapewnia?
 
 ---
 
-### Ćwiczenie 2 — Definiowanie schematów narzędzi
+### Ćwiczenie 2 — definiowanie schematów narzędzi
 
-Narzędzia definiuje się używając standardowego formatu wywoływania funkcji OpenAI. Każde narzędzie potrzebuje:
+Narzędzia definiuje się w standardowym formacie wywoływania funkcji OpenAI. Każde narzędzie wymaga:
 
 - **`type`**: Zawsze `"function"`
-- **`function.name`**: Opisowa nazwa funkcji (np. `get_weather`)
-- **`function.description`**: Jasny opis — model używa tego, aby zdecydować, kiedy wywołać narzędzie
-- **`function.parameters`**: Obiekt JSON Schema opisujący oczekiwane argumenty
+- **`function.name`**: Opisowej nazwy funkcji (np. `get_weather`)
+- **`function.description`**: Jasnego opisu — model wykorzystuje go, by zdecydować, kiedy wywołać narzędzie
+- **`function.parameters`**: Obiektu JSON Schema opisującego oczekiwane argumenty
 
 ```json
 {
@@ -127,21 +119,23 @@ Narzędzia definiuje się używając standardowego formatu wywoływania funkcji 
 }
 ```
 
-> **Najlepsze praktyki dla opisów narzędzi:**
-> - Bądź konkretny: "Pobierz aktualną pogodę dla podanego miasta" jest lepsze niż "Pobierz pogodę"
-> - Opisuj parametry jasno: model czyta te opisy, aby wypełnić odpowiednimi wartościami
-> - Oznacz parametry wymagane i opcjonalne — to pomaga modelowi zdecydować, o co zapytać
+> **Dobre praktyki dotyczące opisów narzędzi:**
+> - Pisz konkretnie: „Pobierz aktualną pogodę dla danego miasta” jest lepsze niż „Pobierz pogodę”
+> - Opisuj parametry jasno: model czyta te opisy, aby podać właściwe wartości
+> - Oznaczaj parametry wymagane i opcjonalne — pomaga to modelowi zdecydować, o co zapytać
 
 ---
 
-### Ćwiczenie 3 — Uruchamianie przykładów wywoływania narzędzi
+### Ćwiczenie 3 — uruchamianie przykładów wywoływania narzędzi
 
-Każdy przykład językowy definiuje dwa narzędzia (`get_weather` i `get_population`), wysyła pytanie wywołujące użycie narzędzi, wykonuje wywołania lokalnie i wysyła wynik z powrotem, aby uzyskać ostateczną odpowiedź.
+Każdy przykład w danym języku definiuje dwa narzędzia (`get_weather` oraz `get_population`), wysyła pytanie, które może wywołać użycie narzędzi, lokalnie wykonuje żądane narzędzia i odsyła wynik, aby uzyskać odpowiedź końcową.
+
+Przykładowe narzędzia zwracają **dane symulowane**: pogoda jest zakodowana na stałe, a wartości populacji pochodzą z niewielkiej tabeli. Narzędzia nie łączą się z serwisem pogodowym ani nie pobierają bieżących informacji. Model może też zrezygnować z użycia narzędzia, zwrócić pustą odpowiedź lub podać niedokładną odpowiedź końcową, dlatego porównaj ją z wyświetlonym wynikiem działania narzędzia. Żądanie funkcji wypisane jako zwykły tekst nie jest uporządkowanym wywołaniem narzędzia i nie jest wykonywane przez przykłady.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Wymagania:**
+**Wymagania wstępne:**
 ```bash
 cd python
 python -m venv venv
@@ -159,13 +153,16 @@ pip install -r requirements.txt
 python foundry-local-tool-calling.py
 ```
 
-**Oczekiwany wynik:**
+> **Rozwiązywanie problemów:** W systemie Windows, jeśli przekierowanie wyjścia powoduje błąd `UnicodeEncodeError`, uruchom `$env:PYTHONIOENCODING = "utf-8"` w PowerShell przed rozpoczęciem przykładu.
+
+**Oczekiwane wyjście:**
 ```
-Starting Foundry Local service...
+Initializing Foundry Local...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({'city': 'London'})
+  Tool result: {"city": "London", "temperature": "18\u00b0C", "condition": "Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
@@ -174,7 +171,7 @@ The current weather in London is 18°C and partly cloudy.
 **Omówienie kodu** (`python/foundry-local-tool-calling.py`):
 
 ```python
-# Zdefiniuj narzędzia jako listę schematów funkcji
+# Define tools as a list of function schemas
 tools = [
     {
         "type": "function",
@@ -192,7 +189,7 @@ tools = [
     }
 ]
 
-# Wyślij z narzędziami — model może zwrócić tool_calls zamiast treści
+# Send with tools — the model may return tool_calls instead of content
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -200,9 +197,9 @@ response = client.chat.completions.create(
     tool_choice="auto",
 )
 
-# Sprawdź, czy model chce wywołać narzędzie
+# Check if the model wants to call a tool
 if response.choices[0].message.tool_calls:
-    # Wykonaj narzędzie i odeślij wynik z powrotem
+    # Execute the tool and send the result back
     ...
 ```
 
@@ -211,7 +208,7 @@ if response.choices[0].message.tool_calls:
 <details>
 <summary><strong>🟨 JavaScript (Node.js)</strong></summary>
 
-**Wymagania:**
+**Wymagania wstępne:**
 ```bash
 cd javascript
 npm install
@@ -222,13 +219,14 @@ npm install
 node foundry-local-tool-calling.mjs
 ```
 
-**Oczekiwany wynik:**
+**Oczekiwane wyjście:**
 ```
 Starting Foundry Local service...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
@@ -236,29 +234,25 @@ The current weather in London is 18°C and partly cloudy.
 
 **Omówienie kodu** (`javascript/foundry-local-tool-calling.mjs`):
 
-Ten przykład używa natywnego SDK Foundry Local `ChatClient`, zamiast OpenAI SDK, pokazując wygodną metodę `createChatClient()`:
+Zestaw SDK Foundry Local ładuje model i uruchamia usługę lokalną. Przykład przekazuje `model.id` jako `modelId` do funkcji pomocniczej, która używa zestawu SDK OpenAI do wysłania wiadomości i definicji narzędzi:
 
 ```javascript
-// Pobierz ChatClient bezpośrednio z obiektu modelu
-const chatClient = model.createChatClient();
-
-// Wysyłaj za pomocą narzędzi — ChatClient obsługuje format kompatybilny z OpenAI
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// Sprawdź wywołania narzędzi
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // Wykonaj narzędzia i wyślij wyniki z powrotem
-    ...
-}
 ```
+
+Pozostała część przykładu sprawdza `assistantMessage.tool_calls`, uruchamia każdą żądaną funkcję lokalną i odsyła wyniki do modelu. Dane wyjściowe różnią się zależnie od modelu i uruchomienia; zweryfikuj odpowiedź końcową na podstawie wyniku działania narzędzia.
 
 </details>
 
 <details>
 <summary><strong>🟦 C# (.NET)</strong></summary>
 
-**Wymagania:**
+**Wymagania wstępne:**
 ```bash
 cd csharp
 dotnet restore
@@ -269,7 +263,7 @@ dotnet restore
 dotnet run toolcall
 ```
 
-**Oczekiwany wynik:**
+**Oczekiwane wyjście:**
 ```
 Starting Foundry Local service...
 Loading model: qwen2.5-0.5b...
@@ -277,6 +271,7 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18\u00B0C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
@@ -284,7 +279,7 @@ The current weather in London is 18°C and partly cloudy.
 
 **Omówienie kodu** (`csharp/ToolCalling.cs`):
 
-C# używa pomocnika `ChatTool.CreateFunctionTool` do definiowania narzędzi:
+C# używa funkcji pomocniczej `ChatTool.CreateFunctionTool` do definiowania narzędzi:
 
 ```csharp
 ChatTool getWeatherTool = ChatTool.CreateFunctionTool(
@@ -315,11 +310,11 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 
 ---
 
-### Ćwiczenie 4 — Przebieg konwersacji wywoływania narzędzi
+### Ćwiczenie 4 — przebieg rozmowy z wywoływaniem narzędzi
 
-Zrozumienie struktury wiadomości jest kluczowe. Oto pełny przebieg, pokazujący tablicę `messages` na każdym etapie:
+Zrozumienie struktury wiadomości ma kluczowe znaczenie. Oto pełny przebieg, pokazujący tablicę `messages` na każdym etapie:
 
-**Etap 1 — Żądanie początkowe:**
+**Etap 1 — żądanie początkowe:**
 ```json
 [
   {"role": "system", "content": "You are a helpful assistant. Use the provided tools."},
@@ -327,7 +322,7 @@ Zrozumienie struktury wiadomości jest kluczowe. Oto pełny przebieg, pokazując
 ]
 ```
 
-**Etap 2 — Model odpowiada wywołaniami `tool_calls` (zamiast treści):**
+**Etap 2 — model odpowiada za pomocą tool_calls (a nie treści):**
 ```json
 {
   "role": "assistant",
@@ -344,7 +339,7 @@ Zrozumienie struktury wiadomości jest kluczowe. Oto pełny przebieg, pokazując
 }
 ```
 
-**Etap 3 — Dodajesz wiadomość asystenta ORAZ wynik narzędzia:**
+**Etap 3 — dodajesz wiadomość asystenta ORAZ wynik działania narzędzia:**
 ```json
 [
   {"role": "system", "content": "..."},
@@ -358,18 +353,18 @@ Zrozumienie struktury wiadomości jest kluczowe. Oto pełny przebieg, pokazując
 ]
 ```
 
-**Etap 4 — Model generuje ostateczną odpowiedź wykorzystując wynik narzędzia.**
+**Etap 4 — model tworzy odpowiedź końcową na podstawie wyniku działania narzędzia.**
 
-> **Ważne:** `tool_call_id` w wiadomości narzędzia musi odpowiadać `id` wywołania narzędzia. Tak model dopasowuje wyniki do żądań.
+> **Ważne:** Wartość `tool_call_id` w wiadomości narzędzia musi odpowiadać wartości `id` z wywołania narzędzia. Dzięki temu model może powiązać wyniki z żądaniami.
 
 ---
 
-### Ćwiczenie 5 — Wielokrotne wywołania narzędzi
+### Ćwiczenie 5 — wiele wywołań narzędzi
 
-Model może poprosić o kilka wywołań narzędzi w jednej odpowiedzi. Spróbuj zmienić wiadomość użytkownika tak, aby wywołać kilka wywołań:
+Model może zażądać kilku wywołań narzędzi w jednej odpowiedzi. Spróbuj zmienić wiadomość użytkownika tak, aby wywołać wiele narzędzi:
 
 ```python
-# W Pythonie — zmień komunikat użytkownika:
+# In Python — change the user message:
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Use the provided tools to answer questions."},
     {"role": "user", "content": "What is the weather and population of London?"},
@@ -377,22 +372,22 @@ messages = [
 ```
 
 ```javascript
-// W JavaScript — zmień wiadomość użytkownika:
+// In JavaScript — change the user message:
 const messages = [
   { role: "system", content: "You are a helpful assistant. Use the provided tools to answer questions." },
   { role: "user", content: "What is the weather and population of London?" },
 ];
 ```
 
-Model powinien zwrócić dwa wywołania `tool_calls` — jedno dla `get_weather`, drugie dla `get_population`. Twój kod już to obsługuje, bo iteruje po wszystkich wywołaniach.
+Model może zwrócić dwa wywołania `tool_calls` — jedno dla `get_weather` i jedno dla `get_population`. Przykład obsługuje wiele wywołań, iterując po nich, ale model może wybrać mniej wywołań lub odpowiedzieć bezpośrednio.
 
-> **Spróbuj:** Zmodyfikuj wiadomość użytkownika i uruchom przykład ponownie. Czy model wywoła oba narzędzia?
+> **Wypróbuj:** Zmień wiadomość użytkownika i ponownie uruchom przykład. Czy model wywołuje oba narzędzia?
 
 ---
 
-### Ćwiczenie 6 — Dodaj własne narzędzie
+### Ćwiczenie 6 — dodaj własne narzędzie
 
-Rozszerz jeden z przykładów o nowe narzędzie. Na przykład dodaj narzędzie `get_time`:
+Rozbuduj jeden z przykładów o nowe narzędzie. Możesz na przykład dodać narzędzie `get_time` :
 
 1. Zdefiniuj schemat narzędzia:
 ```json
@@ -421,61 +416,40 @@ Rozszerz jeden z przykładów o nowe narzędzie. Na przykład dodaj narzędzie `
 def execute_tool(name, arguments):
     if name == "get_time":
         city = arguments.get("city", "Unknown")
-        # W prawdziwej aplikacji użyj biblioteki stref czasowych
+        # In a real app, use a timezone library
         return json.dumps({"city": city, "time": "14:30 GMT"})
-    # ... istniejące narzędzia ...
+    # ... existing tools ...
 ```
 
-3. Dodaj narzędzie do tablicy `tools` i przetestuj pytaniem: "Która jest godzina w Tokio?"
+3. Dodaj narzędzie do tablicy `tools` i przetestuj za pomocą pytania: „Która jest godzina w Tokio?”
 
-> **Wyzwanie:** Dodaj narzędzie wykonujące obliczenia, np. `convert_temperature`, które konwertuje między stopniami Celsjusza a Fahrenheita. Przetestuj pytaniem: "Przelicz 100°F na Celsjusza."
+> **Wyzwanie:** Dodaj narzędzie wykonujące obliczenia, na przykład `convert_temperature` do przeliczania stopni Celsjusza i Fahrenheita. Przetestuj je pytaniem: „Przelicz 100°F na stopnie Celsjusza”.
 
 ---
 
-### Ćwiczenie 7 — Wywoływanie narzędzi z ChatClient SDK (JavaScript)
+### Ćwiczenie 7 — porównaj lokalnych klientów wywołujących narzędzia
 
-Przykład JavaScript korzysta już z natywnego `ChatClient` SDK zamiast OpenAI SDK. To wygodna funkcja, która usuwa potrzebę manualnego tworzenia klienta OpenAI:
+Przykłady w Pythonie i JavaScript używają zestawu SDK OpenAI wraz z lokalnym punktem końcowym REST Foundry Local. Zestaw SDK Foundry Local udostępnia również natywne API sesji, które nie wymaga klienta HTTP.
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// ChatClient jest tworzony bezpośrednio z obiektu modelu
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// completeChat akceptuje narzędzia jako drugi parametr
-const response = await chatClient.completeChat(messages, tools);
-```
-
-Porównaj to z podejściem w Pythonie, które używa OpenAI SDK bezpośrednio:
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-Oba wzorce są poprawne. `ChatClient` jest bardziej wygodny; OpenAI SDK daje dostęp do pełnego zakresu parametrów OpenAI.
-
-> **Spróbuj:** Zmodyfikuj przykład JavaScript, aby używać OpenAI SDK zamiast `ChatClient`. Będziesz potrzebować `import OpenAI from "openai"` i skonstruujesz klienta z endpointem `manager.urls[0]`.
+Porównaj pętlę żądań i wyników działania narzędzi z przykładu z przykładem JavaScript w [Wywoływanie narzędzi za pomocą Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local). W obu podejściach aplikacja obsługuje żądaną funkcję i zwraca jej wynik modelowi.
 
 ---
 
-### Ćwiczenie 8 — Zrozumienie `tool_choice`
+### Ćwiczenie 8 — zrozumienie tool_choice
 
-Parametr `tool_choice` kontroluje, czy model *musi* użyć narzędzia, czy może wybierać dowolnie:
+Parametr `tool_choice` określa, w jaki sposób model powinien korzystać z narzędzi:
 
-| Wartość | Zachowanie |
-|---------|------------|
+| Wartość | Działanie |
+|-------|-----------|
 | `"auto"` | Model decyduje, czy wywołać narzędzie (domyślnie) |
-| `"none"` | Model nie wywoła żadnego narzędzia, nawet jeśli są dostępne |
-| `"required"` | Model musi wywołać przynajmniej jedno narzędzie |
-| `{"type": "function", "function": {"name": "get_weather"}}` | Model musi wywołać określone narzędzie |
+| `"none"` | Model nie wywoła żadnych narzędzi, nawet jeśli zostały udostępnione |
+| `"required"` | Zażądaj co najmniej jednego wywołania narzędzia (najlepszy możliwy wysiłek) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | Zażądaj wywołania wskazanego narzędzia (najlepszy możliwy wysiłek) |
 
-Wypróbuj każdą opcję w przykładzie Python:
+Wypróbuj każdą opcję w przykładzie w Pythonie:
 
 ```python
-# Wymuś na modelu wywołanie get_weather
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -484,35 +458,42 @@ response = client.chat.completions.create(
 )
 ```
 
-> **Uwaga:** Nie wszystkie opcje `tool_choice` muszą być obsługiwane przez każdy model. Jeśli model nie obsługuje `"required"`, może zignorować tę opcję i działać jak `"auto"`.
+> **Uwaga:** Obsługa zależy od modelu. Opcje `"required"` oraz nazwana funkcja są obsługiwane w miarę możliwości, dlatego przed ich przetworzeniem zawsze sprawdzaj odpowiedź pod kątem wywołań narzędzi.
 
 ---
 
-## Typowe problemy
+## Częste problemy
 
 | Problem | Rozwiązanie |
-|---------|-------------|
-| Model nigdy nie wywołuje narzędzi | Upewnij się, że używasz modelu obsługującego wywoływanie narzędzi (np. qwen2.5-0.5b). Sprawdź powyższą tabelę. |
-| Niezgodność `tool_call_id` | Zawsze używaj `id` z odpowiedzi wywołania narzędzia, nie wartości na sztywno |
-| Model zwraca niepoprawny JSON w `arguments` | Mniejsze modele czasem generują nieprawidłowy JSON. Opakuj `JSON.parse()` w try/catch |
-| Model wywołuje nieistniejące narzędzie | Dodaj obsługę domyślną w funkcji `execute_tool` |
-| Nieskończona pętla wywoływania narzędzi | Ustaw maksymalną liczbę rund (np. 5), aby uniknąć zapętlenia |
+|---------|----------|
+| Model nigdy nie wywołuje narzędzi | Sprawdź, czy model obsługuje wywoływanie narzędzi, i wypróbuj prompt wymagający jednego ze zdefiniowanych narzędzi. |
+| `tool_call_id` niezgodność | Zawsze używaj wartości `id` z odpowiedzi zawierającej wywołanie narzędzia, a nie wartości zakodowanej na stałe |
+| Model zwraca nieprawidłowy JSON w `arguments` | Mniejsze modele czasami generują nieprawidłowy JSON. Użyj bloku try `JSON.parse()` catch/do obsługi błędów |
+| Model wywołuje nieistniejące narzędzie | Dodaj domyślną obsługę w funkcji `execute_tool` function |
+| Nieskończona pętla wywoływania narzędzi | Ustaw maksymalną liczbę rund (np. 5) aby zapobiec niekończącym się pętlom |
 
 ---
 
-## Najważniejsze informacje
+## Najważniejsze wnioski
 
-1. **Wywoływanie narzędzi** pozwala modelom prosić o wykonanie funkcji zamiast zgadywania odpowiedzi
+1. **Wywoływanie narzędzi** pozwala modelom żądać wykonania funkcji zamiast zgadywać odpowiedzi
 2. Model **nigdy nie wykonuje kodu**; to Twoja aplikacja decyduje, co uruchomić
 3. Narzędzia definiuje się jako obiekty **JSON Schema** zgodne z formatem wywoływania funkcji OpenAI
-4. Konwersacja przebiega w **wielu turach**: użytkownik, potem asystent (`tool_calls`), potem narzędzie (wyniki), potem asystent (odpowiedź końcowa)
-5. Zawsze używaj **modelu obsługującego wywoływanie narzędzi** (Qwen 2.5, Phi-4-mini)
-6. Metoda SDK `createChatClient()` to wygodny sposób na wywołania narzędzi bez konieczności tworzenia klienta OpenAI ręcznie
+4. Rozmowa wykorzystuje **wieloetapowy wzorzec**: użytkownik, następnie asystent (tool_calls), następnie narzędzie (wyniki), a następnie asystent (odpowiedź końcowa)
+5. Zawsze sprawdzaj, czy wybrany **model i wariant obsługują wywoływanie narzędzi**.
+6. Używaj lokalnego punktu końcowego zgodnego z OpenAI albo natywnego API sesji zestawu SDK do wysyłania żądań wywołania narzędzi
 
 ---
 
-Kontynuuj do [Część 12: Budowanie interfejsu webowego dla Zava Creative Writer](part12-zava-ui.md), aby dodać przeglądarkowy frontend do wieloagentowego pipeline z transmisją na żywo.
+Przejdź dalej do [Część 12: Tworzenie interfejsu internetowego dla Zava Creative Writer](part12-zava-ui.md) aby dodać do wieloagentowego potoku interfejs przeglądarkowy z przesyłaniem strumieniowym w czasie rzeczywistym.
 
 ---
 
-[← Część 10: Modele niestandardowe](part10-custom-models.md) | [Część 12: Zava Writer UI →](part12-zava-ui.md)
+[← Część 10: Modele niestandardowe](part10-custom-models.md) | [Część 12: Interfejs Zava Writer →](part12-zava-ui.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Zastrzeżenie**:
+Niniejszy dokument został przetłumaczony za pomocą usługi tłumaczenia AI [Co-op Translator](https://github.com/Azure/co-op-translator). Choć dążymy do dokładności, prosimy pamiętać, że automatyczne tłumaczenia mogą zawierać błędy lub niedokładności. Oryginalny dokument w jego języku źródłowym należy uznawać za autorytatywne źródło. W przypadku informacji krytycznych zalecane jest skorzystanie z profesjonalnego tłumaczenia wykonanego przez człowieka. Nie ponosimy odpowiedzialności za jakiekolwiek nieporozumienia lub błędne interpretacje wynikające z użycia tego tłumaczenia.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

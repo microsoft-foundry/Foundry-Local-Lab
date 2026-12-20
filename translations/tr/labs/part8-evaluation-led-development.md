@@ -2,75 +2,76 @@
 
 # Bölüm 8: Foundry Local ile Değerlendirme Odaklı Geliştirme
 
-> **Amaç:** Test edilen ajan ve hakem olarak aynı yerel modeli kullanarak AI ajanlarınızı sistematik bir şekilde test eden ve puanlayan bir değerlendirme çerçevesi oluşturmak, böylece teslim etmeden önce tekliflerle ilgili özgüvenle iterasyon yapabilmek.
+> **Amaç:** Yapay zekâ aracılarınızı sistematik olarak sınayıp puanlayan bir değerlendirme çerçevesi oluşturun. Test edilen aracı ve hakem olarak aynı yerel modeli kullanın; böylece yayımlamadan önce istemleri güvenle yineleyebilirsiniz.
 
-## Değerlendirme Odaklı Geliştirme Neden?
+## Değerlendirme Odaklı Geliştirme Neden Önemli?
 
-AI ajanları oluştururken, "görünüşte doğru" yeterli değildir. **Değerlendirme odaklı geliştirme**, ajan çıktılarıyla kod gibi ilgilenir: önce testler yazarsınız, kaliteyi ölçersiniz ve sadece puanlar eşik değerini geçtiğinde teslimatı yaparsınız.
+Yapay zekâ aracı oluştururken “oldukça doğru görünüyor” yeterli değildir. **Değerlendirme odaklı geliştirme** aracı çıktılarını kod gibi ele alır: önce testleri yazarsınız, kaliteyi ölçersiniz ve yalnızca puanlar bir eşiği karşıladığında yayımlarsınız.
 
-Zava Creative Writer’da (Bölüm 7), **Editör ajanı** zaten hafif bir değerlendirici gibi davranmaktadır; KABUL veya DÜZELT kararını verir. Bu laboratuvar, bu deseni herhangi bir ajan veya iş akışına uygulayabileceğiniz tekrarlanabilir bir değerlendirme çerçevesine resmileştirir.
+Zava Creative Writer (Bölüm 7), **Editör aracısı** zaten hafif bir değerlendirici görevi görüyor; KABUL ET veya YENİDEN DÜZENLE kararı veriyor. Bu laboratuvar, bu yaklaşımı herhangi bir aracıya veya işlem hattına uygulayabileceğiniz, tekrarlanabilir bir değerlendirme çerçevesine dönüştürüyor.
 
 | Sorun | Çözüm |
 |---------|----------|
-| Tek bir örnekte yapılan değişiklikler kaliteyi sessizce bozar | **Altın veri seti** gerilemeleri yakalar |
-| "Bir örnekte çalışıyor" önyargısı | **Birden çok test durumu** köşe durumları ortaya çıkarır |
-| Öznel kalite değerlendirmesi | **Kurallara dayalı + LLM-hakem puanlaması** rakamlar sağlar |
-| Teklif varyantlarını karşılaştırma yok | **Yanyana değerlendirme çalıştırmaları** ile toplu puanlar |
+| İstem değişiklikleri kaliteyi fark ettirmeden bozabilir | **Altın veri kümesi** gerilemeleri yakalar |
+| “Tek bir örnekte çalışıyor” yanılgısı | **Birden fazla test durumu** uç durumları ortaya çıkarır |
+| Öznel kalite değerlendirmesi | **Kural tabanlı + LLM-as-judge puanlaması** sayısal sonuçlar sağlar |
+| İstem varyantlarını karşılaştırmanın yolu yok | **Yan yana değerlendirme çalıştırmaları** toplu puanlarla |
 
 ---
 
-## Ana Kavramlar
+## Temel Kavramlar
 
-### 1. Altın Veri Setleri
+### 1. Altın Veri Kümeleri
 
-**Altın veri seti**, bilinen beklenen çıktılara sahip özenle seçilmiş test durumları setidir. Her test durumu şunları içerir:
+Bir **altın veri kümesi** beklenen çıktıları bilinen, özenle seçilmiş bir test durumu kümesidir. Her test durumu şunları içerir:
 
-- **Girdi**: Ajanın cevaplaması için gönderilen teklif veya soru
-- **Beklenen çıktı**: Doğru veya yüksek kaliteli yanıtın içermesi gerekenler (anahtar kelimeler, yapı, gerçekler)
-- **Kategori**: Raporlama için gruplama (örneğin "gerçek doğruluk", "tonlama", "tamlık")
+- **Girdi**: Aracıya gönderilecek istem veya soru
+- **Beklenen çıktı**: Doğru ya da kaliteli bir yanıtın içermesi gerekenler (anahtar kelimeler, yapı, olgular)
+- **Kategori**: Raporlama için gruplandırma (ör. “olgusal doğruluk”, “üslup”, “eksiksizlik”)
 
-### 2. Kurallara Dayalı Kontroller
+### 2. Kural Tabanlı Denetimler
 
-LLM gerektirmeyen hızlı ve deterministik kontroller:
+LLM gerektirmeyen hızlı ve deterministik denetimler:
 
-| Kontrol | Test Edilen |
+| Denetim | Ne Ölçer |
 |-------|--------------|
-| **Uzunluk sınırları** | Yanıt çok kısa (tembel) veya çok uzun (uzun uzadıya) değil |
-| **Gerekli anahtar kelimeler** | Yanıt beklenen terim veya varlıkları içeriyor |
-| **Format doğrulama** | JSON çözümlenebilir, Markdown başlıkları mevcut |
-| **Yasaklı içerik** | Halüsinasyonlu marka isimleri yok, rakip anmaları yok |
+| **Uzunluk sınırları** | Yanıt çok kısa değil (özensiz) veya çok uzun değil (gevezelik eden) |
+| **Gerekli anahtar kelimeler** | Yanıtta beklenen terimlerden veya varlıklardan söz edilir |
+| **Biçim doğrulama** | JSON ayrıştırılabilir, Markdown başlıkları mevcut |
+| **Yasaklı içerik** | Uydurma marka adları yok, rakiplerden söz edilmiyor |
 
-### 3. LLM-hakem
+### 3. LLM-as-judge
 
-Kendi çıktısını (veya farklı bir teklif varyantının çıktısını) değerlendirmek için **aynı yerel modeli** kullan. Hakem şunları alır:
+Kendi çıktılarını puanlamak için **aynı yerel modeli** kullanın (veya farklı bir istem varyantının çıktılarını). Hakeme şunlar verilir:
 
-- Orijinal soru
-- Ajanın yanıtı
-- Değerlendirme kriterleri
+- Özgün soru
+- Aracının yanıtı
+- Puanlama ölçütleri
 
-Ve yapılandırılmış bir puan döner. Bu, Bölüm 7’deki Editör deseninin sistematik test takımı genelinde uygulanmasıdır.
+Ardından yapılandırılmış bir puan döndürür. Bu, Bölüm 7'deki Editör yaklaşımını yansıtır; ancak sistematik biçimde bir test paketi genelinde uygulanır.
 
-### 4. Değerlendirme Odaklı İterasyon Döngüsü
+### 4. Değerlendirme Odaklı Yineleme Döngüsü
 
-![Değerlendirme odaklı iterasyon döngüsü](../../../images/eval-loop-flowchart.svg)
+![Değerlendirme odaklı yineleme döngüsü](../../../images/eval-loop-flowchart.svg)
 
 ---
 
-## Ön Gereksinimler
+## Ön Koşullar
 
 | Gereksinim | Ayrıntılar |
 |-------------|---------|
-| **Foundry Local CLI** | Model indirip kurulu |
-| **Dil çalışma zamanı** | **Python 3.9+** ve/veya **Node.js 18+** ve/veya **.NET 9+ SDK** |
-| **Tamamlanmış** | [Bölüm 5: Tekli Ajanlar](part5-single-agents.md) ve [Bölüm 6: Çoklu Ajan İş Akışları](part6-multi-agent-workflows.md) |
+| **Foundry Local SDK** | Örnekler doğrudan SDK'yı kullanır; Foundry Local CLI'yi yüklemek isteğe bağlıdır. Örnekler modeli `phi-3.5-mini` önceden önbelleğe alınmamışsa indirir; bu nedenle ilk çalıştırmada internet erişimi ve yeterli disk alanı bulunduğundan emin olun. |
+| **Desteklenen platform** | Windows 11, sürüm 24H2 (derleme 26100) veya üzeri; SDK, desteklenen mimarilerde macOS ve Linux'u da destekler. Platform ayrıntıları için bkz. [Foundry Local SDK başvurusu](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) . |
+| **Dil çalışma zamanı** | Seçtiğiniz iz için uygun çalışma zamanını kullanın: **Python 3.11–3.14**, **Node.js 22 veya üzeri**, veya **.NET 10 SDK**. |
+| **Tamamlanan** | [Bölüm 5: Tekil Aracılar](part5-single-agents.md) ve [Bölüm 6: Çok Aracılı İş Akışları](part6-multi-agent-workflows.md) |
 
 ---
 
 ## Laboratuvar Alıştırmaları
 
-### Alıştırma 1 - Değerlendirme Çerçevesini Çalıştır
+### Alıştırma 1 - Değerlendirme Çerçevesini Çalıştırma
 
-Atölye, Zava DIY ile ilgili sorulardan oluşan altın veri setine karşı Foundry Local ajanını test eden eksiksiz bir değerlendirme örneği içerir.
+Atölye, Foundry Local aracısını Zava Kendin Yap ile ilgili sorulardan oluşan bir altın veri kümesine göre sınayan eksiksiz bir değerlendirme örneği içerir.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
@@ -88,18 +89,18 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**Çalıştır:**
+**Çalıştırma:**
 ```bash
 python foundry-local-eval.py
 ```
 
-**Ne Olur:**
-1. Foundry Local’a bağlanır ve modeli yükler
-2. 5 test durumundan oluşan bir altın veri seti tanımlar (Zava ürün soruları)
-3. Her test durumu için iki teklif varyantını çalıştırır
-4. Her yanıta **kurallara dayalı kontrollerle** (uzunluk, anahtar kelimeler, format) puan verir
-5. Her yanıta **LLM-hakemle** puan verir (aynı model kaliteyi 1-5 arası değerlendirir)
-6. Her iki teklif varyantını karşılaştıran bir puan kartı yazdırır
+**Ne olur?:**
+1. Foundry Local'a bağlanır ve modeli yükler
+2. 5 test durumundan oluşan bir altın veri kümesi tanımlar (Zava ürünleriyle ilgili sorular)
+3. Her test durumunda iki istem varyantı çalıştırır
+4. Her yanıtı şu yöntemle puanlar: **kural tabanlı denetimler** (uzunluk, anahtar kelimeler, biçim)
+5. Her yanıtı şu yöntemle puanlar: **LLM-as-judge** (aynı model kaliteyi 1-5 arasında puanlar)
+6. İki istem varyantını karşılaştıran bir puan kartı yazdırır
 
 </details>
 
@@ -112,12 +113,12 @@ cd javascript
 npm install
 ```
 
-**Çalıştır:**
+**Çalıştırma:**
 ```bash
 node foundry-local-eval.mjs
 ```
 
-**Aynı değerlendirme hattı:** altın veri seti, çift teklif çalıştırma, kurallara dayalı + LLM puanlama, puan kartı.
+**Aynı değerlendirme işlem hattı:** altın veri kümesi, iki istem çalıştırması, kural tabanlı + LLM puanlaması, puan kartı.
 
 </details>
 
@@ -130,20 +131,20 @@ cd csharp
 dotnet restore
 ```
 
-**Çalıştır:**
+**Çalıştırma:**
 ```bash
 dotnet run eval
 ```
 
-**Aynı değerlendirme hattı:** altın veri seti, çift teklif çalıştırma, kurallara dayalı + LLM puanlama, puan kartı.
+**Aynı değerlendirme işlem hattı:** altın veri kümesi, iki istem çalıştırması, kural tabanlı + LLM puanlaması, puan kartı.
 
 </details>
 
 ---
 
-### Alıştırma 2 - Altın Veri Setini Anla
+### Alıştırma 2 - Altın Veri Kümesini Anlama
 
-Değerlendirme örneğinde tanımlı test durumlarını inceleyin. Her test durumu şunlara sahiptir:
+Değerlendirme örneğinde tanımlanan test durumlarını inceleyin. Her test durumunda şunlar bulunur:
 
 ```
 {
@@ -153,18 +154,18 @@ Değerlendirme örneğinde tanımlı test durumlarını inceleyin. Her test duru
 }
 ```
 
-**Düşünülmesi gereken sorular:**
-1. Neden beklenen değerler tam cümleler değil de **anahtar kelimeler**?
-2. Güvenilir bir değerlendirme için kaç test durumu gereklidir?
-3. Kendi uygulaman için hangi kategorileri eklerdin?
+**Üzerinde düşünülmesi gereken sorular:**
+1. Beklenen değerler neden tam cümleler yerine **anahtar kelimelerdir** ?
+2. Güvenilir bir değerlendirme için kaç test durumuna ihtiyacınız var?
+3. Kendi uygulamanız için hangi kategorileri eklersiniz?
 
 ---
 
-### Alıştırma 3 - Kurallara Dayalı ve LLM-hakem Puanlamasını Anla
+### Alıştırma 3 - Kural Tabanlı Puanlama ile LLM-as-judge Puanlamasını Anlama
 
-Değerlendirme çerçevesi **iki puanlama katmanı** kullanır:
+Değerlendirme çerçevesi **iki puanlama katmanı**:
 
-#### Kurallara Dayalı Kontroller (hızlı, deterministik)
+#### Kural Tabanlı Denetimler (hızlı, deterministik)
 
 ```
 ✓ Length: 50-500 words       → 1 point
@@ -174,9 +175,9 @@ Değerlendirme çerçevesi **iki puanlama katmanı** kullanır:
 Rule score: 0.58 / 1.0
 ```
 
-#### LLM-hakem (ince, niteliksel)
+#### LLM-as-judge (incelikli, nitel)
 
-Aynı yerel model yapılandırılmış bir rubrik ile hakem görevindedir:
+kullanır. Aynı yerel model, yapılandırılmış bir değerlendirme ölçütüyle hakem görevi görür:
 
 ```
 Rate this response on a scale of 1-5:
@@ -191,23 +192,23 @@ Reasoning: The response correctly identifies all necessary tools
 and provides practical advice, but could include safety equipment.
 ```
 
-**Düşünülmesi gereken sorular:**
-1. Ne zaman kurallara dayalı kontrolleri LLM-hakeme tercih edersin?
-2. Bir model kendi çıktısını güvenilir şekilde değerlendirebilir mi? Sınırlamalar nelerdir?
-3. Bu, Bölüm 7’deki Editör ajan desenine nasıl benziyor?
+**Üzerinde düşünülmesi gereken sorular:**
+1. Hangi durumlarda kural tabanlı denetimlere LLM-as-judge'dan daha çok güvenirsiniz?
+2. Bir model kendi çıktısını güvenilir biçimde değerlendirebilir mi? Sınırlamaları nelerdir?
+3. Bu, Bölüm 7'deki Editör aracısı yaklaşımıyla nasıl karşılaştırılır?
 
 ---
 
-### Alıştırma 4 - Teklif Varyantlarını Karşılaştır
+### Alıştırma 4 - İstem Varyantlarını Karşılaştırma
 
-Örnek, aynı test durumlarına karşı **iki teklif varyantı** çalıştırır:
+Örnek, **iki istem varyantını** aynı test durumlarında çalıştırır:
 
-| Varyant | Sistem Teklif Stili |
+| Varyant | Sistem İstemi Tarzı |
 |---------|-------------------|
-| **Temel** | Genel: "Yardımcı bir asistansın" |
-| **Özel** | Ayrıntılı: "Adım adım rehberlik veren ve belirli ürünler öneren bir Zava DIY uzmanısın" |
+| **Temel** | Genel: “Yardımcı bir asistansın” |
+| **Uzmanlaşmış** | Ayrıntılı: “Belirli ürünler öneren ve adım adım rehberlik sunan bir Zava Kendin Yap uzmanısın” |
 
-Çalıştırdıktan sonra şöyle bir puan kartı göreceksiniz:
+Çalıştırdıktan sonra aşağıdakine benzer bir puan kartı görürsünüz:
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
@@ -220,42 +221,44 @@ and provides practical advice, but could include safety equipment.
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
+Bu sayılar örnek niteliğindedir; beklenen sonuçlar değildir. Hakem, istenen nesne yerine 1 ile 5 arasında bir JSON sayısı döndürürse örnekler puanı gerekçe olmadan kaydeder. Tek bir etiketli puan içeren veya ilk satırında puan bulunan JSON dışı bir yanıtı da işaretlerler. Diğer geçersiz yanıtlar, puan uydurmak yerine değerlendirmeyi durdurur. Bir çalıştırmanın tamamlanması, sonraki bir çalıştırmanın biteceğini veya aynı puanları üreteceğini garanti etmez. Puanlar olgusal doğruluğun kanıtı değildir; bu nedenle yanıtları inceleyin ve güvenilir kaynaklarla karşılaştırın.
+
 **Alıştırmalar:**
-1. Değerlendirmeyi çalıştır ve her varyant için puanları not et
-2. Özel teklifi daha da spesifik hale getir. Puan artıyor mu?
-3. Üçüncü bir teklif varyantı ekle ve üçünü karşılaştır.
-4. Model takma adını değiştirip (örneğin `phi-4-mini` ve `phi-3.5-mini`) sonuçları karşılaştır.
+1. Değerlendirmeyi çalıştırın ve her varyantın puanlarını not edin
+2. Uzmanlaşmış istemi daha da belirgin hâle getirecek şekilde değiştirin. Puan yükseliyor mu?
+3. Üçüncü bir istem varyantı ekleyin ve üçünü karşılaştırın.
+4. Model takma adını değiştirmeyi deneyin (ör. `phi-4-mini` ile karşılaştırıldığında `phi-3.5-mini`) ve sonuçları karşılaştırın.
 
 ---
 
-### Alıştırma 5 - Değerlendirmeyi Kendi Ajanına Uygula
+### Alıştırma 5 - Değerlendirmeyi Kendi Aracınıza Uygulama
 
-Değerlendirme çerçevesini kendi ajanların için şablon olarak kullan:
+Değerlendirme çerçevesini kendi aracılarınız için bir şablon olarak kullanın:
 
-1. **Altın veri setini tanımla**: Beklenen anahtar kelimeler ile 5 ila 10 test durumu yaz.
-2. **Sistem teklifini yaz**: Test etmek istediğin ajan talimatları.
-3. **Değerlendirmeyi çalıştır**: Temel puanları al.
-4. **İterasyon yap**: Teklifi ayarla, tekrar çalıştır ve karşılaştır.
-5. **Eşik belirle**: Örneğin "0.75 altındaki birleşik puanla teslim etme".
+1. **Altın veri kümenizi tanımlayın**: beklenen anahtar kelimelerle 5 ila 10 test durumu yazın.
+2. **Sistem isteminizi yazın**: sınamak istediğiniz aracı yönergelerini oluşturun.
+3. **Değerlendirmeyi çalıştırın**: başlangıç puanlarını alın.
+4. **Yineleyin**: istemi düzenleyin, yeniden çalıştırın ve karşılaştırın.
+5. **Bir eşik belirleyin**: ör. “birleşik puan 0,75'in altındaysa yayımlamayın”.
 
 ---
 
-### Alıştırma 6 - Zava Editör Deseni ile Bağlantı
+### Alıştırma 6 - Zava Editör Yaklaşımıyla Bağlantı
 
-Zava Creative Writer’ın Editör ajanına (`zava-creative-writer-local/src/api/agents/editor/editor.py`) bak:
+Zava Creative Writer'ın Editör aracısına geri dönüp bakın (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
 
 ```python
-# Editör, üretimde bir LLM-yargıçtır:
+# The editor is an LLM-as-judge in production:
 {"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}
 ```
 
-Bu, Bölüm 8’in LLM-hakem konseptiyle **aynı kavramdır**, ancak çevrimdışı test takımı yerine üretim hattına gömülüdür. İki desen:
+Bu, **aynı kavramdır** Bölüm 8'deki LLM-as-judge yaklaşımıyla; ancak çevrimdışı bir test paketi yerine üretim işlem hattına gömülüdür. Her iki yaklaşım da:
 
 - Modelden yapılandırılmış JSON çıktısı kullanır.
-- Sistem teklifinde tanımlanmış kalite kriterlerini uygular.
+- Sistem isteminde tanımlanan kalite ölçütlerini uygular.
 - Geçti/kaldı kararı verir.
 
-**Fark:** Editör üretimde çalışır (her istekte). Değerlendirme çerçevesi geliştirirken (teslim etmeden önce).
+**Fark şu::** Editör üretimde çalışır (her istekte). Değerlendirme çerçevesi ise geliştirme sırasında çalışır (yayımlamadan önce).
 
 ---
 
@@ -263,24 +266,31 @@ Bu, Bölüm 8’in LLM-hakem konseptiyle **aynı kavramdır**, ancak çevrimdı�
 
 | Kavram | Çıkarım |
 |---------|----------|
-| **Altın veri setleri** | Test durumlarını erken seç; bunlar AI için gerileme testleridir |
-| **Kurallara dayalı kontroller** | Hızlı, deterministik ve bariz hataları yakalar (uzunluk, anahtar kelimeler, format) |
-| **LLM-hakem** | Aynı yerel modeli kullanarak incelikli kalite puanlaması yapar |
-| **Teklif karşılaştırması** | Aynı test takımıyla birden çok varyant çalıştır, en iyisini seç |
-| **Cihaz üstü avantaj** | Tüm değerlendirmeler yerelde: API maliyeti, oran sınırı, veri dışarı çıkması yok |
-| **Teslim öncesi değerlendirme** | Kalite eşikleri belirle ve değerlendirme puanlarına göre sürümleri kapat |
+| **Altın veri kümeleri** | Test durumlarını erkenden özenle seçin; bunlar yapay zekâ için gerileme testlerinizdir |
+| **Kural tabanlı denetimler** | Hızlı ve deterministiktir; belirgin hataları yakalar (uzunluk, anahtar kelimeler, biçim) |
+| **LLM-as-judge** | Aynı yerel modeli kullanarak incelikli kalite puanlaması |
+| **İstem karşılaştırması** | En iyisini seçmek için aynı test paketinde birden fazla varyant çalıştırın |
+| **Cihaz üzerinde çalışmanın avantajı** | Tüm değerlendirme çalıştırmaları yerel olarak yapılır: API maliyeti yok, hız sınırı yok, veriler makinenizden çıkmaz |
+| **Yayımlamadan önce değerlendirme** | Kalite eşikleri belirleyin ve sürüm yayımlamayı değerlendirme puanlarına bağlayın |
 
 ---
 
 ## Sonraki Adımlar
 
-- **Ölçeklendir**: Altın veri setine daha fazla test durumu ve kategori ekle.
-- **Otomatize et**: Değerlendirmeyi CI/CD hattına entegre et.
-- **Gelişmiş hakemler**: Daha küçük model çıktısını test ederken daha büyük modeli hakem olarak kullan.
-- **Zamana karşı takip et**: Değerlendirme sonuçlarını kaydederek teklif ve model sürümleri arasında karşılaştır.
+- **Ölçeği büyütün**: Altın veri kümenize daha fazla test durumu ve kategori ekleyin.
+- **Otomatikleştirin**: Değerlendirmeyi CI/CD işlem hattınıza entegre edin.
+- **Gelişmiş hakemler**: Daha küçük bir modelin çıktısını sınarken hakem olarak daha büyük bir model kullanın.
+- **Zaman içindeki değişimi izleyin**: İstem ve model sürümleri arasındaki karşılaştırmalar için değerlendirme sonuçlarını kaydedin.
 
 ---
 
 ## Sonraki Laboratuvar
 
-[Part 9: Whisper ile Ses Transkripsiyonu](part9-whisper-voice-transcription.md) bölümüne devam ederek Foundry Local SDK kullanarak cihazda konuşmadan metne dönüştürmeyi keşfedin.
+Şununla devam edin: [Bölüm 9: Whisper ile Ses Dökümü](part9-whisper-voice-transcription.md) Foundry Local SDK'yı kullanarak cihaz üzerinde konuşmayı metne dönüştürmeyi keşfetmek için.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Feragatname**:
+Bu belge, AI çeviri hizmeti [Co-op Translator](https://github.com/Azure/co-op-translator) kullanılarak çevrilmiştir. Doğruluk için çaba sarf etsek de, otomatik çevirilerin hata veya yanlışlık içerebileceğini lütfen unutmayınız. Orijinal belge, kendi dilinde yetkili kaynak olarak kabul edilmelidir. Kritik bilgiler için profesyonel insan çevirisi önerilir. Bu çevirinin kullanımı sonucu ortaya çıkabilecek yanlış anlamalardan veya yanlış yorumlamalardan sorumlu değiliz.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

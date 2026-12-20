@@ -2,59 +2,59 @@
 
 # Część 4: Tworzenie aplikacji RAG z Foundry Local
 
-## Przegląd
+## Omówienie
 
-Duże modele językowe są potężne, ale znają tylko to, co było w ich danych treningowych. **Retrieval-Augmented Generation (RAG)** rozwiązuje to, dostarczając modelowi odpowiedni kontekst w czasie zapytania – pobierany z twoich własnych dokumentów, baz danych lub baz wiedzy.
+Duże modele językowe są potężne, ale znają tylko informacje zawarte w danych treningowych. **Generowanie wspomagane wyszukiwaniem (RAG)** rozwiązuje ten problem, dostarczając modelowi odpowiedni kontekst w chwili zadania pytania — pobrany z własnych dokumentów, baz danych lub baz wiedzy.
 
-W tym laboratorium zbudujesz kompletną pipeline RAG, która działa **w całości na twoim urządzeniu** z użyciem Foundry Local. Bez usług w chmurze, bez baz danych wektorowych, bez API embeddingów – tylko lokalne wyszukiwanie i lokalny model.
+W tym ćwiczeniu laboratoryjnym utworzysz kompletny potok RAG działający **w całości na Twoim urządzeniu** z użyciem Foundry Local. Bez usług chmurowych, baz danych wektorowych i interfejsu API do osadzania — tylko lokalne wyszukiwanie i model lokalny.
 
 ## Cele nauki
 
-Pod koniec tego laboratorium będziesz potrafił:
+Po ukończeniu tego ćwiczenia będziesz umieć:
 
-- Wyjaśnić, czym jest RAG i dlaczego ma znaczenie dla aplikacji AI
-- Zbudować lokalną bazę wiedzy z dokumentów tekstowych
+- Wyjaśnić, czym jest RAG i dlaczego ma znaczenie w zastosowaniach AI
+- Utworzyć lokalną bazę wiedzy z dokumentów tekstowych
 - Zaimplementować prostą funkcję wyszukiwania odpowiedniego kontekstu
-- Skonstruować systemowy prompt, który osadza model na podstawie pobranych faktów
-- Uruchomić pełny proces Retrieve → Augment → Generate na urządzeniu
+- Skomponować prompt systemowy, który ugruntowuje odpowiedź modelu w pobranych faktach
+- Uruchomić na urządzeniu pełny potok Pobierz → Rozszerz → Wygeneruj
 - Zrozumieć kompromisy między prostym wyszukiwaniem słów kluczowych a wyszukiwaniem wektorowym
 
 ---
 
 ## Wymagania wstępne
 
-- Ukończ [Część 3: Korzystanie z Foundry Local SDK i OpenAI](part3-sdk-and-apis.md)
-- Zainstalowany Foundry Local CLI i pobrany model `phi-3.5-mini`
+- Ukończ [Część 3: Korzystanie z pakietu Foundry Local SDK z OpenAI](part3-sdk-and-apis.md)
+- Zainstalowano interfejs wiersza polecenia Foundry Local i `phi-3.5-mini` pobrano model
 
 ---
 
-## Koncepcja: Czym jest RAG?
+## Pojęcie: czym jest RAG?
 
-Bez RAG, LLM może odpowiadać tylko na podstawie danych treningowych – które mogą być nieaktualne, niepełne lub nie zawierać twoich prywatnych informacji:
+Bez RAG model LLM może odpowiadać tylko na podstawie danych treningowych — które mogą być nieaktualne, niekompletne lub nie zawierać prywatnych informacji:
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-Z RAG najpierw **pobierasz** odpowiednie dokumenty, a następnie **rozszerzasz** prompt o ten kontekst przed **wygenerowaniem** odpowiedzi:
+W przypadku RAG najpierw **pobierasz** odpowiednie dokumenty, a następnie **rozszerzasz** prompt o ten kontekst przed **wygenerowaniem** odpowiedzi:
 
-![RAG Pipeline](../../../translated_images/pl/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![Potok RAG](../../../translated_images/pl/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-Kluczowy wniosek: **model nie musi "znać" odpowiedzi; musi przeczytać właściwe dokumenty.**
+Najważniejsza myśl: **model nie musi „znać” odpowiedzi; wystarczy, że przeczyta odpowiednie dokumenty.**
 
 ---
 
-## Ćwiczenia w laboratorium
+## Ćwiczenia laboratoryjne
 
 ### Ćwiczenie 1: Poznaj bazę wiedzy
 
-Otwórz przykład RAG dla swojego języka i przejrzyj bazę wiedzy:
+Otwórz przykład RAG w wybranym języku i zapoznaj się z bazą wiedzy:
 
 <details>
 <summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
 
-Baza wiedzy to prosta lista słowników z polami `title` i `content`:
+Baza wiedzy to prosta lista słowników zawierających pola `title` oraz `content` :
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,18 +73,18 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... więcej wpisów
+    # ... more entries
 ]
 ```
 
-Każdy wpis reprezentuje „fragment” wiedzy – skoncentrowany kawałek informacji na jeden temat.
+Każdy wpis reprezentuje fragment wiedzy — zwięzłą informację dotyczącą jednego tematu.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript: <code>javascript/foundry-local-rag.mjs</code></b></summary>
 
-Baza wiedzy używa tej samej struktury jako tablica obiektów:
+Baza wiedzy ma taką samą strukturę jak tablica obiektów:
 
 ```javascript
 const KNOWLEDGE_BASE = [
@@ -100,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... więcej wpisów
+  // ... more entries
 ];
 ```
 
@@ -109,7 +109,7 @@ const KNOWLEDGE_BASE = [
 <details>
 <summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
 
-Baza wiedzy korzysta z listy nazwanych krotek:
+Baza wiedzy wykorzystuje listę nazwanych krotek:
 
 ```csharp
 private static readonly List<(string Title, string Content)> KnowledgeBase =
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **W prawdziwej aplikacji** baza wiedzy pochodziłaby z plików na dysku, bazy danych, indeksu wyszukiwania lub API. W tym laboratorium używamy listy w pamięci, aby uprościć sprawę.
+> **W rzeczywistej aplikacji**, baza wiedzy pochodziłaby z plików na dysku, bazy danych, indeksu wyszukiwania lub interfejsu API. W tym ćwiczeniu używamy listy przechowywanej w pamięci, aby uprościć przykład.
 
 ---
 
 ### Ćwiczenie 2: Poznaj funkcję wyszukiwania
 
-Krok wyszukiwania znajduje najbardziej istotne fragmenty na podstawie zapytania użytkownika. Ten przykład używa **nawiązania do słów kluczowych** – licząc, ile słów z zapytania pojawia się w każdym fragmencie:
+Etap wyszukiwania znajduje fragmenty najbardziej odpowiednie dla pytania użytkownika. W tym przykładzie użyto **nakładania się słów kluczowych** — zliczania, ile słów z zapytania pojawia się również w poszczególnych fragmentach:
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -203,17 +203,17 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 
 **Jak to działa:**
 1. Podziel zapytanie na pojedyncze słowa
-2. Dla każdego fragmentu wiedzy policz, ile słów zapytania występuje w danym fragmencie
-3. Posortuj według punktacji nakładania (najwyższe na początku)
-4. Zwróć top-k najbardziej trafnych fragmentów
+2. Dla każdego fragmentu wiedzy policz, ile słów z zapytania się w nim pojawia
+3. Posortuj według wyniku nakładania się słów (od najwyższego)
+4. Zwróć k najbardziej odpowiednich fragmentów
 
-> **Kompromis:** Nawiązanie do słów kluczowych jest proste, ale ograniczone; nie rozumie synonimów ani znaczenia. Produkcyjne systemy RAG zwykle korzystają z **wektorów embeddingów** i **bazy danych wektorowej** do wyszukiwania semantycznego. Jednak nawiązanie do słów kluczowych to świetny punkt startowy i nie wymaga dodatkowych zależności.
+> **Kompromis:** Nakładanie się słów kluczowych jest proste, ale ma ograniczenia; nie rozpoznaje synonimów ani znaczenia. W produkcyjnych systemach RAG zazwyczaj używa się **wektorów osadzeń** oraz **wektorowej bazy danych** do wyszukiwania semantycznego. Nakładanie się słów kluczowych to jednak świetny punkt wyjścia, który nie wymaga dodatkowych zależności.
 
 ---
 
 ### Ćwiczenie 3: Poznaj rozszerzony prompt
 
-Pobrany kontekst jest wstrzykiwany do **systemowego promptu** przed wysłaniem do modelu:
+Pobrany kontekst jest wstawiany do **promptu systemowego** przed wysłaniem go do modelu:
 
 ```python
 system_prompt = (
@@ -224,14 +224,14 @@ system_prompt = (
 )
 ```
 
-Kluczowe decyzje projektowe:
-- **„TYLKO informacje podane”** – zapobiega wymyślaniu faktów przez model, które nie znajdują się w kontekście
-- **„Jeśli w kontekście nie ma wystarczającej ilości informacji, powiedz to”** – zachęca do uczciwych odpowiedzi „nie wiem”
-- Kontekst jest umieszczony w komunikacie systemowym, więc kształtuje wszystkie odpowiedzi
+Najważniejsze decyzje projektowe:
+- **"WYŁĄCZNIE informacje podane"** — zapobiega to zmyślaniu przez model faktów, których nie ma w kontekście
+- **"Jeśli kontekst nie zawiera wystarczających informacji, powiedz o tym"** — zachęca to do udzielania szczerych odpowiedzi „Nie wiem”
+- Kontekst jest umieszczany w wiadomości systemowej, dzięki czemu wpływa na wszystkie odpowiedzi
 
 ---
 
-### Ćwiczenie 4: Uruchom pipeline RAG
+### Ćwiczenie 4: Uruchom potok RAG
 
 Uruchom kompletny przykład:
 
@@ -253,10 +253,10 @@ cd csharp
 dotnet run rag
 ```
 
-Powinieneś zobaczyć trzy rzeczy wydrukowane:
-1. **Zadane pytanie**
-2. **Pobrany kontekst** – fragmenty wybrane z bazy wiedzy
-3. **Odpowiedź** – wygenerowaną przez model korzystający tylko z tego kontekstu
+Powinny zostać wyświetlone trzy elementy:
+1. **Zadane pytanie** — pytanie, na które udzielana jest odpowiedź
+2. **Pobrany kontekst** — fragmenty wybrane z bazy wiedzy
+3. **Odpowiedź** — wygenerowana przez model wyłącznie na podstawie tego kontekstu
 
 Przykładowy wynik:
 ```
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-Zauważ, że odpowiedź modelu jest **osadzona** w pobranym kontekście – wspomina tylko fakty z dokumentów bazy wiedzy.
+Zwróć uwagę, że odpowiedź modelu jest **ugruntowana** w pobranym kontekście — zawiera wyłącznie fakty z dokumentów bazy wiedzy.
 
 ---
 
-### Ćwiczenie 5: Eksperymentuj i rozszerzaj
+### Ćwiczenie 5: Eksperymentuj i rozbuduj przykład
 
-Wypróbuj te modyfikacje, aby pogłębić zrozumienie:
+Wypróbuj poniższe modyfikacje, aby lepiej zrozumieć działanie:
 
-1. **Zmień pytanie** – zapytaj o coś, co JEST w bazie wiedzy, a potem o coś, czego NIE MA:
+1. **Zmień pytanie** — zapytaj o coś, co znajduje się w bazie wiedzy, a potem o coś, czego w niej NIE MA:
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← W kontekście
-   question = "How much does Foundry Local cost?"                       # ← Poza kontekstem
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Czy model poprawnie mówi „Nie wiem”, gdy odpowiedź nie znajduje się w kontekście?
+   Czy model prawidłowo odpowiada „Nie wiem”, gdy odpowiedzi nie ma w kontekście?
 
-2. **Dodaj nowy fragment wiedzy** – dopisz nowy wpis do `KNOWLEDGE_BASE`:
+2. **Dodaj nowy fragment wiedzy** — dopisz nowy wpis do `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Teraz zadaj ponownie pytanie o ceny.
+   Teraz ponownie zadaj pytanie o ceny.
 
-3. **Zmień `top_k`** – pobierz więcej lub mniej fragmentów:
+3. **Zmień `top_k`** — pobierz więcej lub mniej fragmentów:
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Więcej kontekstu
-   context_chunks = retrieve(question, top_k=1)  # Mniej kontekstu
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
    Jak ilość kontekstu wpływa na jakość odpowiedzi?
 
-4. **Usuń instrukcję osadzającą** – zmień prompt systemowy na „Jesteś pomocnym asystentem.” i sprawdź, czy model zaczyna wymyślać fakty.
+4. **Usuń instrukcję ugruntowania** — zmień prompt systemowy na zwykłe „Jesteś pomocnym asystentem.” i sprawdź, czy model zacznie zmyślać fakty.
 
 ---
 
-## Głębokie zanurzenie: Optymalizacja RAG dla wydajności na urządzeniu
+## Dogłębnie: optymalizacja RAG pod kątem wydajności na urządzeniu
 
-Uruchamianie RAG na urządzeniu wprowadza ograniczenia, których nie ma w chmurze: ograniczona pamięć RAM, brak dedykowanego GPU (wykonanie CPU/NPU) oraz małe okno kontekstu modelu. Decyzje projektowe poniżej odpowiadają tym ograniczeniom i bazują na wzorcach produkcyjnych lokalnych aplikacji RAG zbudowanych z Foundry Local.
+Uruchamianie RAG na urządzeniu wiąże się z ograniczeniami, których nie ma w chmurze: ograniczona pamięć RAM, brak dedykowanego GPU (CPU/i wykonywanie na NPU), a także niewielkie okno kontekstu modelu. Poniższe decyzje projektowe odnoszą się bezpośrednio do tych ograniczeń i opierają na wzorcach z lokalnych aplikacji RAG klasy produkcyjnej tworzonych przy użyciu Foundry Local.
 
-### Strategia dzielenia na fragmenty: stałej wielkości przesuwane okno
+### Strategia dzielenia na fragmenty: przesuwane okno o stałym rozmiarze
 
-Dzielenie – sposób, w jaki dzielisz dokumenty na kawałki – to jedna z najważniejszych decyzji w każdym systemie RAG. W scenariuszach lokalnych zalecanym punktem startowym jest **stałej wielkości przesuwane okno z nakładką**:
+Dzielenie na fragmenty — czyli rozbijanie dokumentów na mniejsze części — to jedna z decyzji mających największy wpływ na każdy system RAG. W przypadku scenariuszy urządzeniowych zalecanym punktem wyjścia jest **przesuwane okno o stałym rozmiarze z nakładaniem się fragmentów** :
 
-| Parametr | Zalecana wartość | Dlaczego |
-|-----------|------------------|----------|
-| **Rozmiar fragmentu** | ~200 tokenów | Utrzymuje pobrany kontekst zwarty, zostawiając miejsce w oknie kontekstu Phi-3.5 Mini na prompt systemowy, historię rozmowy i wygenerowany wynik |
-| **Nakładka** | ~25 tokenów (12,5%) | Zapobiega utracie informacji na granicach fragmentów – ważne dla procedur i instrukcji krok po kroku |
-| **Tokenizacja** | Podział wg białych znaków | Brak zależności, nie jest potrzebna biblioteka tokenizera. Cały budżet obliczeniowy przeznaczony jest na LLM |
+| Parametr | Zalecana wartość | Uzasadnienie |
+|-----------|------------------|-----|
+| **Rozmiar fragmentu** | ~200 tokenów | Utrzymuje pobrany kontekst w kompaktowej postaci, pozostawiając w oknie kontekstu Phi-3.5 Mini miejsce na prompt systemowy, historię rozmowy i wygenerowany wynik |
+| **Nakładanie się fragmentów** | ~25 tokenów (12.5%) | Zapobiega utracie informacji na granicach fragmentów — jest to ważne w przypadku procedur i instrukcji krok po kroku |
+| **Tokenizacja** | Podział według białych znaków | Brak zależności, nie jest potrzebna biblioteka tokenizatora. Cały budżet obliczeniowy pozostaje do dyspozycji modelu LLM |
 
-Nakładka działa jak przesuwane okno: każdy nowy fragment zaczyna się 25 tokenów przed końcem poprzedniego, więc zdania obejmujące granice fragmentów pojawiają się w obu fragmentach.
+Nakładanie się fragmentów działa jak przesuwane okno: każdy nowy fragment zaczyna się 25 tokenów przed końcem poprzedniego, dlatego zdania rozciągające się na granicach fragmentów pojawiają się w obu fragmentach.
 
 > **Dlaczego nie inne strategie?**
-> - **Dzielenie oparte na zdaniach** daje nieprzewidywalne rozmiary fragmentów; niektóre procedury bezpieczeństwa to pojedyncze długie zdania, które nie podzielą się dobrze
-> - **Dzielenie według sekcji** (na nagłówki `##`) tworzy bardzo różne rozmiary fragmentów – niektóre zbyt małe, inne zbyt duże dla okna modelu
-> - **Dzielenie semantyczne** (na podstawie embeddingów) daje najlepszą jakość wyszukiwania, ale wymaga drugiego modelu w pamięci obok Phi-3.5 Mini – ryzykowne na sprzęcie z 8-16 GB współdzielonej pamięci
+> - **Dzielenie według zdań** daje nieprzewidywalne rozmiary fragmentów; niektóre procedury bezpieczeństwa składają się z jednego długiego zdania, którego nie da się dobrze podzielić
+> - **Dzielenie uwzględniające sekcje** (na podstawie `##` nagłówków) prowadzi do bardzo zróżnicowanych rozmiarów fragmentów — niektóre są za małe, a inne za duże dla okna kontekstu modelu
+> - **Dzielenie semantyczne** (wykrywanie tematów na podstawie osadzeń) zapewnia najlepszą jakość wyszukiwania, ale wymaga drugiego modelu działającego w pamięci obok Phi-3.5 Mini — co jest ryzykowne na sprzęcie ze współdzieloną pamięcią 8–16 GB
 
-### Ulepszanie wyszukiwania: wektory TF-IDF
+### Lepsze wyszukiwanie: wektory TF-IDF
 
-Podejście z nawiązywaniem do słów kluczowych w tym laboratorium działa, ale jeśli chcesz lepszego wyszukiwania bez dodawania modelu embeddingów, **TF-IDF (Term Frequency-Inverse Document Frequency)** to doskonały kompromis:
+Zastosowane w tym ćwiczeniu podejście polegające na nakładaniu się słów kluczowych działa, ale jeśli chcesz poprawić wyszukiwanie bez dodawania modelu osadzeń, **TF-IDF (częstotliwość terminu i odwrotna częstotliwość dokumentu)** to doskonałe rozwiązanie pośrednie:
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,105 +343,112 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-TF-IDF zamienia każdy fragment na wektor numeryczny bazujący na tym, jak ważne jest każde słowo w tym fragmencie *względem wszystkich fragmentów*. W czasie zapytania pytanie jest wektoryzowane tak samo i porównywane za pomocą podobieństwa cosinusowego. Możesz to zaimplementować za pomocą SQLite i czystego JavaScript/Pythona – bez bazy danych wektorowej, bez API embeddingów.
+TF-IDF przekształca każdy fragment w wektor liczbowy, zależny od tego, jak ważne jest każde słowo w tym fragmencie *względem wszystkich fragmentów*. W chwili zadania pytania jest ono wektoryzowane w ten sam sposób i porównywane przy użyciu podobieństwa cosinusowego. Można to zaimplementować w SQLite i czystym JavaScripcie/lub Pythonie — bez wektorowej bazy danych i interfejsu API do osadzania.
 
-> **Wydajność:** Wyszukiwanie podobieństwa cosinusowego TF-IDF na fragmentach stałej wielkości osiąga zazwyczaj **~1ms czasu wyszukiwania**, w porównaniu do 100-500ms gdy pytanie koduje model embeddingów. Wszystkie 20+ dokumentów można podzielić i zaindeksować w mniej niż sekundę.
+> **Wydajność:** Podobieństwo cosinusowe TF-IDF dla fragmentów o stałym rozmiarze zwykle zapewnia **~wyszukiwanie w 1 ms**, w porównaniu z ~100–500 ms, gdy model osadzeń koduje każde zapytanie. Ponad 20 dokumentów można podzielić na fragmenty i zaindeksować w mniej niż sekundę.
 
-### Tryb Edge/Compact dla ograniczonych urządzeń
+### Edge/Tryb kompaktowy dla urządzeń o ograniczonych zasobach
 
-Na bardzo ograniczonym sprzęcie (starsze laptopy, tablety, urządzenia terenowe) można zmniejszyć zużycie zasobów, skracając trzy parametry:
+W przypadku działania na urządzeniach o bardzo ograniczonych zasobach (starszych laptopach, tabletach i urządzeniach terenowych)można zmniejszyć zużycie zasobów, dostosowując trzy parametry:
 
-| Ustawienie | Tryb standardowy | Tryb Edge/Compact |
-|------------|------------------|-------------------|
+| Ustawienie | Tryb standardowy | Edge/Tryb kompaktowy |
+|---------|--------------|-------------------|
 | **Prompt systemowy** | ~300 tokenów | ~80 tokenów |
 | **Maksymalna liczba tokenów wyjściowych** | 1024 | 512 |
 | **Pobrane fragmenty (top-k)** | 5 | 3 |
 
-Mniej pobranych fragmentów oznacza mniej kontekstu do przetworzenia przez model, co redukuje opóźnienia i obciążenie pamięci. Krótszy prompt systemowy uwalnia więcej miejsca w oknie kontekstu na faktyczną odpowiedź. Ten kompromis jest wart zachodu na urządzeniach, gdzie każdy token okna kontekstu się liczy.
+Mniejsza liczba pobranych fragmentów oznacza mniej kontekstu do przetworzenia przez model, co zmniejsza opóźnienie i obciążenie pamięci. Krótszy prompt systemowy pozostawia większą część okna kontekstu na właściwą odpowiedź. Taki kompromis warto zaakceptować na urządzeniach, na których liczy się każdy token okna kontekstu.
 
 ### Jeden model w pamięci
 
-Jedna z najważniejszych zasad lokalnego RAG: **ładować tylko jeden model**. Jeśli używasz modelu embeddingów do wyszukiwania *i* modelu językowego do generacji, dzielisz ograniczone zasoby NPU/RAM między dwa modele. Lekka metoda wyszukiwania (nawiązanie do słów kluczowych, TF-IDF) tego całkowicie unika:
+Jedna z najważniejszych zasad dotyczących RAG działającego na urządzeniu: **w pamięci powinien być załadowany tylko jeden model**. Jeśli do wyszukiwania używasz modelu osadzeń *a* do generowania modelu językowego, dzielisz ograniczone zasoby NPU/i pamięci RAM między dwa modele. Lekkie wyszukiwanie (przez nakładanie się słów kluczowych lub TF-IDF) całkowicie eliminuje ten problem:
 
-- Brak modelu embeddingów konkurującego z LLM o pamięć
-- Szybsze uruchomienie – tylko jeden model do załadowania
-- Przewidywalne zużycie pamięci – LLM wykorzystuje wszystkie dostępne zasoby
-- Działa na maszynach z już 8 GB RAM
+- Żaden model osadzeń nie konkuruje z modelem LLM o pamięć
+- Szybsze uruchamianie — do załadowania jest tylko jeden model
+- Przewidywalne zużycie pamięci — model LLM otrzymuje wszystkie dostępne zasoby
+- Działa na komputerach z zaledwie 8 GB pamięci RAM
 
-### SQLite jako lokalny magazyn wektorowy
+### SQLite jako lokalny magazyn wektorów
 
-Dla małych i średnich zbiorów dokumentów (setki do niskich tysięcy fragmentów), **SQLite jest na tyle szybki**, że można wykonać brutalne porównanie podobieństwa cosinusowego i nie wymaga żadnej infrastruktury:
+W przypadku małych i średnich zbiorów dokumentów (od setek do kilku tysięcy fragmentów), **SQLite jest wystarczająco szybkie** do wyszukiwania podobieństwa cosinusowego metodą brute force i nie wymaga żadnej infrastruktury:
 
-- Pojedynczy plik `.db` na dysku – bez procesu serwera, bez konfiguracji
-- Dostępny w każdym głównym środowisku językowym (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
-- Przechowuje fragmenty dokumentów wraz z wektorami TF-IDF w jednej tabeli
-- Nie potrzebujesz Pinecone, Qdrant, Chroma ani FAISS na tym poziomie skali
+- Pojedynczy `.db` plik na dysku — bez procesu serwera i konfiguracji
+- Dostępne w każdym głównym środowisku uruchomieniowym języka (Python `sqlite3`, Node.js `better-sqlite3`i .NET `Microsoft.Data.Sqlite`)
+- Przechowuje fragmenty dokumentów i ich wektory TF-IDF w jednej tabeli
+- Przy tej skali nie trzeba korzystać z Pinecone, Qdrant, Chroma ani FAISS
 
 ### Podsumowanie wydajności
 
-Te decyzje projektowe razem pozwalają na responsywny RAG na sprzęcie konsumenckim:
+Te wybory projektowe zapewniają sprawne działanie RAG na sprzęcie konsumenckim:
 
-| Metryka | Wydajność na urządzeniu |
-|---------|-------------------------|
-| **Opóźnienie wyszukiwania** | ~1ms (TF-IDF) do ~5ms (nawiązanie do słów kluczowych) |
-| **Szybkość przetwarzania** | 20 dokumentów podzielonych i zaindeksowanych w < 1 sekundy |
-| **Modele w pamięci** | 1 (tylko LLM – bez modelu embeddingów) |
-| **Nadwyżka miejsca na dysku** | < 1 MB dla fragmentów + wektorów w SQLite |
-| **Zimny start** | Jedno ładowanie modelu, brak startu środowiska embeddingów |
-| **Minimalne wymagania sprzętowe** | 8 GB RAM, tylko CPU (bez GPU) |
+| Wskaźnik | Wydajność na urządzeniu |
+|--------|----------------------|
+| **Opóźnienie wyszukiwania** | ~1 ms (TF-IDF) do ~5 ms (nakładanie się słów kluczowych) |
+| **Szybkość indeksowania** | 20 dokumentów podzielonych na fragmenty i zaindeksowanych w < 1 sekundę |
+| **Modele w pamięci** | 1 (Tylko model LLM — bez modelu osadzeń) |
+| **Narzut pamięciowy** | < 1 MB na fragmenty i wektory w SQLite |
+| **Zimny start** | Załadowanie jednego modelu, bez uruchamiania środowiska modelu osadzeń |
+| **Minimalne wymagania sprzętowe** | 8 GB pamięci RAM, tylko CPU (bez wymaganego GPU) |
 
-> **Kiedy uaktualnić:** Jeśli skalujesz się do setek długich dokumentów, mieszanego typu treści (tabele, kod, proza), lub potrzebujesz semantycznego rozumienia zapytań, rozważ dodanie modelu embeddingów i przejście do wyszukiwania podobieństwa wektorowego. Dla większości lokalnych zastosowań z wyselekcjonowanymi dokumentami TF-IDF + SQLite daje świetne wyniki przy minimalnych zasobach.
+> **Kiedy warto przejść na bardziej zaawansowane rozwiązanie:** Jeśli zbiór obejmuje setki długich dokumentów i różne typy treści (tabele, kod, tekst)lub wymaga semantycznego rozumienia zapytań, rozważ dodanie modelu osadzeń i przejście na wyszukiwanie przez podobieństwo wektorowe. W większości przypadków użycia na urządzeniu, które dotyczą skoncentrowanych zbiorów dokumentów, TF-IDF + SQLite zapewnia doskonałe wyniki przy minimalnym zużyciu zasobów.
 
 ---
 
-## Kluczowe pojęcia
+## Najważniejsze pojęcia
 
 | Pojęcie | Opis |
-|---------|-------|
-| **Retrieval (wyszukiwanie)** | Znajdowanie odpowiednich dokumentów w bazie wiedzy na podstawie zapytania użytkownika |
-| **Augmentation (rozszerzenie)** | Wstawianie pobranych dokumentów do promptu jako kontekst |
-| **Generation (generacja)** | LLM tworzy odpowiedź osadzoną w dostarczonym kontekście |
-| **Chunking (dzielenie na fragmenty)** | Dzielenie dużych dokumentów na mniejsze, skupione części |
-| **Grounding (osadzanie)** | Ograniczanie modelu do korzystania tylko z dostarczonego kontekstu (zmniejsza halucynacje) |
-| **Top-k** | Liczba najbardziej trafnych fragmentów do pobrania |
+|---------|-------------|
+| **Wyszukiwanie** | Znajdowanie odpowiednich dokumentów w bazie wiedzy na podstawie zapytania użytkownika |
+| **Rozszerzanie** | Wstawianie pobranych dokumentów do promptu jako kontekstu |
+| **Generowanie** | Model LLM tworzy odpowiedź ugruntowaną w podanym kontekście |
+| **Dzielenie na fragmenty** | Rozbijanie dużych dokumentów na mniejsze, skoncentrowane części |
+| **Ugruntowanie** | Ograniczenie modelu do korzystania wyłącznie z podanego kontekstu (zmniejsza liczbę halucynacji) |
+| **Top-k** | Liczba najbardziej odpowiednich fragmentów do pobrania |
 
 ---
 
-## RAG w produkcji vs. to laboratorium
+## RAG w produkcji a to ćwiczenie
 
-| Aspekt | To laboratorium | Optymalizacja na urządzeniu | Produkcja w chmurze |
-|--------|-----------------|----------------------------|---------------------|
-| **Baza wiedzy** | Lista w pamięci | Pliki na dysku, SQLite | Baza danych, indeks wyszukiwania |
-| **Wyszukiwanie** | Nawiązywanie do słów kluczowych | TF-IDF + podobieństwo cosinusowe | Wektory embeddingów + wyszukiwanie podobieństwa |
-| **Embeddingi** | Nie są potrzebne | Nie są potrzebne – wektory TF-IDF | Model embeddingów (lokalny lub w chmurze) |
-| **Magazyn wektorów** | Nie jest potrzebny | SQLite (pojedynczy plik `.db`) | FAISS, Chroma, Azure AI Search itp. |
-| **Dzielenie na fragmenty** | Ręczne | Stałej wielkości przesuwane okno (~200 tokenów, 25-tokenowa nakładka) | Semantyczne lub rekurencyjne dzielenie |
-| **Modele w pamięci** | 1 (LLM) | 1 (LLM) | 2+ (embedding + LLM) |
-| **Opóźnienie pobierania** | ~5ms | ~1ms | ~100-500ms |
+| Aspekt | To ćwiczenie | Optymalizacja pod kątem urządzenia | Produkcja w chmurze |
+|--------|----------|--------------------|-----------------|
+| **Baza wiedzy** | Lista przechowywana w pamięci | Pliki na dysku, SQLite | Baza danych, indeks wyszukiwania |
+| **Wyszukiwanie** | Nakładanie się słów kluczowych | TF-IDF + podobieństwo cosinusowe | Osadzenia wektorowe + wyszukiwanie podobieństwa |
+| **Osadzenia** | Nie są potrzebne | Brak — wektory TF-IDF | Model osadzeń (lokalny lub chmurowy) |
+| **Magazyn wektorów** | Nie jest potrzebny | SQLite (pojedynczy `.db` plik) | FAISS, Chroma, Azure AI Search itp. |
+| **Dzielenie na fragmenty** | Ręczne | Przesuwane okno o stałym rozmiarze (~200 tokenów, nakładanie 25 tokenów) | Dzielenie semantyczne lub rekurencyjne |
+| **Modele w pamięci** | 1 (Model LLM) | 1 (Model LLM) | 2+ (model osadzeń + model LLM) |
+| **Opóźnienie pobierania** | ~5 ms | ~1 ms | ~100–500 ms |
 | **Skala** | 5 dokumentów | Setki dokumentów | Miliony dokumentów |
 
-Wzorce, których się tutaj uczysz (pobieranie, wzbogacanie, generowanie), są takie same na każdą skalę. Metoda pobierania się poprawia, ale ogólna architektura pozostaje identyczna. Środkowa kolumna pokazuje, co jest możliwe do osiągnięcia na urządzeniu za pomocą lekkich technik, często stanowiąc złoty środek dla lokalnych aplikacji, gdzie wymieniasz skalę chmurową na prywatność, możliwość pracy offline i zerowe opóźnienie w dostępie do usług zewnętrznych.
+Wzorce, których się tutaj uczysz (pobieranie, wzbogacanie, generowanie) są takie same niezależnie od skali. Metoda pobierania może być lepsza, ale ogólna architektura pozostaje identyczna. Środkowa kolumna pokazuje, co można osiągnąć na urządzeniu przy użyciu lekkich technik — często jest to optymalny wybór dla aplikacji lokalnych, w których w zamian za prywatność, możliwość pracy offline i zerowe opóźnienia w połączeniach z usługami zewnętrznymi rezygnuje się ze skali chmury.
 
 ---
 
 ## Najważniejsze wnioski
 
-| Pojęcie | Czego się nauczyłeś |
-|---------|---------------------|
-| Wzorzec RAG | Pobieranie + Wzbogacanie + Generowanie: daj modelowi odpowiedni kontekst, a będzie mógł odpowiadać na pytania dotyczące twoich danych |
-| Na urządzeniu | Wszystko działa lokalnie, bez usług chmurowych API ani subskrypcji baz wektorowych |
-| Instrukcje powiązania | Ograniczenia w promptach systemowych są kluczowe, by zapobiec halucynacjom |
-| Nakładanie słów kluczowych | Prosty, ale skuteczny punkt wyjścia do pobierania |
-| TF-IDF + SQLite | Lekka droga rozwoju, która utrzymuje pobieranie poniżej 1ms bez modelu osadzania |
-| Jeden model w pamięci | Unikaj ładowania modelu osadzania razem z LLM na sprzęcie o ograniczonych zasobach |
-| Rozmiar fragmentu | Około 200 tokenów z nakładką równoważy precyzję pobierania i efektywność okna kontekstowego |
-| Tryb Edge/kompaktowy | Używaj mniej fragmentów i krótszych promptów dla bardzo ograniczonych urządzeń |
-| Wzorzec uniwersalny | Ta sama architektura RAG działa dla dowolnego źródła danych: dokumentów, baz danych, API lub wiki |
+| Pojęcie | Czego się nauczysz |
+|---------|------------------|
+| Wzorzec RAG | Pobieranie + wzbogacanie + generowanie: zapewnij modelowi odpowiedni kontekst, a będzie w stanie odpowiadać na pytania dotyczące Twoich danych |
+| Na urządzeniu | Wszystko działa lokalnie, bez interfejsów API chmury i subskrypcji bazy danych wektorów |
+| Instrukcje ugruntowujące | Ograniczenia w komunikacie systemowym mają kluczowe znaczenie, aby zapobiegać halucynacjom |
+| Nakładanie się słów kluczowych | Prosty, ale skuteczny punkt wyjścia do pobierania |
+| TF-IDF + SQLite | Lekka ścieżka ulepszeń, która pozwala utrzymać pobieranie poniżej 1 ms bez modelu osadzeń |
+| Jeden model w pamięci | Unikaj jednoczesnego ładowania modelu osadzeń i LLM na sprzęcie o ograniczonych zasobach |
+| Rozmiar fragmentu | Około 200 tokenów z nakładaniem się fragmentów zapewnia równowagę między precyzją pobierania a efektywnym wykorzystaniem okna kontekstu |
+| Edge/tryb kompaktowy | W przypadku urządzeń o bardzo ograniczonych zasobach używaj mniejszej liczby fragmentów i krótszych promptów |
+| Uniwersalny wzorzec | Ta sama architektura RAG działa z dowolnym źródłem danych: dokumentami, bazami danych, interfejsami API lub wiki |
 
-> **Chcesz zobaczyć pełną aplikację RAG działającą na urządzeniu?** Sprawdź [Gas Field Local RAG](https://github.com/leestott/local-rag), produkcyjnego agenta RAG offline zbudowanego z Foundry Local i Phi-3.5 Mini, który demonstruje te wzorce optymalizacji na rzeczywistym zestawie dokumentów.
+> **Chcesz zobaczyć kompletną aplikację RAG działającą na urządzeniu?** Zobacz [Gas Field Local RAG](https://github.com/leestott/local-rag), agenta RAG działającego offline, stworzonego z myślą o środowisku produkcyjnym, wykorzystującego Foundry Local i Phi-3.5 Mini, który demonstruje te wzorce optymalizacji na rzeczywistym zbiorze dokumentów.
 
 ---
 
 ## Kolejne kroki
 
-Kontynuuj do [Części 5: Budowanie agentów AI](part5-single-agents.md), aby nauczyć się, jak tworzyć inteligentnych agentów z osobowościami, instrukcjami i rozmowami wieloetapowymi przy użyciu Microsoft Agent Framework.
+Przejdź do [Części 5: Tworzenie agentów AI](part5-single-agents.md) , aby dowiedzieć się, jak tworzyć inteligentnych agentów z osobowościami, instrukcjami i wieloetapowymi konwersacjami przy użyciu Microsoft Agent Framework.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Zastrzeżenie**:
+Niniejszy dokument został przetłumaczony za pomocą usługi tłumaczenia AI [Co-op Translator](https://github.com/Azure/co-op-translator). Choć dążymy do dokładności, prosimy pamiętać, że automatyczne tłumaczenia mogą zawierać błędy lub niedokładności. Oryginalny dokument w jego języku źródłowym należy uznawać za autorytatywne źródło. W przypadku informacji krytycznych zalecane jest skorzystanie z profesjonalnego tłumaczenia wykonanego przez człowieka. Nie ponosimy odpowiedzialności za jakiekolwiek nieporozumienia lub błędne interpretacje wynikające z użycia tego tłumaczenia.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

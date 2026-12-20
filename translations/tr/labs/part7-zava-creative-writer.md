@@ -1,81 +1,89 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Bölüm 7: Zava Yaratıcı Yazar - Kapanış Uygulaması
+# Bölüm 7: Zava Yaratıcı Yazar - Bitirme Uygulaması
 
-> **Hedef:** Foundry Local ile tamamen cihazınızda çalışan, dört uzmanlaşmış ajanın iş birliğiyle Zava Retail DIY için dergi kalitesinde makaleler üreten üretim tarzı çoklu ajan uygulamasını keşfedin.
+> **Amaç:** Zava Retail DIY için makaleler hazırlamak üzere dört uzmanlaşmış ajanın iş birliği yaptığı çok ajanlı bir uygulamayı yerel bir modelle keşfedin.
 
-Bu atölyenin **kapanış laboratuvarı**dır. Öğrendiğiniz her şeyi bir araya getirir - SDK entegrasyonu (Bölüm 3), yerel veriden getirme (Bölüm 4), ajan kişilikleri (Bölüm 5) ve çoklu ajan orkestrasyonu (Bölüm 6) - tamamen **Python**, **JavaScript** ve **C#** dillerinde kullanılabilen tam bir uygulamaya dönüştürür.
+Bu, **atölyenin bitirme laboratuvarıdır** . Öğrendiklerinizi bir araya getirir: SDK entegrasyonu (Bölüm 3), yerel verilerden bilgi getirme (Bölüm 4), ajan kişilikleri (Bölüm 5), ve çok ajanlı orkestrasyon (Bölüm 6) — tümü şu dillerde kullanılabilen eksiksiz bir uygulamada **Python**, **JavaScript**, ve **C#**.
 
 ---
 
 ## Keşfedecekleriniz
 
-| Kavram | Zava Yazar içinde Nerede |
+| Kavram | Zava Writer'daki yeri |
 |---------|----------------------------|
-| 4 adımlı model yükleme | Ortak konfigürasyon modülü Foundry Local'ı başlatır |
-| RAG tarzı getirme | Ürün ajanı yerel kataloğu arar |
-| Ajan Uzmanlığı | 4 farklı sistem istemine sahip ajans |
-| Akış halinde çıktı | Yazar gerçek zamanlı token üretir |
-| Yapılandırılmış devralmalar | Araştırmacı → JSON, Editör → JSON kararı |
-| Geri bildirim döngüleri | Editör yeniden yürütmeyi tetikleyebilir (max 2 deneme) |
+| Model hazırlama | Paylaşılan yapılandırma yerel bir modeli seçer, indirir ve yükler |
+| RAG tarzı bilgi getirme | Ürün ajanı yerel bir katalogda arama yapar |
+| Ajan uzmanlaşması | Farklı sistem istemlerine sahip 4 ajan |
+| Akış çıktısı | Yazar gerçek zamanlı olarak belirteçler üretir |
+| Yapılandırılmış devirler | Araştırmacı → JSON, Editör → JSON kararı |
+| Geri bildirim döngüleri | Editör en fazla iki düzeltme isteyebilir |
 
 ---
 
 ## Mimari
 
-Zava Yaratıcı Yazar, **değerlendirici tarafından yönlendirilen geribildirimli ardışık bir iş akışı** kullanır. Üç dildeki implementasyon aynı mimariye sahiptir:
+Zava Yaratıcı Yazar, **değerlendirici odaklı geri bildirim içeren sıralı bir işlem hattı kullanır**. Üç dildeki uygulama da aynı mimariyi izler:
 
-![Zava Creative Writer Architecture](../../../translated_images/tr/part7-zava-architecture.6abd0d700b667bf6.webp)
+![Zava Yaratıcı Yazar Mimarisi](../../../translated_images/tr/part7-zava-architecture.6abd0d700b667bf6.webp)
 
 ### Dört Ajan
 
 | Ajan | Girdi | Çıktı | Amaç |
 |-------|-------|--------|---------|
-| **Araştırmacı** | Konu + isteğe bağlı geribildirim | `{"web": [{url, name, description}, ...]}` | LLM ile arka plan araştırması toplar |
-| **Ürün Arama** | Ürün bağlamı dizesi | Eşleşen ürün listesi | LLM tarafından oluşturulan sorgular + yerel katalogda anahtar kelime araması |
-| **Yazar** | Araştırma + ürünler + görev + geribildirim | Akış halinde makale metni (`---` ile bölünür) | Gerçek zamanlı dergi kalitesinde makale taslağı hazırlar |
-| **Editör** | Makale + yazarın kendi geribildirimi | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Kaliteyi inceler, gerekirse yeniden denemeyi tetikler |
+| **Araştırmacı** | Konu + isteğe bağlı geri bildirim | `{"web": [{url, name, description}, ...]}` | LLM aracılığıyla arka plan araştırması yapar |
+| **Ürün Arama** | Ürün bağlamı dizisi | Eşleşen ürünlerin listesi | LLM tarafından oluşturulan sorgular + yerel katalogda anahtar kelime araması |
+| **Yazar** | Araştırma + ürünler + görev + geri bildirim | Akış hâlinde makale metni (şu noktadan bölünür: `---`) | Gerçek zamanlı olarak dergi kalitesinde bir makale taslağı hazırlar |
+| **Editör** | Makale + yazarın öz geri bildirimi | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Kaliteyi inceler, gerekirse yeniden denemeyi başlatır |
 
-### İş Akışı
+### İşlem Hattı Akışı
 
-1. **Araştırmacı** konu alır ve yapılandırılmış araştırma notları üretir (JSON)
-2. **Ürün Arama** LLM tarafından oluşturulan arama terimlerini kullanarak yerel ürün kataloğunu sorgular
-3. **Yazar** araştırma + ürünler + görevi birleştirerek makaleyi akış halinde oluşturur, `---` ayırıcıdan sonra kendi geribildirimini ekler
-4. **Editör** makaleyi inceler ve JSON kararı döner:
-   - `"accept"` → iş akışı tamamlanır
-   - `"revise"` → geribildirim Araştırmacı ve Yazara gönderilir (max 2 deneme)
+1. **Araştırmacı** konuyu alır ve yapılandırılmış araştırma notları üretir (JSON)
+2. **Ürün Arama** LLM tarafından oluşturulan arama terimlerini kullanarak yerel ürün kataloğunda sorgulama yapar
+3. **Yazar** araştırmayı + ürünleri + görevi birleştirerek akış hâlinde bir makale oluşturur ve öz geri bildirimi bir `---` ayırıcıdan
+4. **Editör** makaleyi inceler ve bir JSON kararı döndürür:
+   - `"accept"` → işlem hattı tamamlanır
+   - `"revise"` → geri bildirim Araştırmacı ve Yazara gönderilir (en fazla 2 yeniden deneme)
+
+> **Önemli:** Araştırmacı, modeli kullanarak notlar oluşturur; web'de arama yapmaz veya kaynakları doğrulamaz. Bir makaleyi kullanmadan önce tüm olguları ve alıntıları kontrol edin. Editörün kararı da model tarafından oluşturulur ve kaliteyi garanti etmez.
+
+Editör geçersiz JSON veya tanınmayan bir karar döndürürse, işlem hattı makaleyi kabul edilmiş saymak yerine hata bildirir.
 
 ---
 
-## Gereksinimler
+## Önkoşullar
 
-- [Bölüm 6: Çoklu Ajan İş Akışları](part6-multi-agent-workflows.md) tamamlanmış olmalı
-- Foundry Local CLI kurulmuş ve `phi-3.5-mini` modeli indirilmiş olmalı
+- Tamamlayın: [Bölüm 6: Çok Ajanlı İş Akışları](part6-multi-agent-workflows.md)
+- Desteklenen bir cihaz ve şu öğe için yeterli disk alanı: `phi-3.5-mini` örneklerin gerekirse indirdiği model
+- Python hizmeti için Python 3.11–3.14; JavaScript için Node.js 22 veya üzeri; ya da C için .NET 10 SDK#
 
 ---
 
 ## Alıştırmalar
 
-### Alıştırma 1 - Zava Yaratıcı Yazarı Çalıştırın
+### Alıştırma 1 - Zava Yaratıcı Yazar'ı Çalıştırma
 
-Dil seçin ve uygulamayı çalıştırın:
+Dilinizi seçin ve uygulamayı çalıştırın:
 
 <details>
-<summary><strong>🐍 Python - FastAPI Web Servisi</strong></summary>
+<summary><strong>🐍 Python - FastAPI Web Hizmeti</strong></summary>
 
-Python versiyonu bir **web servisi** olarak REST API sunar, üretim tipi arka uç geliştirmenin nasıl yapıldığını gösterir.
+Python sürümü yerel bir **web hizmeti** olarak çalışır ve REST API sunar. Bu, atölye amaçlı bir örnektir; üretim ortamı için güçlendirilmiş bir arka uç değildir.
 
-**Kurulum:**
+**Kurulum (macOS/Linux):**
 ```bash
 cd zava-creative-writer-local/src/api
 python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
 source venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-pip install -r requirements.txt
+**Kurulum (Windows PowerShell):**
+```powershell
+cd zava-creative-writer-local\src\api
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 **Çalıştırma:**
@@ -83,9 +91,9 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-**Test:**
+**Başka bir terminalden test edin (bash):**
 ```bash
-curl -X POST http://localhost:8000/api/article \
+curl --no-buffer -X POST http://localhost:8000/api/article \
   -H "Content-Type: application/json" \
   -d '{
     "research": "DIY home improvement trends",
@@ -94,14 +102,24 @@ curl -X POST http://localhost:8000/api/article \
   }'
 ```
 
-Yanıt, her ajanın ilerlemesini gösteren satır sonu ayrılmış JSON mesajları olarak akış halinde döner.
+**Başka bir terminalden test edin (PowerShell):**
+```powershell
+$body = @{
+    research = "DIY home improvement trends"
+    products = "power tools and paints"
+    assignment = "Write an article about weekend renovation projects for DIY enthusiasts"
+} | ConvertTo-Json
+Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/article -ContentType "application/json" -Body $body
+```
+
+Uç nokta `text/event-stream` tanımlar; ancak Sunucu Tarafından Gönderilen Olaylar yerine satır sonlarıyla ayrılmış JSON üretir. PowerShell yanıtı arabelleğe alabilir. Editör düzeltmeleri ve son değerlendirme kayıtlarının her biri ayrı bir JSON satırında görünür.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript - Node.js CLI</strong></summary>
 
-JavaScript versiyonu bir **CLI uygulaması** olarak çalışır, ajan ilerlemeleri ve makaleyi doğrudan konsola yazdırır.
+JavaScript sürümü bir **CLI uygulaması**, olarak çalışır ve ajan ilerlemesini ve makaleyi doğrudan konsola yazdırır.
 
 **Kurulum:**
 ```bash
@@ -114,18 +132,18 @@ npm install
 node main.mjs
 ```
 
-Şunları göreceksiniz:
-1. Foundry Local model yüklemesi (indirme varsa ilerleme çubuğu ile)
-2. Her ajanın sırasıyla yürütülmesi ve durum mesajları
-3. Konsola gerçek zamanlı makale akışı
-4. Editörün kabul/revizyon kararı
+Şunları görürsünüz:
+1. Foundry Local modelinin indirilme ve yüklenme durumu
+2. Durum iletileriyle sırayla çalışan her ajan
+3. Konsola gerçek zamanlı olarak akıtılan makale
+4. Editörün kabul/veya düzeltme kararı
 
 </details>
 
 <details>
 <summary><strong>💜 C# - .NET Konsol Uygulaması</strong></summary>
 
-C# versiyonu aynı iş akışına ve akış şeklinde çıktı üretimine sahip bir **.NET konsol uygulaması**dır.
+C# sürümü bir **..NET konsol uygulaması** olarak aynı işlem hattı ve akış çıktısıyla çalışır.
 
 **Kurulum:**
 ```bash
@@ -138,81 +156,74 @@ dotnet restore
 dotnet run
 ```
 
-JavaScript versiyonuyla aynı çıktı kalıbı - ajan durum mesajları, akış halinde makale ve editör kararı.
+JavaScript sürümüyle aynı çıktı düzeni: ajan durum iletileri, akış hâlinde makale ve editör kararı.
 
 </details>
 
 ---
 
-### Alıştırma 2 - Kod Yapısını İnceleyin
+### Alıştırma 2 - Kod Yapısını İnceleme
 
-Her dilin uygulaması aynı mantıksal bileşenlere sahiptir. Yapıları karşılaştırın:
+Her dil uygulaması aynı mantıksal bileşenlere sahiptir. Yapıları karşılaştırın:
 
 **Python** (`src/api/`):
 | Dosya | Amaç |
 |------|---------|
-| `foundry_config.py` | Ortak Foundry Local yöneticisi, model ve istemci (4 adımlı başlatma) |
-| `orchestrator.py` | İş akışı koordinasyonu ve geribildirim döngüsü |
+| `foundry_config.py` | Paylaşılan Foundry Local yöneticisi, model ve istemci |
+| `orchestrator.py` | Geri bildirim döngüsüyle işlem hattı koordinasyonu |
 | `main.py` | FastAPI uç noktaları (`POST /api/article`) |
-| `agents/researcher/researcher.py` | LLM tabanlı araştırma ve JSON çıktı |
-| `agents/product/product.py` | LLM oluşturmalı sorgular + anahtar kelime araması |
-| `agents/writer/writer.py` | Akış halinde makale üretimi |
-| `agents/editor/editor.py` | JSON tabanlı kabul/revizyon kararı |
+| `agents/researcher/researcher.py` | JSON çıktılı LLM tabanlı araştırma |
+| `agents/product/product.py` | LLM tarafından oluşturulan sorgular + anahtar kelime araması |
+| `agents/writer/writer.py` | Akış hâlinde makale oluşturma |
+| `agents/editor/editor.py` | JSON tabanlı kabul/veya düzeltme kararı |
 
 **JavaScript** (`src/javascript/`):
 | Dosya | Amaç |
 |------|---------|
-| `foundryConfig.mjs` | Ortak Foundry Local konfigürasyonu (ilerleme çubuğu ile 4 adımlı başlatma) |
-| `main.mjs` | Orkestratör + CLI giriş noktası |
+| `foundryConfig.mjs` | Paylaşılan Foundry Local yapılandırması ve indirme durumu |
+| `main.mjs` | Düzenleyici + CLI giriş noktası |
 | `researcher.mjs` | LLM tabanlı araştırma ajanı |
 | `product.mjs` | LLM sorgu oluşturma + anahtar kelime araması |
-| `writer.mjs` | Akış halinde makale üretimi (async generator) |
-| `editor.mjs` | JSON kabul/revizyon kararı |
-| `products.mjs` | Ürün katalog verisi |
+| `writer.mjs` | Akış hâlinde makale oluşturma (async generator) |
+| `editor.mjs` | JSON kabul/veya düzeltme kararı |
+| `products.mjs` | Ürün kataloğu verileri |
 
 **C#** (`src/csharp/`):
 | Dosya | Amaç |
 |------|---------|
-| `Program.cs` | Tam iş akışı: model yükleme, ajanlar, orkestratör, geribildirim döngüsü |
-| `ZavaCreativeWriter.csproj` | Foundry Local + OpenAI paketleri içeren .NET 9 projesi |
+| `Program.cs` | Eksiksiz işlem hattı: model yükleme, ajanlar, düzenleyici, geri bildirim döngüsü |
+| `ZavaCreativeWriter.csproj` | Foundry Local + OpenAI paketlerini kullanan .NET 10 projesi |
 
-> **Tasarım notu:** Python her ajanı kendi dosya/dizininde tutar (büyük ekipler için iyi). JavaScript ajan başına bir modül kullanır (orta ölçek projeler için uygun). C# her şeyi tek dosyada yerel fonksiyonlarla tutar (kendi içinde örnekler için iyi). Üretimde, ekibinizin alışkanlıklarına uygun deseni seçin.
+> **Tasarım notu:** Python, her ajanı ayrı bir/dizine (yerleştirir; bu, büyük ekipler için uygundur). JavaScript her ajan için bir modül kullanır (; bu, orta ölçekli projeler için uygundur). C# her şeyi yerel işlevlerle tek bir dosyada tutar (; bu, kendi içinde bütünlüklü örnekler için uygundur). Üretimde ekibinizin kurallarına uyan düzeni seçin.
 
 ---
 
-### Alıştırma 3 - Paylaşılan Konfigürasyonu İzleyin
+### Alıştırma 3 - Paylaşılan Yapılandırmanın İzini Sürme
 
-İş akışındaki her ajan tek bir Foundry Local model istemcisini paylaşır. Bunu her dilde nasıl kurulduğunu inceleyin:
+İşlem hattındaki her ajan tek bir Foundry Local model istemcisini paylaşır. Bunun her dilde nasıl kurulduğunu inceleyin:
 
 <details>
 <summary><strong>🐍 Python - foundry_config.py</strong></summary>
 
 ```python
-from foundry_local import FoundryLocalManager
+import openai
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 MODEL_ALIAS = "phi-3.5-mini"
-
-# Adım 1: Yönetici oluşturun ve Foundry Yerel servisini başlatın
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Adım 2: Modelin zaten indirilip indirilmediğini kontrol edin
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(MODEL_ALIAS)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if not is_cached:
-    manager.download_model(MODEL_ALIAS)
-
-# Adım 3: Modeli belleğe yükleyin
-manager.load_model(MODEL_ALIAS)
-model_id = manager.get_model_info(MODEL_ALIAS).id
-
-# Paylaşılan OpenAI istemcisi
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
+FoundryLocalManager.initialize(Configuration(app_name="zava-creative-writer"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model(MODEL_ALIAS)
+if model is None:
+    raise RuntimeError(f"Model not found in catalog: {MODEL_ALIAS}")
+if not model.is_cached:
+    model.download()
+model.load()
+manager.start_web_service()
+model_id = model.id
+client = openai.OpenAI(base_url=f"{manager.urls[0]}/v1", api_key="not-required")
 ```
 
-Tüm ajanlar `from foundry_config import client, model_id` olarak içe aktarır.
+Bu alıntı, takma adın yüklenmiş bir modele ve yerel bir HTTP istemcisine nasıl dönüştüğünü gösterir. Tüm ajanlar `client` ve `model_id`i içe aktarır; dosyanın tamamı ayrıca başarısız kurulumları yönetir ve kapanışta istemciyi, hizmeti, modeli ve yöneticiyi kapatır.
 
 </details>
 
@@ -223,11 +234,11 @@ Tüm ajanlar `from foundry_config import client, model_id` olarak içe aktarır.
 import { FoundryLocalManager } from "foundry-local-sdk";
 import { OpenAI } from "openai";
 
-FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const MODEL_ALIAS = "phi-3.5-mini";
+const manager = FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
+manager.startWebService();
 
-// Önbelleği kontrol et → indir → yükle (yeni SDK deseni)
+// Check cache → download → load (new SDK pattern)
 const catalog = manager.catalog;
 const model = await catalog.getModel(MODEL_ALIAS);
 if (!model.isCached) {
@@ -241,12 +252,12 @@ const modelId = model.id;
 export { client, modelId };
 ```
 
-Tüm ajanlar `import { client, modelId } from "./foundryConfig.mjs"` yapar.
+Bu alıntı, hizmeti başlatır ve istemciyi oluşturmadan önce bir model hazırlar. Tüm ajanlar `{ client, modelId } from "./foundryConfig.mjs"`.
 
 </details>
 
 <details>
-<summary><strong>💜 C# - Program.cs üst kısmı</strong></summary>
+<summary><strong>💜 C# - Program.cs dosyasının başı</strong></summary>
 
 ```csharp
 await FoundryLocalManager.CreateAsync(
@@ -256,6 +267,7 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+// The full sample discovers and, if needed, registers execution providers here.
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);
@@ -272,19 +284,19 @@ var chatClient = new OpenAIClient(key, new OpenAIClientOptions
 }).GetChatClient(catalogModel.Id);
 ```
 
-`chatClient`, aynı dosyada tüm ajan fonksiyonlarına iletilir.
+Ajan işlevleri aynı dosyadaki paylaşılan `chatClient` öğesini kullanır. Tam örnek ayrıca çalışma zamanı bileşenleri olan ve donanım hızlandırmasını etkinleştirebilen yürütme sağlayıcılarını keşfeder.
 
 </details>
 
-> **Ana desen:** Model yükleme deseni (servisi başlat → önbellek kontrol et → indir → yükle) kullanıcının ilerlemeyi net görmesini sağlar ve modeli yalnızca bir kez indirir. Bu, Foundry Local uygulamaları için en iyi uygulamadır.
+> **Temel kalıp:** Bir model seçin, gerekiyorsa indirin ve istek göndermeden önce yükleyin. Python örneği web hizmetini yüklemeden sonra başlatır; JavaScript ve C# örnekleri ise önce başlatır. Her biri dinamik olarak atanan hizmet URL'sini kullanır.
 
 ---
 
-### Alıştırma 4 - Geri Bildirim Döngüsünü Anlayın
+### Alıştırma 4 - Geri Bildirim Döngüsünü Anlama
 
-Geri bildirim döngüsü akışı "akıllı" yapan şeydir - Editör çalışmayı revizyona gönderebilir. Mantığı izleyin:
+Geri bildirim döngüsü, bu işlem hattını "akıllı" kılan şeydir: Editör, çalışmanın düzeltilmek üzere geri gönderilmesini sağlayabilir. Mantığın izini sürün:
 
-```
+```text
 Orchestrator:
   1. researcher.research(topic, "No Feedback")    ← first pass
   2. product.findProducts(productContext)
@@ -299,78 +311,84 @@ Orchestrator:
     9. retryCount++
 ```
 
-**Düşünülmesi gerekenler:**
-- Neden deneme sınırı 2 olarak ayarlanmış? Artırırsanız ne olur?
-- Neden araştırmacı `researchFeedback` alırken yazar `editorFeedback` alıyor?
-- Editör hep "revize et" derse ne olur?
+**Üzerinde düşünülmesi gereken sorular:**
+- Yeniden deneme sınırı neden 2 olarak belirlenmiş? Artırırsanız ne olur?
+- Araştırmacı neden `researchFeedback` alırken Yazar `editorFeedback`?
+- alıyor? Editör her zaman "düzelt" derse ne olur?
 
 ---
 
-### Alıştırma 5 - Bir Ajanı Değiştirin
+### Alıştırma 5 - Bir Ajanı Değiştirme
 
-Bir ajan davranışını değiştirip iş akışındaki etkisini gözlemleyin:
+Bir ajanın davranışını değiştirmeyi deneyin ve bunun işlem hattını nasıl etkilediğini gözlemleyin:
 
-| Değişiklik | Ne Değiştirilmeli |
-|-------------|------------------|
-| **Daha katı editör** | Editörün sistem istemini her zaman en az bir revizyon isteyecek şekilde değiştirin |
-| **Daha uzun makaleler** | Yazarın istemini "800-1000 kelime"den "1500-2000 kelime"ye değiştirin |
-| **Farklı ürünler** | Ürün kataloguna ürün ekleyin veya değiştirin |
-| **Yeni araştırma konusu** | Varsayılan `researchContext`i farklı bir konuya ayarlayın |
-| **Sadece JSON araştırmacı** | Araştırmacının 3-5 yerine 10 madde döndürmesini sağlayın |
+| Değişiklik | Değiştirilecek öğe |
+|-------------|----------------|
+| **Daha katı editör** | Editörün sistem istemini, en az bir düzeltme isteyecek şekilde değiştirin |
+| **Daha uzun makaleler** | Yazarın istemindeki "800-1000 kelime" ifadesini "1500-2000 kelime" olarak değiştirin |
+| **Farklı ürünler** | Ürün kataloğuna ürün ekleyin veya katalogdaki ürünleri değiştirin |
+| **Yeni araştırma konusu** | Varsayılan `researchContext` konuyu farklı bir konuyla değiştirin |
+| **Yalnızca JSON üreten araştırmacı** | Araştırmacının 3-5 yerine 10 öğe döndürmesini sağlayın |
 
-> **İpucu:** Üç dilin hepsi aynı mimariyi kullandığı için, en rahat olduğunuz dilde aynı değişikliği yapabilirsiniz.
+> **İpucu:** Üç dilin tümü aynı mimariyi uyguladığından, en rahat ettiğiniz dilde aynı değişikliği yapabilirsiniz.
 
 ---
 
-### Alıştırma 6 - Beşinci Bir Ajan Ekleyin
+### Alıştırma 6 - Beşinci Bir Ajan Ekleme
 
-İş akışını yeni bir ajanla genişletin. Bazı fikirler:
+İşlem hattını yeni bir ajanla genişletin. Bazı fikirler:
 
-| Ajan | İş Akışında Nerede | Amaç |
+| Ajan | İşlem hattındaki yeri | Amaç |
 |-------|-------------------|---------|
-| **Doğrulayıcı** | Yazar sonrası, Editör öncesi | Araştırma verilerine karşı iddiaları doğrular |
-| **SEO Optimizatörü** | Editör kabul ettikten sonra | Meta açıklama, anahtar kelimeler, slug ekler |
-| **İllüstratör** | Editör kabul ettikten sonra | Makale için görsel istemleri oluşturur |
-| **Çevirmen** | Editör kabul ettikten sonra | Makaleyi başka bir dile çevirir |
+| **Bilgi Doğrulayıcı** | Yazardan sonra, Editörden önce | İddiaları araştırma verilerine göre doğrula |
+| **SEO İyileştirici** | Editör kabul ettikten sonra | Meta açıklaması, anahtar kelimeler ve kısa adres ekle |
+| **İllüstratör** | Editör kabul ettikten sonra | Makale için görsel istemleri oluştur |
+| **Çevirmen** | Editör kabul ettikten sonra | Makaleyi başka bir dile çevir |
 
 **Adımlar:**
 1. Ajanın sistem istemini yazın
-2. Ajan fonksiyonunu oluşturun (dilinize uygun var olan kalıpla uyumlu)
-3. Orkestratörde doğru yere ekleyin
-4. Çıktı/kayıtta yeni ajanın katkısını gösterin
+2. Ajan işlevini oluşturun (kullandığınız dildeki mevcut kalıba uygun biçimde)
+3. Ajanı düzenleyicide uygun noktaya ekleyin
+4. Çıktı/günlüğünü yeni ajanın katkısını gösterecek şekilde güncelleyin
 
 ---
 
-## Foundry Local ve Ajan Çerçevesi Nasıl Birlikte Çalışır
+## Foundry Local ve Ajanlar Birlikte Nasıl Çalışır?
 
-Bu uygulama, Foundry Local ile çoklu ajan sistemlerinin oluşturulmasında önerilen modeli gösterir:
+Bu uygulama, uzmanlaşmış ajanlar oluşturmak için standart sohbet çağrıları ve odaklı istemler kullanır. Orkestrasyon, bir ajan çerçevesi tarafından sağlanmaz; uygulamanın içinde yazılır:
 
-| Katman | Bileşen | Rolü |
+| Katman | Bileşen | Rol |
 |-------|-----------|------|
-| **Çalışma Zamanı** | Foundry Local | Modeli indirir, yönetir ve yerel olarak sunar |
-| **İstemci** | OpenAI SDK | Yerel uç noktaya sohbet tamamlama istekleri gönderir |
-| **Ajan** | Sistem istemi + sohbet çağrısı | Odaklanmış talimatlarla uzmanlaşmış davranış |
-| **Orkestratör** | İş akışı koordinatörü | Veri akışını, sıralamayı ve geribildirim döngülerini yönetir |
-| **Çerçeve** | Microsoft Agent Framework | `ChatAgent` soyutlamasını ve kalıplarını sağlar |
+| **Çalışma zamanı** | Foundry Local | Modeli yerel olarak indirir, yönetir ve sunar |
+| **İstemci** | OpenAI SDK | Yerel uç noktaya sohbet tamamlamaları gönderir |
+| **Ajan** | Sistem istemi + sohbet çağrısı | Odaklı yönergeler aracılığıyla uzmanlaşmış davranış |
+| **Düzenleyici** | İşlem hattı koordinatörü | Veri akışını, sıralamayı ve geri bildirim döngülerini yönetir |
 
-Önemli çıktı: **Foundry Local bulut altyapısının yerini alır, uygulama mimarisini değiştirmez.** Bulutta barındırılan modellerle çalışan ajan kalıpları, orkestrasyon stratejileri ve yapılandırılmış devralmalar yerel modellerle tamamen aynıdır — istemciyi Azure uç noktası yerine yerel uç noktaya yönlendirmeniz yeterlidir.
+Temel fikir: Aynı genel orkestrasyon yaklaşımları yerel bir uç noktayla da kullanılabilir. Model yetenekleri, çıktı kalitesi ve desteklenen API'ler bir bulut hizmetindekilerden farklı olabilir. Çerçeve tabanlı farklı bir yaklaşım için şuraya bakın: [Microsoft Agent Framework ile Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 ---
 
-## Ana Çıkarımlar
+## Temel Çıkarımlar
 
 | Kavram | Öğrendikleriniz |
 |---------|-----------------|
-| Üretim mimarisi | Ortak konfigürasyon ve ayrı ajanlarla çoklu ajan uygulama yapısı |
-| 4 adımlı model yükleme | Foundry Local'i kullanıcıya görünür ilerlemeyle başlatma en iyi uygulaması |
-| Ajan Uzmanlığı | 4 ajanın her birinin odaklanmış talimatları ve spesifik çıktı formatı var |
-| Akış halinde üretim | Yazar gerçek zamanlı token üretir, hızlı tepki veren arayüz sağlar |
-| Geri bildirim döngüleri | Editör tarafından tetiklenen yeniden deneme insan müdahalesi olmadan kaliteyi artırır |
-| Çok dilli kalıplar | Aynı mimari Python, JavaScript ve C#’ta çalışır |
-| Yerel = üretime hazır | Foundry Local, bulut dağıtımlarında kullanılan OpenAI uyumlu API’yi sağlar |
+| Uygulama mimarisi | Paylaşılan yapılandırma ve ayrı ajanlarla çok ajanlı bir örneğin nasıl yapılandırılacağı |
+| Model hazırlama | Bir modelin nasıl seçileceği, önbelleğe alınacağı, yükleneceği ve modele nasıl bağlanılacağı |
+| Ajan uzmanlaşması | 4 ajanın her birinin odaklı yönergeleri ve belirli bir çıktı biçimi vardır |
+| Akış hâlinde oluşturma | Yazar, duyarlı kullanıcı arayüzleri sağlayarak belirteçleri gerçek zamanlı olarak üretir |
+| Geri bildirim döngüleri | Editörün başlattığı yeniden deneme düzeltme isteyebilir; ancak çıktının yine de incelenmesi gerekir |
+| Diller arası kalıplar | Aynı mimari Python, JavaScript ve C dillerinde çalışır# |
+| Yerel API | Foundry Local, yerel çıkarım için OpenAI uyumlu bir uç nokta sağlar |
 
 ---
 
 ## Sonraki Adım
 
-Ajanslarınız için sistematik değerlendirme çerçevesi oluşturmak üzere [Bölüm 8: Değerlendirme Odaklı Geliştirme](part8-evaluation-led-development.md) bölümüne devam edin; altın veri setleri, kural tabanlı kontroller ve LLM-hakem puanlama sistemleri kullanacaksınız.
+Şuraya devam edin: [Bölüm 8: Değerlendirme Odaklı Geliştirme](part8-evaluation-led-development.md) altın veri kümeleri, kural tabanlı kontroller ve LLM'i hakem olarak kullanan puanlamayla ajanlarınız için sistematik bir değerlendirme çerçevesi oluşturmak üzere.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Feragatname**:
+Bu belge, AI çeviri hizmeti [Co-op Translator](https://github.com/Azure/co-op-translator) kullanılarak çevrilmiştir. Doğruluk için çaba sarf etsek de, otomatik çevirilerin hata veya yanlışlık içerebileceğini lütfen unutmayınız. Orijinal belge, kendi dilinde yetkili kaynak olarak kabul edilmelidir. Kritik bilgiler için profesyonel insan çevirisi önerilir. Bu çevirinin kullanımı sonucu ortaya çıkabilecek yanlış anlamalardan veya yanlış yorumlamalardan sorumlu değiliz.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

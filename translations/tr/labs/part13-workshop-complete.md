@@ -2,39 +2,39 @@
 
 # Bölüm 13: Atölye Tamamlandı
 
-> **Tebrikler!** Foundry Local Atölyesini tamamen tamamladınız.
+> **Tebrikler!** Foundry Local Atölyesi'nin tamamını bitirdiniz.
 
-CLI kurulumu yapmaktan sohbet uygulamaları, RAG boru hatları, çoklu ajan sistemleri, konuşmadan metne transkripsiyon, kendi özel modellerinizi derlemeye, araç çağırmayı etkinleştirmeye ve çoklu ajan uygulamanız için canlı bir web UI bağlamaya kadar ilerlediniz. Hepsi tamamen cihazınızda çalışıyor.
+CLI'yi yükleyerek başladınız; sohbet uygulamaları, RAG işlem hatları ve çok aracılı sistemler geliştirdiniz, konuşmayı metne dönüştürdünüz, kendi özel modellerinizi derlediniz, araç çağrısını etkinleştirdiniz ve çok aracılı uygulamanız için canlı bir web arayüzü oluşturdunuz. Bunların tümü tamamen cihazınızda çalışıyor.
 
 ---
 
-## Neleri Yaptınız
+## Oluşturduklarınız
 
-| Bölüm | Yaptıklarınız |
+| Bölüm | Oluşturduklarınız |
 |------|---------------|
-| 1 | Foundry Local'ı kurdunuz, modelleri CLI üzerinden keşfettiniz |
-| 2 | Servis, katalog, önbellek ve model yönetimi için Foundry Local SDK API'sini öğrendiniz |
-| 3 | Python, JavaScript ve C# ile SDK kullanarak OpenAI'a bağlandınız |
-| 4 | Yerel bilgi alma özellikli bir RAG boru hattı kurdunuz |
-| 5 | Kişilik ve yapılandırılmış çıktı ile AI ajanları oluşturdunuz |
-| 6 | Geri bildirim döngüleriyle çoklu ajan boru hatları düzenlediniz |
-| 7 | Üretim aşaması uygulaması Zava Creative Writer’ı incelediniz |
-| 8 | Ajanlar için değerlendirme odaklı geliştirme iş akışları kurdunuz |
-| 9 | Whisper ile cihazda konuşmayı metne çevirdiniz |
-| 10 | ONNX Runtime GenAI ile özel Hugging Face modelini derleyip çalıştırdınız |
-| 11 | Araç çağırma ile yerel modellerin dış işlevleri kullanmasını sağladınız |
-| 12 | Zava Creative Writer için gerçek zamanlı yayın özellikli tarayıcı tabanlı UI oluşturdunuz |
+| 1 | Foundry Local'ı yüklediniz ve CLI üzerinden modelleri incelediniz |
+| 2 | Hizmet, katalog, önbellek ve model yönetimi için Foundry Local SDK API'sinde uzmanlaştınız |
+| 3 | Python, JavaScript ve C üzerinden bağlandınız# SDK'yi OpenAI ile kullanarak |
+| 4 | Yerel bilgi erişimiyle bir RAG işlem hattı oluşturdunuz |
+| 5 | Kişiliklere ve yapılandırılmış çıktılara sahip yapay zekâ aracıları oluşturdunuz |
+| 6 | Geri bildirim döngüleriyle çok aracılı işlem hatlarını düzenlediniz |
+| 7 | Üretim ortamına yönelik bir bitirme uygulamasını, Zava Creative Writer'ı incelediniz |
+| 8 | Aracılar için değerlendirme odaklı geliştirme iş akışları oluşturdunuz |
+| 9 | Cihaz üzerinde konuşmayı metne dönüştürme için Whisper ile sesleri yazıya aktardınız |
+| 10 | ONNX Runtime GenAI ile özel bir Hugging Face modelini derleyip çalıştırdınız |
+| 11 | Araç çağrısı ile yerel modellerin harici işlevleri çağırmasını sağladınız |
+| 12 | Zava Creative Writer için gerçek zamanlı akış sunan tarayıcı tabanlı bir arayüz oluşturdunuz |
 
 ---
 
-## Daha Fazla Fikir
+## Ek Fikirler
 
-- Araç çağırmayı ajanlarla birleştirerek otonom iş akışları oluşturun
-- Araçlarınızdan yerel bir veritabanına sorgu gönderin veya dahili REST API’leri çağırın
-- Kalite ve hız karşılaştırması için farklı modelleri deneyin (`phi-4-mini`, `deepseek-r1-7b`)
-- Zava Writer web sunucunuza kimlik doğrulama veya hız sınırlaması ekleyin
-- İlginizi çeken bir alan için kendi çoklu ajan uygulamanızı oluşturun
-- Aynı kodla farklı uç nokta kullanarak Foundry Local yerine Azure AI Foundry’ye bulut dağıtımı yapın
+- Otonom iş akışları oluşturmak için araç çağrısını aracılarla birleştirin
+- Araçlarınızdan yerel bir veritabanını sorgulayın veya dahili REST API'lerini çağırın
+- Farklı modeller deneyin (`phi-4-mini`, `deepseek-r1-7b`) kaliteyi ve hızı karşılaştırmak için
+- Zava Writer web sunucunuza kimlik doğrulama veya hız sınırlama ekleyin
+- İlginizi çeken bir alan için kendi çok aracılı uygulamanızı oluşturun
+- Foundry Local'ı Azure AI Foundry ile değiştirerek buluta dağıtın; kod aynı, uç nokta farklı
 
 ---
 
@@ -46,15 +46,22 @@ CLI kurulumu yapmaktan sohbet uygulamaları, RAG boru hatları, çoklu ajan sist
 | Model kataloğu | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
 | Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
 | Başlangıç kılavuzu | [Microsoft Learn: Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Foundry Local SDK Referansı | [Microsoft Learn: SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
+| Foundry Local SDK Başvurusu | [Microsoft Learn: SDK Başvurusu](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
 | Microsoft Agent Framework | [Microsoft Learn: Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
 
 ---
 
-Öğrendiklerinizi gözden geçirmek ve ileri okuma kaynaklarını keşfetmek için [atölye genel bakışına](../README.md) geri dönün.
+Gözden geçirmek ve ek okuma kaynaklarını keşfetmek için [atölye genel bakışına](../README.md) geri dönün; neleri tamamladığınızı gözden geçirin.
 
 ---
 
-[← Bölüm 12: Zava Creative Writer için Web UI Oluşturma](part12-zava-ui.md) | [Atölye Ana Sayfasına Dön](../README.md)
+[← Bölüm 12: Zava Creative Writer için Web Arayüzü Oluşturma](part12-zava-ui.md) | [Atölye Ana Sayfasına Dön](../README.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Feragatname**:
+Bu belge, AI çeviri hizmeti [Co-op Translator](https://github.com/Azure/co-op-translator) kullanılarak çevrilmiştir. Doğruluk için çaba sarf etsek de, otomatik çevirilerin hata veya yanlışlık içerebileceğini lütfen unutmayınız. Orijinal belge, kendi dilinde yetkili kaynak olarak kabul edilmelidir. Kritik bilgiler için profesyonel insan çevirisi önerilir. Bu çevirinin kullanımı sonucu ortaya çıkabilecek yanlış anlamalardan veya yanlış yorumlamalardan sorumlu değiliz.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

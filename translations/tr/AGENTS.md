@@ -1,10 +1,10 @@
-# Kodlama Ajanı Talimatları
+# Kodlama Aracısı Talimatları
 
-Bu dosya, bu depoda çalışan AI kodlama ajanları (GitHub Copilot, Copilot Workspace, Codex, vb.) için bağlam sağlar.
+Bu dosya, yapay zekâ kodlama aracılarına bağlam sağlar (GitHub Copilot, Copilot Workspace, Codex vb&#46;) bu depoda çalışırken&#46;
 
-## Proje Genel Bakış
+## Projeye Genel Bakış
 
-Bu, [Foundry Local](https://foundrylocal.ai) ile AI uygulamaları geliştirmek için **pratik bir atölye çalışmasıdır** — OpenAI uyumlu API üzerinden tamamen cihazda dil modelleri indiren, yöneten ve sunan hafif bir çalışma zamanı. Atölye çalışması adım adım laboratuvar kılavuzları ve Python, JavaScript ve C# dillerinde çalıştırılabilir kod örnekleri içerir.
+Bu, **uygulamalı bir atölyedir** kullanarak yapay zekâ uygulamaları geliştirmeye yönelik [Foundry Local](https://foundrylocal.ai) — dil modellerini tamamen cihaz üzerinde OpenAI ile uyumlu bir API aracılığıyla indiren, yöneten ve sunan hafif bir çalışma zamanı&#46; Atölyede adım adım laboratuvar kılavuzları ve Python, JavaScript ve C dillerinde çalıştırılabilir kod örnekleri bulunur#.
 
 ## Depo Yapısı
 
@@ -12,7 +12,7 @@ Bu, [Foundry Local](https://foundrylocal.ai) ile AI uygulamaları geliştirmek i
 ├── labs/                              # Markdown lab guides (Parts 1–13)
 ├── python/                            # Python code samples (Parts 2–6, 8–9, 11)
 ├── javascript/                        # JavaScript/Node.js code samples (Parts 2–6, 8–9, 11)
-├── csharp/                            # C# / .NET 9 code samples (Parts 2–6, 8–9, 11)
+├── csharp/                            # C# / .NET 10 code samples (Parts 2–6, 8–9, 11)
 ├── zava-creative-writer-local/        # Part 7 capstone app + Part 12 UI (Python/JS/C#)
 │   ├── ui/                            # Shared browser UI (vanilla HTML/CSS/JS)
 │   └── src/
@@ -28,92 +28,92 @@ Bu, [Foundry Local](https://foundrylocal.ai) ile AI uygulamaları geliştirmek i
 └── AGENTS.md                          # This file
 ```
 
-## Dil ve Çerçeve Detayları
+## Dil ve Çerçeve Ayrıntıları
 
 ### Python
 - **Konum:** `python/`, `zava-creative-writer-local/src/api/`
 - **Bağımlılıklar:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
-- **Ana paketler:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
-- **Minimum sürüm:** Python 3.9+
-- **Çalıştır:** `cd python && pip install -r requirements.txt && python foundry-local.py`
+- **Temel paketler:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
+- **Desteklenen atölye aralığı:** Python 3.11–3.14 (Agent Framework bağlayıcı gereksinimi)
+- **Çalıştırma:** `cd python && pip install -r requirements.txt && python foundry-local.py`
 
 ### JavaScript
 - **Konum:** `javascript/`, `zava-creative-writer-local/src/javascript/`
 - **Bağımlılıklar:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
-- **Ana paketler:** `foundry-local-sdk`, `openai`
+- **Temel paketler:** `foundry-local-sdk`, `openai`
+- **Foundry Local SDK:** Her iki JavaScript manifesti de `foundry-local-sdk` 2.5.0.
 - **Modül sistemi:** ES modülleri (`.mjs` dosyaları, `"type": "module"`)
-- **Minimum sürüm:** Node.js 18+
-- **Çalıştır:** `cd javascript && npm install && node foundry-local.mjs`
+- **En düşük sürüm:** Node.js 22+
+- **Çalıştırma:** `cd javascript && npm install && node foundry-local.mjs`
 
 ### C#
 - **Konum:** `csharp/`, `zava-creative-writer-local/src/csharp/`
 - **Proje dosyaları:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
-- **Ana paketler:** `Microsoft.AI.Foundry.Local` (Windows dışı), `Microsoft.AI.Foundry.Local.WinML` (Windows — QNN EP içeren genişletilmiş sürüm), `OpenAI`, `Microsoft.Agents.AI.OpenAI`
-- **Hedef:** .NET 9.0 (koşullu TFM: Windows'ta `net9.0-windows10.0.26100`, diğerlerinde `net9.0`)
-- **Çalıştır:** `cd csharp && dotnet run [chat|rag|agent|multi]`
+- **Temel paketler:** `Microsoft.AI.Foundry.Local`, `OpenAI`, `Microsoft.Agents.AI.OpenAI`
+- **Hedef:** .NET 10.0 (koşullu TFM&#58; `net10.0-windows10.0.26100` Windows&#39;ta, `net10.0` diğer platformlarda)
+- **Çalıştırma:** `cd csharp && dotnet run [chat|rag|agent|multi]`
 
-## Kodlama Konvansiyonları
+## Kodlama Kuralları
 
 ### Genel
-- Tüm kod örnekleri **kendine özgü tek dosya örnekleridir** — paylaşılan yardımcı kütüphaneler veya soyutlamalar yoktur.
-- Her örnek, kendi bağımlılıkları yüklendikten sonra bağımsız olarak çalıştırılabilir.
-- API anahtarları her zaman `"foundry-local"` olarak ayarlanır — Foundry Local bunu yer tutucu olarak kullanır.
-- Temel URL'ler `http://localhost:<port>/v1` formatındadır — port dinamik olup çalışma zamanında SDK aracılığıyla bulunur (`manager.urls[0]` JS'de, `manager.endpoint` Python'da).
-- Foundry Local SDK servis başlatmayı ve uç nokta keşfini yönetir; sabit kodlanmış portlar yerine SDK desenlerini tercih edin.
+- Tüm kod örnekleri **kendi içinde yeterli, tek dosyalı örneklerdir** — ortak yardımcı kitaplıklar veya soyutlamalar içermez&#46;
+- Her örnek, kendi bağımlılıkları yüklendikten sonra bağımsız olarak çalışır&#46;
+- API anahtarları gibi açıkça sahte yer tutucular kullanılır; örneğin `"foundry-local"` veya `"not-required"`.
+- Dinamik yerel hizmet URL&#39;sini çalışma zamanında bulun (`manager.urls[0]` Python ve JavaScript&#39;te)ardından ekleyin `/v1` OpenAI istemcisi için&#46;
+- Foundry Local SDK, hizmetin başlatılmasını ve uç noktanın bulunmasını yönetir; sabit kodlanmış bağlantı noktaları yerine SDK kalıplarını tercih edin&#46;
 
 ### Python
-- `openai` SDK'sını `OpenAI(base_url=..., api_key="not-required")` ile kullanın.
-- SDK tarafından yönetilen servis yaşam döngüsü için `foundry_local` içinden `FoundryLocalManager()` kullanın.
-- Yayınlama: `stream` nesnesi üzerinde `for chunk in stream:` ile yineleyin.
-- Örnek dosyalarda tip açıklaması yoktur (atölye öğrencileri için örnekler kısa tutulur).
+- Şunu kullanın `openai` SDK ile `OpenAI(base_url=..., api_key="not-required")`.
+- Şununla başlatın `FoundryLocalManager` ile `Configuration` şuradan `foundry_local_sdk`ardından kullanın `FoundryLocalManager.instance` SDK tarafından yönetilen yaşam döngüsü için&#46;
+- Akış için şu nesneyi yineleyin&#58; `stream` nesnesini şu nesneyle `for chunk in stream:`.
+- Örnek dosyalarda tür açıklamaları yoktur (örnekleri atölye katılımcıları için kısa tutar).
 
 ### JavaScript
-- ES modül sözdizimi: `import ... from "..."`.
-- `"openai"`'dan `OpenAI` ve `"foundry-local-sdk"`'den `FoundryLocalManager` kullanın.
-- SDK başlatma deseni: `FoundryLocalManager.create({ appName })` → `FoundryLocalManager.instance` → `manager.startWebService()` → `await catalog.getModel(alias)`.
-- Yayınlama: `for await (const chunk of stream)`.
-- Tüm kodda en üst seviyede `await` kullanılır.
+- ES modülü sözdizimi&#58; `import ... from "..."`.
+- Yöneticiyi şununla oluşturun `FoundryLocalManager.create({ appName })`ardından şu aracılığıyla bir model alıp yükleyin `manager.catalog`.
+- Yerel sohbet için şunları kullanın&#58; `ChatSession`, `Request` ve `Item`; şununla tüketin&#58; `processStreamingRequest()` ile `for await` ve oturumu ve yöneticiyi serbest bırakın&#46;
+- Whisper örneği şunları kullanır&#58; `AudioSession` ve `Item.audioFromUri()`; döndürülen değeri inceleyin `speechResult` metin&#46;
+- OpenAI ile uyumlu HTTP örneklerinde web hizmetini başlatın ve şunu kullanın&#58; `OpenAI` şuradan `"openai"` bulunan URL ile&#46;
+- Üst düzey `await` her yerde kullanılır&#46;
 
 ### C#
-- Nullables etkin, örtük using'ler, .NET 9.
-- SDK tarafından yönetilen yaşam döngüsü için `FoundryLocalManager.StartServiceAsync()` kullanın.
-- Yayınlama: `CompleteChatStreaming()` içinde `foreach (var update in completionUpdates)`.
-- Ana `csharp/Program.cs` CLI yönlendiricidir ve statik `RunAsync()` metodlarına çağrı yapar.
+- Nullable etkin, örtük using yönergeleri, &#46;NET 10&#46;
+- Şunu kullanın `FoundryLocalManager.CreateAsync()` ve `manager.StartWebServiceAsync()` SDK tarafından yönetilen yaşam döngüsü için&#46;
+- Akış&#58; `CompleteChatStreaming()` ile `foreach (var update in completionUpdates)`.
+- Ana `csharp/Program.cs` statik yöntemlere yönlendirme yapan bir CLI yönlendiricisidir `RunAsync()` yöntemlerine&#46;
 
 ### Araç Çağrısı
-- Sadece belli modeller araç çağrısını destekler: **Qwen 2.5** ailesi (`qwen2.5-*`) ve **Phi-4-mini** (`phi-4-mini`).
-- Araç şemaları OpenAI fonksiyon çağrısı JSON formatını takip eder (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
-- Konuşma çoklu turlu desen kullanır: kullanıcı → asistan (tool_calls) → araç (sonuçlar) → asistan (nihai cevap).
-- Araç sonucu mesajlarındaki `tool_call_id`, modelin araç çağrısından dönen `id` ile eşleşmelidir.
-- Python doğrudan OpenAI SDK kullanır; JavaScript SDK'nın yerel `ChatClient`ını (`model.createChatClient()`) kullanır; C# OpenAI SDK ve `ChatTool.CreateFunctionTool()` ile kullanır.
+- Araç çağrısı desteği modele ve varyanta göre değişir; güncel katalog meta verilerini kontrol edin&#46;
+- Araç şemaları OpenAI işlev çağrısı JSON biçimini izler (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
+- Konuşma, çok turlu bir kalıp kullanır&#58; kullanıcı → asistan (tool_calls) → araç (sonuçları) → asistan (son yanıt).
+- Araç sonucu iletilerindeki `tool_call_id` öğesi, modelin araç çağrısındaki `id` değeriyle eşleşmelidir&#46;
+- Örneklerde OpenAI ile uyumlu istemciler kullanılır; C# araçları şununla tanımlar `ChatTool.CreateFunctionTool()`.
 
-### ChatClient (Yerel SDK İstemcisi)
-- JavaScript: `model.createChatClient()` bir `ChatClient` döner; `completeChat(messages, tools?)` ve `completeStreamingChat(messages, callback)` metodlarına sahiptir.
-- C#: `model.GetChatClientAsync()` standart bir `ChatClient` döner, OpenAI NuGet paketi içe aktarıma gerek yoktur.
-- Python’un yerel ChatClient’ı yoktur — OpenAI SDK'sı `manager.endpoint` ve `manager.api_key` ile kullanılır.
-- **Önemli:** JavaScript `completeStreamingChat` **geri çağırma deseni** ile çalışır, async yineleme değil.
+### Yerel SDK İstemcileri
+- JavaScript SDK 2&#46;5&#46;0, yerel `ChatSession` ve `AudioSession`özelliklerini destekler&#46; Eski doğrudan `ChatClient` ve `AudioClient` kullanımları kullanımdan kaldırılmıştır; `completeStreamingChat()` bir async iterable döndürür&#46;
+- JavaScript araç çağrısı örneğinde, doğrudan `ChatClient` ileti doğrulaması null içerikli asistan araç çağrılarını reddettiği için OpenAI ile uyumlu HTTP kullanılmaya devam edilir&#46;
+- Yerel API&#39;ler SDK sürümüne göre değişir; yüklü paket için [güncel SDK başvuru belgesindeki örnekleri](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) kullanın&#46;
 
 ### Akıl Yürütme Modelleri
-- `phi-4-mini-reasoning`, son cevaptan önce düşünmesini `<think>...</think>` etiketleri içinde sarar.
-- Gerekirse akıl yürütme ve cevabı ayırmak için etiketleri analiz edin.
+- Akıl yürütme işaretleri modele özgüdür&#46; Bunları ayrıştırmadan önce seçilen modelin belgelerini kontrol edin&#46;
 
 ## Laboratuvar Kılavuzları
 
-Laboratuvar dosyaları `labs/` içinde Markdown formatındadır. Tutarlı bir yapı izlerler:
-- Logo başlık resmi
-- Başlık ve hedef bildirimi
-- Genel Bakış, Öğrenme Hedefleri, Önkoşullar
+Laboratuvar dosyaları Markdown biçiminde `labs/` bulunur&#46; Tutarlı bir yapıyı izlerler&#58;
+- Logo başlık görseli
+- Başlık ve amaç çağrı kutusu
+- Genel Bakış, Öğrenme Hedefleri, Ön Koşullar
 - Diyagramlı kavram açıklama bölümleri
-- Kod blokları ve beklenen çıktı ile numaralandırılmış egzersizler
-- Özet tablo, Temel Çıkarımlar, İleri Okuma
+- Kod blokları ve beklenen çıktıyla numaralandırılmış alıştırmalar
+- Özet tablosu, Önemli Çıkarımlar, Ek Okumalar
 - Sonraki bölüme gezinme bağlantısı
 
-Laboratuvar içeriği düzenlenirken:
-- Mevcut Markdown biçimlendirme ve bölüm hiyerarşisini koruyun.
-- Kod blokları dil belirtmelidir (`python`, `javascript`, `csharp`, `bash`, `powershell`).
-- İşletim sistemine göre kabuk komutları için hem bash hem PowerShell varyantları sağlayın.
-- `> **Not:**`, `> **İpucu:**`, `> **Sorun Giderme:**` çağrı stilleri kullanın.
-- Tablolar `| Başlık | Başlık |` boru formatında olmalıdır.
+Laboratuvar içeriğini düzenlerken&#58;
+- Mevcut Markdown biçimlendirme stilini ve bölüm hiyerarşisini koruyun&#46;
+- Kod bloklarında dil belirtilmelidir (`python`, `javascript`, `csharp`, `bash`, `powershell`).
+- İşletim sisteminin önemli olduğu kabuk komutları için hem bash hem de PowerShell varyantlarını sağlayın&#46;
+- Şu `> **Note:**`, `> **Tip:**`, ve `> **Troubleshooting:**` çağrı kutusu stillerini kullanın&#46;
+- Tablolar `| Header | Header |` boru biçimini kullanır&#46;
 
 ## Derleme ve Test Komutları
 
@@ -127,27 +127,34 @@ Laboratuvar içeriği düzenlenirken:
 | **Zava JS (web)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
 | **Zava C#** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
 | **Zava C# (web)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
-| **Foundry Local CLI** | `foundry model list`, `foundry model run <model>`, `foundry service status` |
-| **Diyagram üretimi** | `npx mmdc -i <input>.mmd -o <output>.svg` (root ile `npm install` gerektirir) |
+| **Foundry Local CLI** | `foundry model list`, `foundry run <model>`, `foundry server status` |
+| **Diyagram oluştur** | `npx mmdc -i <input>.mmd -o <output>.svg` (root gerektirir `npm install`) |
 
-## Dış Bağımlılıklar
+## Harici Bağımlılıklar
 
-- **Foundry Local CLI** geliştiricinin makinesine kurulmalıdır (`winget install Microsoft.FoundryLocal` veya `brew install foundrylocal`).
-- **Foundry Local servisi** yerel olarak çalışır ve dinamik port üzerinden OpenAI uyumlu REST API sunar.
-- Örneklerin hiçbiri için bulut servisleri, API anahtarları veya Azure abonelikleri gerekmez.
-- Bölüm 10 (özel modeller) ek olarak `onnxruntime-genai` gerektirir ve model ağırlıklarını Hugging Face'den indirir.
+- **Foundry Local CLI** CLI alıştırmalarında kullanılır (`winget install Microsoft.FoundryLocal` veya `brew tap microsoft/foundrylocal && brew install foundrylocal`).
+- SDK&#39;nın isteğe bağlı **Foundry Local web hizmeti** dinamik bir bağlantı noktasında OpenAI ile uyumlu bir REST API sunar&#46;
+- Hiçbir örneği çalıştırmak için bulut hizmetleri, API anahtarları veya Azure abonelikleri gerekmez&#46;
+- 10&#46; Bölüm (özel modeller) ayrıca şunları gerektirir&#58; `onnxruntime-genai` ve model ağırlıklarını Hugging Face&#39;ten indirir&#46;
 
-## Commit Edilmemesi Gereken Dosyalar
+## Depoya Eklenmemesi Gereken Dosyalar
 
-`.gitignore` aşağıdakileri hariç tutar (çoğunlukla zaten hariç tutulur):
+Dosya `.gitignore` hariç tutmalıdır (ve çoğu için bunu yapar):
 - `.venv/` — Python sanal ortamları
 - `node_modules/` — npm bağımlılıkları
-- `models/` — derlenmiş ONNX model çıktısı (büyük ikili dosyalar, Bölüm 10 tarafından üretilir)
+- `models/` — derlenmiş ONNX model çıktısı (— 10&#46; Bölüm tarafından oluşturulan büyük ikili dosyalar)
 - `cache_dir/` — Hugging Face model indirme önbelleği
 - `.olive-cache/` — Microsoft Olive çalışma dizini
-- `samples/audio/*.wav` — oluşturulmuş ses örnekleri (`python samples/audio/generate_samples.py` ile yeniden oluşturulur)
-- Standart Python derleme ürünleri (`__pycache__/`, `*.egg-info/`, `dist/`, vb.)
+- `samples/audio/*.wav` — oluşturulan ses örnekleri (şununla yeniden oluşturulur&#58; `python samples/audio/generate_samples.py`)
+- Standart Python derleme yapıtları (`__pycache__/`, `*.egg-info/`, `dist/`vb&#46;)
 
 ## Lisans
 
-MIT — bkz. `LICENSE`.
+MIT — bkz&#46; `LICENSE`.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Feragatname**:
+Bu belge, AI çeviri hizmeti [Co-op Translator](https://github.com/Azure/co-op-translator) kullanılarak çevrilmiştir. Doğruluk için çaba sarf etsek de, otomatik çevirilerin hata veya yanlışlık içerebileceğini lütfen unutmayınız. Orijinal belge, kendi dilinde yetkili kaynak olarak kabul edilmelidir. Kritik bilgiler için profesyonel insan çevirisi önerilir. Bu çevirinin kullanımı sonucu ortaya çıkabilecek yanlış anlamalardan veya yanlış yorumlamalardan sorumlu değiliz.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

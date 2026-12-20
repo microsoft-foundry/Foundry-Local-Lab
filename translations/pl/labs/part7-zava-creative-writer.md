@@ -1,81 +1,89 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Część 7: Zava Creative Writer - aplikacja finałowa
+# Część 7: Zava Creative Writer — aplikacja wieńcząca warsztaty
 
-> **Cel:** Poznaj aplikację wieloagentową w stylu produkcyjnym, w której czterech wyspecjalizowanych agentów współpracuje, aby tworzyć artykuły o jakości magazynowej dla Zava Retail DIY – całkowicie działającą lokalnie na Twoim urządzeniu z Foundry Local.
+> **Cel:** Poznaj aplikację wieloagentową, w której czterech wyspecjalizowanych agentów współpracuje przy tworzeniu artykułów dla Zava Retail DIY z użyciem modelu lokalnego.
 
-To jest **laboratorium finałowe** warsztatu. Łączy wszystko, czego się nauczyłeś — integrację SDK (Część 3), wyszukiwanie w lokalnych danych (Część 4), persony agentów (Część 5) oraz orkiestrację wieloagentową (Część 6) — w kompletną aplikację dostępną w **Pythonie**, **JavaScript** i **C#**.
+To **końcowe laboratorium** warsztatów. Łączy wszystko, czego się nauczono — integrację z SDK (Część 3), wyszukiwanie w lokalnych danych (Część 4), persony agentów (Część 5)oraz orkiestrację wielu agentów (Część 6) — w kompletną aplikację dostępną w **Pythonie**, **JavaScripcie**, i **C#**.
 
 ---
 
-## Co będziesz badać
+## Co poznasz
 
-| Koncepcja | Gdzie w Zava Writer |
-|-----------|---------------------|
-| Ładowanie modelu w 4 krokach | Wspólny moduł konfiguracyjny uruchamia Foundry Local |
-| Wyszukiwanie w stylu RAG | Agent produktów przeszukuje lokalny katalog |
-| Specjalizacja agentów | 4 agenty z odrębnymi poleceniami systemowymi |
-| Strumieniowe wyjście | Writer generuje tokeny w czasie rzeczywistym |
-| Strukturalne przekazywanie | Researcher → JSON, Editor → decyzja w JSON |
-| Pętle sprzężenia zwrotnego | Editor może wywołać ponowne wykonanie (max 2 próby) |
+| Koncepcja | Miejsce w Zava Writer |
+|---------|----------------------------|
+| Przygotowanie modelu | Wspólna konfiguracja wybiera, pobiera i ładuje model lokalny |
+| Wyszukiwanie w stylu RAG | Agent produktowy przeszukuje lokalny katalog |
+| Specjalizacja agentów | 4 agentów z odrębnymi promptami systemowymi |
+| Strumieniowe generowanie | Writer przekazuje tokeny w czasie rzeczywistym |
+| Ustrukturyzowane przekazywanie zadań | Researcher → JSON, Editor → decyzja w formacie JSON |
+| Pętle informacji zwrotnej | Editor może zażądać maksymalnie dwóch poprawek |
 
 ---
 
 ## Architektura
 
-Zava Creative Writer używa **sekwencyjnej linii potokowej z oceną na podstawie sprzężenia zwrotnego**. Wszystkie trzy implementacje językowe stosują tę samą architekturę:
+Zava Creative Writer korzysta z **sekwencyjnego potoku z informacją zwrotną sterowaną przez ewaluatora**. Wszystkie trzy implementacje językowe mają tę samą architekturę:
 
-![Zava Creative Writer Architecture](../../../translated_images/pl/part7-zava-architecture.6abd0d700b667bf6.webp)
+![Architektura Zava Creative Writer](../../../translated_images/pl/part7-zava-architecture.6abd0d700b667bf6.webp)
 
-### Czterej Agenci
+### Czterej agenci
 
-| Agent | Wejście | Wyjście | Cel |
-|-------|---------|---------|-----|
-| **Researcher** | Temat + opcjonalna opinia zwrotna | `{"web": [{url, name, description}, ...]}` | Zbiera badania wstępne za pomocą LLM |
-| **Product Search** | Kontekst produktu w formie tekstowej | Lista pasujących produktów | Zapytania generowane przez LLM + wyszukiwanie słów kluczowych w lokalnym katalogu |
-| **Writer** | Badania + produkty + zadanie + opinia zwrotna | Strumieniowy tekst artykułu (podzielony na `---`) | Tworzy szkic artykułu o jakości magazynowej w czasie rzeczywistym |
-| **Editor** | Artykuł + autoopinia pisarza | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Ocena jakości, wywołuje ponowne wykonanie w razie potrzeby |
+| Agent | Dane wejściowe | Dane wyjściowe | Przeznaczenie |
+|-------|-------|--------|---------|
+| **Researcher** | Temat + opcjonalna informacja zwrotna | `{"web": [{url, name, description}, ...]}` | Zbiera informacje kontekstowe za pomocą LLM |
+| **Product Search** | Ciąg znaków z kontekstem produktów | Lista pasujących produktów | Zapytania generowane przez LLM + wyszukiwanie słów kluczowych w lokalnym katalogu |
+| **Writer** | Badania + produkty + zlecenie + informacja zwrotna | Strumieniowo generowany tekst artykułu (podzielony w miejscu `---`) | Tworzy w czasie rzeczywistym artykuł o jakości magazynowej |
+| **Editor** | Artykuł + samoocena Writera | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Ocenia jakość i w razie potrzeby uruchamia ponowną próbę |
 
-### Przepływ linii potokowej
+### Przebieg potoku
 
-1. **Researcher** otrzymuje temat i generuje ustrukturyzowane notatki badawcze (JSON)
-2. **Product Search** wyszukuje w lokalnym katalogu produktów przy użyciu zapytań wygenerowanych przez LLM
-3. **Writer** łączy badania + produkty + zadanie w strumieniowy artykuł, dołączając autoopinię po separatorze `---`
-4. **Editor** przegląda artykuł i zwraca werdykt w JSON:
-   - `"accept"` → potok kończy działanie
-   - `"revise"` → opinia zwrotna trafia z powrotem do Researchera i Writera (max 2 próby)
+1. **Researcher** otrzymuje temat i tworzy ustrukturyzowane notatki badawcze w formacie (JSON)
+2. **Product Search** wyszukuje produkty w lokalnym katalogu, korzystając z haseł wyszukiwania wygenerowanych przez LLM
+3. **Writer** łączy wyniki badań + produkty + zlecenie w strumieniowo generowany artykuł, a po `---` separatorze
+4. **Editor** ocenia artykuł i zwraca werdykt w formacie JSON:
+   - `"accept"` → potok zostaje zakończony
+   - `"revise"` → informacja zwrotna zostaje przekazana z powrotem do Researchera i Writera (maks. 2 ponowne próby)
+
+> **Ważne:** Researcher generuje notatki za pomocą modelu; nie przeszukuje internetu ani nie weryfikuje źródeł. Przed użyciem artykułu sprawdź wszystkie fakty i cytowania. Werdykt Editora również jest generowany przez model i nie gwarantuje jakości.
+
+Jeśli Editor zwróci nieprawidłowy kod JSON lub nierozpoznaną decyzję, potok zgłosi błąd zamiast uznać artykuł za zaakceptowany.
 
 ---
 
 ## Wymagania wstępne
 
-- Ukończ [Część 6: Multi-Agent Workflows](part6-multi-agent-workflows.md)
-- Zainstaluj Foundry Local CLI i pobierz model `phi-3.5-mini`
+- Ukończ [Część 6: przepływy pracy z wieloma agentami](part6-multi-agent-workflows.md)
+- Obsługiwane urządzenie i wystarczająca ilość miejsca na dysku na `phi-3.5-mini` model, który przykładowe aplikacje pobiorą w razie potrzeby
+- Python 3.11–3.14 dla usługi Python; Node.js 22 lub nowszy dla JavaScriptu; albo zestaw SDK .NET 10 dla C#
 
 ---
 
 ## Ćwiczenia
 
-### Ćwiczenie 1 - Uruchom Zava Creative Writer
+### Ćwiczenie 1 — uruchom Zava Creative Writer
 
-Wybierz swój język i uruchom aplikację:
+Wybierz język i uruchom aplikację:
 
 <details>
-<summary><strong>🐍 Python - FastAPI Web Service</strong></summary>
+<summary><strong>🐍 Python — usługa internetowa FastAPI</strong></summary>
 
-Wersja Pythona działa jako **usługa webowa** z REST API, pokazując jak budować backend produkcyjny.
+Wersja w Pythonie działa jako lokalna **usługa internetowa** z interfejsem API REST. To przykład warsztatowy, a nie backend wzmocniony pod kątem użycia produkcyjnego.
 
-**Konfiguracja:**
+**Konfiguracja (macOS/Linux):**
 ```bash
 cd zava-creative-writer-local/src/api
 python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
 source venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-pip install -r requirements.txt
+**Konfiguracja (Windows PowerShell):**
+```powershell
+cd zava-creative-writer-local\src\api
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 **Uruchom:**
@@ -83,9 +91,9 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-**Testuj:**
+**Przetestuj z innego terminala (bash):**
 ```bash
-curl -X POST http://localhost:8000/api/article \
+curl --no-buffer -X POST http://localhost:8000/api/article \
   -H "Content-Type: application/json" \
   -d '{
     "research": "DIY home improvement trends",
@@ -94,14 +102,24 @@ curl -X POST http://localhost:8000/api/article \
   }'
 ```
 
-Odpowiedź jest wysyłana strumieniowo jako komunikaty JSON zakończone nową linią, pokazujące postęp każdego agenta.
+**Przetestuj z innego terminala (PowerShell):**
+```powershell
+$body = @{
+    research = "DIY home improvement trends"
+    products = "power tools and paints"
+    assignment = "Write an article about weekend renovation projects for DIY enthusiasts"
+} | ConvertTo-Json
+Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/article -ContentType "application/json" -Body $body
+```
+
+Punkt końcowy deklaruje `text/event-stream` ale emituje JSON rozdzielany znakami nowej linii, a nie Server-Sent Events. PowerShell może buforować odpowiedź. Poprawki Editora i końcowe zapisy ewaluacji są umieszczane w osobnych wierszach JSON.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - Node.js CLI</strong></summary>
+<summary><strong>📦 JavaScript — interfejs CLI Node.js</strong></summary>
 
-Wersja JavaScript działa jako **aplikacja CLI**, wypisując postęp agentów i artykuł bezpośrednio do konsoli.
+Wersja w JavaScripcie działa jako **aplikacja CLI**, wyświetlająca postęp agentów i artykuł bezpośrednio w konsoli.
 
 **Konfiguracja:**
 ```bash
@@ -115,17 +133,17 @@ node main.mjs
 ```
 
 Zobaczysz:
-1. Ładowanie modelu Foundry Local (z paskiem postępu jeśli pobierany)
-2. Wykonywanie agentów jeden po drugim wraz z komunikatami statusu
-3. Artykuł przesyłany w czasie rzeczywistym do konsoli
-4. Decyzję edytora: zaakceptuj lub popraw
+1. stan pobierania i ładowania modelu Foundry Local
+2. wykonywanie kolejno zadań przez agentów wraz z komunikatami o stanie
+3. artykuł przesyłany strumieniowo do konsoli w czasie rzeczywistym
+4. decyzję Editora: zaakceptuj/lub popraw
 
 </details>
 
 <details>
-<summary><strong>💜 C# - .NET Console App</strong></summary>
+<summary><strong>💜 C# — aplikacja konsolowa .NET</strong></summary>
 
-Wersja C# działa jako **aplikacja konsolowa .NET** z tą samą linią potokową i strumieniowym wyjściem.
+Wersja w C# działa jako aplikacja konsolowa **..NET** z takim samym potokiem i strumieniowym wyjściem.
 
 **Konfiguracja:**
 ```bash
@@ -138,96 +156,89 @@ dotnet restore
 dotnet run
 ```
 
-Ten sam wzorzec wyjścia co w wersji JavaScript — status agentów, strumieniowany artykuł i werdykt edytora.
+Ten sam schemat wyjścia co w wersji JavaScript — komunikaty o stanie agentów, artykuł przesyłany strumieniowo i werdykt Editora.
 
 </details>
 
 ---
 
-### Ćwiczenie 2 - Przeanalizuj strukturę kodu
+### Ćwiczenie 2 — poznaj strukturę kodu
 
-Każda implementacja językowa ma te same logiczne komponenty. Porównaj ich struktury:
+Każda implementacja językowa ma te same komponenty logiczne. Porównaj struktury:
 
 **Python** (`src/api/`):
-| Plik | Cel |
-|------|-----|
-| `foundry_config.py` | Wspólny menedżer Foundry Local, model i klient (inicjalizacja w 4 krokach) |
-| `orchestrator.py` | Koordynacja potoku z pętlą sprzężenia zwrotnego |
+| Plik | Przeznaczenie |
+|------|---------|
+| `foundry_config.py` | Wspólny menedżer Foundry Local, model i klient |
+| `orchestrator.py` | Koordynacja potoku z pętlą informacji zwrotnej |
 | `main.py` | Punkty końcowe FastAPI (`POST /api/article`) |
 | `agents/researcher/researcher.py` | Badania oparte na LLM z wyjściem JSON |
 | `agents/product/product.py` | Zapytania generowane przez LLM + wyszukiwanie słów kluczowych |
-| `agents/writer/writer.py` | Generowanie artykułu strumieniowo |
-| `agents/editor/editor.py` | Decyzja akceptuj/popraw w JSON |
+| `agents/writer/writer.py` | Strumieniowe generowanie artykułu |
+| `agents/editor/editor.py` | Decyzja zaakceptuj/lub popraw w formacie JSON |
 
 **JavaScript** (`src/javascript/`):
-| Plik | Cel |
-|------|-----|
-| `foundryConfig.mjs` | Wspólna konfiguracja Foundry Local (4 kroki inicjalizacji z paskiem postępu) |
+| Plik | Przeznaczenie |
+|------|---------|
+| `foundryConfig.mjs` | Wspólna konfiguracja Foundry Local i stan pobierania |
 | `main.mjs` | Orkiestrator + punkt wejścia CLI |
 | `researcher.mjs` | Agent badawczy oparty na LLM |
 | `product.mjs` | Generowanie zapytań przez LLM + wyszukiwanie słów kluczowych |
-| `writer.mjs` | Generowanie artykułu strumieniowo (async generator) |
-| `editor.mjs` | Decyzja akceptuj/popraw w JSON |
+| `writer.mjs` | Strumieniowe generowanie artykułu (generator asynchroniczny) |
+| `editor.mjs` | Decyzja zaakceptuj/lub popraw w formacie JSON |
 | `products.mjs` | Dane katalogu produktów |
 
 **C#** (`src/csharp/`):
-| Plik | Cel |
-|------|-----|
-| `Program.cs` | Kompletny potok: ładowanie modelu, agenty, orkiestrator, pętla sprzężenia zwrotnego |
-| `ZavaCreativeWriter.csproj` | Projekt .NET 9 z pakietami Foundry Local + OpenAI |
+| Plik | Przeznaczenie |
+|------|---------|
+| `Program.cs` | Kompletny potok: ładowanie modelu, agenci, orkiestrator, pętla informacji zwrotnej |
+| `ZavaCreativeWriter.csproj` | Projekt .NET 10 z pakietami Foundry Local + OpenAI |
 
-> **Nota projektowa:** Python rozdziela każdego agenta do osobnego pliku/katalogu (dobre dla większych zespołów). JavaScript używa jednego modułu na agenta (dobre dla projektów średnich). C# przechowuje wszystko w jednym pliku z funkcjami lokalnymi (dobre dla przykładów samodzielnych). W produkcji wybierz wzorzec pasujący do konwencji zespołu.
+> **Uwaga projektowa:** W Pythonie każdy agent znajduje się w osobnym pliku/katalogu (co sprawdza się w większych zespołach). JavaScript używa jednego modułu na agenta (co sprawdza się w średnich projektach). C# umieszcza wszystko w jednym pliku, wykorzystując funkcje lokalne (co sprawdza się w samodzielnych przykładach). W środowisku produkcyjnym wybierz wzorzec zgodny z konwencjami stosowanymi w zespole.
 
 ---
 
-### Ćwiczenie 3 - Prześledź wspólną konfigurację
+### Ćwiczenie 3 — prześledź wspólną konfigurację
 
-Każdy agent w potoku współdzieli pojedynczego klienta modelu Foundry Local. Zbadaj jak jest to skonfigurowane w każdym języku:
+Wszyscy agenci w potoku korzystają z jednego klienta modelu Foundry Local. Przyjrzyj się konfiguracji w każdym języku:
 
 <details>
-<summary><strong>🐍 Python - foundry_config.py</strong></summary>
+<summary><strong>🐍 Python — foundry_config.py</strong></summary>
 
 ```python
-from foundry_local import FoundryLocalManager
+import openai
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 MODEL_ALIAS = "phi-3.5-mini"
-
-# Krok 1: Utwórz menedżera i uruchom usługę Foundry Local
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Krok 2: Sprawdź, czy model jest już pobrany
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(MODEL_ALIAS)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if not is_cached:
-    manager.download_model(MODEL_ALIAS)
-
-# Krok 3: Załaduj model do pamięci
-manager.load_model(MODEL_ALIAS)
-model_id = manager.get_model_info(MODEL_ALIAS).id
-
-# Wspólny klient OpenAI
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
+FoundryLocalManager.initialize(Configuration(app_name="zava-creative-writer"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model(MODEL_ALIAS)
+if model is None:
+    raise RuntimeError(f"Model not found in catalog: {MODEL_ALIAS}")
+if not model.is_cached:
+    model.download()
+model.load()
+manager.start_web_service()
+model_id = model.id
+client = openai.OpenAI(base_url=f"{manager.urls[0]}/v1", api_key="not-required")
 ```
 
-Wszyscy agenci importują `from foundry_config import client, model_id`.
+Ten fragment pokazuje, jak alias staje się załadowanym modelem i lokalnym klientem HTTP. Wszyscy agenci importują `client` i `model_id`; pełny plik obsługuje również nieudaną konfigurację i zamyka klienta, usługę, model oraz menedżera podczas zamykania aplikacji.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - foundryConfig.mjs</strong></summary>
+<summary><strong>📦 JavaScript — foundryConfig.mjs</strong></summary>
 
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 import { OpenAI } from "openai";
 
-FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const MODEL_ALIAS = "phi-3.5-mini";
+const manager = FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
+manager.startWebService();
 
-// Sprawdź pamięć podręczną → pobierz → załaduj (nowy wzorzec SDK)
+// Check cache → download → load (new SDK pattern)
 const catalog = manager.catalog;
 const model = await catalog.getModel(MODEL_ALIAS);
 if (!model.isCached) {
@@ -241,12 +252,12 @@ const modelId = model.id;
 export { client, modelId };
 ```
 
-Wszyscy agenci importują `{ client, modelId } from "./foundryConfig.mjs"`.
+Ten fragment uruchamia usługę i przygotowuje model przed utworzeniem klienta. Wszyscy agenci importują `{ client, modelId } from "./foundryConfig.mjs"`.
 
 </details>
 
 <details>
-<summary><strong>💜 C# - góra Program.cs</strong></summary>
+<summary><strong>💜 C# — początek pliku Program.cs</strong></summary>
 
 ```csharp
 await FoundryLocalManager.CreateAsync(
@@ -256,6 +267,7 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+// The full sample discovers and, if needed, registers execution providers here.
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);
@@ -272,19 +284,19 @@ var chatClient = new OpenAIClient(key, new OpenAIClientOptions
 }).GetChatClient(catalogModel.Id);
 ```
 
-`chatClient` jest następnie przekazywany do wszystkich funkcji agentów w tym samym pliku.
+Funkcje agentów korzystają ze współdzielonego `chatClient` w tym samym pliku. Pełny przykład wykrywa również dostawców wykonawczych — komponenty środowiska uruchomieniowego, które mogą umożliwiać akcelerację sprzętową.
 
 </details>
 
-> **Kluczowy wzorzec:** Wzorzec ładowania modelu (uruchom usługę → sprawdź cache → pobierz → załaduj) zapewnia użytkownikowi czytelny postęp i umożliwia pobranie modelu tylko raz. To jest dobra praktyka dla każdej aplikacji Foundry Local.
+> **Kluczowy wzorzec:** Wybierz model, w razie potrzeby pobierz go i załaduj przed wysłaniem żądań. Przykład w Pythonie uruchamia usługę internetową po załadowaniu modelu, a przykłady w JavaScripcie i C# uruchamiają ją wcześniej. Każdy z nich korzysta z dynamicznie przypisanego adresu URL usługi.
 
 ---
 
-### Ćwiczenie 4 - Zrozum pętlę sprzężenia zwrotnego
+### Ćwiczenie 4 — zrozum pętlę informacji zwrotnej
 
-Pętla sprzężenia zwrotnego to to, co czyni ten potok "inteligentnym" - Editor może odesłać pracę do poprawki. Prześledź logikę:
+Pętla informacji zwrotnej sprawia, że ten potok jest „inteligentny” — Editor może odesłać zadanie do poprawy. Prześledź logikę:
 
-```
+```text
 Orchestrator:
   1. researcher.research(topic, "No Feedback")    ← first pass
   2. product.findProducts(productContext)
@@ -300,77 +312,83 @@ Orchestrator:
 ```
 
 **Pytania do rozważenia:**
-- Dlaczego limit prób ustawiono na 2? Co się stanie, gdy go zwiększysz?
-- Dlaczego Researcher otrzymuje `researchFeedback`, a Writer `editorFeedback`?
-- Co się stanie, jeśli Editor zawsze powie "revise"?
+- Dlaczego limit ponownych prób wynosi 2? Co się stanie, jeśli go zwiększysz?
+- Dlaczego Researcher otrzymuje `researchFeedback` a Writer otrzymuje `editorFeedback`?
+- Co by się stało, gdyby Editor zawsze mówił „popraw”?
 
 ---
 
-### Ćwiczenie 5 - Zmodyfikuj agenta
+### Ćwiczenie 5 — zmodyfikuj agenta
 
-Spróbuj zmienić zachowanie jednego agenta i zaobserwuj, jak wpływa to na potok:
+Spróbuj zmienić zachowanie jednego z agentów i zaobserwuj, jaki ma to wpływ na potok:
 
 | Modyfikacja | Co zmienić |
-|-------------|------------|
-| **Surowszy redaktor** | Zmień systemowy prompt edytora, aby zawsze wymagał co najmniej jednej poprawki |
-| **Dłuższe artykuły** | Zmień prompt pisarza z "800-1000 słów" na "1500-2000 słów" |
-| **Inne produkty** | Dodaj lub zmodyfikuj produkty w katalogu produktów |
-| **Nowy temat badań** | Zmień domyślny `researchContext` na inny temat |
-| **Researcher tylko JSON** | Spraw, aby researcher zwracał 10 elementów zamiast 3-5 |
+|-------------|----------------|
+| **Bardziej rygorystyczny Editor** | Zmień prompt systemowy Editora tak, aby zawsze wymagał co najmniej jednej poprawki |
+| **Dłuższe artykuły** | Zmień prompt Writera z „800–1000 słów” na „1500–2000 słów” |
+| **Inne produkty** | Dodaj produkty do katalogu produktów lub zmodyfikuj istniejące |
+| **Nowy temat badań** | Zmień wartość domyślną `researchContext` na inny temat |
+| **Researcher zwracający wyłącznie JSON** | Ustaw, by Researcher zwracał 10 elementów zamiast 3–5 |
 
-> **Wskazówka:** Ponieważ wszystkie trzy języki implementują tę samą architekturę, możesz zrobić te same zmiany w języku, w którym czujesz się najlepiej.
+> **Wskazówka:** Ponieważ wszystkie trzy języki implementują tę samą architekturę, możesz wprowadzić tę samą modyfikację w języku, który znasz najlepiej.
 
 ---
 
-### Ćwiczenie 6 - Dodaj piątego agenta
+### Ćwiczenie 6 — dodaj piątego agenta
 
-Rozszerz potok o nowego agenta. Oto kilka pomysłów:
+Rozbuduj potok o nowego agenta. Oto kilka pomysłów:
 
-| Agent | Gdzie w potoku | Cel |
-|-------|----------------|-----|
-| **Fact-Checker** | Po Writerze, przed Editorem | Weryfikacja twierdzeń na podstawie danych badawczych |
-| **SEO Optimiser** | Po zaakceptowaniu przez Editora | Dodanie meta opisu, słów kluczowych, slug |
-| **Illustrator** | Po zaakceptowaniu przez Editora | Generowanie promptów do obrazów dla artykułu |
-| **Translator** | Po zaakceptowaniu przez Editora | Tłumaczenie artykułu na inny język |
+| Agent | Miejsce w potoku | Przeznaczenie |
+|-------|-------------------|---------|
+| **Weryfikator faktów** | Po Writerze, przed Editorem | Weryfikuje twierdzenia na podstawie danych badawczych |
+| **Specjalista SEO** | Po zaakceptowaniu przez Editora | Dodaje opis meta, słowa kluczowe i slug |
+| **Ilustrator** | Po zaakceptowaniu przez Editora | Generuje prompty do obrazów ilustrujących artykuł |
+| **Tłumacz** | Po zaakceptowaniu przez Editora | Tłumaczy artykuł na inny język |
 
 **Kroki:**
 1. Napisz prompt systemowy agenta
-2. Stwórz funkcję agenta (zgodną z istniejącym wzorcem w Twoim języku)
-3. Wstaw ją w orkiestrator w odpowiednim miejscu
-4. Zaktualizuj wyjście/logowanie, by pokazać wkład nowego agenta
+2. Utwórz funkcję agenta (zgodną z istniejącym wzorcem w danym języku)
+3. Wstaw ją w odpowiednim miejscu orkiestratora
+4. Zaktualizuj/rejestrowanie danych wyjściowych, aby pokazać wkład nowego agenta
 
 ---
 
-## Jak Foundry Local i Agent Framework działają razem
+## Jak Foundry Local i agenci współpracują
 
-Ta aplikacja pokazuje rekomendowany wzorzec budowy systemów wieloagentowych z Foundry Local:
+Ta aplikacja wykorzystuje standardowe wywołania czatu i ukierunkowane prompty, aby tworzyć wyspecjalizowanych agentów. Orkiestracja jest zapisana w aplikacji, a nie zapewniana przez framework agentowy:
 
 | Warstwa | Komponent | Rola |
-|---------|-----------|------|
-| **Runtime** | Foundry Local | Pobiera, zarządza i udostępnia model lokalnie |
-| **Client** | OpenAI SDK | Wysyła uzupełnienia czatu do lokalnego endpointu |
-| **Agent** | Prompt systemowy + wywołanie czatu | wyspecjalizowane zachowanie przez ukierunkowane instrukcje |
-| **Orkiestrator** | Koordynator potoku | Zarządza przepływem danych, sekwencjonowaniem i pętlami sprzężenia zwrotnego |
-| **Framework** | Microsoft Agent Framework | Udostępnia abstrakcję `ChatAgent` i wzorce |
+|-------|-----------|------|
+| **Środowisko uruchomieniowe** | Foundry Local | Pobiera model, zarządza nim i udostępnia go lokalnie |
+| **Klient** | OpenAI SDK | Wysyła żądania uzupełniania czatu do lokalnego punktu końcowego |
+| **Agent** | Prompt systemowy + wywołanie czatu | Wyspecjalizowane działanie dzięki ukierunkowanym instrukcjom |
+| **Orkiestrator** | Koordynator potoku | Zarządza przepływem danych, kolejnością i pętlami informacji zwrotnej |
 
-Kluczowa insight: **Foundry Local zastępuje backend w chmurze, a nie architekturę aplikacji.** Te same wzorce agentów, strategie orkiestracji i strukturalne przekazywanie, które działają z modelami hostowanymi w chmurze, działają identycznie z modelami lokalnymi — wystarczy skierować klienta na lokalny endpoint zamiast na endpoint Azure.
+Najważniejszy wniosek: te same ogólne koncepcje orkiestracji można stosować z lokalnym punktem końcowym. Możliwości modelu, jakość wyników i obsługiwane interfejsy API mogą różnić się od usługi w chmurze. Opis odrębnego podejścia opartego na frameworku znajdziesz w [Foundry Local z Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 ---
 
-## Kluczowe wnioski
+## Najważniejsze wnioski
 
-| Koncepcja | Czego się nauczyłeś |
-|-----------|---------------------|
-| Architektura produkcyjna | Jak zbudować aplikację wieloagentową z wspólną konfiguracją i oddzielnymi agentami |
-| Ładowanie modelu w 4 krokach | Dobra praktyka inicjalizacji Foundry Local z widocznym dla użytkownika postępem |
-| Specjalizacja agentów | Każdy z 4 agentów ma ukierunkowane instrukcje i specyficzny format wyjścia |
-| Generowanie strumieniowe | Writer zwraca tokeny na bieżąco, co pozwala na responsywne UI |
-| Pętle sprzężenia zwrotnego | Retry sterowany przez Editor poprawia jakość bez ingerencji człowieka |
-| Wzorce wielojęzykowe | Ta sama architektura działa w Pythonie, JavaScript i C# |
-| Lokalnie = gotowe do produkcji | Foundry Local udostępnia tę samą zgodną z OpenAI API, co chmurowe wdrożenia |
+| Koncepcja | Czego się nauczono |
+|---------|-----------------|
+| Architektura aplikacji | Jak zorganizować przykład z wieloma agentami, wspólną konfiguracją i oddzielnymi agentami |
+| Przygotowanie modelu | Jak wybrać, buforować, ładować model i nawiązać z nim połączenie |
+| Specjalizacja agentów | Każdy z 4 agentów ma ukierunkowane instrukcje i określony format wyjściowy |
+| Generowanie strumieniowe | Writer przekazuje tokeny w czasie rzeczywistym, umożliwiając tworzenie responsywnych interfejsów użytkownika |
+| Pętle informacji zwrotnej | Ponowna próba zainicjowana przez Editora może zażądać poprawek, ale wynik nadal wymaga sprawdzenia |
+| Wzorce międzyjęzykowe | Ta sama architektura działa w Pythonie, JavaScripcie i C# |
+| Lokalne API | Foundry Local udostępnia zgodny z OpenAI punkt końcowy do lokalnego wnioskowania |
 
 ---
 
 ## Następny krok
 
-Przejdź do [Część 8: Development kierowane ewaluacją](part8-evaluation-led-development.md), aby stworzyć systematyczne ramy oceny swoich agentów, korzystając ze złotych zbiorów danych, kontroli reguł i oceniania sędziowskiego przez LLM.
+Przejdź do [Część 8: programowanie oparte na ewaluacji](part8-evaluation-led-development.md) aby zbudować systematyczny framework ewaluacyjny dla agentów, wykorzystujący złote zestawy danych, kontrole oparte na regułach i ocenianie przez LLM jako sędziego.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Zastrzeżenie**:
+Niniejszy dokument został przetłumaczony za pomocą usługi tłumaczenia AI [Co-op Translator](https://github.com/Azure/co-op-translator). Choć dążymy do dokładności, prosimy pamiętać, że automatyczne tłumaczenia mogą zawierać błędy lub niedokładności. Oryginalny dokument w jego języku źródłowym należy uznawać za autorytatywne źródło. W przypadku informacji krytycznych zalecane jest skorzystanie z profesjonalnego tłumaczenia wykonanego przez człowieka. Nie ponosimy odpowiedzialności za jakiekolwiek nieporozumienia lub błędne interpretacje wynikające z użycia tego tłumaczenia.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

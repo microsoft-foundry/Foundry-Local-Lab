@@ -1,77 +1,83 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Μέρος 12: Δημιουργία Web UI για τον Zava Creative Writer
+# Μέρος 12: Δημιουργία περιβάλλοντος εργασίας Web για το Zava Creative Writer
 
-> **Στόχος:** Προσθήκη ενός browser-based front end στον Zava Creative Writer ώστε να μπορείς να παρακολουθείς την εκτέλεση της multi-agent ροής εργασίας σε πραγματικό χρόνο, με ζωντανά σήματα κατάστασης των agents και ροή κειμένου άρθρου, όλα εξυπηρετούμενα από έναν μόνο τοπικό web server.
+> **Στόχος:** Προσθέστε μια διεπαφή χρήστη βασισμένη σε πρόγραμμα περιήγησης στο Zava Creative Writer, ώστε να παρακολουθείτε τη λειτουργία της πολυπρακτορικής ροής εργασιών σε πραγματικό χρόνο, με ζωντανές ενδείξεις κατάστασης πρακτόρων και ροή κειμένου άρθρου, όλα από έναν τοπικό διακομιστή Web.
 
-Στο [Μέρος 7](part7-zava-creative-writer.md) εξερεύνησες τον Zava Creative Writer ως **CLI εφαρμογή** (JavaScript, C#) και ως **headless API** (Python). Σε αυτό το εργαστήριο θα συνδέσεις ένα κοινό **vanilla HTML/CSS/JavaScript** front end σε κάθε backend έτσι ώστε οι χρήστες να μπορούν να αλληλεπιδρούν με τη ροή εργασίας μέσα από έναν φυλλομετρητή αντί με το τερματικό.
+Στο [Μέρος 7](part7-zava-creative-writer.md) εξερευνήσατε το Zava Creative Writer ως **εφαρμογή CLI** (JavaScript, C#) και ως **API χωρίς γραφικό περιβάλλον** (Python). Σε αυτό το εργαστήριο θα συνδέσετε ένα κοινό **περιβάλλον εργασίας HTML/CSS/JavaScript** με κάθε backend, ώστε οι χρήστες να μπορούν να αλληλεπιδρούν με τη ροή εργασιών μέσω ενός προγράμματος περιήγησης αντί για ένα τερματικό.
 
 ---
 
 ## Τι θα μάθετε
 
 | Στόχος | Περιγραφή |
-|---------|-----------|
-| Εξυπηρέτηση στατικών αρχείων από backend | Προσαρμογή HTML/CSS/JS φακέλου δίπλα στη διαδρομή API |
-| Κατανάλωση streaming NDJSON μέσα στο browser | Χρήση Fetch API με `ReadableStream` για ανάγνωση newline-delimited JSON |
-| Ενοποιημένο streaming πρωτόκολλο | Διασφάλιση ότι Python, JavaScript και C# backends εκπέμπουν το ίδιο φορμά μηνυμάτων |
-| Προοδευτικές ενημερώσεις UI | Ενημέρωση status badges των agents και ροή του κειμένου άρθρου token προς token |
-| Προσθήκη HTTP layer σε CLI εφαρμογή | Ενσωμάτωση του υπάρχοντος orchestrator σε Express-style server (JS) ή ASP.NET Core minimal API (C#) |
+|-----------|-------------|
+| Εξυπηρέτηση στατικών αρχείων από ένα backend | Προσάρτηση ενός καταλόγου HTML/CSS/JS δίπλα στη διαδρομή API σας |
+| Κατανάλωση ροής NDJSON στο πρόγραμμα περιήγησης | Χρήση του Fetch API με `ReadableStream` για ανάγνωση JSON οριοθετημένου με αλλαγές γραμμής |
+| Μηνύματα ροής | Σύγκριση των μηνυμάτων προόδου των backend και των γνωστών διαφορών τους |
+| Σταδιακές ενημερώσεις UI | Ενημέρωση των ενδείξεων κατάστασης πρακτόρων και ροή του κειμένου του άρθρου, ένα διακριτικό κάθε φορά |
+| Προσθήκη επιπέδου HTTP σε μια εφαρμογή CLI | Περιτύλιξη της υπάρχουσας λογικής ενορχήστρωσης σε διακομιστή τύπου Express (JS) ή minimal API ASP.NET Core (C#) |
 
 ---
 
 ## Αρχιτεκτονική
 
-Το UI αποτελείται από ένα σύνολο στατικών αρχείων (`index.html`, `style.css`, `app.js`) που μοιράζονται και τα τρία backend. Κάθε backend εκθέτει τις ίδιες δύο διαδρομές:
+Το UI αποτελείται από ένα ενιαίο σύνολο στατικών αρχείων (`index.html`, `style.css`, `app.js`) που μοιράζονται και τα τρία backend. Κάθε backend εκθέτει τις ίδιες δύο διαδρομές:
 
-![Zava UI architecture — shared front end with three backends](../../../images/part12-architecture.svg)
+![Αρχιτεκτονική Zava UI — κοινό περιβάλλον εργασίας με τρία backend](../../../images/part12-architecture.svg)
 
 | Διαδρομή | Μέθοδος | Σκοπός |
-|----------|---------|---------|
+|-------|--------|---------|
 | `/` | GET | Εξυπηρετεί το στατικό UI |
-| `/api/article` | POST | Εκτελεί τη multi-agent ροή εργασίας και streamάρει NDJSON |
+| `/api/article` | POST | Εκτελεί την πολυπρακτορική ροή εργασιών και μεταδίδει μηνύματα προόδου |
 
-Το front end στέλνει σώμα JSON και διαβάζει την απάντηση ως ροή από newline-delimited JSON μηνύματα. Κάθε μήνυμα έχει πεδίο `type` που χρησιμοποιείται από το UI για να ενημερώσει τη σωστή περιοχή:
+Το περιβάλλον εργασίας στέλνει ένα σώμα JSON και διαβάζει την απόκριση ως JSON οριοθετημένο με αλλαγές γραμμής (NDJSON). Επεξεργάζεται γραμμές αντικειμένων με πεδίο `type` για να ενημερώσει το σωστό πλαίσιο και αγνοεί τις υπόλοιπες γραμμές JSON:
+
+Το σώμα του αιτήματος περιέχει `research`, `products`, και `assignment` πεδία συμβολοσειρών. Παρόλο που τα backend ορίζουν τον τύπο πολυμέσων της απόκρισης σε `text/event-stream`, δεν χρησιμοποιούν πλαισίωση Server-Sent Events (`data:` γραμμές και οριοθέτες κενών γραμμών).
+
+Το backend Python εκπέμπει κάθε μήνυμα προόδου και τον τελικό πίνακα αξιολόγησης σε ξεχωριστή γραμμή JSON. Δεν έχει επαληθευτεί ότι τα τρία backend συμπεριφέρονται με τον ίδιο τρόπο.
 
 | Τύπος μηνύματος | Σημασία |
-|-----------------|---------|
-| `message` | Ενημέρωση κατάστασης (π.χ. "Starting researcher agent task...") |
-| `researcher` | Έτοιμα αποτελέσματα έρευνας |
-| `marketing` | Έτοιμα αποτελέσματα αναζήτησης προϊόντος |
-| `writer` | Ο writer ξεκίνησε ή τελείωσε (περιέχει `{ start: true }` ή `{ complete: true }`) |
-| `partial` | Ένα μεμονωμένο token που streamάρεται από τον Writer (περιέχει `{ text: "..." }`) |
-| `editor` | Η απόφαση του editor είναι έτοιμη |
-| `error` | Κάτι πήγε στραβά |
+|-------------|---------|
+| `message` | Ενημέρωση κατάστασης (π.χ. «Εκκίνηση εργασίας πράκτορα ερευνητή...») |
+| `researcher` | Τα αποτελέσματα της έρευνας είναι έτοιμα |
+| `marketing` | Τα αποτελέσματα αναζήτησης προϊόντων είναι έτοιμα |
+| `writer` | Ο συγγραφέας ξεκίνησε ή ολοκλήρωσε (περιέχει `{ start: true }` ή `{ complete: true }`) |
+| `partial` | Ένα μεμονωμένο διακριτικό που μεταδόθηκε από τον Συγγραφέα (περιέχει `{ text: "..." }`) |
+| `editor` | Η αξιολόγηση του Επιμελητή είναι έτοιμη |
+| `error` | Παρουσιάστηκε σφάλμα |
 
-![Message type routing in the browser](../../../images/part12-message-types.svg)
+![Δρομολόγηση τύπων μηνυμάτων στο πρόγραμμα περιήγησης](../../../images/part12-message-types.svg)
 
-![Streaming sequence — Browser to Backend communication](../../../images/part12-streaming-sequence.svg)
+![Ακολουθία ροής — Επικοινωνία προγράμματος περιήγησης με backend](../../../images/part12-streaming-sequence.svg)
 
 ---
 
 ## Προαπαιτούμενα
 
 - Ολοκληρώστε το [Μέρος 7: Zava Creative Writer](part7-zava-creative-writer.md)
-- Εγκατεστημένο Foundry Local CLI και το μοντέλο `phi-3.5-mini` κατεβασμένο
-- Ένας σύγχρονος φυλλομετρητής (Chrome, Edge, Firefox, ή Safari)
+- Μια υποστηριζόμενη πλατφόρμα Foundry Local: Windows 11, έκδοση 24H2 (build 26100) ή νεότερη, ή macOS/Linux σε υποστηριζόμενη αρχιτεκτονική. Δείτε την [αναφορά SDK Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) για λεπτομέρειες σχετικά με τις πλατφόρμες.
+- Το runtime για το backend που σκοπεύετε να εκτελέσετε: **Python 3.11–3.14**, **Node.js 22 ή νεότερη έκδοση**, ή το **.SDK .NET 10**.
+- Πρόσβαση στο Internet και αρκετός χώρος στον δίσκο για την πρώτη εκτέλεση. Κάθε backend χρησιμοποιεί το SDK για να κατεβάσει `phi-3.5-mini` αν δεν υπάρχει ήδη στην προσωρινή μνήμη· δεν απαιτείται εγκατάσταση του Foundry Local CLI ή προληπτική λήψη του μοντέλου.
+- Ένα σύγχρονο πρόγραμμα περιήγησης Web (Chrome, Edge, Firefox ή Safari)
 
 ---
 
-## Το Κοινό UI
+## Το κοινό UI
 
-Πριν πειράξετε κάποιο backend κώδικα, αφιερώστε λίγο χρόνο να εξερευνήσετε το front end που θα χρησιμοποιήσουν και οι τρεις γλώσσες. Τα αρχεία βρίσκονται στο `zava-creative-writer-local/ui/`:
+Πριν ασχοληθείτε με τον κώδικα κάποιου backend, αφιερώστε λίγο χρόνο για να εξερευνήσετε το περιβάλλον εργασίας που θα χρησιμοποιήσουν και οι τρεις γλωσσικές εκδόσεις. Τα αρχεία βρίσκονται στο `zava-creative-writer-local/ui/`:
 
 | Αρχείο | Σκοπός |
-|---------|---------|
-| `index.html` | Διάταξη σελίδας: φόρμα εισαγωγής, σήματα κατάστασης agents, περιοχή εξόδου άρθρου, αναδιπλούμενες λεπτομερείς καρτέλες |
-| `style.css` | Ελάχιστο στυλ με χρωματιστά state badges (αναμονή, εκτέλεση, ολοκλήρωση, λάθος) |
-| `app.js` | Κλήση fetch, `ReadableStream` line reader, και λογική ενημέρωσης DOM |
+|------|---------|
+| `index.html` | Διάταξη σελίδας: φόρμα εισαγωγής, ενδείξεις κατάστασης πρακτόρων, περιοχή εξόδου άρθρου, αναπτυσσόμενα πλαίσια λεπτομερειών |
+| `style.css` | Ελάχιστο στυλ με χρωματικές καταστάσεις για τις ενδείξεις κατάστασης (αναμονή, εκτέλεση, ολοκλήρωση, σφάλμα) |
+| `app.js` | Κλήση Fetch, `ReadableStream` αναγνώστης γραμμών και λογική ενημέρωσης DOM |
 
-> **Συμβουλή:** Άνοιξε το `index.html` απευθείας στον browser σου για προεπισκόπηση της διάταξης. Δεν θα λειτουργήσει ακόμη γιατί δεν υπάρχει backend, αλλά μπορείς να δεις τη δομή.
+> **Συμβουλή:** Ανοίξτε το `index.html` απευθείας στο πρόγραμμα περιήγησής σας για να δείτε μια προεπισκόπηση της διάταξης. Τίποτα δεν θα λειτουργεί ακόμη, επειδή δεν υπάρχει backend, αλλά μπορείτε να δείτε τη δομή.
 
-### Πώς λειτουργεί ο Stream Reader
+### Πώς λειτουργεί ο αναγνώστης ροής
 
-Η βασική συνάρτηση στο `app.js` διαβάζει το σώμα απόκρισης κομμάτι-κομμάτι και χωρίζει στα σημεία αλλαγής γραμμής:
+Το παρακάτω απόσπασμα από το `app.js` διαβάζει το σώμα της απόκρισης τμήμα προς τμήμα και το διαχωρίζει στα όρια των αλλαγών γραμμής:
 
 ```javascript
 async function readStream(response) {
@@ -84,32 +90,40 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // διατήρησε την ελλιπή τελευταία γραμμή
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-Κάθε ανάλυση μηνύματος στέλνεται στη `handleMessage()`, που ενημερώνει το σχετικό DOM στοιχείο με βάση το `msg.type`.
+Κάθε μήνυμα που αναλύεται αποστέλλεται στο `handleMessage()`, το οποίο ενημερώνει το σχετικό στοιχείο DOM με βάση το `msg.type`. Διαβάστε ολόκληρη τη συνάρτηση στο `app.js` για να δείτε πώς χειρίζεται το υπόλοιπο buffer μετά το τέλος της ροής.
 
 ---
 
 ## Ασκήσεις
 
-### Άσκηση 1: Εκτέλεση του Python Backend με το UI
+### Άσκηση 1: Εκτέλεση του backend Python με το UI
 
-Η παραλλαγή Python (FastAPI) έχει ήδη endpoint streaming API. Η μόνη αλλαγή είναι η προσάρτηση του φακέλου `ui/` ως στατικών αρχείων.
+Η έκδοση Python (FastAPI) διαθέτει ήδη ένα τελικό σημείο API ροής. Η μόνη αλλαγή είναι η προσάρτηση του φακέλου `ui/` ως στατικών αρχείων.
 
-**1.1** Μεταβείτε στο φάκελο Python API και εγκαταστήστε τις εξαρτήσεις:
+**1.1** Μεταβείτε στον κατάλογο API της Python και εγκαταστήστε τις εξαρτήσεις:
 
 ```bash
 cd zava-creative-writer-local/src/api
@@ -121,7 +135,7 @@ cd zava-creative-writer-local\src\api
 pip install -r requirements.txt
 ```
 
-**1.2** Ξεκινήστε τον server:
+**1.2** Εκκινήστε τον διακομιστή:
 
 ```bash
 uvicorn main:app --reload --port 8000
@@ -131,27 +145,29 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** Ανοίξτε το πρόγραμμα περιήγησης στη διεύθυνση `http://localhost:8000`. Πρέπει να δείτε το UI του Zava Creative Writer με τρία πεδία κειμένου και ένα κουμπί "Generate Article".
+**1.3** Ανοίξτε το πρόγραμμα περιήγησής σας στη διεύθυνση `http://localhost:8000`. Θα δείτε το UI του Zava Creative Writer με τρία πεδία κειμένου και ένα κουμπί «Δημιουργία άρθρου».
 
-**1.4** Κάντε κλικ στο **Generate Article** χρησιμοποιώντας τις προεπιλεγμένες τιμές. Παρακολουθήστε τα agent status badges να αλλάζουν από "Waiting" σε "Running" και μετά σε "Done" καθώς κάθε agent ολοκληρώνει, και δείτε το κείμενο του άρθρου να εμφανίζεται token προς token στον πίνακα εξόδου.
+**1.4** Κάντε κλικ στο **Δημιουργία άρθρου** με τις προεπιλεγμένες τιμές. Παρακολουθήστε τις αλλαγές κατάστασης των πρακτόρων και το κείμενο του άρθρου στο πλαίσιο εξόδου. Αν ο επιμελητής ζητήσει αναθεώρηση, ο συγγραφέας και ο επιμελητής εκτελούνται ξανά.
 
-> **Επίλυση Προβλημάτων:** Αν η σελίδα εμφανίζει JSON αντί για το UI, βεβαιωθείτε ότι τρέχετε το ενημερωμένο αρχείο `main.py` που προσαρτά τα στατικά αρχεία. Το endpoint `/api/article` λειτουργεί ακόμα στη βασική του διαδρομή, το mount των στατικών αρχείων εξυπηρετεί το UI σε όλες τις άλλες διαδρομές.
+Αν ο επιμελητής επιστρέψει μη έγκυρο JSON ή μη αναγνωρισμένη απόφαση, το backend στέλνει σφάλμα αντί να θεωρήσει ότι το άρθρο εγκρίθηκε.
 
-**Πώς δουλεύει:** Το ανανεωμένο `main.py` προσθέτει μία γραμμή στο τέλος:
+> **Αντιμετώπιση προβλημάτων:** Αν η σελίδα εμφανίζει απόκριση JSON αντί για το UI, βεβαιωθείτε ότι εκτελείτε την ενημερωμένη `main.py` που προσαρτά τα στατικά αρχεία. Το τελικό σημείο `/api/article` εξακολουθεί να λειτουργεί στην αρχική του διαδρομή· η προσάρτηση στατικών αρχείων εξυπηρετεί το UI σε κάθε άλλη διαδρομή.
+
+**Πώς λειτουργεί:** Η ενημερωμένη `main.py` προσθέτει μία μόνο γραμμή στο τέλος:
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-Αυτό εξυπηρετεί όλα τα αρχεία από τον φάκελο `zava-creative-writer-local/ui/` ως στατικά assets, με το `index.html` ως το προεπιλεγμένο αρχείο. Η διαδρομή POST `/api/article` είναι πρωτύτερα εγγεγραμμένη ώστε να έχει προτεραιότητα.
+Αυτό εξυπηρετεί κάθε αρχείο από το `zava-creative-writer-local/ui/` ως στατικό πόρο, με το `index.html` ως προεπιλεγμένο έγγραφο. Η διαδρομή `/api/article` POST καταχωρίζεται πριν από την προσάρτηση των στατικών αρχείων, επομένως έχει προτεραιότητα.
 
 ---
 
-### Άσκηση 2: Προσθήκη Web Server στην παραλλαγή JavaScript
+### Άσκηση 2: Προσθήκη διακομιστή Web στην έκδοση JavaScript
 
-Η παραλλαγή JavaScript είναι προς το παρόν CLI εφαρμογή (`main.mjs`). Ένα νέο αρχείο, `server.mjs`, περιτυλίγει τους ίδιους agent modules πίσω από έναν HTTP server και εξυπηρετεί το κοινό UI.
+Η έκδοση JavaScript είναι προς το παρόν μια εφαρμογή CLI (`main.mjs`). Ένα νέο αρχείο, το `server.mjs`, περιτυλίγει τις ίδιες μονάδες πρακτόρων πίσω από έναν διακομιστή HTTP και εξυπηρετεί το κοινό UI.
 
-**2.1** Μεταβείτε στον φάκελο JavaScript και εγκαταστήστε τις εξαρτήσεις:
+**2.1** Μεταβείτε στον κατάλογο JavaScript και εγκαταστήστε τις εξαρτήσεις:
 
 ```bash
 cd zava-creative-writer-local/src/javascript
@@ -163,7 +179,7 @@ cd zava-creative-writer-local\src\javascript
 npm install
 ```
 
-**2.2** Ξεκινήστε τον web server:
+**2.2** Εκκινήστε τον διακομιστή Web:
 
 ```bash
 node server.mjs
@@ -173,7 +189,7 @@ node server.mjs
 node server.mjs
 ```
 
-Πρέπει να δείτε:
+Θα πρέπει να δείτε:
 
 ```
 Starting Foundry Local service...
@@ -184,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** Ανοίξτε `http://localhost:3000` στον browser και κάντε κλικ στο **Generate Article**. Το ίδιο UI λειτουργεί ακριβώς το ίδιο με το JavaScript backend.
+**2.3** Ανοίξτε το `http://localhost:3000` στο πρόγραμμα περιήγησής σας και κάντε κλικ στο **Δημιουργία άρθρου**. Το backend JavaScript εξυπηρετεί το ίδιο UI· συγκρίνετε τα μηνύματα κατάστασής του με εκείνα του backend Python.
 
 **Μελετήστε τον κώδικα:** Ανοίξτε το `server.mjs` και παρατηρήστε τα βασικά μοτίβα:
 
-- Η εξυπηρέτηση στατικών αρχείων γίνεται με τα ενσωματωμένα modules Node.js `http`, `fs` και `path` χωρίς εξωτερικά frameworks.
-- Η προστασία από path-traversal κανονικοποιεί το ζητούμενο path και ελέγχει ότι παραμένει μέσα στον φάκελο `ui/`.
-- Το streaming NDJSON χρησιμοποιεί την βοηθητική συνάρτηση `sendLine()` που σειριοποιεί κάθε αντικείμενο, αφαιρεί εσωτερικά newlines και προσθέτει τελικό newline.
-- Η ορχήστρωση των agents ξαναχρησιμοποιεί τους υπάρχοντες modules `researcher.mjs`, `product.mjs`, `writer.mjs`, `editor.mjs` χωρίς αλλαγές.
+- **Εξυπηρέτηση στατικών αρχείων** χρησιμοποιεί τις ενσωματωμένες μονάδες του Node.js `http`, `fs`, και `path` χωρίς να απαιτείται εξωτερικό πλαίσιο εργασίας.
+- **Προστασία από διάσχιση διαδρομών** κανονικοποιεί τη ζητούμενη διαδρομή και επαληθεύει ότι παραμένει εντός του καταλόγου `ui/` .
+- **Ροή NDJSON** χρησιμοποιεί ένα βοηθητικό `sendLine()` που σειριοποιεί κάθε αντικείμενο, αφαιρεί τις εσωτερικές αλλαγές γραμμής και προσθέτει μια τελική αλλαγή γραμμής.
+- **Ενορχήστρωση πρακτόρων** επαναχρησιμοποιεί τις υπάρχουσες μονάδες `researcher.mjs`, `product.mjs`, `writer.mjs`, και `editor.mjs` χωρίς αλλαγές.
 
 <details>
-<summary>Αποσπάσμα κώδικα από server.mjs</summary>
+<summary>Βασικό απόσπασμα από το server.mjs</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// Ερευνητής
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// Συγγραφέας (δοχειοποίηση)
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -216,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### Άσκηση 3: Προσθήκη Minimal API στην παραλλαγή C#
+### Άσκηση 3: Προσθήκη Minimal API στην έκδοση# C
 
-Η παραλλαγή C# είναι προς το παρόν εφαρμογή κονσόλας. Ένα νέο project, `csharp-web`, χρησιμοποιεί ASP.NET Core minimal APIs για να εκθέσει την ίδια ροή εργασίας ως web service.
+Η έκδοση C# είναι προς το παρόν μια εφαρμογή κονσόλας. Ένα νέο έργο, το `csharp-web`, χρησιμοποιεί Minimal API του ASP.NET Core για να εκθέσει την ίδια ροή εργασιών ως υπηρεσία Web.
 
-**3.1** Μεταβείτε στο C# web project και επαναφέρετε τα πακέτα:
+**3.1** Μεταβείτε στο έργο Web της# C και επαναφέρετε τα πακέτα:
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -232,7 +248,7 @@ cd zava-creative-writer-local\src\csharp-web
 dotnet restore
 ```
 
-**3.2** Τρέξτε τον web server:
+**3.2** Εκτελέστε τον διακομιστή Web:
 
 ```bash
 dotnet run
@@ -242,7 +258,7 @@ dotnet run
 dotnet run
 ```
 
-Πρέπει να δείτε:
+Θα πρέπει να δείτε:
 
 ```
 Starting Foundry Local service...
@@ -253,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**3.3** Ανοίξτε `http://localhost:5000` στον browser και κάντε κλικ στο **Generate Article**.
+**3.3** Ανοίξτε το `http://localhost:5000` στο πρόγραμμα περιήγησής σας και κάντε κλικ στο **Δημιουργία άρθρου**.
 
-**Μελετήστε τον κώδικα:** Ανοίξτε το `Program.cs` στο φάκελο `csharp-web` και παρατηρήστε:
+**Μελετήστε τον κώδικα:** Ανοίξτε το `Program.cs` στον κατάλογο `csharp-web` και παρατηρήστε:
 
-- Το project file χρησιμοποιεί `Microsoft.NET.Sdk.Web` αντί για `Microsoft.NET.Sdk` που προσθέτει υποστήριξη ASP.NET Core.
-- Τα στατικά αρχεία εξυπηρετούνται με `UseDefaultFiles` και `UseStaticFiles` που δείχνουν στον κοινό φάκελο `ui/`.
-- Το `/api/article` endpoint γράφει NDJSON γραμμές απευθείας σε `HttpContext.Response` και αδειάζει το buffer μετά από κάθε γραμμή για streaming σε πραγματικό χρόνο.
-- Όλη η λογική των agents (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) είναι η ίδια με την έκδοση κονσόλας.
+- Το αρχείο έργου χρησιμοποιεί `Microsoft.NET.Sdk.Web` αντί για `Microsoft.NET.Sdk`, προσθέτοντας υποστήριξη ASP.NET Core.
+- Τα στατικά αρχεία εξυπηρετούνται μέσω του `UseDefaultFiles` και του `UseStaticFiles` που δείχνουν στον κοινό κατάλογο `ui/` .
+- Το τελικό σημείο `/api/article` εγγράφει γραμμές NDJSON απευθείας στο `HttpContext.Response` και κάνει flush μετά από κάθε γραμμή για ροή σε πραγματικό χρόνο.
+- Όλη η λογική των πρακτόρων (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) είναι ίδια με την έκδοση κονσόλας.
 
 <details>
-<summary>Απόσπασμα από csharp-web/Program.cs</summary>
+<summary>Βασικό απόσπασμα από το csharp-web/Program.cs</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -298,33 +314,33 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ---
 
-### Άσκηση 4: Εξερεύνηση των Agent Status Badges
+### Άσκηση 4: Εξερεύνηση των ενδείξεων κατάστασης πρακτόρων
 
-Τώρα που έχετε λειτουργικό UI, δείτε πώς το front end ενημερώνει τα status badges.
+Τώρα που εξερευνήσατε το UI, δείτε πώς το περιβάλλον εργασίας ενημερώνει τις ενδείξεις κατάστασης. Η πραγματική πρόοδος εξαρτάται από την επιτυχή ολοκλήρωση του backend, του μοντέλου και της ροής.
 
 **4.1** Ανοίξτε το `zava-creative-writer-local/ui/app.js` στον επεξεργαστή σας.
 
-**4.2** Βρείτε τη συνάρτηση `handleMessage()`. Παρατηρήστε πως αντιστοιχίζει τους τύπους μηνυμάτων σε ενημερώσεις DOM:
+**4.2** Βρείτε τη συνάρτηση `handleMessage()` . Παρατηρήστε πώς αντιστοιχίζει τους τύπους μηνυμάτων σε ενημερώσεις του DOM:
 
 | Τύπος μηνύματος | Ενέργεια UI |
-|-----------------|-------------|
-| `message` που περιέχει "researcher" | Θέτει το badge Researcher σε "Running" |
-| `researcher` | Θέτει το badge Researcher σε "Done" και εμφανίζει τα αποτελέσματα έρευνας |
-| `marketing` | Θέτει το badge Product Search σε "Done" και εμφανίζει τα αποτελέσματα προϊόντων |
-| `writer` με `data.start` | Θέτει το badge Writer σε "Running" και καθαρίζει την έξοδο κειμένου |
-| `partial` | Προσθέτει το token κειμένου στην έξοδο άρθρου |
-| `writer` με `data.complete` | Θέτει το badge Writer σε "Done" |
-| `editor` | Θέτει το badge Editor σε "Done" και εμφανίζει τα σχόλια του Editor |
+|-------------|-----------|
+| `message` που περιέχει «researcher» | Ορίζει την ένδειξη Ερευνητή σε «Εκτελείται» |
+| `researcher` | Ορίζει την ένδειξη Ερευνητή σε «Ολοκληρώθηκε» και συμπληρώνει το πλαίσιο Αποτελέσματα έρευνας |
+| `marketing` | Ορίζει την ένδειξη Αναζήτησης προϊόντων σε «Ολοκληρώθηκε» και συμπληρώνει το πλαίσιο Αντιστοιχίες προϊόντων |
+| `writer` με `data.start` | Ορίζει την ένδειξη Συγγραφέα σε «Εκτελείται» και εκκαθαρίζει την έξοδο του άρθρου |
+| `partial` | Προσθέτει το κείμενο του διακριτικού στην έξοδο του άρθρου |
+| `writer` με `data.complete` | Ορίζει την ένδειξη Συγγραφέα σε «Ολοκληρώθηκε» |
+| `editor` | Ορίζει την ένδειξη Επιμελητή σε «Ολοκληρώθηκε» και συμπληρώνει το πλαίσιο Σχόλια επιμελητή |
 
-**4.3** Ανοίξτε τους αναδιπλούμενους πίνακες "Research Results", "Product Matches", και "Editor Feedback" κάτω από το άρθρο για να ελέγξετε το ακατέργαστο JSON που παρήγαγε κάθε agent.
+**4.3** Ανοίξτε τα αναπτυσσόμενα πλαίσια «Αποτελέσματα έρευνας», «Αντιστοιχίες προϊόντων» και «Σχόλια επιμελητή» κάτω από το άρθρο για να εξετάσετε το ακατέργαστο JSON που παρήγαγε κάθε πράκτορας.
 
 ---
 
-### Άσκηση 5: Προσαρμογή UI (Επέκταση)
+### Άσκηση 5: Προσαρμογή του UI (Προαιρετική πρόκληση)
 
 Δοκιμάστε μία ή περισσότερες από τις παρακάτω βελτιώσεις:
 
-**5.1 Προσθήκη μέτρησης λέξεων.** Μετά το τέλος του Writer, εμφανίστε τον αριθμό λέξεων του άρθρου κάτω από τον πίνακα εξόδου. Μπορείτε να υπολογίσετε αυτό μέσα στη `handleMessage` όταν `type === "writer"` και `data.complete` είναι true:
+**5.1 Προσθήκη καταμέτρησης λέξεων.** Όταν ολοκληρωθεί ο Συγγραφέας, εμφανίστε κάτω από το πλαίσιο εξόδου τον αριθμό λέξεων του άρθρου. Μπορείτε να τον υπολογίσετε στο `handleMessage` όταν `type === "writer"` και `data.complete` είναι αληθές:
 
 ```javascript
 case "writer":
@@ -336,47 +352,55 @@ case "writer":
   break;
 ```
 
-**5.2 Προσθήκη δείκτη επανάληψης.** Όταν ο Editor ζητά αναθεώρηση, η pipeline ξανατρέχει. Εμφανίστε ένα πλαίσιο "Revision 1" ή "Revision 2" στο πάνελ κατάστασης. Ακούστε για `message` τύπο που περιέχει "Revision" και ενημερώστε νέο στοιχείο DOM.
+**5.2 Προσθήκη ένδειξης επανάληψης.** Όταν ο Επιμελητής ζητήσει αναθεώρηση, η ροή εργασιών εκτελείται ξανά. Εμφανίστε ένα πλαίσιο «Αναθεώρηση 1» ή «Αναθεώρηση 2» στον πίνακα κατάστασης. Ακούστε ένα μήνυμα `message` τύπου που περιέχει «Revision» και ενημερώστε ένα νέο στοιχείο DOM.
 
-**5.3 Dark mode.** Προσθέστε ένα κουμπί ενεργοποίησης dark mode και κλάση `.dark` στο `<body>`. Αντικαταστήστε τα χρώματα φόντου, κειμένου και πάνελ μέσα στο `style.css` με έναν selector `body.dark`.
+**5.3 Σκοτεινή λειτουργία.** Προσθέστε ένα κουμπί εναλλαγής και μια κλάση `.dark` στο `<body>`. Παρακάμψτε τα χρώματα φόντου, κειμένου και πλαισίων στο `style.css` με έναν επιλογέα `body.dark` .
 
 ---
 
-## Περίληψη
+## Σύνοψη
 
 | Τι κάνατε | Πώς |
-|-----------|-----|
-| Εξυπηρετήσατε το UI από το Python backend | Προσαρτήσατε τον φάκελο `ui/` με το `StaticFiles` στο FastAPI |
-| Προσθέσατε HTTP server στην JavaScript παραλλαγή | Δημιουργήσατε το `server.mjs` με built-in Node.js `http` module |
-| Προσθέσατε web API στην C# παραλλαγή | Δημιουργήσατε νέο `csharp-web` project με ASP.NET Core minimal APIs |
-| Καταναλώσατε streaming NDJSON στον browser | Χρησιμοποιήσατε `fetch()` με `ReadableStream` και γραμμή-γραμμή ανάλυση JSON |
-| Ενημερώσατε το UI σε πραγματικό χρόνο | Αντιστοιχίσατε τύπους μηνυμάτων σε ενημερώσεις DOM (badges, κείμενο, πάνελ) |
+|-------------|-----|
+| Εξυπηρετήσατε το UI από το backend Python | Προσαρτήσατε τον φάκελο `ui/` με το `StaticFiles` στο FastAPI |
+| Προσθέσατε διακομιστή HTTP στην έκδοση JavaScript | Δημιουργήσατε το `server.mjs` χρησιμοποιώντας την ενσωματωμένη μονάδα του Node.js `http` .‌ |
+| Προστέθηκε ένα web API στην C# παραλλαγή | Δημιουργήθηκε ένα νέο `csharp-web` έργο με minimal APIs του ASP.NET Core |
+| Καταναλώθηκε ροή NDJSON στο πρόγραμμα περιήγησης | Χρησιμοποιήθηκε `fetch()` με `ReadableStream` και ανάλυση JSON γραμμή προς γραμμή |
+| Ενημερώθηκε το UI σε πραγματικό χρόνο | Οι τύποι μηνυμάτων αντιστοιχίστηκαν σε ενημερώσεις DOM (σήματα, κείμενο, συμπτυσσόμενα πλαίσια) |
 
 ---
 
-## Σημαντικά Μαθήματα
+## Βασικά συμπεράσματα
 
-1. Ένα **κοινό στατικό front end** μπορεί να συνεργαστεί με οποιοδήποτε backend που μιλάει το ίδιο streaming πρωτόκολλο, ενισχύοντας την αξία του OpenAI-συμβατού API pattern.
-2. Το **newline-delimited JSON (NDJSON)** είναι μια απλή μορφή streaming που δουλεύει εγγενώς με το browser `ReadableStream` API.
-3. Η **Python παραλλαγή** απαιτούσε τις λιγότερες αλλαγές γιατί είχε ήδη endpoint FastAPI· οι παραλλαγές JS και C# χρειάστηκαν λεπτό HTTP wrapper.
-4. Η διατήρηση του UI ως **vanilla HTML/CSS/JS** αποφεύγει εργαλεία build, εξαρτήσεις framework και επιπλέον πολυπλοκότητα για τους μαθητές.
-5. Τα ίδια modules agents (Researcher, Product, Writer, Editor) επαναχρησιμοποιούνται χωρίς τροποποιήσεις· μόνο το επίπεδο μεταφοράς αλλάζει.
+1. Ένα **κοινό στατικό frontend** μπορεί να λειτουργήσει με οποιοδήποτε backend που χρησιμοποιεί το ίδιο πρωτόκολλο ροής, ενισχύοντας την αξία του μοτίβου API που είναι συμβατό με το OpenAI.
+2. **JSON οριοθετημένο με αλλαγές γραμμής (NDJSON)** είναι μια απλή μορφή ροής που λειτουργεί εγγενώς με το πρόγραμμα περιήγησης `ReadableStream` API.
+3. Η **παραλλαγή Python** χρειάστηκε τις λιγότερες αλλαγές, επειδή διέθετε ήδη ένα endpoint FastAPI· οι παραλλαγές JavaScript και C# χρειάστηκαν ένα λεπτό επίπεδο περιτύλιξης HTTP.
+4. Η διατήρηση του UI ως **απλό HTML/CSS/JS** αποφεύγει τα εργαλεία δημιουργίας, τις εξαρτήσεις από πλαίσια εργασίας και την πρόσθετη πολυπλοκότητα για τους συμμετέχοντες στο εργαστήριο.
+5. Οι ίδιες μονάδες agent (Ερευνητής, Υπεύθυνος προϊόντος, Συντάκτης, Επιμελητής) επαναχρησιμοποιούνται χωρίς τροποποιήσεις· αλλάζει μόνο το επίπεδο μεταφοράς.
 
 ---
 
-## Περισσότερη Ανάγνωση
+## Περαιτέρω ανάγνωση
 
 | Πόρος | Σύνδεσμος |
-|--------|-----------|
-| MDN: Using Readable Streams | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
-| FastAPI Static Files | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
-| ASP.NET Core Static Files | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
-| NDJSON Specification | [ndjson.org](https://ndjson.org) |
+|----------|------|
+| MDN: Χρήση αναγνώσιμων ροών | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
+| Στατικά αρχεία FastAPI | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
+| Στατικά αρχεία ASP.NET Core | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
+| Προδιαγραφή NDJSON | [ndjson.org](https://ndjson.org) |
 | Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 
 ---
 
-Συνεχίστε στο [Μέρος 13: Ολοκλήρωση Εργαστηρίου](part13-workshop-complete.md) για περίληψη όλων όσων δημιουργήσατε σε αυτό το εργαστήριο.
+Συνεχίστε στο [Μέρος 13: Ολοκλήρωση εργαστηρίου](part13-workshop-complete.md) για μια σύνοψη όλων όσων δημιουργήσατε σε αυτό το εργαστήριο.
 
 ---
-[← Μέρος 11: Κλήση Εργαλείου](part11-tool-calling.md) | [Μέρος 13: Ολοκλήρωση Εργαστηρίου →](part13-workshop-complete.md)
+
+[← Μέρος 11: Κλήση εργαλείων](part11-tool-calling.md) | [Μέρος 13: Ολοκλήρωση εργαστηρίου →](part13-workshop-complete.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Αποποίηση ευθυνών**:
+Αυτό το έγγραφο έχει μεταφραστεί χρησιμοποιώντας την υπηρεσία μετάφρασης με τεχνητή νοημοσύνη [Co-op Translator](https://github.com/Azure/co-op-translator). Ενώ επιδιώκουμε την ακρίβεια, παρακαλούμε να έχετε υπόψη ότι οι αυτοματοποιημένες μεταφράσεις ενδέχεται να περιέχουν λάθη ή ανακρίβειες. Το πρωτότυπο έγγραφο στη μητρική του γλώσσα πρέπει να θεωρείται η αυθεντική πηγή. Για κρίσιμες πληροφορίες, συνιστάται επαγγελματική ανθρώπινη μετάφραση. Δεν φέρουμε ευθύνη για τυχόν παρεξηγήσεις ή λανθασμένες ερμηνείες που προκύπτουν από τη χρήση αυτής της μετάφρασης.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

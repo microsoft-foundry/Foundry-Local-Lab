@@ -2,57 +2,49 @@
 
 # Bölüm 11: Yerel Modellerle Araç Çağırma
 
-> **Amaç:** Yerel modelinizin dış fonksiyonları (araçları) çağırmasını sağlayarak gerçek zamanlı veri almasını, hesaplamalar yapmasını veya API'lerle etkileşimde bulunmasını mümkün kılmak — tümü cihazınızda özel olarak çalışır.
+> **Amaç:** Yerel modelinizin harici işlevleri çağırmasını sağlayın (araçları) böylece gerçek zamanlı verileri alabilir, hesaplamalar yapabilir veya API'lerle etkileşim kurabilir; tüm bunlar cihazınızda gizlilik içinde çalışır.
 
 ## Araç Çağırma Nedir?
 
-Araç çağırma (diğer adıyla **fonksiyon çağırma**) dil modelinin sizin tanımladığınız fonksiyonların yürütülmesini istemesini sağlar. Model cevabı tahmin etmek yerine, bir aracın yardımcı olacağını fark eder ve kodunuzun çalıştırması için yapılandırılmış bir istek döner. Uygulamanız fonksiyonu çalıştırır, sonucu geri gönderir ve model bu bilgiyi nihai yanıtına dahil eder.
+Araç çağırma (olarak da bilinen **işlev çağırma**) bir dil modelinin, tanımladığınız işlevlerin çalıştırılmasını istemesini sağlar. Model, yanıtı tahmin etmek yerine bir aracın yardımcı olabileceğini fark eder ve kodunuzun çalıştırması için yapılandırılmış bir istek döndürür. Uygulamanız işlevi çalıştırır, sonucu geri gönderir ve model bu bilgiyi nihai yanıtına dahil eder.
 
 ![Araç çağırma akışı](../../../images/tool-calling-flow.svg)
 
-Bu desen, aşağıdaki yeteneklere sahip ajanlar inşa etmek için çok önemlidir:
+Bu kalıp, şunları yapabilen aracı sistemler oluşturmak için gereklidir:
 
-- **Canlı veriyi sorgulamak** (hava durumu, borsa fiyatları, veritabanı sorguları)
-- **Hassas hesaplamalar yapmak** (matematik, birim dönüşümleri)
-- **Eylemler gerçekleştirmek** (e-posta göndermek, bilet oluşturmak, kayıtları güncellemek)
-- **Özel sistemlere erişmek** (dahili API'ler, dosya sistemleri)
+- **Canlı verileri arama** (hava durumu, hisse senedi fiyatları, veritabanı sorguları)
+- **Hassas hesaplamalar yapma** (matematik, birim dönüşümleri)
+- **İşlem yapma** (e-posta gönderme, destek kaydı oluşturma, kayıtları güncelleme)
+- **Özel sistemlere erişme** (dahili API'ler, dosya sistemleri)
 
 ---
 
-## Araç Çağırma Nasıl Çalışır
+## Araç Çağırma Nasıl Çalışır?
 
 Araç çağırma akışı dört aşamadan oluşur:
 
 | Aşama | Ne Olur |
-|-------|---------|
-| **1. Araçları tanımla** | Mevcut fonksiyonları JSON Şeması kullanarak tanımlarsınız — isim, açıklama ve parametreler |
-| **2. Model karar verir** | Model mesajınızı ve araç tanımlarını alır. Bir araç yardımcı olacaksa, metin cevabı yerine `tool_calls` yanıtı döner |
-| **3. Yerel çalıştır** | Kodunuz araç çağrısını ayrıştırır, fonksiyonu çalıştırır ve sonucu toplar |
-| **4. Nihai cevap** | Araç sonucunu modele geri gönderirsiniz, model nihai yanıtını üretir |
+|-------|-------------|
+| **1. Araçları tanımlama** | Kullanılabilir işlevleri JSON Schema kullanarak tanımlarsınız: ad, açıklama ve parametreler |
+| **2. Model karar verir** | Model, iletinizi araç tanımlarıyla birlikte alır. Bir araç yardımcı olabilecekse `tool_calls` metin yanıtı yerine bir yanıt döndürür |
+| **3. Yerel olarak çalıştırma** | Kodunuz araç çağrısını ayrıştırır, işlevi çalıştırır ve sonucu alır |
+| **4. Nihai yanıt** | Araç sonucunu modele geri gönderirsiniz; model de nihai yanıtını oluşturur |
 
-> **Önemli nokta:** Model hiç kod çalıştırmaz. Sadece aracın çağrılmasını *ister*. Uygulamanız bu isteği yerine getirip getirmemeye karar verir — böylece kontrol tamamen sizde kalır.
+> **Önemli nokta:** Model hiçbir zaman kod çalıştırmaz. Yalnızca bir aracın çağrılmasını *ister* . Bu isteği yerine getirip getirmemeye uygulamanız karar verir; böylece denetim tamamen sizde olur.
 
 ---
 
 ## Hangi Modeller Araç Çağırmayı Destekler?
 
-Her model araç çağırmayı desteklemez. Mevcut Foundry Local kataloğunda aşağıdaki modeller araç çağırma yeteneğine sahiptir:
+Her model araç çağırmayı desteklemez. Katalogda şu tür modeller bulunur: `qwen2.5-0.5b`, `qwen3-0.6b` ve `phi-4-mini` bu özelliği sunduğunu belirten modeller. Kullanılabilirlik, özellikler ve indirme boyutları varyanta göre değişebilir ve katalog güncellendikçe farklılaşabilir.
 
-| Model | Boyut | Araç Çağırma |
-|-------|-------|:------------:|
-| qwen2.5-0.5b | 822 MB | ✅ |
-| qwen2.5-1.5b | 1.8 GB | ✅ |
-| qwen2.5-7b | 6.3 GB | ✅ |
-| qwen2.5-14b | 11.3 GB | ✅ |
-| qwen2.5-coder-0.5b | 822 MB | ✅ |
-| qwen2.5-coder-1.5b | 1.8 GB | ✅ |
-| qwen2.5-coder-7b | 6.3 GB | ✅ |
-| qwen2.5-coder-14b | 11.3 GB | ✅ |
-| phi-4-mini | 4.6 GB | ✅ |
-| phi-3.5-mini | 2.6 GB | ❌ |
-| phi-4 | 10.4 GB | ❌ |
+Kullanmayı planladığınız modeli kontrol edin:
 
-> **İpucu:** Bu laboratuvarda **qwen2.5-0.5b** kullanıyoruz — küçük (822 MB indirilebilir), hızlı ve güvenilir araç çağırma desteğine sahip.
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+şunu arayın: `supportsToolCalling` ve bir örneği çalıştırmadan önce seçilen varyantı inceleyin. Bu laboratuvarda `qwen2.5-0.5b`kullanılır; desteklenen bir model bile beklenmedik bir araç çağrısı yapabilir veya hiç araç çağırmamayı seçebilir.
 
 ---
 
@@ -60,52 +52,52 @@ Her model araç çağırmayı desteklemez. Mevcut Foundry Local kataloğunda aş
 
 Bu laboratuvarın sonunda şunları yapabileceksiniz:
 
-- Araç çağırma desenini ve neden AI ajanları için önemli olduğunu açıklamak
-- OpenAI fonksiyon çağırma formatını kullanarak araç şemaları tanımlamak
+- Araç çağırma kalıbını ve yapay zekâ aracıları için neden önemli olduğunu açıklamak
+- OpenAI işlev çağırma biçimini kullanarak araç şemaları tanımlamak
 - Çok turlu araç çağırma konuşma akışını yönetmek
-- Araç çağrılarını yerelde çalıştırmak ve sonuçları modele geri göndermek
+- Araç çağrılarını yerel olarak çalıştırmak ve sonuçları modele geri göndermek
 - Araç çağırma senaryoları için doğru modeli seçmek
 
 ---
 
 ## Ön Koşullar
 
-| Gereksinim | Detaylar |
-|------------|----------|
-| **Foundry Local CLI** | Kurulu ve `PATH` üzerinde ([Bölüm 1](part1-getting-started.md)) |
-| **Foundry Local SDK** | Python, JavaScript veya C# SDK kurulumu ([Bölüm 2](part2-foundry-local-sdk.md)) |
-| **Araç çağırma modeli** | qwen2.5-0.5b (otomatik indirilecek) |
+| Gereksinim | Ayrıntılar |
+|-------------|---------|
+| **Foundry Local CLI** | Yüklü olmalı ve `PATH` ([Bölüm 1](part1-getting-started.md)) |
+| **Foundry Local SDK** | Python, JavaScript veya C# SDK yüklü olmalı ([Bölüm 2](part2-foundry-local-sdk.md)) |
+| **Araç çağırmayı destekleyen bir model** | qwen2.5-0.5b (otomatik olarak indirilecektir) |
 
 ---
 
 ## Alıştırmalar
 
-### Alıştırma 1 — Araç Çağırma Akışını Anlamak
+### Alıştırma 1 — Araç Çağırma Akışını Anlama
 
-Kod yazmadan önce, bu sıralama diyagramını inceleyin:
+Kod yazmadan önce bu sıralama diyagramını inceleyin:
 
 ![Araç çağırma sıralama diyagramı](../../../images/tool-calling-sequence.svg)
 
 **Önemli gözlemler:**
 
-1. Araçları önceden JSON Şeması nesneleri olarak tanımlıyorsunuz
-2. Modelin yanıtı normal içerik yerine `tool_calls` içeriyor
-3. Her araç çağrısının sonucu dönerken referans göstermeniz gereken benzersiz bir `id`si vardır
-4. Model nihai cevabı oluştururken tüm önceki mesajları *ve* araç sonuçlarını görür
-5. Tek bir yanıtta birden fazla araç çağrısı olabilir
+1. Araçları önceden JSON Schema nesneleri olarak tanımlarsınız
+2. Modelin yanıtı, normal içerik yerine `tool_calls` içerir
+3. Her araç çağrısının benzersiz bir `id` değeri vardır; sonuçları geri gönderirken bu değere başvurmanız gerekir
+4. Model, önceki tüm iletileri *ve* nihai yanıtı oluştururken araç sonuçlarını görür
+5. Tek bir yanıtta birden fazla araç çağrısı yapılabilir
 
-> **Tartışma:** Model neden doğrudan fonksiyonları çalıştırmak yerine araç çağrısı döner? Bu hangi güvenlik avantajlarını sağlar?
+> **Tartışma:** Model işlevleri doğrudan çalıştırmak yerine neden araç çağrıları döndürür? Bu hangi güvenlik avantajlarını sağlar?
 
 ---
 
 ### Alıştırma 2 — Araç Şemalarını Tanımlama
 
-Araçlar standart OpenAI fonksiyon çağırma formatı ile tanımlanır. Her aracın olması gerekenler:
+Araçlar, standart OpenAI işlev çağırma biçimi kullanılarak tanımlanır. Her araç şunları gerektirir:
 
 - **`type`**: Her zaman `"function"`
-- **`function.name`**: Açıklayıcı bir fonksiyon adı (örneğin `get_weather`)
-- **`function.description`**: Modelin aracı ne zaman çağıracağına karar vermesi için net bir açıklama
-- **`function.parameters`**: Beklenen argümanları tanımlayan bir JSON Şeması nesnesi
+- **`function.name`**: Açıklayıcı bir işlev adı (ör. `get_weather`)
+- **`function.description`**: Açık bir açıklama — model bunu, aracı ne zaman çağıracağına karar vermek için kullanır
+- **`function.parameters`**: Beklenen bağımsız değişkenleri açıklayan bir JSON Schema nesnesi
 
 ```json
 {
@@ -128,20 +120,22 @@ Araçlar standart OpenAI fonksiyon çağırma formatı ile tanımlanır. Her ara
 ```
 
 > **Araç açıklamaları için en iyi uygulamalar:**
-> - Spesifik olun: "Belirli bir şehir için güncel hava durumunu al" "Hava durumu al"dan daha iyidir
-> - Parametreleri net açıklayın: model doğru değerleri doldurmak için bu açıklamaları okur
-> - Gerekli ve isteğe bağlı parametreleri belirtiler — bu modelin ne sorması gerektiğine karar vermesine yardımcı olur
+> - Açık olun: "Belirli bir şehir için güncel hava durumunu al" ifadesi, "Hava durumunu al" ifadesinden daha iyidir
+> - Parametreleri açıkça tanımlayın: model doğru değerleri girmek için bu açıklamaları okur
+> - Zorunlu ve isteğe bağlı parametreleri belirtin; bu, modelin ne sorması gerektiğine karar vermesine yardımcı olur
 
 ---
 
 ### Alıştırma 3 — Araç Çağırma Örneklerini Çalıştırma
 
-Her dil örneği iki aracı (`get_weather` ve `get_population`) tanımlar, araç kullanımını tetikleyen bir soru gönderir, aracı yerel olarak çalıştırır ve sonucu geri göndererek nihai yanıtı alır.
+Her dil örneği iki araç tanımlar (`get_weather` ve `get_population`), araç kullanımını tetikleyebilecek bir soru gönderir, istenen araçları yerel olarak çalıştırır ve nihai yanıt için sonucu geri gönderir.
+
+Örnek araçlar **simüle edilmiş veriler**: döndürür: hava durumu sabit kodlanmıştır ve nüfus değerleri küçük bir arama tablosundan alınır. Araçlar bir hava durumu hizmetine bağlanmaz veya canlı bilgi almaz. Model ayrıca aracı kullanmamayı seçebilir, boş bir yanıt döndürebilir ya da hatalı bir nihai yanıt verebilir; bu nedenle yanıtını görüntülenen araç sonucuyla karşılaştırın. Normal metin olarak yazdırılan bir işlev isteği, yapılandırılmış bir araç çağrısı değildir ve örnekler tarafından çalıştırılmaz.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Ön Koşullar:**
+**Ön koşullar:**
 ```bash
 cd python
 python -m venv venv
@@ -154,27 +148,30 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**Çalıştır:**
+**Çalıştırma:**
 ```bash
 python foundry-local-tool-calling.py
 ```
 
+> **Sorun giderme:** Windows'ta, yönlendirilen çıktı `UnicodeEncodeError`hatasına yol açarsa, örneği başlatmadan önce PowerShell'de `$env:PYTHONIOENCODING = "utf-8"` çalıştırın.
+
 **Beklenen çıktı:**
 ```
-Starting Foundry Local service...
+Initializing Foundry Local...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({'city': 'London'})
+  Tool result: {"city": "London", "temperature": "18\u00b0C", "condition": "Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Kod incelemesi** (`python/foundry-local-tool-calling.py`):
+**Kodun açıklaması** (`python/foundry-local-tool-calling.py`):
 
 ```python
-# Araçları bir işlev şemaları listesi olarak tanımlayın
+# Define tools as a list of function schemas
 tools = [
     {
         "type": "function",
@@ -192,7 +189,7 @@ tools = [
     }
 ]
 
-# Araçlarla gönderin — model içerik yerine tool_calls döndürebilir
+# Send with tools — the model may return tool_calls instead of content
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -200,9 +197,9 @@ response = client.chat.completions.create(
     tool_choice="auto",
 )
 
-# Modelin bir aracı çağırmak isteyip istemediğini kontrol edin
+# Check if the model wants to call a tool
 if response.choices[0].message.tool_calls:
-    # Aracı çalıştırın ve sonucu geri gönderin
+    # Execute the tool and send the result back
     ...
 ```
 
@@ -211,13 +208,13 @@ if response.choices[0].message.tool_calls:
 <details>
 <summary><strong>🟨 JavaScript (Node.js)</strong></summary>
 
-**Ön Koşullar:**
+**Ön koşullar:**
 ```bash
 cd javascript
 npm install
 ```
 
-**Çalıştır:**
+**Çalıştırma:**
 ```bash
 node foundry-local-tool-calling.mjs
 ```
@@ -229,42 +226,39 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Kod incelemesi** (`javascript/foundry-local-tool-calling.mjs`):
+**Kodun açıklaması** (`javascript/foundry-local-tool-calling.mjs`):
 
-Bu örnek OpenAI SDK yerine Foundry Local SDK'nın yerel `ChatClient` sınıfını kullanır, `createChatClient()` yönteminin kolaylığını gösterir:
+Foundry Local SDK modeli yükler ve yerel hizmeti başlatır. Örnek, `model.id` değerini, iletileri ve araç tanımlarını göndermek için OpenAI SDK'sını kullanan bir yardımcı işleve `modelId` olarak iletir:
 
 ```javascript
-// Model nesnesinden doğrudan bir ChatClient alın
-const chatClient = model.createChatClient();
-
-// Araçlarla gönder — ChatClient OpenAI uyumlu formatı yönetir
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// Araç çağrılarını kontrol et
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // Araçları çalıştır ve sonuçları geri gönder
-    ...
-}
 ```
+
+Örneğin geri kalanı `assistantMessage.tool_calls`değerini denetler, istenen her yerel işlevi çalıştırır ve sonuçları modele geri gönderir. Çıktı modele ve çalıştırmaya göre değişir; nihai yanıtı araç sonucuyla karşılaştırarak doğrulayın.
 
 </details>
 
 <details>
 <summary><strong>🟦 C# (.NET)</strong></summary>
 
-**Ön Koşullar:**
+**Ön koşullar:**
 ```bash
 cd csharp
 dotnet restore
 ```
 
-**Çalıştır:**
+**Çalıştırma:**
 ```bash
 dotnet run toolcall
 ```
@@ -277,14 +271,15 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18\u00B0C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Kod incelemesi** (`csharp/ToolCalling.cs`):
+**Kodun açıklaması** (`csharp/ToolCalling.cs`):
 
-C# araç tanımlamak için `ChatTool.CreateFunctionTool` yardımcı metodunu kullanır:
+C# araçları tanımlamak için `ChatTool.CreateFunctionTool` yardımcı işlevini kullanır:
 
 ```csharp
 ChatTool getWeatherTool = ChatTool.CreateFunctionTool(
@@ -317,7 +312,7 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 
 ### Alıştırma 4 — Araç Çağırma Konuşma Akışı
 
-Mesaj yapısını anlamak çok önemlidir. İşte her aşamada `messages` dizisinin tam hali:
+İleti yapısını anlamak kritik önem taşır. Aşağıda her aşamadaki `messages` dizisini gösteren eksiksiz akış yer alıyor:
 
 **Aşama 1 — İlk istek:**
 ```json
@@ -327,7 +322,7 @@ Mesaj yapısını anlamak çok önemlidir. İşte her aşamada `messages` dizisi
 ]
 ```
 
-**Aşama 2 — Model araç çağrıları (içerik değil) ile yanıt verir:**
+**Aşama 2 — Model, tool_calls (içerik değil):**
 ```json
 {
   "role": "assistant",
@@ -344,7 +339,7 @@ Mesaj yapısını anlamak çok önemlidir. İşte her aşamada `messages` dizisi
 }
 ```
 
-**Aşama 3 — Siz asistan mesajını ve araç sonucunu eklersiniz:**
+**Aşama 3 — Asistan iletisini VE araç sonucunu ekleme:**
 ```json
 [
   {"role": "system", "content": "..."},
@@ -358,18 +353,18 @@ Mesaj yapısını anlamak çok önemlidir. İşte her aşamada `messages` dizisi
 ]
 ```
 
-**Aşama 4 — Model araç sonucunu kullanarak nihai cevabı üretir.**
+**Aşama 4 — Model, araç sonucunu kullanarak nihai yanıtı oluşturur.**
 
-> **Önemli:** Araç mesajındaki `tool_call_id`, araç çağrısından dönen `id` ile eşleşmelidir. Bu, modelin sonuçları isteklerle ilişkilendirme yoludur.
+> **Önemli:** Araç iletisindeki `tool_call_id` değeri, araç çağrısındaki `id` değeriyle eşleşmelidir. Model, sonuçları isteklerle bu şekilde ilişkilendirir.
 
 ---
 
 ### Alıştırma 5 — Birden Fazla Araç Çağrısı
 
-Model tek bir yanıtta birden çok araç çağrısı isteyebilir. Kullanıcı mesajını değiştirmeyi deneyin:
+Bir model tek bir yanıtta birden fazla araç çağrısı isteyebilir. Birden fazla çağrıyı tetiklemek için kullanıcı iletisini değiştirmeyi deneyin:
 
 ```python
-# Python'da — kullanıcı mesajını değiştir:
+# In Python — change the user message:
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Use the provided tools to answer questions."},
     {"role": "user", "content": "What is the weather and population of London?"},
@@ -377,22 +372,22 @@ messages = [
 ```
 
 ```javascript
-// JavaScript'te — kullanıcı mesajını değiştir:
+// In JavaScript — change the user message:
 const messages = [
   { role: "system", content: "You are a helpful assistant. Use the provided tools to answer questions." },
   { role: "user", content: "What is the weather and population of London?" },
 ];
 ```
 
-Model iki `tool_calls` döndürmeli — biri `get_weather` diğeri `get_population` için. Kodunuz tüm araç çağrılarını döngüyle işlediği için bunu halleder.
+Model iki `tool_calls` tane döndürebilir — biri `get_weather` için, diğeri `get_population`için. Örnek, birden fazla çağrıyı bunlar arasında döngü kurarak işler; ancak model daha az çağrı yapmayı veya doğrudan yanıt vermeyi seçebilir.
 
-> **Deneyin:** Kullanıcı mesajını değiştirip örneği tekrar çalıştırın. Model her iki aracı da çağırıyor mu?
+> **Deneyin:** Kullanıcı iletisini değiştirin ve örneği yeniden çalıştırın. Model her iki aracı da çağırıyor mu?
 
 ---
 
-### Alıştırma 6 — Kendi Aracınızı Ekleyin
+### Alıştırma 6 — Kendi Aracınızı Ekleme
 
-Örneklerden birine yeni bir araç ekleyin. Örneğin, `get_time` adlı bir araç:
+Örneklerden birini yeni bir araçla genişletin. Örneğin bir `get_time` aracı ekleyin:
 
 1. Araç şemasını tanımlayın:
 ```json
@@ -421,61 +416,40 @@ Model iki `tool_calls` döndürmeli — biri `get_weather` diğeri `get_populati
 def execute_tool(name, arguments):
     if name == "get_time":
         city = arguments.get("city", "Unknown")
-        # Gerçek bir uygulamada, bir zaman dilimi kütüphanesi kullanın
+        # In a real app, use a timezone library
         return json.dumps({"city": city, "time": "14:30 GMT"})
-    # ... mevcut araçlar ...
+    # ... existing tools ...
 ```
 
-3. `tools` dizisine aracı ekleyin ve "Tokyo'da saat kaç?" sorusuyla test edin.
+3. Aracı `tools` dizisine ekleyin ve şu soruyla test edin: "Tokyo'da saat kaç?"
 
-> **Meydan okuma:** Hesaplama yapan bir araç ekleyin, örneğin Celsius ile Fahrenheit arası dönüşüm yapan `convert_temperature`. "100°F'yi Celsius'a çevir" ile test edin.
+> **Görev:** Örneğin `convert_temperature` Santigrat ile Fahrenhayt arasında dönüşüm yapan bir hesaplama aracı ekleyin. Şu soruyla test edin: "100°F'yi Santigrat'a çevir."
 
 ---
 
-### Alıştırma 7 — SDK'nın ChatClient ile Araç Çağırma (JavaScript)
+### Alıştırma 7 — Yerel Araç Çağırma İstemcilerini Karşılaştırma
 
-JavaScript örneği zaten OpenAI SDK yerine SDK'nın yerel `ChatClient` sınıfını kullanıyor. Bu, OpenAI istemcisi oluşturma ihtiyacını ortadan kaldıran bir kolaylık sağlar:
+Python ve JavaScript örnekleri, Foundry Local'ın yerel REST uç noktasıyla OpenAI SDK'sını kullanır. Foundry Local SDK ayrıca HTTP istemcisi gerektirmeyen yerel bir oturum API'si sunar.
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// ChatClient doğrudan model nesnesinden oluşturulur
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// completeChat ikinci parametre olarak araçları kabul eder
-const response = await chatClient.completeChat(messages, tools);
-```
-
-Bunu Python örneği ile karşılaştırın; Python OpenAI SDK'yı açıkça kullanır:
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-Her iki desen de geçerlidir. `ChatClient` daha kullanışlıdır; OpenAI SDK ise tüm OpenAI parametrelerine erişim sağlar.
-
-> **Deneyin:** JavaScript örneğini `ChatClient` yerine OpenAI SDK kullanacak şekilde değiştirin. `import OpenAI from "openai"` yapıp `manager.urls[0]` ile istemci oluşturmanız gerekir.
+Örnekteki istek ve araç sonucu döngüsünü JavaScript örneğiyle karşılaştırın: [Foundry Local ile araç çağırma](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local). Her iki yaklaşımda da uygulamanız istenen işlevi işler ve sonucunu modele geri gönderir.
 
 ---
 
-### Alıştırma 8 — tool_choice Parametresini Anlamak
+### Alıştırma 8 — Anlama tool_choice
 
-`tool_choice` parametresi modelin *zorunlu* olarak mı araç kullanacağını yoksa serbestçe mi seçeceğini belirtir:
+parametresi, modelin araçları nasıl kullanması gerektiğini belirtir: `tool_choice` değer
 
-| Değer | Davranış |
-|-------|----------|
-| `"auto"` | Model araç çağırıp çağırmayacağına karar verir (varsayılan) |
-| `"none"` | Model hiçbir aracı çağırmaz, araç sunulsa bile |
-| `"required"` | Model en az bir araç çağırmak zorundadır |
-| `{"type": "function", "function": {"name": "get_weather"}}` | Model belirtilen aracı çağırmak zorundadır |
+| Davranış | Davranış |
+|-------|-----------|
+| `"auto"` | Model, araç çağırıp çağırmayacağına karar verir (varsayılan) |
+| `"none"` | Model, araç sağlanmış olsa bile hiçbir aracı çağırmaz |
+| `"required"` | En az bir araç çağrısı ister (en iyi çaba) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | Adı verilen aracı ister (en iyi çaba) |
 
 Python örneğinde her seçeneği deneyin:
 
 ```python
-# Modelin get_weather çağırmasını zorla
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -484,35 +458,42 @@ response = client.chat.completions.create(
 )
 ```
 
-> **Not:** Tüm `tool_choice` seçenekleri her model tarafından desteklenmeyebilir. Bir model `"required"` desteği yoksa ayarı yok sayıp `"auto"` gibi hareket edebilir.
+> **Not:** Destek modelden modele değişir. `"required"` ve adı belirtilen işlev seçenekleri en iyi çaba esasına dayanır; bu nedenle işlemeden önce yanıtı daima araç çağrısı olup olmadığını kontrol edin.
 
 ---
 
-## Yaygın Hatalar
+## Sık Karşılaşılan Sorunlar
 
-| Problem | Çözüm |
-|---------|-------|
-| Model araç çağırmıyor | Araç çağırma destekli model kullandığınızdan emin olun (örneğin qwen2.5-0.5b). Yukarıdaki tabloya bakın. |
-| `tool_call_id` uyuşmazlığı | Araç çağrısından dönen `id`yi mutlaka kullandığınızdan emin olun, sabit değer kullanmayın |
-| Model `arguments` içinde hatalı JSON döndürüyor | Daha küçük modeller bazen geçersiz JSON üretir. `JSON.parse()`'i try/catch ile sarmalayın |
-| Model var olmayan bir aracı çağırıyor | `execute_tool` fonksiyonuna varsayılan bir handler ekleyin |
-| Sonsuz araç çağırma döngüsü | Aşırı istekleri önlemek için maksimum tur sayısı belirleyin (örneğin 5) |
-
----
-
-## Önemli Noktalar
-
-1. **Araç çağırma**, modellerin cevabı tahmin etmek yerine fonksiyon yürütme istemesini sağlar
-2. Model **hiçbir zaman kod çalıştırmaz**; hangi kodun çalıştırılacağı uygulamanızın kararıdır
-3. Araçlar **OpenAI fonksiyon çağırma formatına uygun JSON Şeması** olarak tanımlanır
-4. Konuşma **çok turlu bir desen** izler: kullanıcı → asistan (tool_calls) → araç (sonuçlar) → asistan (nihai cevap)
-5. Her zaman araç çağırmayı destekleyen **model seçin** (Qwen 2.5, Phi-4-mini)
-6. SDK'nın `createChatClient()` metodu OpenAI istemcisi oluşturmadan kolayca araç çağırmayı sağlar
+| Sorun | Çözüm |
+|---------|----------|
+| Model hiçbir zaman araç çağırmıyor | Modelin araç çağırma özelliğini kontrol edin ve tanımlanan araçlardan birini gerektiren bir istem deneyin. |
+| `tool_call_id` uyuşmazlığı | Her zaman sabit kodlanmış bir değer yerine araç çağrısı yanıtındaki `id` değerini kullanın |
+| Model, `arguments` | içinde hatalı JSON döndürüyor. Küçük modeller bazen geçersiz JSON üretebilir. Bir try `JSON.parse()` catch/bloğunun |
+| kullanarak | işlevinize varsayılan bir işleyici ekleyin `execute_tool` işlev |
+| Sonsuz araç çağırma döngüsü | En fazla tur sayısı belirleyin (ör. 5) kontrolsüz döngüleri önlemek için |
 
 ---
 
-Devam etmek için [Bölüm 12: Zava Creative Writer için Web UI Oluşturma](part12-zava-ui.md) sayfasına gidin; çoklu ajan hattına gerçek zamanlı akışla tarayıcı tabanlı ön yüz ekleyin.
+## Önemli Çıkarımlar
+
+1. **Araç çağırma** modellerin yanıtları tahmin etmek yerine işlevlerin çalıştırılmasını istemesini sağlar
+2. Model **hiçbir zaman kod çalıştırmaz**; ne çalıştırılacağına uygulamanız karar verir
+3. Araçlar **JSON Schema** nesneleri olarak, OpenAI işlev çağırma biçimine uygun şekilde tanımlanır
+4. Konuşmada bir **çok turlu kalıp**: kullanıcı, ardından asistan (tool_calls), ardından araç (sonuçları), ardından asistanın (nihai yanıtı)
+5. Seçtiğiniz **modelin ve varyantın araç çağırmayı desteklediğini**.
+6. kontrol edin
 
 ---
 
-[← Bölüm 10: Özel Modeller](part10-custom-models.md) | [Bölüm 12: Zava Writer UI →](part12-zava-ui.md)
+Araç çağırma istekleri göndermek için OpenAI uyumlu yerel bir uç nokta veya SDK'nın yerel oturum API'sini kullanın [Bölüm 12: Zava Creative Writer için Web Arayüzü](part12-zava-ui.md) çok aracılı işlem hattına gerçek zamanlı akış sunan tarayıcı tabanlı bir ön uç eklemek için.
+
+---
+
+[← Bölüm 10: Özel Modeller](part10-custom-models.md) | [Bölüm 12: Zava Writer Arayüzü →](part12-zava-ui.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Feragatname**:
+Bu belge, AI çeviri hizmeti [Co-op Translator](https://github.com/Azure/co-op-translator) kullanılarak çevrilmiştir. Doğruluk için çaba sarf etsek de, otomatik çevirilerin hata veya yanlışlık içerebileceğini lütfen unutmayınız. Orijinal belge, kendi dilinde yetkili kaynak olarak kabul edilmelidir. Kritik bilgiler için profesyonel insan çevirisi önerilir. Bu çevirinin kullanımı sonucu ortaya çıkabilecek yanlış anlamalardan veya yanlış yorumlamalardan sorumlu değiliz.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->
