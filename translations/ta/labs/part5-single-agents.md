@@ -1,545 +1,194 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# பகுதி 5: ஏஜென்ட் ஃபிரேம்வொர்க்குடன் AI ஏஜென்ட்களை கட்டியமைத்தல்
+# பகுதி 5: Agent Framework மூலம் AI முகவர்களை உருவாக்குதல்
 
-> **நோக்கம்:** உள்ளூர்மாதிரி மூலம் இயக்கி, Foundry Local வழியாக நீடித்த வழிமுறைகளும் குறிப்பிட்ட தனிப்பட்ட தன்மையும் கொண்ட உங்கள் முதல் AI ஏஜெண்ட்டை கட்டியமைக்கவும்.
+> **நோக்கம்:** உள்ளூர் Foundry Local மாதிரியால் இயக்கப்படும், வழிமுறைகளும் வரையறுக்கப்பட்ட பங்கும் கொண்ட முகவரை உருவாக்குதல்.
 
-## AI ஏஜெண்ட் என்றால் என்ன?
+## AI முகவர் என்றால் என்ன?
 
-AI ஏஜெண்ட் ஒரு மொழி மாதிரியை அதன் நடத்தை, தனிமை மற்றும் கட்டுப்பாடுகளை வரையறுக்கும் **கணினி வழிமுறைகள்** உடன் திறம்பட கட்டும். ஒரே உரையாடல் நிறைவு அழைப்பை விட, ஒரு ஏஜெண்ட்:
+பகுதி 3-ல், நீங்கள் ஒரு மாதிரிக்கு prompt அனுப்பினீர்கள். முகவர் என்பது அந்த மாதிரியைச் சுற்றி வழிமுறைகளையும் பணிகளைச் செயல்படுத்தும் முறையையும் சேர்க்கிறது: எடுத்துக்காட்டாக, உதவிகரமான குறியீட்டு மதிப்பாய்வாளராகச் செயல்படுமாறு அதனிடம் கேட்கலாம். சில முகவர்கள் கருவிகளைப் பயன்படுத்தவும் அல்லது உரையாடல் வரலாற்றைப் பராமரிக்கவும் முடியும்; ஆனால் அந்தத் திறன்களை உள்ளமைக்க வேண்டும். “முகவர்” என்ற சொல்லால் மட்டும் அவை உறுதியாகக் கிடைப்பதில்லை.
 
-- **தனிமை** - தெளிவான அடையாளம் ("நீங்கள் உதவியாளர் கோட் பரிசீலகராக இருக்கிறீர்கள்")
-- **இரக்கை** - உரையாடல் வரலாறு பல முறைச்சுழற்சிகளில்
-- **திறமைமிக்க தன்மை** - நன்கு வடிவமைக்கப்பட்ட கணினி வழிமுறைகள் மூலம் இயக்கப்படும் குறுக்குவிழுப்பான நடத்தை
+இந்த ஆய்வகத்தில், நீங்கள் ஒரு முகவரை இயக்கி, அதன் பங்கை மாற்றி, உரையாடல் திருப்பங்களுக்கு இடையில் சூழலை எவ்வாறு எடுத்துச் செல்வது என்பதை ஆராய்வீர்கள். பதிலை இன்னும் மாதிரிதான் உருவாக்குகிறது; எனவே முக்கியமான முடிவுகளைச் சரிபார்க்கவும்.
 
-![ChatAgent Pattern](../../../translated_images/ta/part5-agent-pattern.36289d1421169525.webp)
+![ChatAgent முறை](../../../translated_images/ta/part5-agent-pattern.36289d1421169525.webp)
 
----
+## Microsoft Agent Framework
 
-## Microsoft ஏஜெண்ட் ஃபிரேம்வொர்க்கு
+[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) வெவ்வேறு மாதிரி வழங்குநர்களுக்கான முகவர் சுருக்கங்களை வழங்குகிறது. Python, அதன் Foundry Local ஒருங்கிணைப்பைப் பயன்படுத்துகிறது. C# உள்ளூர் சேவையைச் சுட்டிக்காட்டும் பொதுவான OpenAI-இணக்கமான chat client-ஐச் சுற்றி அமைந்துள்ளது; Framework-இன் [Foundry Local ஒருங்கிணைப்பு வழிகாட்டி](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) தற்போது சொந்த .NET வழங்குநரைக் குறிப்பிடவில்லை. JavaScript எடுத்துக்காட்டு, அதற்குப் பதிலாக OpenAI client-ஐச் சுற்றி சிறிய **கையால் எழுதப்பட்ட wrapper-ஐ** `ChatAgent` செயல்படுத்துகிறது; இது Agent Framework ஒருங்கிணைப்பு அல்ல.
 
-**Microsoft Agent Framework** (AGF) பல்வேறு மாதிரி பின்னணிகளுக்கு பொருந்தும் ஒரு தரமான ஏஜெண்ட் உறுப்போலியை வழங்குகிறது. இந்த பணிமனையில், Foundry Local உடன் இணைத்து அனைத்தும் உங்கள் இயந்திரத்தில் இயங்கும் - மேக சேவை தேவையில்லை.
-
-| கருத்து | விவரம் |
-|---------|-------------|
-| `FoundryLocalClient` | Python: சேவை துவக்கம், மாதிரி பதிவிறக்கம்/ஏற்றுதல் மற்றும் ஏஜெண்ட்களை உருவாக்குகிறது |
-| `client.as_agent()` | Python: Foundry Local கிளையண்டில் இருந்து ஏஜெண்ட் உருவாக்குகிறது |
-| `AsAIAgent()` | C#: `ChatClient` க்கு விரிவுரு முறையாக உள்ளது - `AIAgent` உருவாக்குகிறது |
-| `instructions` | ஏஜெண்ட் நடத்தை வடிவமைக்கும் கணினி குறிப்பு |
-| `name` | மனுஷர்களுக்கு வாசிக்க கூடிய பெயர், பல ஏஜெண்ட் சூழ்நிலைகளில் பயனுள்ளது |
-| `agent.run(prompt)` / `RunAsync()` | பயனர் செய்தியை அனுப்பி, ஏஜெண்ட்டின் பதிலை திரும்பத் தருகிறது |
-
-> **குறிப்பு:** ஏஜெண்ட் ஃபிரேம்வொர்க்கு Python மற்றும் .NET SDKகளுடன் உள்ளது. JavaScriptக்கானது OpenAI SDKயைப் பயன்படுத்தி அதே முறையை பிரதிபலிக்கும் ஒரு எளிய `ChatAgent` வகுப்பை நம்மால் அமல்படுத்தியுள்ளோம்.
+| கருத்து | இந்தப் பயிற்சியில் |
+|---------|------------------|
+| Client | முகவரை உள்ளூர் மாதிரியுடன் இணைக்கிறது. |
+| வழிமுறைகள் | பங்கையும் விரும்பிய நடத்தையையும் விவரிக்கின்றன. |
+| இயக்கு | ஒரு பணியை அனுப்பி பதிலைப் பெறுகிறது. |
+| அமர்வு அல்லது வரலாறு | வெளிப்படையாக மீண்டும் பயன்படுத்தும்போது முந்தைய உரையாடல் திருப்பங்களை எடுத்துச் செல்கிறது. |
 
 ---
 
 ## பயிற்சிகள்
 
-### பயிற்சி 1 - ஏஜெண்ட் மாதிரியை புரிந்துகொள்ளுதல்
+### பயிற்சி 1 - முகவர் முறையைப் புரிந்துகொள்ளுதல்
 
-கோடுகள் எழுதுவதற்கு முன்னர், ஏஜெண்டின் முக்கிய கூறுகளை ஆராயவும்:
+ஒரு முகவர், மாதிரி client-ஐ வழிமுறைகளுடனும் அழைப்புடனும் இணைக்கிறது. வழிமுறைகள் பயனர் செய்தியிலிருந்து வேறுபட்டவை: அவை முகவரின் தொடர்ச்சியான பங்கை விவரிக்கின்றன; பயனர் செய்தியோ இந்த இயக்கத்திற்கான பணியை வழங்குகிறது.
 
-1. **மாதிரி கிளையண்ட்** - Foundry Local இன் OpenAI-போன்ற APIயுடன் இணைக்கிறது
-2. **கணினி வழிமுறைகள்** - "தனிமை" குறிப்பு
-3. **நடவடிக்கை சுழற்சி** - பயனர் உள்ளீட்டை அனுப்பு, வெளியீடு பெறுக
+குறியீட்டு மதிப்பாய்வாளரைக் கருதுங்கள். அதன் வழிமுறைகள் ஆக்கபூர்வமான கருத்துகளை வழங்குமாறு கேட்கலாம்; மதிப்பாய்வு செய்ய வேண்டிய குறியீட்டை பயனரின் செய்தி வழங்கும். அதற்குப் பதிலாக, சுருக்கமான சுருக்கத்தை வழங்குமாறு வழிமுறைகள் கேட்டால் பதில் எவ்வாறு மாறும்?
 
-> **ஆலோசிக்கவும்:** கணினி வழிமுறைகளும் சாதாரண பயனர் செய்தியும் எப்படி வேறுபடுகின்றன? அவை மாற்றப்பட்டால் என்ன நடக்கும்?
+### பயிற்சி 2 - ஒற்றை முகவர் எடுத்துக்காட்டை இயக்குதல்
 
----
-
-### பயிற்சி 2 - ஒரு ஏஜெண்ட் உதாரணம் இயக்குதல்
+ஒரு மொழியைத் தேர்ந்தெடுக்கவும். முதல் இயக்கத்தில் மாதிரியையும் செயலாக்க வழங்குநர்களையும் பதிவிறக்கக்கூடும்; எனவே போதிய நேரத்தையும் வட்டு இடத்தையும் ஒதுக்கவும். மாதிரிகளில் வெவ்வேறு மாற்றுப்பெயர்கள் பயன்படுத்தப்படுகின்றன: Python பயன்படுத்துவது `phi-4-mini`; JavaScript மற்றும் C# பயன்படுத்துவது `phi-3.5-mini`. ஒரு மாற்றுப்பெயர் கிடைக்காவிட்டால், இதிலிருந்து பொருத்தமான chat மாதிரியைத் தேர்ந்தெடுக்கவும் `foundry model list`.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**முன்னுரிமைகள்:**
-```bash
+Python 3.11–3.14-ஐப் பயன்படுத்தவும். களஞ்சியத்தின் மூலக் கோப்புறையிலிருந்து, பயிற்சிக்கான சூழலை அமைக்கவும்:
+
+```powershell
 cd python
-python -m venv venv
-
-# விண்டோசுகள் (PowerShell):
-venv\Scripts\Activate.ps1
-# மேக் ஓஎஸ்:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**இயக்கு:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
 
-**கோடு விளக்கம்** (`python/foundry-local-with-agf.py`):
+macOS அல்லது Linux-இல்:
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    alias = "phi-4-mini"
-
-    # FoundryLocalClient சேவை தொடக்கம், மாதிரி பதிவிறக்கம் மற்றும் ஏற்றலை கையாள்கிறது
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # அமைப்பு அறிவுரைகளுடன் ஒரு முகவரியை உருவாக்கு
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # ஓடவில்லை-ஒட்டுமொழிதல்: முடிந்த பதிலை ஒரே நேரத்தில் பெறுக
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # ஒட்டுமொழிதல்: உருவாக்கப்பட்டவுடன் விளைவுகளைப் பெறுக
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
 
-**முக்கிய அம்சங்கள்:**
-- `FoundryLocalClient(model_id=alias)` சேவை துவக்கம், பதிவிறக்கம் மற்றும் மாதிரி ஏற்றுதலை ஒரே கட்டத்தில் கையாள்கிறது
-- `client.as_agent()` கணினி வழிமுறைகள் மற்றும் பெயர் உடன் ஏஜெண்ட் உருவாக்குகிறது
-- `agent.run()` இரு ஆதரவையும் பின்பற்றுகிறது: ஸ்ட்ரீமிங் மற்றும் அல்லாத ஸ்ட்ரீமிங்
-- `pip install agent-framework-foundry-local --pre` மூலம் நிறுவவும்
+படிக்கவும் [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py). இது `Agent` இலிருந்து இறக்குமதி செய்கிறது `agent_framework` மற்றும் `FoundryLocalClient` இலிருந்து `agent_framework.foundry`உருவாக்கி, அதை `FoundryLocalClient(model=alias)`க்கு வழங்குகிறது `Agent(client=client, ...)`. இது `result.text`அச்சிட்டு, பின்னர் தொடர்ச்சியாகப் பதிலைப் பெற `agent.run(..., stream=True)` ஐப் பயன்படுத்துகிறது. Client, மாதிரியையும் உள்ளூர் HTTP சேவையையும் தயார் செய்கிறது; மூடும்போது எடுத்துக்காட்டு அதன் client மற்றும் manager-ஐ மூடுகிறது. காண்க [அதிகாரப்பூர்வ Foundry Local ஒருங்கிணைப்பு](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**முன்னுரிமைகள்:**
 ```bash
 cd javascript
 npm install
-```
-
-**இயக்கு:**
-```bash
 node foundry-local-with-agent.mjs
 ```
 
-**கோடு விளக்கம்** (`javascript/foundry-local-with-agent.mjs`):
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // பல முறைகள் உரையாடல்களுக்கு உரையாடல் வரலாற்றைப் பாதுகாக்கவும்
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-
-**முக்கிய அம்சங்கள்:**
-- JavaScript தனக்கென Python AGF மாதிரியை பிரதிபலிக்கும் `ChatAgent` வகுப்பை உருவாக்குகிறது
-- `this.history` பல முறை சுற்று ஆதரவுக்கு உரையாடல் தடங்களை சேமிக்கிறது
-- தெளிவான `startWebService()` → கேஷ் சோதனை → `model.download()` → `model.load()` முழு வெளிப்பாடுகளுடன் உள்ளது
+Node.js 22 அல்லது அதற்குப் பிந்தைய பதிப்பைப் பயன்படுத்தவும். படிக்கவும் [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` manager-ஐத் திருப்பித் தருகிறது; அது web சேவையைத் தொடங்குகிறது. எடுத்துக்காட்டு மாதிரியை ஏற்றி, கண்டறியப்பட்ட URL மற்றும் `/v1`ஐப் பயன்படுத்தி OpenAI client-ஐ உருவாக்குகிறது. அதன் சொந்த `ChatAgent` வழிமுறைகள், சேமித்த வரலாறு மற்றும் பயனர் செய்தியை அனுப்புகிறது; ஒவ்வொரு திருப்பத்தையும் நினைவகத்தில் உள்ள array-யில் சேமிக்கிறது.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**முன்னுரிமைகள்:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**இயக்கு:**
-```bash
 dotnet run agent
 ```
 
-**கோடு விளக்கம்** (`csharp/SingleAgent.cs`):
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-
-**முக்கிய அம்சங்கள்:**
-- `AsAIAgent()` `Microsoft.Agents.AI.OpenAI` இன் விரிவுரு முறை - தனிப்பட்ட `ChatAgent` வகுப்பு தேவையில்லை
-- `RunAsync()` முழு பதிலை திருப்புகிறது; `RunStreamingAsync()` ஒவ்வொரு குறியீட்டையும் ஒளிபரப்பும்
-- `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3` மூலம் நிறுவவும்
+படிக்கவும் [`SingleAgent.cs`](../../../csharp/SingleAgent.cs). எடுத்துக்காட்டு செயலாக்க வழங்குநர்களையும் மாதிரியையும் தயார் செய்து, உள்ளூர் சேவையைத் தொடங்கி, OpenAI-ஐச் `ChatClient` கண்டறியப்பட்ட URL-ஐச் சுட்டிக்காட்டுமாறு அமைக்கிறது. `AsAIAgent()` அந்த client-ஐ Agent Framework `AIAgent`. `RunAsync()` ஆகச் சுற்றி ஒரு பதிலைத் திருப்பித் தருகிறது; `RunStreamingAsync()` புதுப்பிப்புகளை வழங்குகிறது. இந்தத் திட்டம் .NET 10-ஐ இலக்காகக் கொண்டு `Microsoft.Agents.AI.OpenAI` 1.28.0-ஐக் குறிப்பிடுகிறது. புதிய வெளியீடுகளுக்கு, பார்க்கவும் [Agent Framework வெளியீட்டுக் குறிப்புகள்](https://github.com/microsoft/agent-framework/releases) மற்றும் [அதிகாரப்பூர்வ OpenAI ஒருங்கிணைப்பு](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**எதிர்பார்க்கப்படும் முடிவு:** Python மற்றும் C# முழுமையான நகைச்சுவையையும் தொடர்ச்சியாக வழங்கப்படும் பதிலையும் அச்சிடும். JavaScript எடுத்துக்காட்டு ஒரு முழுமையான பதிலை அச்சிடும். மாதிரிக்கும் இயக்கத்திற்கும் ஏற்ப சொற்கள் மாறுபடும்.
 
-### பயிற்சி 3 - தனிமையை மாற்றவும்
+> **சிக்கல் தீர்த்தல்:** மாதிரி கிடைக்காவிட்டாலோ ஏற்றப்படாவிட்டாலோ, பகுதிகள் 1–2-ல் கிடைக்கும் மாற்றுப்பெயர்களையும் வன்பொருளையும் சரிபார்க்கவும். பழைய SDK-களிலிருந்து எடுத்துக்காட்டுகளைக் கலப்பதற்குப் பதிலாக, தேர்ந்தெடுத்த திட்டத்தின் manifest-இல் உள்ள சார்புப் பதிப்புகளைச் சரிபார்க்கவும்.
 
-ஏஜெண்டின் `instructions` ஐ மாற்றி வேறுபட்ட தனிமையுடன் உருவாக்கவும். ஒவ்வொன்றையும் முயற்சி செய்து வெளியீடு எப்படி மாறுகிறது என்று கவனிக்கவும்:
+### பயிற்சி 3 - ஆளுமையை மாற்றுதல்
 
-| தனிமை | வழிமுறைகள் |
-|---------|-------------|
-| கோட் பரிசீலகர் | `"நீங்கள் அனுபவசாலி கோட் பரிசீலகர். வாசிப்புக்கு எளிதானது, செயல்திறன், மற்றும் துல்லியத்துக்கு மையமாக கூர்மையான கருத்துக்களை கொடுங்கள்."` |
-| பயண வழிகாட்டி | `"நீங்கள் நட்பு மயமான பயண வழிகாட்டி. இடங்கள், நடவடிக்கைகள் மற்றும் உள்ளூர் உணவுக்கான தனிப்பட்ட பரிந்துரைகளை வழங்குங்கள்."` |
-| சோக்ரட்டிக் ஆசிரியர் | `"நீங்கள் சோக்ரட்டிக் ஆசிரியர். நேரடியான பதில்களை ஒருபோதும் கொடுக்கவேண்டாம் - பதிலாக, மாணவரை ஆழமான கேள்விகளால் வழிநடத்துங்கள்."` |
-| தொழில்நுட்ப எழுத்தாளர் | `"நீங்கள் தொழில்நுட்ப எழுத்தாளர். கருத்துக்களை தெளிவாகவும் சுருக்கமாகவும் விளக்குங்கள். எடுத்துக்காட்டுகளைப் பயன்படுத்துங்கள். தொழில்நுட்ப வார்த்தைகளை தவிர்க்கவும்."` |
+வழிமுறைகள் முகவரின் பதிலை வடிவமைக்க உதவுகின்றன. உங்கள் மாதிரியில் உள்ள `instructions` உரையை மாற்றி, பின்வரும் பங்குகளில் ஒன்றை முயற்சிக்கவும்:
 
-**செய்ய:**
-1. மேல் அட்டவணையில் இருந்து ஒரு தனிமையை தேர்ந்தெடுக்கவும்
-2. கோடில் `instructions` குறியை மாற்றவும்
-3. பயனர் கேள்வியை அதற்கு ஏற்ப சரிசெய்யவும் (எ.கா. கோட் பரிசீலகரை ஒரு செயல்பாட்டை பரிசீலிக்க கேளுங்கள்)
-4. உதாரணத்தை மீண்டும் இயக்கி வெளியீட்டை ஒப்பிடவும்
+| ஆளுமை | வழிமுறைகளுக்கான எடுத்துக்காட்டு |
+|---------|----------------------|
+| குறியீட்டு மதிப்பாய்வாளர் | “வாசிப்புத்திறன் மற்றும் சரித்தன்மை குறித்து ஆக்கபூர்வமான கருத்துகளை வழங்கவும்.” |
+| பயண வழிகாட்டி | “ஒரு பார்வையாளருக்கான செயல்பாடுகளைப் பரிந்துரைத்து, ஒவ்வொரு தேர்வையும் சுருக்கமாக விளக்கவும்.” |
+| சாக்ரடீய ஆசிரியர் | “உடனடியாகப் பதிலைக் கூறாமல், கேள்விகள் மூலம் கற்பவரை வழிநடத்தவும்.” |
+| தொழில்நுட்ப எழுத்தாளர் | “தொழில்நுட்பக் கருத்துகளைத் தெளிவாக விளக்கி, ஒரு சிறிய எடுத்துக்காட்டையும் சேர்க்கவும்.” |
 
-> **குறிப்பு:** ஏஜெண்டின் தரம் வழிமுறைகளின் மேல் பெரிதும் சார்ந்தது. குறிப்பாக நன்கு வடிவமைக்கப்பட்ட வழிமுறைகள் தெளிவான விளைவுகளை வழங்கும்.
+1. பங்கிற்கு ஏற்றவாறு பயனர் prompt-ஐ மாற்றவும்.
+2. எடுத்துக்காட்டை மீண்டும் இயக்கி, அசல் பதிலுடன் ஒப்பிடவும்.
+3. வழிமுறைகளை மேலும் குறிப்பிட்டதாக்கி, இன்னொரு முறை முயற்சிக்கவும்.
 
----
+**எதிர்பார்க்கப்படும் முடிவு:** பதில் புதிய பங்கைப் பிரதிபலிக்க வேண்டும்; இருப்பினும், ஒரு வழிமுறை சரியான அல்லது விதிகளுக்கு இணங்கிய வெளியீட்டை உறுதிப்படுத்தாது.
 
-### பயிற்சி 4 - பல முறை உரையாடல் சேர்க்கவும்
+### பயிற்சி 4 - திருப்பங்களுக்கு இடையில் சூழலை எடுத்துச் செல்லுதல்
 
-ஏஜெண்டுடன் பின்வரும் உரையாடலை அனுமதிக்கும் பன்முறை உரையாடல் சுழற்சியை விரிவாக்கவும்.
+ஒரு முகவரின் வழிமுறைகள் மட்டும், தனித்தனி அழைப்புகள் தானாகவே உரையாடலைப் பகிரும் என்று பொருளல்ல. ஓர் **அமர்வு** உரையாடலுக்கான சூழலை வைத்திருக்கும்; இரு அழைப்புகளுக்கும் அதையே மீண்டும் பயன்படுத்தவும். பயிற்சியின் Python மற்றும் C# ஒற்றை முகவர் மாதிரிகள் பகிரப்பட்ட அமர்வை அனுப்புவதில்லை; எனவே அவற்றின் இரண்டு அழைப்புகளையும் நினைவகத்தை நிரூபிப்பதாகக் காட்டக்கூடாது. இந்தப் பயிற்சிக்காக, அழைப்புகளை மாற்றுவதற்கு முன் முகவரின் வழிமுறைகளை “நீங்கள் ஓர் உதவிகரமான உதவியாளர்” என மாற்றவும்.
 
-<details>
-<summary><strong>🐍 Python - பன்முறை சுழற்சி</strong></summary>
+Python மாதிரியில், உருவாக்கிய பிறகு `agent`, உள்ளே உள்ள non-streaming மற்றும் streaming விளக்கத் தொகுதிகளை மாற்றவும் `try` இதைக் கொண்டு:
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+C# மாதிரியில், உருவாக்கிய பிறகு `joker`, குறியீட்டை `var prompt` முதல் streaming வெளியீடு வரை மாற்றவும்:
 
-<details>
-<summary><strong>📦 JavaScript - பன்முறை சுழற்சி</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+இவை ஏற்கெனவே உள்ள மாதிரி முறைகளுக்குள் சேர்க்கப்பட வேண்டியவை; தனித்த கோப்புகள் அல்ல. JavaScript ஒற்றை முகவர் மாதிரி ஏற்கெனவே `this.history`ஐத் தக்கவைத்திருக்கிறது. ஏற்கெனவே உள்ள `agent.run()` அழைப்பையும் அச்சிடும் கூற்றையும், சுத்தப்படுத்துவதற்கு முன், இதைக் கொண்டு மாற்றவும்:
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// (பயிற்சி 2 இலிருந்து ChatAgent வகுப்பை மீண்டும் பயன்படுத்தவும்)
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+இரண்டு அழைப்புகளும் ஒரே முகவர் நிகழ்வைப் பயன்படுத்துகின்றன. அதன் வரலாறு நினைவகத்தில் மட்டுமே உள்ளது; செயல்முறை முடிந்ததும் அது இழக்கப்படும்.
 
-<details>
-<summary><strong>💜 C# - பன்முறை சுழற்சி</strong></summary>
+**எதிர்பார்க்கப்படும் முடிவு:** இரண்டாவது பதில், முதல் உரையாடல் திருப்பத்தில் கூறிய பெயரைப் பயன்படுத்தக்கூடும். பயன்படுத்தாவிட்டால், செய்திகளையோ அமர்வையோ ஆய்வு செய்து மீண்டும் முயற்சிக்கவும்; உருவாக்கப்படும் பதில்கள் ஒரே மாதிரியாக இருக்காது. காண்க [Agent Framework உரையாடல்களும் நினைவகமும்](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### பயிற்சி 5 - கட்டமைக்கப்பட்ட வெளியீட்டைக் கோருதல்
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-ஏஜெண்ட் முந்தைய தடங்களை நினைவில் வைத்திருக்கிறான் என்பதை கவனியுங்கள் - தொடர்ச்சியான கேள்விகளை கேட்கவும் மற்றும் உரையாடல் தொடர்பு தொடர்கிறது.
-
----
-
-### பயிற்சி 5 - கட்டமைக்கப்பட்ட வெளியீடு
-
-ஏஜெண்டை எப்போதும் ஒரு குறிப்பிட்ட வடிவத்தில் (எ.கா. JSON) பதில் அளிக்க வழிமொழியுங்கள் மற்றும் முடிவை பகுப்பாய்வு செய்யுங்கள்:
-
-<details>
-<summary><strong>🐍 Python - JSON வெளியீடு</strong></summary>
+பின்வருவனவற்றைக் கொண்ட JSON பொருளைத் திருப்பித் தருமாறு முகவரிடம் கேளுங்கள்: `sentiment` மற்றும் `summary` ஒரு சிறிய வாக்கியத்திற்கான புலங்கள். பின்வரும் Python பயிற்சி, ஏற்கெனவே உள்ள ஒற்றை முகவர் மாதிரியை அடிப்படையாகக் கொண்டது: அதன் import-களுக்கு அருகில் `import json` ஐச் சேர்த்து, முகவர் வழிமுறைகளை `Return only JSON with string fields sentiment and summary.`என மாற்றி, உள்ளே உள்ள விளக்க அழைப்புகளை மாற்றவும் `try` இதைக் கொண்டு:
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+JavaScript அல்லது C#இல், வழிமுறைகளிலும் இதே மாற்றத்தைச் செய்து, மாதிரி திருப்பிய உரையைப் பயன்படுத்தவும் `JSON.parse` அல்லது `System.Text.Json.JsonDocument.Parse`முறையே. JSON பாகுபடுத்தல் பிழைகளைக் கையாளவும்; பயன்படுத்துவதற்கு முன் இரண்டு புலங்களும் உள்ளன என்றும் அவற்றில் சரங்கள் உள்ளன என்றும் சரிபார்க்கவும். எடுத்துக்காட்டைப் பலமுறை இயக்கி, சரிபார்ப்பு தோல்வியடைந்தால் அசல் பதில்களை ஒப்பிடவும்.
 
-<details>
-<summary><strong>💜 C# - JSON வெளியீடு</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **குறிப்பு:** சிறிய உள்ளூர்மாதிரிகள் எப்பொழுதும் சரியான JSON உருவாக்க மாட்டார்கள். வழிமுறைகளில் ஒரு எடுத்துக்காட்டு சேர்த்து எதிர்பார்க்கும் வடிவத்தை மிகவும் தெளிவாக குறிப்பிடுவதன் மூலம் நம்பகத்தன்மையை மேம்படுத்தலாம்.
+**எதிர்பார்க்கப்படும் முடிவு:** பயனுள்ள JSON பொருள் கிடைக்கலாம்; ஆனால் வழிமுறைகள் மட்டுமே ஒரு schema-ஐ அமல்படுத்தவோ, சரியான பதிலை உறுதிப்படுத்தவோ முடியாது. மாதிரி தன்னம்பிக்கையைப் பற்றித் தானே தெரிவிப்பதை, அளவுத்திருத்தம் செய்யப்பட்ட நிகழ்தகவாக ஒருபோதும் கருத வேண்டாம். ஆதரிக்கப்படும் கட்டமைக்கப்பட்ட வெளியீட்டு விருப்பங்களுக்கு, காண்க [Agent Framework கட்டமைக்கப்பட்ட வெளியீட்டு வழிகாட்டி](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
-## முக்கியப் பாடங்கள்
+## முக்கியக் கருத்துகள்
 
 | கருத்து | நீங்கள் கற்றுக்கொண்டது |
 |---------|-----------------|
-| ஏஜெண்ட் மற்றும் நேரடி LLM அழைப்பு | ஏஜெண்ட் வழிமுறைகள் மற்றும் இரக்கையுடன் மாதிரியை படைக்கிறது |
-| கணினி வழிமுறைகள் | ஏஜெண்ட் நடத்தை கட்டுப்படுத்த மிக முக்கியமான рычаг |
-| பன்முறை உரையாடல் | ஏஜெண்ட்கள் பல பயனர் தொடர்புக்களில் சூழலை முறைப்படுத்த முடியும் |
-| கட்டமைக்கப்பட்ட வெளியீடு | வழிமுறைகள் வெளியீட்டு வடிவம் (JSON, மார்க்டவுன், முதலியன) கட்டாயம்செய்யலாம் |
-| உள்ளூரில் இயக்கம் | அனைத்தும் Foundry Local வழியாக சாதனத்தில் இயக்கப்படும் - மேக சேவை தேவையில்லை |
-
----
+| பங்கு | வழிமுறைகள் நடத்தைக்கு வழிகாட்டும்; ஆனால் அதை உறுதிப்படுத்தாது. |
+| Framework மற்றும் தனிப்பயன் குறியீடு | Python மற்றும் C# Agent Framework-ஐப் பயன்படுத்துகின்றன; JavaScript தனிப்பயன் wrapper-ஐச் செயல்படுத்துகிறது. |
+| உரையாடல் | சூழலை எடுத்துச் செல்ல ஓர் அமர்வை மீண்டும் பயன்படுத்தவும் அல்லது வரலாற்றை வெளிப்படையாகத் தக்கவைக்கவும். |
+| கட்டமைக்கப்பட்ட வெளியீடு | JSON கோரப்பட்டிருந்தாலும், மாதிரி வெளியீட்டைப் பாகுபடுத்தி சரிபார்க்கவும். |
+| உள்ளூர்ச் செயலாக்கம் | Foundry Local சாதனத்தில் மாதிரியை இயக்குகிறது; தொடக்கப் பதிவிறக்கங்களுக்கு இணைய இணைப்பு தேவை. |
 
 ## அடுத்த படிகள்
 
-**[பகுதி 6: பல ஏஜெண்ட் பணி திட்டங்கள்](part6-multi-agent-workflows.md)** இல், பல ஏஜெண்ட்களை ஒருங்கிணைந்த குழாய்க்குள் சேர்த்து ஒவ்வொரு ஏஜெண்டுக்கும் தனித்துண்டு வழிக்காட்டல் வழங்கப்படும்.
+தொடரவும் [பகுதி 6: பல முகவர் பணிப்பாய்வுகள்](part6-multi-agent-workflows.md) சிறப்புப் பணிகளுக்கான முகவர்களைப் பணிப்பாதையில் இணைக்க.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**செய்தியியல்**:  
-இந்த ஆவணம் AI மொழிபெயர்ப்பு சேவை [Co-op Translator](https://github.com/Azure/co-op-translator) பயன்படுத்தி மொழிபெயர்க்கப்பட்டது. நாங்கள் துல்லியத்துக்காக முயற்சி செய்கிறோம் என்றாலும், தானாக மொழிபெயர்ப்பதில் பிழைகள் அல்லது தவறுகள் இருக்கலாம் என்பதை தயவுசெய்து கவனிக்கவும். அதன் சொந்த மொழியில் உள்ள அசல் ஆவணம் அதிகாரப்பூர்வ மூலமாக கருதப்பட வேண்டும். முக்கியமான தகவலுக்காக, தொழில்முறை மனித மொழிபெயர்ப்பு பரிந்துரைக்கப்படுகிறது. இந்த மொழிபெயர்ப்பைப் பயன்படுத்தியதனால் ஏற்படும் எந்தப் புரிதல் தவறுகளுக்கும் நாங்கள் பொறுப்பில்லை.
+**மறுப்பு**:
+இந்த ஆவணம் AI மொழிபெயர்ப்பு சேவை [Co-op Translator](https://github.com/Azure/co-op-translator) பயன்படுத்தி மொழிபெயர்க்கப்பட்டுள்ளது. நாங்கள் துல்லியத்திற்காக முயற்சி செய்துள்ளோம், ஆனால் தானாக செய்யப்படும் மொழிபெயர்ப்புகளில் பிழைகள் அல்லது தவறுகள் இருக்கலாம் என்பதை கவனத்தில் கொள்ளவும். அசல் ஆவணம் அதன் தாய்மொழியில் அதிகாரப்பூர்வ ஆதாரமாக கருதப்பட வேண்டும். முக்கியமான தகவல்களுக்கு, தொழில்நுட்பமான மனித மொழிபெயர்ப்பு பரிந்துரைக்கப்படுகிறது. இந்த மொழிபெயர்ப்பைப் பயன்படுத்துவதால் ஏற்படும் எந்த தவறான புரிதல்கள் அல்லது தவறான விளக்கத்திற்கும் நாங்கள் பொறுப்பில்வில்லை.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

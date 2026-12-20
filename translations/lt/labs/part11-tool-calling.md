@@ -1,111 +1,103 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 11 dalis: Įrankių kvietimas naudojant vietinius modelius
+# 11 dalis. Įrankių iškvietimas naudojant vietinius modelius
 
-> **Tikslas:** Suteikti savo vietiniam modeliui galimybę kviesti išorines funkcijas (įrankius), kad jis galėtų gauti realaus laiko duomenis, atlikti skaičiavimus arba sąveikauti su API — visa tai vykstant privčiai jūsų įrenginyje.
+> **Tikslas:** Įgalinti vietinį modelį iškviesti išorines funkcijas (įrankius) kad jis galėtų gauti realiojo laiko duomenis, atlikti skaičiavimus arba sąveikauti su API — visa tai vykdoma privačiai jūsų įrenginyje.
 
-## Kas yra įrankių kvietimas?
+## Kas yra įrankių iškvietimas?
 
-Įrankių kvietimas (dar vadinamas **funkcijų kvietimu**) leidžia kalbos modeliui prašyti vykdyti jūsų apibrėžtas funkcijas. Vietoje spėjimo atsakymo modelis atpažįsta, kada įrankis galėtų padėti, ir pateikia struktūruotą užklausą jūsų kodui vykdyti. Jūsų programa atlieka funkciją, siunčia rezultatą atgal, o modelis įtraukia šią informaciją į galutinį atsakymą.
+Įrankių iškvietimas (dar vadinamas **funkcijų iškvietimu**) leidžia kalbos modeliui paprašyti vykdyti jūsų apibrėžtas funkcijas. Užuot spėjęs atsakymą, modelis atpažįsta, kada praverstų įrankis, ir pateikia struktūrizuotą užklausą, kurią turi vykdyti jūsų kodas. Programa paleidžia funkciją, grąžina rezultatą, o modelis įtraukia šią informaciją į galutinį atsakymą.
 
-![Tool-calling flow](../../../images/tool-calling-flow.svg)
+![Įrankių iškvietimo eiga](../../../images/tool-calling-flow.svg)
 
-Šis modelis yra esminis kuriant agentus, kurie gali:
+Šis metodas būtinas kuriant agentus, kurie gali:
 
-- **Gauti tiesioginius duomenis** (oro sąlygas, akcijų kainas, duomenų bazės užklausas)
-- **Atlikti tikslinius skaičiavimus** (matematika, vienetų konvertavimas)
-- **Imtis veiksmų** (siųsti el. laiškus, kurti bilietus, atnaujinti įrašus)
-- **Prieiti prie privačių sistemų** (vidiniai API, failų sistemos)
+- **Ieškoti naujausių duomenų** (orų, akcijų kainų, duomenų bazės užklausų)
+- **Atlikti tikslius skaičiavimus** (matematikos, matavimo vienetų konvertavimo)
+- **Atlikti veiksmus** (siųsti el. laiškus, kurti užklausas, atnaujinti įrašus)
+- **Pasiekti privačias sistemas** (vidines API, failų sistemas)
 
 ---
 
-## Kaip veikia įrankių kvietimas
+## Kaip veikia įrankių iškvietimas
 
-Įrankių kvietimo procesas susideda iš keturių etapų:
+Įrankių iškvietimo eiga susideda iš keturių etapų:
 
 | Etapas | Kas vyksta |
-|--------|------------|
-| **1. Apibrėžti įrankius** | Aprašote prieinamas funkcijas naudodami JSON Schema — pavadinimą, aprašymą ir parametrus |
-| **2. Modelis sprendžia** | Modelis gauna jūsų žinutę ir įrankių apibrėžimus. Jei įrankis padės, grąžina `tool_calls` atsakymą vietoje teksto |
-| **3. Vykdyti vietoje** | Jūsų kodas analizuoja įrankio kvietimą, vykdo funkciją ir surenka rezultatą |
-| **4. Galutinis atsakymas** | Siunčiate įrankio rezultatą atgal modeliui, kuris suformuoja galutinį atsakymą |
+|-------|-------------|
+| **1. Apibrėžkite įrankius** | JSON Schema formatu aprašote prieinamas funkcijas — jų pavadinimus, aprašus ir parametrus |
+| **2. Modelis priima sprendimą** | Modelis gauna jūsų pranešimą ir įrankių aprašus. Jei įrankis būtų naudingas, jis pateikia `tool_calls` atsakymą, o ne tekstinį atsakymą |
+| **3. Vykdykite vietoje** | Jūsų kodas išanalizuoja įrankio iškvietimą, paleidžia funkciją ir surenka rezultatą |
+| **4. Galutinis atsakymas** | Grąžinate įrankio rezultatą modeliui, kuris pateikia galutinį atsakymą |
 
-> **Svarbu:** Modelis niekada nevykdo kodo. Jis tik *prašosi*, kad įrankis būtų iškviestas. Jūsų aplikacija nusprendžia, ar įvykdyti kvietimą — tai suteikia pilną kontrolę.
+> **Svarbiausia:** Modelis niekada nevykdo kodo. Jis tik *prašo* iškviesti įrankį. Jūsų programa nusprendžia, ar patenkinti šį prašymą — taip jūs išlaikote visišką kontrolę.
 
 ---
 
-## Kurie modeliai palaiko įrankių kvietimą?
+## Kurie modeliai palaiko įrankių iškvietimą?
 
-Ne visi modeliai palaiko įrankių kvietimą. Dabartiniame Foundry Local kataloge šie modeliai turi įrankių kvietimo funkciją:
+Ne visi modeliai palaiko įrankių iškvietimą. Kataloge yra modelių, pavyzdžiui, `qwen2.5-0.5b`, `qwen3-0.6b` ir `phi-4-mini` , kurių aprašyme nurodyta ši galimybė. Prieinamumas, galimybės ir atsisiuntimo dydžiai gali skirtis priklausomai nuo varianto ir keistis atnaujinant katalogą.
 
-| Modelis | Dydis | Įrankių kvietimas |
-|---------|-------|:-----------------:|
-| qwen2.5-0.5b | 822 MB | ✅ |
-| qwen2.5-1.5b | 1.8 GB | ✅ |
-| qwen2.5-7b | 6.3 GB | ✅ |
-| qwen2.5-14b | 11.3 GB | ✅ |
-| qwen2.5-coder-0.5b | 822 MB | ✅ |
-| qwen2.5-coder-1.5b | 1.8 GB | ✅ |
-| qwen2.5-coder-7b | 6.3 GB | ✅ |
-| qwen2.5-coder-14b | 11.3 GB | ✅ |
-| phi-4-mini | 4.6 GB | ✅ |
-| phi-3.5-mini | 2.6 GB | ❌ |
-| phi-4 | 10.4 GB | ❌ |
+Patikrinkite modelį, kurį ketinate naudoti:
 
-> **Patarimas:** Šiam laboratoriniam darbui naudojame **qwen2.5-0.5b** — jis mažas (822 MB atsisiuntimas), greitas ir patikimai palaiko įrankių kvietimą.
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+Ieškokite `supportsToolCalling` ir prieš paleisdami pavyzdį patikrinkite pasirinktą variantą. Šiame praktiniame darbe naudojamas `qwen2.5-0.5b`; net ir palaikomas modelis gali netikėtai iškviesti įrankį arba nuspręsti jo neiškviesti.
 
 ---
 
 ## Mokymosi tikslai
 
-Baigę šią pamoką galėsite:
+Baigę šį praktinį darbą galėsite:
 
-- Paaiškinti įrankių kvietimo modelį ir jo svarbą AI agentams
-- Apibrėžti įrankių schemas naudodami OpenAI funkcijų kvietimo formatą
-- Tvarkyti daugkartinio pokalbio įrankių kvietimo srautą
-- Vykdyti įrankių kvietimus vietoje ir grąžinti rezultatus modeliui
-- Pasirinkti tinkamą modelį įrankių kvietimų scenarijams
-
----
-
-## Reikalingos žinios
-
-| Reikalavimas | Detalės |
-|--------------|---------|
-| **Foundry Local CLI** | Įdiegta ir pridėta į jūsų `PATH` ([1 dalis](part1-getting-started.md)) |
-| **Foundry Local SDK** | Įdiegta Python, JavaScript arba C# SDK ([2 dalis](part2-foundry-local-sdk.md)) |
-| **Įrankių kvietimo modelis** | qwen2.5-0.5b (bus atsisiųstas automatiškai) |
+- Paaiškinti įrankių iškvietimo metodą ir jo svarbą DI agentams
+- Apibrėžti įrankių schemas OpenAI funkcijų iškvietimo formatu
+- Valdyti kelių ėjimų įrankių iškvietimo pokalbio eigą
+- Vykdyti įrankių iškvietimus vietoje ir grąžinti rezultatus modeliui
+- Pasirinkti įrankių iškvietimo scenarijams tinkamą modelį
 
 ---
 
-## Užduotys
+## Būtinosios sąlygos
 
-### Užduotis 1 — Suprasti įrankių kvietimo srautą
-
-Prieš rašant kodą, išstudijuokite šią sekų diagramą:
-
-![Tool-calling sequence diagram](../../../images/tool-calling-sequence.svg)
-
-**Pagrindiniai pastebėjimai:**
-
-1. Įrankiai apibrėžiami iš anksto kaip JSON Schema objektai
-2. Modelio atsakyme yra `tool_calls` vietoje įprasto turinio
-3. Kiekvienas įrankio kvietimas turi unikalų `id`, į kurį reikia kreiptis grąžinant rezultatus
-4. Modelis mato visas ankstesnes žinutes *plius* įrankių rezultatus generuodamas galutinį atsakymą
-5. Viename atsakyme gali būti keli įrankių kvietimai
-
-> **Diskusija:** Kodėl modelis pateikia įrankių kvietimus, o ne vykdo funkcijas tiesiogiai? Kokias saugumo naudas tai suteikia?
+| Reikalavimas | Išsami informacija |
+|-------------|---------|
+| **Foundry Local CLI** | Įdiegta ir jūsų `PATH` ([1 dalies](part1-getting-started.md)) |
+| **Foundry Local SDK** | Python, JavaScript arba C# SDK įdiegtas ([2 dalies](part2-foundry-local-sdk.md)) |
+| **Įrankių iškvietimą palaikantis modelis** | qwen2.5-0.5b (bus atsisiųstas automatiškai) |
 
 ---
 
-### Užduotis 2 — Įrankių schemų apibrėžimas
+## Praktinės užduotys
 
-Įrankiai aprašomi naudojant standartinį OpenAI funkcijų kvietimo formatą. Kiekvienam įrankiui reikia:
+### 1 užduotis — susipažinkite su įrankių iškvietimo eiga
+
+Prieš rašydami kodą, išnagrinėkite šią sekos diagramą:
+
+![Įrankių iškvietimo sekos diagrama](../../../images/tool-calling-sequence.svg)
+
+**Svarbūs pastebėjimai:**
+
+1. Įrankius iš anksto apibrėžiate kaip JSON Schema objektus
+2. Modelio atsakyme pateikiamas `tool_calls` vietoj įprasto turinio
+3. Kiekvienas įrankio iškvietimas turi unikalų `id` , kurį turite nurodyti grąžindami rezultatus
+4. Modelis mato visus ankstesnius pranešimus *ir* įrankių rezultatus, kai kuria galutinį atsakymą
+5. Viename atsakyme gali būti kelių įrankių iškvietimų
+
+> **Aptarimas:** Kodėl modelis pateikia įrankių iškvietimus, užuot pats tiesiogiai vykdęs funkcijas? Kokių saugumo pranašumų tai suteikia?
+
+---
+
+### 2 užduotis — įrankių schemų apibrėžimas
+
+Įrankiai apibrėžiami standartiniu OpenAI funkcijų iškvietimo formatu. Kiekvienam įrankiui reikia:
 
 - **`type`**: Visada `"function"`
-- **`function.name`**: Aprašomas funkcijos pavadinimas (pvz., `get_weather`)
-- **`function.description`**: Aiškus aprašymas — modelis naudoja tai nuspręsti, kada kviesti įrankį
-- **`function.parameters`**: JSON Schema objektas aprašantis laukiamus argumentus
+- **`function.name`**: Aprašomojo funkcijos pavadinimo (pvz., `get_weather`)
+- **`function.description`**: Aiškaus aprašo — pagal jį modelis nusprendžia, kada iškviesti įrankį
+- **`function.parameters`**: JSON Schema objekto, aprašančio laukiamus argumentus
 
 ```json
 {
@@ -127,21 +119,23 @@ Prieš rašant kodą, išstudijuokite šią sekų diagramą:
 }
 ```
 
-> **Geriausios praktikos aprašant įrankius:**
-> - Būkite konkretūs: "Gauti dabartinę oro situaciją tam tikrame mieste" geriau nei "Gauti orą"
-> - Aiškiai aprašykite parametrus: modelis skaito aprašymus, kad žinotų, kaip užpildyti reikšmes
-> - Pažymėkite privalomus ir neprivalomus parametrus — tai padeda modeliui nuspręsti, ko prašyti
+> **Gero įrankių aprašymo praktika:**
+> - Būkite konkretūs: „Gauti dabartinę orų prognozę nurodytame mieste“ yra geriau nei „Gauti orus“
+> - Aiškiai aprašykite parametrus: modelis perskaito šiuos aprašus, kad nurodytų tinkamas reikšmes
+> - Pažymėkite privalomus ir pasirenkamus parametrus — tai padeda modeliui nuspręsti, ko paklausti
 
 ---
 
-### Užduotis 3 — Vykdyti įrankių kvietimo pavyzdžius
+### 3 užduotis — paleiskite įrankių iškvietimo pavyzdžius
 
-Kiekvienas kalbos pavyzdys apibrėžia du įrankius (`get_weather` ir `get_population`), siunčia klausimą, kurį aktyvuoja įrankių naudojimą, vykdo įrankį vietoje ir grąžina rezultatą, kad gauti galutinį atsakymą.
+Kiekviename kalbos pavyzdyje apibrėžiami du įrankiai (`get_weather` ir `get_population`), siunčiamas klausimas, galintis paskatinti naudoti įrankį, vietoje vykdomas bet kuris iškviestas įrankis, o rezultatas grąžinamas galutiniam atsakymui pateikti.
+
+Pavyzdiniai įrankiai grąžina **imituojamus duomenis**: orai yra įrašyti tiesiogiai kode, o gyventojų skaičius paimamas iš nedidelės peržvalgos lentelės. Jie nesusisiekia su orų tarnyba ir negauna naujausios informacijos. Modelis taip pat gali nuspręsti nenaudoti įrankio, grąžinti tuščią atsakymą arba pateikti netikslų galutinį atsakymą, todėl palyginkite jo atsakymą su rodomu įrankio rezultatu. Funkcijos užklausa, pateikta kaip įprastas tekstas, nėra struktūrizuotas įrankio iškvietimas ir pavyzdžiuose nevykdoma.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Reikalinga:**
+**Būtinosios sąlygos:**
 ```bash
 cd python
 python -m venv venv
@@ -154,27 +148,30 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**Vykdyti:**
+**Paleidimas:**
 ```bash
 python foundry-local-tool-calling.py
 ```
 
-**Laukiamas rezultatas:**
+> **Trikčių šalinimas:** Jei sistemoje Windows peradresuota išvestis sukelia klaidą `UnicodeEncodeError`, prieš paleisdami pavyzdį vykdykite `$env:PYTHONIOENCODING = "utf-8"` PowerShell aplinkoje.
+
+**Numatoma išvestis:**
 ```
-Starting Foundry Local service...
+Initializing Foundry Local...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({'city': 'London'})
+  Tool result: {"city": "London", "temperature": "18\u00b0C", "condition": "Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Kodo paaiškinimas** (`python/foundry-local-tool-calling.py`):
+**Kodo apžvalga** (`python/foundry-local-tool-calling.py`):
 
 ```python
-# Apibrėžkite įrankius kaip funkcijų schemų sąrašą
+# Define tools as a list of function schemas
 tools = [
     {
         "type": "function",
@@ -192,7 +189,7 @@ tools = [
     }
 ]
 
-# Siųskite su įrankiais — modelis gali grąžinti tool_calls vietoje turinio
+# Send with tools — the model may return tool_calls instead of content
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -200,9 +197,9 @@ response = client.chat.completions.create(
     tool_choice="auto",
 )
 
-# Patikrinkite, ar modelis nori iškviesti įrankį
+# Check if the model wants to call a tool
 if response.choices[0].message.tool_calls:
-    # Vykdykite įrankį ir grąžinkite rezultatą
+    # Execute the tool and send the result back
     ...
 ```
 
@@ -211,65 +208,62 @@ if response.choices[0].message.tool_calls:
 <details>
 <summary><strong>🟨 JavaScript (Node.js)</strong></summary>
 
-**Reikalinga:**
+**Būtinosios sąlygos:**
 ```bash
 cd javascript
 npm install
 ```
 
-**Vykdyti:**
+**Paleidimas:**
 ```bash
 node foundry-local-tool-calling.mjs
 ```
 
-**Laukiamas rezultatas:**
+**Numatoma išvestis:**
 ```
 Starting Foundry Local service...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Kodo paaiškinimas** (`javascript/foundry-local-tool-calling.mjs`):
+**Kodo apžvalga** (`javascript/foundry-local-tool-calling.mjs`):
 
-Šis pavyzdys naudoja vietinį Foundry Local SDK `ChatClient`, o ne OpenAI SDK, parodydamas patogią `createChatClient()` funkciją:
+Foundry Local SDK įkelia modelį ir paleidžia vietinę tarnybą. Pavyzdyje perduodamas `model.id` kaip `modelId` pagalbinės funkcijos argumentas; ši funkcija naudoja OpenAI SDK pranešimams ir įrankių aprašams siųsti:
 
 ```javascript
-// Gauti ChatClient tiesiogiai iš modelio objekto
-const chatClient = model.createChatClient();
-
-// Siųsti su įrankiais — ChatClient tvarko OpenAI suderinamą formatą
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// Patikrinti įrankių kvietimus
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // Vykdyti įrankius ir grąžinti rezultatus
-    ...
-}
 ```
+
+Likusi pavyzdžio dalis patikrina `assistantMessage.tool_calls`, paleidžia kiekvieną prašomą vietinę funkciją ir grąžina rezultatus modeliui. Išvestis priklauso nuo modelio ir vykdymo; galutinį atsakymą patikrinkite pagal įrankio rezultatą.
 
 </details>
 
 <details>
 <summary><strong>🟦 C# (.NET)</strong></summary>
 
-**Reikalinga:**
+**Būtinosios sąlygos:**
 ```bash
 cd csharp
 dotnet restore
 ```
 
-**Vykdyti:**
+**Paleidimas:**
 ```bash
 dotnet run toolcall
 ```
 
-**Laukiamas rezultatas:**
+**Numatoma išvestis:**
 ```
 Starting Foundry Local service...
 Loading model: qwen2.5-0.5b...
@@ -277,14 +271,15 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18\u00B0C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Kodo paaiškinimas** (`csharp/ToolCalling.cs`):
+**Kodo apžvalga** (`csharp/ToolCalling.cs`):
 
-C# naudoja `ChatTool.CreateFunctionTool` pagalbinę priemonę įrankiams aprašyti:
+C# naudoja `ChatTool.CreateFunctionTool` pagalbinę funkciją įrankiams apibrėžti:
 
 ```csharp
 ChatTool getWeatherTool = ChatTool.CreateFunctionTool(
@@ -315,9 +310,9 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 
 ---
 
-### Užduotis 4 — Įrankių kvietimo pokalbio srautas
+### 4 užduotis — įrankių iškvietimo pokalbio eiga
 
-Svarbu suprasti žinučių struktūrą. Štai pilnas srautas su `messages` masyvu kiekviename etape:
+Labai svarbu suprasti pranešimų struktūrą. Toliau parodyta visa eiga ir `messages` masyvas kiekviename etape:
 
 **1 etapas — pradinė užklausa:**
 ```json
@@ -327,7 +322,7 @@ Svarbu suprasti žinučių struktūrą. Štai pilnas srautas su `messages` masyv
 ]
 ```
 
-**2 etapas — modelis atsako su tool_calls (ne turiniu):**
+**2 etapas — modelis atsako su tool_calls (o ne turiniu):**
 ```json
 {
   "role": "assistant",
@@ -344,7 +339,7 @@ Svarbu suprasti žinučių struktūrą. Štai pilnas srautas su `messages` masyv
 }
 ```
 
-**3 etapas — jūs pridedate asistentų žinutę IR įrankio rezultatą:**
+**3 etapas — pridedate asistento pranešimą IR įrankio rezultatą:**
 ```json
 [
   {"role": "system", "content": "..."},
@@ -358,18 +353,18 @@ Svarbu suprasti žinučių struktūrą. Štai pilnas srautas su `messages` masyv
 ]
 ```
 
-**4 etapas — modelis suformuoja galutinį atsakymą panaudodamas įrankio rezultatą.**
+**4 etapas — modelis, naudodamas įrankio rezultatą, pateikia galutinį atsakymą.**
 
-> **Svarbu:** Įrankio žinutės `tool_call_id` turi atitikti įrankio kvietimo `id`. Tokiu būdu modelis susieja rezultatus su užklausomis.
+> **Svarbu:** Įrankio pranešime esantis `tool_call_id` turi sutapti su įrankio iškvietimo `id` . Taip modelis susieja rezultatus su užklausomis.
 
 ---
 
-### Užduotis 5 — Keli įrankių kvietimai
+### 5 užduotis — kelių įrankių iškvietimas
 
-Modelis gali prašyti keletos įrankių kvietimų viename atsakyme. Pakeiskite vartotojo žinutę, kad suaktyvintumėte kelis kvietimus:
+Modelis gali viename atsakyme paprašyti iškviesti kelis įrankius. Pakeiskite naudotojo pranešimą taip, kad būtų iškviečiami keli įrankiai:
 
 ```python
-# Python kalboje — pakeiskite vartotojo pranešimą:
+# In Python — change the user message:
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Use the provided tools to answer questions."},
     {"role": "user", "content": "What is the weather and population of London?"},
@@ -377,24 +372,24 @@ messages = [
 ```
 
 ```javascript
-// JavaScript — pakeiskite naudotojo žinutę:
+// In JavaScript — change the user message:
 const messages = [
   { role: "system", content: "You are a helpful assistant. Use the provided tools to answer questions." },
   { role: "user", content: "What is the weather and population of London?" },
 ];
 ```
 
-Modelis turėtų pateikti du `tool_calls` — vieną `get_weather` ir kitą `get_population`. Jūsų kodas tai jau palaiko, nes cikliškai apdoroja visus kvietimus.
+Modelis gali grąžinti du `tool_calls` — vieną, skirtą `get_weather` ir kitą, skirtą `get_population`. Pavyzdyje keli iškvietimai apdorojami ciklu, tačiau modelis gali pasirinkti mažiau iškvietimų arba atsakyti tiesiogiai.
 
-> **Išbandykite:** Pakeiskite vartotojo žinutę ir paleiskite dar kartą. Ar modelis kviečia abu įrankius?
+> **Išbandykite:** Pakeiskite naudotojo pranešimą ir paleiskite pavyzdį dar kartą. Ar modelis iškviečia abu įrankius?
 
 ---
 
-### Užduotis 6 — Pridėkite savo įrankį
+### 6 užduotis — pridėkite savo įrankį
 
-Išplėskite vieną iš pavyzdžių nauju įrankiu. Pavyzdžiui, pridėkite įrankį `get_time`:
+Išplėskite vieną iš pavyzdžių nauju įrankiu. Pavyzdžiui, pridėkite `get_time` įrankį:
 
-1. Aprašykite įrankio schemą:
+1. Apibrėžkite įrankio schemą:
 ```json
 {
   "type": "function",
@@ -421,61 +416,40 @@ Išplėskite vieną iš pavyzdžių nauju įrankiu. Pavyzdžiui, pridėkite įra
 def execute_tool(name, arguments):
     if name == "get_time":
         city = arguments.get("city", "Unknown")
-        # Tikroje programoje naudokite laiko juostos biblioteką
+        # In a real app, use a timezone library
         return json.dumps({"city": city, "time": "14:30 GMT"})
-    # ... esami įrankiai ...
+    # ... existing tools ...
 ```
 
-3. Pridėkite įrankį į `tools` masyvą ir išbandykite su klausimu: "Kiek dabar laiko Tokijuje?"
+3. Pridėkite įrankį prie `tools` masyvo ir išbandykite užklausą: „Kiek dabar valandų Tokijuje?“
 
-> **Iššūkis:** Sukurkite įrankį, atliekantį skaičiavimą, pavyzdžiui, `convert_temperature`, kuris konvertuoja Fahrenheit į Celsijų. Išbandykite: "Konvertuoti 100°F į Celsijų."
+> **Iššūkis:** Pridėkite skaičiavimus atliekantį įrankį, pavyzdžiui, `convert_temperature` , kuris konvertuoja Celsijaus laipsnius į Farenheito ir atvirkščiai. Išbandykite užklausą: „Konvertuokite 100 °F į Celsijaus laipsnius.“
 
 ---
 
-### Užduotis 7 — Įrankių kvietimas su SDK ChatClient (JavaScript)
+### 7 užduotis — palyginkite vietinius įrankių iškvietimo klientus
 
-JavaScript pavyzdyje jau naudojamas SDK vietinis `ChatClient`, o ne OpenAI SDK. Tai patogumo funkcija, nebereikalaujanti jums kurti OpenAI kliento:
+Python ir JavaScript pavyzdžiuose naudojamas OpenAI SDK su Foundry Local vietiniu REST galiniu punktu. Foundry Local SDK taip pat siūlo savąją seanso API, kuriai nereikia HTTP kliento.
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// ChatClient sukuriamas tiesiogiai iš modelio objekto
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// completeChat kaip antrą parametrą priima įrankius
-const response = await chatClient.completeChat(messages, tools);
-```
-
-Palyginkite su Python pavyzdžiu, kuriame aiškiai naudojamas OpenAI SDK:
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-Abi schemos galioja. `ChatClient` patogesnis; OpenAI SDK suteikia prieigą prie visų OpenAI parametrų.
-
-> **Pabandykite:** Pakeiskite JavaScript pavyzdį naudoti OpenAI SDK vietoje `ChatClient`. Reikės `import OpenAI from "openai"` ir kliento sukurimo su „manager.urls[0]“ galiniu tašku.
+Palyginkite pavyzdyje naudojamą užklausų ir įrankių rezultatų ciklą su JavaScript pavyzdžiu, pateiktu skiltyje [Įrankių iškvietimo naudojimas su Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local). Abiem atvejais jūsų programa apdoroja prašomą funkciją ir grąžina jos rezultatą modeliui.
 
 ---
 
-### Užduotis 8 — Suprasti `tool_choice`
+### 8 užduotis — supraskite tool_choice
 
-`tool_choice` parametras kontroliuoja, ar modelis *privalo* naudoti įrankį, ar gali laisvai rinktis:
+Parametras `tool_choice` nurodo, kaip modelis turėtų naudoti įrankius:
 
-| Reikšmė | Elgsena |
-|---------|----------|
-| `"auto"` | Modelis sprendžia, ar kviesti įrankį (numatytoji) |
-| `"none"` | Modelis nekvies jokių įrankių, net jei jie pateikti |
-| `"required"` | Modelis turi kviesti bent vieną įrankį |
-| `{"type": "function", "function": {"name": "get_weather"}}` | Modelis turi kviesti nurodytą įrankį |
+| Reikšmė | Veikimas |
+|-------|-----------|
+| `"auto"` | Modelis pats nusprendžia, ar iškviesti įrankį (numatytoji reikšmė) |
+| `"none"` | Modelis neiškvies jokių įrankių, net jei jie pateikti |
+| `"required"` | Prašyti bent vieno įrankio iškvietimo (dedant visas pastangas) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | Prašyti iškviesti nurodytą įrankį (dedant visas pastangas) |
 
-Išbandykite kiekvieną variantą Python pavyzdyje:
+Išbandykite kiekvieną parinktį Python pavyzdyje:
 
 ```python
-# Priversti modelį iškviesti get_weather
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -484,42 +458,42 @@ response = client.chat.completions.create(
 )
 ```
 
-> **Pastaba:** Ne visi `tool_choice` parametrai palaikomi kiekvieno modelio. Jei modelis nepalaiko `"required"`, jis gali ignoruoti nustatymą ir veikti kaip `"auto"`.
+> **Pastaba:** Palaikymas priklauso nuo modelio. Parinktys `"required"` ir pavadintos funkcijos yra geriausių pastangų pobūdžio, todėl prieš apdorodami atsakymą visada patikrinkite, ar jame yra įrankių iškvietimų.
 
 ---
 
-## Dažnos problemos
+## Dažniausios problemos
 
 | Problema | Sprendimas |
-|----------|------------|
-| Modelis niekada nekviečia įrankių | Įsitikinkite, kad naudojate modelį, palaikantį įrankių kvietimą (pvz., qwen2.5-0.5b). Patikrinkite aukščiau lentelę. |
-| `tool_call_id` neatitinka | Visada naudokite `id` iš įrankio kvietimo atsakymo, ne kietai užkoduotą reikšmę |
-| Modelis grąžina neteisingą JSON argumentuose | Mažesni modeliai kartais sukuria netinkamą JSON. Naudokite `JSON.parse()` su try/catch bloku |
-| Modelis kviečia neegzistuojantį įrankį | Pridėkite numatytą tvarkyklę savo `execute_tool` funkcijoje |
-| Begalinis įrankių kvietimų ciklas | Nustatykite maksimalią ratų skaičių (pvz., 5), kad išvengtumėte begalinių ciklų |
+|---------|----------|
+| Modelis niekada neiškviečia įrankių | Patikrinkite, ar modelis palaiko įrankių iškvietimą, ir išbandykite raginimą, kuriam reikia vieno iš apibrėžtų įrankių. |
+| `tool_call_id` neatitikimas | Visada naudokite `id` iš įrankio iškvietimo atsakymo, o ne iš anksto nustatytą reikšmę |
+| Modelis pateikia netinkamai suformuotą JSON `arguments` | Mažesni modeliai kartais pateikia netinkamą JSON. Apgaubkite `JSON.parse()` naudodami try/catch |
+| Modelis iškviečia neegzistuojantį įrankį | Pridėkite numatytąjį apdorojimo veiksmą į savo `execute_tool` funkciją |
+| Begalinis įrankių iškvietimo ciklas | Nustatykite maksimalų raundų skaičių (pvz., 5) kad išvengtumėte nevaldomų ciklų |
 
 ---
 
-## Pagrindinės išvados
+## Svarbiausios išvados
 
-1. **Įrankių kvietimas** leidžia modeliams prašyti funkcijų vykdymo vietoje spėjant atsakymus
-2. Modelis **niekada nevykdo kodo**; aplikacija sprendžia, ką vykdyti
-3. Įrankiai aprašomi kaip **JSON Schema** objektai, laikantis OpenAI funkcijų kvietimo formato
-4. Pokalbis vyksta **daugkartiniu modeliu**: vartotojas, asistentas (tool_calls), įrankis (rezultatai), asistentas (galutinis atsakymas)
-5. Visada naudokite **modelį, palaikantį įrankių kvietimą** (Qwen 2.5, Phi-4-mini)
-6. SDK `createChatClient()` suteikia patogią galimybę siųsti įrankių kvietimus be OpenAI kliento kūrimo
-
----
-
-Tęskite į [12 dalį: Web UI kūrimas Zava Creative Writer](part12-zava-ui.md), kad pridėtumėte naršyklės sąsają daugiaagentinei sekai su realaus laiko transliacija.
+1. **Įrankių iškvietimas** leidžia modeliams prašyti vykdyti funkcijas, o ne spėlioti atsakymus
+2. Modelis **niekada nevykdo kodo**; jūsų programa nusprendžia, ką vykdyti
+3. Įrankiai apibrėžiami kaip **JSON Schema** objektai pagal OpenAI funkcijų iškvietimo formatą
+4. Pokalbyje naudojamas **kelių ėjimų šablonas**: naudotojas, tada asistentas (tool_calls), tada įrankis (rezultatai), tada asistento (galutinis atsakymas)
+5. Visada patikrinkite, ar jūsų pasirinktas **modelis ir variantas palaiko įrankių iškvietimą**.
+6. Įrankių iškvietimo užklausoms siųsti naudokite su OpenAI suderinamą vietinį galinį punktą arba SDK savąją seanso API
 
 ---
 
-[← 10 dalis: Individualūs modeliai](part10-custom-models.md) | [12 dalis: Zava Writer UI →](part12-zava-ui.md)
+Pereikite prie [12 dalies. Žiniatinklio sąsajos kūrimas „Zava Creative Writer“](part12-zava-ui.md) ir pridėkite naršyklėje veikiančią sąsają prie kelių agentų grandinės su realiojo laiko duomenų srautu.
+
+---
+
+[← 10 dalis. Pasirinktiniai modeliai](part10-custom-models.md) | [12 dalis. „Zava Writer“ sąsaja →](part12-zava-ui.md)
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Atsakomybės apribojimas**:  
-Šis dokumentas buvo išverstas naudojant dirbtinio intelekto vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors siekiame tikslumo, atkreipkite dėmesį, kad automatiniai vertimai gali turėti klaidų ar netikslumų. Originalus dokumentas gimtąja kalba turėtų būti laikomas autoritetingu šaltiniu. Kritinei informacijai rekomenduojamas profesionalus žmogaus vertimas. Mes neatsakome už bet kokius nesusipratimus ar klaidingus vertimus, kylančius iš šio vertimo naudojimo.
+**Atsakomybės apribojimas**:
+Šis dokumentas buvo išverstas naudojant dirbtinio intelekto vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors siekiame tikslumo, prašome atkreipti dėmesį, kad automatiniai vertimai gali turėti klaidų ar netikslumų. Originalus dokumentas jo gimtąja kalba laikomas autoritetingu šaltiniu. Svarbiai informacijai rekomenduojama naudoti profesionalų žmogiškąjį vertimą. Mes neatsakome už jokius nesusipratimus ar neteisingą interpretaciją, kilusią naudojantis šiuo vertimu.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

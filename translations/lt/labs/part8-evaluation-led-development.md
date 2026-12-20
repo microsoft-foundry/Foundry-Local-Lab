@@ -1,81 +1,82 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 8 dalis: Vertinimu pagrįsta vystymasis su Foundry Local
+# 8 dalis: vertinimu grindžiamas kūrimas su Foundry Local
 
-> **Tikslas:** Sukurti vertinimo sistemą, kuri sistemingai testuoja ir įvertina jūsų AI agentus, naudodama tą patį vietinį modelį tiek kaip testuojamą agentą, tiek kaip teisėją, kad galėtumėte užtikrintai tobulinti užklausas prieš jas išleidžiant.
+> **Tikslas:** Sukurti vertinimo sistemą, kuri sistemingai testuoja ir įvertina jūsų DI agentus, naudodama tą patį vietinį modelį ir kaip testuojamą agentą, ir kaip vertintoją, kad prieš pristatydami galėtumėte užtikrintai tobulinti raginimus.
 
-## Kodėl vertinimu pagrįstas vystymasis?
+## Kodėl verta kurti vadovaujantis vertinimu?
 
-Kuriant AI agentus, „atrodo, kad viskas gerai“ nėra pakankamai gera. **Vertinimu pagrįstas vystymasis** traktuoja agentų rezultatus kaip kodą: pirmiausia rašote testus, matuojate kokybę ir išleidžiate tik tuomet, kai balai pasiekia nustatytą ribą.
+Kuriant DI agentus, „atrodo pakankamai gerai“ nėra pakankamai gerai. **Vertinimu grindžiamas kūrimas** agentų rezultatus laiko kodu: pirmiausia rašote testus, matuojate kokybę ir pristatote tik tada, kai įverčiai pasiekia nustatytą ribą.
 
-Zava kūrybinio rašytojo (7 dalis) **Redaktoriaus agentas** jau veikia kaip lengvas vertintojas; jis nusprendžia PRITRINKTI arba PERDIRBTI. Ši laboratorija formalizuoja šį modelį į kartojamą vertinimo sistemą, kurią galite taikyti bet kuriam agentui ar procesui.
+„Zava Creative Writer“ (7 dalyje), **redaktoriaus agentas** jau veikia kaip lengvas vertintojas; jis nusprendžia ACCEPT arba REVISE. Šiame praktiniame darbe šis modelis formalizuojamas į pakartojamą vertinimo sistemą, kurią galite taikyti bet kuriam agentui ar konvejeriui.
 
 | Problema | Sprendimas |
 |---------|----------|
-| Užklausų pakeitimai tyliai sugadina kokybę | **Auksinė duomenų bazė** pagauna regresijas |
-| „Veikia vienam pavyzdžiui“ šališkumas | **Daugybė testų atvejų** atskleidžia kraštutinius atvejus |
-| Subjektyvus kokybės vertinimas | **Taisyklėmis pagrįsti + LLM-teisėjas balai** pateikia skaičius |
-| Nėra būdo palyginti užklausų variantus | **Šalia-ant-šono vertinimai** su bendrais balais |
+| Pakeitus raginimą, kokybė gali nepastebimai pablogėti | **Etaloninis duomenų rinkinys** padeda aptikti regresijas |
+| Šališkumas, kai manoma, kad „veikia pagal vieną pavyzdį“ | **Keli testavimo atvejai** atskleidžia ribinius atvejus |
+| Subjektyvus kokybės vertinimas | **Taisyklėmis grindžiamas vertinimas + LLM kaip vertintojas** pateikia skaitinius įverčius |
+| Nėra būdo palyginti raginimų variantų | **Vertinimų paleidimas greta** su bendraisiais įverčiais |
 
 ---
 
 ## Pagrindinės sąvokos
 
-### 1. Auksinės duomenų bazės
+### 1. Etaloniniai duomenų rinkiniai
 
-**Auksinė duomenų bazė** yra parinktas testų atvejų rinkinys su žinomais laukiamais rezultatais. Kiekvienas testas apima:
+Etaloninis duomenų rinkinys **yra kruopščiai atrinktas testavimo atvejų rinkinys su žinomais laukiamais rezultatais. Kiekvieną testavimo atvejį sudaro:** Kiekvieną testavimo atvejį sudaro:
 
-- **Įvestis:** Užklausa arba klausimas agentui
-- **Laukimas:** Kas sudaro teisingą arba aukštos kokybės atsakymą (raktiniai žodžiai, struktūra, faktai)
-- **Kategorija:** Grupavimas ataskaitoms (pvz., „faktinė tikslumas“, „tonas“, „išsamumas“)
+- **Įvestis**: Raginimas arba klausimas, kurį reikia pateikti agentui
+- **Laukiamas rezultatas**: Tai, ką turėtų apimti teisingas arba kokybiškas atsakymas (raktiniai žodžiai, struktūra, faktai)
+- **Kategorija**: Grupavimas ataskaitoms (pvz., „faktinis tikslumas“, „tonas“, „išsamumas“)
 
-### 2. Taisyklėmis pagrįsti tikrinimai
+### 2. Taisyklėmis grindžiamos patikros
 
-Greiti, deterministiniai tikrinimai, kurie nereikalauja LLM:
+Greitos, deterministinės patikros, kurioms nereikia LLM:
 
-| Tikrinimas | Ką testuoja |
-|------------|-------------|
-| **Ilgio ribos** | Atsakymas nėra per trumpas (tingus) ar per ilgas (bekalbė) |
-| **Privalomi raktiniai žodžiai** | Atsakyme yra laukiamų terminų ar subjektų |
-| **Formatas** | JSON yra išanalizuojamas, yra Markdown antraštės |
-| **Draudžiamas turinys** | Nėra sugalvotų prekių ženklų, nėra konkurentų paminėjimų |
+| Patikra | Ką ji tikrina |
+|-------|--------------|
+| **Ilgio ribos** | Atsakymas nėra per trumpas (paviršutiniškas) arba per ilgas (išplėstas) |
+| **Privalomi raktiniai žodžiai** | Atsakyme paminėti laukiami terminai arba objektai |
+| **Formato tikrinimas** | JSON galima išanalizuoti, yra Markdown antraštės |
+| **Draudžiamas turinys** | Nėra išgalvotų prekių ženklų pavadinimų ar konkurentų paminėjimų |
 
-### 3. LLM kaip teisėjas
+### 3. LLM kaip vertintojas
 
-Naudokite **tą patį vietinį modelį** vertinti savo ar kito užklausos varianto rezultatus. Teisėjas gauna:
+Naudokite **tą patį vietinį modelį** savo rezultatams įvertinti (arba kito raginimo varianto rezultatams įvertinti). Vertintojui pateikiama:
 
-- Originalų klausimą
-- Agento atsakymą
-- Vertinimo kriterijus
+- Pradinis klausimas
+- Agento atsakymas
+- Vertinimo kriterijai
 
-Ir grąžina struktūrizuotą įvertinimą. Tai atspindi Redaktoriaus modelį iš 7 dalies, bet pritaikyta sistemingai viso testų rinkinio mastu.
+Tada pateikiamas struktūrizuotas įvertis. Tai atitinka 7 dalies redaktoriaus modelį, tačiau nuosekliai taikoma visam testų rinkiniui.
 
-### 4. Vertinimu pagrįstas iteracijos ciklas
+### 4. Vertinimu grindžiamas iteracijų ciklas
 
-![Eval-driven iteration loop](../../../images/eval-loop-flowchart.svg)
-
----
-
-## Priešpriešos reikalavimai
-
-| Reikalavimas | Detalės |
-|--------------|---------|
-| **Foundry Local CLI** | Įdiegta su parsisiųstu modeliu |
-| **Programavimo kalba** | **Python 3.9+** ir/ar **Node.js 18+** ir/ar **.NET 9+ SDK** |
-| **Įvykdyta** | [5 dalis: Vieni agentai](part5-single-agents.md) ir [6 dalis: Multi agentų darbo eiga](part6-multi-agent-workflows.md) |
+![Vertinimu grindžiamas iteracijų ciklas](../../../images/eval-loop-flowchart.svg)
 
 ---
 
-## Laboratoriniai užsiėmimai
+## Būtinosios sąlygos
 
-### Užduotis 1 – Paleisti vertinimo sistemą
+| Reikalavimas | Išsami informacija |
+|-------------|---------|
+| **Foundry Local SDK** | Pavyzdžiuose SDK naudojamas tiesiogiai; įdiegti Foundry Local CLI nebūtina. Jie atsisiunčia `phi-3.5-mini` jei modelis dar neįrašytas į talpyklą, todėl pirmą kartą paleisdami pasirūpinkite interneto prieiga ir pakankama vieta diske. |
+| **Palaikoma platforma** | Windows 11, 24H2 versija (26100 komponavimo versija) arba naujesnė; SDK taip pat palaiko „macOS“ ir „Linux“ naudojant palaikomas architektūras. Žr. [Foundry Local SDK nuorodą](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) daugiau informacijos apie platformas. |
+| **Kalbos vykdymo aplinka** | Naudokite pasirinktam scenarijui skirtą vykdymo aplinką: **Python 3.11–3.14**, **Node.js 22 arba naujesnę versiją**, arba **.NET 10 SDK**. |
+| **Užbaigta** | [5 dalis: pavieniai agentai](part5-single-agents.md) ir [6 dalis: kelių agentų darbo eigos](part6-multi-agent-workflows.md) |
 
-Dirbtuvėse yra pilnas vertinimo pavyzdys, kuris testuoja Foundry Local agentą pagal Zava „pasidaryk pats“ klausimų auksinę duomenų bazę.
+---
+
+## Praktinės užduotys
+
+### 1 užduotis – paleiskite vertinimo sistemą
+
+Praktiniame darbe pateikiamas visas vertinimo pavyzdys, kuriuo Foundry Local agentas tikrinamas pagal etaloninį duomenų rinkinį, sudarytą iš klausimų apie „Zava“ gaminius „pasidaryk pats“ projektams.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Paruošimas:**
+**Sąranka:**
 ```bash
 cd python
 python -m venv venv
@@ -94,19 +95,19 @@ python foundry-local-eval.py
 ```
 
 **Kas vyksta:**
-1. Prisijungia prie Foundry Local ir užkrauna modelį
-2. Apibrėžia 5 testų atvejų auksinę duomenų bazę (Zava produktų klausimai)
-3. Vykdo du užklausų variantus kiekvienam testui
-4. Įvertina kiekvieną atsakymą pagal **taisyklėmis pagrįstus tikrinimus** (ilgį, raktinius žodžius, formatą)
-5. Įvertina pagal **LLM kaip teisėjas** (tas pats modelis vertina kokybę 1–5 balais)
-6. Išveda rezultatų kortelę, lyginančią abu užklausų variantus
+1. Prisijungiama prie Foundry Local ir įkeliamas modelis
+2. Apibrėžiamas etaloninis duomenų rinkinys iš 5 testavimo atvejų (Klausimai apie „Zava“ gaminius)
+3. Kiekvienam testavimo atvejui paleidžiami du raginimų variantai
+4. Kiekvienas atsakymas įvertinamas naudojant **taisyklėmis grindžiamas patikras** (ilgį, raktinius žodžius, formatą)
+5. Kiekvienas atsakymas įvertinamas naudojant **LLM kaip vertintoją** (tas pats modelis įvertina kokybę skalėje nuo 1 iki 5)
+6. Išspausdinama abiejų raginimų variantų įverčių palyginimo lentelė
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Paruošimas:**
+**Sąranka:**
 ```bash
 cd javascript
 npm install
@@ -117,14 +118,14 @@ npm install
 node foundry-local-eval.mjs
 ```
 
-**Ta pati vertinimo eiga:** auksinė duomenų bazė, dvigubi užklausų paleidimai, taisyklėmis pagrįsti + LLM balai, rezultatų kortelė.
+**Ta pati vertinimo eiga:** etaloninis duomenų rinkinys, dviejų raginimų paleidimai, taisyklėmis grindžiamas vertinimas + LLM vertinimas, įverčių lentelė.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Paruošimas:**
+**Sąranka:**
 ```bash
 cd csharp
 dotnet restore
@@ -135,15 +136,15 @@ dotnet restore
 dotnet run eval
 ```
 
-**Ta pati vertinimo eiga:** auksinė duomenų bazė, dvigubi užklausų paleidimai, taisyklėmis pagrįsti + LLM balai, rezultatų kortelė.
+**Ta pati vertinimo eiga:** etaloninis duomenų rinkinys, dviejų raginimų paleidimai, taisyklėmis grindžiamas vertinimas + LLM vertinimas, įverčių lentelė.
 
 </details>
 
 ---
 
-### Užduotis 2 – Suprasti auksinę duomenų bazę
+### 2 užduotis – susipažinkite su etaloniniu duomenų rinkiniu
 
-Peržiūrėkite pavyzdyje aprašytus testų atvejus. Kiekvienas testas turi:
+Peržiūrėkite vertinimo pavyzdyje apibrėžtus testavimo atvejus. Kiekvieną testavimo atvejį sudaro:
 
 ```
 {
@@ -153,18 +154,18 @@ Peržiūrėkite pavyzdyje aprašytus testų atvejus. Kiekvienas testas turi:
 }
 ```
 
-**Klausimai svarstymui:**
-1. Kodėl laukiamieji rezultatai yra **raktiniai žodžiai**, o ne pilnos sakinių eilutės?
-2. Kiek testų atvejų reikia patikimam vertinimui?
+**Apsvarstykite šiuos klausimus:**
+1. Kodėl laukiamos reikšmės yra **raktiniai žodžiai** o ne ištisi sakiniai?
+2. Kiek testavimo atvejų reikia patikimam vertinimui?
 3. Kokias kategorijas pridėtumėte savo programai?
 
 ---
 
-### Užduotis 3 – Suprasti taisyklinė vs LLM kaip teisėjas vertinimą
+### 3 užduotis – supraskite taisyklėmis grindžiamą vertinimą ir LLM kaip vertintoją
 
 Vertinimo sistema naudoja **du vertinimo sluoksnius**:
 
-#### Taisyklėmis pagrįsti tikrinimai (greiti, deterministiniai)
+#### Taisyklėmis grindžiamos patikros (greitos, deterministinės)
 
 ```
 ✓ Length: 50-500 words       → 1 point
@@ -174,9 +175,9 @@ Vertinimo sistema naudoja **du vertinimo sluoksnius**:
 Rule score: 0.58 / 1.0
 ```
 
-#### LLM kaip teisėjas (niuansuota, kokybinė)
+#### LLM kaip vertintojas (niuansuotos, kokybinės)
 
-Tas pats vietinis modelis veikia kaip teisėjas su struktūrizuota rubrika:
+Tas pats vietinis modelis veikia kaip vertintojas ir vadovaujasi struktūrizuotais kriterijais:
 
 ```
 Rate this response on a scale of 1-5:
@@ -191,23 +192,23 @@ Reasoning: The response correctly identifies all necessary tools
 and provides practical advice, but could include safety equipment.
 ```
 
-**Klausimai svarstymui:**
-1. Kada labiau pasitikėtumėte taisyklių tikrinimais nei LLM teisėju?
-2. Ar modelis patikimai gali įvertinti savo rezultatus? Kokios yra ribotumai?
-3. Kaip tai lyginasi su Redaktoriaus modeliu 7 dalyje?
+**Apsvarstykite šiuos klausimus:**
+1. Kada labiau pasitikėtumėte taisyklėmis grindžiamomis patikromis nei LLM vertinimu?
+2. Ar modelis gali patikimai įvertinti savo paties rezultatą? Kokie yra apribojimai?
+3. Kaip tai palyginama su 7 dalies redaktoriaus agento modeliu?
 
 ---
 
-### Užduotis 4 – Palyginti užklausų variantus
+### 4 užduotis – palyginkite raginimų variantus
 
-Pavyzdys paleidžia **du užklausų variantus** tuo pačiu testų rinkiniu:
+Pavyzdyje paleidžiami **du raginimų variantai** su tais pačiais testavimo atvejais:
 
-| Variantas | Sistemos užklausos stilius |
-|-----------|----------------------------|
-| **Pagrindinis** | Bendras: „Jūs esate naudingas asistentas“ |
-| **Specializuotas** | Išsamus: „Jūs esate Zava pasidaryk pats ekspertas, rekomenduojantis specifinius produktus ir suteikiantis žingsnis po žingsnio instrukcijas“ |
+| Variantas | Sisteminio raginimo stilius |
+|---------|-------------------|
+| **Bazinis** | Bendrinis: „Esate naudingas asistentas“ |
+| **Specializuotas** | Išsamus: „Esate „Zava“ „pasidaryk pats“ ekspertas, kuris rekomenduoja konkrečius gaminius ir pateikia nuoseklias instrukcijas“ |
 
-Paleidus, pamatysite tokį rezultatų kortelę:
+Paleidę pamatysite įverčių lentelę, panašią į šią:
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
@@ -220,74 +221,76 @@ Paleidus, pamatysite tokį rezultatų kortelę:
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
-**Uždaviniai:**
-1. Paleiskite vertinimą ir užfiksuokite kiekvieno varianto balus
-2. Patobulinkite specializuotą užklausą, kad būtų dar tikslesnė. Ar balas pagerėja?
-3. Pridėkite trečią užklausų variantą ir palyginkite visus tris.
-4. Pabandykite pakeisti modelio slapyvardį (pvz., `phi-4-mini` prieš `phi-3.5-mini`) ir palyginkite rezultatus.
+Šie skaičiai yra pavyzdiniai, o ne numatomi rezultatai. Jei vertintojas vietoj prašomo objekto pateikia JSON skaičių nuo 1 iki 5, pavyzdžiuose įrašomas įvertis be paaiškinimo. Taip pat pažymimas JSON formato neatitinkantis atsakymas, kuriame yra vienas įvardytas įvertis arba įvertis pateikiamas pirmoje eilutėje. Kiti netinkami atsakymai sustabdo vertinimą, užuot sugalvojus įvertį. Sėkmingai užbaigtas paleidimas negarantuoja, kad vėlesnis paleidimas bus baigtas arba pateiks tokius pačius įverčius. Įverčiai neįrodo faktinio tikslumo, todėl peržiūrėkite atsakymus ir palyginkite juos su patikimais šaltiniais.
+
+**Praktinės užduotys:**
+1. Paleiskite vertinimą ir užsirašykite kiekvieno varianto įverčius
+2. Pakeiskite specializuotą raginimą, kad jis būtų dar konkretesnis. Ar įvertis pagerėja?
+3. Pridėkite trečią raginimo variantą ir palyginkite visus tris.
+4. Pabandykite pakeisti modelio pseudonimą (pvz., `phi-4-mini` palyginti su `phi-3.5-mini`) ir palyginkite rezultatus.
 
 ---
 
-### Užduotis 5 – Taikyti vertinimą savo agentui
+### 5 užduotis – pritaikykite vertinimą savo agentui
 
 Naudokite vertinimo sistemą kaip šabloną savo agentams:
 
-1. **Apibrėžkite savo auksinę duomenų bazę:** parašykite 5–10 testų atvejų su laukiamais raktiniais žodžiais.
-2. **Parašykite sistemos užklausą:** agento instrukcijas, kurias norite testuoti.
-3. **Paleiskite vertinimą:** gaukite pradinius balus.
-4. **Iteruokite:** keiskite užklausą, paleiskite vėl ir palyginkite.
-5. **Nustatykite ribą:** pvz., „neišleisti, jei bendra balų suma žemesnė nei 0.75“.
+1. **Apibrėžkite etaloninį duomenų rinkinį**: parašykite 5–10 testavimo atvejų su laukiamais raktiniais žodžiais.
+2. **Parašykite sisteminį raginimą**: agento instrukcijas, kurias norite išbandyti.
+3. **Paleiskite vertinimą**: gaukite pradinius įverčius.
+4. **Tobulinkite iteracijomis**: pakoreguokite raginimą, paleiskite iš naujo ir palyginkite.
+5. **Nustatykite ribinį įvertį**: pvz., „nepristatyti, jei bendras įvertis mažesnis nei 0,75“.
 
 ---
 
-### Užduotis 6 – Ryšys su Zava redaktoriaus modeliu
+### 6 užduotis – sąsaja su „Zava“ redaktoriaus modeliu
 
-Peržiūrėkite Zava kūrybinio rašytojo Redaktoriaus agentą (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
+Dar kartą peržiūrėkite „Zava Creative Writer“ redaktoriaus agentą (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
 
 ```python
-# Redaktorius yra LLM kaip teisėjas gamyboje:
+# The editor is an LLM-as-judge in production:
 {"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}
 ```
 
-Tai yra **tas pats koncepcinis modelis** kaip 8 dalies LLM teisėjas, bet įdėtas į gamybinį procesą, o ne vykdomas tik offline testų rinkinyje. Abi modeliai:
+Tai yra **ta pati koncepcija** kaip 8 dalies LLM vertintojas, tačiau įterpta į gamybos konvejerį, o ne į autonominį testų rinkinį. Abu modeliai:
 
 - Naudoja struktūrizuotą JSON išvestį iš modelio.
-- Taiko kokybės kriterijus, nurodytus sistemos užklausoje.
-- Priima praleidimo/arba taisymo sprendimą.
+- Taiko sistemos raginime apibrėžtus kokybės kriterijus.
+- Priima sprendimą, ar/išlaikyta, ar ne.
 
-**Skirtumas:** Redaktorius veikia gamyboje (kiekvienam užklausos prašymui). Vertinimo sistema veikia vystymo metu (prieš išleidimą).
-
----
-
-## Pagrindinės pamokos
-
-| Sąvoka | Esminė mintis |
-|---------|---------------|
-| **Auksinės duomenų bazės** | Anksti parinkite testų atvejus; tai jūsų regresijos testai AI |
-| **Taisyklėmis pagrįsti tikrinimai** | Greiti, deterministiniai ir pagauna akivaizdžias klaidas (ilgis, raktiniai žodžiai, formatas) |
-| **LLM kaip teisėjas** | Niuansuotas kokybės vertinimas naudojant tą patį vietinį modelį |
-| **Užklausų palyginimas** | Paleiskite skirtingus variantus viename testų rinkinyje, kad pasirinktumėte geriausią |
-| **Vietinis vykdymas** | Visa vertinimo eiga vyksta vietoje: jokių API sąnaudų, jokių ribojimų, neišvyksta duomenys |
-| **Vertinti prieš išleidžiant** | Nustatykite kokybės ribas ir leidimus remkite vertinimo rezultatais |
+**Skirtumas:** Redaktorius veikia gamybinėje aplinkoje (kiekvienos užklausos metu). Vertinimo sistema veikia kūrimo metu (prieš pristatant).
 
 ---
 
-## Tolimesni žingsniai
+## Svarbiausios išvados
 
-- **Išplėsti**: pridėkite daugiau testų ir kategorijų savo auksinėje duomenų bazėje.
-- **Automatizuoti**: integruokite vertinimą į CI/CD procesą.
-- **Išplėstiniai teisėjai**: naudokite didesnį modelį kaip teisėją vertinant mažesnio modelio rezultatus.
-- **Stebėti laikui bėgant**: išsaugokite vertinimo rezultatus, kad galėtumėte lyginti skirtingas užklausų ir modelių versijas.
+| Sąvoka | Išvada |
+|---------|----------|
+| **Etaloniniai duomenų rinkiniai** | Iš anksto paruoškite testavimo atvejus; jie yra DI regresijos testai |
+| **Taisyklėmis grindžiamos patikros** | Greitos, deterministinės ir aptinka akivaizdžias klaidas (ilgis, raktiniai žodžiai, formatas) |
+| **LLM kaip vertintojas** | Niuansuotas kokybės vertinimas naudojant tą patį vietinį modelį |
+| **Raginimų palyginimas** | Paleiskite kelis variantus su tuo pačiu testų rinkiniu ir pasirinkite geriausią |
+| **Veikimo įrenginyje pranašumas** | Visi vertinimai vykdomi vietoje: nėra API išlaidų ar užklausų dažnio apribojimų, duomenys nepalieka jūsų įrenginio |
+| **Vertinimas prieš pristatant** | Nustatykite kokybės ribas ir leiskite išleisti versijas tik pasiekus vertinimo įverčius |
 
 ---
 
-## Kitas laboratorinis darbas
+## Tolesni žingsniai
 
-Tęskite prie [9 dalies: Balso transkripcija su Whisper](part9-whisper-voice-transcription.md), kad išbandytumėte balso į tekstą funkcionalumą įrenginyje naudojant Foundry Local SDK.
+- **Išplėskite**: Pridėkite daugiau testavimo atvejų ir kategorijų į etaloninį duomenų rinkinį.
+- **Automatizuokite**: Integruokite vertinimą į savo CI/CD konvejerį.
+- **Pažangesni vertintojai**: Naudokite didesnį modelį kaip vertintoją, kai tikrinate mažesnio modelio rezultatus.
+- **Stebėkite laikui bėgant**: Išsaugokite vertinimo rezultatus, kad galėtumėte palyginti skirtingas raginimų ir modelių versijas.
+
+---
+
+## Kitas praktinis darbas
+
+Tęskite su [9 dalimi: balso transkribavimas naudojant Whisper](part9-whisper-voice-transcription.md) ir išbandykite kalbos vertimą į tekstą įrenginyje naudodami Foundry Local SDK.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Atsakomybės apribojimas**:  
-Šis dokumentas buvo išverstas naudojant dirbtinio intelekto vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors siekiame tikslumo, prašome atkreipti dėmesį, kad automatiniai vertimai gali turėti klaidų ar netikslumų. Pirminis dokumentas jo gimtąja kalba turėtų būti laikomas autoritetingu šaltiniu. Svarbiai informacijai rekomenduojamas profesionalus žmogaus vertimas. Mes neatsakome už bet kokius nesusipratimus ar neteisingus aiškinimus, kilusius iš šio vertimo naudojimo.
+**Atsakomybės apribojimas**:
+Šis dokumentas buvo išverstas naudojant dirbtinio intelekto vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors siekiame tikslumo, prašome atkreipti dėmesį, kad automatiniai vertimai gali turėti klaidų ar netikslumų. Originalus dokumentas jo gimtąja kalba laikomas autoritetingu šaltiniu. Svarbiai informacijai rekomenduojama naudoti profesionalų žmogiškąjį vertimą. Mes neatsakome už jokius nesusipratimus ar neteisingą interpretaciją, kilusią naudojantis šiuo vertimu.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

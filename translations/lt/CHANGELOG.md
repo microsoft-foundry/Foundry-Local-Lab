@@ -1,146 +1,173 @@
-# Pakeitimų žurnalas — Foundry Local dirbtuvės
+# Pakeitimų žurnalas — „Foundry Local Workshop“
 
-Visi reikšmingi šių dirbtuvių pakeitimai pateikti žemiau.
+Toliau dokumentuojami visi svarbūs šio praktinio seminaro pakeitimai.
 
 ---
 
-## 2026-03-11 — 12 ir 13 dalys, žiniatinklio UI, Whisper perrašymas, WinML/QNN pataisa ir tikrinimas
-
-### Pridėta
-- **12 dalis: žiniatinklio UI kūrimas Zava kūrybiniam rašytojui** — naujas laboratorijos vadovas (`labs/part12-zava-ui.md`) su pratimais, apimančiais NDJSON transliaciją, naršyklės `ReadableStream`, gyvų agentų būsenos ženklelius ir tikro laiko straipsnio teksto transliaciją
-- **13 dalis: dirbtuvių užbaigimas** — naujas apibendrinimo laboratorijos vadovas (`labs/part13-workshop-complete.md`) su visų 12 dalių apžvalga, papildomomis idėjomis ir nuorodomis į šaltinius
-- **Zava UI priekinė dalis:** `zava-creative-writer-local/ui/index.html`, `style.css`, `app.js` — bendras paprastas HTML/CSS/JS naršyklės sąsajos vaizdas, naudojamas visų trijų backendų
-- **JavaScript HTTP serveris:** `zava-creative-writer-local/src/javascript/server.mjs` — naujas Express tipo HTTP serveris, apgaubiantis orkestratorių naršyklės prieigai
-- **C# ASP.NET Core backend:** `zava-creative-writer-local/src/csharp-web/Program.cs` ir `ZavaCreativeWriterWeb.csproj` — naujas minimalus API projektas, aptarnaujantis UI ir perduodantis NDJSON srautą
-- **Garso pavyzdžių generatorius:** `samples/audio/generate_samples.py` — neprisijungimo TTS skriptas, naudojantis `pyttsx3`, generuojantis Zava tematikos WAV failus 9 daliai
-- **Garso pavyzdys:** `samples/audio/zava-full-project-walkthrough.wav` — naujas ilgesnis garso pavyzdys transkripcijos testavimui
-- **Tikrinimo skriptas:** `validate-npu-workaround.ps1` — automatizuotas PowerShell skriptas NPU/QNN aplinkkelio tikrinimui visuose C# pavyzdžiuose
-- **Mermaid schemų SVG:** `images/part12-architecture.svg`, `part12-message-types.svg`, `part12-streaming-sequence.svg`
-- **WinML daugiaplatformė palaikymas:** Visuose 3 C# `.csproj` failuose (`csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`, `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj`) dabar naudojamos sąlyginės TFM ir tarpusavyje nesuderinamos paketų nuorodos daugiaplatforminiam palaikymui. Windows sistemoje: `net9.0-windows10.0.26100` TFM + `Microsoft.AI.Foundry.Local.WinML` (superset’as, apimantis QNN EP įskiepį). Ne-Windows: `net9.0` TFM + `Microsoft.AI.Foundry.Local` (pagrindinis SDK). Zava projektuose įtvirtintas `win-arm64` RID buvo pakeistas automatinio aptikimo funkcija. Vejantis priklausomybės sprendimas išima vietines savybes iš `Microsoft.ML.OnnxRuntime.Gpu.Linux`, kuri turi neteisingą win-arm64 nuorodą. Ankstesnis try/catch NPU aplinkkelis buvo pašalintas iš visų 7 C# failų.
+## Dar neišleista — SDK ir praktinio seminaro atnaujinimas
 
 ### Pakeista
-- **9 dalis (Whisper):** Didelis perrašymas — JavaScript dabar naudoja SDK integruotą `AudioClient` (`model.createAudioClient()`) vietoj rankinio ONNX Runtime apdorojimo; atnaujinti architektūros aprašymai, palyginimo lentelės ir grandinės schemos, atspindinčios JS/C# `AudioClient` metodus priešingai nei Python ONNX Runtime metodų
-- **11 dalis:** Atnaujinti navigacijos saitai (dabar nukreipiami į 12 dalį); pridėti atvaizduoti SVG diagramos apie įrankių iškvietimo eigą ir seką
-- **10 dalis:** Atnaujinta navigacija nukreipianti į 12 dalį vietoj dirbtuvių pabaigos
-- **Python Whisper (`foundry-local-whisper.py`):** Išplėsta su papildomais garso pavyzdžiais ir patobulinta klaidų valdymu
-- **JavaScript Whisper (`foundry-local-whisper.mjs`):** Perrašyta, naudojant `model.createAudioClient()` ir `audioClient.transcribe()` vietoj rankinių ONNX Runtime sesijų
-- **Python FastAPI (`zava-creative-writer-local/src/api/main.py`):** Atnaujinta aptarnauti statinius UI failus kartu su API
-- **Zava C# konsolė (`zava-creative-writer-local/src/csharp/Program.cs`):** Pašalintas NPU aplinkkelis (dabar tvarkomas WinML paketu)
-- **README.md:** Pridėta 12 dalies sekcija su kodo pavyzdžių lentelėmis ir backend priedais; pridėta 13 dalies sekcija; atnaujinti mokymosi tikslai ir projekto struktūra
-- **KNOWN-ISSUES.md:** Pašalinta išspręsta problema #7 (C# SDK NPU modelio variantas — dabar tvarkomas WinML paketu). Likusios problemos perskaičiuotos nuo #1 iki #6. Atnaujinta aplinkos informacija su .NET SDK 10.0.104
-- **AGENTS.md:** Atnaujinta projekto struktūros medžio su naujais `zava-creative-writer-local` įrašais (`ui/`, `csharp-web/`, `server.mjs`); atnaujintos pagrindinių C# paketų ir sąlyginės TFM detalės
-- **labs/part2-foundry-local-sdk.md:** Atnaujintas `.csproj` pavyzdys, rodomas pilnas daugiaplatformis modelis su sąlygine TFM, tarpusavyje nesuderinamomis paketų nuorodomis ir paaiškinimu
+- Perkelti Python, JavaScript ir C# pavyzdžiai bei „Zava“ vidinės sistemos į dabartines „Foundry Local SDK“ API, įskaitant „Python Agent Framework“ jungtį ir vietines garso sesijas.
+- Atnaujinti praktinio seminaro reikalavimai: Python 3.11–3.14, Node.js 22+ ir .NET 10; suderinti „JavaScript“ paketo „engine“ reikalavimai.
+- Atnaujinti praktinių darbų vadovai anglų kalba ir README, kad atitiktų dabartines CLI komandas, modelių galimybių aptikimą, SDK gyvavimo ciklą ir pasirinktinių modelių registravimą.
+- Patikslinta, kurias istorines žinomas problemas dar reikia patikrinti naudojant dabartines SDK versijas ir aparatinę įrangą.
+- Pridėta patvirtinimo ataskaita ir atkurtos nuoseklios SDK bei agentų užduotys.
+- NPU patvirtinimo scenarijus nepriklauso nuo konkrečios saugyklos kopijos ir aparatinės įrangos aprašo.
+- Pagrindiniam C pasirinkta „Agent Framework“ 1.28.0# projektui; versija nurodyta vieno agento praktiniame darbe.
+- „JavaScript“ SDK atnaujintas iki 2.5.0; pokalbiams ir transkripcijai naudojamos vietinės sesijos.
 
-### Patvirtinta
-- Visi 3 C# projektai (`csharp`, `ZavaCreativeWriter`, `ZavaCreativeWriterWeb`) sėkmingai kompiliuojami Windows ARM64
-- Pokalbių pavyzdys (`dotnet run chat`): modelis užkraunamas kaip `phi-3.5-mini-instruct-qnn-npu:1` per WinML/QNN — NPU variantas užkraunamas tiesiogiai be CPU pakaitalo
-- Agentų pavyzdys (`dotnet run agent`): veikia pilnai su daugiataukiu pokalbiu, išeities kodas 0
-- Foundry Local CLI v0.8.117 ir SDK v0.9.0 vykdomi su .NET SDK 9.0.312
-
----
-
-## 2026-03-11 — Kodo pataisos, modelio valymas, Mermaid diagramos ir tikrinimas
-
-### Sutaisyta
-- **Visi 21 kodo pavyzdys (7 Python, 7 JavaScript, 7 C#):** Pridėtas `model.unload()` / `unload_model()` / `model.UnloadAsync()` valymas išeinant, kad būtų pašalinti OGA atminties nutekėjimo įspėjimai (Žinoma problema #4)
-- **csharp/WhisperTranscription.cs:** Vietoje pažeidžiamo `AppContext.BaseDirectory` santykinio kelio naudota `FindSamplesDirectory()`, kuri patikimai randa `samples/audio` per kopimą katalogų lygiu aukštyn (Žinoma problema #7)
-- **csharp/csharp.csproj:** Vietoje užkoduoto `<RuntimeIdentifier>win-arm64</RuntimeIdentifier>` pridėtas automatinis aptikimas naudojant `$(NETCoreSdkRuntimeIdentifier)`, tad `dotnet run` veikia bet kurioje platformoje be `-r` jungiklio ([Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497))
-
-### Pakeista
-- **8 dalis:** Vertinimo ciklas konvertuotas iš ASCII dėžutės schemos į atvaizduotą SVG vaizdą
-- **10 dalis:** Kūrimo grandinės schemos konvertuotos iš ASCII rodyklių į atvaizduotus SVG vaizdus
-- **11 dalis:** Įrankių iškvietimo srautų ir sekų diagramos konvertuotos į atvaizduotus SVG vaizdus
-- **10 dalis:** "Workshop Complete!" skyrius perkeltas į 11 dalį (paskutinę laboratoriją); pakeistas nuoroda į "Kiti žingsniai"
-- **KNOWN-ISSUES.md:** Visi problemos pilnai patikrinti su CLI v0.8.117. Pašalintos išspręstos problemos: OGA atminties nutekėjimas (pridėtas valymas), Whisper kelias (`FindSamplesDirectory`), HTTP 500 trukmės apdorojimas (nepakartojamas, [#494](https://github.com/microsoft/Foundry-Local/issues/494)), įrankio pasirinkimo ribojimai (dabar veikia su `"required"` ir konkrečių funkcijų taikymu qwen2.5-0.5b). Atnaujinta JS Whisper problema — visi failai dabar pateikia tuščią/arba dvejetainį išvestį (regresija nuo v0.9.x, sunkumo lygis padidintas į pagrindinę). Atnaujintas #4 C# RID su automatinio aptikimo sprendimu ir [#497](https://github.com/microsoft/Foundry-Local/issues/497) nuoroda. Likusios atviros 7 problemos.
-- **javascript/foundry-local-whisper.mjs:** Pataisytas valymo kintamojo pavadinimas (`whisperModel` → `model`)
-
-### Patvirtinta
-- Python: `foundry-local.py`, `foundry-local-rag.py`, `foundry-local-tool-calling.py` — sėkmingai vykdomi su valymu
-- JavaScript: `foundry-local.mjs`, `foundry-local-rag.mjs`, `foundry-local-tool-calling.mjs` — sėkmingai vykdomi su valymu
-- C#: `dotnet build` sėkmingas su 0 įspėjimų ir 0 klaidų (net9.0 tikslas)
-- Visi 7 Python failai praeina `py_compile` sintaksės tikrinimą
-- Visi 7 JavaScript failai praeina `node --check` sintaksės patikrinimą
+### Ištaisyta
+- Visuose vertinimo pavyzdžiuose vienodai apdorojami netikėti vertintojo atsakymai, neišgalvojant numatytųjų balų.
+- Nebeveikiančios nuorodos į „Olive“ receptus pakeistos pasiekiama „Olive“ dokumentacija.
+- Pataisytas „JavaScript“ žiniatinklio serverio kelias į bendrą „Zava“ vartotojo sąsają.
+- Atnaujinta platformos informacijos nuoroda, pasikeitus pradinei nuorodos žymai.
+- Nepaisoma naujai sugeneruotų pavyzdinių WAV failų ir vietinių aplinkos failų variantų.
+- Trūkstami arba tušti sugeneruoti garso failai pateikiami kaip klaidos, o esami failai skaičiuojami atskirai.
+- Ištaisytos Python pavyzdžių ir baigiamojo praktinio darbo lint klaidos.
+- Python baigiamojo praktinio darbo taisymo ir galutinio vertinimo įvykiai tinkamai pateikiami NDJSON formatu.
+- Atmetami netinkami baigiamojo praktinio darbo rengyklės sprendimai, užuot laikant juos patvirtinimu.
+- „JavaScript“ ir C# transkripcijos pavyzdžiuose išsaugomas WAV failų PCM garsas, jei juose yra išplėstinių arba papildomų RIFF blokų.
+- Pataisytas garso pavyzdžių vadovo dalies numeris, trukmės ir generavimo instrukcijos.
 
 ---
 
-## 2026-03-10 — 11 dalis: įrankių iškvietimas, SDK API plėtra ir modelių apimtis
+## 2026-03-11 — 12 ir 13 dalys, žiniatinklio sąsaja, „Whisper“ perrašymas, „WinML“/QNN pataisa ir patvirtinimas
 
 ### Pridėta
-- **11 dalis: įrankių iškvietimas su vietiniais modeliais** — naujas laboratorijos vadovas (`labs/part11-tool-calling.md`) su 8 pratimais apie įrankių schemas, daugiaaukštę seką, kelių įrankių iškvietimus, pasirinktinius įrankius, ChatClient įrankio iškvietimą ir `tool_choice`
-- **Python pavyzdys:** `python/foundry-local-tool-calling.py` — įrankių iškvietimas naudojant `get_weather`/`get_population` įrankius per OpenAI SDK
-- **JavaScript pavyzdys:** `javascript/foundry-local-tool-calling.mjs` — įrankių iškvietimas naudojant SDK gimtą `ChatClient` (`model.createChatClient()`)
-- **C# pavyzdys:** `csharp/ToolCalling.cs` — įrankio iškvietimas naudojant `ChatTool.CreateFunctionTool()` su OpenAI C# SDK
-- **2 dalies 7 pratimas:** Natūralus `ChatClient` — `model.createChatClient()` (JS) ir `model.GetChatClientAsync()` (C#) kaip alternatyvos OpenAI SDK
-- **2 dalies 8 pratimas:** Modelių variantai ir aparatūros pasirinkimas — `selectVariant()`, `variants`, NPU varianto lentelė (7 modeliai)
-- **2 dalies 9 pratimas:** Modelių atnaujinimai ir katalogo atnaujinimas — `is_model_upgradeable()`, `upgrade_model()`, `updateModels()`
-- **2 dalies 10 pratimas:** Loginiai modeliai — `phi-4-mini-reasoning` su `<think>` žymų analizės pavyzdžiais
-- **3 dalies 4 pratimas:** `createChatClient` kaip OpenAI SDK alternatyva, su transliacijos atgalinio ryšio šablonu
-- **AGENTS.md:** Pridėti įrankių iškvietimo, ChatClient ir loginio modelio kodavimo konvencijos
+- **12 dalis. „Zava Creative Writer“ žiniatinklio sąsajos kūrimas** — naujas praktinio darbo vadovas (`labs/part12-zava-ui.md`) su NDJSON srautinio perdavimo, naršyklės `ReadableStream`tiesioginių agento būsenos ženklelių ir realiojo laiko straipsnio teksto srautinio perdavimo pratimais
+- **13 dalis. Praktinis seminaras baigtas** — nauja apibendrinamoji praktinio darbo dalis (`labs/part13-workshop-complete.md`) su visų 12 dalių apžvalga, tolesnių idėjų ir išteklių nuorodomis
+- **„Zava“ vartotojo sąsajos priekinė dalis:** `zava-creative-writer-local/ui/index.html`, `style.css`, `app.js` — bendra paprasta HTML/CSS/JS naršyklės sąsaja, kuria naudojasi visos trys vidinės sistemos
+- **„JavaScript“ HTTP serveris:** `zava-creative-writer-local/src/javascript/server.mjs` — naujas „Express“ tipo HTTP serveris, apgaubiantis orkestratorių, kad jį būtų galima pasiekti naršyklėje
+- **C# „ASP.NET Core“ vidinė sistema:** `zava-creative-writer-local/src/csharp-web/Program.cs` ir `ZavaCreativeWriterWeb.csproj` — naujas minimalios API projektas, teikiantis vartotojo sąsają ir srautiniu būdu perduodantis NDJSON
+- **Garso pavyzdžių generatorius:** `samples/audio/generate_samples.py` — neprisijungus veikiantis TTS scenarijus, naudojantis `pyttsx3` „Zava“ tematikos WAV failams generuoti 9 daliai
+- **Garso pavyzdys:** `samples/audio/zava-full-project-walkthrough.wav` — naujas ilgesnis garso pavyzdys transkripcijai išbandyti
+- **Patvirtinimo scenarijus:** `validate-npu-workaround.ps1` — automatinis „PowerShell“ scenarijus, skirtas NPU/QNN sprendimui apeiti visus C# pavyzdžius
+- **„Mermaid“ diagramų SVG failai:** `images/part12-architecture.svg`, `part12-message-types.svg`, `part12-streaming-sequence.svg`
+- **„WinML“ kelių platformų palaikymas:** Visuose 3 C# `.csproj` failuose (`csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`, `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj`) dabar naudojamos sąlyginės TFM reikšmės ir viena kitą išskiriančios paketų nuorodos, kad būtų palaikomos kelios platformos. „Windows“ sistemoje: `net9.0-windows10.0.26100` TFM + `Microsoft.AI.Foundry.Local.WinML` (superset paketas, kuriame yra QNN EP papildinys). Ne „Windows“ sistemose: `net9.0` TFM + `Microsoft.AI.Foundry.Local` (bazinis SDK). „Zava“ projektuose užkoduotas `win-arm64` RID pakeistas automatiniu aptikimu. Taikant priklausomybės sprendimo aplinkkelį išskiriami vietiniai ištekliai iš `Microsoft.ML.OnnxRuntime.Gpu.Linux` paketo, kuriame yra neveikianti win-arm64 nuoroda. Ankstesnis NPU sprendimas naudojant try/catch pašalintas iš visų 7 C# failų.
+
+### Pakeista
+- **9 dalis („Whisper“):** Iš esmės perrašyta — dabar „JavaScript“ naudoja SDK integruotą `AudioClient` (`model.createAudioClient()`) vietoje rankinio „ONNX Runtime“ išvadų vykdymo; atnaujinti architektūros aprašai, palyginimo lentelės ir konvejerio diagramos, kad atspindėtų JS/C# `AudioClient` metodą, palyginti su Python „ONNX Runtime“ metodu
+- **11 dalis:** Atnaujintos naršymo nuorodos (dabar nukreipia į 12 dalį); pridėtos sugeneruotos įrankių iškvietimo srauto ir sekos SVG diagramos
+- **10 dalis:** Atnaujinta navigacija, kad vietoj praktinio seminaro pabaigos būtų nukreipiama į 12 dalį
+- **Python „Whisper“ (`foundry-local-whisper.py`):** Išplėsta papildomais garso pavyzdžiais ir patobulintu klaidų apdorojimu
+- **„JavaScript Whisper“ (`foundry-local-whisper.mjs`):** Perrašyta naudoti `model.createAudioClient()` su `audioClient.transcribe()` vietoje rankinių „ONNX Runtime“ sesijų
+- **Python „FastAPI“ (`zava-creative-writer-local/src/api/main.py`):** Atnaujinta, kad greta API pateiktų ir statinius vartotojo sąsajos failus
+- **„Zava“ C# konsolė (`zava-creative-writer-local/src/csharp/Program.cs`):** Pašalintas NPU sprendimas (dabar tai tvarko „WinML“ paketas)
+- **README.md:** Pridėtas 12 dalies skyrius su kodų pavyzdžių lentelėmis ir vidinių sistemų papildymais; pridėtas 13 dalies skyrius; atnaujinti mokymosi tikslai ir projekto struktūra
+- **KNOWN-ISSUES.md:** Pašalinta išspręsta problema #7 (C# SDK NPU modelio variantas — dabar tai tvarko „WinML“ paketas). Likusios problemos pernumeruotos į #1–#6. Atnaujinta aplinkos informacija: .NET SDK 10.0.104
+- **AGENTS.md:** Atnaujintas projekto struktūros medis, įtraukiant naujus `zava-creative-writer-local` įrašus (`ui/`, `csharp-web/`, `server.mjs`); atnaujinti pagrindiniai C# paketai ir sąlyginės TFM detalės
+- **praktiniai darbai/part2-foundry-local-sdk.md:** Atnaujintas `.csproj` pavyzdys, kad parodytų visą kelių platformų šabloną su sąlygine TFM, viena kitą išskiriančiomis paketų nuorodomis ir paaiškinamąja pastaba
+
+### Patvirtinta
+- Visi 3 C# projektai (`csharp`, `ZavaCreativeWriter`, `ZavaCreativeWriterWeb`) sėkmingai kompiliuojami „Windows ARM64“ sistemoje
+- Pokalbio pavyzdys (`dotnet run chat`): modelis įkeliamas kaip `phi-3.5-mini-instruct-qnn-npu:1` per „WinML“/QNN — NPU variantas įkeliamas tiesiogiai, nenaudojant atsarginio CPU
+- Agento pavyzdys (`dotnet run agent`): veikia nuo pradžios iki pabaigos su kelių ėjimų pokalbiu, išėjimo kodas 0
+- „Foundry Local CLI“ v0.8.117 ir SDK v0.9.0 su .NET SDK 9.0.312
+
+---
+
+## 2026-03-11 — kodo pataisos, modelių tvarkymas, „Mermaid“ diagramos ir patvirtinimas
+
+### Ištaisyta
+- **Visi 21 kodo pavyzdžiai (7 Python, 7 JavaScript, 7 C#):** Pridėtas `model.unload()` / `unload_model()` / `model.UnloadAsync()` išvalymas išeinant, siekiant pašalinti OGA atminties nutekėjimo įspėjimus (Žinoma problema #4)
+- **csharp/WhisperTranscription.cs:** Trapus `AppContext.BaseDirectory` santykinis kelias pakeistas į `FindSamplesDirectory()` kuris kyla aukštyn katalogų medžiu, kad surastų `samples/audio` patikimai (Žinoma problema #7)
+- **csharp/csharp.csproj:** Užkoduota reikšmė `<RuntimeIdentifier>win-arm64</RuntimeIdentifier>` pakeista automatiniu aptikimu su atsargine parinktimi, naudojant `$(NETCoreSdkRuntimeIdentifier)` kad `dotnet run` veiktų bet kurioje platformoje be `-r` žymos ([Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497))
+
+### Pakeista
+- **8 dalis:** ASCII langelių diagrama paremtas vertinimo iteracijų ciklas pakeistas sugeneruotu SVG vaizdu
+- **10 dalis:** ASCII rodyklių kompiliavimo konvejerio diagrama pakeista sugeneruotu SVG vaizdu
+- **11 dalis:** Įrankių iškvietimo srauto ir sekos diagramos pakeistos sugeneruotais SVG vaizdais
+- **10 dalis:** Skyrius „Praktinis seminaras baigtas!“ perkeltas į 11 dalį (paskutinį praktinį darbą); vietoj jo pridėta nuoroda „Tolesni žingsniai“
+- **KNOWN-ISSUES.md:** Visos problemos pakartotinai patikrintos naudojant CLI v0.8.117. Pašalintos išspręstos problemos: OGA atminties nutekėjimas (pridėtas išvalymas), „Whisper“ kelias (FindSamplesDirectory), ilgalaikis HTTP 500 vykdant išvadas (nepavyko atkartoti, [#494](https://github.com/microsoft/Foundry-Local/issues/494)), tool_choice apribojimai (dabar veikia su `"required"` ir konkretaus funkcionalumo parinkimu naudojant qwen2.5-0.5b). Atnaujinta JS „Whisper“ problema — dabar visi failai grąžina tuščią/dvejetainę išvestį (nuo v0.9.x atsiradęs regresijos atvejis, sunkumas padidintas iki „Major“). Atnaujintas #4 C# RID naudojant automatinio aptikimo sprendimą ir [#497](https://github.com/microsoft/Foundry-Local/issues/497) nuoroda. Liko 7 atviros problemos.
+- **javascript/foundry-local-whisper.mjs:** Pataisytas išvalymo kintamojo pavadinimas (`whisperModel` → `model`)
+
+### Patvirtinta
+- Python: `foundry-local.py`, `foundry-local-rag.py`, `foundry-local-tool-calling.py` — sėkmingai vykdomi su išvalymu
+- JavaScript: `foundry-local.mjs`, `foundry-local-rag.mjs`, `foundry-local-tool-calling.mjs` — sėkmingai vykdomi su išvalymu
+- C#: `dotnet build` sėkmingai vykdomas, 0 įspėjimų, 0 klaidų (net9.0 paskirties platforma)
+- Visi 7 Python failai pereina `py_compile` sintaksės patikrą
+- Visi 7 JavaScript failai pereina `node --check` sintaksės patikrą
+
+---
+
+## 2026-03-10 — 11 dalis: įrankių iškvietimas, SDK API išplėtimas ir modelių aprėptis
+
+### Pridėta
+- **11 dalis. Įrankių iškvietimas naudojant vietinius modelius** — naujas praktinio darbo vadovas (`labs/part11-tool-calling.md`) su 8 užduotimis apie įrankių schemas, kelių ėjimų eigą, kelis įrankių iškvietimus, pasirinktinius įrankius, „ChatClient“ įrankių iškvietimą ir `tool_choice`
+- **Python pavyzdys:** `python/foundry-local-tool-calling.py` — įrankių iškvietimas naudojant `get_weather`/`get_population` įrankius per „OpenAI SDK“
+- **JavaScript pavyzdys:** `javascript/foundry-local-tool-calling.mjs` — įrankių iškvietimas naudojant SDK savąjį `ChatClient` (`model.createChatClient()`)
+- **C# pavyzdys:** `csharp/ToolCalling.cs` — įrankių iškvietimas naudojant `ChatTool.CreateFunctionTool()` su „OpenAI C“# SDK
+- **2 dalies 7 užduotis:** Savasis `ChatClient` — `model.createChatClient()` (JS) ir `model.GetChatClientAsync()` (C#) kaip „OpenAI SDK“ alternatyvos
+- **2 dalies 8 užduotis:** Modelių variantai ir aparatinės įrangos parinkimas — `selectVariant()`, `variants`, NPU variantų lentelė (7 modeliai)
+- **2 dalies 9 užduotis:** Modelių naujiniai ir katalogo atnaujinimas — `is_model_upgradeable()`, `upgrade_model()`, `updateModels()`
+- **2 dalies 10 užduotis:** Samprotavimo modeliai — `phi-4-mini-reasoning` su `<think>` žymų analizės pavyzdžiais
+- **3 dalies 4 užduotis:** `createChatClient` kaip „OpenAI SDK“ alternatyva, su srautinio perdavimo atgalinio iškvietimo šablono dokumentacija
+- **AGENTS.md:** Pridėtos įrankių iškvietimo, „ChatClient“ ir samprotavimo modelių programavimo taisyklės
 
 ### Pakeista
 - **1 dalis:** Išplėstas modelių katalogas — pridėti phi-4-mini-reasoning, gpt-oss-20b, phi-4, qwen2.5-7b, qwen2.5-coder-7b, whisper-large-v3-turbo
-- **2 dalis:** Išplėstos API lentelės — pridėti `createChatClient`, `createAudioClient`, `removeFromCache`, `selectVariant`, `variants`, `isLoaded`, `stopWebService`, `is_model_upgradeable`, `upgrade_model`, `httpx_client`, `getModels`, `getCachedModels`, `getLoadedModels`, `updateModels`, `GetModelVariantAsync`, `UpdateModelsAsync`
-- **2 dalis:** Pernumeruoti pratimai nuo 7-9 į 10-13, dėl naujų pratimų pridėjimo
-- **3 dalis:** Atnaujinta pagrindinių mokymosi aspektų lentelė, įtraukiant gimtą ChatClient
-- **README.md:** Pridėta 11 dalies dalis su kodo pavyzdžių lentele; pridėtas mokymosi tikslas #11; atnaujintas projekto struktūros medis
-- **csharp/Program.cs:** Pridėta `toolcall` byla CLI maršrutizatoriuje ir atnaujinta pagalbos žinutė
+- **2 dalis:** Išplėstos API nuorodų lentelės — pridėta `createChatClient`, `createAudioClient`, `removeFromCache`, `selectVariant`, `variants`, `isLoaded`, `stopWebService`, `is_model_upgradeable`, `upgrade_model`, `httpx_client`, `getModels`, `getCachedModels`, `getLoadedModels`, `updateModels`, `GetModelVariantAsync`, `UpdateModelsAsync`
+- **2 dalis:** Pratimai 7–9 pernumeruoti į 10–13, kad tilptų nauji pratimai
+- **3 dalis:** Atnaujinta pagrindinių išvadų lentelė, įtraukiant savąjį „ChatClient“
+- **README.md:** Pridėtas 11 dalies skyrius su kodų pavyzdžių lentele; pridėtas mokymosi tikslas #11; atnaujintas projekto struktūros medis
+- **csharp/Program.cs:** Pridėtas `toolcall` atvejis CLI maršrutizatoriuje ir atnaujintas pagalbos tekstas
 
 ---
 
-## 2026-03-09 — SDK v0.9.0 atnaujinimas, britų anglų kalba ir tikrinimo ciklas
+## 2026-03-09 — SDK v0.9.0 naujinimas, britų anglų kalba ir patvirtinimo etapas
 
 ### Pakeista
-- **Visi kodo pavyzdžiai (Python, JavaScript, C#):** Atnaujinti į Foundry Local SDK v0.9.0 API — pataisytas `await catalog.getModel()` (buvo praleistas `await`), atnaujinti `FoundryLocalManager` inicializacijos modeliai, pataisytas taško atradimas
-- **Visi laboratorijos vadovai (1-10 dalys):** Konvertuoti į britų anglų kalbą (colour, catalogue, optimised ir kt.)
-- **Visi laboratorijos vadovai:** Atnaujinti SDK kodo pavyzdžiai pagal v0.9.0 API vilką
-- **Visi laboratorijos vadovai:** Atnaujintos API nuorodų lentelės ir pratimų kodo blokai
-- **JavaScript kritinis pataisymas:** Pridėtas praleistas `await` `catalog.getModel()` — grąžino `Promise`, o ne `Model` objektą, sukeldamas tyliai nepavykusias operacijas vėliau
+- **Visi kodų pavyzdžiai (Python, JavaScript, C#):** Atnaujinta pagal „Foundry Local SDK“ v0.9.0 API — pataisyta `await catalog.getModel()` (trūko `await`), atnaujinta `FoundryLocalManager` inicijavimo šablonai, pataisytas galinio taško aptikimas
+- **Visi praktinių darbų vadovai (1–10 dalys):** Pritaikyta britų anglų kalbai (colour, catalogue, optimised ir kt.)
+- **Visi laboratorijų vadovai:** Atnaujinti SDK kodo pavyzdžiai, kad atitiktų v0.9.0 API paviršių
+- **Visi laboratorijų vadovai:** Atnaujintos API nuorodų lentelės ir pratimų kodo blokai
+- **Kritinis JavaScript pataisymas:** Pridėtas trūkstamas `await` objekte `catalog.getModel()` — grąžino `Promise` o ne `Model` objektą, todėl tolesniuose etapuose klaidos įvyko tyliai
 
 ### Patvirtinta
-- Visi Python pavyzdžiai sėkmingai veikia su Foundry Local servisu
+- Visi Python pavyzdžiai sėkmingai veikia su Foundry Local paslauga
 - Visi JavaScript pavyzdžiai sėkmingai veikia (Node.js 18+)
-- C# projektas kompiliuojasi ir veikia .NET 9.0 (suderinamumas iš net8.0 SDK)
-- 29 failai pakeisti ir patvirtinti per visas dirbtuves
+- C# projektas kompiliuojamas ir veikia su .NET 9.0 (suderinama pirmyn su net8.0 SDK rinkiniu)
+- 29 failai pakeisti ir patikrinti visame praktiniame seminare
 
 ---
 
-## Failų indeksas
+## Failų rodyklė
 
-| Failas | Paskutinė atnaujinimo data | Aprašymas |
+| Failas | Paskutinį kartą atnaujinta | Aprašymas |
 |------|-------------|-------------|
 | `labs/part1-getting-started.md` | 2026-03-10 | Išplėstas modelių katalogas |
-| `labs/part2-foundry-local-sdk.md` | 2026-03-10 | Nauji pratimai 7-10, išplėstos API lentelės |
-| `labs/part3-sdk-and-apis.md` | 2026-03-10 | Naujas 4 pratimas (ChatClient), atnaujinti mokymosi aspektai |
+| `labs/part2-foundry-local-sdk.md` | 2026-03-10 | Nauji 7–10 pratimai, išplėstos API lentelės |
+| `labs/part3-sdk-and-apis.md` | 2026-03-10 | Naujas 4 pratimas (ChatClient), atnaujintos pagrindinės išvados |
 | `labs/part4-rag-fundamentals.md` | 2026-03-09 | SDK v0.9.0 + britų anglų kalba |
 | `labs/part5-single-agents.md` | 2026-03-09 | SDK v0.9.0 + britų anglų kalba |
-| `labs/part6-multi-agent-workflows.md` | 2026-03-09 | SDK v0.9.0 + Britų anglų kalba |
-| `labs/part7-zava-creative-writer.md` | 2026-03-09 | SDK v0.9.0 + Britų anglų kalba |
+| `labs/part6-multi-agent-workflows.md` | 2026-03-09 | SDK v0.9.0 + britų anglų kalba |
+| `labs/part7-zava-creative-writer.md` | 2026-03-09 | SDK v0.9.0 + britų anglų kalba |
 | `labs/part8-evaluation-led-development.md` | 2026-03-11 | Mermaid diagrama |
-| `labs/part9-whisper-voice-transcription.md` | 2026-03-09 | SDK v0.9.0 + Britų anglų kalba |
-| `labs/part10-custom-models.md` | 2026-03-11 | Mermaid diagrama, „Workshop Complete“ perkelta į 11 dalį |
-| `labs/part11-tool-calling.md` | 2026-03-11 | Naujas laboratorinis darbas, Mermaid diagramos, „Workshop Complete“ skyrius |
-| `python/foundry-local-tool-calling.py` | 2026-03-10 | Naujiena: įrankio kvietimo pavyzdys |
-| `javascript/foundry-local-tool-calling.mjs` | 2026-03-10 | Naujiena: įrankio kvietimo pavyzdys |
-| `csharp/ToolCalling.cs` | 2026-03-10 | Naujiena: įrankio kvietimo pavyzdys |
+| `labs/part9-whisper-voice-transcription.md` | 2026-03-09 | SDK v0.9.0 + britų anglų kalba |
+| `labs/part10-custom-models.md` | 2026-03-11 | Mermaid diagrama, skiltis „Seminaras baigtas“ perkelta į 11 dalį |
+| `labs/part11-tool-calling.md` | 2026-03-11 | Nauja laboratorija, Mermaid diagramos, skiltis „Seminaras baigtas“ |
+| `python/foundry-local-tool-calling.py` | 2026-03-10 | Naujas: įrankių iškvietimo pavyzdys |
+| `javascript/foundry-local-tool-calling.mjs` | 2026-03-10 | Naujas: įrankių iškvietimo pavyzdys |
+| `csharp/ToolCalling.cs` | 2026-03-10 | Naujas: įrankių iškvietimo pavyzdys |
 | `csharp/Program.cs` | 2026-03-10 | Pridėta `toolcall` CLI komanda |
 | `README.md` | 2026-03-10 | 11 dalis, projekto struktūra |
-| `AGENTS.md` | 2026-03-10 | Įrankių kvietimas + ChatClient konvencijos |
-| `KNOWN-ISSUES.md` | 2026-03-11 | Pašalinta išspręsta problema Nr. 7, liko 6 atviros problemos |
-| `csharp/csharp.csproj` | 2026-03-11 | Tarpplatforminis TFM, WinML/pagrindinės SDK sąlyginės nuorodos |
+| `AGENTS.md` | 2026-03-10 | Įrankių iškvietimo ir ChatClient konvencijos |
+| `KNOWN-ISSUES.md` | 2026-03-11 | Pašalinta išspręsta problema #7, liko 6 neišspręstos problemos |
+| `csharp/csharp.csproj` | 2026-03-11 | Tarpplatforminis TFM, WinML/bazinio SDK sąlyginės nuorodos |
 | `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj` | 2026-03-11 | Tarpplatforminis TFM, automatinis RID aptikimas |
 | `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj` | 2026-03-11 | Tarpplatforminis TFM, automatinis RID aptikimas |
-| `csharp/BasicChat.cs` | 2026-03-11 | Pašalintas NPU try/catch sprendimas |
-| `csharp/SingleAgent.cs` | 2026-03-11 | Pašalintas NPU try/catch sprendimas |
-| `csharp/MultiAgent.cs` | 2026-03-11 | Pašalintas NPU try/catch sprendimas |
-| `csharp/RagPipeline.cs` | 2026-03-11 | Pašalintas NPU try/catch sprendimas |
-| `csharp/AgentEvaluation.cs` | 2026-03-11 | Pašalintas NPU try/catch sprendimas |
+| `csharp/BasicChat.cs` | 2026-03-11 | Pašalintas NPU try/catch apėjimo sprendimas |
+| `csharp/SingleAgent.cs` | 2026-03-11 | Pašalintas NPU try/catch apėjimo sprendimas |
+| `csharp/MultiAgent.cs` | 2026-03-11 | Pašalintas NPU try/catch apėjimo sprendimas |
+| `csharp/RagPipeline.cs` | 2026-03-11 | Pašalintas NPU try/catch apėjimo sprendimas |
+| `csharp/AgentEvaluation.cs` | 2026-03-11 | Pašalintas NPU try/catch apėjimo sprendimas |
 | `labs/part2-foundry-local-sdk.md` | 2026-03-11 | Tarpplatforminis .csproj pavyzdys |
-| `AGENTS.md` | 2026-03-11 | Atnaujintos C# paketų ir TFM detalės |
+| `AGENTS.md` | 2026-03-11 | Atnaujinti C# paketų ir TFM informacija |
 | `CHANGELOG.md` | 2026-03-11 | Šis failas |
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Atsakomybės atsisakymas**:  
-Šis dokumentas buvo išverstas naudojant dirbtinio intelekto vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors stengiamės užtikrinti tikslumą, atkreipkite dėmesį, kad automatiniai vertimai gali turėti klaidų arba netikslumų. Originalus dokumentas jo gimtąja kalba turėtų būti laikomas autoritetingu šaltiniu. Kritinei informacijai rekomenduojamas profesionalus vertimas žmogaus. Mes neatsakome už bet kokius nesusipratimus ar neteisingą interpretaciją, kilusią naudojant šį vertimą.
+**Atsakomybės apribojimas**:
+Šis dokumentas buvo išverstas naudojant dirbtinio intelekto vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors siekiame tikslumo, prašome atkreipti dėmesį, kad automatiniai vertimai gali turėti klaidų ar netikslumų. Originalus dokumentas jo gimtąja kalba laikomas autoritetingu šaltiniu. Svarbiai informacijai rekomenduojama naudoti profesionalų žmogiškąjį vertimą. Mes neatsakome už jokius nesusipratimus ar neteisingą interpretaciją, kilusią naudojantis šiuo vertimu.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

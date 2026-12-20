@@ -1,109 +1,115 @@
 {
   "AGENTS.md": {
-    "original_hash": "51e726c26da85bef821caac57baa39db",
-    "translation_date": "2026-04-21T05:28:25+00:00",
+    "original_hash": "7938e30f43d79d738b0120a087571e5394c62ca8ef7c4dd099550fa01536c002",
+    "translation_date": "2026-12-20T08:48:00+00:00",
     "source_file": "AGENTS.md",
     "language_code": "ta"
   },
   "CHANGELOG.md": {
-    "original_hash": "d71d7813697428021813a271fcd21641",
-    "translation_date": "2026-04-21T05:26:27+00:00",
+    "original_hash": "f6a2f4ebf894865b7175d8a5ad0efd1f877d2ac0d69b57dae863a4098fd31914",
+    "translation_date": "2026-12-20T08:48:40+00:00",
     "source_file": "CHANGELOG.md",
     "language_code": "ta"
   },
   "KNOWN-ISSUES.md": {
-    "original_hash": "910508b22e3f7a11483270ec5dd64a3e",
-    "translation_date": "2026-04-21T05:30:31+00:00",
+    "original_hash": "8fdb49d3e98a7284853b1071b7022f74f8971ef9ddf82bbbee80ffad2c3132f7",
+    "translation_date": "2026-12-20T08:46:54+00:00",
     "source_file": "KNOWN-ISSUES.md",
     "language_code": "ta"
   },
   "README.md": {
-    "original_hash": "b0ed8bccef85263eafdc2d2432d3ca19",
-    "translation_date": "2026-04-21T12:04:02+00:00",
+    "original_hash": "bef398ba2441b4c2690d76c71420e6a6e50f94c11e9caddca7ad2bf133da4def",
+    "translation_date": "2026-12-20T08:47:36+00:00",
     "source_file": "README.md",
     "language_code": "ta"
   },
+  "VALIDATION_REPORT.md": {
+    "original_hash": "b8c9dec6fd3387a01175f3c3cce00a7825a1f6aa23b0c49d5451ae1a9122e682",
+    "translation_date": "2026-12-20T09:04:35+00:00",
+    "source_file": "VALIDATION_REPORT.md",
+    "language_code": "ta"
+  },
   "labs/part1-getting-started.md": {
-    "original_hash": "8bb51c2986d590e7427f2c310405ff35",
-    "translation_date": "2026-04-21T05:52:43+00:00",
+    "original_hash": "fafb7fdbf6c883e5bdbda1042dbcb72864a04653a77e124268b50c612a637095",
+    "translation_date": "2026-12-20T08:52:23+00:00",
     "source_file": "labs/part1-getting-started.md",
     "language_code": "ta"
   },
   "labs/part10-custom-models.md": {
-    "original_hash": "50b6b8c000e830a6d0a006f61f90fb6d",
-    "translation_date": "2026-04-21T05:47:48+00:00",
+    "original_hash": "ca8bf7a46762872c615ba1c254633bda88a3fc12fedb92130776cf8f03e8fe62",
+    "translation_date": "2026-12-20T08:50:50+00:00",
     "source_file": "labs/part10-custom-models.md",
     "language_code": "ta"
   },
   "labs/part11-tool-calling.md": {
-    "original_hash": "76b99d47232c9cdbd7cf256c60754dac",
-    "translation_date": "2026-04-21T06:00:08+00:00",
+    "original_hash": "f3c600bc222e078c4572e084171f904c01b66cfa012496b22b47cd3a44c68aa3",
+    "translation_date": "2026-12-20T08:53:58+00:00",
     "source_file": "labs/part11-tool-calling.md",
     "language_code": "ta"
   },
   "labs/part12-zava-ui.md": {
-    "original_hash": "722558450347847c766126581b648479",
-    "translation_date": "2026-04-21T05:56:13+00:00",
+    "original_hash": "8604a71cfeed7cf58a4a8c37eec1370fddafd4e1c65365570a9e640def478db9",
+    "translation_date": "2026-12-20T08:56:34+00:00",
     "source_file": "labs/part12-zava-ui.md",
     "language_code": "ta"
   },
   "labs/part13-workshop-complete.md": {
-    "original_hash": "62a263c74e4c316919b4a50fbe087ca2",
-    "translation_date": "2026-04-21T06:09:50+00:00",
+    "original_hash": "25b9e75c3afe7f1aa8cdd32bf94f448b0d14f7c2ca7909fd372f36b82d3b7493",
+    "translation_date": "2026-12-20T08:55:05+00:00",
     "source_file": "labs/part13-workshop-complete.md",
     "language_code": "ta"
   },
   "labs/part2-foundry-local-sdk.md": {
-    "original_hash": "cc7223ff75151be6f72a95f092404359",
-    "translation_date": "2026-04-21T06:08:49+00:00",
+    "original_hash": "640fa961ba637c9bce769a4facdae6b30880389314cc209967d213bdb19fcba1",
+    "translation_date": "2026-12-20T08:55:48+00:00",
     "source_file": "labs/part2-foundry-local-sdk.md",
     "language_code": "ta"
   },
   "labs/part3-sdk-and-apis.md": {
-    "original_hash": "0e34ea4e4c14ff0c6ca8fb81969c2273",
-    "translation_date": "2026-04-21T06:19:57+00:00",
+    "original_hash": "d5bfa66921c2dfcede4ad402ea123358e193d7c0fd1fd0f594f1b0fae07af279",
+    "translation_date": "2026-12-20T08:56:59+00:00",
     "source_file": "labs/part3-sdk-and-apis.md",
     "language_code": "ta"
   },
   "labs/part4-rag-fundamentals.md": {
-    "original_hash": "c7d4865c4889c9713038d7cb66df91d1",
-    "translation_date": "2026-04-21T06:16:48+00:00",
+    "original_hash": "344ddb96c7fbb704ec0d39a0a67389781864fb1be97debe14b5fdfd6b835e600",
+    "translation_date": "2026-12-20T08:51:39+00:00",
     "source_file": "labs/part4-rag-fundamentals.md",
     "language_code": "ta"
   },
   "labs/part5-single-agents.md": {
-    "original_hash": "9d1c7f9a673e94f94ca95d85225046ee",
-    "translation_date": "2026-04-21T05:41:47+00:00",
+    "original_hash": "acd87463dd8a5efe11c044c54a41e8d004a3b7881b57156acdd0d027056d78be",
+    "translation_date": "2026-12-20T08:52:05+00:00",
     "source_file": "labs/part5-single-agents.md",
     "language_code": "ta"
   },
   "labs/part6-multi-agent-workflows.md": {
-    "original_hash": "524e4918d3461b8cb48bc18a8db1447e",
-    "translation_date": "2026-04-21T05:33:05+00:00",
+    "original_hash": "17a4c0eba652a2d2f8ac4ec92c6dc89edb16738b50ef931bee0e46f6ae86ca6e",
+    "translation_date": "2026-12-20T08:49:33+00:00",
     "source_file": "labs/part6-multi-agent-workflows.md",
     "language_code": "ta"
   },
   "labs/part7-zava-creative-writer.md": {
-    "original_hash": "667abb39cf4d1815837d226b583aa5aa",
-    "translation_date": "2026-04-21T05:51:13+00:00",
+    "original_hash": "464ad563efb810f92e2ead79f3fc89a3650126553090e52e8132026fa16c2402",
+    "translation_date": "2026-12-20T08:49:10+00:00",
     "source_file": "labs/part7-zava-creative-writer.md",
     "language_code": "ta"
   },
   "labs/part8-evaluation-led-development.md": {
-    "original_hash": "8a934508465bc4b4b35e62617f1b7f97",
-    "translation_date": "2026-04-21T06:12:31+00:00",
+    "original_hash": "682a9d54bc9888678561cf5601ac454a7969e2f2ab1e336734306d76ba0f502e",
+    "translation_date": "2026-12-20T08:52:53+00:00",
     "source_file": "labs/part8-evaluation-led-development.md",
     "language_code": "ta"
   },
   "labs/part9-whisper-voice-transcription.md": {
-    "original_hash": "58bb878155306e934c7c0c3c1fa748fe",
-    "translation_date": "2026-04-21T05:39:35+00:00",
+    "original_hash": "3c6035ebe641d131fd2ad280aa5733d9136c94090419c9d71072284f84767040",
+    "translation_date": "2026-12-20T08:54:55+00:00",
     "source_file": "labs/part9-whisper-voice-transcription.md",
     "language_code": "ta"
   },
   "samples/audio/README.md": {
-    "original_hash": "5829b59ccd6422f02028a451bee1110a",
-    "translation_date": "2026-04-21T06:20:48+00:00",
+    "original_hash": "73e61193af136113ac307424cc28eaea756f8761e749fccf7f51a0febe6c5732",
+    "translation_date": "2026-12-20T08:57:14+00:00",
     "source_file": "samples/audio/README.md",
     "language_code": "ta"
   }

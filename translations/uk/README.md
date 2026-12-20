@@ -2,22 +2,22 @@
   <img src="https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg" alt="Foundry Local" width="280" />
 </p>
 
-# Практичний семінар Foundry Local – Створення AI додатків на пристрої
+# Майстерня Foundry Local — створення ШІ-застосунків на пристрої
 
-Практичний семінар з запуску мовних моделей на власному пристрої та побудови інтелектуальних додатків із використанням [Foundry Local](https://foundrylocal.ai) та [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
+Практична майстерня з запуску мовних моделей на власному комп’ютері та створення інтелектуальних застосунків за допомогою [Foundry Local](https://foundrylocal.ai) і [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
 
-> **Що таке Foundry Local?** Foundry Local — це легковажне середовище виконання, яке дозволяє завантажувати, керувати та обслуговувати мовні моделі повністю на вашому обладнанні. Воно відкриває **API, сумісне з OpenAI**, тому будь-який інструмент або SDK, що підтримує OpenAI, може підключатися – без облікового запису в хмарі.
+> **Що таке Foundry Local?** Foundry Local — це легке середовище виконання, яке дає змогу завантажувати, керувати та обслуговувати мовні моделі повністю на вашому обладнанні. Воно надає **сумісний з OpenAI API** тому будь-який інструмент або SDK, що працює з OpenAI, може підключитися — хмарний обліковий запис не потрібен.
 
 ### 🌐 Підтримка багатьох мов
 
-#### Підтримується через GitHub Action (автоматично та постійно оновлюється)
+#### Підтримується через GitHub Action (Автоматично й завжди актуально)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Арабська](../ar/README.md) | [Бенгальська](../bn/README.md) | [Болгарська](../bg/README.md) | [Бирманська (М’янма)](../my/README.md) | [Китайська (спрощена)](../zh-CN/README.md) | [Китайська (традиційна, Гонконг)](../zh-HK/README.md) | [Китайська (традиційна, Макао)](../zh-MO/README.md) | [Китайська (традиційна, Тайвань)](../zh-TW/README.md) | [Хорватська](../hr/README.md) | [Чеська](../cs/README.md) | [Данська](../da/README.md) | [Нідерландська](../nl/README.md) | [Естонська](../et/README.md) | [Фінська](../fi/README.md) | [Французька](../fr/README.md) | [Німецька](../de/README.md) | [Грецька](../el/README.md) | [Гебрайська](../he/README.md) | [Гінді](../hi/README.md) | [Угорська](../hu/README.md) | [Індонезійська](../id/README.md) | [Італійська](../it/README.md) | [Японська](../ja/README.md) | [Каннада](../kn/README.md) | [Кхмер](../km/README.md) | [Корейська](../ko/README.md) | [Литовська](../lt/README.md) | [Малайська](../ms/README.md) | [Малаялам](../ml/README.md) | [Маратхі](../mr/README.md) | [Непальська](../ne/README.md) | [Нігерійський пиджин](../pcm/README.md) | [Норвезька](../no/README.md) | [Перська (фарсі)](../fa/README.md) | [Польська](../pl/README.md) | [Португальська (Бразилія)](../pt-BR/README.md) | [Португальська (Португалія)](../pt-PT/README.md) | [Пенджабі (гурмухі)](../pa/README.md) | [Румунська](../ro/README.md) | [Російська](../ru/README.md) | [Сербська (кирилиця)](../sr/README.md) | [Словацька](../sk/README.md) | [Словенська](../sl/README.md) | [Іспанська](../es/README.md) | [Свахілі](../sw/README.md) | [Шведська](../sv/README.md) | [Тагальська (філіппінська)](../tl/README.md) | [Тамільська](../ta/README.md) | [Телугу](../te/README.md) | [Тайська](../th/README.md) | [Турецька](../tr/README.md) | [Українська](./README.md) | [Урду](../ur/README.md) | [Вʼєтнамська](../vi/README.md)
+[Арабська](../ar/README.md) | [Бенгальська](../bn/README.md) | [Болгарська](../bg/README.md) | [Бірманська (М’янма)](../my/README.md) | [Китайська (Спрощена)](../zh-CN/README.md) | [Китайська (Традиційна, Гонконг)](../zh-HK/README.md) | [Китайська (Традиційна, Макао)](../zh-MO/README.md) | [Китайська (Традиційна, Тайвань)](../zh-TW/README.md) | [Хорватська](../hr/README.md) | [Чеська](../cs/README.md) | [Данська](../da/README.md) | [Нідерландська](../nl/README.md) | [Естонська](../et/README.md) | [Фінська](../fi/README.md) | [Французька](../fr/README.md) | [Німецька](../de/README.md) | [Грецька](../el/README.md) | [Іврит](../he/README.md) | [Гінді](../hi/README.md) | [Угорська](../hu/README.md) | [Індонезійська](../id/README.md) | [Італійська](../it/README.md) | [Японська](../ja/README.md) | [Каннада](../kn/README.md) | [Кхмерська](../km/README.md) | [Корейська](../ko/README.md) | [Литовська](../lt/README.md) | [Малайська](../ms/README.md) | [Малаялам](../ml/README.md) | [Маратхі](../mr/README.md) | [Непальська](../ne/README.md) | [Нігерійський піджин](../pcm/README.md) | [Норвезька](../no/README.md) | [Перська (Фарсі)](../fa/README.md) | [Польська](../pl/README.md) | [Португальська (Бразилія)](../pt-BR/README.md) | [Португальська (Португалія)](../pt-PT/README.md) | [Панджабі (Гурмукхі)](../pa/README.md) | [Румунська](../ro/README.md) | [Російська](../ru/README.md) | [Сербська (Кирилиця)](../sr/README.md) | [Словацька](../sk/README.md) | [Словенська](../sl/README.md) | [Іспанська](../es/README.md) | [Суахілі](../sw/README.md) | [Шведська](../sv/README.md) | [Тагальська (Філіппінська)](../tl/README.md) | [Тамільська](../ta/README.md) | [Телугу](../te/README.md) | [Тайська](../th/README.md) | [Турецька](../tr/README.md) | [Українська](./README.md) | [Урду](../ur/README.md) | [В’єтнамська](../vi/README.md)
 
-> **Віддаєте перевагу клонуванню локально?**
+> **Бажаєте клонувати локально?**
 >
-> У цьому репозиторії є понад 50 перекладів мовами, що значно збільшує розмір завантаження. Щоб клонувати без перекладів, використайте управління sparse checkout:
+> Цей репозиторій містить переклади понад 50 мовами, що значно збільшує розмір завантаження. Щоб клонувати репозиторій без перекладів, скористайтеся вибірковим отриманням (sparse checkout):
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -33,40 +33,40 @@
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Таким чином ви отримаєте все необхідне для проходження курсу значно швидше.
+> Так ви отримаєте все необхідне для проходження курсу, завантаживши значно швидше.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ---
 
-## Цілі навчання
+## Навчальні цілі
 
-Після завершення цього семінару ви зможете:
+Після завершення цієї майстерні ви зможете:
 
 | # | Ціль |
-|---|-------|
-| 1 | Встановити Foundry Local і керувати моделями за допомогою CLI |
-| 2 | Опанувати SDK API Foundry Local для програмного управління моделями |
-| 3 | Підключатися до локального сервера висновків за допомогою SDK для Python, JavaScript і C# |
-| 4 | Побудувати pipeline Retrieval-Augmented Generation (RAG), що базується на ваших власних даних |
-| 5 | Створювати AI агенти зі збереженими інструкціями та персонажами |
-| 6 | Організовувати багатоагентні робочі процеси з циклами зворотного зв’язку |
-| 7 | Ознайомитися з capstone додатком для виробництва – Zava Creative Writer |
-| 8 | Розробляти оцінювальні фреймворки з золотими датасетами і LLM-оцінюванням |
-| 9 | Транскрибувати аудіо за допомогою Whisper – розпізнавання мови на пристрої з використанням Foundry Local SDK |
-| 10 | Компілювати та запускати власні або моделі Hugging Face за допомогою ONNX Runtime GenAI і Foundry Local |
-| 11 | Надавати локальним моделям можливість виклику зовнішніх функцій за патерном виклику інструментів |
-| 12 | Створювати браузерний UI для Zava Creative Writer із потоковою трансляцією в реальному часі |
+|---|-----------|
+| 1 | Установлювати Foundry Local і керувати моделями за допомогою CLI |
+| 2 | Досконало володіти API Foundry Local SDK для програмного керування моделями |
+| 3 | Підключатися до локального сервера інференсу за допомогою Python, JavaScript і C# SDK |
+| 4 | Створювати конвеєр генерації з доповненням пошуком (RAG) із прив’язкою відповідей до власних даних |
+| 5 | Створювати ШІ-агентів зі сталими інструкціями та персонами |
+| 6 | Оркеструвати робочі процеси з кількома агентами та циклами зворотного зв’язку |
+| 7 | Ознайомитися з підсумковим застосунком виробничого рівня — Zava Creative Writer |
+| 8 | Створювати платформи оцінювання з еталонними наборами даних і оцінюванням LLM-суддею |
+| 9 | Транскрибувати аудіо за допомогою Whisper — перетворювати мовлення на текст на пристрої за допомогою Foundry Local SDK |
+| 10 | Компілювати й запускати власні моделі або моделі Hugging Face за допомогою ONNX Runtime GenAI та Foundry Local |
+| 11 | Давати локальним моделям змогу викликати зовнішні функції за допомогою шаблону виклику інструментів |
+| 12 | Створювати інтерфейс на основі браузера для Zava Creative Writer із потоковою передачею в реальному часі |
 
 ---
 
-## Вимоги
+## Попередні вимоги
 
-| Вимога | Деталі |
-|---------|---------|
-| **Обладнання** | Мінімум 8 ГБ ОЗП (рекомендовано 16 ГБ); CPU з підтримкою AVX2 або підтримуваний GPU |
-| **ОС** | Windows 10/11 (x64/ARM), Windows Server 2025 або macOS 13+ |
-| **Foundry Local CLI** | Встановлення через `winget install Microsoft.FoundryLocal` (Windows) або `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Деталі див. у [посібнику з початку роботи](https://learn.microsoft.com/en-us/azure/foundry-local/get-started). |
-| **Середовище виконання мови** | **Python 3.9+** та/або **.NET 9.0+** та/або **Node.js 18+** |
+| Вимога | Докладно |
+|-------------|---------|
+| **Обладнання** | Вимоги залежать від моделі та постачальника виконання; переконайтеся, що для вибраного варіанта вистачає пам’яті й місця на диску. |
+| **ОС** | Windows, macOS на Apple silicon або підтримуваний Linux. Див. [підтримувані платформи](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
+| **Foundry Local CLI** | Установіть через `winget install Microsoft.FoundryLocal` (Windows) або `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Докладніше про встановлення див. у [довіднику CLI](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) та [випусках](https://github.com/microsoft/Foundry-Local/releases) . |
+| **Середовище виконання мови** | **Python 3.11–3.14**, **.NET 10 SDK**, або **Node.js 22+**, залежно від вибраного вами напряму |
 | **Git** | Для клонування цього репозиторію |
 
 ---
@@ -74,254 +74,255 @@
 ## Початок роботи
 
 ```bash
-# 1. Клонуйте репозиторій
-git clone https://github.com/microsoft-foundry/foundry-local-lab.git
-cd foundry-local-lab
+# 1. Clone the repository
+git clone https://github.com/microsoft-foundry/Foundry-Local-Lab.git
+cd Foundry-Local-Lab
 
-# 2. Перевірте, чи встановлено Foundry Local
-foundry model list              # Перелік доступних моделей
-foundry model run phi-3.5-mini  # Почніть інтерактивний чат
+# 2. Verify Foundry Local is installed
+foundry model list              # List available models
+foundry run phi-3.5-mini        # Start an interactive chat
 
-# 3. Виберіть свою мовну гілку (див. Лабораторія Частина 2 для повної настройки)
+# 3. Choose your language track (see Part 2 lab for full setup)
 ```
 
 | Мова | Швидкий старт |
-|-------|----------------|
+|----------|-------------|
 | **Python** | `cd python && pip install -r requirements.txt && python foundry-local.py` |
 | **C#** | `cd csharp && dotnet run` |
 | **JavaScript** | `cd javascript && npm install && node foundry-local.mjs` |
 
 ---
 
-## Частини семінару
+## Частини майстерні
 
 ### Частина 1: Початок роботи з Foundry Local
 
-**Посібник:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
+**Посібник до лабораторної роботи:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
 
 - Що таке Foundry Local і як він працює
-- Встановлення CLI на Windows і macOS
-- Огляд моделей – перелік, завантаження, запуск
+- Установлення CLI у Windows і macOS
+- Огляд моделей — перегляд списку, завантаження, запуск
 - Розуміння псевдонімів моделей і динамічних портів
 
 ---
 
-### Частина 2: Глибокий занурення в Foundry Local SDK
+### Частина 2: Поглиблене вивчення Foundry Local SDK
 
-**Посібник:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
+**Посібник до лабораторної роботи:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
 
-- Чому SDK кращий за CLI для розробки додатків
-- Повний довідник API SDK для Python, JavaScript і C#
-- Управління сервісом, перегляд каталогу, життєвий цикл моделі (завантаження, завантаження, розвантаження)
-- Патерни швидкого старту: конструктора bootstrap у Python, `init()` в JavaScript, `CreateAsync()` у C#
-- Метадані `FoundryModelInfo`, псевдоніми та вибір оптимальних моделей для обладнання
+- Навіщо використовувати SDK замість CLI для розробки застосунків
+- Актуальні шаблони SDK для Python, JavaScript і C#
+- Керування службою, перегляд каталогу, життєвий цикл моделі (завантаження, завантаження в пам’ять, вивантаження)
+- Шаблони швидкого старту: Python `initialize()`, JavaScript `create()`, C# `CreateAsync()`
+- Метадані моделей, псевдоніми та вибір варіантів залежно від обладнання
 
 ---
 
 ### Частина 3: SDK та API
 
-**Посібник:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
+**Посібник до лабораторної роботи:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
 
-- Підключення до Foundry Local з Python, JavaScript і C#
-- Використання Foundry Local SDK для програмного керування сервісом
-- Потокове завершення чатів через OpenAI-сумісне API
+- Підключення до Foundry Local із Python, JavaScript і C#
+- Програмне керування службою за допомогою Foundry Local SDK
+- Потокова передача завершень чату через сумісний з OpenAI API
 - Довідник методів SDK для кожної мови
 
 **Приклади коду:**
 
 | Мова | Файл | Опис |
-|-------|-------|-------|
+|----------|------|-------------|
 | Python | `python/foundry-local.py` | Базовий потоковий чат |
-| C# | `csharp/BasicChat.cs` | Потоковий чат з .NET |
-| JavaScript | `javascript/foundry-local.mjs` | Потоковий чат з Node.js |
+| C# | `csharp/BasicChat.cs` | Потоковий чат із .NET |
+| JavaScript | `javascript/foundry-local.mjs` | Потоковий чат із Node.js |
 
 ---
 
-### Частина 4: Retrieval-Augmented Generation (RAG)
+### Частина 4: Генерація з доповненням пошуком (RAG)
 
-**Посібник:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
+**Посібник до лабораторної роботи:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
 
 - Що таке RAG і чому це важливо
-- Побудова бази знань у пам’яті
-- Пошук за ключовими словами з оцінюванням
-- Складання системних підказок із підставою
-- Запуск повного RAG pipeline на пристрої
+- Створення бази знань у пам’яті
+- Пошук за збігом ключових слів із підрахунком балів
+- Формування системних підказок із прив’язкою до джерел
+- Запуск повного конвеєра RAG на пристрої
 
 **Приклади коду:**
 
 | Мова | Файл |
-|-------|-------|
+|----------|------|
 | Python | `python/foundry-local-rag.py` |
 | C# | `csharp/RagPipeline.cs` |
 | JavaScript | `javascript/foundry-local-rag.mjs` |
 
 ---
 
-### Частина 5: Побудова AI агентів
+### Частина 5: Створення ШІ-агентів
 
-**Посібник:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
+**Посібник до лабораторної роботи:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
 
-- Що таке AI агент (на відміну від простого виклику LLM)
-- Патерн `ChatAgent` і Microsoft Agent Framework
-- Системні інструкції, персонажі, багатократні діалоги
+- Що таке ШІ-агент (порівняно із прямим викликом LLM)
+- Шаблон `ChatAgent` та Microsoft Agent Framework
+- Системні інструкції, персони та багатокрокові розмови
 - Структурований вивід (JSON) від агентів
 
 **Приклади коду:**
 
 | Мова | Файл | Опис |
-|-------|-------|-------|
-| Python | `python/foundry-local-with-agf.py` | Одиночний агент із Agent Framework |
-| C# | `csharp/SingleAgent.cs` | Одиночний агент (патерн ChatAgent) |
-| JavaScript | `javascript/foundry-local-with-agent.mjs` | Одиночний агент (патерн ChatAgent) |
+|----------|------|-------------|
+| Python | `python/foundry-local-with-agf.py` | Один агент з Agent Framework |
+| C# | `csharp/SingleAgent.cs` | Один агент (Шаблон ChatAgent) |
+| JavaScript | `javascript/foundry-local-with-agent.mjs` | Один агент (Шаблон ChatAgent) |
 
 ---
 
-### Частина 6: Багатоагентні робочі процеси
+### Частина 6: Робочі процеси з кількома агентами
 
-**Посібник:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
+**Посібник до лабораторної роботи:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
 
-- Багатоагентні pipeline: Дослідник → Письменник → Редактор
-- Послідовна оркестрація і цикли зворотного зв’язку
-- Спільна конфігурація і структуровані передачі
-- Проєктування власного багатоагентного робочого процесу
-
-**Приклади коду:**
-
-| Мова | Файл | Опис |
-|-------|-------|-------|
-| Python | `python/foundry-local-multi-agent.py` | Pipeline з трьох агентів |
-| C# | `csharp/MultiAgent.cs` | Pipeline з трьох агентів |
-| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Pipeline з трьох агентів |
-
----
-
-### Частина 7: Zava Creative Writer – capstone додаток
-
-**Посібник:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
-
-- Виробничий мультиагентний додаток із 4 спеціалізованими агентами
-- Послідовний pipeline з циклом зворотного зв’язку, що керується оцінювачем
-- Потоковий вивід, пошук по каталогу продуктів, структуровані JSON передачі
-- Повна реалізація на Python (FastAPI), JavaScript (Node.js CLI) та C# (.NET консоль)
-
-**Приклади коду:**
-
-| Мова | Директорія | Опис |
-|-------|------------|------|
-| Python | `zava-creative-writer-local/src/api/` | FastAPI веб-сервіс з оркестратором |
-| JavaScript | `zava-creative-writer-local/src/javascript/` | Node.js CLI додаток |
-| C# | `zava-creative-writer-local/src/csharp/` | .NET 9 консольний додаток |
-
----
-
-### Частина 8: Розробка з керівництвом оцінками
-
-**Посібник:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
-
-- Створення систематичного фреймворку оцінювання AI агентів за золотими датасетами
-- Перевірки за правилами (довжина, покриття ключових слів, заборонені терміни) + оцінка LLM як судді
-- Порівняння варіантів підказок поряд із агрегованими оцінками
-- Розширення патерну агента Zava Editor із Частини 7 у офлайн тестовий набір
-- Треки Python, JavaScript та C#
-
-**Приклади коду:**
-
-| Мова | Файл | Опис |
-|-------|-------|-------|
-| Python | `python/foundry-local-eval.py` | Фреймворк оцінювання |
-| C# | `csharp/AgentEvaluation.cs` | Фреймворк оцінювання |
-| JavaScript | `javascript/foundry-local-eval.mjs` | Фреймворк оцінювання |
-
----
-
-### Частина 9: Голосова транскрипція за допомогою Whisper
-
-**Посібник:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
-- Транслітерація мови в текст за допомогою OpenAI Whisper, що запускається локально
-- Обробка аудіо з пріоритетом на конфіденційність – аудіо ніколи не покидає ваш пристрій
-- Треки Python, JavaScript і C# з `client.audio.transcriptions.create()` (Python/JS) та `AudioClient.TranscribeAudioAsync()` (C#)
-- Включає приклади аудіофайлів із темою Zava для практичних занять
+- Конвеєри з кількома агентами: дослідник → автор → редактор
+- Послідовна оркестрація та цикли зворотного зв’язку
+- Спільна конфігурація та структурована передача даних
+- Проєктування власного робочого процесу з кількома агентами
 
 **Приклади коду:**
 
 | Мова | Файл | Опис |
 |----------|------|-------------|
-| Python | `python/foundry-local-whisper.py` | Транскрипція голосу Whisper |
-| C# | `csharp/WhisperTranscription.cs` | Транскрипція голосу Whisper |
-| JavaScript | `javascript/foundry-local-whisper.mjs` | Транскрипція голосу Whisper |
-
-> **Примітка:** Ця лабораторна робота використовує **Foundry Local SDK** для програмного завантаження та завантаження моделі Whisper, а потім надсилає аудіо на локальний кінцевий OpenAI-сумісний сервер для транскрипції. Модель Whisper (`whisper`) представлена в каталозі Foundry Local і запускається повністю на пристрої – не потрібні ключі API хмари або доступ до мережі.
+| Python | `python/foundry-local-multi-agent.py` | Конвеєр із трьома агентами |
+| C# | `csharp/MultiAgent.cs` | Конвеєр із трьома агентами |
+| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Конвеєр із трьома агентами |
 
 ---
 
-### Частина 10: Використання власних або Hugging Face моделей
+### Частина 7: Zava Creative Writer — підсумковий застосунок
 
-**Керівництво лабораторії:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
+**Посібник до лабораторної роботи:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
 
-- Компіляція моделей Hugging Face в оптимізований формат ONNX за допомогою ONNX Runtime GenAI model builder
-- Апаратно-специфічна компіляція (CPU, NVIDIA GPU, DirectML, WebGPU) та квантизація (int4, fp16, bf16)
-- Створення конфігураційних файлів шаблонів чатів для Foundry Local
-- Додавання скомпільованих моделей у кеш Foundry Local
-- Запуск власних моделей через CLI, REST API та OpenAI SDK
-- Приклад: кінцеве компілювання Qwen/Qwen3-0.6B
+- Застосунок виробничого стилю з кількома агентами та 4 спеціалізованими агентами
+- Послідовний конвеєр із циклами зворотного зв’язку, керованими оцінювачем
+- Потокове виведення, пошук у каталозі продуктів, структурована передача даних у JSON
+- Повна реалізація на Python (FastAPI), JavaScript (CLI Node.js)і C# (консольний застосунок .NET)
+
+**Приклади коду:**
+
+| Мова | Каталог | Опис |
+|----------|-----------|-------------|
+| Python | `zava-creative-writer-local/src/api/` | Вебслужба FastAPI з оркестратором |
+| JavaScript | `zava-creative-writer-local/src/javascript/` | Консольний застосунок Node.js |
+| C# | `zava-creative-writer-local/src/csharp/` | Консольний застосунок .NET 10 |
 
 ---
 
-### Частина 11: Виклик інструментів з локальними моделями
+### Частина 8: Розробка з орієнтацією на оцінювання
 
-**Керівництво лабораторії:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
+**Посібник до лабораторної роботи:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
 
-- Активуйте виклики зовнішніх функцій локальними моделями (tool/function calling)
-- Визначайте схеми інструментів у форматі виклику функцій OpenAI
-- Керуйте багатокроковим сценарієм розмови викликів інструментів
-- Виконуйте виклики інструментів локально та повертайте результати моделі
-- Виберіть правильну модель для сценаріїв виклику інструментів (Qwen 2.5, Phi-4-mini)
-- Використовуйте рідний `ChatClient` SDK для виклику інструментів (JavaScript)
+- Створення систематичної платформи оцінювання ШІ-агентів за допомогою еталонних наборів даних
+- Перевірки на основі правил (довжина, охоплення ключових слів, заборонені терміни) + оцінювання LLM-суддею
+- Порівняння варіантів підказок поруч із підсумковими таблицями оцінок
+- Розширює шаблон агента-редактора Zava з частини 7 до автономного набору тестів
+- напрями Python, JavaScript і C# відстеження
 
 **Приклади коду:**
 
 | Мова | Файл | Опис |
 |----------|------|-------------|
-| Python | `python/foundry-local-tool-calling.py` | Виклики інструментів з погодою/населенням |
-| C# | `csharp/ToolCalling.cs` | Виклики інструментів у .NET |
-| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Виклики інструментів з ChatClient |
+| Python | `python/foundry-local-eval.py` | Платформа оцінювання |
+| C# | `csharp/AgentEvaluation.cs` | Платформа оцінювання |
+| JavaScript | `javascript/foundry-local-eval.mjs` | Платформа оцінювання |
 
 ---
 
-### Частина 12: Побудова веб-інтерфейсу для Zava Creative Writer
+### Частина 9: Транскрибування голосу за допомогою Whisper
 
-**Керівництво лабораторії:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
+**Посібник до лабораторної роботи:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
 
-- Додайте веб-інтерфейс у браузері для Zava Creative Writer
-- Обслуговуйте спільний UI з Python (FastAPI), JavaScript (Node.js HTTP) і C# (ASP.NET Core)
-- Споживайте потокові NDJSON у браузері за допомогою Fetch API та ReadableStream
-- Статуси живих агентів та потокова передача тексту статей у реальному часі
+- Транскрибування мовлення в текст за допомогою локально запущеного OpenAI Whisper
+- Обробка аудіо з пріоритетом конфіденційності — аудіо ніколи не залишає ваш пристрій
+- напрями Python, JavaScript і C# ; у прикладі JavaScript використовується власний `AudioSession`
+- Містить зразки аудіофайлів у стилі Zava для практичних вправ
 
-**Код (спільний UI):**
+**Приклади коду:**
+
+| Мова | Файл | Опис |
+|----------|------|-------------|
+| Python | `python/foundry-local-whisper.py` | Транскрибування голосу за допомогою Whisper |
+| C# | `csharp/WhisperTranscription.cs` | Транскрибування голосу за допомогою Whisper |
+| JavaScript | `javascript/foundry-local-whisper.mjs` | Транскрибування голосу за допомогою Whisper |
+
+> **Примітка:** У прикладах використовується Foundry Local SDK для завантаження моделі Whisper і її завантаження в пам’ять, а потім транскрибування за допомогою власних аудіосесій або клієнтів. Перевірте каталог, щоб дізнатися про доступні псевдоніми Whisper. Для завантаження моделей потрібен доступ до інтернету; висновок виконується локально.
+
+---
+
+### Частина 10: використання власних моделей або моделей Hugging Face
+
+**Посібник до лабораторної роботи:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
+
+- Компіляція моделей Hugging Face в оптимізований формат ONNX за допомогою засобу побудови моделей ONNX Runtime GenAI
+- Компіляція для конкретного обладнання (CPU, графічний процесор NVIDIA, DirectML, WebGPU) і квантування (int4, fp16, bf16)
+- Створення файлів конфігурації шаблонів чату для Foundry Local
+- Додавання скомпільованих моделей до кешу Foundry Local
+- Запуск власних моделей за допомогою CLI, REST API та OpenAI SDK
+- Довідковий приклад: компіляція Qwen/Qwen3-0.6B від початку до кінця
+
+---
+
+### Частина 11: виклик інструментів за допомогою локальних моделей
+
+**Посібник до лабораторної роботи:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
+
+- Налаштування локальних моделей для виклику зовнішніх функцій (інструментів/виклику функцій)
+- Визначення схем інструментів у форматі виклику функцій OpenAI
+- Обробка багатоетапного перебігу розмови з викликом інструментів
+- Виконання викликів інструментів локально та повернення результатів моделі
+- Перевірка можливостей моделі перед використанням виклику інструментів
+- Використання клієнтів, сумісних з OpenAI, для виклику інструментів
+
+**Приклади коду:**
+
+| Мова | Файл | Опис |
+|----------|------|-------------|
+| Python | `python/foundry-local-tool-calling.py` | Виклик інструментів прогнозу погоди/і чисельності населення |
+| C# | `csharp/ToolCalling.cs` | Виклик інструментів за допомогою .NET |
+| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Виклик інструментів за допомогою клієнта OpenAI |
+
+---
+
+### Частина 12: створення вебінтерфейсу для Zava Creative Writer
+
+**Посібник до лабораторної роботи:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
+
+- Додайте до Zava Creative Writer інтерфейс для браузера
+- Обслуговування спільного інтерфейсу користувача з Python (FastAPI), JavaScript (Node.js HTTP), і C# (ASP.NET Core)
+- Отримання потокового NDJSON у браузері за допомогою Fetch API та ReadableStream
+- Індикатори стану агента в реальному часі та потокове передавання тексту статті
+
+**Коду (спільного інтерфейсу користувача):**
 
 | Файл | Опис |
 |------|-------------|
 | `zava-creative-writer-local/ui/index.html` | Макет сторінки |
-| `zava-creative-writer-local/ui/style.css` | Стилі |
-| `zava-creative-writer-local/ui/app.js` | Логіка читача потоку та оновлення DOM |
+| `zava-creative-writer-local/ui/style.css` | Стилізація |
+| `zava-creative-writer-local/ui/app.js` | Обробник потоку та логіка оновлення DOM |
 
-**Додатки бекенду:**
+**Доповнення серверної частини:**
 
 | Мова | Файл | Опис |
 |----------|------|-------------|
-| Python | `zava-creative-writer-local/src/api/main.py` | Оновлено для обслуговування статичного UI |
-| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Новий HTTP сервер, що обгортає оркестратор |
-| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Новий мінімальний проект ASP.NET Core API |
+| Python | `zava-creative-writer-local/src/api/main.py` | Оновлено для обслуговування статичного інтерфейсу користувача |
+| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Новий HTTP-сервер, що обгортає оркестратор |
+| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Новий проєкт мінімального API ASP.NET Core |
 
 ---
 
-### Частина 13: Завершення воркшопу
+### Частина 13: завершення майстерні
 
-**Керівництво лабораторії:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
+**Посібник до лабораторної роботи:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
 
-- Підсумок всього, що ви створили за 12 частин
-- Подальші ідеї для розширення ваших застосунків
-- Посилання на ресурси та документацію
+- Підсумок усього, що ви створили в усіх 12 частинах
+- Ідеї для подальшого розширення ваших застосунків
+- Посилання на ресурси й документацію
 
 ---
 
@@ -373,10 +374,10 @@ foundry model run phi-3.5-mini  # Почніть інтерактивний ча
 │       │   ├── server.mjs         # HTTP server with UI (Part 12)
 │       │   ├── foundryConfig.mjs
 │       │   └── package.json
-│       ├── csharp/                # .NET 9 console app
+│       ├── csharp/                # .NET 10 console app
 │       │   ├── Program.cs
 │       │   └── ZavaCreativeWriter.csproj
-│       └── csharp-web/            # .NET 9 web API (Part 12)
+│       └── csharp-web/            # .NET 10 web API (Part 12)
 │           ├── Program.cs
 │           └── ZavaCreativeWriterWeb.csproj
 ├── labs/                          # Step-by-step lab guides
@@ -410,11 +411,11 @@ foundry model run phi-3.5-mini  # Почніть інтерактивний ча
 | Ресурс | Посилання |
 |----------|------|
 | Вебсайт Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
-| Каталог моделей | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
-| Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
-| Посібник для початку роботи | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Документація SDK Foundry Local | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Microsoft Agent Framework | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
+| Каталог моделей | [foundrylocal.ai/моделі](https://www.foundrylocal.ai/models) |
+| GitHub Foundry Local | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
+| Посібник із початку роботи | [Microsoft Learn — Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
+| Довідник Foundry Local SDK | [Microsoft Learn — довідник SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) |
+| Microsoft Agent Framework | [Microsoft Learn — Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
 
@@ -422,15 +423,15 @@ foundry model run phi-3.5-mini  # Почніть інтерактивний ча
 
 ## Ліцензія
 
-Ці матеріали воркшопу надаються для освітніх цілей.
+Цей проєкт поширюється за умовами [ліцензії MIT](../../LICENSE).
 
 ---
 
-**Бажаємо вдалого створення! 🚀**
+**Успіхів у створенні! 🚀! 🚀**
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Відмова від відповідальності**:  
-Цей документ був перекладений за допомогою сервісу автоматичного перекладу [Co-op Translator](https://github.com/Azure/co-op-translator). Хоча ми прагнемо до точності, будь ласка, майте на увазі, що автоматичні переклади можуть містити помилки або неточності. Оригінальний документ його рідною мовою слід вважати авторитетним джерелом. Для критично важливої інформації рекомендується звертатися до професійного людського перекладу. Ми не несемо відповідальності за будь-які непорозуміння або неправильне тлумачення, що виникли внаслідок використання цього перекладу.
+**Відмова від відповідальності**:
+Цей документ було перекладено за допомогою сервісу штучного інтелекту для перекладу [Co-op Translator](https://github.com/Azure/co-op-translator). Хоча ми прагнемо до точності, будь ласка, майте на увазі, що автоматичні переклади можуть містити помилки або неточності. Оригінальний документ рідною мовою слід вважати авторитетним джерелом. Для критично важливої інформації рекомендується професійний людський переклад. Ми не несемо відповідальності за будь-які непорозуміння або неправильні тлумачення, що виникли внаслідок використання цього перекладу.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

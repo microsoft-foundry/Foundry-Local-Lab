@@ -1,159 +1,147 @@
-# 1 dalis: Pradžia su Foundry Local
+# 1 dalis. Pradžia su Foundry Local
 
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
 ## Kas yra Foundry Local?
 
-[Foundry Local](https://foundrylocal.ai) leidžia jums paleisti atvirojo kodo AI kalbos modelius **tiesiogiai jūsų kompiuteryje** – nereikia interneto, jokių debesijos išlaidų ir visiška duomenų privatumo apsauga. Jis:
+[Foundry Local](https://foundrylocal.ai) leidžia paleisti DI modelius **tiesiogiai jūsų kompiuteryje**, be Azure prenumeratos. Pradiniam modelių ir vykdymo teikėjų atsisiuntimui reikalingas interneto ryšys; atlikus sąranką, išvados vykdomos vietoje. Jis:
 
-- **Atsisiunčia ir paleidžia modelius vietoje** su automatinio aparatūros optimizavimo funkcija (GPU, CPU arba NPU)
-- **Teikia OpenAI suderinamą API**, kad galėtumėte naudoti pažįstamus SDK ir įrankius
-- **Nereikalauja „Azure“ prenumeratos** ar registracijos – tiesiog įdiekite ir pradėkite kurti
+- **Atsisiunčia ir paleidžia modelius vietoje** su automatiniu optimizavimu pagal aparatinę įrangą (GPU, CPU arba NPU)
+- **Teikia su OpenAI suderinamą API** kad galėtumėte naudoti įprastus SDK ir įrankius
+- **Nereikalauja Azure prenumeratos** ar registracijos – tiesiog įdiekite ir pradėkite kurti
 
-Įsivaizduokite tai kaip savo asmeninį AI, kuris veikia visiškai jūsų įrenginyje.
+Galvokite apie tai kaip apie nuosavą privatų DI, kuris veikia tik jūsų kompiuteryje.
 
 ## Mokymosi tikslai
 
-Baigę šią laboratoriją galėsite:
+Baigę šį praktinį darbą galėsite:
 
 - Įdiegti Foundry Local CLI savo operacinėje sistemoje
-- Suprasti, kas yra modelių alias’ai ir kaip jie veikia
-- Atsisiųsti ir paleisti pirmąjį vietinį AI modelį
-- Iš komandų eilutės siųsti pokalbio žinutę vietiniam modeliui
-- Suprasti skirtumą tarp vietinių ir debesyje talpinamų AI modelių
+- Suprasti, kas yra modelių slapyvardžiai ir kaip jie veikia
+- Atsisiųsti ir paleisti pirmąjį vietinį DI modelį
+- Komandų eilutėje išsiųsti pokalbio pranešimą vietiniam modeliui
+- Suprasti vietinių ir debesyje priglobtų DI modelių skirtumą
 
 ---
 
-## Prieš sąlygos
+## Būtinosios sąlygos
 
 ### Sistemos reikalavimai
 
 | Reikalavimas | Minimalus | Rekomenduojamas |
 |-------------|---------|-------------|
-| **RAM** | 8 GB | 16 GB |
-| **Disko vieta** | 5 GB (modeliams) | 10 GB |
-| **CPU** | 4 branduoliai | 8+ branduolių |
-| **GPU** | Pasirinktinai | NVIDIA su CUDA 11.8+ |
-| **OS** | Windows 10/11 (x64/ARM), Windows Server 2025, macOS 13+ | - |
+| **Operatyvioji atmintis** | Priklauso nuo modelio | Praktinio darbo pavyzdžiams – 8 GB ar daugiau |
+| **Vieta diske** | Priklauso nuo modelio ir vykdymo teikėjo | Praktinio darbo atsisiuntimams – 10 GB laisvos vietos |
+| **CPU / GPU / NPU** | Palaikomas įrenginys ir vykdymo teikėjas | Peržiūrėkite [aparatinės įrangos rekomendacijas](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli#execution-providers) savo įrenginiui |
+| **OS** | Windows, macOS su Apple silicon arba palaikoma Linux sistema | Žr. [platformos informaciją](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported) |
 
-> **Pastaba:** Foundry Local automatiškai parenka geriausią modelio variantą jūsų aparatūrai. Jei turite NVIDIA GPU, naudojama CUDA akceleracija. Jei turite Qualcomm NPU, naudojama jis. Kitais atvejais pasirenkama optimizuota CPU versija.
+> **Pastaba:** Slapyvardis parenka jūsų aparatinei įrangai tinkamą variantą. Galimi CPU, GPU ir NPU teikėjai priklauso nuo jūsų įrenginio, tvarkyklių ir modelio.
 
 ### Įdiekite Foundry Local CLI
 
-**Windows** (PowerShell):  
+**Windows** (PowerShell):
 ```powershell
 winget install Microsoft.FoundryLocal
 ```
-  
-**macOS** (Homebrew):  
+
+**macOS** (Homebrew):
 ```bash
 brew tap microsoft/foundrylocal
 brew install foundrylocal
 ```
-  
-> **Pastaba:** Šiuo metu Foundry Local palaiko tik Windows ir macOS. Linux nėra palaikomas šiuo metu.
 
-Patikrinkite diegimą:  
+**Linux:** Žr. [Foundry Local leidimus](https://github.com/microsoft/Foundry-Local/releases) ir sužinokite apie galimus Linux paketus bei platformos reikalavimus.
+
+Patikrinkite, ar diegimas pavyko:
 ```bash
 foundry --version
 ```
-  
+
 ---
 
-## Laboratorinės užduotys
+## Praktinės užduotys
 
-### Užduotis 1: Ištirkite turimus modelius
+### 1 užduotis: peržiūrėkite galimus modelius
 
-Foundry Local apima katalogą iš anksto optimizuotų atvirojo kodo modelių. Išvardinkite juos:
+Foundry Local turi iš anksto optimizuotų atvirojo kodo modelių katalogą. Išvardykite modelius:
 
 ```bash
 foundry model list
 ```
-  
-Pamatysite tokius modelius kaip:
-- `phi-3.5-mini` – Microsoft 3,8 milijardų parametrų modelis (greitas, gera kokybė)
-- `phi-4-mini` – naujesnis, galingesnis Phi modelis
-- `phi-4-mini-reasoning` – Phi modelis su grandinės mąstymo (chain-of-thought) funkcija (`<think>` žymos)
-- `phi-4` – didžiausias Microsoft Phi modelis (10,4 GB)
-- `qwen2.5-0.5b` – labai mažas ir greitas (tinka mažos galios įrenginiams)
-- `qwen2.5-7b` – stiprus bendros paskirties modelis su įrankių kvietimų palaikymu
-- `qwen2.5-coder-7b` – optimizuotas kodo generavimui
-- `deepseek-r1-7b` – stiprus mąstymo modelis
-- `gpt-oss-20b` – didelis atvirojo kodo modelis (MIT licencija, 12,5 GB)
-- `whisper-base` – kalbos į tekstą transkripcija (383 MB)
-- `whisper-large-v3-turbo` – aukštos tikslumo transkripcija (9 GB)
 
-> **Kas yra modelio alias’as?** Tokie alias’ai kaip `phi-3.5-mini` yra sutrumpinimai. Naudodami alias’ą Foundry Local automatiškai atsisiunčia geriausią variantą pagal jūsų aparatūrą (CUDA NVIDIA GPU atveju, kitaip optimizuotą CPU versiją). Jums niekada nereikia rinktis tinkamo varianto.
+Kataloge yra pokalbių modelių, pavyzdžiui, `phi-3.5-mini`, `phi-4-mini`, `qwen2.5-0.5b` ir `qwen3-0.6b`, taip pat kalbos modelių, pavyzdžiui, `whisper-base` ir `whisper-large-v3-turbo`. Prieinamumas, atsisiuntimo dydis ir palaikomos funkcijos priklauso nuo modelio varianto. Naudokite `foundry model info <alias>` ir `foundry model list --variants` norėdami peržiūrėti dabartinį katalogą.
 
-### Užduotis 2: Paleiskite savo pirmą modelį
+> **Kas yra modelio slapyvardis?** Toks slapyvardis kaip `phi-3.5-mini` yra trumpas modelio pavadinimas. Foundry Local parenka jūsų aparatinei įrangai tinkamą variantą; jei reikia konkrečiam įrenginiui skirto varianto, nurodykite jo ID.
 
-Atsisiųskite ir pradėkite interaktyviai bendrauti su modeliu:
+### 2 užduotis: paleiskite pirmąjį modelį
+
+Atsisiųskite modelį ir pradėkite su juo interaktyvų pokalbį:
 
 ```bash
-foundry model run phi-3.5-mini
+foundry run phi-3.5-mini
 ```
-  
-Pirmą kartą paleidus, Foundry Local:  
-1. Aptinka jūsų aparatūrą  
-2. Atsisiunčia optimalų modelio variantą (tai gali užtrukti kelias minutes)  
-3. Įkelia modelį į atmintį  
-4. Paleidžia interaktyvią pokalbio sesiją  
 
-Paklauskite modelio keletą klausimų:  
+Pirmą kartą paleidus, Foundry Local atliks šiuos veiksmus:
+1. Aptiks jūsų aparatinę įrangą
+2. Atsisiųs optimalų modelio variantą (tai gali užtrukti kelias minutes)
+3. Įkels modelį į atmintį
+4. Paleis interaktyvų pokalbio seansą
+
+Pabandykite užduoti modeliui kelis klausimus:
 ```
 You: What is the golden ratio?
 You: Can you explain it as if I were 10 years old?
 You: Write a haiku about mathematics
 ```
-  
-Norėdami išeiti, įveskite `exit` arba paspauskite `Ctrl+C`.
 
-### Užduotis 3: Iš anksto atsisiųskite modelį
+Įveskite `exit` arba paspauskite `Ctrl+C` norėdami išeiti.
 
-Jei norite atsisiųsti modelį nepradedant pokalbio:
+### 3 užduotis: iš anksto atsisiųskite modelį
+
+Jei norite atsisiųsti modelį nepradėdami pokalbio:
 
 ```bash
 foundry model download phi-3.5-mini
 ```
-  
-Patikrinkite, kurie modeliai jau yra atsisiųsti jūsų įrenginyje:
+
+Patikrinkite, kurie modeliai jau atsisiųsti į jūsų kompiuterį:
 
 ```bash
 foundry cache list
 ```
-  
-### Užduotis 4: Supraskite architektūrą
 
-Foundry Local veikia kaip **vietinė HTTP paslauga**, suteikianti OpenAI suderinamą REST API. Tai reiškia:
+### 4 užduotis: supraskite architektūrą
 
-1. Paslauga paleidžiama **dinaminiu prievadu** (kiekvieną kartą skirtingu)
-2. Naudodami SDK sužinote tikslų paslaugos URL
-3. Galite naudoti **bet kurią** OpenAI suderinamą klientų biblioteką, norėdami komunikuoti
+SDK gali vykdyti išvadas jūsų programoje arba pateikti pasirenkamą **vietinę HTTP tarnybą** su OpenAI suderinama REST API. Šiame praktiniame darbe pateiktiems tarnyba pagrįstiems pavyzdžiams:
 
-![Foundry Local Architecture](../../../translated_images/lt/part1-architecture.f6887b84d23f9e1d.webp)
+1. Paleiskite vietinę tarnybą, kai klientui reikia HTTP prieigos.
+2. Nustatykite jos galinį tašką, užuot spėję prievadą. Naudokite `foundry server status` CLI tarnybai arba SDK valdomos tarnybos galinio taško informaciją.
+3. Naudokite suderinamą kliento biblioteką, kad siųstumėte užklausas į tą galinį tašką.
 
-> **Svarbu:** Foundry Local kiekvieną kartą priskiria **dinaminį prievadą**. Niekada nekoduokite prievado numerio kaip `localhost:5272`. Visada naudokite SDK, kad sužinotumėte dabartinį URL (pvz., `manager.endpoint` Python ar `manager.urls[0]` JavaScripte).
+![Foundry Local architektūra](../../../translated_images/lt/part1-architecture.f6887b84d23f9e1d.webp)
+
+> **Svarbu:** Vietinė tarnyba gali naudoti dinaminį arba sukonfigūruotą prievadą. Prieš siųsdami užklausas patikrinkite dabartinį galinį tašką; nemanykite, kad pavyzdyje nurodytas prievadas sutampa su jūsų kompiuteryje naudojamu prievadu.
 
 ---
 
-## Svarbiausi dalykai
+## Svarbiausios išvados
 
-| Sąvoka | Ko išmokote |
+| Sąvoka | Ką sužinojote |
 |---------|------------------|
-| Įrenginio AI | Foundry Local paleidžia modelius visiškai jūsų įrenginyje, be debesijos, be API raktų ir be išlaidų |
-| Modelių alias’ai | Alias’ai kaip `phi-3.5-mini` automatiškai parenka geriausią variantą jūsų aparatūrai |
-| Dinaminiai prievadai | Paslauga veikia ant dinaminio prievado; visada naudokite SDK, kad sužinotumėte galutinį URL |
-| CLI ir SDK | Su modeliais galite bendrauti per CLI (`foundry model run`) arba programiškai per SDK |
+| DI įrenginyje | Išvados vykdomos jūsų įrenginyje; pradiniam modelių ir teikėjų atsisiuntimui reikia interneto prieigos |
+| Modelių slapyvardžiai | Slapyvardžiai, tokie kaip `phi-3.5-mini` automatiškai parenka jūsų aparatinei įrangai tinkamiausią variantą |
+| Tarnybos prievadai | Patikrinkite tarnybos galinį tašką, užuot spėję prievadą |
+| CLI ir SDK | Naudokite CLI (`foundry run`) arba SDK; SDK HTTP tarnyba yra pasirenkama |
 
 ---
 
-## Tolimesni žingsniai
+## Tolesni veiksmai
 
-Tęskite į [2 dalį: Foundry Local SDK giluminis pažinimas](part2-foundry-local-sdk.md), kad įvaldytumėte SDK API modelių, paslaugų ir talpyklos valdymui programiškai.
+Pereikite prie [2 dalis. Išsamiau apie Foundry Local SDK](part2-foundry-local-sdk.md) ir išmokite programiškai naudoti SDK API modeliams, tarnyboms ir podėliui valdyti.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Atsakomybės ribojimas**:  
-Šis dokumentas buvo išverstas naudojant dirbtinio intelekto vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors siekiame tikslumo, atkreipkite dėmesį, kad automatiniai vertimai gali turėti klaidų ar netikslumų. Originalus dokumentas gimtąja kalba turėtų būti laikomas autoritetingu šaltiniu. Kritiškai svarbiai informacijai rekomenduojamas profesionalus žmogaus vertimas. Mes neatsakome už jokią neteisingą supratimą ar klaidinančią interpretaciją, kylančią iš šio vertimo naudojimo.
+**Atsakomybės apribojimas**:
+Šis dokumentas buvo išverstas naudojant dirbtinio intelekto vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors siekiame tikslumo, prašome atkreipti dėmesį, kad automatiniai vertimai gali turėti klaidų ar netikslumų. Originalus dokumentas jo gimtąja kalba laikomas autoritetingu šaltiniu. Svarbiai informacijai rekomenduojama naudoti profesionalų žmogiškąjį vertimą. Mes neatsakome už jokius nesusipratimus ar neteisingą interpretaciją, kilusią naudojantis šiuo vertimu.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->
