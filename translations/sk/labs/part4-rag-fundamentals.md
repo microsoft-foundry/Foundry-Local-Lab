@@ -1,60 +1,60 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Časť 4: Tvorba RAG aplikácie s Foundry Local
+# Časť 4: Vytvorenie aplikácie RAG s Foundry Local
 
 ## Prehľad
 
-Veľké jazykové modely sú výkonné, ale poznajú len to, čo je v ich tréningových dátach. **Retrieval-Augmented Generation (RAG)** tento problém rieši tým, že modelu pri kladení otázok poskytuje relevantný kontext - vyťahovaný z vašich vlastných dokumentov, databáz alebo znalostných bázi.
+Veľké jazykové modely sú výkonné, ale poznajú iba to, čo bolo v ich tréningových dátach. **Generovanie rozšírené o vyhľadávanie (RAG)** rieši tento problém tak, že modelu v čase zadania otázky poskytne relevantný kontext získaný z vašich dokumentov, databáz alebo znalostných bázy.
 
-V tomto kurze vytvoríte kompletný RAG pipeline, ktorý beží **úplne na vašom zariadení** pomocou Foundry Local. Žiadne cloudové služby, žiadne vektorové databázy, žiadne embeddings API - iba lokálny retrieval a lokálny model.
+V tomto laboratórnom cvičení vytvoríte kompletný proces RAG, ktorý beží **úplne vo vašom zariadení** pomocou Foundry Local. Bez cloudových služieb, vektorových databáz či rozhrania API na vkladanie – iba lokálne vyhľadávanie a lokálny model.
 
 ## Ciele učenia
 
-Na konci tohto kurzu budete schopní:
+Na konci tohto laboratórneho cvičenia budete vedieť:
 
-- Vysvetliť, čo je RAG a prečo je dôležitý pre AI aplikácie
+- Vysvetliť, čo je RAG a prečo je dôležitý pre aplikácie umelej inteligencie
 - Vytvoriť lokálnu znalostnú bázu z textových dokumentov
-- Implementovať jednoduchú retrieval funkciu na nájdenie relevantného kontextu
-- Sestaviť systémový prompt, ktorý zakotví model na získaných faktoch
-- Spustiť celý Retrieve → Augment → Generate pipeline priamo na zariadení
+- Implementovať jednoduchú funkciu vyhľadávania relevantného kontextu
+- Zostaviť systémovú výzvu, ktorá modelu poskytne oporu vo vyhľadaných faktoch
+- Spustiť celý proces Vyhľadať → Rozšíriť → Generovať priamo v zariadení
 - Pochopiť kompromisy medzi jednoduchým vyhľadávaním podľa kľúčových slov a vektorovým vyhľadávaním
 
 ---
 
 ## Predpoklady
 
-- Dokončiť [Časť 3: Používanie Foundry Local SDK s OpenAI](part3-sdk-and-apis.md)
-- Mať nainštalovaný Foundry Local CLI a stiahnutý model `phi-3.5-mini`
+- Dokončite [Časť 3: Používanie súpravy SDK Foundry Local s OpenAI](part3-sdk-and-apis.md)
+- Nainštalujte Foundry Local CLI a `phi-3.5-mini` stiahnite model
 
 ---
 
-## Koncept: Čo je RAG?
+## Pojem: Čo je RAG?
 
-Bez RAG môže LLM odpovedať iba na základe svojich tréningových dát – ktoré môžu byť zastarané, neúplné alebo bez vašich súkromných informácií:
+Bez RAG môže LLM odpovedať iba na základe tréningových dát – ktoré môžu byť zastarané, neúplné alebo neobsahovať vaše súkromné informácie:
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-S RAG najskôr **získavate** relevantné dokumenty a potom **dopĺňate** prompt týmto kontextom pred **generovaním** odpovede:
+Pomocou RAG najprv **vyhľadáte** relevantné dokumenty a potom **rozšírite** výzvu o tento kontext ešte pred **vygenerovaním** odpovede:
 
-![RAG Pipeline](../../../translated_images/sk/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![Proces RAG](../../../translated_images/sk/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-Kľúčový poznatok: **model nemusí "vedieť" odpoveď; stačí, ak prečíta správne dokumenty.**
+Kľúčové zistenie: **model nemusí odpoveď „poznať“; stačí, ak si prečíta správne dokumenty.**
 
 ---
 
 ## Laboratórne cvičenia
 
-### Cvičenie 1: Pochopenie znalostnej bázy
+### Cvičenie 1: Zoznámte sa so znalostnou bázou
 
-Otvorte RAG príklad pre váš jazyk a preskúmajte znalostnú bázu:
+Otvorte príklad RAG pre svoj jazyk a preskúmajte znalostnú bázu:
 
 <details>
 <summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
 
-Znalostná báza je jednoduchý zoznam slovníkov s poľami `title` a `content`:
+Znalostná báza je jednoduchý zoznam slovníkov s poľami `title` a `content` :
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,11 +73,11 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... viac položiek
+    # ... more entries
 ]
 ```
 
-Každý záznam predstavuje "kúsok" vedomostí - zameranú časť informácie na jednu tému.
+Každá položka predstavuje „blok“ znalostí – stručnú informáciu zameranú na jednu tému.
 
 </details>
 
@@ -100,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... viac položiek
+  // ... more entries
 ];
 ```
 
@@ -109,7 +109,7 @@ const KNOWLEDGE_BASE = [
 <details>
 <summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
 
-Znalostná báza používa zoznam pomenovaných tupleov:
+Znalostná báza používa zoznam pomenovaných n-tíc:
 
 ```csharp
 private static readonly List<(string Title, string Content)> KnowledgeBase =
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **V reálnej aplikácii** by znalostná báza pochádzala zo súborov na disku, databázy, vyhľadávacieho indexu alebo API. Pre tento kurz používame zoznam v pamäti pre jednoduchosť.
+> **V skutočnej aplikácii**, by znalostná báza pochádzala zo súborov na disku, databázy, vyhľadávacieho indexu alebo rozhrania API. V tomto laboratórnom cvičení používame zoznam uložený v pamäti, aby to bolo jednoduché.
 
 ---
 
-### Cvičenie 2: Pochopenie retrieval funkcie
+### Cvičenie 2: Oboznámte sa s funkciou vyhľadávania
 
-Retrieval krok nájde najrelevantnejšie kúsky informácií pre používateľovu otázku. Tento príklad používa **prekryv kľúčových slov** - počítanie, koľko slov v dotaze sa nachádza v každom kuse:
+Krok vyhľadávania nájde najrelevantnejšie bloky pre otázku používateľa. Tento príklad používa **prekrytie kľúčových slov** – počíta, koľko slov z otázky sa nachádza v každom bloku:
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -202,18 +202,18 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 </details>
 
 **Ako to funguje:**
-1. Rozdelí dotaz na jednotlivé slová
-2. Pre každý knowledge chunk spočíta, koľko slov z dotazu sa v ňom vyskytuje
-3. Zoradí podľa skóre prekryvu (najvyššie prvé)
-4. Vráti top-k najrelevantnejších kúskov
+1. Rozdeľte otázku na jednotlivé slová
+2. Pre každý blok znalostí spočítajte, koľko slov z otázky sa v ňom nachádza
+3. Zoraďte podľa skóre prekrytia (od najvyššieho)
+4. Vráťte najrelevantnejšie bloky v počte k
 
-> **Kompromis:** Prekryv kľúčových slov je jednoduchý, ale obmedzený; nerozumie synonymám ani významu. Produkčné RAG systémy často používajú **embedding vektory** a **vektorové databázy** pre sémantické vyhľadávanie. Prekryv kľúčových slov je však dobrým východiskovým bodom a nevyžaduje žiadne ďalšie závislosti.
+> **Kompromis:** Prekrytie kľúčových slov je jednoduché, ale má obmedzenia; nerozumie synonymám ani významu. Produkčné systémy RAG zvyčajne používajú **vektory vkladania** a **vektorovú databázu** na sémantické vyhľadávanie. Prekrytie kľúčových slov je však skvelým začiatkom a nevyžaduje žiadne ďalšie závislosti.
 
 ---
 
-### Cvičenie 3: Pochopenie doplneného promptu
+### Cvičenie 3: Oboznámte sa s rozšírenou výzvou
 
-Získaný kontext sa vloží do **systémového promptu** pred odoslaním do modelu:
+Vyhľadaný kontext sa vloží do **systémovej výzvy** pred odoslaním modelu:
 
 ```python
 system_prompt = (
@@ -224,16 +224,16 @@ system_prompt = (
 )
 ```
 
-Kľúčové dizajnové rozhodnutia:
-- **"LEN informácie uvedené"** - zabraňuje modelu halucinovať fakty, ktoré v kontexte nie sú
-- **"Ak kontext neobsahuje dostatok informácií, povedz to"** - povzbudzuje k poctivým odpovediam "neviem"
-- Kontext je vložený do systémovej správy, preto ovplyvňuje všetky odpovede
+Kľúčové rozhodnutia pri návrhu:
+- **"IBA poskytnuté informácie"** – zabraňuje modelu vymýšľať si fakty, ktoré v kontexte nie sú
+- **"Ak kontext neobsahuje dostatok informácií, povedzte to"** – podporuje úprimné odpovede typu „Neviem“
+- Kontext sa umiestni do systémovej správy, aby ovplyvňoval všetky odpovede
 
 ---
 
-### Cvičenie 4: Spustenie RAG pipeline
+### Cvičenie 4: Spustite proces RAG
 
-Spustite kompletný príklad:
+Spustite celý príklad:
 
 **Python:**
 ```bash
@@ -253,10 +253,10 @@ cd csharp
 dotnet run rag
 ```
 
-Mali by ste vidieť vytlačené tri veci:
-1. **Otázka** položená modelu
-2. **Získaný kontext** - kúsky vybrané zo znalostnej bázy
-3. **Odpoveď** - generovaná modelom iba na základe tohto kontextu
+Mali by sa zobraziť tri vypísané položky:
+1. **Položená otázka** ktorá sa kladie
+2. **Vyhľadaný kontext** – bloky vybrané zo znalostnej bázy
+3. **Odpoveď** – vygenerovaná modelom iba na základe tohto kontextu
 
 Ukážkový výstup:
 ```
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-Všimnite si, že odpoveď modelu je **zakotvená** v získanom kontexte – spomína len fakty zo znalostných dokumentov.
+Všimnite si, ako je odpoveď modelu **podložená** vyhľadaným kontextom – uvádza iba fakty z dokumentov znalostnej bázy.
 
 ---
 
 ### Cvičenie 5: Experimentujte a rozširujte
 
-Vyskúšajte tieto úpravy, aby ste si rozšírili porozumenie:
+Vyskúšajte tieto úpravy, aby ste si prehĺbili porozumenie:
 
-1. **Zmeňte otázku** - položte niečo, čo JE v znalostnej báze voči tomu, čo NIE JE:
+1. **Zmeňte otázku** – opýtajte sa na niečo, čo sa v znalostnej báze NACHÁDZA, a potom na niečo, čo sa v nej NENACHÁDZA:
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← V kontexte
-   question = "How much does Foundry Local cost?"                       # ← Nie v kontexte
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Model správne povie "Neviem", ak odpoveď v kontexte nie je?
+   Povie model správne „Neviem“, keď odpoveď nie je v kontexte?
 
-2. **Pridajte nový knowledge chunk** - doplňte nový záznam do `KNOWLEDGE_BASE`:
+2. **Pridajte nový blok znalostí** – pridajte novú položku do `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Potom znova položte otázku o cene.
+   Teraz sa znova opýtajte na cenu.
 
-3. **Zmeňte `top_k`** - získajte viac alebo menej kúskov:
+3. **Zmeňte `top_k`** – vyhľadajte viac alebo menej blokov:
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Viac kontextu
-   context_chunks = retrieve(question, top_k=1)  # Menej kontextu
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
    Ako množstvo kontextu ovplyvňuje kvalitu odpovede?
 
-4. **Odstráňte inštrukciu na zakotvenie** - zmente systémový prompt na „Si užitočný asistent.“ a sledujte, či model začne halucinovať fakty.
+4. **Odstráňte pokyn na ukotvenie** – zmeňte systémovú výzvu iba na „Ste užitočný asistent.“ a sledujte, či si model začne vymýšľať fakty.
 
 ---
 
-## Hĺbkový pohľad: Optimalizácia RAG pre výkon na zariadení
+## Podrobnejší pohľad: Optimalizácia RAG na výkon v zariadení
 
-Spustenie RAG priamo na zariadení prináša obmedzenia, ktoré v cloude nemáte: limitovaná RAM, žiadna grafická karta (výkon CPU/NPU), a malá pamäťová kapacita kontextu modelu. Nižšie uvedené dizajnové rozhodnutia priamo riešia tieto obmedzenia a vychádzajú zo vzorov produkčných lokálnych RAG aplikácií vytvorených s Foundry Local.
+Spustenie RAG priamo v zariadení prináša obmedzenia, s ktorými sa v cloude nestretnete: obmedzená pamäť RAM, žiadny vyhradený grafický procesor (procesora/vykonávania na NPU)a malé kontextové okno modelu. Nasledujúce rozhodnutia pri návrhu priamo riešia tieto obmedzenia a vychádzajú zo vzorov produkčných lokálnych aplikácií RAG vytvorených pomocou Foundry Local.
 
-### Stratégiа rozdeľovania: Pevne veľké posuvné okno
+### Stratégia delenia na bloky: posuvné okno s pevnou veľkosťou
 
-Chunkovanie - spôsob, akým rozdeľujete dokumenty na kúsky - je jedným z najdôležitejších rozhodnutí v RAG systéme. Pre on-device scenáre je odporúčané výchozie riešenie **posuvné okno pevnej veľkosti s prekrytím**:
+Delenie na bloky – rozdeľovanie dokumentov na menšie časti – je jedným z najvplyvnejších rozhodnutí v každom systéme RAG. Pre scenáre používania priamo v zariadení sa ako **východiskový bod odporúča posuvné okno s pevnou veľkosťou a prekrytím** :
 
-| Parameter | Odporúčaná hodnota | Prečo |
-|-----------|--------------------|-------|
-| **Veľkosť kúsku** | ~200 tokenov | Udržuje získaný kontext kompaktný, necháva miesto v kontextovom okne Phi-3.5 Mini pre systémový prompt, históriu konverzácie a generovaný výstup |
-| **Prekryv** | ~25 tokenov (12.5 %) | Zabraňuje strate informácií na hraniciach kúskov - dôležité pre postupy a krok-za-krokom inštrukcie |
-| **Tokenizácia** | Rozdelenie podľa medzier | Žiadne závislosti, nepotrebujete knižnicu na tokenizáciu. Celý výpočtový výkon zostáva modelu |
+| Parameter | Odporúčaná hodnota | Dôvod |
+|-----------|------------------|-----|
+| **Veľkosť bloku** | ~200 tokenov | Udržuje vyhľadaný kontext stručný a ponecháva v kontextovom okne modelu Phi-3.5 Mini priestor pre systémovú výzvu, históriu konverzácie a vygenerovaný výstup |
+| **Prekrytie** | ~25 tokenov (12.5%) | Zabraňuje strate informácií na hraniciach blokov – dôležité pri postupoch a inštrukciách krok za krokom |
+| **Tokenizácia** | Rozdelenie podľa medzier | Bez závislostí a bez potreby knižnice tokenizéra. Celý výpočtový rozpočet zostáva pre LLM |
 
-Prekryv funguje ako posuvné okno: každý nový kúsok začína 25 tokenov pred koncom predchádzajúceho, takže vety cez hranice sú v oboch kúskach.
+Prekrytie funguje ako posuvné okno: každý nový blok sa začína 25 tokenov pred koncom predchádzajúceho bloku, takže vety presahujúce hranice blokov sa nachádzajú v oboch blokoch.
 
 > **Prečo nie iné stratégie?**
-> - **Rozdelenie podľa viet** produkuje nepredvídateľné veľkosti kúskov; niektoré bezpečnostné postupy sú dlhé jednovetné bloky, ktoré by sa ťažko delili
-> - **Rozdelenie podľa sekcií** (podľa nadpisov `##`) vytvára veľmi rôznorodé veľkosti kúskov - niektoré príliš malé, iné príliš veľké pre kontextové okno modelu
-> - **Sémantické chunkovanie** (detekcia tém pomocou embeddingov) poskytuje najlepšiu kvalitu vyhľadávania, ale vyžaduje druhý model v pamäti vedľa Phi-3.5 Mini - rizikové pre hardvér s 8-16 GB zdieľanej pamäte
+> - **Delenie podľa viet** vytvára nepredvídateľne veľké bloky; niektoré bezpečnostné postupy tvoria jednu dlhú vetu, ktorú nemožno dobre rozdeliť
+> - **Delenie podľa sekcií** (podľa `##` nadpisov) vytvára výrazne rozdielne veľkosti blokov – niektoré sú príliš malé, iné príliš veľké pre kontextové okno modelu
+> - **Sémantické delenie na bloky** (detekcia tém na základe vkladania) poskytuje najlepšiu kvalitu vyhľadávania, ale vyžaduje druhý model v pamäti popri Phi-3.5 Mini – riziko na hardvéri so zdieľanou pamäťou s kapacitou 8 – 16 GB
 
-### Vylepšené vyhľadávanie: TF-IDF vektory
+### Pokročilejšie vyhľadávanie: vektory TF-IDF
 
-Prístup s prekryvom kľúčových slov v tomto kurze funguje, no ak chcete lepšie vyhľadávanie bez pridania embedding modelu, **TF-IDF (Term Frequency-Inverse Document Frequency)** je výborný kompromis:
+Prístup s prekrytím kľúčových slov použitý v tomto laboratórnom cvičení funguje, ale ak chcete lepšie vyhľadávanie bez pridania modelu vkladania, **TF-IDF (frekvencia výrazu – inverzná frekvencia dokumentu)** je výborným kompromisom:
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,105 +343,112 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-TF-IDF prevedie každý chunk na číselný vektor na základe dôležitosti jednotlivých slov *v porovnaní so všetkými chunkmi*. Pri vyhľadávaní sa dotaz prevedie rovnako a porovnáva sa pomocou kosínusovej podobnosti. Dá sa implementovať so SQLite a čistým JavaScriptom/Pythonom - bez vektorovej databázy, bez embedding API.
+TF-IDF prevádza každý blok na číselný vektor podľa dôležitosti jednotlivých slov v danom bloku *v porovnaní so všetkými blokmi*. V čase zadania otázky sa otázka rovnakým spôsobom prevedie na vektor a porovná pomocou kosínusovej podobnosti. Dá sa to implementovať pomocou SQLite a čistého JavaScriptu/Python – bez vektorovej databázy a rozhrania API na vkladanie.
 
-> **Výkon:** Kosínusová podobnosť TF-IDF cez pevne veľké chunks zvyčajne dosahuje **~1 ms retrieval**, oproti ~100-500 ms v prípade enkódovania každého dotazu embedding modelom. Všetkých 20+ dokumentov je možné chunkovať a indexovať za menej než sekundu.
+> **Výkon:** Kosínusová podobnosť TF-IDF pri blokoch s pevnou veľkosťou zvyčajne dosahuje **~vyhľadávanie za 1 ms**, v porovnaní s ~100 – 500 ms, keď model vkladania zakóduje každú otázku. Všetkých viac než 20 dokumentov možno rozdeliť na bloky a indexovať za menej než sekundu.
 
-### Edge/Compact režim pre obmedzené zariadenia
+### Edge/Kompaktný režim pre obmedzené zariadenia
 
-Na veľmi obmedzenom hardvéri (staršie notebooky, tablety, terénne zariadenia) môžete znížiť nároky na zdroje tromi nastaveniami:
+Pri spustení na veľmi obmedzenom hardvéri (starších prenosných počítačoch, tabletoch a terénnych zariadeniach)môžete znížiť spotrebu zdrojov úpravou troch parametrov:
 
-| Nastavenie | Štandardný režim | Edge/Compact režim |
-|------------|------------------|--------------------|
-| **Systémový prompt** | ~300 tokenov | ~80 tokenov |
+| Nastavenie | Štandardný režim | Edge/Kompaktný režim |
+|---------|--------------|-------------------|
+| **Systémová výzva** | ~300 tokenov | ~80 tokenov |
 | **Maximálny počet výstupných tokenov** | 1024 | 512 |
-| **Počet získaných chunkov (top-k)** | 5 | 3 |
+| **Vyhľadané bloky (top-k)** | 5 | 3 |
 
-Menej získaných chunkov znamená menej kontextu na spracovanie modelom, čo znižuje latenciu a pamäťové nároky. Kratší systémový prompt uvoľní viac miesta v kontextovom okne pre samotnú odpoveď. Tento kompromis je veľmi užitočný na zariadeniach, kde každý token kontextového okna má význam.
+Menej vyhľadaných blokov znamená menej kontextu na spracovanie pre model, čím sa znižuje latencia a tlak na pamäť. Kratšia systémová výzva uvoľní väčšiu časť kontextového okna pre samotnú odpoveď. Tento kompromis sa oplatí na zariadeniach, kde záleží na každom tokene kontextového okna.
 
-### Jeden model v pamäti
+### Jediný model v pamäti
 
-Jedno z najdôležitejších pravidiel pre on-device RAG: **držte v pamäti iba jeden model**. Ak používate embedding model na retrieval *a* jazykový model na generovanie, delíte si obmedzené NPU/RAM zdroje medzi dva modely. Ľahký retrieval (prekryv kľúčových slov, TF-IDF) toto úplne obchádza:
+Jedna z najdôležitejších zásad RAG priamo v zariadení: **ponechajte načítaný iba jeden model**. Ak na vyhľadávanie používate model vkladania *a* na generovanie jazykový model, rozdeľujete obmedzené zdroje NPU/a pamäte RAM medzi dva modely. Ľahké vyhľadávanie pomocou (prekrytia kľúčových slov alebo TF-IDF) tomu úplne predchádza:
 
-- Žiadny embedding model, ktorý by konkuroval LLM o pamäť
-- Rýchlejšie štartovanie - načítava sa iba jeden model
-- Predvídateľná spotreba pamäte - LLM dostane všetky dostupné zdroje
-- Funguje na zariadeniach s iba 8 GB RAM
+- Žiadny model vkladania nesúťaží s LLM o pamäť
+- Rýchlejšie studené spustenie – načítava sa iba jeden model
+- Predvídateľné využitie pamäte – LLM má k dispozícii všetky dostupné zdroje
+- Funguje aj na počítačoch s pamäťou RAM už od 8 GB
 
-### SQLite ako lokálne vektorové úložisko
+### SQLite ako lokálne úložisko vektorov
 
-Pre malé až stredné kolekcie dokumentov (stovky až nižšie tisíce chunkov) je **SQLite dostatočne rýchly** na brute-force kosínusové vyhľadávanie a nepridáva žiadnu infraštruktúru:
+Pri malých až stredne veľkých kolekciách dokumentov (od stoviek po niekoľko tisíc blokov), **je SQLite dostatočne rýchle** na vyhľadávanie kosínusovej podobnosti hrubou silou a nevyžaduje žiadnu infraštruktúru:
 
-- Jeden `.db` súbor na disku - žiadny server, žiadna konfigurácia
-- Dodáva sa so všetkými významnými runtime-ami (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
-- Ukladá chunks dokumentov spolu s TF-IDF vektormi v jednej tabuľke
-- Nie je potrebné Pinecone, Qdrant, Chroma alebo FAISS v tomto rozsahu
+- Jeden `.db` súbor na disku – bez serverového procesu a konfigurácie
+- Je súčasťou každého významného jazykového prostredia (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
+- Ukladá bloky dokumentov spolu s ich vektormi TF-IDF do jednej tabuľky
+- Na tomto rozsahu nepotrebujete Pinecone, Qdrant, Chroma ani FAISS
 
-### Zhrnutie výkonu
+### Súhrn výkonu
 
-Tieto dizajnové rozhodnutia spoločne umožňujú plynulý RAG na bežnom hardvéri:
+Tieto rozhodnutia pri návrhu spoločne zabezpečujú pohotový systém RAG na bežnom spotrebiteľskom hardvéri:
 
-| Metrika | Výkon na zariadení |
-|---------|--------------------|
-| **Latencia retrieval** | ~1 ms (TF-IDF) až ~5 ms (prekryv kľúčových slov) |
-| **Rýchlosť spracovania** | 20 dokumentov chunkovaných a indexovaných pod 1 sekundu |
-| **Počet modelov v pamäti** | 1 (len LLM, bez embedding modelu) |
-| **Veľkosť úložiska** | < 1 MB pre chunks + vektory v SQLite |
-| **Studený štart** | Načítanie jedného modelu, bez spúšťania embedding runtime |
-| **Hardvérové minimum** | 8 GB RAM, CPU len (bez potreby GPU) |
+| Metrika | Výkon v zariadení |
+|--------|----------------------|
+| **Latencia vyhľadávania** | ~1 ms (TF-IDF) až ~5 ms (prekrytie kľúčových slov) |
+| **Rýchlosť spracovania** | 20 dokumentov rozdelených na bloky a indexovaných za < 1 sekundu |
+| **Modely v pamäti** | 1 (Iba LLM – bez modelu vkladania) |
+| **Dodatočné úložisko** | < 1 MB pre bloky a vektory v SQLite |
+| **Studené spustenie** | Načítanie jediného modelu bez spúšťania prostredia modelu vkladania |
+| **Minimálne požiadavky na hardvér** | 8 GB RAM, iba procesor (bez potreby grafického procesora) |
 
-> **Kedy vylepšiť:** Ak škálujete na stovky dlhých dokumentov, zmiešaný obsah (tabuľky, kód, text) alebo potrebujete sémantické porozumenie dotazov, zvážte pridanie embedding modelu a prechod na vektorové vyhľadávanie. Pre väčšinu on-device prípadov použitia so zameranými dokumentmi prináša TF-IDF + SQLite vynikajúce výsledky s minimálnou spotrebou zdrojov.
-
----
-
-## Kľúčové koncepty
-
-| Koncept | Popis |
-|---------|-------|
-| **Retrieval** | Nájdenie relevantných dokumentov v znalostnej báze na základe používateľovho dotazu |
-| **Augmentation** | Vloženie získaných dokumentov do promptu ako kontext |
-| **Generation** | Model generuje odpoveď zakotvenú v poskytnutom kontexte |
-| **Chunkovanie** | Rozdelenie veľkých dokumentov na menšie, zamerané časti |
-| **Zakotvenie (Grounding)** | Obmedzenie modelu používať iba poskytnutý kontext (znižuje halucinácie) |
-| **Top-k** | Počet najrelevantnejších kúskov, ktoré sa získavajú |
+> **Kedy prejsť na výkonnejšie riešenie:** Ak rozšírite riešenie na stovky dlhých dokumentov, zmiešané typy obsahu (tabuľky, kód, prózu)alebo potrebujete sémantické porozumenie otázok, zvážte pridanie modelu vkladania a prechod na vyhľadávanie pomocou vektorovej podobnosti. Pre väčšinu prípadov používania priamo v zariadení s cielenými kolekciami dokumentov poskytujú TF-IDF a SQLite výborné výsledky pri minimálnej spotrebe zdrojov.
 
 ---
 
-## RAG v produkcii vs. tento kurz
+## Kľúčové pojmy
 
-| Aspekt | Tento kurz | Optimalizované on-device | Produkcia v cloude |
-|--------|------------|-------------------------|--------------------|
-| **Znalostná báza** | Zo zoznamu v pamäti | Súbory na disku, SQLite | Databáza, vyhľadávací index |
-| **Retrieval** | Prekryv kľúčových slov | TF-IDF + kosínusová podobnosť | Vektorové embeddingy + vyhľadávanie podľa podobnosti |
-| **Embeddingy** | Nie sú potrebné | Nie sú potrebné - TF-IDF vektory | Embedding model (lokálny alebo cloudový) |
-| **Vektorové úložisko** | Nie je potrebné | SQLite (jeden `.db` súbor) | FAISS, Chroma, Azure AI Search a pod. |
-| **Chunkovanie** | Manuálne | Pevné posuvné okno (~200 tokenov, 25 tokenov prekryv) | Sémantické alebo rekurzívne chunkovanie |
-| **Modely v pamäti** | 1 (LLM) | 1 (LLM) | 2+ (embedding + LLM) |
-| **Latencia vyhľadávania** | ~5 ms | ~1 ms | ~100–500 ms |
-| **Škálovanie** | 5 dokumentov | Stovky dokumentov | Milióny dokumentov |
+| Pojem | Opis |
+|---------|-------------|
+| **Vyhľadávanie** | Hľadanie relevantných dokumentov v znalostnej báze na základe otázky používateľa |
+| **Rozšírenie** | Vloženie vyhľadaných dokumentov do výzvy ako kontextu |
+| **Generovanie** | LLM vytvorí odpoveď podloženú poskytnutým kontextom |
+| **Delenie na bloky** | Rozdelenie veľkých dokumentov na menšie, tematicky zamerané časti |
+| **Ukotvenie** | Obmedzenie modelu na používanie výhradne poskytnutého kontextu (znižuje mieru halucinácií) |
+| **Top-k** | Počet najrelevantnejších blokov, ktoré sa majú vyhľadať |
 
-Vzory, ktoré sa tu naučíte (vyhľadávanie, dopĺňanie, generovanie), sú rovnaké v akejkoľvek škále. Metóda vyhľadávania sa zlepšuje, ale celková architektúra zostáva identická. Stredný stĺpec zobrazuje, čo je možné dosiahnuť priamo na zariadení pomocou ľahkých techník, často ideálny bod pre lokálne aplikácie, kde vymieňate cloudovú škálovateľnosť za súkromie, schopnosť fungovať offline a nulovú latenciu voči externým službám.
+---
+
+## RAG v produkcii v porovnaní s týmto laboratórnym cvičením
+
+| Aspekt | Toto laboratórne cvičenie | Optimalizované pre zariadenie | Produkčné cloudové riešenie |
+|--------|----------|--------------------|-----------------|
+| **Znalostná báza** | Zoznam v pamäti | Súbory na disku, SQLite | Databáza, vyhľadávací index |
+| **Vyhľadávanie** | Prekrytie kľúčových slov | TF-IDF + kosínusová podobnosť | Vektorové vkladania + vyhľadávanie podobnosti |
+| **Vkladania** | Nie sú potrebné | Nie sú potrebné – vektory TF-IDF | Model vkladania (lokálny alebo cloudový) |
+| **Vektorové úložisko** | Nie je potrebné | SQLite (jeden `.db` súbor) | FAISS, Chroma, Azure AI Search atď. |
+| **Delenie na bloky** | Manuálne | Posuvné okno s pevnou veľkosťou (~200 tokenov, prekrytie 25 tokenov) | Sémantické alebo rekurzívne delenie na bloky |
+| **Modely v pamäti** | 1 (LLM) | 1 (LLM) | 2+ (model vkladania + LLM) |
+| **Latencia vyhľadávania** | ~5 ms | ~1 ms | ~100 – 500 ms |
+| **Rozsah** | 5 dokumentov | Stovky dokumentov | Milióny dokumentov |
+
+Vzory, ktoré sa tu naučíte (načítať, rozšíriť, generovať) sú rovnaké bez ohľadu na rozsah. Metóda vyhľadávania sa zlepšuje, no celková architektúra zostáva rovnaká. Stredný stĺpec ukazuje, čo možno dosiahnuť priamo v zariadení pomocou ľahkých techník; často ide o ideálnu voľbu pre lokálne aplikácie, pri ktorých výmenou za súkromie, možnosť používania offline a nulovú latenciu pri komunikácii s externými službami obetujete škálovateľnosť cloudu.
 
 ---
 
 ## Kľúčové poznatky
 
-| Koncept | Čo ste sa naučili |
-|---------|-------------------|
-| Vzor RAG | Vyhľadať + Dopĺňať + Generovať: dajte modelu správny kontext a dokáže odpovedať na otázky o vašich dátach |
-| Na zariadení | Všetko beží lokálne bez cloudových API alebo predplatných vektorových databáz |
-| Inštrukcie na ukotvenie | Obmedzenia systémového promptu sú kľúčové na zabránenie halucinácií |
-| Prekrytie kľúčových slov | Jednoduchý, ale účinný východiskový bod pre vyhľadávanie |
-| TF-IDF + SQLite | Ľahká cesta na upgrade, ktorá udržiava vyhľadávanie pod 1 ms bez použitia modelu vkladania |
-| Jeden model v pamäti | Vyhnite sa načítavaniu modelu vkladania spolu s LLM na obmedzenom hardvéri |
-| Veľkosť kúskov | Približne 200 tokenov s prekrytím vyvažuje presnosť vyhľadávania a efektivitu kontextového okna |
-| Režim edge/kompaktný | Používajte menej kúskov a kratšie promptu pre veľmi obmedzené zariadenia |
-| Univerzálny vzor | Rovnaká architektúra RAG funguje pre akýkoľvek zdroj dát: dokumenty, databázy, API alebo wikipédie |
+| Pojem | Čo ste sa naučili |
+|---------|------------------|
+| Vzor RAG | Načítajte + rozšírte + generujte: poskytnite modelu správny kontext a bude vedieť odpovedať na otázky o vašich údajoch |
+| Priamo v zariadení | Všetko beží lokálne, bez cloudových rozhraní API a predplatného vektorovej databázy |
+| Pokyny na ukotvenie | Obmedzenia v systémovom pokyne sú kľúčové na predchádzanie halucináciám |
+| Prekrývanie kľúčových slov | Jednoduchý, ale účinný začiatok vyhľadávania |
+| TF-IDF + SQLite | Jednoduchá cesta k vylepšeniu, ktorá zachová latenciu vyhľadávania pod 1 ms bez modelu na vkladanie |
+| Jeden model v pamäti | Na zariadeniach s obmedzenými zdrojmi sa vyhnite súčasnému načítaniu modelu na vkladanie a LLM |
+| Veľkosť častí | Približne 200 tokenov s prekrytím predstavuje vyvážený pomer medzi presnosťou vyhľadávania a efektívnym využitím kontextového okna |
+| Okrajové zariadenia/kompaktný režim | Na zariadeniach s veľmi obmedzenými zdrojmi použite menej častí a kratšie výzvy |
+| Univerzálny vzor | Rovnaká architektúra RAG funguje s akýmkoľvek zdrojom údajov: dokumentmi, databázami, rozhraniami API či wiki |
 
-> **Chcete vidieť úplnú on-device RAG aplikáciu?** Pozrite si [Gas Field Local RAG](https://github.com/leestott/local-rag), produkčne štýlového offline RAG agenta postaveného s Foundry Local a Phi-3.5 Mini, ktorý demonštruje tieto optimalizačné vzory na reálnej množine dokumentov.
+> **Chcete si pozrieť kompletnú aplikáciu RAG fungujúcu priamo v zariadení?** Pozrite si [Gas Field Local RAG](https://github.com/leestott/local-rag), offline agenta RAG v produkčnom štýle vytvoreného pomocou Foundry Local a Phi-3.5 Mini, ktorý demonštruje tieto optimalizačné vzory na súbore dokumentov z reálneho sveta.
 
 ---
 
 ## Ďalšie kroky
 
-Pokračujte na [Časť 5: Budovanie AI agentov](part5-single-agents.md) a naučte sa, ako vytvárať inteligentných agentov s osobnosťami, inštrukciami a viackolovými konverzáciami pomocou Microsoft Agent Framework.
+Pokračujte na [Časť 5: Tvorba agentov AI](part5-single-agents.md) a zistite, ako vytvárať inteligentných agentov s personami, pokynmi a viackolovými konverzáciami pomocou Microsoft Agent Framework.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Vyhlásenie o zodpovednosti**:
+Tento dokument bol preložený pomocou AI prekladateľskej služby [Co-op Translator](https://github.com/Azure/co-op-translator). Hoci sa snažíme o presnosť, vezmite prosím na vedomie, že automatické preklady môžu obsahovať chyby alebo nepresnosti. Pôvodný dokument v jeho natívnom jazyku by mal byť považovaný za autoritatívny zdroj. Pre kritické informácie sa odporúča profesionálny ľudský preklad. Nie sme zodpovední za žiadne nedorozumenia alebo nesprávne interpretácie vyplývajúce z použitia tohto prekladu.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

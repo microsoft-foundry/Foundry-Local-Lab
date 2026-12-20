@@ -1,26 +1,26 @@
-# 1. rész: Kezdés a Foundry Local-lel
+# 1. rész: Ismerkedés a Foundry Locallal
 
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
 ## Mi az a Foundry Local?
 
-A [Foundry Local](https://foundrylocal.ai) lehetővé teszi, hogy nyílt forráskódú AI nyelvi modelleket **közvetlenül a számítógépeden futtass** – internetkapcsolat nélkül, felhőköltségek nélkül, és teljes adatvédelmet biztosítva. Így működik:
+[A Foundry Local](https://foundrylocal.ai) lehetővé teszi AI-modellek futtatását **közvetlenül a számítógépén**, Azure-előfizetés nélkül. A kezdeti modell- és végrehajtásszolgáltató-letöltésekhez internetkapcsolat szükséges; a beállítás után a következtetés helyben fut. A Foundry Local:
 
-- **Lehetővé teszi, hogy a modelleket helyben töltsd le és futtasd**, automatikus hardveroptimalizálással (GPU, CPU vagy NPU)
-- **OpenAI-kompatibilis API-t biztosít**, így ismerős SDK-kat és eszközöket használhatsz
-- **Nem igényel Azure előfizetést** vagy regisztrációt – csak telepítsd és kezdj építeni
+- **Modelleket tölt le és futtat helyben** automatikus hardveroptimalizálással (GPU-n, CPU-n vagy NPU-n)
+- **OpenAI-kompatibilis API-t biztosít** így ismerős SDK-kat és eszközöket használhat
+- **Nem igényel Azure-előfizetést** vagy regisztrációt – csak telepítse, és kezdje el a fejlesztést
 
-Gondolj rá úgy, mint a saját privát AI-dra, amely teljes egészében a gépeden fut.
+Gondoljon rá úgy, mint egy saját, teljes egészében a gépén futó, privát AI-ra.
 
 ## Tanulási célok
 
-A labor végére képes leszel:
+A labor végére képes lesz:
 
-- Telepíteni a Foundry Local CLI-t az operációs rendszereden
-- Megérteni, mik azok a modell aliasok és hogyan működnek
-- Letölteni és futtatni az első helyi AI modellt
-- Parancssorból chat üzenetet küldeni egy helyi modellnek
-- Megérteni a helyi és a felhőalapú AI modellek közötti különbséget
+- Telepíteni a Foundry Local CLI-t az operációs rendszerére
+- Megérteni, mik azok a modellaliasok, és hogyan működnek
+- Letölteni és futtatni az első helyi AI-modelljét
+- Parancssorból csevegőüzenetet küldeni egy helyi modellnek
+- Megérteni a helyi és a felhőben üzemeltetett AI-modellek közötti különbséget
 
 ---
 
@@ -30,15 +30,14 @@ A labor végére képes leszel:
 
 | Követelmény | Minimum | Ajánlott |
 |-------------|---------|-------------|
-| **RAM** | 8 GB | 16 GB |
-| **Lemezterület** | 5 GB (modellekhez) | 10 GB |
-| **CPU** | 4 mag | 8+ mag |
-| **GPU** | Opcionális | NVIDIA CUDA 11.8+ támogatással |
-| **Operációs rendszer** | Windows 10/11 (x64/ARM), Windows Server 2025, macOS 13+ | - |
+| **RAM** | Modelltől függ | A műhelypéldákhoz legalább 8 GB |
+| **Lemezterület** | A modelltől és a végrehajtásszolgáltatótól függ | 10 GB szabad hely a műhely letöltéseihez |
+| **CPU / GPU / NPU** | Támogatott eszköz és végrehajtásszolgáltató | Tekintse meg a [hardverre vonatkozó útmutatót](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli#execution-providers) az eszközéhez |
+| **Operációs rendszer** | Windows, macOS Apple silicon rendszerű eszközökön vagy támogatott Linux | Lásd a [platforminformációkat](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported) |
 
-> **Megjegyzés:** A Foundry Local automatikusan kiválasztja a legjobb modellváltozatot a hardveredhez. Ha NVIDIA GPU-d van, CUDA gyorsítást használ. Ha Qualcomm NPU-d van, azt veszi igénybe. Egyébként egy optimalizált CPU változatra tér át.
+> **Megjegyzés:** Az alias kiválasztja a hardveréhez elérhető változatot. Az elérhető CPU-, GPU- és NPU-szolgáltatók az eszköztől, az illesztőprogramoktól és a modelltől függenek.
 
-### Foundry Local CLI telepítése
+### A Foundry Local CLI telepítése
 
 **Windows** (PowerShell):
 ```powershell
@@ -51,9 +50,9 @@ brew tap microsoft/foundrylocal
 brew install foundrylocal
 ```
 
-> **Megjegyzés:** A Foundry Local jelenleg csak Windows és macOS rendszereket támogat. Linux jelenleg nem támogatott.
+**Linux:** A Linuxhoz elérhető csomagokról és a platformkövetelményekről lásd a [Foundry Local kiadásait](https://github.com/microsoft/Foundry-Local/releases) .
 
-Ellenőrizd a telepítést:
+Ellenőrizze a telepítést:
 ```bash
 foundry --version
 ```
@@ -62,91 +61,87 @@ foundry --version
 
 ## Laborfeladatok
 
-### 1. feladat: Elérhető modellek felfedezése
+### 1. feladat: Az elérhető modellek áttekintése
 
-A Foundry Local tartalmaz egy előre optimalizált nyílt forráskódú modellek katalógusát. Sorold fel őket:
+A Foundry Local előre optimalizált, nyílt forráskódú modellek katalógusát tartalmazza. Listázza ki őket:
 
 ```bash
 foundry model list
 ```
 
-Ilyen modelleket fogsz látni:
-- `phi-3.5-mini` – a Microsoft 3,8 milliárd paraméteres modellje (gyors, jó minőségű)
-- `phi-4-mini` – Újabb, képzettebb Phi modell
-- `phi-4-mini-reasoning` – Phi modell láncolt gondolkodással (`<think>` címkékkel)
-- `phi-4` – a Microsoft legnagyobb Phi modellje (10,4 GB)
-- `qwen2.5-0.5b` – Nagyon kicsi és gyors (alkalmas kevés erőforrású eszközökre)
-- `qwen2.5-7b` – Erős általános célú modell eszközhívási támogatással
-- `qwen2.5-coder-7b` – Kódgenerálásra optimalizálva
-- `deepseek-r1-7b` – Erős gondolkodási modell
-- `gpt-oss-20b` – Nagy nyílt forráskódú modell (MIT licencia, 12,5 GB)
-- `whisper-base` – Beszéd szöveggé alakítása (383 MB)
-- `whisper-large-v3-turbo` – Nagy pontosságú átirat (9 GB)
+A katalógus csevegőmodelleket is tartalmaz, például `phi-3.5-mini`, `phi-4-mini`, `qwen2.5-0.5b` és `qwen3-0.6b`, valamint beszédmodelleket, például `whisper-base` és `whisper-large-v3-turbo`. Az elérhetőség, a letöltési méret és a támogatott funkciók modellenként és változatonként eltérnek. Az aktuális katalógus megtekintéséhez használja a `foundry model info <alias>` és a `foundry model list --variants` parancsot.
 
-> **Mi az a modell alias?** Az olyan aliasok, mint a `phi-3.5-mini`, gyorsgombok. Ha egy alias-t használsz, a Foundry Local automatikusan letölti a hardveredhez legalkalmasabb változatot (CUDA-t NVIDIA GPU-knak, CPU-optimalizáltat másoknak). Nem kell aggódnod, melyiket válaszd.
+> **Mi az a modellalias?** Az olyan alias, mint a `phi-3.5-mini` rövid modellnév. A Foundry Local kiválasztja a hardveréhez elérhető változatot; ha egy adott eszközhöz tartozó változatra van szüksége, adja meg a változat azonosítóját.
 
-### 2. feladat: Első modell futtatása
+### 2. feladat: Az első modell futtatása
 
-Töltsd le és kezdd el a csevegést egy modellel interaktívan:
+Töltsön le egy modellt, majd kezdjen el vele interaktívan csevegni:
 
 ```bash
-foundry model run phi-3.5-mini
+foundry run phi-3.5-mini
 ```
 
-Első futtatáskor a Foundry Local:
-1. Felismeri a hardveredet
-2. Letölti az optimális modellváltozatot (ez eltarthat pár percig)
+Amikor ezt először futtatja, a Foundry Local a következőket teszi:
+1. Felismeri a hardvert
+2. Letölti az optimális modellváltozatot (ez néhány percig tarthat)
 3. Betölti a modellt a memóriába
-4. Elindít egy interaktív chat munkamenetet
+4. Interaktív csevegést indít
 
-Próbálj meg tőle kérdéseket kérdezni:
+Próbáljon meg feltenni neki néhány kérdést:
 ```
 You: What is the golden ratio?
 You: Can you explain it as if I were 10 years old?
 You: Write a haiku about mathematics
 ```
 
-A kilépéshez írd be, hogy `exit` vagy nyomd meg a `Ctrl+C`-t.
+A kilépéshez írja be, hogy `exit` vagy nyomja meg a `Ctrl+C` billentyűt.
 
 ### 3. feladat: Modell előzetes letöltése
 
-Ha modellt csak le szeretnél tölteni, chat indítása nélkül:
+Ha csevegés indítása nélkül szeretne letölteni egy modellt:
 
 ```bash
 foundry model download phi-3.5-mini
 ```
 
-Ellenőrizd mely modellek vannak már letöltve a gépeden:
+Ellenőrizze, hogy mely modellek vannak már letöltve a gépére:
 
 ```bash
 foundry cache list
 ```
 
-### 4. feladat: Értsd meg az architektúrát
+### 4. feladat: Az architektúra megértése
 
-A Foundry Local **helyi HTTP szolgáltatásként** fut, amely OpenAI-kompatibilis REST API-t kínál. Ez azt jelenti:
+Az SDK az alkalmazásában is futtathat következtetést, vagy opcionálisan elérhetővé tehet egy **helyi HTTP-szolgáltatást** OpenAI-kompatibilis REST API-val. A műhely szolgáltatásalapú példáihoz:
 
-1. A szolgáltatás egy **dinamikus porton** indul (minden alkalommal más port)
-2. Az SDK-t használod az aktuális végpont URL-jének lekérdezésére
-3. **Bármilyen** OpenAI-kompatibilis kliens könyvtárat használhatsz a kommunikációhoz
+1. Indítsa el a helyi szolgáltatást, ha a kliensnek HTTP-hozzáférésre van szüksége.
+2. A port feltételezése helyett derítse ki a végpontját. Használja a `foundry server status` parancsot a CLI-szolgáltatáshoz, vagy az SDK által kezelt szolgáltatás végpontadatait.
+3. Kompatibilis ügyfélkönyvtárral küldjön kéréseket erre a végpontra.
 
-![Foundry Local Architecture](../../../translated_images/hu/part1-architecture.f6887b84d23f9e1d.webp)
+![A Foundry Local architektúrája](../../../translated_images/hu/part1-architecture.f6887b84d23f9e1d.webp)
 
-> **Fontos:** A Foundry Local minden induláskor **dinamikus portot** kap. Soha ne kódolj be fix portszámot, pl. `localhost:5272`. Mindig az SDK-val kérdezd le az aktuális URL-t (pl. `manager.endpoint` Pythonban vagy `manager.urls[0]` JavaScriptben).
+> **Fontos:** A helyi szolgáltatás dinamikus vagy konfigurált portot is használhat. Kérések küldése előtt ellenőrizze az aktuális végpontját; ne feltételezze, hogy a példában szereplő port megegyezik a gépén használttal.
 
 ---
 
-## Főbb tanulságok
+## Legfontosabb tudnivalók
 
-| Fogalom | Amit megtanultál |
+| Fogalom | A tanultak |
 |---------|------------------|
-| Eszközön futó AI | A Foundry Local modelleket teljes egészében az eszközödön futtat, felhő, API kulcsok és költségek nélkül |
-| Modell aliasok | Az olyan aliasok, mint a `phi-3.5-mini`, automatikusan a hardveredhez legjobb modellváltozatot választják |
-| Dinamikus portok | A szolgáltatás dinamikus porton fut; az SDK-val kérdezd le mindig a végpontot |
-| CLI és SDK | A modellekkel CLI-n (`foundry model run`) vagy programozottan az SDK-n keresztül is kommunikálhatsz |
+| Eszközön futó AI | A következtetés az eszközén fut; a kezdeti modell- és szolgáltatóletöltésekhez internetkapcsolat szükséges |
+| Modellaliasok | Az olyan aliasok, mint a `phi-3.5-mini` automatikusan kiválasztják a hardveréhez legmegfelelőbb változatot |
+| Szolgáltatási portok | Port feltételezése helyett ellenőrizze a szolgáltatás végpontját |
+| CLI és SDK | Használja a CLI-t (`foundry run`) vagy az SDK-t; az SDK HTTP-szolgáltatása nem kötelező |
 
 ---
 
 ## Következő lépések
 
-Folytasd a [2. részt: Foundry Local SDK mélyreható bemutató](part2-foundry-local-sdk.md)-t, hogy profi legyél az SDK API kezelésében modellek, szolgáltatások és cache programozott kezeléséhez.
+Folytassa a [2. rész: A Foundry Local SDK részletes bemutatása](part2-foundry-local-sdk.md) résszel, hogy elsajátítsa a modellek, szolgáltatások és gyorsítótárazás programozott kezelésére szolgáló SDK API használatát.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Jogi nyilatkozat**:
+Ez a dokumentum az AI fordítási szolgáltatás, a [Co-op Translator](https://github.com/Azure/co-op-translator) segítségével készült. Bár az pontosságra törekszünk, kérjük, vegye figyelembe, hogy az automatikus fordítások hibákat vagy pontatlanságokat tartalmazhatnak. Az eredeti dokumentum az anyanyelvén tekintendő hiteles forrásnak. Fontos információk esetén professzionális emberi fordítást javasolunk. Nem vállalunk felelősséget semmilyen félreértésért vagy téves értelmezésért, amely ebből a fordításból ered.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

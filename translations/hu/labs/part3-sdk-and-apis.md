@@ -2,69 +2,66 @@
 
 # 3. rész: A Foundry Local SDK használata az OpenAI-val
 
+> **Cél:** Csatlakozzon egy helyi modellhez, és figyelje meg a streamelt választ.
+
 ## Áttekintés
 
-Az 1. részben interaktívan futtattad a modelleket a Foundry Local CLI segítségével. A 2. részben felfedezted az SDK teljes API felületét. Most megtanulod, hogyan integráld a **Foundry Local-ot az alkalmazásaidba** az SDK és az OpenAI-kompatibilis API használatával.
+A 2. részben megismerte, hogyan készíti elő a modellt a Foundry Local SDK. Ebben a laborban egy natív munkameneten vagy egy OpenAI-kompatibilis ügyfélen keresztül tehet fel neki kérdést.
 
-A Foundry Local három nyelvhez biztosít SDK-kat. Válaszd azt, amelyik a legkényelmesebb számodra – a koncepciók mindhárom nyelven azonosak.
+Az SDK kezeli a **vezérlősíkot**: a modell megkeresését, letöltését és betöltését. Az **adatsíkhoz**, egy OpenAI-ügyfél csevegési kérést küldhet az opcionális helyi webszolgáltatásnak, míg egy natív munkamenet a folyamaton belül fut. Válassza a Pythont, a JavaScriptet vagy a C#.
+
+![SDK-architektúra](../../../translated_images/hu/part3-sdk-architecture.9925e51f20a277e5.webp)
 
 ## Tanulási célok
 
-A labornak a végére képes leszel:
+A labor végére képes lesz a következőkre:
 
-- Telepíteni a Foundry Local SDK-t a választott nyelvedhez (Python, JavaScript vagy C#)
-- Inicializálni a `FoundryLocalManager`-t a szolgáltatás indításához, a cache ellenőrzéséhez, modell letöltéséhez és betöltéséhez
-- Kapcsolódni a helyi modellhez az OpenAI SDK-val
-- Chat befejezéseket küldeni és kezelni a streaming válaszokat
-- Megérteni a dinamikus port architektúrát
+- Modell előkészítése a Foundry Local SDK-val.
+- Az opcionális webszolgáltatás és helyi URL-címének ismertetése.
+- Csevegésbefejezési kérés küldése natív munkamenettel vagy OpenAI SDK-ügyféllel.
+- Annak elmagyarázása, miben különbözik a streamelés a teljes válasz fogadásától.
+- A folyamaton belüli natív csevegés és az OpenAI-kompatibilis HTTP összehasonlítása.
 
 ---
 
 ## Előfeltételek
 
-Először fejezd be a [1. rész: Első lépések a Foundry Local-lal](part1-getting-started.md) és a [2. rész: Foundry Local SDK Mélyreható](part2-foundry-local-sdk.md) anyagokat.
+Végezze el az [1. rész](part1-getting-started.md) és a [2. rész](part2-foundry-local-sdk.md)feladatait. Telepítse a Python 3.11–3.14-et, a Node.js 22-es vagy újabb verzióját, illetve a .NET 10 SDK-t a választott technológiai ág szerint. A Python-verziótartomány a műhely követelményeiben szereplő Agent Framework-függőséget is támogatja.
 
-Telepítsd **egyiket** az alábbi nyelvi futtatókörnyezetek közül:
-- **Python 3.9+** - [python.org/downloads](https://www.python.org/downloads/)
-- **Node.js 18+** - [nodejs.org](https://nodejs.org/)
-- **.NET 9.0+** - [dot.net/download](https://dotnet.microsoft.com/download)
+A C# projekt .NET 10-re készül. Lásd a [.NET életciklusát](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
 
----
-
-## Koncepció: Hogyan működik az SDK
-
-A Foundry Local SDK kezeli a **vezérlő síkot** (a szolgáltatás indítása, modellek letöltése), míg az OpenAI SDK a **adat síkot** (promptok küldése, válaszok fogadása).
-
-![SDK Architecture](../../../translated_images/hu/part3-sdk-architecture.9925e51f20a277e5.webp)
+Az első csomag- és modellletöltésekhez internetkapcsolatra lesz szüksége. A modell-elérhetőség és a hardvertámogatás eltérő lehet; használja a `foundry model list` lehetőséget az eszközén elérhető aliasok megtekintéséhez.
 
 ---
 
 ## Laborfeladatok
 
-### Feladat 1: Állítsd be a környezetedet
+### 1. gyakorlat: A környezet beállítása
+
+A választott mintához mellékelt függőségi jegyzékfájlt használja. Így a telepített API és a minta összhangban marad, ahelyett, hogy különböző SDK-generációkat keverne.
 
 <details>
 <summary><b>🐍 Python</b></summary>
 
-```bash
+A tárház gyökeréből hozzon létre és aktiváljon egy virtuális környezetet:
+
+```powershell
 cd python
-python -m venv venv
-
-# Aktiváld a virtuális környezetet:
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# Windows (Parancssor):
-venv\Scripts\activate.bat
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-A `requirements.txt` telepíti:
-- `foundry-local-sdk` - A Foundry Local SDK (importálva `foundry_local` néven)
-- `openai` - Az OpenAI Python SDK
-- `agent-framework` - Microsoft Agent Framework (későbbi részekben használatos)
+macOS vagy Linux rendszeren:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Az aktuális Foundry-csomag neve `foundry-local-sdk`importálása pedig így történik: `foundry_local_sdk`; `openai` biztosítja az ügyfelet. A régi `foundry_local` importálás és a `FoundryLocalManager(alias)` bootstrap régi API-k. Lásd az [áttelepítési útmutatót](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -76,9 +73,7 @@ cd javascript
 npm install
 ```
 
-A `package.json` telepíti:
-- `foundry-local-sdk` - A Foundry Local SDK
-- `openai` - Az OpenAI Node.js SDK
+A projekt ezeket telepíti: `foundry-local-sdk` és `openai`. A `package.json` határozza meg az SDK verzióját: ellenőrizze, mielőtt egy másik kiadás példáját használná.
 
 </details>
 
@@ -91,443 +86,108 @@ dotnet restore
 dotnet build
 ```
 
-A `csharp.csproj` használja:
-- `Microsoft.AI.Foundry.Local` - A Foundry Local SDK (NuGet)
-- `OpenAI` - Az OpenAI C# SDK (NuGet)
-
-> **Projekt struktúra:** A C# projekt `Program.cs` fájlja egy parancssori routert használ, amely különálló példafájlokra irányítja a vezérlést. Futtasd a `dotnet run chat` (vagy csak `dotnet run`) parancsot ehhez a részhez. Más részekhez használd a `dotnet run rag`, `dotnet run agent`, illetve `dotnet run multi` parancsokat.
+A projekt a Foundry Local és az OpenAI NuGet-csomagjait használja. Új projekthez használja a [jelenlegi SDK-projektkonfigurációt](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) és a platformra jellemző végrehajtásszolgáltatóra vonatkozó útmutatást. A `0.9.x` WinML-csomagra hivatkozó régebbi projektfájlok elavultak; áttelepítés nélkül ne kombinálja beállításaikat az aktuális SDK-utasításokkal.
 
 </details>
 
----
+### 2. gyakorlat: Streamelt csevegésbefejezés futtatása
 
-### Feladat 2: Alapvető chat befejezés
+Nyissa meg a választott technológiai ághoz tartozó teljes mintát, és futtatás előtt kövesse végig ezeket a lépéseket:
 
-Nyisd meg az alap chat példát a választott nyelven és nézd át a kódot. Minden szkript ugyanazt a háromlépéses folyamatot követi:
-
-1. **Indítsd el a szolgáltatást** - `FoundryLocalManager` elindítja a Foundry Local futtatókörnyezetet
-2. **Töltsd le és töltsd be a modellt** - ellenőrizd a cache-t, ha kell, töltsd le, majd töltsd be memóriába
-3. **Hozz létre egy OpenAI klienst** - csatlakozz a helyi végponthoz, és küldj streaming chat befejezést
+1. **Inicializálja a kezelőt** és kérjen le egy modellt az aliasa alapján a katalógusából.
+2. **Töltse le és töltse be a modellt** hogy készen álljon a következtetésre.
+3. **Válassza ki a kérés útvonalát:** A Python és a C# a helyi webszolgáltatást és egy OpenAI-ügyfelet használ. A JavaScript natív `ChatSession`munkamenetet hoz létre, ezért nem indítja el a webszolgáltatást.
+4. **Küldjön csevegésbefejezési kérést** a betöltött modellel. Írja ki az egyes szövegrészeket, amint megérkeznek, majd végezze el a takarítást.
 
 <details>
-<summary><b>🐍 Python - <code>python/foundry-local.py</code></b></summary>
+<summary><b>🐍 Python – <code>python/foundry-local.py</code></b></summary>
 
-```python
-import sys
-import openai
-from foundry_local import FoundryLocalManager
+Olvassa el, [`foundry-local.py`](../../../python/foundry-local.py)majd futtassa a `python` könyvtárból:
 
-alias = "phi-3.5-mini"
-
-# 1. lépés: Hozzon létre egy FoundryLocalManager-t és indítsa el a szolgáltatást
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 2. lépés: Ellenőrizze, hogy a modell már le van-e töltve
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(alias)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if is_cached:
-    print(f"Model already downloaded: {alias}")
-else:
-    print(f"Downloading model: {alias} (this may take several minutes)...")
-    manager.download_model(alias)
-    print(f"Download complete: {alias}")
-
-# 3. lépés: Töltse be a modellt a memóriába
-print(f"Loading model: {alias}...")
-manager.load_model(alias)
-
-# Hozzon létre egy OpenAI klienst, amely a HELYI Foundry szolgáltatásra mutat
-client = openai.OpenAI(
-    base_url=manager.endpoint,   # Dinamikus port - soha ne kódolja be keményen!
-    api_key=manager.api_key
-)
-
-# Generáljon egy folyamatos chat befejezést
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-**Futtasd a következővel:**
 ```bash
 python foundry-local.py
 ```
 
+Keresse a következőket: `Configuration`, `FoundryLocalManager.initialize`, `manager.catalog.get_model`, valamint `model.download()` / `model.load()`. A `manager.start_web_service()`után a minta az OpenAI alap-URL-címét a következőből állítja össze: `manager.urls[0]`. Az API-kulcs helyőrző érték ehhez a helyi végponthoz.
+
 </details>
 
 <details>
-<summary><b>📘 JavaScript - <code>javascript/foundry-local.mjs</code></b></summary>
+<summary><b>📘 JavaScript – <code>javascript/foundry-local.mjs</code></b></summary>
 
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
+Olvassa el, [`foundry-local.mjs`](../../../javascript/foundry-local.mjs)majd futtassa a `javascript` könyvtárból:
 
-const alias = "phi-3.5-mini";
-
-// 1. lépés: Indítsa el a Foundry Local szolgáltatást
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// 2. lépés: Ellenőrizze, hogy a modell már le van-e töltve
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (model.isCached) {
-  console.log(`Model already downloaded: ${alias}`);
-} else {
-  console.log(`Downloading model: ${alias} (this may take several minutes)...`);
-  await model.download();
-  console.log(`Download complete: ${alias}`);
-}
-
-// 3. lépés: Töltse be a modellt a memóriába
-console.log(`Loading model: ${alias}...`);
-await model.load();
-console.log(`Model loaded: ${model.id}`);
-
-// Hozzon létre egy OpenAI klienst, amely a helyi Foundry szolgáltatásra mutat
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",   // Dinamikus port - soha ne kódolja be szilárdan!
-  apiKey: "foundry-local",
-});
-
-// Streaming chat befejezést generál
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-**Futtasd a következővel:**
 ```bash
 node foundry-local.mjs
 ```
+
+A kezelő a `FoundryLocalManager.create()`visszatérési értéke. A minta a `manager.catalog`segítségével kér le és tölt be egy modellt, majd létrehoz egy `ChatSession` és egy `Request`objektumot. A `for await` ciklus kiírja a `processStreamingRequest()`szövegelemeit. A munkamenet, a modell és a kezelő felszabadítása a `finally`.
 
 </details>
 
 <details>
 <summary><b>💜 C# - <code>csharp/BasicChat.cs</code></b></summary>
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
+Olvassa el. [`BasicChat.cs`](../../../csharp/BasicChat.cs)A tárház útválasztója ezt a mintát a `csharp` könyvtárból futtatja:
 
-var alias = "phi-3.5-mini";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// Step 3: Check if the model is already downloaded
-var isCached = await model.IsCachedAsync(default);
-
-if (isCached)
-{
-    Console.WriteLine($"Model already downloaded: {alias}");
-}
-else
-{
-    Console.WriteLine($"Downloading model: {alias} (this may take several minutes)...");
-    await model.DownloadAsync(null, default);
-    Console.WriteLine($"Download complete: {alias}");
-}
-
-// Step 4: Load the model into memory
-Console.WriteLine($"Loading model: {alias}...");
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-Console.WriteLine($"Endpoint: {manager.Urls[0]}");
-
-// Create OpenAI client pointing to the LOCAL Foundry service
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")  // Dynamic port - never hardcode!
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Stream a chat completion
-var completionUpdates = chatClient.CompleteChatStreaming("What is the golden ratio?");
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-**Futtasd a következővel:**
 ```bash
 dotnet run chat
 ```
 
+Kövesse végig a `CreateAsync`lépést, a katalógusban való keresést, a letöltést és betöltést, majd az OpenAI `ChatClient` hívást. Egy másik aktuális példáért tekintse meg a [hivatalos C# webkiszolgáló-mintát](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server).
+
 </details>
+
+Egy, az aranymetszésről szóló kérdésre adott választ kell látnia. A pontos megfogalmazás eltérhet. Az első futtatáskor a modell vagy a végrehajtásszolgáltatók letöltése időbe telhet; ha egy alias nem érhető el, válasszon másik csevegőmodellt a katalógusból.
+
+> **Hibaelhárítás:** Ha az OpenAI-ügyfél nem tud csatlakozni, ellenőrizze, hogy a webszolgáltatás elindult-e az URL-cím beolvasása előtt, és hogy az ügyfél ezt az URL-címet használja-e a következővel: `/v1`. Ne helyettesítse egy találomra választott porttal. Az aktuális beállításokat és a szolgáltatók regisztrációját vesse össze a [hivatalos integrációs példákkal](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
+
+Windows rendszeren, ha az átirányított Python-kimenet a következő hibát váltja ki: `UnicodeEncodeError`, állítsa be a `$env:PYTHONIOENCODING = "utf-8"` értéket a PowerShellben a minta futtatása előtt. A modell válaszai tartalmazhatnak az alapértelmezett terminálkódoláson kívüli karaktereket.
+
+### 3. gyakorlat: Kísérletezés az utasításokkal
+
+Ha már fut a minta, egyszerre csak egy dolgot változtasson meg, és hasonlítsa össze az eredményeket:
+
+1. Változtassa meg a felhasználói kérdést. Milyen információra van szüksége a modellnek a válaszadáshoz?
+2. Adjon hozzá egy rendszerüzenetet az asszisztens szerepének leírására, majd hagyja változatlanul a felhasználói kérdést.
+3. Próbáljon ki egy nem streamelt befejezést: az ügyfél a teljes választ adja vissza, nem pedig menet közben írja ki a részeket. Kövesse az [integrációs útmutatót](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) a nyelvéhez és a telepített SDK-hoz.
+4. Változtassa meg az aliast egy másik elérhető csevegőmodellre. Ne csak a letöltési méretet, hanem a válaszidőt és a minőséget is hasonlítsa össze.
+
+Az alias a katalógusban való kereséshez használt rövid név; a `model.id` azonosítja a kiválasztott változatot. A HTTP-ügyfelek ezt az azonosítót használják a kéréseikben, míg a JavaScript natív munkamenete a modellobjektumból jön létre.
+
+### 4. gyakorlat: Natív csevegés kipróbálása
+
+A Python- és C# fenti példái helyi HTTP-végpontot használnak. A JavaScript-példa natív csevegést használ, amely a folyamaton belül fut, és nem igényli a végpont elindítását. Ez akkor hasznos, ha az alkalmazásnak nincs szüksége külső HTTP-ügyfélre.
+
+Az API-k SDK-generációnként eltérnek. A JavaScript 2.5.0-s csomagja támogatja a `ChatSession`használatát; a régebbi közvetlen `ChatClient` elavult. A [natív csevegési útmutató](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) bemutatja a natív munkameneteket. Használja az Ön által választott API-hoz tartozó teljes példát és függőségi verziókat.
 
 ---
 
-### Feladat 3: Kísérletezz a promptokkal
+## Fő tanulságok
 
-Miután az alap példád fut, próbáld meg módosítani a kódot:
+| Fogalom | A tanultak |
+|---------|------------------|
+| Vezérlősík | A Foundry Local előkészíti és kezeli a modellt. |
+| Adatsík | A következtetési ügyfél elküldi az utasítást, és megkapja a választ. |
+| Dinamikus végpont | Indítás után olvassa be a szolgáltatás URL-címét, és használja a következővel: `/v1`. |
+| Streamelés | A válasz egyetlen teljes üzenet helyett részenként érkezik. |
+| Kompatibilitás | A Foundry Local támogatja az OpenAI-kompatibilis felületeket; az egyes funkciók és modellek eltérhetnek. |
+| Natív csevegés | A folyamaton belüli következtetés a helyi HTTP-ügyfél alternatívája. |
 
-1. **Változtasd meg a felhasználói üzenetet** - próbálj ki különböző kérdéseket
-2. **Adj hozzá egy rendszer promptot** - adj személyiséget a modellnek
-3. **Kapcsold ki a streaminget** - állítsd `stream=False`-ra és egyszerre nyomtasd ki a teljes választ
-4. **Próbálj ki más modellt** - változtasd meg az alias-t `phi-3.5-mini`-ről egy másik modellre a `foundry model list` alapján
+## Források
 
-<details>
-<summary><b>🐍 Python</b></summary>
-
-```python
-# Adj hozzá egy rendszerüzenetet - adj a modellnek egy személyiséget:
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[
-        {"role": "system", "content": "You are a pirate. Answer everything in pirate speak."},
-        {"role": "user", "content": "What is the golden ratio?"}
-    ],
-    stream=True,
-)
-
-# Vagy kapcsold ki a folyamatos adatátvitelt:
-response = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=False,
-)
-print(response.choices[0].message.content)
-```
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript</b></summary>
-
-```javascript
-// Adj hozzá egy rendszerüzenetet - adj a modellnek egy személyiséget:
-const stream = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [
-    { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-    { role: "user", content: "What is the golden ratio?" },
-  ],
-  stream: true,
-});
-
-// Vagy kapcsold ki a folyamatos adatfolyamot:
-const response = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: false,
-});
-console.log(response.choices[0].message.content);
-```
-
-</details>
-
-<details>
-<summary><b>💜 C#</b></summary>
-
-```csharp
-// Add a system prompt - give the model a persona:
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a pirate. Answer everything in pirate speak."),
-        new UserChatMessage("What is the golden ratio?")
-    }
-);
-
-// Or turn off streaming:
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
----
-
-### SDK Metódus Referencia
-
-<details>
-<summary><b>🐍 Python SDK Metódusok</b></summary>
-
-| Metódus | Funkció |
-|--------|---------|
-| `FoundryLocalManager()` | Kezelő létrehozása |
-| `manager.start_service()` | Foundry Local szolgáltatás indítása |
-| `manager.list_cached_models()` | A készülékre letöltött modellek listázása |
-| `manager.get_model_info(alias)` | Modell azonosító és metaadatok lekérése |
-| `manager.download_model(alias, progress_callback=fn)` | Modell letöltése opcionális folyamatjelzővel |
-| `manager.load_model(alias)` | Modell betöltése memóriába |
-| `manager.endpoint` | A dinamikus végpont URL lekérése |
-| `manager.api_key` | API kulcs lekérése (helyi esetben helyőrző) |
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript SDK Metódusok</b></summary>
-
-| Metódus | Funkció |
-|--------|---------|
-| `FoundryLocalManager.create({ appName })` | Kezelő létrehozása |
-| `FoundryLocalManager.instance` | Singleton kezelő elérése |
-| `await manager.startWebService()` | Foundry Local szolgáltatás indítása |
-| `await manager.catalog.getModel(alias)` | Modell lekérése a katalógusból |
-| `model.isCached` | Ellenőrzés, hogy a modell le van-e töltve |
-| `await model.download()` | Modell letöltése |
-| `await model.load()` | Modell betöltése memóriába |
-| `model.id` | Modell azonosító lekérése OpenAI API hívásokhoz |
-| `manager.urls[0] + "/v1"` | Dinamikus végpont URL lekérése |
-| `"foundry-local"` | API kulcs (helyi esetben helyőrző) |
-
-</details>
-
-<details>
-<summary><b>💜 C# SDK Metódusok</b></summary>
-
-| Metódus | Funkció |
-|--------|---------|
-| `FoundryLocalManager.CreateAsync(config)` | Kezelő létrehozása és inicializálása |
-| `manager.StartWebServiceAsync()` | Foundry Local webszolgáltatás indítása |
-| `manager.GetCatalogAsync()` | Modell katalógus lekérése |
-| `catalog.ListModelsAsync()` | Elérhető modellek listázása |
-| `catalog.GetModelAsync(alias)` | Egy adott modell lekérése alias alapján |
-| `model.IsCachedAsync()` | Ellenőrzés, hogy a modell le van-e töltve |
-| `model.DownloadAsync()` | Modell letöltése |
-| `model.LoadAsync()` | Modell betöltése memóriába |
-| `manager.Urls[0]` | Dinamikus végpont URL lekérése |
-| `new ApiKeyCredential("foundry-local")` | API kulcs tanúsítvány helyi használathoz |
-
-</details>
-
----
-
-### Feladat 4: Natív ChatClient használata (Alternatíva az OpenAI SDK helyett)
-
-A 2. és 3. feladatban az OpenAI SDK-val végeztél chat befejezéseket. A JavaScript és C# SDK-k natív **ChatClient**-et is biztosítanak, amely teljesen kiváltja az OpenAI SDK szükségességét.
-
-<details>
-<summary><b>📘 JavaScript - <code>model.createChatClient()</code></b></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel(alias);
-if (!model.isCached) await model.download();
-await model.load();
-
-// Nem szükséges OpenAI import — közvetlenül a modelltől kapj egy klienst
-const chatClient = model.createChatClient();
-
-// Nem folyamatos kimenet
-const response = await chatClient.completeChat([
-  { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// Folyamatos kimenet (callback mintát használ)
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "What is the golden ratio?" }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
-    }
-  }
-);
-console.log();
-```
-
-> **Megjegyzés:** A ChatClient `completeStreamingChat()` metódusa **callback** mintát használ, nem aszinkron iterátort. Második paraméterként adj meg egy függvényt.
-
-</details>
-
-<details>
-<summary><b>💜 C# - <code>model.GetChatClientAsync()</code></b></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// No OpenAI NuGet needed — get a client directly from the model
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it like a standard OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **Mikor melyiket használd:**
-> | Megközelítés | Legalkalmasabb |
-> |-------------|----------------|
-> | OpenAI SDK | Teljes paramétervezérlés, éles alkalmazások, meglévő OpenAI kódok |
-> | Natív ChatClient | Gyors prototipizálás, kevesebb függőség, egyszerűbb beállítás |
-
----
-
-## Főbb tanulságok
-
-| Koncepció | Amit megtanultál |
-|-----------|------------------|
-| Vezérlő sík | A Foundry Local SDK kezeli a szolgáltatás indítását és a modellek betöltését |
-| Adat sík | Az OpenAI SDK kezeli a chat befejezéseket és streaminget |
-| Dinamikus portok | Mindig az SDK-t használd a végpont felfedezéséhez; soha ne kódolj be URL-eket |
-| Többnyelvű támogatás | Ugyanaz a kódséma működik Python, JavaScript és C# nyelveken |
-| OpenAI kompatibilitás | Teljes OpenAI API kompatibilitás: a meglévő OpenAI kódok minimális módosítással működnek |
-| Natív ChatClient | `createChatClient()` (JS) / `GetChatClientAsync()` (C#) alternatívát kínál az OpenAI SDK helyett |
-
----
+- [Aktuális SDK-referencia](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [SDK-áttelepítési útmutató](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [OpenAI-kompatibilis következtetési integráció](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Natív csevegésbefejezések](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
 
 ## Következő lépések
 
-Folytasd a [4. rész: RAG alkalmazás építése](part4-rag-fundamentals.md) anyaggal, hogy megtanuld, hogyan építs fel egy teljesen helyi eszközön futó Retrieval-Augmented Generation rendszert.
+Folytassa a [4. rész: RAG-alkalmazás készítése](part4-rag-fundamentals.md) résszel, amelyből megtudhatja, hogyan alapozhatja saját dokumentumaira egy helyi modell válaszait.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Jogi nyilatkozat**:
+Ez a dokumentum az AI fordítási szolgáltatás, a [Co-op Translator](https://github.com/Azure/co-op-translator) segítségével készült. Bár az pontosságra törekszünk, kérjük, vegye figyelembe, hogy az automatikus fordítások hibákat vagy pontatlanságokat tartalmazhatnak. Az eredeti dokumentum az anyanyelvén tekintendő hiteles forrásnak. Fontos információk esetén professzionális emberi fordítást javasolunk. Nem vállalunk felelősséget semmilyen félreértésért vagy téves értelmezésért, amely ebből a fordításból ered.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

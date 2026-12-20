@@ -2,851 +2,365 @@
 
 # Část 9: Přepis hlasu pomocí Whisper a Foundry Local
 
-> **Cíl:** Použít model OpenAI Whisper běžící lokálně přes Foundry Local k přepisu zvukových souborů – zcela na zařízení, bez potřeby cloudu.
+> **Cíl:** Pomocí místního modelu Whisper převeďte zvukovou nahrávku na text a poté přepis porovnejte s tím, co bylo řečeno.
 
 ## Přehled
 
-Foundry Local není určen pouze pro generování textu; podporuje také modely **řeč–text**. V tomto cvičení použijete model **OpenAI Whisper Medium** k přepisu zvukových souborů zcela na vašem zařízení. To je ideální pro scénáře jako přepis zákaznických hovorů Zava, nahrávek recenzí produktů nebo plánování workshopů, kde nesmí zvuková data nikdy opustit vaše zařízení.
+V předchozích cvičeních jste posílali text chatovacímu modelu. Zde místo toho použijete model pro převod řeči na text: přijme nahrávku a vrátí slova, která rozpozná.
 
-
----
-
-## Výukové cíle
-
-Na konci tohoto cvičení budete schopni:
-
-- Porozumět modelu Whisper pro řeč na text a jeho schopnostem
-- Stáhnout a spustit model Whisper pomocí Foundry Local
-- Přepisovat zvukové soubory pomocí Foundry Local SDK v Pythonu, JavaScriptu a C#
-- Vytvořit jednoduchou službu pro přepis, která běží zcela na zařízení
-- Porozumět rozdílům mezi chat/textovými modely a audio modely ve Foundry Local
+Ukázky pro Python, JavaScript a C# načítají `whisper-medium` prostřednictvím Foundry Local a přepisují soubory ve vašem zařízení. První spuštění může vyžadovat připojení k internetu ke stažení závislostí SDK a modelu.
 
 ---
 
-## Požadavky
+## Cíle výuky
 
-| Požadavek | Podrobnosti |
-|-----------|-------------|
-| **Foundry Local CLI** | Verze **0.8.101 a novější** (Whisper modely jsou dostupné od verze v0.8.101 výš) |
-| **OS** | Windows 10/11 (x64 nebo ARM64) |
-| **Jazykové prostředí** | **Python 3.9+** a/nebo **Node.js 18+** a/nebo **.NET 9 SDK** ([Stáhnout .NET](https://dotnet.microsoft.com/download/dotnet/9.0)) |
-| **Dokončeno** | [Část 1: Začínáme](part1-getting-started.md), [Část 2: Hluboký ponor do Foundry Local SDK](part2-foundry-local-sdk.md), a [Část 3: SDK a API](part3-sdk-and-apis.md) |
+Na konci tohoto cvičení budete umět:
 
-> **Poznámka:** Whisper modely je nutné stahovat přes **SDK** (ne přes CLI). CLI nepodporuje endpoint pro přepis audia. Zkontrolujte verzi příkazem:
-> ```bash
-> foundry --version
-> ```
+- Vysvětlit rozdíl mezi generováním chatu a převodem řeči na text.
+- Připravit zvukový model a spustit ukázku přepisu ve zvoleném jazyce.
+- Porovnat přepis se zdrojovou nahrávkou a určit chyby rozpoznávání.
+- Popsat různé přístupy k dlouhým nahrávkám použité v ukázkách.
 
 ---
 
-## Koncept: Jak Whisper funguje s Foundry Local
+## Předpoklady
 
-Model OpenAI Whisper je obecný model pro rozpoznávání řeči trénovaný na velkém a rozmanitém datovém souboru zvuků. Při běhu přes Foundry Local:
+Dokončete [Část 2: Podrobný průvodce Foundry Local SDK](part2-foundry-local-sdk.md) a [Část 3: SDK a rozhraní API](part3-sdk-and-apis.md). Zvolte si jednu jazykovou variantu a ověřte, že má vaše zařízení pro model dostatek místa na disku.
 
-- Model běží **zcela na vašem CPU** – není nutná GPU
-- Zvuk nikdy neopouští vaše zařízení – **plné soukromí**
-- Foundry Local SDK se stará o stažení modelu a správu cache
-- **JavaScript a C#** mají v SDK zabudovaný `AudioClient`, který řeší celý přepisový proces — není potřeba manuální nastavení ONNX
-- **Python** používá SDK pro správu modelu a ONNX Runtime pro přímý běh inferencí na encoder/decoder ONNX modelech
+| Varianta | Modul runtime | Ukázka |
+|-------|---------|--------|
+| Python | Python 3.11–3.14 podle požadavků workshopu | `python/foundry-local-whisper.py` |
+| JavaScript | Node.js 22 nebo novější | `javascript/foundry-local-whisper.mjs` |
+| C# | Sada SDK .NET 10 | `csharp/WhisperTranscription.cs` |
 
-### Jak funguje pipeline (JavaScript a C#) — SDK AudioClient
-
-1. **Foundry Local SDK** stáhne a uloží model Whisper do cache
-2. `model.createAudioClient()` (JS) nebo `model.GetAudioClientAsync()` (C#) vytvoří `AudioClient`
-3. `audioClient.transcribe(path)` (JS) nebo `audioClient.TranscribeAudioAsync(path)` (C#) interně vyřídí celý proces — předzpracování audia, encoder, decoder a dekódování tokenů
-4. `AudioClient` nabízí vlastnost `settings.language` (nastavit na `"en"` pro angličtinu) pro přesnější přepis
-
-### Jak funguje pipeline (Python) — ONNX Runtime
-
-1. **Foundry Local SDK** stáhne a uloží modelové soubory Whisper ONNX do cache
-2. **Předzpracování audia** převádí WAV audio do mel spektrogramu (80 mel pásem x 3000 snímků)
-3. **Encoder** zpracuje mel spektrogram a vytvoří skryté stavy a tenzory klíče/hodnoty pro cross-attention
-4. **Decoder** běží autoregresivně, generuje token po tokenu, dokud nevytvoří token konce textu
-5. **Tokenizér** dekóduje ID tokenů zpět do čitelného textu
-
-### Varianty modelu Whisper
-
-| Alias | ID modelu | Zařízení | Velikost | Popis |
-|-------|-----------|----------|----------|-------|
-| `whisper-medium` | `openai-whisper-medium-cuda-gpu:1` | GPU | 1.53 GB | GPU-akcelerovaný (CUDA) |
-| `whisper-medium` | `openai-whisper-medium-generic-cpu:1` | CPU | 3.05 GB | Optimalizováno pro CPU (doporučeno pro většinu zařízení) |
-
-> **Poznámka:** Na rozdíl od chat modelů, které jsou ve výchozím seznamu, jsou Whisper modely zařazeny pod úlohu `automatic-speech-recognition`. Pro zobrazení podrobností použijte `foundry model info whisper-medium`.
+> **Poznámka:** Dostupnost modelu, velikost stahování a kompatibilní hardware se mohou lišit. Ukázky požadují `whisper-medium` alias; SDK vybere dostupnou variantu. Ukázka v C# také vyhledá poskytovatele spuštění a v případě potřeby je zaregistruje.
 
 ---
 
-## Cvičení v laboratoři
+## Jak funguje přepis
 
-### Cvičení 0 - Získejte ukázkové zvukové soubory
+Představte si model jako posluchače, který si dělá poznámky. Zvuková nahrávka vstoupí do modelu řeči, který vytvoří textový přepis. Na rozdíl od chatovacích ukázek tento úkol nezačíná uživatelskou zprávou pro konverzační model.
 
-Tento lab obsahuje předpřipravené WAV soubory založené na scénářích Zava DIY produktů. Vygenerujte je pomocí přiloženého skriptu:
+```text
+WAV file → prepare local Whisper model → transcribe → compare the text
+```
 
-```bash
-# Ze kořenového adresáře repo - nejprve vytvořte a aktivujte .venv
+Ukázky vytvoří zvukovou položku z cesty k souboru a odešlou ji nativnímu `AudioSession`. Všechny tři požadují přepis v angličtině. Ukázka v C# interně zpracovává streamované segmenty řeči a poté vytiskne dokončený přepis každého souboru nebo části.
+
+| Krok | Ukázka v Pythonu | Ukázka v JavaScriptu | Ukázka v C# # |
+|------|---------------|-------------------|-----------|
+| Vybrat model | `manager.catalog.get_model()` | `catalog.getModel()` | `catalog.GetModelAsync()` |
+| Připravit jej | `model.download()` a `model.load()` | `model.download()` a `model.load()` | `model.DownloadAsync()` a `model.LoadAsync()` |
+| Přepsat | `AudioSession.process_request()` | `session.processRequest()` | `AudioSession.ProcessStreamingRequestAsync()` |
+| Přečíst text | `transcription_text(response)` extrahuje text z položek odpovědi | Najít `speechResult` položku a přečíst `result.text` | Ukázka spojí `SpeechSegmentItem.Text` hodnoty |
+
+> **Poznámka:** [Pokyny Microsoft Learn ke zvuku](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-transcribe-audio) předvádějí nativní zvukové relace a zvukové položky. Ukázka v Pythonu zpracovává také text uvnitř `MessageItem` odpovědí.
+
+---
+
+## Cvičení 1 – Příprava zvuku
+
+Můžete použít vlastní krátkou nahrávku WAV nebo vygenerovat šest nahrávek Zava pro tento workshop. Generátor používá `pyttsx3` a nainstalovaný systémový hlas převodu textu na řeč; dokumentované nastavení pro Windows používá SAPI5. Vlastnosti generovaného hlasu a zvuku závisí na počítači.
+
+V kořenovém adresáři úložiště vytvořte prostředí Pythonu a vygenerujte soubory. Pokud už máte vhodný soubor WAV, můžete tento krok přeskočit.
+
+**Windows PowerShell:**
+```powershell
 python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install pyttsx3
+python samples\audio\generate_samples.py
+```
 
-# Windows (PowerShell):
-.venv\Scripts\Activate.ps1
-# macOS:
+**macOS/Linux:**
+```bash
+python -m venv .venv
 source .venv/bin/activate
-
-pip install openai
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
-Tím vytvoříte šest WAV souborů v adresáři `samples/audio/`:
+> **Řešení potíží:** Je potřeba funkční systémový hlasový modul a hlas. Pokud generování selže, použijte místo toho vlastní krátký soubor PCM WAV. Generátor přeskočí existující neprázdné ukázkové soubory.
+
+Soubory se ukládají do `samples/audio/`:
 
 | Soubor | Scénář |
-|--------|---------|
-| `zava-customer-inquiry.wav` | Zákazník se ptá na **Zava ProGrip bezdrátovou vrtačku** |
-| `zava-product-review.wav` | Zákaznická recenze na **Zava UltraSmooth interiérovou barvu** |
-| `zava-support-call.wav` | Podpora ohledně **Zava TitanLock nářaďové skříně** |
-| `zava-project-planning.wav` | Domácí kutil plánující terasu s **Zava EcoBoard kompozitním terasovým materiálem** |
-| `zava-workshop-setup.wav` | Prohlídka workshopu používajícího **všechny pět produktů Zava** |
-| `zava-full-project-walkthrough.wav` | Rozšířená prohlídka renovace garáže se **všemi produkty Zava** (~4 min, pro testování dlouhého audia) |
+|------|----------|
+| `zava-customer-inquiry.wav` | Otázka ohledně akumulátorové vrtačky |
+| `zava-product-review.wav` | Recenze interiérové barvy |
+| `zava-support-call.wav` | Žádost o podporu ohledně skříňky na nářadí |
+| `zava-project-planning.wav` | Plánování projektu stavby terasy |
+| `zava-workshop-setup.wav` | Popis dílny |
+| `zava-full-project-walkthrough.wav` | Delší prohlídka rekonstrukce |
 
-> **Tip:** Můžete použít také vlastní WAV/MP3/M4A soubory nebo se nahrát Windows Voice Recorderem.
+Očekávané znění najdete v souboru `samples/audio/generate_samples.py`. Mějte jej po ruce a ověřte, co model rozpoznal.
+
+### Seznamte se se souborem WAV
+
+Soubor WAV je kontejner pro zvuk. **PCM** je jedním ze způsobů, jak v něm ukládat nekomprimovaný zvuk. Vzorkovací **frekvence** udává počet zvukových měření za sekundu: 16 kHz znamená 16 000 měření za sekundu. **Mono** znamená jeden zvukový kanál.
+
+Jako výchozí nahrávku zkuste krátký, zřetelně namluvený soubor WAV s parametry 16 kHz, mono a 16bitovým PCM. Jde o praktický testovací vstup, nikoli o záruku kompatibility nebo přesnosti. Ukázky vstup výslovně nepřevzorkují. Python čte soubory PCM WAV pomocí standardního modulu `wave` modul. JavaScript a C# prohledávají bloky RIFF souboru WAV, aby našly jeho formát a zvuková data, a to i v případě přítomnosti dalších bloků.
+
+Vlastnosti souboru PCM WAV můžete zkontrolovat pomocí standardního modulu `wave` . V kořenovém adresáři úložiště nahraďte případně ukázkovou cestu cestou ke svému souboru:
+
+```bash
+python -c "import wave; w = wave.open('samples/audio/zava-customer-inquiry.wav', 'rb'); print('channels:', w.getnchannels(), 'rate:', w.getframerate(), 'Hz; sample width:', w.getsampwidth(), 'bytes; duration:', round(w.getnframes() / w.getframerate(), 1), 'seconds'); w.close()"
+```
+
+Stejný příkaz funguje i v PowerShellu; uvnitř řetězce Pythonu ponechte lomítka. Vzorek o bitové hloubce 16 bitů má šířku dva bajty. Tato kontrola uvádí základní vlastnosti, ale nezaručuje, že model zvuk přijme nebo správně přepíše. Pokud `wave` nedokáže vaši nahrávku otevřít, exportujte kompatibilní soubor PCM WAV a zkuste to znovu.
 
 ---
 
-### Cvičení 1 - Stáhněte model Whisper přes SDK
+## Cvičení 2 – Spuštění ukázky
 
-Kvůli nekompatibilitě CLI s Whisper modely v novějších verzích Foundry Local použijte **SDK** ke stažení a načtení modelu. Vyberte jazykové prostředí:
+Každá ukázka přijímá jednu cestu k souboru. Pokud cestu nezadáte, vyhledá všechny soubory `zava-*.wav` v adresáři `samples/audio/`. Začněte krátkou nahrávkou, abyste mohli zkontrolovat výsledek, než vyzkoušíte delší.
 
-<details>
-<summary><b>🐍 Python</b></summary>
+### Python
 
-**Nainstalujte SDK:**
+Nainstalujte požadavky ve zvoleném prostředí Pythonu a poté spusťte ukázku z kořenového adresáře úložiště:
+
 ```bash
-pip install foundry-local-sdk
+python -m pip install -r python/requirements.txt
+python python/foundry-local-whisper.py samples/audio/zava-customer-inquiry.wav
 ```
 
-```python
-from foundry_local import FoundryLocalManager
+V PowerShellu se pro ekvivalentní cesty používají zpětná lomítka:
 
+```powershell
+python -m pip install -r python\requirements.txt
+python python\foundry-local-whisper.py samples\audio\zava-customer-inquiry.wav
+```
+
+Program stáhne model, pokud ještě není v mezipaměti, načte jej, vypíše rozpoznaný text a zavře zvukovou relaci. U souborů delších než 30 sekund vytvoří dočasné části PCM WAV a spojí jejich přepisy. Po ukončení kontextu částí odstraní dočasný adresář a v bloku `finally` odpojí model a zavře správce.
+
+### JavaScript
+
+Nainstalujte závislosti z adresáře JavaScriptu a poté spusťte ukázku z kořenového adresáře úložiště:
+
+```bash
+cd javascript
+npm install
+cd ..
+node javascript/foundry-local-whisper.mjs samples/audio/zava-customer-inquiry.wav
+```
+
+V PowerShellu použijte stejné příkazy s `javascript\foundry-local-whisper.mjs` a `samples\audio\zava-customer-inquiry.wav` v posledním příkazu.
+
+Ukázka vytvoří `AudioSession`, nastaví jazyk požadavku na `"en"`a vypíše text položky `speechResult` . V části `finally`uvolní prostředky relace a správce a odpojí model; nespouští webovou službu.
+
+### C#
+
+Spusťte existující projekt z kořenového adresáře úložiště. `whisper` vybere toto cvičení ve směrovači příkazů projektu:
+
+```bash
+dotnet run --project csharp -- whisper samples/audio/zava-customer-inquiry.wav
+```
+
+Ekvivalentní cesta v PowerShellu je:
+
+```powershell
+dotnet run --project csharp -- whisper samples\audio\zava-customer-inquiry.wav
+```
+
+Ukázka vytvoří nativní `AudioSession`, nastaví jazyk na `"en"` prostřednictvím `RequestOptions`a povolí streamování. Shromáždí text `SpeechSegmentItem` před vypsáním přepisu. Po úspěšném zpracování se relace uvolní a model odpojí.
+
+> **Řešení potíží:** Pokud model v katalogu chybí nebo jej nelze načíst, zkontrolujte zařízení, modul runtime, volné místo na disku a instalaci Foundry Local. První stažení modelu může trvat několik minut.
+
+---
+
+## Cvičení 3 – Projděte si kód
+
+Nyní sledujte cestu nahrávky od výběru modelu až po přepis. Následující úryvky pocházejí z existujících ukázek; nejde o samostatné programy. Chcete-li použít jejich přípravu a uvolnění prostředků, spusťte soubory z cvičení 2.
+
+### Nejprve vyberte model
+
+V Pythonu je alias přívětivý název používaný k vyhledání modelu v katalogu:
+
+```python
 alias = "whisper-medium"
-
-# Spusťte službu
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Zkontrolujte informace o katalogu
-info = manager.get_model_info(alias)
-print(f"Model: {info.id}")
-print(f"Task:  {info.task}")
-
-# Zkontrolujte, zda už je v mezipaměti
-cached = manager.list_cached_models()
-is_cached = any(m.id == info.id for m in cached) if info else False
-
-if is_cached:
-    print("Whisper model already downloaded.")
-else:
-    print("Downloading Whisper model (this may take several minutes)...")
-    manager.download_model(alias)
-    print("Download complete.")
-
-# Načtěte model do paměti
-manager.load_model(alias)
-print(f"Whisper model loaded. Endpoint: {manager.endpoint}")
+model = manager.catalog.get_model(alias)
 ```
 
-Uložte jako `download_whisper.py` a spusťte:
-```bash
-python download_whisper.py
-```
+Kompletní ukázka ověří, zda model nechybí, v případě potřeby jej stáhne a načte. Tím se model zpřístupní zvukové relaci.
 
-</details>
+### Přidejte požadavek
 
-<details>
-<summary><b>📘 JavaScript</b></summary>
-
-**Nainstalujte SDK:**
-```bash
-npm install foundry-local-sdk
-```
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "whisper-medium";
-
-// Vytvořit správce a spustit službu
-FoundryLocalManager.create({ appName: "WhisperDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Získat model z katalogu
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.id}`);
-
-if (model.isCached) {
-  console.log("Whisper model already downloaded.");
-} else {
-  console.log("Downloading Whisper model (this may take several minutes)...");
-  await model.download();
-  console.log("Download complete.");
-}
-
-// Načíst model do paměti
-await model.load();
-console.log(`Whisper model loaded. Service URL: ${manager.urls[0]}`);
-```
-
-Uložte jako `download-whisper.mjs` a spusťte:
-```bash
-node download-whisper.mjs
-```
-
-</details>
-
-<details>
-<summary><b>💜 C#</b></summary>
-
-**Nainstalujte SDK:**
-```bash
-dotnet add package Microsoft.AI.Foundry.Local
-```
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "whisper-medium";
-
-// Start the service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-Console.WriteLine($"Model: {model.Id}");
-
-// Check if already cached
-var isCached = await model.IsCachedAsync(default);
-
-if (isCached)
-{
-    Console.WriteLine("Whisper model already downloaded.");
-}
-else
-{
-    Console.WriteLine("Downloading Whisper model (this may take several minutes)...");
-    await model.DownloadAsync(null, default);
-    Console.WriteLine("Download complete.");
-}
-
-// Load the model into memory
-await model.LoadAsync(default);
-Console.WriteLine($"Whisper model loaded: {model.Id}");
-```
-
-</details>
-
-> **Proč SDK místo CLI?** Foundry Local CLI nepodporuje přímé stahování ani spouštění Whisper modelů. SDK nabízí spolehlivý způsob, jak spravovat audio modely programově. JavaScript a C# SDK obsahují zabudovaný `AudioClient`, který zvládá celý přepisový proces. Python používá ONNX Runtime pro přímé volání inference nad uloženými modelovými soubory.
-
----
-
-### Cvičení 2 - Porozumění Whisper SDK
-
-Whisper přepis používá různé přístupy podle jazyka. **JavaScript a C#** mají v Foundry Local SDK zabudovaný `AudioClient`, který řeší celý proces (předzpracování audia, encoder, decoder, dekódování tokenů) v jediném volání. **Python** používá Foundry Local SDK pro správu modelu a ONNX Runtime pro přímou inferenci na encoder/decoder ONNX modelech.
-
-| Komponenta | Python | JavaScript | C# |
-|------------|--------|------------|----|
-| **SDK balíčky** | `foundry-local-sdk`, `onnxruntime`, `transformers`, `librosa` | `foundry-local-sdk` | `Microsoft.AI.Foundry.Local` |
-| **Správa modelu** | `FoundryLocalManager(alias)` | `FoundryLocalManager.create()` + `catalog.getModel()` | `FoundryLocalManager.CreateAsync()` + katalog |
-| **Extrahování funkcí** | `WhisperFeatureExtractor` + `librosa` | Řeší SDK `AudioClient` | Řeší SDK `AudioClient` |
-| **Inference** | `ort.InferenceSession` (encoder + decoder) | `audioClient.transcribe()` | `audioClient.TranscribeAudioAsync()` |
-| **Dekódování tokenů** | `WhisperTokenizer` | Řeší SDK `AudioClient` | Řeší SDK `AudioClient` |
-| **Nastavení jazyka** | Nastaví se přes `forced_ids` v dekódovaných tokenech | `audioClient.settings.language = "en"` | `audioClient.Settings.Language = "en"` |
-| **Vstup** | Cesta k WAV souboru | Cesta k WAV souboru | Cesta k WAV souboru |
-| **Výstup** | Dekódovaný textový řetězec | `result.text` | `result.Text` |
-
-> **Důležité:** Vždy nastavte jazyk na `AudioClient` (např. `"en"` pro angličtinu). Bez explicitního nastavení jazyka může model vytvářet nesrozumitelný výstup, protože se snaží jazyk automaticky detekovat.
-
-> **Vzory SDK:** Python používá `FoundryLocalManager(alias)` pro inicializaci, pak `get_cache_location()` pro nalezení ONNX souborů. JavaScript a C# využívají zabudovaný `AudioClient` SDK – získaný přes `model.createAudioClient()` (JS) nebo `model.GetAudioClientAsync()` (C#) –, který vyřizuje celý přepis. Viz [Část 2: Hluboký ponor do Foundry Local SDK](part2-foundry-local-sdk.md) pro detailní informace.
-
----
-
-### Cvičení 3 - Vytvořte jednoduchou aplikaci pro přepis
-
-Vyberte svůj jazykový směr a vytvořte minimální aplikaci, která přepíše zvukový soubor.
-
-> **Podporované audio formáty:** WAV, MP3, M4A. Pro nejlepší výsledky používejte WAV soubory s vzorkovací frekvencí 16 kHz.
-
-<details>
-<summary><h3>Python</h3></summary>
-
-#### Nastavení
-
-```bash
-cd python
-python -m venv venv
-
-# Aktivujte virtuální prostředí:
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install foundry-local-sdk onnxruntime transformers librosa
-```
-
-#### Přepisovací kód
-
-Vytvořte soubor `foundry-local-whisper.py`:
+Ukázka v Pythonu představuje nahrávku nebo její část jako zvukovou položku. Tento úryvek používá vybraný `audio_path`:
 
 ```python
-import sys
-import os
-import numpy as np
-import onnxruntime as ort
-import librosa
-from transformers import WhisperFeatureExtractor, WhisperTokenizer
-from foundry_local import FoundryLocalManager
-
-model_alias = "whisper-medium"
-audio_file = sys.argv[1] if len(sys.argv) > 1 else "sample.wav"
-
-if not os.path.exists(audio_file):
-    print(f"Audio file not found: {audio_file}")
-    sys.exit(1)
-
-# Krok 1: Bootstrap - spustí službu, stáhne a načte model
-print(f"Initialising Foundry Local with model: {model_alias}...")
-manager = FoundryLocalManager(model_alias)
-model_info = manager.get_model_info(model_alias)
-cache_location = manager.get_cache_location()
-
-# Vytvořit cestu k uloženým ONNX modelovým souborům
-model_dir = os.path.join(
-    cache_location, "Microsoft",
-    model_info.id.replace(":", "-"), "cpu-fp32"
-)
-
-# Krok 2: Načíst ONNX relace a extraktor funkcí
-encoder = ort.InferenceSession(
-    os.path.join(model_dir, "whisper-medium_encoder_fp32.onnx"),
-    providers=["CPUExecutionProvider"]
-)
-decoder = ort.InferenceSession(
-    os.path.join(model_dir, "whisper-medium_decoder_fp32.onnx"),
-    providers=["CPUExecutionProvider"]
-)
-fe = WhisperFeatureExtractor.from_pretrained(model_dir)
-tokenizer = WhisperTokenizer.from_pretrained(model_dir)
-
-# Krok 3: Extrahovat mel spektrogramové rysy
-audio, _ = librosa.load(audio_file, sr=16000)
-features = fe(audio, sampling_rate=16000, return_tensors="np")
-input_features = features.input_features.astype(np.float32)
-
-# Krok 4: Spustit enkodér
-enc_out = encoder.run(None, {"audio_features": input_features})
-# První výstup jsou skryté stavy; zbývající jsou klíčové hodnoty křížové pozornosti
-cross_kv = {
-    f"past_key_cross_{i}": enc_out[1 + 2 * i]
-    for i in range(24)
-}
-cross_kv.update({
-    f"past_value_cross_{i}": enc_out[2 + 2 * i]
-    for i in range(24)
-})
-
-# Krok 5: Autoregresivní dekódování
-initial_tokens = [50258, 50259, 50359, 50363]  # sot, ang, přepis, bez časových značek
-input_ids = np.array([initial_tokens], dtype=np.int32)
-
-# Prázdná mezipaměť klíčových hodnot vlastní pozornosti
-self_kv = {}
-for i in range(24):
-    self_kv[f"past_key_self_{i}"] = np.zeros((1, 16, 0, 64), dtype=np.float32)
-    self_kv[f"past_value_self_{i}"] = np.zeros((1, 16, 0, 64), dtype=np.float32)
-
-generated = []
-for _ in range(448):
-    feeds = {"input_ids": input_ids, **cross_kv, **self_kv}
-    outputs = decoder.run(None, feeds)
-    logits = outputs[0]
-    next_token = int(np.argmax(logits[0, -1, :]))
-
-    if next_token == 50257:  # konec textu
-        break
-    generated.append(next_token)
-
-    # Aktualizovat mezipaměť klíčových hodnot vlastní pozornosti
-    for i in range(24):
-        self_kv[f"past_key_self_{i}"] = outputs[1 + 2 * i]
-        self_kv[f"past_value_self_{i}"] = outputs[2 + 2 * i]
-    input_ids = np.array([[next_token]], dtype=np.int32)
-
-print(tokenizer.decode(generated, skip_special_tokens=True))
+audio_item = AudioItem.from_uri(os.path.abspath(audio_path))
+with Request().add_item(audio_item) as request:
+    # Process the request as shown below.
+    pass
 ```
 
-#### Spuštění
+`AudioItem.from_uri()` určuje soubor, který se má přepsat. Kompletní ukázka vytvoří a zavře požadavek pomocí správce kontextu, jak je znázorněno dále.
 
-```bash
-# Přepsat scénář produktu Zava
-python foundry-local-whisper.py ../samples/audio/zava-customer-inquiry.wav
+### Zpracujte požadavek
 
-# Nebo vyzkoušejte jiné:
-python foundry-local-whisper.py ../samples/audio/zava-product-review.wav
-python foundry-local-whisper.py ../samples/audio/zava-workshop-setup.wav
-```
-
-#### Klíčové body v Pythonu
-
-| Metoda | Účel |
-|--------|-------|
-| `FoundryLocalManager(alias)` | Inicializace: spuštění služby, stažení a načtení modelu |
-| `manager.get_cache_location()` | Získat cestu ke cached modelovým ONNX souborům |
-| `WhisperFeatureExtractor.from_pretrained()` | Načíst extraktor mel spektrogramů |
-| `ort.InferenceSession()` | Vytvořit ONNX Runtime sessions pro encoder a decoder |
-| `tokenizer.decode()` | Převést výstupní tokeny zpět na text |
-
-</details>
-
-<details>
-<summary><h3>JavaScript</h3></summary>
-
-#### Nastavení
-
-```bash
-cd javascript
-npm install foundry-local-sdk onnxruntime-node
-```
-
-#### Přepisovací kód
-
-Vytvořte soubor `foundry-local-whisper.mjs`:
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-import fs from "node:fs";
-
-const modelAlias = "whisper-medium";
-const audioFile = process.argv[2] || "sample.wav";
-
-if (!fs.existsSync(audioFile)) {
-  console.error(`Audio file not found: ${audioFile}`);
-  process.exit(1);
-}
-
-// Krok 1: Bootstrap - vytvořit správce, spustit službu a načíst model
-console.log(`Initialising Foundry Local with model: ${modelAlias}...`);
-FoundryLocalManager.create({ appName: "WhisperDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-
-if (!model.isCached) {
-  console.log("Downloading Whisper model...");
-  await model.download();
-}
-await model.load();
-
-// Krok 2: Vytvořit audio klienta a přepsat
-const audioClient = model.createAudioClient();
-audioClient.settings.language = "en";
-
-console.log(`Transcribing: ${audioFile}`);
-const result = await audioClient.transcribe(audioFile);
-
-console.log("\n--- Transcription ---");
-console.log(result.text);
-console.log("---------------------");
-
-// Úklid
-await model.unload();
-```
-
-> **Poznámka:** Foundry Local SDK poskytuje zabudovaný `AudioClient` přes `model.createAudioClient()`, který interně zpracovává celý ONNX inference pipeline — není třeba importovat `onnxruntime-node`. Vždy nastavte `audioClient.settings.language = "en"` pro přesný anglický přepis.
-
-#### Spuštění
-
-```bash
-# Přepis scénáře produktu Zava
-node foundry-local-whisper.mjs ../samples/audio/zava-customer-inquiry.wav
-
-# Nebo vyzkoušejte jiné:
-node foundry-local-whisper.mjs ../samples/audio/zava-support-call.wav
-node foundry-local-whisper.mjs ../samples/audio/zava-project-planning.wav
-```
-
-#### Klíčové body v JavaScriptu
-
-| Metoda | Účel |
-|--------|-------|
-| `FoundryLocalManager.create({ appName })` | Vytvoří singleton správce |
-| `await catalog.getModel(alias)` | Získá model z katalogu |
-| `model.download()` / `model.load()` | Stáhne a načte Whisper model |
-| `model.createAudioClient()` | Vytvoří audio klienta pro přepis |
-| `audioClient.settings.language = "en"` | Nastaví jazyk přepisu (nutné pro přesný výstup) |
-| `audioClient.transcribe(path)` | Přepíše audio soubor, vrací `{ text, duration }` |
-
-</details>
-
-<details>
-<summary><h3>C#</h3></summary>
-
-#### Nastavení
-
-```bash
-mkdir whisper-demo
-cd whisper-demo
-dotnet new console --framework net9.0
-dotnet add package Microsoft.AI.Foundry.Local
-```
-
-> **Poznámka:** C# využívá balíček `Microsoft.AI.Foundry.Local`, který nabízí zabudovaný `AudioClient` přes `model.GetAudioClientAsync()`. Ten řeší celý přepisový pipeline interně – není potřeba samostatné nastavení ONNX Runtime.
-
-#### Přepisovací kód
-
-Nahraďte obsah `Program.cs`:
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// --- Configuration ---
-var modelAlias = "whisper-medium";
-var audioFile = args.Length > 0 ? args[0] : "sample.wav";
-
-if (!File.Exists(audioFile))
-{
-    Console.WriteLine($"Audio file not found: {audioFile}");
-    Console.WriteLine("Usage: dotnet run <path-to-audio-file>");
-    return;
-}
-
-// --- Step 1: Initialize Foundry Local ---
-Console.WriteLine("Initializing Foundry Local...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "WhisperDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// --- Step 2: Load the Whisper model ---
-Console.WriteLine($"Loading model: {modelAlias}...");
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(modelAlias, default);
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading model...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load model into memory
-Console.WriteLine("Loading model into memory...");
-await model.LoadAsync(default);
-
-// --- Step 3: Transcribe audio ---
-Console.WriteLine($"Transcribing: {audioFile}");
-
-var audioClient = await model.GetAudioClientAsync();
-audioClient.Settings.Language = "en";
-
-var result = await audioClient.TranscribeAudioAsync(audioFile);
-
-Console.WriteLine("\n--- Transcription ---");
-Console.WriteLine(result.Text);
-Console.WriteLine("---------------------");
-```
-
-#### Spuštění
-
-```bash
-# Přepsat scénář produktu Zava
-dotnet run -- ..\samples\audio\zava-customer-inquiry.wav
-
-# Nebo vyzkoušet jiné:
-dotnet run -- ..\samples\audio\zava-product-review.wav
-dotnet run -- ..\samples\audio\zava-workshop-setup.wav
-```
-
-#### Klíčové body v C#
-
-| Metoda | Účel |
-|--------|-------|
-| `FoundryLocalManager.CreateAsync(config)` | Inicializuje Foundry Local s konfigurací |
-| `catalog.GetModelAsync(alias)` | Získá model z katalogu |
-| `model.DownloadAsync()` | Stáhne Whisper model |
-| `model.GetAudioClientAsync()` | Získá AudioClient (ne ChatClient!) |
-| `audioClient.Settings.Language = "en"` | Nastaví jazyk přepisu (nutné pro přesný výstup) |
-| `audioClient.TranscribeAudioAsync(path)` | Přepíše audio soubor |
-| `result.Text` | Přepsaný text |
-
-
-> **C# vs Python/JS:** SDK C# poskytuje vestavěný `AudioClient` pro přepis v procesu přes `model.GetAudioClientAsync()`, podobně jako SDK JavaScript. Python používá přímo ONNX Runtime pro inferenci na uložených modelech enkodéru/dekodéru.
-
-</details>
-
----
-
-### Cvičení 4 - Hromadný přepis všech ukázek Zava
-
-Nyní, když máte funkční aplikaci pro přepis, přepište všech pět ukázkových souborů Zava a porovnejte výsledky.
-
-<details>
-<summary><h3>Pythonová větev</h3></summary>
-
-Celý příklad `python/foundry-local-whisper.py` již podporuje hromadný přepis. Při spuštění bez argumentů přepisuje všechny soubory `zava-*.wav` ve složce `samples/audio/`:
-
-```bash
-cd python
-python foundry-local-whisper.py
-```
-
-Ukázka používá `FoundryLocalManager(alias)` pro bootstrap, pak spouští ONNX sezení enkodéru a dekodéru pro každý soubor.
-
-</details>
-
-<details>
-<summary><h3>JavaScriptová větev</h3></summary>
-
-Celý příklad `javascript/foundry-local-whisper.mjs` již podporuje hromadný přepis. Při spuštění bez argumentů přepisuje všechny soubory `zava-*.wav` ve složce `samples/audio/`:
-
-```bash
-cd javascript
-node foundry-local-whisper.mjs
-```
-
-Ukázka používá `FoundryLocalManager.create()` a `catalog.getModel(alias)` k inicializaci SDK, pak využívá `AudioClient` (s `settings.language = "en"`) k přepisu každého souboru.
-
-</details>
-
-<details>
-<summary><h3>C# větev</h3></summary>
-
-Celý příklad `csharp/WhisperTranscription.cs` již podporuje hromadný přepis. Při spuštění bez specifického argumentu souboru přepisuje všechny soubory `zava-*.wav` ve složce `samples/audio/`:
-
-```bash
-cd csharp
-dotnet run whisper
-```
-
-Ukázka používá `FoundryLocalManager.CreateAsync()` a SDK `AudioClient` (s `Settings.Language = "en"`) pro přepis v procesu.
-
-</details>
-
-**Na co si dát pozor:** Porovnejte výstup přepisu s originálním textem ve skriptu `samples/audio/generate_samples.py`. Jak přesně Whisper zachytí názvy produktů jako "Zava ProGrip" a technické výrazy jako "brushless motor" nebo "composite decking"?
-
----
-
-### Cvičení 5 - Pochopte klíčové vzory kódu
-
-Studujte, jak se přepis Whisper liší od chatovacích doplňků v celých třech jazycích:
-
-<details>
-<summary><b>Python – klíčové rozdíly oproti chatu</b></summary>
+Relace spravuje operaci přepisu. Správce kontextu `audio_chunks()` poskytne původní cestu pro krátký soubor nebo cesty k dočasným částem pro delší soubor; správci kontextu požadavku a odpovědi po použití uvolní své prostředky:
 
 ```python
-# Dokončení chatu (Části 2-6):
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-stream = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "Hello"}],
-    stream=True,
-)
-
-# Přepis zvuku (tato část):
-# Používá přímo ONNX Runtime místo klienta OpenAI
-encoder = ort.InferenceSession(encoder_path, providers=["CPUExecutionProvider"])
-decoder = ort.InferenceSession(decoder_path, providers=["CPUExecutionProvider"])
-
-audio, _ = librosa.load("audio.wav", sr=16000)
-features = feature_extractor(audio, sampling_rate=16000, return_tensors="np")
-enc_out = encoder.run(None, {"audio_features": features.input_features})
-# ... autoregresivní dekódovací smyčka ...
-print(tokenizer.decode(generated_tokens))
+with AudioSession(model) as session:
+    session.set_options(RequestOptions(additional_options={"language": "en"}))
+    parts = []
+    with audio_chunks(audio_path) as chunks:
+        for chunk in chunks:
+            with (
+                Request().add_item(AudioItem.from_uri(os.path.abspath(chunk))) as request,
+                session.process_request(request) as response,
+            ):
+                parts.append(transcription_text(response))
+    text = " ".join(part.strip() for part in parts if part.strip())
+print(text)
 ```
 
-**Klíčový poznatek:** Chatovací modely používají API kompatibilní s OpenAI přes `manager.endpoint`. Whisper využívá SDK pro lokalizaci uložených souborů ONNX modelů a pak přímo inferuje pomocí ONNX Runtime.
+Možnosti relace požadují přepis v angličtině. Pomocná funkce čte snímky WAV pomocí `wave` a při ukončení kontextu odstraní dočasný adresář, a to i v případě výjimky. Pomocná funkce `transcription_text()` v ukázce spojuje text z `SpeechResultItem` a `TextItem` odpovědí, stejně jako `TextItem` částí uvnitř `MessageItem`. Pokud nejsou vráceny žádné textové položky přepisu, vyvolá chybu.
 
-</details>
+### Porovnejte relaci v JavaScriptu
 
-<details>
-<summary><b>JavaScript – klíčové rozdíly oproti chatu</b></summary>
+Ukázka v JavaScriptu také používá nativní relaci. Tento úryvek předpokládá, že `AudioSession`, `Request`a `Item` jsou importovány a model je již načten:
 
 ```javascript
-// Dokončení chatu (Části 2-6):
-const client = new OpenAI({ baseURL: manager.urls[0] + "/v1", apiKey: "foundry-local" });
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "Hello" }],
-  stream: true,
-});
-
-// Přepis zvuku (tato část):
-// Používá vestavěného AudioClient SDK
-const audioClient = model.createAudioClient();
-audioClient.settings.language = "en"; // Pro nejlepší výsledky vždy nastavte jazyk
-const result = await audioClient.transcribe("audio.wav");
-console.log(result.text);
+const session = new AudioSession(model);
+try {
+  const request = new Request()
+    .addItem(Item.audioFromUri(audioPath))
+    .setOptions({ additionalOptions: { language: "en" } });
+  const response = await session.processRequest(request);
+  const result = response.output.find(item => item.type === "speechResult");
+  if (!result) throw new Error("Audio session returned no transcription.");
+  console.log(result.text);
+} finally {
+  session.dispose();
+}
 ```
 
-**Klíčový poznatek:** Chatovací modely používají API kompatibilní s OpenAI přes `manager.urls[0] + "/v1"`. Přepis Whisper využívá SDK `AudioClient`, získaný pomocí `model.createAudioClient()`. Nastavte `settings.language`, aby nedošlo ke zkreslení z automatické detekce.
+Položka `audioPath` odkazuje na původní krátký soubor WAV nebo na jednu z dočasných částí delší nahrávky. Kompletní ukázka vytvoří jednu relaci a znovu ji použije pro každý soubor nebo část.
 
-</details>
+### Porovnejte relaci v C# #
 
-<details>
-<summary><b>C# – klíčové rozdíly oproti chatu</b></summary>
-
-Přístup v C# používá vestavěný SDK `AudioClient` pro přepis v procesu:
-
-**Inicializace modelu:**
+Ukázka v C# také používá nativní relaci, ale požaduje streamované výsledky. Její pomocná funkce shromažďuje jednotlivé segmenty do přepisu, místo aby je vypisovala hned po příchodu. Tento úryvek předpokládá, že relace již byla vytvořena a streamování povoleno:
 
 ```csharp
-// 1. Create the manager with configuration
-await FoundryLocalManager.CreateAsync(
-    new Configuration
+using var request = new Request();
+request.AddItem(new AudioItem(audioPath));
+await using var response = audioSession.ProcessStreamingRequestAsync(request);
+var transcript = new System.Text.StringBuilder();
+await foreach (var item in response)
+{
+    using (item)
     {
-        AppName = "WhisperDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// 2. Get model from catalog, download, and load
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("whisper-medium", default);
-await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
+        if (item is SpeechSegmentItem segment)
+            transcript.Append(segment.Text);
+    }
+}
+using var finalResponse = await response.FinalResponse;
 ```
 
-**Přepis:**
+Kompletní pomocná funkce vrací `transcript.ToString()`. Uvolněním položek odpovědi, závěrečné odpovědi a relace se uvolní jejich prostředky.
 
-```csharp
-// Get the audio client (not a chat client!)
-var audioClient = await model.GetAudioClientAsync();
-audioClient.Settings.Language = "en"; // Always set language for best results
+---
 
-// Transcribe - returns an object with a .Text property
-var response = await audioClient.TranscribeAudioAsync(filePath);
-Console.WriteLine(response.Text);
+## Cvičení 4 – Porovnejte krátké a dlouhé nahrávky
+
+Nejprve porovnejte krátký přepis s textem vygenerovaným generátorem. Věnujte pozornost názvům produktů, číslům a technickým termínům. Výstup modelu se může lišit, proto nemusí být věrohodně znějící přepis správný.
+
+Při testu na Windows x64 s JavaScript SDK 2.5.0 vytvořila krátká nahrávka text, ale názvy produktů byly rozpoznány chybně; délka zvuku nebyla vrácena. Čas, který ukázka vypíše, je doba zpracování, nikoli délka nahrávky.
+
+Poté vyzkoušejte delší nahrávku a poznamenejte si rozdíly mezi implementacemi:
+
+| Varianta | Přístup k dlouhému zvuku v úložišti |
+|-------|---------------------------------------|
+| Python | Používá `wave` ke čtení snímků PCM WAV, u souborů delších než 30 sekund zapisuje dočasné části a spojuje jejich přepisy. |
+| JavaScript | Vyhledává bloky formátu a dat v souboru PCM WAV, u souborů delších než 30 sekund zapisuje dočasné části a spojuje jejich přepisy. |
+| C# | Vyhledává bloky formátu a dat v souboru PCM WAV a před spojením výsledků používá dočasné části o délce 30 sekund. |
+
+> **Důležité:** Rozdělení na části nezaručuje úplný přepis. Při testu na Windows x64 dosáhly ukázky v Pythonu a JavaScriptu `whisper-medium` konce dlouhé nahrávky, ale vynechaly v ní podstatné pasáže. Porovnání s 15sekundovými částmi zachytilo z této nahrávky více, ale u dvou dalších nahrávek vynechalo více slov. Zkontrolujte celý přepis podle zdrojové nahrávky, nejen jeho začátek a konec. Výsledky se mohou lišit podle modelu a zařízení.
+
+Rozdělovací funkce pro JavaScript a C# podporují nekomprimované soubory PCM WAV se vzorky o bitové hloubce 8, 16, 24 nebo 32 bitů; chybné nebo nepodporované formáty odmítnou. Tyto ukázky v úložišti nepotvrzují podporu komprimovaného zvuku, MP3 ani M4A. Všechny tři ukázky po zpracování odstraní dočasné soubory částí, i když přepis selže. Zpracovávejte pouze nahrávky, k jejichž zpracování máte oprávnění.
+
+### Vyzkoušejte dávkové ukázky
+
+Až bude krátký soubor fungovat, spusťte vybranou ukázku **bez argumentu se souborem** z kořenového adresáře úložiště. Vyhledá všechny soubory `zava-*.wav` , včetně delší prohlídky, pokud je k dispozici:
+
+```bash
+# Choose one track:
+python python/foundry-local-whisper.py
+node javascript/foundry-local-whisper.mjs
+dotnet run --project csharp -- whisper
 ```
 
-**Klíčový poznatek:** C# používá `FoundryLocalManager.CreateAsync()` a získá přímo `AudioClient` — není potřeba nastavovat ONNX Runtime. Nastavte `Settings.Language`, aby nedošlo ke zkreslení z automatické detekce.
+V PowerShellu použijte `python python\foundry-local-whisper.py` nebo `node javascript\foundry-local-whisper.mjs`; příkaz pro C# je stejný. Spuštění těchto příkazů může trvat dlouho: spusťte pouze variantu, kterou chcete prozkoumat.
 
-</details>
+### Porovnejte, co jste slyšeli
 
-> **Shrnutí:** Python využívá Foundry Local SDK pro správu modelů a ONNX Runtime pro přímou inferenci na modelech enkodéru/dekodéru. JavaScript a C# používají vestavěný SDK `AudioClient` pro zjednodušený přepis – vytvořte klienta, nastavte jazyk a zavolejte `transcribe()` / `TranscribeAudioAsync()`. Vždy nastavte jazykovou vlastnost na AudioClient pro přesné výsledky.
+1. Vyberte krátkou ukázku a najděte její soubor `text` v adresáři `samples/audio/generate_samples.py`. Při poslechu nahrávky čtěte původní text.
+2. Porovnejte přepis s tímto textem. Všimněte si jednoho názvu produktu, čísla nebo technického termínu, který model správně rozpoznal, a jednoho, který nerozpoznal. Pokud se neobjevily žádné chyby, zkuste jinou nahrávku.
+3. Pokud máte nakonfigurovanou zvukovou stopu v jiném jazyce, spusťte **stejný soubor WAV** s ní a porovnejte vynechané části a formulace. Rozdíly mohou být způsobeny cestou požadavku nebo variantou modelu; jde o pozorovací cvičení, nikoli o test shody.
+4. Volitelně přepište `zava-full-project-walkthrough.wav` výslovně. Ve vybrané stopě sledujte zprávy o částech a pak porovnejte začátek, zdánlivou hranici a konec s originálem. Pokud zpracování selže, zastavte se a zjistěte příčinu; úspěšný výstup nedokazuje, že byl záznam zpracován celý.
 
----
+> **Tip:** Část je krátký úsek nahrávky. Všechny tři ukázky rozdělují dlouhý zvuk na pevné 30sekundové úseky, nikoli na hranice vět, takže slova nebo kontext poblíž rozdělení se mohou ztratit nebo změnit.
 
-### Cvičení 6 - Experimentujte
+### Otázky k zamyšlení
 
-Vyzkoušejte tyto modifikace pro lepší porozumění:
-
-1. **Vyzkoušejte různé audio soubory** – nahrajte si vlastní hlas pomocí Windows Voice Recorder, uložte jako WAV a přepište
-
-2. **Porovnejte varianty modelů** – pokud máte NVIDIA GPU, vyzkoušejte variantu CUDA:
-   ```bash
-   foundry model download whisper-medium --device GPU
-   ```
-   Porovnejte rychlost přepisu oproti CPU variantě.
-
-3. **Přidejte formátování výstupu** – JSON odpověď může obsahovat:
-   ```json
-   {
-     "text": "Welcome to Zava Home Improvement. I'd like to learn more about the ProGrip Cordless Drill.",
-     "language": "en",
-     "duration": 10.5
-   }
-   ```
-
-4. **Vytvořte REST API** – zabalte svůj přepis do webového serveru:
-
-   | Jazyk | Framework | Příklad |
-   |-------|-----------|---------|
-   | Python | FastAPI | `@app.post("/v1/audio/transcriptions")` s `UploadFile` |
-   | JavaScript | Express.js | `app.post("/v1/audio/transcriptions")` s `multer` |
-   | C# | ASP.NET Minimal API | `app.MapPost("/v1/audio/transcriptions")` s `IFormFile` |
-
-5. **Vícekolové sezení s přepisem** – zkombinujte Whisper s chat agentem z části 4: nejprve přepište audio, pak předávejte text agentovi pro analýzu nebo shrnutí.
+1. Která slova model přeslechl a jak byste je mohli ověřit?
+2. Jaké informace se mohou ztratit, když věta překročí hranici části?
+3. Proč může být nutné přepis před sdílením zkontrolovat člověkem?
 
 ---
 
-## Reference Audio API SDK
+## Cvičení 5 – Experimentování a řešení problémů
 
-> **JavaScript AudioClient:**
-> - `model.createAudioClient()` — vytvoří instanci `AudioClient`
-> - `audioClient.settings.language` — nastavte jazyk přepisu (např. `"en"`)
-> - `audioClient.settings.temperature` — ovládání náhodnosti (volitelné)
-> - `audioClient.transcribe(filePath)` — přepis souboru, vrací `{ text, duration }`
-> - `audioClient.transcribeStreaming(filePath, callback)` — streamování částí přepisu přes callback
->
-> **C# AudioClient:**
-> - `await model.GetAudioClientAsync()` — vytvoří instanci `OpenAIAudioClient`
-> - `audioClient.Settings.Language` — nastavte jazyk přepisu (např. `"en"`)
-> - `audioClient.Settings.Temperature` — ovládání náhodnosti (volitelné)
-> - `await audioClient.TranscribeAudioAsync(filePath)` — přepis souboru, vrací objekt s `.Text`
-> - `audioClient.TranscribeAudioStreamingAsync(filePath)` — vrací `IAsyncEnumerable` částí přepisu
+Zkuste malou změnu vstupu a sledujte výsledek. V tiché místnosti, při zřetelné řeči a s krátkou nahrávkou se snáze pozná, zda proces funguje.
 
-> **Tip:** Vždy nastavte jazykovou vlastnost před přepisem. Bez ní se model Whisper pokusí o automatickou detekci, která může produkovat zkreslený výstup (jediný náhradní znak místo textu).
+1. **Nahrajte krátkou větu:** Pomocí svého obvyklého nástroje pro nahrávání uložte soubor PCM WAV, zkontrolujte jeho vlastnosti jako ve cvičení 1 a předejte jeho cestu jedné ukázce. Porovnejte přepis se svou větou.
+2. **Změňte téma:** Vyzkoušejte jinou ukázku Zava nebo vlastní nahrávku, k jejímuž použití máte oprávnění. Ověřte, zda jsou jména a čísla rozpoznávána spolehlivě.
+3. **Použijte text v úloze chatu:** Po kontrole přepisu a opravě případných chyb vložte jeho krátkou část do ukázky chatu z části 3 a požádejte o shrnutí. Porovnejte shrnutí s přepisem; mohou se v něm objevit další chyby.
 
----
+Pokud výsledek neodpovídá vašemu očekávání, podle příznaku určete další krok:
 
-## Porovnání: Chat modely vs. Whisper
-
-| Aspekt | Chat modely (časti 3-7) | Whisper – Python | Whisper – JS / C# |
-|--------|-------------------------|-----------------|-------------------|
-| **Typ úlohy** | `chat` | `automatic-speech-recognition` | `automatic-speech-recognition` |
-| **Vstup** | Textové zprávy (JSON) | Audio soubory (WAV/MP3/M4A) | Audio soubory (WAV/MP3/M4A) |
-| **Výstup** | Generovaný text (streamovaný) | Přepsaný text (kompletní) | Přepsaný text (kompletní) |
-| **SDK balíček** | `openai` + `foundry-local-sdk` | `foundry-local-sdk` + `onnxruntime` | `foundry-local-sdk` (JS) / `Microsoft.AI.Foundry.Local` (C#) |
-| **API metoda** | `client.chat.completions.create()` | ONNX Runtime přímo | `audioClient.transcribe()` (JS) / `audioClient.TranscribeAudioAsync()` (C#) |
-| **Nastavení jazyka** | N/A | Tokeny promptu dekodéru | `audioClient.settings.language` (JS) / `audioClient.Settings.Language` (C#) |
-| **Streamování** | Ano | Ne | `transcribeStreaming()` (JS) / `TranscribeAudioStreamingAsync()` (C#) |
-| **Výhoda soukromí** | Kód/data zůstávají lokální | Audiodata zůstávají lokální | Audiodata zůstávají lokální |
+| Příznak | Co zkontrolovat |
+|---------|---------------|
+| Soubor nebyl nalezen nebo nejsou k dispozici žádné ukázky | Spusťte příkaz z kořenového adresáře úložiště, zkontrolujte cestu a příponu nebo ve cvičení 1 vygenerujte ukázkové soubory WAV. |
+| Stažení nebo načtení modelu selže | Zkontrolujte připojení při prvním stahování, dostupné místo na disku, verzi běhového prostředí a podporu zařízení. Výstup C# také uvádí stav nastavení poskytovatele provádění. |
+| Soubor WAV nelze načíst nebo rozdělit na části | Zkontrolujte jeho formát a délku; exportujte nekomprimovaný soubor PCM WAV a zkuste to znovu. |
+| Prázdný nebo nepřesný přepis | Zkuste krátkou a zřetelnou nahrávku v angličtině, zkontrolujte nastavení jazyka a porovnejte výsledek s originálem. Python ohlásí chybu, pokud jeho odpověď neobsahuje žádné položky s textem přepisu. |
+| Dlouhý výstup se zdá neúplný | Porovnejte celý přepis se zdrojem. Zkuste kratší nahrávky nebo ručně připravené kratší úseky a pak zkontrolujte i jejich výsledky; u kratších úseků není zaručeno, že budou úplné. |
 
 ---
 
-## Hlavní poznatky
+## Klíčové poznatky
 
-| Koncept | Co jste se naučili |
-|---------|--------------------|
-| **Whisper na zařízení** | Přepis řeči na text běží plně lokálně, ideální pro přepis zákaznických hovorů a recenzí produktů Zava přímo na zařízení |
-| **SDK AudioClient** | JavaScript a C# SDK poskytují vestavěný `AudioClient`, který řeší celý přepis jedním voláním |
-| **Nastavení jazyka** | Vždy nastavte jazyk AudioClientu (např. `"en"`) — bez toho může auto-detekce produkovat zkreslený výstup |
-| **Python** | Používá `foundry-local-sdk` pro správu modelů + `onnxruntime` + `transformers` + `librosa` pro přímou inferenci ONNX |
-| **JavaScript** | Používá `foundry-local-sdk` s `model.createAudioClient()` — nastav `settings.language`, pak zavolej `transcribe()` |
-| **C#** | Používá `Microsoft.AI.Foundry.Local` s `model.GetAudioClientAsync()` — nastav `Settings.Language`, pak zavolej `TranscribeAudioAsync()` |
-| **Podpora streamování** | JS a C# SDK také nabízejí `transcribeStreaming()` / `TranscribeAudioStreamingAsync()` pro výstup po částech |
-| **Optimalizace pro CPU** | CPU varianta (3,05 GB) funguje na libovolném Windows zařízení bez GPU |
-| **Soukromí na prvním místě** | Ideální pro zachování zákaznických interakcí Zava a proprietárních dat na zařízení |
+Přešli jste od textového zadání ke zvukovému vstupu, přičemž odvození zůstalo lokální. Katalog stále pomáhá najít a načíst model, ale přepis využívá rozhraní API specifická pro zvuk.
+
+Příklady v úložišti používají různé cesty pro zvukové požadavky a zpracování dlouhých souborů. Porovnejte jejich výsledky, místo abyste předpokládali stejnou přesnost nebo pokrytí.
+
+| Koncept | Co si zapamatovat |
+|---------|------------------|
+| Příprava modelu | Vyberte model, v případě potřeby jej stáhněte a načtěte `whisper-medium`. |
+| Jazyk | Všechny tři ukázky požadují angličtinu. Výstup vždy zkontrolujte. |
+| Zpracování zvuku | Všechny tři ukázky rozdělují delší soubory PCM WAV na části; Python používá `wave`, zatímco JavaScript a C# vyhledávají formát RIFF a datové části. |
+| Ověření | Shoda při zpracování dlouhého zvuku ani přesnost přepisu nebyly ověřeny. |
 
 ---
 
 ## Zdroje
 
-| Zdroj | Odkaz |
-|-------|-------|
-| Dokumentace Foundry Local | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Reference Foundry Local SDK | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| OpenAI Whisper model | [github.com/openai/whisper](https://github.com/openai/whisper) |
-| Web Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
+- [Microsoft Learn: Přepis zvukových souborů pomocí Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-transcribe-audio)
+- [Microsoft Learn: Integrace se sadami SDK pro odvození](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Sada SDK Foundry Local pro Python](https://github.com/microsoft/Foundry-Local/tree/main/sdk/python)
+- [OpenAI Whisper](https://github.com/openai/whisper)
 
 ---
 
 ## Další krok
 
-Pokračujte do [části 10: Použití vlastních nebo Hugging Face modelů](part10-custom-models.md) pro sestavení vlastních modelů z Hugging Face a jejich spuštění přes Foundry Local.
+Pokračujte na [Část 10: Používání vlastních modelů nebo modelů Hugging Face](part10-custom-models.md) a seznamte se s tím, jak do Foundry Local přidat jiný model.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Prohlášení o omezení odpovědnosti**:
+Tento dokument byl přeložen pomocí AI překladatelské služby [Co-op Translator](https://github.com/Azure/co-op-translator). Přestože usilujeme o co největší přesnost, mějte prosím na paměti, že automatizované překlady mohou obsahovat chyby nebo nepřesnosti. Originální dokument v jeho mateřském jazyce by měl být považován za autoritativní zdroj. Pro kritické informace se doporučuje profesionální lidský překlad. Nejsme odpovědní za jakékoli nedorozumění nebo nesprávné interpretace vzniklé použitím tohoto překladu.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

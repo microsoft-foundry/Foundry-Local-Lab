@@ -1,81 +1,89 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Časť 7: Zava Creative Writer - záverečná aplikácia
+# Časť 7: Zava Creative Writer – záverečná aplikácia
 
-> **Cieľ:** Preskúmať produkčného štýlu viacagentnú aplikáciu, kde štyria špecializovaní agenti spolupracujú na vytváraní článkov kvality magazínu pre Zava Retail DIY - bežiacu výlučne na vašom zariadení s Foundry Local.
+> **Cieľ:** Preskúmajte aplikáciu s viacerými agentmi, v ktorej štyria špecializovaní agenti spolupracujú na tvorbe článkov o domácich projektoch pre Zava Retail pomocou lokálneho modelu.
 
-Toto je **záverečná laboratórna úloha** workshopu. Spája všetko, čo ste sa naučili - integráciu SDK (Časť 3), vyhľadávanie v lokálnych dátach (Časť 4), agentné persony (Časť 5) a viacagentnú orchestráciu (Časť 6) - do kompletnej aplikácie dostupnej v **Pythone**, **JavaScripte** a **C#**.
+Toto je **záverečné laboratórne cvičenie** workshopu. Spája všetko, čo ste sa naučili – integráciu so súpravou SDK (v časti 3), vyhľadávanie v lokálnych údajoch (v časti 4), persony agentov (v časti 5)a orchestráciu viacerých agentov (v časti 6) – do kompletnej aplikácie dostupnej v jazykoch **Python**, **JavaScript**, a **C##**.
 
 ---
 
 ## Čo preskúmate
 
-| Koncept | Kde v Zava Writer |
-|---------|----------------------|
-| 4-krokové načítanie modelu | Zdieľaný konfiguračný modul spúšťa Foundry Local |
-| RAG-štýl vyhľadávania | Agent produktu prehľadáva lokálny katalóg |
-| Špecializácia agentov | 4 agenti s odlišnými systémovými promptmi |
-| Streamovanie výstupu | Writer prináša tokeny v reálnom čase |
-| Štruktúrované predávanie | Researcher → JSON, Editor → JSON rozhodnutie |
-| Spätné väzby | Editor môže vyvolať opakované vykonanie (max 2 opakovania) |
+| Koncept | Kde v aplikácii Zava Writer |
+|---------|----------------------------|
+| Príprava modelu | Zdieľaná konfigurácia vyberie, stiahne a načíta lokálny model |
+| Vyhľadávanie v štýle RAG | Agent produktov vyhľadáva v lokálnom katalógu |
+| Špecializácia agentov | 4 agenti s odlišnými systémovými pokynmi |
+| Výstup v prúde | Writer priebežne poskytuje tokeny v reálnom čase |
+| Štruktúrované odovzdávanie výstupu | Researcher → JSON, Editor → rozhodnutie vo formáte JSON |
+| Spätnoväzbové cykly | Editor môže požadovať až dve úpravy |
 
 ---
 
 ## Architektúra
 
-Zava Creative Writer používa **sekvenčný pipeline s hodnotiacou spätnou väzbou**. Všetky tri jazykové implementácie používajú rovnakú architektúru:
+Aplikácia Zava Creative Writer používa **postupnú sekvenčnú pipeline so spätnou väzbou riadenou hodnotiteľom**. Všetky tri jazykové implementácie majú rovnakú architektúru:
 
-![Zava Creative Writer Architecture](../../../translated_images/sk/part7-zava-architecture.6abd0d700b667bf6.webp)
+![Architektúra aplikácie Zava Creative Writer](../../../translated_images/sk/part7-zava-architecture.6abd0d700b667bf6.webp)
 
 ### Štyria agenti
 
 | Agent | Vstup | Výstup | Účel |
-|-------|-------|---------|------|
-| **Researcher** | Téma + voliteľná spätná väzba | `{"web": [{url, name, description}, ...]}` | Zhromažďuje pozadie pomocou LLM |
-| **Product Search** | Kontext produktu ako reťazec | Zoznam zodpovedajúcich produktov | LLM-generované dopyty + vyhľadávanie kľúčových slov v lokálnom katalógu |
-| **Writer** | Výskum + produkty + zadanie + spätná väzba | Streamovaný text článku (delený na `---`) | Návrh článku kvality magazínu v reálnom čase |
-| **Editor** | Článok + self-feedback autora | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Posudzuje kvalitu, vyvoláva opakovanie podľa potreby |
+|-------|-------|--------|---------|
+| **Researcher** | Téma + voliteľná spätná väzba | `{"web": [{url, name, description}, ...]}` | Zhromažďuje podklady pomocou LLM |
+| **Product Search** | Kontextový reťazec o produktoch | Zoznam zodpovedajúcich produktov | Dotazy vytvorené pomocou LLM + vyhľadávanie podľa kľúčových slov v lokálnom katalógu |
+| **Writer** | Výskum + produkty + zadanie + spätná väzba | Text článku posielaný v prúde (rozdelený pri `---`) | V reálnom čase tvorí článok v kvalite časopisu |
+| **Editor** | Článok + vlastná spätná väzba autora | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Kontroluje kvalitu a v prípade potreby spúšťa opakovanie |
 
 ### Priebeh pipeline
 
-1. **Researcher** prijme tému a vytvorí štruktúrované poznámky výskumu (JSON)
-2. **Product Search** prehľadá lokálny produktový katalóg pomocou LLM-generovaných vyhľadávacích termínov
-3. **Writer** kombinuje výskum + produkty + zadanie do streamovaného článku, za ktorým nasleduje self-feedback po `---` separátore
-4. **Editor** posúdi článok a vráti JSON rozsudok:
+1. **Researcher** dostane tému a vytvorí štruktúrované poznámky z výskumu vo formáte (JSON)
+2. **Product Search** vyhľadáva v lokálnom katalógu produktov pomocou hľadaných výrazov vytvorených modelom LLM
+3. **Writer** spája výskum, produkty a zadanie do článku, ktorý odosiela v prúde, a po `---` oddeľovači
+4. **Editor** skontroluje článok a vráti verdikt vo formáte JSON:
    - `"accept"` → pipeline sa dokončí
-   - `"revise"` → spätná väzba sa posiela Researcherovi a Writerovi (max 2 opakovania)
+   - `"revise"` → spätná väzba sa odošle späť agentom Researcher a Writer (najviac 2 opakovania)
+
+> **Dôležité:** Researcher vytvára poznámky pomocou modelu; nevyhľadáva na webe ani neoveruje zdroje. Pred použitím článku skontrolujte všetky fakty a citácie. Verdikt editora tiež vytvára model a nezaručuje kvalitu.
+
+Ak Editor vráti neplatný JSON alebo nerozpoznané rozhodnutie, pipeline nahlási chybu namiesto toho, aby článok považovala za prijatý.
 
 ---
 
 ## Predpoklady
 
-- Dokončiť [Časť 6: Viacagentné pracovné postupy](part6-multi-agent-workflows.md)
-- Nainštalovaný Foundry Local CLI a stiahnutý model `phi-3.5-mini`
+- Dokončite [Časť 6: Pracovné postupy s viacerými agentmi](part6-multi-agent-workflows.md)
+- Podporované zariadenie a dostatok miesta na disku pre `phi-3.5-mini` model, ktorý ukážky v prípade potreby stiahnu
+- Python 3.11–3.14 pre službu Python; Node.js 22 alebo novší pre JavaScript; alebo súpravu SDK .NET 10 pre C##
 
 ---
 
-## Úlohy
+## Cvičenia
 
-### Úloha 1 - Spustite Zava Creative Writer
+### Cvičenie 1 – Spustenie aplikácie Zava Creative Writer
 
-Vyberte svoj jazyk a spustite aplikáciu:
+Vyberte jazyk a spustite aplikáciu:
 
 <details>
-<summary><strong>🐍 Python - FastAPI webová služba</strong></summary>
+<summary><strong>🐍 Python – webová služba FastAPI</strong></summary>
 
-Python verzia beží ako **webová služba** s REST API, ukazujúca, ako vybudovať produkčný backend.
+Verzia v jazyku Python sa spúšťa ako lokálna **webová služba** s rozhraním REST API. Ide o ukážku pre workshop, nie o produkčne zabezpečený backend.
 
-**Inštalácia:**
+**Nastavenie (macOS/Linux):**
 ```bash
 cd zava-creative-writer-local/src/api
 python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
 source venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-pip install -r requirements.txt
+**Nastavenie (Windows PowerShell):**
+```powershell
+cd zava-creative-writer-local\src\api
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 **Spustenie:**
@@ -83,9 +91,9 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-**Testovanie:**
+**Otestujte ju z iného terminálu (bash):**
 ```bash
-curl -X POST http://localhost:8000/api/article \
+curl --no-buffer -X POST http://localhost:8000/api/article \
   -H "Content-Type: application/json" \
   -d '{
     "research": "DIY home improvement trends",
@@ -94,16 +102,26 @@ curl -X POST http://localhost:8000/api/article \
   }'
 ```
 
-Odpoveď sa streamuje ako JSON správy oddelené novými riadkami, zobrazujúce priebeh každého agenta.
+**Otestujte ju z iného terminálu (PowerShell):**
+```powershell
+$body = @{
+    research = "DIY home improvement trends"
+    products = "power tools and paints"
+    assignment = "Write an article about weekend renovation projects for DIY enthusiasts"
+} | ConvertTo-Json
+Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/article -ContentType "application/json" -Body $body
+```
+
+Koncový bod deklaruje `text/event-stream` no namiesto udalostí odosielaných zo servera (Server-Sent Events) posiela JSON oddelený novými riadkami. PowerShell môže odpoveď ukladať do vyrovnávacej pamäte. Úpravy od editora a záznam záverečného hodnotenia sa zobrazia každý na samostatnom riadku JSON.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - Node.js CLI</strong></summary>
+<summary><strong>📦 JavaScript – CLI Node.js</strong></summary>
 
-JavaScript verzia beží ako **CLI aplikácia**, ktorá tlačí priebeh agentov a článok priamo do konzoly.
+Verzia v jazyku JavaScript sa spúšťa ako **aplikácia CLI**, a priebeh práce agentov aj článok vypisuje priamo do konzoly.
 
-**Inštalácia:**
+**Nastavenie:**
 ```bash
 cd zava-creative-writer-local/src/javascript
 npm install
@@ -114,20 +132,20 @@ npm install
 node main.mjs
 ```
 
-Uvidíte:
-1. Načítanie Foundry Local modelu (s progress barom pri sťahovaní)
-2. Každý agent sa vykoná v sekvencii so stavovými správami
-3. Článok sa streamuje do konzoly v reálnom čase
-4. Editorovo rozhodnutie accept/revise
+Zobrazí sa:
+1. Stav sťahovania a načítania modelu Foundry Local
+2. Postupné vykonávanie jednotlivých agentov so správami o stave
+3. Článok sa v reálnom čase postupne vypisuje do konzoly
+4. rozhodnutie editora: prijať/alebo upraviť
 
 </details>
 
 <details>
-<summary><strong>💜 C# - .NET konzolová aplikácia</strong></summary>
+<summary><strong>💜 C# – konzolová aplikácia .NET</strong></summary>
 
-C# verzia beží ako **.NET konzolová aplikácia** s rovnakým pipeline a streamovaným výstupom.
+Verzia v jazyku C# sa spúšťa ako konzolová aplikácia **.NET** s rovnakou pipeline a výstupom v prúde.
 
-**Inštalácia:**
+**Nastavenie:**
 ```bash
 cd zava-creative-writer-local/src/csharp
 dotnet restore
@@ -138,96 +156,89 @@ dotnet restore
 dotnet run
 ```
 
-Rovnaký vzor výstupu ako v JavaScripte - stavové správy agentov, streamovaný článok a verdict editora.
+Rovnaký spôsob výstupu ako vo verzii JavaScript – správy o stave agentov, článok odosielaný v prúde a verdikt editora.
 
 </details>
 
 ---
 
-### Úloha 2 - Študujte štruktúru kódu
+### Cvičenie 2 – Preskúmanie štruktúry kódu
 
-Každá jazyková implementácia má rovnaké logické komponenty. Porovnajte štruktúry:
+Implementácia v každom jazyku má rovnaké logické súčasti. Porovnajte ich štruktúru:
 
 **Python** (`src/api/`):
 | Súbor | Účel |
-|-------|------|
-| `foundry_config.py` | Zdieľaný Foundry Local manažér, model a klient (4-kroková inicializácia) |
-| `orchestrator.py` | Koordinácia pipeline so spätnou väzbou |
-| `main.py` | FastAPI endpointy (`POST /api/article`) |
-| `agents/researcher/researcher.py` | Výskum založený na LLM s JSON výstupom |
-| `agents/product/product.py` | LLM-generované dopyty + vyhľadávanie kľúčových slov |
-| `agents/writer/writer.py` | Streamovanie generovania článku |
-| `agents/editor/editor.py` | Rozhodnutie accept/revise v JSON |
+|------|---------|
+| `foundry_config.py` | Zdieľaný správca Foundry Local, model a klient |
+| `orchestrator.py` | Koordinácia pipeline so spätnoväzbovým cyklom |
+| `main.py` | Koncové body FastAPI (`POST /api/article`) |
+| `agents/researcher/researcher.py` | Výskum založený na LLM s výstupom JSON |
+| `agents/product/product.py` | Dotazy vytvorené pomocou LLM + vyhľadávanie podľa kľúčových slov |
+| `agents/writer/writer.py` | Generovanie článku v prúde |
+| `agents/editor/editor.py` | Rozhodnutie prijať/alebo upraviť vo formáte JSON |
 
 **JavaScript** (`src/javascript/`):
 | Súbor | Účel |
-|-------|------|
-| `foundryConfig.mjs` | Zdieľaná Foundry Local konfigurácia (4-kroková inicializácia s progress barom) |
-| `main.mjs` | Orchestrátor + vstup do CLI |
+|------|---------|
+| `foundryConfig.mjs` | Zdieľaná konfigurácia Foundry Local a stav sťahovania |
+| `main.mjs` | Orchestrátor + vstupný bod CLI |
 | `researcher.mjs` | Agent výskumu založený na LLM |
-| `product.mjs` | Generovanie dopytov LLM + vyhľadávanie kľúčových slov |
-| `writer.mjs` | Streamovanie generovania článku (asynchrónny generátor) |
-| `editor.mjs` | Rozhodnutie accept/revise v JSON |
-| `products.mjs` | Dáta produktového katalógu |
+| `product.mjs` | Tvorba dotazov pomocou LLM + vyhľadávanie podľa kľúčových slov |
+| `writer.mjs` | Generovanie článku v prúde (asynchrónny generátor) |
+| `editor.mjs` | Prijatie vo formáte JSON/alebo rozhodnutie o úprave |
+| `products.mjs` | Údaje katalógu produktov |
 
-**C#** (`src/csharp/`):
+**C##** (`src/csharp/`):
 | Súbor | Účel |
-|-------|------|
-| `Program.cs` | Kompletný pipeline: načítanie modelu, agenti, orchestrátor, spätná väzba |
-| `ZavaCreativeWriter.csproj` | Projekt .NET 9 s Foundry Local a OpenAI balíkmi |
+|------|---------|
+| `Program.cs` | Kompletná pipeline: načítanie modelu, agenti, orchestrátor, spätnoväzbový cyklus |
+| `ZavaCreativeWriter.csproj` | Projekt .NET 10 s balíkmi Foundry Local a OpenAI |
 
-> **Poznámka k dizajnu:** Python rozdeľuje každého agenta do vlastného súboru/adresára (vhodné pre väčšie tímy). JavaScript používa jeden modul na agenta (vhodné pre stredne veľké projekty). C# drží všetko v jednom súbore s lokálnymi funkciami (vhodné pre samostatné príklady). V produkcii si vyberte model podľa konvencií vášho tímu.
+> **Poznámka k návrhu:** Python má každého agenta v samostatnom súbore/adresári (vhodné pre väčšie tímy). JavaScript používa jeden modul na agenta (vhodné pre stredne veľké projekty). C## má všetko v jednom súbore s lokálnymi funkciami (vhodné pre samostatné ukážky). V produkcii si vyberte vzor, ktorý zodpovedá zvyklostiam vášho tímu.
 
 ---
 
-### Úloha 3 - Sledovanie zdieľanej konfigurácie
+### Cvičenie 3 – Sledovanie zdieľanej konfigurácie
 
-Každý agent v pipeline používa rovnakého Foundry Local modelového klienta. Preskúmajte, ako je to nastavené v každom jazyku:
+Všetci agenti v pipeline zdieľajú jediného klienta modelu Foundry Local. Pozrite sa, ako sa nastavuje v jednotlivých jazykoch:
 
 <details>
-<summary><strong>🐍 Python - foundry_config.py</strong></summary>
+<summary><strong>🐍 Python – foundry_config.py</strong></summary>
 
 ```python
-from foundry_local import FoundryLocalManager
+import openai
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 MODEL_ALIAS = "phi-3.5-mini"
-
-# Krok 1: Vytvorte manažéra a spustite službu Foundry Local
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Krok 2: Skontrolujte, či je model už stiahnutý
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(MODEL_ALIAS)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if not is_cached:
-    manager.download_model(MODEL_ALIAS)
-
-# Krok 3: Načítajte model do pamäti
-manager.load_model(MODEL_ALIAS)
-model_id = manager.get_model_info(MODEL_ALIAS).id
-
-# Zdieľaný klient OpenAI
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
+FoundryLocalManager.initialize(Configuration(app_name="zava-creative-writer"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model(MODEL_ALIAS)
+if model is None:
+    raise RuntimeError(f"Model not found in catalog: {MODEL_ALIAS}")
+if not model.is_cached:
+    model.download()
+model.load()
+manager.start_web_service()
+model_id = model.id
+client = openai.OpenAI(base_url=f"{manager.urls[0]}/v1", api_key="not-required")
 ```
 
-Všetci agenti importujú `from foundry_config import client, model_id`.
+Táto ukážka znázorňuje, ako sa alias zmení na načítaný model a lokálneho klienta HTTP. Všetci agenti importujú `client` a `model_id`; celý súbor sa stará aj o neúspešné nastavenie a pri vypínaní zatvára klienta, službu, model aj správcu.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - foundryConfig.mjs</strong></summary>
+<summary><strong>📦 JavaScript – foundryConfig.mjs</strong></summary>
 
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 import { OpenAI } from "openai";
 
-FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const MODEL_ALIAS = "phi-3.5-mini";
+const manager = FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
+manager.startWebService();
 
-// Skontrolovať vyrovnávaciu pamäť → stiahnuť → načítať (nový vzor SDK)
+// Check cache → download → load (new SDK pattern)
 const catalog = manager.catalog;
 const model = await catalog.getModel(MODEL_ALIAS);
 if (!model.isCached) {
@@ -241,12 +252,12 @@ const modelId = model.id;
 export { client, modelId };
 ```
 
-Všetci agenti importujú `{ client, modelId } from "./foundryConfig.mjs"`.
+Táto ukážka spúšťa službu a pripravuje model ešte pred vytvorením klienta. Všetci agenti importujú `{ client, modelId } from "./foundryConfig.mjs"`.
 
 </details>
 
 <details>
-<summary><strong>💜 C# - začiatok Program.cs</strong></summary>
+<summary><strong>💜 C# – začiatok súboru Program.cs</strong></summary>
 
 ```csharp
 await FoundryLocalManager.CreateAsync(
@@ -256,6 +267,7 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+// The full sample discovers and, if needed, registers execution providers here.
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);
@@ -272,19 +284,19 @@ var chatClient = new OpenAIClient(key, new OpenAIClientOptions
 }).GetChatClient(catalogModel.Id);
 ```
 
-`chatClient` je potom odovzdaný všetkým agentným funkciám v rovnakom súbore.
+Funkcie agentov používajú zdieľaný `chatClient` v tom istom súbore. Kompletná ukážka zisťuje aj poskytovateľov vykonávania – komponenty prostredia, ktoré môžu umožniť hardvérovú akceleráciu.
 
 </details>
 
-> **Kľúčový vzor:** Šablóna načítavania modelu (spustenie služby → kontrola cache → stiahnutie → načítanie) zabezpečuje, že používateľ vidí jasný priebeh, a model sa stiahne len raz. Toto je najlepšia prax pre akúkoľvek Foundry Local aplikáciu.
+> **Kľúčový vzor:** Vyberte model, v prípade potreby ho stiahnite a načítajte pred odoslaním požiadaviek. Ukážka v jazyku Python spúšťa webovú službu až po načítaní; ukážky v jazykoch JavaScript a C## ju spúšťajú najprv. Každá používa dynamicky priradenú adresu URL služby.
 
 ---
 
-### Úloha 4 - Pochopenie spätného cyklu
+### Cvičenie 4 – Pochopenie spätnoväzbového cyklu
 
-Spätný cyklus je to, čo robí pipeline „inteligentnou“ - Editor môže vrátiť prácu na revíziu. Sledovanie logiky:
+Spätnoväzbový cyklus dodáva tejto pipeline „inteligenciu“ – Editor môže poslať prácu späť na úpravu. Sledujte logiku:
 
-```
+```text
 Orchestrator:
   1. researcher.research(topic, "No Feedback")    ← first pass
   2. product.findProducts(productContext)
@@ -299,78 +311,84 @@ Orchestrator:
     9. retryCount++
 ```
 
-**Otázky na zváženie:**
+**Otázky na zamyslenie:**
 - Prečo je limit opakovaní nastavený na 2? Čo sa stane, ak ho zvýšite?
-- Prečo výskumník dostáva `researchFeedback`, ale writer dostáva `editorFeedback`?
-- Čo by sa stalo, keby editor vždy povedal „revise“?
+- Prečo Researcher dostáva `researchFeedback` ale Writer dostáva `editorFeedback`?
+- Čo by sa stalo, keby Editor vždy povedal „upraviť“?
 
 ---
 
-### Úloha 5 - Upraviť agenta
+### Cvičenie 5 – Úprava agenta
 
-Skúste zmeniť správanie jedného agenta a sledujte, ako to ovplyvní pipeline:
+Skúste zmeniť správanie jedného agenta a pozorujte, ako to ovplyvní pipeline:
 
 | Úprava | Čo zmeniť |
-|--------|-----------|
-| **Prísnejší editor** | Zmeniť systémový prompt editora tak, aby vždy požadoval aspoň jednu revíziu |
-| **Dlhšie články** | Zmeniť prompt writera z „800-1000 slov“ na „1500-2000 slov“ |
-| **Rôzne produkty** | Pridať alebo zmeniť produkty v produktovom katalógu |
-| **Nová téma výskumu** | Zmeniť štandardný `researchContext` na inú tému |
-| **Výskumník iba s JSON** | Nech výskumník vráti 10 položiek namiesto 3-5 |
+|-------------|----------------|
+| **Prísnejší editor** | Zmeňte systémové pokyny editora tak, aby vždy požadoval aspoň jednu úpravu |
+| **Dlhšie články** | Zmeňte pokyn pre autora z „800 – 1 000 slov“ na „1 500 – 2 000 slov“ |
+| **Iné produkty** | Pridajte alebo upravte produkty v katalógu produktov |
+| **Nová téma výskumu** | Zmeňte predvolenú hodnotu `researchContext` na inú tému |
+| **Researcher vracajúci iba JSON** | Nastavte Researcher tak, aby vracal 10 položiek namiesto 3 – 5 |
 
-> **Tip:** Keďže všetky tri jazyky implementujú rovnakú architektúru, môžete rovnakú úpravu spraviť v jazyku, s ktorým sa cítite najkomfortnejšie.
+> **Tip:** Keďže všetky tri jazyky používajú rovnakú architektúru, rovnakú úpravu môžete vykonať v jazyku, ktorý vám najviac vyhovuje.
 
 ---
 
-### Úloha 6 - Pridať piateho agenta
+### Cvičenie 6 – Pridanie piateho agenta
 
 Rozšírte pipeline o nového agenta. Niekoľko nápadov:
 
-| Agent | Kde v pipeline | Účel |
-|-------|----------------|------|
-| **Fact-Checker** | Po Writerovi, pred Editorom | Overenie tvrdení podľa výskumných dát |
-| **SEO Optimiser** | Po akceptácii editora | Pridanie meta popisu, kľúčových slov, URL slug |
-| **Illustrator** | Po akceptácii editora | Generovanie promptov na obrázky pre článok |
-| **Translator** | Po akceptácii editora | Preklad článku do iného jazyka |
+| Agent | Miesto v pipeline | Účel |
+|-------|-------------------|---------|
+| **Fact-Checker** | Po Writerovi, pred Editorom | Overuje tvrdenia na základe údajov z výskumu |
+| **SEO Optimiser** | Po schválení Editorom | Pridáva meta popis, kľúčové slová a slug |
+| **Illustrator** | Po schválení Editorom | Vytvára obrazové zadania k článku |
+| **Translator** | Po schválení Editorom | Prekladá článok do iného jazyka |
 
-**Kroky:**
-1. Napíšte systémový prompt agenta
+**Postup:**
+1. Napíšte systémové pokyny agenta
 2. Vytvorte funkciu agenta (podľa existujúceho vzoru vo vašom jazyku)
-3. Vložte ho na správne miesto do orchestrátora
-4. Aktualizujte výstup/logovanie tak, aby zobrazovalo príspevok nového agenta
+3. Vložte ho na správne miesto v orchestrátore
+4. Aktualizujte výstup/a zaznamenávanie, aby bolo vidieť prínos nového agenta
 
 ---
 
-## Ako Foundry Local a agentný framework spolupracujú
+## Ako Foundry Local a agenti spolupracujú
 
-Táto aplikácia demonštruje odporúčaný vzor budovania viacagentných systémov s Foundry Local:
+Táto aplikácia používa bežné volania chatu a cielené pokyny na vytváranie špecializovaných agentov. Orchestrácia je napísaná priamo v aplikácii a neposkytuje ju framework agentov:
 
 | Vrstva | Komponent | Úloha |
-|--------|-----------|-------|
-| **Runtime** | Foundry Local | Sťahuje, spravuje a poskytuje model lokálne |
-| **Klient** | OpenAI SDK | Posiela chatové dokončenia na lokálny endpoint |
-| **Agent** | Systémový prompt + chat volanie | špecializované správanie cez zamerané inštrukcie |
-| **Orchestrátorka** | Koordinátor pipeline | Riadi tok dát, sekvenovanie a spätnoväzbové slučky |
-| **Framework** | Microsoft Agent Framework | Poskytuje abstrakciu `ChatAgent` a vzory |
+|-------|-----------|------|
+| **Prostredie** | Foundry Local | Sťahuje, spravuje a lokálne poskytuje model |
+| **Klient** | OpenAI SDK | Odosiela požiadavky na dokončenie chatu do lokálneho koncového bodu |
+| **Agent** | Systémové pokyny + volanie chatu | Špecializované správanie vďaka cieleným pokynom |
+| **Orchestrátor** | Koordinátor pipeline | Spravuje tok údajov, poradie krokov a spätnoväzbové cykly |
 
-Kľúčová myšlienka: **Foundry Local nahrádza cloudový backend, nie architektúru aplikácie.** Rovnaké vzory agentov, orchestrácie a štruktúrované predávania, ktoré fungujú s cloud-hostovanými modelmi, fungujú identicky s lokálnymi modelmi — len klient smerujete na lokálny endpoint namiesto Azure endpointu.
+Kľúčové poznanie: rovnaké všeobecné princípy orchestrácie možno použiť aj s lokálnym koncovým bodom. Schopnosti modelu, kvalita výstupu a podporované rozhrania API sa môžu líšiť od cloudovej služby. Samostatný prístup založený na frameworku nájdete v téme [Foundry Local s Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 ---
 
 ## Kľúčové poznatky
 
 | Koncept | Čo ste sa naučili |
-|---------|-------------------|
-| Produkčná architektúra | Ako štruktúrovať viacagentnú appku so zdieľanou konfiguráciou a samostatnými agentmi |
-| 4-krokové načítanie modelu | Najlepšia prax inicializácie Foundry Local s používateľsky viditeľným priebehom |
-| Špecializácia agentov | Každý zo 4 agentov má zamerané inštrukcie a špecifický výstupný formát |
-| Streamovanie generovania | Writer prináša tokeny v reálnom čase, umožňujúce responzívne UI |
-| Spätné väzby | Opakovanie riadené editorom zlepšuje kvalitu výstupu bez ľudskej intervencie |
-| Medzijazykové vzory | Rovnaká architektúra funguje v Pythone, JavaScripte a C# |
-| Lokálne = produkčné | Foundry Local poskytuje rovnaké OpenAI-kompatibilné API ako cloudové nasadenia |
+|---------|-----------------|
+| Architektúra aplikácie | Ako štruktúrovať ukážku s viacerými agentmi pomocou zdieľanej konfigurácie a samostatných agentov |
+| Príprava modelu | Ako vybrať, uložiť do vyrovnávacej pamäte a načítať model a pripojiť sa k nemu |
+| Špecializácia agentov | Každý zo 4 agentov má cielené pokyny a konkrétny formát výstupu |
+| Generovanie v prúde | Writer poskytuje tokeny v reálnom čase, čo umožňuje pohotové používateľské rozhrania |
+| Spätnoväzbové cykly | Opakovanie riadené editorom môže vyžiadať úpravy, výstup však treba aj tak skontrolovať |
+| Vzory naprieč jazykmi | Rovnaká architektúra funguje v jazykoch Python, JavaScript a C## |
+| Lokálne API | Foundry Local poskytuje koncový bod kompatibilný s OpenAI na lokálne odvodzovanie |
 
 ---
 
 ## Ďalší krok
 
-Pokračujte do [Časti 8: Vývoj riadený hodnotením](part8-evaluation-led-development.md) a vybudujte systematický vyhodnocovací framework pre vašich agentov pomocou zlatých datasetov, pravidlových kontrol a hodnotenia LLM ako rozhodcu.
+Pokračujte na [Časť 8: Vývoj riadený vyhodnocovaním](part8-evaluation-led-development.md) a vytvorte systematický rámec na vyhodnocovanie agentov pomocou referenčných súborov údajov, kontrol založených na pravidlách a bodovania pomocou LLM ako hodnotiteľa.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Vyhlásenie o zodpovednosti**:
+Tento dokument bol preložený pomocou AI prekladateľskej služby [Co-op Translator](https://github.com/Azure/co-op-translator). Hoci sa snažíme o presnosť, vezmite prosím na vedomie, že automatické preklady môžu obsahovať chyby alebo nepresnosti. Pôvodný dokument v jeho natívnom jazyku by mal byť považovaný za autoritatívny zdroj. Pre kritické informácie sa odporúča profesionálny ľudský preklad. Nie sme zodpovední za žiadne nedorozumenia alebo nesprávne interpretácie vyplývajúce z použitia tohto prekladu.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

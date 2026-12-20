@@ -1,100 +1,92 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Část 11: Volání nástrojů s místními modely
+# Část 11: Volání nástrojů pomocí lokálních modelů
 
-> **Cíl:** Umožnit vašemu místnímu modelu volat externí funkce (nástroje), aby mohl získávat aktuální data, provádět výpočty nebo komunikovat s API — vše privátně běžící na vašem zařízení.
+> **Cíl:** Umožněte svému lokálnímu modelu volat externí funkce (nástroje) aby mohl získávat aktuální data, provádět výpočty nebo pracovat s rozhraními API — to vše soukromě, přímo ve vašem zařízení.
 
 ## Co je volání nástrojů?
 
-Volání nástrojů (také známé jako **volání funkcí**) umožňuje jazykovému modelu požádat o provedení funkcí, které definujete. Místo toho, aby model hádal odpověď, rozpozná, kdy by nástroj pomohl, a vrátí strukturovaný požadavek ke spuštění vašeho kódu. Vaše aplikace spustí funkci, pošle výsledek zpět a model tuto informaci zapracuje do své konečné odpovědi.
+Volání nástrojů (známé také jako **volání funkcí**) umožňuje jazykovému modelu požádat o spuštění funkcí, které definujete. Místo hádání odpovědi model rozpozná, kdy by mu nástroj pomohl, a vrátí strukturovaný požadavek, který má váš kód vykonat. Vaše aplikace spustí funkci, odešle výsledek zpět a model tyto informace zohlední ve své závěrečné odpovědi.
 
-![Tool-calling flow](../../../images/tool-calling-flow.svg)
+![Průběh volání nástrojů](../../../images/tool-calling-flow.svg)
 
-Tento vzor je zásadní pro vytváření agentů, kteří mohou:
+Tento přístup je zásadní při vytváření agentů, kteří dokážou:
 
-- **Zjišťovat živá data** (počasí, ceny akcií, dotazy do databází)
+- **Vyhledávat aktuální data** (počasí, ceny akcií, dotazy do databáze)
 - **Provádět přesné výpočty** (matematika, převody jednotek)
-- **Provádět akce** (odesílat e-maily, vytvářet tikety, aktualizovat záznamy)
-- **Přistupovat k soukromým systémům** (interní API, souborové systémy)
+- **Provádět akce** (odesílat e-maily, vytvářet požadavky, aktualizovat záznamy)
+- **Přistupovat k soukromým systémům** (interní rozhraní API, souborové systémy)
 
 ---
 
-## Jak volání nástrojů funguje
+## Jak funguje volání nástrojů
 
-Proces volání nástrojů má čtyři fáze:
+Volání nástrojů probíhá ve čtyřech fázích:
 
 | Fáze | Co se děje |
-|-------|-----------|
-| **1. Definice nástrojů** | Popíšete dostupné funkce pomocí JSON Schématu — název, popis a parametry |
-| **2. Rozhodnutí modelu** | Model dostane vaši zprávu plus definice nástrojů. Pokud by nástroj pomohl, vrátí místo textové odpovědi `tool_calls` |
-| **3. Lokální spuštění** | Váš kód analyzuje volání nástroje, spustí funkci a sebere výsledek |
-| **4. Konečná odpověď** | Posíláte výsledek nástroje zpět modelu, který vytváří konečnou odpověď |
+|-------|-------------|
+| **1. Definice nástrojů** | Dostupné funkce popíšete pomocí JSON Schema — názvem, popisem a parametry |
+| **2. Rozhodnutí modelu** | Model obdrží vaši zprávu spolu s definicemi nástrojů. Pokud by mu nástroj pomohl, vrátí `tool_calls` odpověď místo textové odpovědi |
+| **3. Místní spuštění** | Váš kód zpracuje volání nástroje, spustí funkci a získá výsledek |
+| **4. Závěrečná odpověď** | Výsledek nástroje odešlete modelu zpět a ten vytvoří závěrečnou odpověď |
 
-> **Klíčové:** Model nikdy nevykonává kód. Pouze *požaduje* volání nástroje. Vaše aplikace rozhoduje, zda tento požadavek splní — tím máte plnou kontrolu.
+> **Klíčové:** Model kód nikdy nespouští. Pouze *požaduje* zavolání nástroje. Vaše aplikace rozhoduje, zda tomuto požadavku vyhoví — máte tak vše plně pod kontrolou.
 
 ---
 
 ## Které modely podporují volání nástrojů?
 
-Ne všechny modely podporují volání nástrojů. V současném katalogu Foundry Local mají možnost volání nástrojů tyto modely:
+Volání nástrojů nepodporují všechny modely. Katalog zahrnuje například modely `qwen2.5-0.5b`, `qwen3-0.6b` a `phi-4-mini` u kterých je tato schopnost uvedena. Dostupnost, možnosti a velikost stahovaných souborů se mohou lišit podle varianty a měnit s aktualizacemi katalogu.
 
-| Model | Velikost | Volání nástrojů |
-|-------|----------|:---------------:|
-| qwen2.5-0.5b | 822 MB | ✅ |
-| qwen2.5-1.5b | 1.8 GB | ✅ |
-| qwen2.5-7b | 6.3 GB | ✅ |
-| qwen2.5-14b | 11.3 GB | ✅ |
-| qwen2.5-coder-0.5b | 822 MB | ✅ |
-| qwen2.5-coder-1.5b | 1.8 GB | ✅ |
-| qwen2.5-coder-7b | 6.3 GB | ✅ |
-| qwen2.5-coder-14b | 11.3 GB | ✅ |
-| phi-4-mini | 4.6 GB | ✅ |
-| phi-3.5-mini | 2.6 GB | ❌ |
-| phi-4 | 10.4 GB | ❌ |
+Ověřte model, který plánujete použít:
 
-> **Tip:** Pro tento lab použijeme **qwen2.5-0.5b** — je malý (822 MB ke stažení), rychlý a spolehlivě podporuje volání nástrojů.
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+Vyhledejte položku `supportsToolCalling` a před spuštěním příkladu zkontrolujte vybranou variantu. V tomto cvičení se používá `qwen2.5-0.5b`; i podporovaný model může vygenerovat neočekávané volání nástroje nebo se rozhodnout žádný nástroj nezavolat.
 
 ---
 
-## Výukové cíle
+## Cíle výuky
 
-Na konci tohoto labu budete schopni:
+Na konci tohoto cvičení budete umět:
 
-- Vysvětlit vzor volání nástrojů a proč je důležitý pro AI agenty
-- Definovat schémata nástrojů pomocí formátu OpenAI pro volání funkcí
-- Zpracovat vícekolový konverzační tok volání nástrojů
-- Lokálně provádět volání nástrojů a vracet výsledky modelu
-- Vybrat správný model pro scénáře volání nástrojů
+- Vysvětlit princip volání nástrojů a jeho význam pro agenty AI
+- Definovat schémata nástrojů ve formátu OpenAI pro volání funkcí
+- Zpracovat vícekrokový průběh konverzace s voláním nástrojů
+- Spouštět volání nástrojů lokálně a vracet výsledky modelu
+- Vybrat vhodný model pro scénáře využívající volání nástrojů
 
 ---
 
 ## Požadavky
 
-| Požadavek | Detaily |
-|-----------|---------|
-| **Foundry Local CLI** | Nainstalováno a v `PATH` ([Část 1](part1-getting-started.md)) |
-| **Foundry Local SDK** | Nainstalovaný Python, JavaScript nebo C# SDK ([Část 2](part2-foundry-local-sdk.md)) |
-| **Model podporující volání nástrojů** | qwen2.5-0.5b (bude staženo automaticky) |
+| Požadavek | Podrobnosti |
+|-------------|---------|
+| **Rozhraní Foundry Local CLI** | Nainstalované a dostupné ve vašem `PATH` ([části 1](part1-getting-started.md)) |
+| **Foundry Local SDK** | Python, JavaScript nebo C# nainstalované SDK ([části 2](part2-foundry-local-sdk.md)) |
+| **Model podporující volání nástrojů** | qwen2.5-0.5b (se stáhne automaticky) |
 
 ---
 
 ## Cvičení
 
-### Cvičení 1 — Pochopit tok volání nástrojů
+### Cvičení 1 — Seznamte se s průběhem volání nástrojů
 
-Před psaním kódu si prostudujte tento sekvenční diagram:
+Než začnete psát kód, prostudujte si tento sekvenční diagram:
 
-![Tool-calling sequence diagram](../../../images/tool-calling-sequence.svg)
+![Sekvenční diagram volání nástrojů](../../../images/tool-calling-sequence.svg)
 
-**Klíčové poznatky:**
+**Důležitá pozorování:**
 
-1. Nástroje definujete dopředu jako JSON Schema objekty
+1. Nástroje definujete předem jako objekty JSON Schema
 2. Odpověď modelu obsahuje `tool_calls` místo běžného obsahu
-3. Každé volání nástroje má jedinečné `id`, na které musíte odkázat při vracení výsledků
-4. Model vidí všechny předchozí zprávy *plus* výsledky nástrojů při generování konečné odpovědi
-5. Ve jedné odpovědi může být více volání nástrojů
+3. Každé volání nástroje má jedinečné `id` na které musíte odkázat při vracení výsledků
+4. Model vidí všechny předchozí zprávy *a také* výsledky nástrojů při vytváření závěrečné odpovědi
+5. V jedné odpovědi může proběhnout více volání nástrojů
 
-> **Diskuze:** Proč model vrací volání nástrojů místo přímého spuštění funkcí? Jaké bezpečnostní výhody to poskytuje?
+> **K zamyšlení:** Proč model vrací volání nástrojů, místo aby funkce spouštěl přímo? Jaké bezpečnostní výhody to přináší?
 
 ---
 
@@ -103,9 +95,9 @@ Před psaním kódu si prostudujte tento sekvenční diagram:
 Nástroje se definují pomocí standardního formátu OpenAI pro volání funkcí. Každý nástroj potřebuje:
 
 - **`type`**: Vždy `"function"`
-- **`function.name`**: Popisný název funkce (např. `get_weather`)
-- **`function.description`**: Jasný popis — model ho používá k rozhodnutí, kdy volat nástroj
-- **`function.parameters`**: JSON Schema objekt popisující očekávané argumenty
+- **`function.name`**: Popisný název funkce (například `get_weather`)
+- **`function.description`**: Srozumitelný popis — podle něj se model rozhoduje, kdy má nástroj zavolat
+- **`function.parameters`**: Objekt JSON Schema popisující očekávané argumenty
 
 ```json
 {
@@ -127,16 +119,18 @@ Nástroje se definují pomocí standardního formátu OpenAI pro volání funkc�
 }
 ```
 
-> **Doporučené postupy pro popisy nástrojů:**
-> - Buďte konkrétní: "Získat aktuální počasí pro dané město" je lepší než "Získat počasí"
-> - Jasně popište parametry: model čte tyto popisy, aby vyplnil správné hodnoty
-> - Označte povinné a nepovinné parametry — pomáhá to modelu rozhodnout, co se ptát
+> **Osvědčené postupy pro popisy nástrojů:**
+> - Buďte konkrétní: „Zjisti aktuální počasí v zadaném městě“ je lepší než „Zjisti počasí“
+> - Parametry popište jasně: model podle těchto popisů doplňuje správné hodnoty
+> - Označte povinné a nepovinné parametry — modelu to pomůže rozhodnout, na co se má zeptat
 
 ---
 
 ### Cvičení 3 — Spuštění příkladů volání nástrojů
 
-Každý příklad jazyka definuje dva nástroje (`get_weather` a `get_population`), odešle otázku vyvolávající použití nástroje, spustí nástroj lokálně a pošle výsledek zpět pro konečnou odpověď.
+Každá ukázka v daném jazyce definuje dva nástroje (`get_weather` a `get_population`), odešle dotaz, který může vyvolat použití nástroje, lokálně spustí všechny požadované nástroje a výsledek odešle zpět, aby model vytvořil závěrečnou odpověď.
+
+Ukázkové nástroje vracejí **simulovaná data**: počasí je pevně zadané v kódu a hodnoty počtu obyvatel pocházejí z malé vyhledávací tabulky. Nástroje se nepřipojují ke službě předpovědi počasí ani nezískávají aktuální informace. Model také může nástroj odmítnout použít, vrátit prázdnou odpověď nebo vytvořit nepřesnou závěrečnou odpověď, proto ji porovnejte se zobrazeným výsledkem nástroje. Požadavek na funkci vypsaný jako běžný text není strukturované volání nástroje a ukázky jej nespustí.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
@@ -159,22 +153,25 @@ pip install -r requirements.txt
 python foundry-local-tool-calling.py
 ```
 
+> **Řešení problémů:** Pokud při přesměrování výstupu ve Windows dojde k chybě `UnicodeEncodeError`, spusťte před spuštěním ukázky v PowerShellu příkaz `$env:PYTHONIOENCODING = "utf-8"` .
+
 **Očekávaný výstup:**
 ```
-Starting Foundry Local service...
+Initializing Foundry Local...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({'city': 'London'})
+  Tool result: {"city": "London", "temperature": "18\u00b0C", "condition": "Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Komentář ke kódu** (`python/foundry-local-tool-calling.py`):
+**Vysvětlení kódu** (`python/foundry-local-tool-calling.py`):
 
 ```python
-# Definujte nástroje jako seznam schémat funkcí
+# Define tools as a list of function schemas
 tools = [
     {
         "type": "function",
@@ -192,7 +189,7 @@ tools = [
     }
 ]
 
-# Odeslat s nástroji — model může vrátit tool_calls místo obsahu
+# Send with tools — the model may return tool_calls instead of content
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -200,9 +197,9 @@ response = client.chat.completions.create(
     tool_choice="auto",
 )
 
-# Zkontrolujte, zda model chce zavolat nástroj
+# Check if the model wants to call a tool
 if response.choices[0].message.tool_calls:
-    # Proveďte nástroj a zašlete výsledek zpět
+    # Execute the tool and send the result back
     ...
 ```
 
@@ -229,29 +226,26 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Komentář ke kódu** (`javascript/foundry-local-tool-calling.mjs`):
+**Vysvětlení kódu** (`javascript/foundry-local-tool-calling.mjs`):
 
-Tento příklad používá nativní Foundry Local SDK `ChatClient` místo OpenAI SDK, což ukazuje pohodlnou metodu `createChatClient()`:
+Foundry Local SDK načte model a spustí místní službu. Ukázka předává `model.id` jako `modelId` pomocné funkci, která pomocí OpenAI SDK odešle zprávy a definice nástrojů:
 
 ```javascript
-// Získejte ChatClient přímo z objektu modelu
-const chatClient = model.createChatClient();
-
-// Odeslat pomocí nástrojů — ChatClient zpracovává formát kompatibilní s OpenAI
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// Zkontrolujte volání nástrojů
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // Spusťte nástroje a odešlete výsledky zpět
-    ...
-}
 ```
+
+Zbývající část ukázky zkontroluje `assistantMessage.tool_calls`, spustí každou požadovanou místní funkci a odešle výsledky zpět modelu. Výstup se liší podle modelu a jednotlivých spuštění; závěrečnou odpověď ověřte podle výsledku nástroje.
 
 </details>
 
@@ -277,14 +271,15 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18\u00B0C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Komentář ke kódu** (`csharp/ToolCalling.cs`):
+**Vysvětlení kódu** (`csharp/ToolCalling.cs`):
 
-C# používá pomocnou metodu `ChatTool.CreateFunctionTool` pro definici nástrojů:
+C# používá pomocnou funkci `ChatTool.CreateFunctionTool` k definování nástrojů:
 
 ```csharp
 ChatTool getWeatherTool = ChatTool.CreateFunctionTool(
@@ -315,11 +310,11 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 
 ---
 
-### Cvičení 4 — Tok konverzace volání nástrojů
+### Cvičení 4 — Průběh konverzace s voláním nástrojů
 
-Pochopení struktury zpráv je kritické. Zde je úplný tok, ukazující pole `messages` v každé fázi:
+Porozumění struktuře zpráv je zásadní. Zde je celý průběh, který v každé fázi ukazuje pole `messages` :
 
-**Fáze 1 — Počáteční požadavek:**
+**Fáze 1 — Úvodní požadavek:**
 ```json
 [
   {"role": "system", "content": "You are a helpful assistant. Use the provided tools."},
@@ -327,7 +322,7 @@ Pochopení struktury zpráv je kritické. Zde je úplný tok, ukazující pole `
 ]
 ```
 
-**Fáze 2 — Model odpovídá `tool_calls` (nikoliv obsahem):**
+**Fáze 2 — Model odpoví pomocí tool_calls (nikoli obsahu):**
 ```json
 {
   "role": "assistant",
@@ -344,7 +339,7 @@ Pochopení struktury zpráv je kritické. Zde je úplný tok, ukazující pole `
 }
 ```
 
-**Fáze 3 — Přidáte zprávu od asistenta A výsledek nástroje:**
+**Fáze 3 — Přidáte zprávu asistenta A VÝSLEDEK NÁSTROJE:**
 ```json
 [
   {"role": "system", "content": "..."},
@@ -358,18 +353,18 @@ Pochopení struktury zpráv je kritické. Zde je úplný tok, ukazující pole `
 ]
 ```
 
-**Fáze 4 — Model vytvoří konečnou odpověď s využitím výsledku nástroje.**
+**Fáze 4 — Model vytvoří závěrečnou odpověď s využitím výsledku nástroje.**
 
-> **Důležité:** `tool_call_id` ve zprávě nástroje musí odpovídat `id` z volání nástroje. Model spojuje výsledky s požadavky tímto způsobem.
+> **Důležité:** Hodnota `tool_call_id` ve zprávě nástroje se musí shodovat s hodnotou `id` z volání nástroje. Díky tomu model přiřadí výsledky k požadavkům.
 
 ---
 
 ### Cvičení 5 — Více volání nástrojů
 
-Model může požádat o několik volání nástrojů v jedné odpovědi. Zkuste změnit uživatelskou zprávu tak, aby vyvolala více volání:
+Model může v jedné odpovědi požadovat několik volání nástrojů. Zkuste upravit zprávu uživatele tak, aby vyvolala více volání:
 
 ```python
-# V Pythonu — změňte uživatelskou zprávu:
+# In Python — change the user message:
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Use the provided tools to answer questions."},
     {"role": "user", "content": "What is the weather and population of London?"},
@@ -377,22 +372,22 @@ messages = [
 ```
 
 ```javascript
-// V JavaScriptu — změňte uživatelskou zprávu:
+// In JavaScript — change the user message:
 const messages = [
   { role: "system", content: "You are a helpful assistant. Use the provided tools to answer questions." },
   { role: "user", content: "What is the weather and population of London?" },
 ];
 ```
 
-Model by měl vrátit dvě `tool_calls` — jednu pro `get_weather` a jednu pro `get_population`. Váš kód to již zvládá, protože prochází všechny volání nástrojů.
+Model může vrátit dvě volání `tool_calls` — jedno pro `get_weather` a jedno pro `get_population`. Ukázka zpracovává více volání pomocí cyklu, ale model může zvolit méně volání nebo odpovědět přímo.
 
-> **Vyzkoušejte:** Upravte uživatelskou zprávu a spusťte příklad znovu. Volá model oba nástroje?
+> **Vyzkoušejte:** Upravte zprávu uživatele a spusťte ukázku znovu. Zavolá model oba nástroje?
 
 ---
 
-### Cvičení 6 — Přidejte si vlastní nástroj
+### Cvičení 6 — Přidání vlastního nástroje
 
-Rozšiřte jeden z příkladů o nový nástroj. Například přidejte nástroj `get_time`:
+Rozšiřte jednu z ukázek o nový nástroj. Můžete například přidat nástroj `get_time` :
 
 1. Definujte schéma nástroje:
 ```json
@@ -415,67 +410,46 @@ Rozšiřte jeden z příkladů o nový nástroj. Například přidejte nástroj 
 }
 ```
 
-2. Přidejte logiku vykonání:
+2. Přidejte logiku spuštění:
 ```python
 # Python
 def execute_tool(name, arguments):
     if name == "get_time":
         city = arguments.get("city", "Unknown")
-        # V reálné aplikaci použijte knihovnu pro časová pásma
+        # In a real app, use a timezone library
         return json.dumps({"city": city, "time": "14:30 GMT"})
-    # ... existující nástroje ...
+    # ... existing tools ...
 ```
 
-3. Přidejte nástroj do pole `tools` a otestujte otázkou: "Kolik je hodin v Tokyu?"
+3. Přidejte nástroj do pole `tools` a vyzkoušejte dotaz: „Kolik je hodin v Tokiu?“
 
-> **Výzva:** Přidejte nástroj, který provede výpočet, například `convert_temperature` pro převod mezi Celsiem a Fahrenheitem. Otestujte s: "Převést 100°F na Celsia."
+> **Výzva:** Přidejte nástroj pro výpočet, například nástroj `convert_temperature` pro převod mezi stupni Celsia a Fahrenheita. Vyzkoušejte ho s dotazem: „Převeď 100 °F na stupně Celsia.“
 
 ---
 
-### Cvičení 7 — Volání nástrojů s ChatClientem SDK (JavaScript)
+### Cvičení 7 — Porovnání místních klientů pro volání nástrojů
 
-JavaScriptový příklad už používá nativní `ChatClient` SDK místo OpenAI SDK. Jedná se o pohodlnou funkci, která eliminuje potřebu ručně vytvářet OpenAI klienta:
+Ukázky v Pythonu a JavaScriptu používají OpenAI SDK s místním koncovým bodem REST služby Foundry Local. Foundry Local SDK nabízí také nativní rozhraní API relace, které nevyžaduje klienta HTTP.
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// ChatClient je vytvořen přímo z modelu objektu
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// completeChat přijímá nástroje jako druhý parametr
-const response = await chatClient.completeChat(messages, tools);
-```
-
-Porovnejte to s přístupem v Pythonu, který explicitně využívá OpenAI SDK:
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-Oba vzory jsou platné. `ChatClient` je pohodlnější; OpenAI SDK dává přístup ke všem parametrům OpenAI.
-
-> **Vyzkoušejte:** Upravte JavaScriptový příklad tak, aby místo `ChatClient` používal OpenAI SDK. Budete potřebovat `import OpenAI from "openai"` a vytvořit klienta s endpointem z `manager.urls[0]`.
+Porovnejte cyklus požadavků a výsledků nástrojů v ukázce s příkladem v JavaScriptu v části [Použití volání nástrojů s Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local). V obou přístupech vaše aplikace zpracuje požadovanou funkci a vrátí její výsledek modelu.
 
 ---
 
-### Cvičení 8 — Porozumění parametru tool_choice
+### Cvičení 8 — Porozumění tool_choice
 
-Parametr `tool_choice` řídí, zda model *musí* použít nástroj, nebo může volit:
+Parametr `tool_choice` určuje, jak má model používat nástroje:
 
 | Hodnota | Chování |
-|---------|---------|
-| `"auto"` | Model rozhodne, zda vyvolat nástroj (výchozí) |
-| `"none"` | Model nebude volat žádné nástroje, ani pokud jsou poskytnuty |
-| `"required"` | Model musí zavolat alespoň jeden nástroj |
-| `{"type": "function", "function": {"name": "get_weather"}}` | Model musí zavolat specifikovaný nástroj |
+|-------|-----------|
+| `"auto"` | Model rozhodne, zda zavolá nástroj (výchozí) |
+| `"none"` | Model nezavolá žádný nástroj, ani když jsou k dispozici |
+| `"required"` | Požadavek alespoň na jedno volání nástroje (podle možností) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | Požadavek na zavolání pojmenovaného nástroje (podle možností) |
 
-Vyzkoušejte každou možnost v pythonovém příkladu:
+Vyzkoušejte jednotlivé možnosti v ukázce v Pythonu:
 
 ```python
-# Přinutit model zavolat get_weather
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -484,35 +458,42 @@ response = client.chat.completions.create(
 )
 ```
 
-> **Poznámka:** Ne všechny možnosti `tool_choice` jsou podporovány každým modelem. Pokud model nepodporuje `"required"`, může toto nastavení ignorovat a chovat se jako `"auto"`.
+> **Poznámka:** Podpora se liší podle modelu. Možnosti `"required"` a pojmenované funkce jsou pouze orientační, proto před zpracováním odpovědi vždy ověřte, zda obsahuje volání nástrojů.
 
 ---
 
-## Běžné problémy
+## Časté problémy
 
 | Problém | Řešení |
-|---------|---------|
-| Model nikdy nevolá nástroje | Zkontrolujte, že používáte model podporující volání nástrojů (např. qwen2.5-0.5b). Podívejte se na tabulku výše. |
-| Neshoda `tool_call_id` | Vždy používejte `id` z odpovědi volání nástroje, ne pevně zakódovanou hodnotu |
-| Model vrací špatně formátovaný JSON v `arguments` | Menší modely občas generují neplatný JSON. Obalte `JSON.parse()` do try/catch bloku |
-| Model volá neexistující nástroj | Přidejte výchozí handler ve vaší funkci `execute_tool` |
-| Nekonečná smyčka volání nástrojů | Nastavte maximální počet kol (např. 5), aby se zabránilo nekonečnému cyklu |
+|---------|----------|
+| Model nikdy nevolá nástroje | Ověřte, zda model podporuje volání nástrojů, a zkuste zadat požadavek, který vyžaduje jeden z definovaných nástrojů. |
+| `tool_call_id` nesoulad | Vždy používejte hodnotu `id` z odpovědi na volání nástroje, nikoli pevně zadanou hodnotu |
+| Model vrací chybně formátovaný JSON v `arguments` | Menší modely občas vytvoří neplatný JSON. Ošetřete `JSON.parse()` blokem try/catch |
+| Model volá neexistující nástroj | Přidejte výchozí obslužnou funkci do `execute_tool` funkce |
+| Nekonečná smyčka volání nástrojů | Nastavte maximální počet kol (například 5) abyste zabránili nekonečnému opakování |
 
 ---
 
-## Klíčové poznatky
+## Hlavní poznatky
 
-1. **Volání nástrojů** umožňuje modelům požadovat vykonání funkcí místo odhadování odpovědí
-2. Model **nikdy nevykonává kód**; rozhodnutí, co spustit, patří vaší aplikaci
-3. Nástroje jsou definovány jako **JSON Schema** objekty podle OpenAI formátu volání funkcí
-4. Konverzace používá **vícekolový vzor**: uživatel, pak asistent (tool_calls), pak nástroj (výsledky), nakonec asistent (konečná odpověď)
-5. Vždy používejte **model podporující volání nástrojů** (Qwen 2.5, Phi-4-mini)
-6. SDK metoda `createChatClient()` poskytuje pohodlný způsob, jak posílat požadavky na volání nástrojů bez nutnosti stavět OpenAI klienta
-
----
-
-Pokračujte do [Části 12: Vytvoření webového uživatelského rozhraní pro Zava Creative Writer](part12-zava-ui.md), kde přidáte frontend do multipopupového pipeline s reálným streamováním.
+1. **Volání nástrojů** umožňuje modelům požadovat spuštění funkcí, místo aby odpovědi hádaly
+2. Model **nikdy nespouští kód**; o tom, co se spustí, rozhoduje vaše aplikace
+3. Nástroje se definují jako objekty **JSON Schema** podle formátu OpenAI pro volání funkcí
+4. Konverzace probíhá podle **vícekrokového vzoru**: uživatel, poté asistent (tool_calls), poté nástroj (vrátí výsledky), poté asistent (závěrečnou odpověď)
+5. Vždy ověřte, že vámi vybraný **model a jeho varianta podporují volání nástrojů**.
+6. K odesílání požadavků na volání nástrojů použijte místní koncový bod kompatibilní s OpenAI nebo nativní rozhraní API relace SDK
 
 ---
 
-[← Část 10: Vlastní modely](part10-custom-models.md) | [Část 12: Zava Writer UI →](part12-zava-ui.md)
+Pokračujte na [Část 12: Vytvoření webového rozhraní pro Zava Creative Writer](part12-zava-ui.md) a přidejte do víceagentního řetězce webové rozhraní s živým streamováním.
+
+---
+
+[← Část 10: Vlastní modely](part10-custom-models.md) | [Část 12: Rozhraní Zava Writer →](part12-zava-ui.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Prohlášení o omezení odpovědnosti**:
+Tento dokument byl přeložen pomocí AI překladatelské služby [Co-op Translator](https://github.com/Azure/co-op-translator). Přestože usilujeme o co největší přesnost, mějte prosím na paměti, že automatizované překlady mohou obsahovat chyby nebo nepřesnosti. Originální dokument v jeho mateřském jazyce by měl být považován za autoritativní zdroj. Pro kritické informace se doporučuje profesionální lidský překlad. Nejsme odpovědní za jakékoli nedorozumění nebo nesprávné interpretace vzniklé použitím tohoto překladu.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

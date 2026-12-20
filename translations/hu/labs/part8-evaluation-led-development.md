@@ -1,58 +1,58 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 8. rész: Értékelés-alapú fejlesztés a Foundry Local segítségével
+# 8. rész: Értékelésvezérelt fejlesztés a Foundry Local használatával
 
-> **Cél:** Építs fel egy értékelési keretrendszert, amely rendszerezetten teszteli és pontozza az AI ügynökeidet, ugyanazt a helyi modellt használva mind a tesztelt ügynökhöz, mind a bíróhoz, így magabiztosan iterálhatsz a promptokon, mielőtt kiadod azokat.
+> **Cél:** Építs olyan értékelési keretrendszert, amely szisztematikusan teszteli és pontozza az AI-ügynökeidet. Ehhez ugyanazt a helyi modellt használja az ügynök és az értékelő is, így magabiztosan finomíthatod a promptokat a kiadás előtt.
 
-## Miért az Értékelés-alapú fejlesztés?
+## Miért értékelésvezérelt fejlesztés?
 
-AI ügynökök építésekor a „nagyjából rendben van” nem elég. Az **értékelés-alapú fejlesztés** kódhoz hasonlóan kezeli az ügynökök kimenetét: először teszteket írsz, méred a minőséget, és csak akkor adod ki, amikor a pontszám eléri a küszöböt.
+AI-ügynökök építésekor nem elég, hogy „nagyjából jónak tűnik”. **Az értékelésvezérelt fejlesztés** úgy kezeli az ügynök kimeneteit, mint a kódot: először teszteket írsz, méred a minőséget, és csak akkor adod ki, ha az eredmények elérik a küszöbértéket.
 
-A Zava Kreatív Íróban (7. rész) a **Szerkesztő ügynök** már egy könnyű értékelőként működik; eldönti, hogy ELFOGADJA vagy JAVÍTJA a választ. Ez a labor formálisan is keretrendszerré fejleszti ezt a mintát, melyet bármely ügynökre vagy folyamatra alkalmazhatsz.
+A Zava Creative Writer (7. részében), az **Editor ügynök** már most is egyszerű értékelőként működik: az ACCEPT vagy REVISE (elfogadás vagy átdolgozás) döntést hozza meg. Ez a labor ezt a mintát formalizálja egy megismételhető értékelési keretrendszerré, amely bármely ügynökre vagy folyamatra alkalmazható.
 
 | Probléma | Megoldás |
 |---------|----------|
-| A prompt változtatások néma minőségromlást okoznak | A **golden dataset** felfedi a regressziókat |
-| „Egy példa alapján működik” torzítás | Több **teszteset** feltárja a szélsőséges eseteket |
-| Szubjektív minőségértékelés | A **szabályalapú + LLM-bíró általi pontozás** számadatokat ad |
-| Nincs eszköz a prompt variánsok összehasonlítására | **Oldal-by-oldali értékelés** összesített pontszámokkal |
+| A promptmódosítások észrevétlenül rontják a minőséget | **Aranyteszt-adatkészlet** segít felismerni a visszaeséseket |
+| Az „egy példán működik” torzítása | **Több teszteset** fedi fel a szélső eseteket |
+| Szubjektív minőségértékelés | **Szabályalapú és LLM-as-a-judge pontozás** számszerű eredményeket ad |
+| Nincs mód a promptváltozatok összehasonlítására | **Egymás melletti értékelési futtatások** összesített pontszámokkal |
 
 ---
 
-## Kulcsfogalmak
+## Alapfogalmak
 
-### 1. Golden datasetek
+### 1. Aranyteszt-adatkészletek
 
-A **golden dataset** egy gondosan összeválogatott teszteset-lista ismert, várt kimenetekkel. Minden teszteset tartalmaz:
+Az **aranyteszt-adatkészlet** válogatott tesztesetekből álló készlet, amelyekhez ismert elvárt kimenetek tartoznak. Minden teszteset tartalmazza a következőket:
 
-- **Bemenet**: A prompt vagy kérdés, amit az ügynöknek küldesz
-- **Várt kimenet**: Mit kell tartalmaznia egy helyes vagy magas minőségű válasznak (kulcsszavak, struktúra, tények)
-- **Kategória**: Jelentési csoportosítás (pl. „tények pontossága”, „hangnem”, „teljesség”)
+- **Bemenet**: Az ügynöknek küldendő prompt vagy kérdés
+- **Elvárt kimenet**: Mit kell tartalmaznia egy helyes vagy jó minőségű válasznak (kulcsszavak, szerkezet, tények)
+- **Kategória**: Csoportosítás a jelentésekhez (például „tényszerű pontosság”, „hangnem”, „teljesség”)
 
 ### 2. Szabályalapú ellenőrzések
 
-Gyors, determinisztikus ellenőrzések, amelyek nem igényelnek LLM-et:
+Gyors, determinisztikus ellenőrzések, amelyekhez nincs szükség LLM-re:
 
 | Ellenőrzés | Mit vizsgál |
 |-------|--------------|
-| **Hossz korlátok** | A válasz nem túl rövid (lustaság) vagy hosszú (körmönfont) |
-| **Kötelező kulcsszavak** | A válasz említi a várt kifejezéseket vagy entitásokat |
-| **Formátum ellenőrzés** | JSON értelmezhető, Markdown fejléc jelen van |
-| **Tiltott tartalom** | Nincs hallucinált márkanév, nincs versenytárs említés |
+| **Hosszkorlátok** | A válasz nem túl rövid (lusta) vagy túl hosszú (terjengős) |
+| **Elvárt kulcsszavak** | A válasz megemlíti az elvárt kifejezéseket vagy entitásokat |
+| **Formátum ellenőrzése** | A JSON feldolgozható, a Markdown-fejlécek jelen vannak |
+| **Tiltott tartalom** | Nincsenek kitalált márkanevek és versenytárs-említések |
 
-### 3. LLM-bíró
+### 3. LLM-as-a-judge
 
-Ugyanazt a **helyi modellt** használjuk, hogy pontozza a saját kimenetét (vagy más prompt variáns kimenetét). A bíró megkapja:
+Használd **ugyanazt a helyi modellt** a saját kimenetei pontozására (vagy egy másik promptváltozat kimeneteinek értékelésére). Az értékelő a következőket kapja:
 
-- Az eredeti kérdést
-- Az ügynök válaszát
-- Értékelési szempontokat
+- Az eredeti kérdés
+- Az ügynök válasza
+- Értékelési szempontok
 
-És visszaad egy strukturált pontszámot. Ez tükrözi a 7. rész Szerkesztő minta koncepcióját, de rendszerszintű tesztcsomagban.
+Ezután strukturált pontszámot ad vissza. Ez a 7. részben bemutatott Editor-mintát tükrözi, de szisztematikusan, egy teljes tesztkészleten alkalmazva.
 
-### 4. Értékelés-vezérelt iterációs ciklus
+### 4. Értékelésvezérelt iterációs ciklus
 
-![Eval-driven iteration loop](../../../images/eval-loop-flowchart.svg)
+![Értékelésvezérelt iterációs ciklus](../../../images/eval-loop-flowchart.svg)
 
 ---
 
@@ -60,17 +60,18 @@ Ugyanazt a **helyi modellt** használjuk, hogy pontozza a saját kimenetét (vag
 
 | Követelmény | Részletek |
 |-------------|---------|
-| **Foundry Local CLI** | Telepítve, modell letöltve |
-| **Programozási környezet** | **Python 3.9+** és/vagy **Node.js 18+** és/vagy **.NET 9+ SDK** |
-| **Elvégezve** | [5. rész: Egyszerű ügynökök](part5-single-agents.md) és [6. rész: Több ügynökös munkafolyamatok](part6-multi-agent-workflows.md) |
+| **Foundry Local SDK** | A példák közvetlenül az SDK-t használják; a Foundry Local CLI telepítése nem kötelező. A rendszer letölti a modelleket, `phi-3.5-mini` ha azok még nincsenek gyorsítótárazva, ezért az első futtatáskor gondoskodj internet-hozzáférésről és elegendő szabad lemezterületről. |
+| **Támogatott platform** | Windows 11, 24H2 verzió (26100-es build) vagy újabb; az SDK a támogatott architektúrákon macOS és Linux rendszereken is működik. Lásd a [Foundry Local SDK referenciáját](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) a platformok részleteiért. |
+| **Nyelvi futtatókörnyezet** | A választott fejlesztési irányhoz tartozó futtatókörnyezetet használd: **Python 3.11–3.14**, **Node.js 22 vagy újabb**, vagy a **..NET 10 SDK-t**. |
+| **Elvégezve** | [5. rész: Önálló ügynökök](part5-single-agents.md) és [6. rész: Többügynökös munkafolyamatok](part6-multi-agent-workflows.md) |
 
 ---
 
-## Gyakorlati feladatok
+## Laborfeladatok
 
-### 1. feladat – Értékelési keretrendszer futtatása
+### 1. feladat – Az értékelési keretrendszer futtatása
 
-A workshop teljes értékelési mintát tartalmaz, amely egy Foundry Local ügynököt tesztel egy golden dataset Zava DIY témájú kérdéseivel szemben.
+A workshop egy teljes értékelési példát tartalmaz, amely egy Foundry Local-ügynököt tesztel a Zava barkácsolással kapcsolatos kérdéseiből álló aranyteszt-adatkészleten.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
@@ -94,12 +95,12 @@ python foundry-local-eval.py
 ```
 
 **Mi történik:**
-1. Kapcsolódik a Foundry Localhoz és betölti a modellt
-2. Definiál egy 5 kérdésből álló golden datasetet (Zava termékkérdések)
-3. Két prompt variánst futtat minden teszteseten
-4. **Szabályalapú ellenőrzést** végez a válaszokra (hossz, kulcsszavak, formátum)
-5. **LLM-bíró pontozást** alkalmaz (ugyanaz a modell pontozza minőséget 1-5 között)
-6. Kinyomtat egy pontozó táblát, amely összehasonlítja a prompt variánsokat
+1. Csatlakozik a Foundry Localhoz, és betölti a modellt
+2. Létrehoz egy 5 tesztesetből álló aranyteszt-adatkészletet (Zava-termékekkel kapcsolatos kérdések)
+3. Két promptváltozatot futtat minden tesztesetre
+4. Minden választ pontoz **szabályalapú ellenőrzésekkel** (hossz, kulcsszavak, formátum)
+5. Minden választ pontoz **LLM-as-a-judge segítségével** (ugyanaz a modell értékeli a minőséget 1–5-ig)
+6. Eredménykártyát jelenít meg a két promptváltozat összehasonlításához
 
 </details>
 
@@ -117,7 +118,7 @@ npm install
 node foundry-local-eval.mjs
 ```
 
-**Ugyanaz az értékelési folyamat:** golden dataset, két prompt futtatás, szabályalapú + LLM pontozás, pontozó tábla.
+**Ugyanaz az értékelési folyamat:** aranyteszt-adatkészlet, két promptfuttatás, szabályalapú és LLM-es pontozás, eredménykártya.
 
 </details>
 
@@ -135,15 +136,15 @@ dotnet restore
 dotnet run eval
 ```
 
-**Ugyanaz az értékelési folyamat:** golden dataset, két prompt futtatás, szabályalapú + LLM pontozás, pontozó tábla.
+**Ugyanaz az értékelési folyamat:** aranyteszt-adatkészlet, két promptfuttatás, szabályalapú és LLM-es pontozás, eredménykártya.
 
 </details>
 
 ---
 
-### 2. feladat – A Golden Dataset megértése
+### 2. feladat – Az aranyteszt-adatkészlet megértése
 
-Vizsgáld meg az értékelési mintában definiált teszteseteket. Minden teszteset tartalmaz:
+Vizsgáld meg az értékelési példában meghatározott teszteseteket. Minden teszteset a következőket tartalmazza:
 
 ```
 {
@@ -154,15 +155,15 @@ Vizsgáld meg az értékelési mintában definiált teszteseteket. Minden teszte
 ```
 
 **Megfontolandó kérdések:**
-1. Miért **kulcsszavak** a várt értékek, nem pedig teljes mondatok?
-2. Hány tesztesetre van szükség egy megbízható értékeléshez?
+1. Miért **kulcsszavak** az elvárt értékek, nem pedig teljes mondatok?
+2. Hány tesztesetre van szükség a megbízható értékeléshez?
 3. Milyen kategóriákat adnál hozzá a saját alkalmazásodhoz?
 
 ---
 
-### 3. feladat – Szabályalapú vs LLM-bíró pontozás megértése
+### 3. feladat – A szabályalapú és az LLM-as-a-judge pontozás megértése
 
-Az értékelési keretrendszer **két pontozási réteget** használ:
+Az értékelési keretrendszer **két pontozási réteget**:
 
 #### Szabályalapú ellenőrzések (gyors, determinisztikus)
 
@@ -174,9 +175,9 @@ Az értékelési keretrendszer **két pontozási réteget** használ:
 Rule score: 0.58 / 1.0
 ```
 
-#### LLM-bíró (finomabb, minőségi)
+#### LLM-as-a-judge (árnyalt, minőségi)
 
-Ugyanaz a helyi modell bíróként működik strukturált pontozási móddal:
+Ugyanaz a helyi modell értékelőként működik, strukturált értékelési szempontrendszerrel:
 
 ```
 Rate this response on a scale of 1-5:
@@ -192,22 +193,22 @@ and provides practical advice, but could include safety equipment.
 ```
 
 **Megfontolandó kérdések:**
-1. Mikor bíznál inkább a szabályalapú ellenőrzésekben, mint az LLM-bíróban?
-2. Tud egy modell megbízhatóan pontozni a saját kimenetét? Mik a korlátai?
-3. Hogyan viszonyul ez a 7. rész Szerkesztő ügynök mintájához?
+1. Mikor bíznál inkább a szabályalapú ellenőrzésekben, mint az LLM-as-a-judge értékelésben?
+2. Megbízhatóan tudja egy modell értékelni a saját kimenetét? Milyen korlátai vannak?
+3. Hogyan viszonyul ez a 7. részben bemutatott Editor-ügynök mintájához?
 
 ---
 
-### 4. feladat – Prompt variánsok összehasonlítása
+### 4. feladat – Promptváltozatok összehasonlítása
 
-A minta **két prompt variánst** futtat ugyanazokon a teszteseteken:
+A példa **két promptváltozatot futtat** ugyanazokon a teszteseteken:
 
-| Variáns | Rendszer prompt stílusa |
+| Változat | Rendszerprompt stílusa |
 |---------|-------------------|
-| **Alap** | Általános: „Segítőkész asszisztens vagy” |
-| **Speciális** | Részletes: „Te vagy egy Zava DIY szakértő, aki konkrét termékeket ajánl és lépésről-lépésre útmutatást ad” |
+| **Alapváltozat** | Általános: „Segítőkész asszisztens vagy” |
+| **Specializált** | Részletes: „A Zava barkácsolási szakértője vagy, aki konkrét termékeket ajánl, és lépésről lépésre útmutatást ad” |
 
-A futtatás után egy ilyen pontozó táblát fogsz látni:
+A futtatás után egy ehhez hasonló eredménykártyát látsz:
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
@@ -220,67 +221,76 @@ A futtatás után egy ilyen pontozó táblát fogsz látni:
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
+Ezek a számok szemléltető jellegűek, nem elvárt eredmények. Ha az értékelő a kért objektum helyett 1 és 5 közötti JSON-számot ad vissza, a példák indoklás nélkül rögzítik a pontszámot. Azokat a nem JSON formátumú válaszokat is jelzik, amelyek egy megnevezett pontszámot tartalmaznak, vagy amelyek első sora egy pontszám. Más érvénytelen válaszok leállítják az értékelést, ahelyett hogy kitalált pontszámot adnának. Egy sikeres futtatás nem garantálja, hogy egy későbbi futtatás is befejeződik, vagy ugyanazokat a pontszámokat adja. A pontszámok nem bizonyítják a tényszerű pontosságot, ezért vizsgáld meg a válaszokat, és hasonlítsd össze őket megbízható forrásokkal.
+
 **Feladatok:**
-1. Futtasd az értékelést, és jegyezd meg a pontokat mindkét variánsra
-2. Módosítsd a speciális promptot még specifikusabbra. Javul-e a pontszám?
-3. Adj hozzá egy harmadik prompt variánst, és hasonlítsd össze mindhármat.
-4. Próbálj meg modell alias-t váltani (pl. `phi-4-mini` vs `phi-3.5-mini`) és hasonlítsd az eredményeket.
+1. Futtasd az értékelést, és jegyezd fel az egyes változatok pontszámait
+2. Módosítsd a specializált promptot, hogy még konkrétabb legyen. Javul a pontszám?
+3. Adj hozzá egy harmadik promptváltozatot, és hasonlítsd össze mindhármat.
+4. Próbáld megváltoztatni a modellalias-t (például `phi-4-mini` helyett `phi-3.5-mini`) és hasonlítsd össze az eredményeket.
 
 ---
 
 ### 5. feladat – Értékelés alkalmazása a saját ügynöködre
 
-Használd az értékelési keretrendszert saját ügynökeidhez sablonként:
+Használd az értékelési keretrendszert sablonként a saját ügynökeidhez:
 
-1. **Határozd meg a golden dataseted**: írj 5-10 tesztesetet várt kulcsszavakkal.
-2. **Írd meg a rendszermutató promptot**: az ügynök utasításait, amelyeket tesztelni akarsz.
-3. **Futtasd az értékelést**: kapj alap pontszámokat.
-4. **Iterálj**: módosítsd a promptot, futtasd újra, és hasonlítsd össze.
-5. **Állíts be küszöböt**: pl. „nem adod ki 0,75 alatti összpontszám mellett”.
+1. **Határozd meg az aranyteszt-adatkészletedet**: írj 5–10 tesztesetet elvárt kulcsszavakkal.
+2. **Írd meg a rendszerpromptodat**: az ügynök tesztelni kívánt utasításait.
+3. **Futtasd az értékelést**: és állapítsd meg az alapértékeket.
+4. **Finomítsd**: módosítsd a promptot, futtasd újra, és hasonlítsd össze az eredményeket.
+5. **Állíts be egy küszöbértéket**: például: „0,75-ös összesített pontszám alatt ne add ki”.
 
 ---
 
-### 6. feladat – Kapcsolat a Zava Szerkesztő mintával
+### 6. feladat – Kapcsolat a Zava Editor-mintával
 
-Nézd meg a Zava Kreatív Író Szerkesztő ügynököt (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
+Tekints vissza a Zava Creative Writer Editor-ügynökére (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
 
 ```python
-# A szerkesztő egy LLM-bíróság termelési környezetben:
+# The editor is an LLM-as-judge in production:
 {"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}
 ```
 
-Ez ugyanaz a **koncepció**, mint a 8. rész LLM-bírója, csak beágyazva a termelési folyamatba, nem pedig offline tesztcsomagban. Mindkét minta:
+Ez **ugyanaz a koncepció** mint a 8. rész LLM-as-a-judge megoldása, de az offline tesztkészlet helyett az éles működési folyamatba ágyazva. Mindkét minta:
 
-- Strukturált JSON kimenetet használ a modelltől.
-- Minőségi kritériumokat alkalmaz a rendszer promptból.
-- Átengedési/elutasítási döntést hoz.
+- Strukturált JSON-kimenetet használ a modelltől.
+- A rendszerpromptban meghatározott minőségi szempontokat alkalmazza.
+- Megfelelt/vagy nem felelt meg döntést hoz.
 
-**A különbség:** A szerkesztő fut élesben (minden kérésnél). Az értékelési keretrendszer fejlesztés alatt fut (mielőtt kiadod).
+**A különbség:** Az Editor éles környezetben fut (minden kérésnél). Az értékelési keretrendszer fejlesztés közben fut, (a kiadás előtt).
 
 ---
 
-## Főbb tanulságok
+## Legfontosabb tanulságok
 
 | Fogalom | Tanulság |
 |---------|----------|
-| **Golden datasetek** | Korán válogass teszteseteket; ezek az AI regressziótesztjeid |
-| **Szabályalapú ellenőrzések** | Gyorsak, determinisztikusak, és az egyszerű hibákat elkapják (hossz, kulcsszavak, formátum) |
-| **LLM-bíró** | Finomabb, minőségi pontozás ugyanazzal a helyi modellel |
-| **Prompt-összehasonlítás** | Több változatot futtass ugyanazon tesztcsomagon, hogy megtaláld a legjobbat |
-| **Helyi futtatás előnye** | Minden futás helyben: nincs API költség, nincs sebességkorlát, nem hagy ki adatokat |
-| **Értékelés a kiadás előtt** | Állíts be minőségi küszöböket és feltételhez kösd a kiadásokat |
+| **Aranyteszt-adatkészletek** | Korán állíts össze teszteseteket; ezek az AI-hoz tartozó regressziós tesztjeid |
+| **Szabályalapú ellenőrzések** | Gyorsak, determinisztikusak, és felismerik a nyilvánvaló hibákat (hossz, kulcsszavak, formátum) |
+| **LLM-as-a-judge** | Árnyalt minőségpontozás ugyanazzal a helyi modellel |
+| **Promptok összehasonlítása** | Futtass több változatot ugyanazon a tesztkészleten, hogy kiválaszthasd a legjobbat |
+| **Eszközön történő futtatás előnye** | Minden értékelés helyben fut: nincs API-költség, nincs sebességkorlátozás, és nem kerülnek ki adatok a gépedről |
+| **Értékelés a kiadás előtt** | Állíts be minőségi küszöbértékeket, és kösd a kiadásokat az értékelési pontszámokhoz |
 
 ---
 
 ## Következő lépések
 
-- **Skálázás**: Adj hozzá több tesztesetet és kategóriát a golden datasethez.
-- **Automatizálás**: Integráld az értékelést a CI/CD folyamatodba.
-- **Fejlettebb bírók**: Használj nagyobb modellt bíróként, miközben kisebb modellt tesztelsz.
-- **Kövesd nyomon időben**: Mentsd el az értékelési eredményeket a prompt- és modellverziók összehasonlításához.
+- **Bővítsd**: az aranyteszt-adatkészletedet további tesztesetekkel és kategóriákkal.
+- **Automatizáld**: Integráld az értékelést a CI/CD-folyamatba.
+- **Haladó értékelők**: Használj nagyobb modellt egy kisebb modell kimenetének értékelésére.
+- **Kövesd nyomon időben**: Mentsd el az értékelési eredményeket, hogy összehasonlíthasd a prompt- és modellverziókat.
 
 ---
 
 ## Következő labor
 
-Folytasd a [9. rész: Hangátírás Whisper-rel](part9-whisper-voice-transcription.md) témával, hogy felfedezd az on-device beszéd-szöveg átalakítást a Foundry Local SDK-val.
+Folytasd a [9. résszel: Beszédátírás Whisperrel](part9-whisper-voice-transcription.md) a beszéd eszközön történő szöveggé alakításának megismeréséhez a Foundry Local SDK használatával.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Jogi nyilatkozat**:
+Ez a dokumentum az AI fordítási szolgáltatás, a [Co-op Translator](https://github.com/Azure/co-op-translator) segítségével készült. Bár az pontosságra törekszünk, kérjük, vegye figyelembe, hogy az automatikus fordítások hibákat vagy pontatlanságokat tartalmazhatnak. Az eredeti dokumentum az anyanyelvén tekintendő hiteles forrásnak. Fontos információk esetén professzionális emberi fordítást javasolunk. Nem vállalunk felelősséget semmilyen félreértésért vagy téves értelmezésért, amely ebből a fordításból ered.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

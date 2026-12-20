@@ -2,22 +2,22 @@
   <img src="https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg" alt="Foundry Local" width="280" />
 </p>
 
-# Foundry Local Workshop - AI Alkalmazások Készítése Eszközön
+# Foundry Local-műhely – mesterségesintelligencia-alkalmazások készítése az eszközön
 
-Egy gyakorlati workshop, amely során saját gépeden futtathatsz nyelvi modelleket, és intelligens alkalmazásokat építhetsz a [Foundry Local](https://foundrylocal.ai) és a [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) segítségével.
+Gyakorlati műhely nyelvi modellek saját gépen való futtatásához és intelligens alkalmazások készítéséhez a [Foundry Local](https://foundrylocal.ai) és a [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
 
-> **Mi az a Foundry Local?** A Foundry Local egy könnyű futtatókörnyezet, amely lehetővé teszi nyelvi modellek letöltését, kezelését és kiszolgálását teljes mértékben a saját hardvereden. Egy **OpenAI-kompatibilis API-t** kínál, így bármely eszköz vagy SDK, amely OpenAI-nyelven kommunikál, csatlakozhat – nem szükséges felhőfiók.
+> **Mi az a Foundry Local?** A Foundry Local egy könnyű futtatókörnyezet, amellyel teljes egészében saját hardverén tölthet le, kezelhet és szolgálhat ki nyelvi modelleket. Egy **OpenAI-kompatibilis API-t** tesz elérhetővé, így bármely OpenAI-t támogató eszköz vagy SDK csatlakozhat hozzá – felhőfiók sem szükséges.
 
-### 🌐 Többnyelvű Támogatás
+### 🌐 Többnyelvű támogatás
 
-#### GitHub Action segítségével támogatott (Automatizált & Mindig friss)
+#### GitHub Action segítségével támogatott (Automatikus és mindig naprakész)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[arab](../ar/README.md) | [bengáli](../bn/README.md) | [bolgár](../bg/README.md) | [burmai (Myanmar)](../my/README.md) | [kinai (egyszerűsített)](../zh-CN/README.md) | [kinai (hagyományos, Hong Kong)](../zh-HK/README.md) | [kinai (hagyományos, Macau)](../zh-MO/README.md) | [kinai (hagyományos, Taiwan)](../zh-TW/README.md) | [horvát](../hr/README.md) | [cseh](../cs/README.md) | [dán](../da/README.md) | [holland](../nl/README.md) | [észt](../et/README.md) | [finn](../fi/README.md) | [francia](../fr/README.md) | [német](../de/README.md) | [görög](../el/README.md) | [héber](../he/README.md) | [hindi](../hi/README.md) | [magyar](./README.md) | [indonéz](../id/README.md) | [olasz](../it/README.md) | [japán](../ja/README.md) | [kannada](../kn/README.md) | [khmer](../km/README.md) | [koreai](../ko/README.md) | [litván](../lt/README.md) | [maláj](../ms/README.md) | [malayalam](../ml/README.md) | [marathi](../mr/README.md) | [nepáli](../ne/README.md) | [nigériai pidgin](../pcm/README.md) | [norvég](../no/README.md) | [perzsa (fárszi)](../fa/README.md) | [lengyel](../pl/README.md) | [portugál (Brazília)](../pt-BR/README.md) | [portugál (Portugália)](../pt-PT/README.md) | [pandzsábi (Gurmukhi)](../pa/README.md) | [román](../ro/README.md) | [orosz](../ru/README.md) | [szerb (cirill)](../sr/README.md) | [szlovák](../sk/README.md) | [szlovén](../sl/README.md) | [spanyol](../es/README.md) | [szwahili](../sw/README.md) | [svéd](../sv/README.md) | [tagalog (filippínó)](../tl/README.md) | [tamil](../ta/README.md) | [telugu](../te/README.md) | [thai](../th/README.md) | [török](../tr/README.md) | [ukrán](../uk/README.md) | [urdú](../ur/README.md) | [vietnami](../vi/README.md)
+[Arab](../ar/README.md) | [Bengáli](../bn/README.md) | [Bolgár](../bg/README.md) | [Burmai (Mianmari)](../my/README.md) | [Kínai (Egyszerűsített)](../zh-CN/README.md) | [Kínai (Hagyományos, Hongkong)](../zh-HK/README.md) | [Kínai (Hagyományos, Makaó)](../zh-MO/README.md) | [Kínai (Hagyományos, Tajvan)](../zh-TW/README.md) | [Horvát](../hr/README.md) | [Cseh](../cs/README.md) | [Dán](../da/README.md) | [Holland](../nl/README.md) | [Észt](../et/README.md) | [Finn](../fi/README.md) | [Francia](../fr/README.md) | [Német](../de/README.md) | [Görög](../el/README.md) | [Héber](../he/README.md) | [Hindi](../hi/README.md) | [Magyar](./README.md) | [Indonéz](../id/README.md) | [Olasz](../it/README.md) | [Japán](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Koreai](../ko/README.md) | [Litván](../lt/README.md) | [Maláj](../ms/README.md) | [Malajálam](../ml/README.md) | [Maráthi](../mr/README.md) | [Nepáli](../ne/README.md) | [Nigériai pidzsin](../pcm/README.md) | [Norvég](../no/README.md) | [Perzsa (Fárszi)](../fa/README.md) | [Lengyel](../pl/README.md) | [Portugál (Brazília)](../pt-BR/README.md) | [Portugál (Portugália)](../pt-PT/README.md) | [Pandzsábi (Gurmukhi)](../pa/README.md) | [Román](../ro/README.md) | [Orosz](../ru/README.md) | [Szerb (Cirill)](../sr/README.md) | [Szlovák](../sk/README.md) | [Szlovén](../sl/README.md) | [Spanyol](../es/README.md) | [Szuahéli](../sw/README.md) | [Svéd](../sv/README.md) | [Tagalog (Filippínó)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Török](../tr/README.md) | [Ukrán](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnámi](../vi/README.md)
 
-> **Inkább helyben klónoznád?**
+> **Helyi klónozás?**
 >
-> Ez a tároló 50+ nyelvi fordítást tartalmaz, ami jelentősen növeli a letöltési méretet. Fordítások nélkül klónozáshoz használd a spars checkout-ot:
+> Ez a tároló több mint 50 nyelvi fordítást tartalmaz, ami jelentősen növeli a letöltés méretét. Fordítások nélküli klónozáshoz használja a sparse checkout funkciót:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -33,299 +33,300 @@ Egy gyakorlati workshop, amely során saját gépeden futtathatsz nyelvi modelle
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Így minden szükséges fájlt megkapsz a tanfolyam elvégzéséhez, sokkal gyorsabb letöltéssel.
+> Így mindent megkap, ami a tanfolyam elvégzéséhez szükséges, és jóval gyorsabb lesz a letöltés.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ---
 
 ## Tanulási célok
 
-A workshop végére képes leszel:
+A műhely végére képes lesz a következőkre:
 
-| # | Célkitűzés |
-|---|------------|
-| 1 | Telepíteni a Foundry Local-t és kezelésre használni a CLI-t |
-| 2 | Mesteri szintű Foundry Local SDK API használat programozott modellkezeléshez |
-| 3 | Csatlakozni a helyi inferencia szerverhez Python, JavaScript és C# SDK-kon keresztül |
-| 4 | Összeállítani egy Retrieval-Augmented Generation (RAG) csövet, ami saját adatokra alapozza a válaszokat |
-| 5 | AI ügynököket létrehozni tartós instrukciókkal és személyiségekkel |
-| 6 | Többügynökös munkafolyamatokat koordinálni visszacsatolási ciklusokkal |
-| 7 | Megismerni egy termelési végpontú alkalmazást – a Zava Creative Writer-t |
-| 8 | Értékelési keretrendszereket építeni aranykészletekkel és LLM-értékelő pontozással |
-| 9 | Hangot átírni Whisper-rel – helyi beszédszöveg átalakítás a Foundry Local SDK-val |
-| 10 | Egyedi vagy Hugging Face modelleket fordítani és futtatni ONNX Runtime GenAI-vel és Foundry Local-lal |
-| 11 | Engedélyezni a helyi modelleknek külső függvények hívását az eszközhívás minta segítségével |
-| 12 | Böngészőalapú UI-t építeni a Zava Creative Writerhez valós idejű adatfolyammal |
+| # | Cél |
+|---|-----------|
+| 1 | A Foundry Local telepítése és a modellek kezelése a CLI-vel |
+| 2 | A Foundry Local SDK API-jának elsajátítása a modellek programozott kezeléséhez |
+| 3 | Csatlakozás a helyi következtetési kiszolgálóhoz Python-, JavaScript- és C# SDK-kkal |
+| 4 | Visszakereséssel kiegészített generálási (RAG) folyamat készítése, amely saját adataira alapozza a válaszokat |
+| 5 | Tartós utasításokkal és személyiségekkel rendelkező MI-ügynökök létrehozása |
+| 6 | Többügynökös munkafolyamatok összehangolása visszacsatolási hurkokkal |
+| 7 | Éles használatra szánt záróalkalmazás megismerése – a Zava Creative Writer |
+| 8 | Értékelési keretrendszerek készítése arany standard adatkészletekkel és LLM-as-judge pontozással |
+| 9 | Hang átírása Whisperrel – beszéd-szöveg átalakítás az eszközön, a Foundry Local SDK használatával |
+| 10 | Egyéni vagy Hugging Face-modellek fordítása és futtatása az ONNX Runtime GenAI és a Foundry Local segítségével |
+| 11 | Helyi modellek képessé tétele külső függvények meghívására eszközhívási mintával |
+| 12 | Böngészőalapú felhasználói felület készítése a Zava Creative Writerhez valós idejű adatfolyam-továbbítással |
 
 ---
 
 ## Előfeltételek
 
 | Követelmény | Részletek |
-|-------------|-----------|
-| **Hardver** | Minimum 8 GB RAM (ajánlott 16 GB); AVX2-kompatibilis CPU vagy támogatott GPU |
-| **Operációs rendszer** | Windows 10/11 (x64/ARM), Windows Server 2025 vagy macOS 13+ |
-| **Foundry Local CLI** | Telepíthető `winget install Microsoft.FoundryLocal` (Windows) vagy `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS) parancsokkal. Részletek a [kezdő útmutatóban](https://learn.microsoft.com/en-us/azure/foundry-local/get-started). |
-| **Nyelvi futtatókörnyezet** | **Python 3.9+** és/vagy **.NET 9.0+** és/vagy **Node.js 18+** |
+|-------------|---------|
+| **Hardver** | A követelmények modellenként és végrehajtási szolgáltatónként eltérnek; gondoskodjon elegendő memóriáról és lemezterületről a kiválasztott változathoz. |
+| **Operációs rendszer** | Windows, Apple siliconnal rendelkező macOS vagy támogatott Linux. Lásd a [támogatott platformokat](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
+| **Foundry Local CLI** | Telepítés ezzel: `winget install Microsoft.FoundryLocal` (Windows) vagy `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). A telepítési részleteket lásd a [CLI-referenciában](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) és a [kiadásoknál](https://github.com/microsoft/Foundry-Local/releases) . |
+| **Nyelvi futtatókörnyezet** | **Python 3.11–3.14**, **.NET 10 SDK**, vagy **Node.js 22+**, a választott tanulási ágtól függően |
 | **Git** | A tároló klónozásához |
 
 ---
 
-## Kezdés
+## Első lépések
 
 ```bash
-# 1. Klónozd a tárat
-git clone https://github.com/microsoft-foundry/foundry-local-lab.git
-cd foundry-local-lab
+# 1. Clone the repository
+git clone https://github.com/microsoft-foundry/Foundry-Local-Lab.git
+cd Foundry-Local-Lab
 
-# 2. Ellenőrizd, hogy a Foundry Local telepítve van-e
-foundry model list              # Elérhető modellek listázása
-foundry model run phi-3.5-mini  # Interaktív beszélgetés indítása
+# 2. Verify Foundry Local is installed
+foundry model list              # List available models
+foundry run phi-3.5-mini        # Start an interactive chat
 
-# 3. Válaszd ki a nyelvi sávodat (a teljes beállításhoz lásd a 2. részt)
+# 3. Choose your language track (see Part 2 lab for full setup)
 ```
 
-| Nyelv | Gyors kezdés |
-|-------|--------------|
+| Nyelv | Gyorsindítás |
+|----------|-------------|
 | **Python** | `cd python && pip install -r requirements.txt && python foundry-local.py` |
 | **C#** | `cd csharp && dotnet run` |
 | **JavaScript** | `cd javascript && npm install && node foundry-local.mjs` |
 
 ---
 
-## Workshop részei
+## A műhely részei
 
-### 1. rész: Kezdés a Foundry Local-lal
+### 1. rész: Bevezetés a Foundry Local használatába
 
-**Labor útmutató:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
+**Laborútmutató:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
 
-- Mi az a Foundry Local és hogyan működik
-- CLI telepítése Windows és macOS rendszereken
+- Mi a Foundry Local, és hogyan működik
+- A CLI telepítése Windows és macOS rendszeren
 - Modellek felfedezése – listázás, letöltés, futtatás
-- Modell aliasok és dinamikus portok megértése
+- Modellaliasok és dinamikus portok megértése
 
 ---
 
-### 2. rész: Mélyreható Foundry Local SDK
+### 2. rész: A Foundry Local SDK részletes bemutatása
 
-**Labor útmutató:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
+**Laborútmutató:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
 
-- Miért használjuk az SDK-t a CLI helyett alkalmazásfejlesztéshez
-- Teljes SDK API referencia Python, JavaScript és C# nyelveken
-- Szolgáltatáskezelés, katalógus böngészés, modell életciklus (letöltés, betöltés, kirakás)
-- Gyorsindítási minták: Python konstruktor bootstrap, JavaScript `init()`, C# `CreateAsync()`
-- `FoundryModelInfo` metaadatok, aliasok és hardverilletékes modellválasztás
+- Miért érdemes az SDK-t használni a CLI helyett alkalmazásfejlesztéshez
+- Aktuális SDK-minták Pythonhoz, JavaScripthez és C-hez#
+- Szolgáltatáskezelés, katalógusböngészés, modellek életciklusa (letöltés, betöltés, kirakodás)
+- Gyorsindítási minták: Python `initialize()`, JavaScript `create()`, C# `CreateAsync()`
+- Modell-metaadatok, aliasok és hardvertől függő változatválasztás
 
 ---
 
 ### 3. rész: SDK-k és API-k
 
-**Labor útmutató:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
+**Laborútmutató:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
 
-- Csatlakozás a Foundry Localhoz Python, JavaScript és C# segítségével
-- A Foundry Local SDK használata a szolgáltatás programozott kezeléséhez
-- Streaming chat befejezések az OpenAI-kompatibilis API-n keresztül
-- Módszerreferencia minden nyelvhez
+- Csatlakozás a Foundry Localhoz Pythonból, JavaScriptből és C-ből#
+- A Foundry Local SDK használata a szolgáltatás programozott kezelésére
+- Csevegési kiegészítések adatfolyamként történő továbbítása az OpenAI-kompatibilis API-n keresztül
+- SDK-metódusreferencia nyelvenként
 
-**Kódpéldák:**
+**Kódminták:**
 
 | Nyelv | Fájl | Leírás |
-|-------|-------|---------|
-| Python | `python/foundry-local.py` | Alap streaming chat |
-| C# | `csharp/BasicChat.cs` | Streaming chat .NET-tel |
-| JavaScript | `javascript/foundry-local.mjs` | Streaming chat Node.js-sel |
+|----------|------|-------------|
+| Python | `python/foundry-local.py` | Alapvető, adatfolyamként továbbított csevegés |
+| C# | `csharp/BasicChat.cs` | Adatfolyamként továbbított csevegés .NET-tel |
+| JavaScript | `javascript/foundry-local.mjs` | Adatfolyamként továbbított csevegés Node.js-szel |
 
 ---
 
-### 4. rész: Retrieval-Augmented Generation (RAG)
+### 4. rész: Visszakereséssel kiegészített generálás (RAG)
 
-**Labor útmutató:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
+**Laborútmutató:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
 
-- Mi az a RAG és miért fontos
-- Memóriabeli tudásbázis építése
-- Kulcsszó-átfedés alapú lekérdezés pontozással
-- Alapozott rendszerüzenetek alkotása
-- Teljes RAG cső futtatása az eszközön
+- Mi a RAG, és miért fontos
+- Memóriabeli tudásbázis létrehozása
+- Kulcsszóátfedésen alapuló, pontozással kiegészített visszakeresés
+- Megalapozott rendszerutasítások összeállítása
+- Teljes RAG-folyamat futtatása az eszközön
 
-**Kódpéldák:**
+**Kódminták:**
 
 | Nyelv | Fájl |
-|-------|-------|
+|----------|------|
 | Python | `python/foundry-local-rag.py` |
 | C# | `csharp/RagPipeline.cs` |
 | JavaScript | `javascript/foundry-local-rag.mjs` |
 
 ---
 
-### 5. rész: AI Ügynökök Készítése
+### 5. rész: MI-ügynökök készítése
 
-**Labor útmutató:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
+**Laborútmutató:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
 
-- Mi az az AI ügynök (szemben egy nyers LLM hívással)
+- Mi az MI-ügynök (a közvetlen LLM-hívással szemben)
 - A `ChatAgent` minta és a Microsoft Agent Framework
-- Rendszerutasítások, személyiségek és többszörös fordulós beszélgetések
+- Rendszerutasítások, személyiségek és többfordulós beszélgetések
 - Strukturált kimenet (JSON) az ügynököktől
 
-**Kódpéldák:**
+**Kódminták:**
 
 | Nyelv | Fájl | Leírás |
-|-------|-------|---------|
-| Python | `python/foundry-local-with-agf.py` | Egyedi ügynök Agent Framework-kel |
-| C# | `csharp/SingleAgent.cs` | Egyedi ügynök (ChatAgent minta) |
-| JavaScript | `javascript/foundry-local-with-agent.mjs` | Egyedi ügynök (ChatAgent minta) |
+|----------|------|-------------|
+| Python | `python/foundry-local-with-agf.py` | Egyetlen ügynök az Agent Frameworkkel |
+| C# | `csharp/SingleAgent.cs` | Egyetlen ügynök (ChatAgent-minta) |
+| JavaScript | `javascript/foundry-local-with-agent.mjs` | Egyetlen ügynök (ChatAgent-minta) |
 
 ---
 
-### 6. rész: Többügynökös Munkafolyamatok
+### 6. rész: Többügynökös munkafolyamatok
 
-**Labor útmutató:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
+**Laborútmutató:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
 
-- Többügynökös csövek: Kutató → Író → Szerkesztő
-- Szekvenciális koordináció és visszacsatolási hurkok
+- Többügynökös folyamatok: kutató → író → szerkesztő
+- Szekvenciális összehangolás és visszacsatolási hurkok
 - Megosztott konfiguráció és strukturált átadások
 - Saját többügynökös munkafolyamat megtervezése
 
-**Kódpéldák:**
+**Kódminták:**
 
 | Nyelv | Fájl | Leírás |
-|-------|-------|---------|
-| Python | `python/foundry-local-multi-agent.py` | Háromügynökös cső |
-| C# | `csharp/MultiAgent.cs` | Háromügynökös cső |
-| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Háromügynökös cső |
+|----------|------|-------------|
+| Python | `python/foundry-local-multi-agent.py` | Háromügynökös folyamat |
+| C# | `csharp/MultiAgent.cs` | Háromügynökös folyamat |
+| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Háromügynökös folyamat |
 
 ---
 
-### 7. rész: Zava Creative Writer - Záróalkalmazás
+### 7. rész: Zava Creative Writer – záróalkalmazás
 
-**Labor útmutató:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
+**Laborútmutató:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
 
-- Termelési stílusú többügynökös alkalmazás 4 specializált ügynökkel
-- Szekvenciális cső értékelő vezérelt visszacsatolási hurkokkal
-- Streaming kimenet, termékkatalógus keresés, strukturált JSON átadások
-- Teljes implementáció Pythonban (FastAPI), JavaScriptben (Node.js CLI) és C#-ban (.NET konzol)
+- Éles használatra szánt, 4 specializált ügynökből álló alkalmazás
+- Szekvenciális folyamat értékelő által vezérelt visszacsatolási hurkokkal
+- Adatfolyamként továbbított kimenet, termékkatalógus-keresés, strukturált JSON-átadások
+- Teljes megvalósítás Pythonban (FastAPI), JavaScript (Node.js CLI), és C# (.NET-konzol)
 
-**Kódpéldák:**
+**Kódminták:**
 
 | Nyelv | Könyvtár | Leírás |
-|-------|----------|---------|
-| Python | `zava-creative-writer-local/src/api/` | FastAPI webszolgáltatás orchestratorral |
-| JavaScript | `zava-creative-writer-local/src/javascript/` | Node.js CLI alkalmazás |
-| C# | `zava-creative-writer-local/src/csharp/` | .NET 9 konzol alkalmazás |
+|----------|-----------|-------------|
+| Python | `zava-creative-writer-local/src/api/` | FastAPI-webszolgáltatás összehangolóval |
+| JavaScript | `zava-creative-writer-local/src/javascript/` | Node.js CLI-alkalmazás |
+| C# | `zava-creative-writer-local/src/csharp/` | .NET 10-konzolalkalmazás |
 
 ---
 
-### 8. rész: Értékelés-vezérelt Fejlesztés
+### 8. rész: Értékelésvezérelt fejlesztés
 
-**Labor útmutató:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
+**Laborútmutató:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
 
-- Rendszeres értékelési keretrendszer építése AI ügynökök számára aranykészletekkel
-- Szabályalapú ellenőrzések (hossz, kulcsszó lefedettség, tiltott kifejezések) + LLM-értékelő pontozás
-- Azonnali összehasonlítás promptváltozatokról összesített pontokkal
-- Kiterjeszti a 7. rész Zava Editor ügynök mintáját offline tesztcsomaggá
-- Python, JavaScript és C# nyelvű útvonalak
+- Szisztematikus értékelési keretrendszer készítése MI-ügynökökhöz arany standard adatkészletek használatával
+- Szabályalapú ellenőrzések (hossz, kulcsszó-lefedettség, tiltott kifejezések) + LLM-as-judge pontozás
+- Promptváltozatok egymás melletti összehasonlítása összesített eredménykártyákkal
+- A 7. rész Zava Editor ügynökmintájának továbbfejlesztése offline tesztcsomaggá
+- Python-, JavaScript- és C-# tanulási ágak
 
-**Kódpéldák:**
+**Kódminták:**
 
 | Nyelv | Fájl | Leírás |
-|-------|-------|---------|
+|----------|------|-------------|
 | Python | `python/foundry-local-eval.py` | Értékelési keretrendszer |
 | C# | `csharp/AgentEvaluation.cs` | Értékelési keretrendszer |
 | JavaScript | `javascript/foundry-local-eval.mjs` | Értékelési keretrendszer |
 
 ---
 
-### 9. rész: Hangátírás Whisper-rel
+### 9. rész: Hangátírás Whisperrel
 
-**Labor útmutató:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
-- Beszéd szöveggé alakítása OpenAI Whisper lokális futtatásával
-- Adatvédelmet előtérbe helyező hangfeldolgozás – a hanganyag soha nem hagyja el az eszközödet
-- Python, JavaScript és C# példák a `client.audio.transcriptions.create()` (Python/JS) és `AudioClient.TranscribeAudioAsync()` (C#) használatával
-- Zava témájú minta hangfájlok a gyakorláshoz
+**Laborútmutató:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
+
+- Beszéd-szöveg átalakítás az OpenAI Whisper helyi futtatásával
+- Adatvédelem-központú hangfeldolgozás – a hang soha nem hagyja el az eszközt
+- Python-, JavaScript- és C-# tanulási ágak; a JavaScript-minta natív `AudioSession`
+- Zava-témájú hangmintákat is tartalmaz a gyakorlati feladatokhoz
 
 **Kódminták:**
 
 | Nyelv | Fájl | Leírás |
 |----------|------|-------------|
-| Python | `python/foundry-local-whisper.py` | Whisper hangfelismerés |
-| C# | `csharp/WhisperTranscription.cs` | Whisper hangfelismerés |
-| JavaScript | `javascript/foundry-local-whisper.mjs` | Whisper hangfelismerés |
+| Python | `python/foundry-local-whisper.py` | Whisperes hangátírás |
+| C# | `csharp/WhisperTranscription.cs` | Whisper-hangátírás |
+| JavaScript | `javascript/foundry-local-whisper.mjs` | Whisper-hangátírás |
 
-> **Megjegyzés:** Ez a labor a **Foundry Local SDK**-t használja, amely programozottan tölti le és tölti be a Whisper modellt, majd a hanganyagot a helyi, OpenAI-kompatibilis végpontra küldi át szövegfelismerés céljából. A Whisper modell (`whisper`) megtalálható a Foundry Local katalógusban, és teljes egészében az eszközön fut – nincs szükség felhő API kulcsokra vagy hálózati kapcsolatra.
+> **Megjegyzés:** A példák a Foundry Local SDK-val töltik le és töltik be a Whisper-modellt, majd natív hangmunkamenetek vagy kliensek segítségével írják át a beszédet. Az elérhető Whisper-aliasokért tekintse meg a katalógust. A modellek letöltéséhez internetkapcsolat szükséges; a következtetés helyben fut.
 
 ---
 
-### 10. rész: Egyéni vagy Hugging Face modellek használata
+### 10. rész: Egyéni vagy Hugging Face-modellek használata
 
-**Labor útmutató:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
+**Laborútmutató:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
 
-- Hugging Face modellek optimalizált ONNX formátumba fordítása az ONNX Runtime GenAI modellkészítő eszközével
+- Hugging Face-modellek optimalizált ONNX-formátumra fordítása az ONNX Runtime GenAI model builder használatával
 - Hardverspecifikus fordítás (CPU, NVIDIA GPU, DirectML, WebGPU) és kvantálás (int4, fp16, bf16)
-- Chat-sablon konfigurációs fájlok létrehozása a Foundry Local számára
-- Fordított modellek hozzáadása a Foundry Local gyorsítótárához
-- Egyéni modellek futtatása CLI-n, REST API-n és az OpenAI SDK-n keresztül
-- Referencia példa: Qwen/Qwen3-0.6B teljes körű fordítása
+- Chat-sablon konfigurációs fájljainak létrehozása a Foundry Localhoz
+- Lefordított modellek hozzáadása a Foundry Local gyorsítótárához
+- Egyéni modellek futtatása CLI-vel, REST API-val és OpenAI SDK-val
+- Referencia-példa: a Qwen fordítása/A Qwen3-0.6B teljes folyamata
 
 ---
 
 ### 11. rész: Eszközhívás helyi modellekkel
 
-**Labor útmutató:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
+**Laborútmutató:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
 
-- Helyi modellek engedélyezése külső funkciók (eszköz/funkcióhívás) meghívására
-- Eszközsémák definiálása az OpenAI funkcióhívás formátumban
-- Többfordulós eszközhívó párbeszéd kezelése
-- Eszközhívások helyi végrehajtása és eredmények visszaküldése a modellnek
-- Megfelelő modell kiválasztása eszközhívási forgatókönyvekhez (Qwen 2.5, Phi-4-mini)
-- SDK natív `ChatClient` használata eszközhíváshoz (JavaScript)
+- Helyi modellek beállítása külső függvények hívására (eszköz-/függvényhívás)
+- Eszközsémák definiálása az OpenAI függvényhívási formátumával
+- Többfordulós eszközhívási beszélgetésfolyamat kezelése
+- Eszközhívások végrehajtása helyben, majd az eredmények visszaküldése a modellnek
+- Az eszközhívás használata előtt ellenőrizze a modell képességeit
+- OpenAI-kompatibilis kliensek használata eszközhíváshoz
 
-**Kódminták:**
+**Kódpéldák:**
 
 | Nyelv | Fájl | Leírás |
 |----------|------|-------------|
-| Python | `python/foundry-local-tool-calling.py` | Eszközhívás időjárás/népesség eszközökkel |
+| Python | `python/foundry-local-tool-calling.py` | Eszközhívás időjárási/és népességi eszközökkel |
 | C# | `csharp/ToolCalling.cs` | Eszközhívás .NET-tel |
-| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Eszközhívás ChatClienttel |
+| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Eszközhívás az OpenAI-klienssel |
 
 ---
 
-### 12. rész: Webes felület építése a Zava Kreatív Íróhoz
+### 12. rész: Webes felhasználói felület készítése a Zava Creative Writerhez
 
-**Labor útmutató:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
+**Laborútmutató:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
 
-- Böngészőalapú felület hozzáadása a Zava Kreatív Íróhoz
-- Megosztott UI kiszolgálása Pythonból (FastAPI), JavaScriptből (Node.js HTTP) és C#-ból (ASP.NET Core)
-- Streaming NDJSON feldolgozása böngészőben Fetch API és ReadableStream segítségével
-- Élő ügynök státuszjelzők és valós idejű cikk szöveg streamelés
+- Böngészőalapú előtér hozzáadása a Zava Creative Writerhez
+- A megosztott felhasználói felület kiszolgálása Pythonból (FastAPI), JavaScript (Node.js HTTP), és C# (ASP.NET Core)
+- Folyamatos NDJSON-adatok feldolgozása a böngészőben a Fetch API és a ReadableStream segítségével
+- Élő ügynökállapot-jelvények és cikk szövegének valós idejű adatfolyamos megjelenítése
 
-**Kód (megosztott UI):**
+**Kód (megosztott felhasználói felület):**
 
 | Fájl | Leírás |
 |------|-------------|
-| `zava-creative-writer-local/ui/index.html` | Oldal elrendezés |
-| `zava-creative-writer-local/ui/style.css` | Stíluslap |
-| `zava-creative-writer-local/ui/app.js` | Stream olvasó és DOM frissítő logika |
+| `zava-creative-writer-local/ui/index.html` | Oldalelrendezés |
+| `zava-creative-writer-local/ui/style.css` | Stílusok |
+| `zava-creative-writer-local/ui/app.js` | Adatfolyam-olvasó és DOM-frissítési logika |
 
-**Backend bővítések:**
+**Háttérrendszer-kiegészítések:**
 
 | Nyelv | Fájl | Leírás |
 |----------|------|-------------|
-| Python | `zava-creative-writer-local/src/api/main.py` | Frissítve a statikus UI kiszolgálására |
-| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Új HTTP szerver az orchestrator köré építve |
-| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Új ASP.NET Core minimális API projekt |
+| Python | `zava-creative-writer-local/src/api/main.py` | A statikus felhasználói felület kiszolgálására frissítve |
+| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Új HTTP-kiszolgáló, amely az orchestrátort burkolja be |
+| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Új ASP.NET Core minimal API-projekt |
 
 ---
 
-### 13. rész: Műhelymunka befejezése
+### 13. rész: A műhelymunka befejezése
 
-**Labor útmutató:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
+**Laborútmutató:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
 
-- Összefoglaló mindenről, amit a 12 rész során építettél
-- További ötletek alkalmazásaid bővítéséhez
-- Linkek forrásokra és dokumentációra
+- A 12 rész során elkészített összes elem összefoglalása
+- További ötletek az alkalmazások bővítéséhez
+- Hivatkozások erőforrásokra és dokumentációra
 
 ---
 
-## Projekt struktúra
+## Projektstruktúra
 
 ```
 ├── python/                        # Python examples
@@ -373,10 +374,10 @@ foundry model run phi-3.5-mini  # Interaktív beszélgetés indítása
 │       │   ├── server.mjs         # HTTP server with UI (Part 12)
 │       │   ├── foundryConfig.mjs
 │       │   └── package.json
-│       ├── csharp/                # .NET 9 console app
+│       ├── csharp/                # .NET 10 console app
 │       │   ├── Program.cs
 │       │   └── ZavaCreativeWriter.csproj
-│       └── csharp-web/            # .NET 9 web API (Part 12)
+│       └── csharp-web/            # .NET 10 web API (Part 12)
 │           ├── Program.cs
 │           └── ZavaCreativeWriterWeb.csproj
 ├── labs/                          # Step-by-step lab guides
@@ -405,16 +406,16 @@ foundry model run phi-3.5-mini  # Interaktív beszélgetés indítása
 
 ---
 
-## Források
+## Erőforrások
 
-| Forrás | Link |
+| Erőforrás | Hivatkozás |
 |----------|------|
-| Foundry Local weboldal | [foundrylocal.ai](https://foundrylocal.ai) |
-| Modell katalógus | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
-| Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
-| Kezdő útmutató | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Foundry Local SDK Referencia | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Microsoft Agent Framework | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
+| A Foundry Local webhelye | [foundrylocal.ai](https://foundrylocal.ai) |
+| Modellkatalógus | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
+| A Foundry Local GitHub-oldala | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
+| Első lépések útmutató | [Microsoft Learn – Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
+| A Foundry Local SDK-referenciája | [Microsoft Learn – SDK-referencia](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) |
+| Microsoft Agent Framework | [Microsoft Learn – Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
 
@@ -422,15 +423,15 @@ foundry model run phi-3.5-mini  # Interaktív beszélgetés indítása
 
 ## Licenc
 
-Ez a műhelyanyag oktatási célokat szolgál.
+A projekt licencét a következő adja: [MIT-licenc](../../LICENSE).
 
 ---
 
-**Jó munkát kívánunk! 🚀**
+**Sikeres építést! 🚀**
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Jogi nyilatkozat**:  
-Ez a dokumentum az [Co-op Translator](https://github.com/Azure/co-op-translator) AI fordítószolgáltatás segítségével készült. Bár a pontosságra törekszünk, kérjük, vegye figyelembe, hogy az automatikus fordítások hibákat vagy pontatlanságokat tartalmazhatnak. Az eredeti dokumentum az anyanyelvén tekintendő hiteles forrásnak. Kritikus információk esetén professzionális, emberi fordítás ajánlott. Nem vállalunk felelősséget a fordítás használatából eredő félreértésekért vagy téves értelmezésekért.
+**Jogi nyilatkozat**:
+Ez a dokumentum az AI fordítási szolgáltatás, a [Co-op Translator](https://github.com/Azure/co-op-translator) segítségével készült. Bár az pontosságra törekszünk, kérjük, vegye figyelembe, hogy az automatikus fordítások hibákat vagy pontatlanságokat tartalmazhatnak. Az eredeti dokumentum az anyanyelvén tekintendő hiteles forrásnak. Fontos információk esetén professzionális emberi fordítást javasolunk. Nem vállalunk felelősséget semmilyen félreértésért vagy téves értelmezésért, amely ebből a fordításból ered.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

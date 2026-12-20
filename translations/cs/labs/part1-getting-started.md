@@ -4,41 +4,40 @@
 
 ## Co je Foundry Local?
 
-[Foundry Local](https://foundrylocal.ai) vám umožňuje spouštět open-source AI jazykové modely **přímo na vašem počítači** - není třeba připojení k internetu, žádné náklady za cloud a úplné soukromí dat. Nabízí:
+[Foundry Local](https://foundrylocal.ai) umožňuje spouštět modely AI **přímo ve vašem počítači**, bez předplatného Azure. Pro počáteční stažení modelů a poskytovatelů spouštění je potřeba připojení k internetu; po nastavení probíhá inference lokálně. Služba:
 
-- **Stažení a spuštění modelů lokálně** s automatickou optimalizací hardwaru (GPU, CPU nebo NPU)
-- **Poskytuje API kompatibilní s OpenAI**, takže můžete používat známé SDK a nástroje
-- **Nevyžaduje žádné předplatné Azure** ani registraci - stačí nainstalovat a začít tvořit
+- **Stahuje a spouští modely lokálně** s automatickou optimalizací hardwaru (GPU, CPU nebo NPU)
+- **Poskytuje API kompatibilní s OpenAI** takže můžete používat známé sady SDK a nástroje
+- **Nevyžaduje předplatné Azure** ani registraci – stačí nainstalovat a začít vyvíjet
 
-Představte si to jako vlastní soukromou AI, která běží kompletně na vašem zařízení.
+Představte si vlastní soukromou AI, která běží zcela na vašem počítači.
 
-## Cíle učení
+## Cíle výuky
 
-Na konci tohoto cvičení budete schopni:
+Na konci tohoto cvičení budete umět:
 
-- Nainstalovat Foundry Local CLI na váš operační systém
-- Porozumět, co jsou aliasy modelů a jak fungují
-- Stáhnout a spustit svůj první lokální AI model
-- Odeslat chatovou zprávu místnímu modelu z příkazové řádky
-- Porozumět rozdílu mezi lokálními a cloud-hostovanými AI modely
+- Nainstalovat CLI Foundry Local ve svém operačním systému
+- Porozumět aliasům modelů a tomu, jak fungují
+- Stáhnout a spustit svůj první lokální model AI
+- Odeslat zprávu v chatu lokálnímu modelu z příkazového řádku
+- Porozumět rozdílu mezi lokálními modely AI a modely AI hostovanými v cloudu
 
 ---
 
-## Požadavky
+## Předpoklady
 
 ### Systémové požadavky
 
 | Požadavek | Minimum | Doporučeno |
 |-------------|---------|-------------|
-| **RAM** | 8 GB | 16 GB |
-| **Místo na disku** | 5 GB (pro modely) | 10 GB |
-| **CPU** | 4 jádra | 8+ jader |
-| **GPU** | Volitelné | NVIDIA s CUDA 11.8+ |
-| **OS** | Windows 10/11 (x64/ARM), Windows Server 2025, macOS 13+ | - |
+| **RAM** | Liší se podle modelu | 8 GB nebo více pro příklady z workshopu |
+| **Místo na disku** | Liší se podle modelu a poskytovatele spouštění | 10 GB volného místa pro stažení v rámci workshopu |
+| **CPU / GPU / NPU** | Podporované zařízení a poskytovatel spouštění | Viz [pokyny k hardwaru](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli#execution-providers) pro vaše zařízení |
+| **OS** | Windows, macOS na počítačích s čipy Apple nebo podporovaný Linux | Viz [informace o platformě](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported) |
 
-> **Poznámka:** Foundry Local automaticky vybere nejlepší variantu modelu pro váš hardware. Máte-li NVIDIA GPU, použije akceleraci CUDA. Máte-li Qualcomm NPU, použije ji. Jinak se vrátí k optimalizované variantě pro CPU.
+> **Poznámka:** Alias vybere dostupnou variantu pro váš hardware. Dostupní poskytovatelé CPU, GPU a NPU závisí na vašem zařízení, ovladačích a modelu.
 
-### Instalace Foundry Local CLI
+### Instalace CLI Foundry Local
 
 **Windows** (PowerShell):
 ```powershell
@@ -51,7 +50,7 @@ brew tap microsoft/foundrylocal
 brew install foundrylocal
 ```
 
-> **Poznámka:** Foundry Local momentálně podporuje pouze Windows a macOS. Linux v tuto chvíli není podporován.
+**Linux:** Viz [vydání Foundry Local](https://github.com/microsoft/Foundry-Local/releases) s dostupnými balíčky pro Linux a požadavky na platformu.
 
 Ověřte instalaci:
 ```bash
@@ -60,63 +59,52 @@ foundry --version
 
 ---
 
-## Laboratorní cvičení
+## Cvičení
 
-### Cvičení 1: Prozkoumejte dostupné modely
+### Cvičení 1: Prozkoumání dostupných modelů
 
-Foundry Local obsahuje katalog předoptimalizovaných open-source modelů. Vyjmenujte je:
+Foundry Local obsahuje katalog předem optimalizovaných modelů s otevřeným zdrojovým kódem. Zobrazte jejich seznam:
 
 ```bash
 foundry model list
 ```
 
-Uvidíte modely jako:
-- `phi-3.5-mini` - Microsoftův model s 3,8 mld. parametrů (rychlý, dobrá kvalita)
-- `phi-4-mini` - Novější, schopnější model Phi
-- `phi-4-mini-reasoning` - Model Phi s řetězovým uvažováním (`<think>` tagy)
-- `phi-4` - Microsoftův největší model Phi (10,4 GB)
-- `qwen2.5-0.5b` - Velmi malý a rychlý (dobrý pro zařízení s nízkými zdroji)
-- `qwen2.5-7b` - Silný model pro všeobecné použití s podporou volání nástrojů
-- `qwen2.5-coder-7b` - Optimalizovaný na generování kódu
-- `deepseek-r1-7b` - Silný model pro uvažování
-- `gpt-oss-20b` - Velký open-source model (licence MIT, 12,5 GB)
-- `whisper-base` - Přepis řeči do textu (383 MB)
-- `whisper-large-v3-turbo` - Přepis s vysokou přesností (9 GB)
+Katalog obsahuje chatovací modely, například `phi-3.5-mini`, `phi-4-mini`, `qwen2.5-0.5b` a `qwen3-0.6b`, a modely pro rozpoznávání řeči, například `whisper-base` a `whisper-large-v3-turbo`. Dostupnost, velikost stahování a podporované funkce se liší podle varianty modelu. Pomocí příkazů `foundry model info <alias>` a `foundry model list --variants` můžete prozkoumat aktuální katalog.
 
-> **Co je alias modelu?** Alias jako `phi-3.5-mini` jsou zkratky. Když použijete alias, Foundry Local automaticky stáhne nejlepší variantu pro váš konkrétní hardware (CUDA pro NVIDIA GPU, jinak optimalizovanou pro CPU). Nemusíte si lámat hlavu s výběrem správné varianty.
+> **Co je alias modelu?** Alias, například `phi-3.5-mini` , je krátký název modelu. Foundry Local vybere dostupnou variantu pro váš hardware; pokud potřebujete konkrétní zařízení, zadejte ID varianty.
 
-### Cvičení 2: Spusťte svůj první model
+### Cvičení 2: Spuštění prvního modelu
 
-Stáhněte a začněte komunikovat s modelem interaktivně:
+Stáhněte model a začněte s ním interaktivně chatovat:
 
 ```bash
-foundry model run phi-3.5-mini
+foundry run phi-3.5-mini
 ```
 
 Při prvním spuštění Foundry Local:
-1. Detekuje váš hardware
-2. Stáhne optimální variantu modelu (může to chvíli trvat)
+1. Rozpozná váš hardware
+2. Stáhne optimální variantu modelu (to může trvat několik minut)
 3. Načte model do paměti
-4. Spustí interaktivní chatovací relaci
+4. Spustí interaktivní chat
 
-Zkuste mu položit několik otázek:
+Zkuste se ho na něco zeptat:
 ```
 You: What is the golden ratio?
 You: Can you explain it as if I were 10 years old?
 You: Write a haiku about mathematics
 ```
 
-Pro ukončení napište `exit` nebo stiskněte `Ctrl+C`.
+Zadejte `exit` nebo stiskněte `Ctrl+C` pro ukončení.
 
-### Cvičení 3: Předběžně stáhněte model
+### Cvičení 3: Předběžné stažení modelu
 
-Pokud chcete model stáhnout bez zahájení chatu:
+Pokud chcete stáhnout model, aniž byste zahájili chat:
 
 ```bash
 foundry model download phi-3.5-mini
 ```
 
-Zkontrolujte, které modely jsou již uloženy na vašem zařízení:
+Zkontrolujte, které modely už máte stažené do svého počítače:
 
 ```bash
 foundry cache list
@@ -124,29 +112,36 @@ foundry cache list
 
 ### Cvičení 4: Porozumění architektuře
 
-Foundry Local běží jako **lokální HTTP služba**, která vystavuje OpenAI-kompatibilní REST API. To znamená:
+Sada SDK může spouštět inferenci ve vaší aplikaci nebo zpřístupnit volitelnou **lokální službu HTTP** s REST API kompatibilním s OpenAI. V příkladech z tohoto workshopu, které používají službu:
 
-1. Služba běží na **dynamickém portu** (pokaždé jiný port)
-2. Používáte SDK k nalezení skutečné adresy endpointu
-3. Můžete použít **jakoukoli** knihovnu kompatibilní s OpenAI k komunikaci
+1. Spusťte lokální službu, když klient potřebuje přístup přes HTTP.
+2. Zjistěte její koncový bod, místo abyste předpokládali číslo portu. Použijte `foundry server status` pro službu CLI nebo informace o koncovém bodu služby spravované sadou SDK.
+3. K odesílání požadavků na tento koncový bod použijte kompatibilní klientskou knihovnu.
 
-![Foundry Local Architecture](../../../translated_images/cs/part1-architecture.f6887b84d23f9e1d.webp)
+![Architektura Foundry Local](../../../translated_images/cs/part1-architecture.f6887b84d23f9e1d.webp)
 
-> **Důležité:** Foundry Local při každém spuštění přidělí **dynamický port**. Nikdy nezadávejte pevně port jako `localhost:5272`. Vždy použijte SDK k nalezení aktuální URL (např. `manager.endpoint` v Pythonu nebo `manager.urls[0]` v JavaScriptu).
+> **Důležité:** Lokální služba může používat dynamický nebo nakonfigurovaný port. Než odešlete požadavky, zkontrolujte její aktuální koncový bod; nepředpokládejte, že ukázkový port odpovídá vašemu počítači.
 
 ---
 
-## Klíčové shrnutí
+## Klíčové poznatky
 
-| Koncept | Co jste se naučili |
+| Pojem | Co jste se naučili |
 |---------|------------------|
-| AI na zařízení | Foundry Local spouští modely přímo na vašem zařízení bez cloudu, API klíčů a nákladů |
-| Alias modelů | Alias jako `phi-3.5-mini` automaticky vybere nejlepší variantu pro váš hardware |
-| Dynamické porty | Služba běží na dynamickém portu; vždy používejte SDK k nalezení endpointu |
-| CLI a SDK | S modely můžete pracovat přes CLI (`foundry model run`) nebo programově přes SDK |
+| AI přímo v zařízení | Inference probíhá ve vašem zařízení; počáteční stažení modelů a poskytovatelů vyžaduje přístup k internetu |
+| Aliasy modelů | Aliasy jako `phi-3.5-mini` automaticky vyberou nejlepší variantu pro váš hardware |
+| Porty služby | Zjistěte koncový bod služby, místo abyste předpokládali číslo portu |
+| CLI a SDK | Použijte CLI (`foundry run`) nebo sadu SDK; služba HTTP sady SDK je volitelná |
 
 ---
 
 ## Další kroky
 
-Pokračujte v [Část 2: Hlubší pohled na Foundry Local SDK](part2-foundry-local-sdk.md) a naučte se mistrovsky ovládat API SDK pro správu modelů, služeb a cache programově.
+Pokračujte na [Část 2: Podrobný průvodce sadou SDK Foundry Local](part2-foundry-local-sdk.md) a osvojte si API sady SDK pro programovou správu modelů, služeb a ukládání do mezipaměti.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Prohlášení o omezení odpovědnosti**:
+Tento dokument byl přeložen pomocí AI překladatelské služby [Co-op Translator](https://github.com/Azure/co-op-translator). Přestože usilujeme o co největší přesnost, mějte prosím na paměti, že automatizované překlady mohou obsahovat chyby nebo nepřesnosti. Originální dokument v jeho mateřském jazyce by měl být považován za autoritativní zdroj. Pro kritické informace se doporučuje profesionální lidský překlad. Nejsme odpovědní za jakékoli nedorozumění nebo nesprávné interpretace vzniklé použitím tohoto překladu.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,76 +1,77 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Část 8: Vývoj řízený hodnocením s Foundry Local
+# Část 8: Vývoj založený na vyhodnocování s Foundry Local
 
-> **Cíl:** Vytvořit hodnotící rámec, který systematicky testuje a hodnotí vaše AI agenty, přičemž používá stejný lokální model jak jako testovaný agent, tak i jako soudce, abyste mohli s jistotou iterovat nad promptami před nasazením.
+> **Cíl:** Vytvořte rámec pro vyhodnocování, který systematicky testuje a hodnotí vaše agenty AI. Jako testovaný agent i hodnotitel přitom používá stejný místní model, takže můžete s jistotou iterovat nad prompty ještě před nasazením.
 
-## Proč vývoj řízený hodnocením?
+## Proč vývoj založený na vyhodnocování?
 
-Při tvorbě AI agentů není „vypadá to tak nějak správně“ dostatečné. **Vývoj řízený hodnocením** přistupuje k výstupům agentů jako kódu: nejprve píšete testy, měříte kvalitu a nasazujete jen tehdy, když skóre dosáhne prahu.
+Při vytváření agentů AI nestačí, že „to vypadá zhruba správně“. **Vývoj založený na vyhodnocování** přistupuje k výstupům agentů jako ke kódu: nejprve napíšete testy, změříte kvalitu a nasadíte až tehdy, když skóre dosáhne stanovené hranice.
 
-V Zava Creative Writer (Část 7) již **Editor agent** funguje jako lehký hodnotitel; rozhoduje, zda PŘIJMOUT nebo ZREVIDOVAT. Tento lab formalizuje tento vzorec do opakovatelných hodnotících rámců, které můžete aplikovat na jakéhokoli agenta či pipeline.
+V příběhu Zava Creative Writer (části 7)už **agent Editor** funguje jako jednoduchý hodnotitel; rozhoduje, zda výsledek PŘIJMOUT, nebo UPRAVIT. Tento praktický úkol formalizuje tento vzor do opakovatelného rámce pro vyhodnocování, který můžete použít u libovolného agenta nebo kanálu zpracování.
 
 | Problém | Řešení |
 |---------|----------|
-| Změny promptů tiše zhoršují kvalitu | **Golden dataset** zachytí regrese |
-| Bias "funguje na jednom příkladu" | **Více testovacích případů** odhalí okrajové případy |
-| Subjektivní hodnocení kvality | **Hodnocení na základě pravidel + LLM jako soudce** poskytuje čísla |
-| Žádný způsob porovnání variant promptů | **Souběžné vyhodnocení** s celkovými skóre |
+| Změny promptů nenápadně zhoršují kvalitu | **Zlatá testovací sada** odhalí regrese |
+| Zkreslení ve prospěch „funguje na jednom příkladu“ | **Více testovacích případů** odhalí okrajové případy |
+| Subjektivní posuzování kvality | **Pravidlové kontroly + hodnocení LLM** poskytnou číselné výsledky |
+| Chybí způsob, jak porovnávat varianty promptů | **Souběžná vyhodnocení** s celkovým skóre |
 
 ---
 
 ## Klíčové pojmy
 
-### 1. Golden datasety
+### 1. Zlaté testovací sady
 
-**Golden dataset** je kurátorská sada testovacích případů s známými očekávanými výstupy. Každý testovací případ obsahuje:
+Zlatá testovací sada **je pečlivě sestavená kolekce testovacích případů se známými očekávanými výstupy. Každý testovací případ obsahuje:** je pečlivě sestavená kolekce testovacích případů se známými očekávanými výstupy. Každý testovací případ obsahuje:
 
-- **Vstup**: Prompt či otázku, kterou agentovi pošlete
-- **Očekávaný výstup**: Co by měla správná nebo kvalitní odpověď obsahovat (klíčová slova, strukturu, fakta)
-- **Kategorie**: Skupinu pro reportování (např. „faktická přesnost“, „tón“, „úplnost“)
+- **Vstup**: Prompt nebo otázku, kterou agentovi odešlete
+- **Očekávaný výstup**: Co by měla obsahovat správná nebo kvalitní odpověď (klíčová slova, strukturu, fakta)
+- **Kategorie**: Skupinu pro tvorbu sestav (např. „faktická přesnost“, „tón“, „úplnost“)
 
-### 2. Kontroly založené na pravidlech
+### 2. Pravidlové kontroly
 
 Rychlé, deterministické kontroly, které nevyžadují LLM:
 
 | Kontrola | Co testuje |
-|----------|------------|
-| **Délkové limity** | Odpověď není příliš krátká (líná) ani dlouhá (rozvláčná) |
-| **Požadovaná klíčová slova** | Odpověď zmiňuje očekávané termíny nebo entity |
-| **Validace formátu** | JSON je parsovatelný, jsou přítomny Markdown záhlaví |
-| **Zakázaný obsah** | Žádná halucinovaná značková jména, žádné zmínky konkurence |
+|-------|--------------|
+| **Meze délky** | Odpověď není příliš krátká (odbytá) ani příliš dlouhá (rozvláčná) |
+| **Požadovaná klíčová slova** | Odpověď zmiňuje očekávané výrazy nebo entity |
+| **Ověření formátu** | JSON lze parsovat, jsou přítomné nadpisy Markdown |
+| **Zakázaný obsah** | Žádné vymyšlené názvy značek ani zmínky o konkurenci |
 
-### 3. LLM jako soudce
+### 3. LLM jako hodnotitel
 
-Použijte **stejný lokální model** k hodnocení svých vlastních výstupů (nebo výstupů jiné varianty promptu). Soudce obdrží:
+Použijte **stejný místní model** k hodnocení jeho vlastních výstupů (nebo výstupů z jiné varianty promptu). Hodnotitel obdrží:
 
 - Původní otázku
 - Odpověď agenta
 - Kritéria hodnocení
 
-A vrátí strukturované skóre. To kopíruje vzorec Editor agenta z Části 7, ale systematicky aplikované napříč celou testovací sadou.
+A vrátí strukturované skóre. Jde o obdobu vzoru agenta Editor z části 7, která se však systematicky uplatňuje na celou testovací sadu.
 
-### 4. Smyčka iterace řízená hodnocením
+### 4. Iterační cyklus řízený vyhodnocováním
 
-![Eval-driven iteration loop](../../../images/eval-loop-flowchart.svg)
+![Iterační cyklus řízený vyhodnocováním](../../../images/eval-loop-flowchart.svg)
 
 ---
 
 ## Požadavky
 
-| Požadavek | Detaily |
-|-----------|---------|
-| **Foundry Local CLI** | Nainstalován s modelem staženým |
-| **Jazykové runtime** | **Python 3.9+** a/nebo **Node.js 18+** a/nebo **.NET 9+ SDK** |
-| **Ukončeno** | [Část 5: Jednotliví agenti](part5-single-agents.md) a [Část 6: Multi-agentní workflow](part6-multi-agent-workflows.md) |
+| Požadavek | Podrobnosti |
+|-------------|---------|
+| **Foundry Local SDK** | Ukázky používají přímo SDK; instalace rozhraní CLI Foundry Local je volitelná. Stahují model, `phi-3.5-mini` pokud ještě není uložený v mezipaměti, proto při prvním spuštění zajistěte přístup k internetu a dostatek místa na disku. |
+| **Podporovaná platforma** | Windows 11, verze 24H2 (sestavení 26100) nebo novější; SDK podporuje také macOS a Linux na podporovaných architekturách. Podrobnosti o platformách najdete v [referenční příručce k Foundry Local SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) . |
+| **Jazykové prostředí** | Použijte prostředí odpovídající zvolené variantě: **Python 3.11–3.14**, **Node.js 22 nebo novější**, nebo **.SDK NET 10**. |
+| **Dokončené části** | [Část 5: Samostatní agenti](part5-single-agents.md) a [Část 6: Pracovní postupy s více agenty](part6-multi-agent-workflows.md) |
 
 ---
 
-## Cvičení v laboratoři
+## Praktická cvičení
 
-### Cvičení 1 – Spusťte hodnotící rámec
+### Cvičení 1 – Spusťte rámec pro vyhodnocování
 
-Workshop zahrnuje kompletní evaluační vzorek, který testuje Foundry Local agenta proti golden datasetu otázek souvisejících se Zava DIY.
+Workshop obsahuje kompletní ukázku vyhodnocování, která testuje agenta Foundry Local na zlaté testovací sadě otázek o kutilství od Zava.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
@@ -88,18 +89,18 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**Spusťte:**
+**Spuštění:**
 ```bash
 python foundry-local-eval.py
 ```
 
 **Co se stane:**
 1. Připojí se k Foundry Local a načte model
-2. Definuje golden dataset s 5 testovacími případy (otázky týkající se Zava produktů)
-3. Pro každý testovací případ spustí dvě varianty promptu
-4. Ohodnotí každou odpověď pomocí **kontrol založených na pravidlech** (délka, klíčová slova, formát)
-5. Ohodnotí každou odpověď pomocí **LLM jako soudce** (stejný model uděluje kvalitu 1-5)
-6. Vytiskne scorecard porovnávající obě varianty promptu
+2. Definuje zlatou testovací sadu s 5 testovacími případy (otázky o produktech Zava)
+3. Spustí dvě varianty promptu pro každý testovací případ
+4. Ohodnotí každou odpověď pomocí **pravidlových kontrol** (délky, klíčových slov, formátu)
+5. Ohodnotí každou odpověď pomocí **LLM jako hodnotitele** (kvalitu ohodnotí na stupnici 1–5 tentýž model)
+6. Vypíše srovnávací přehled skóre obou variant promptu
 
 </details>
 
@@ -112,12 +113,12 @@ cd javascript
 npm install
 ```
 
-**Spusťte:**
+**Spuštění:**
 ```bash
 node foundry-local-eval.mjs
 ```
 
-**Stejný evaluační pipeline:** golden dataset, dvě varianty promptu, hodnocení založené na pravidlech + LLM, scorecard.
+**Stejný proces vyhodnocování:** zlatá testovací sada, dva běhy s prompty, pravidlové kontroly + hodnocení LLM, přehled skóre.
 
 </details>
 
@@ -130,20 +131,20 @@ cd csharp
 dotnet restore
 ```
 
-**Spusťte:**
+**Spuštění:**
 ```bash
 dotnet run eval
 ```
 
-**Stejný evaluační pipeline:** golden dataset, dvě varianty promptu, hodnocení založené na pravidlech + LLM, scorecard.
+**Stejný proces vyhodnocování:** zlatá testovací sada, dva běhy s prompty, pravidlové kontroly + hodnocení LLM, přehled skóre.
 
 </details>
 
 ---
 
-### Cvičení 2 – Porozumění Golden Datasetu
+### Cvičení 2 – Seznamte se se zlatou testovací sadou
 
-Prozkoumejte testovací případy definované ve vzorku hodnocení. Každý testovací případ obsahuje:
+Projděte si testovací případy definované v ukázce vyhodnocování. Každý testovací případ obsahuje:
 
 ```
 {
@@ -154,17 +155,17 @@ Prozkoumejte testovací případy definované ve vzorku hodnocení. Každý test
 ```
 
 **Otázky k zamyšlení:**
-1. Proč jsou očekávané hodnoty **klíčová slova** spíše než celé věty?
-2. Kolik testovacích případů potřebujete pro spolehlivé hodnocení?
-3. Jaké kategorie byste přidali pro vaši vlastní aplikaci?
+1. Proč jsou očekávanými hodnotami **klíčová slova** a ne celé věty?
+2. Kolik testovacích případů potřebujete pro spolehlivé vyhodnocení?
+3. Jaké kategorie byste přidali pro vlastní aplikaci?
 
 ---
 
-### Cvičení 3 – Porozumění hodnocení na základě pravidel vs LLM jako soudce
+### Cvičení 3 – Seznamte se s pravidlovým hodnocením a hodnocením LLM
 
-Evaluační rámec využívá **dvě vrstvy hodnocení**:
+Rámec pro vyhodnocování používá **dvě vrstvy hodnocení**:
 
-#### Kontroly založené na pravidlech (rychlé, deterministické)
+#### Pravidlové kontroly (rychlé, deterministické)
 
 ```
 ✓ Length: 50-500 words       → 1 point
@@ -174,9 +175,9 @@ Evaluační rámec využívá **dvě vrstvy hodnocení**:
 Rule score: 0.58 / 1.0
 ```
 
-#### LLM jako soudce (nuancované, kvalitativní)
+#### LLM jako hodnotitel (nuancované, kvalitativní)
 
-Stejný lokální model funguje jako soudce se strukturovaným rubrikem:
+Stejný místní model funguje jako hodnotitel a používá strukturovaná kritéria:
 
 ```
 Rate this response on a scale of 1-5:
@@ -192,22 +193,22 @@ and provides practical advice, but could include safety equipment.
 ```
 
 **Otázky k zamyšlení:**
-1. Kdy byste raději důvěřovali kontrolám založeným na pravidlech než LLM jako soudci?
-2. Může model spolehlivě hodnotit svůj vlastní výstup? Jaká jsou omezení?
-3. Jak to srovnáváte se vzorcem Editor agenta z Části 7?
+1. Kdy byste dali přednost pravidlovým kontrolám před hodnocením LLM?
+2. Dokáže model spolehlivě hodnotit vlastní výstup? Jaká jsou omezení?
+3. Jak se to liší od vzoru agenta Editor z části 7?
 
 ---
 
-### Cvičení 4 – Porovnejte varianty promptu
+### Cvičení 4 – Porovnejte varianty promptů
 
-Vzorek spouští **dvě varianty promptu** nad stejnými testovacími případy:
+Ukázka spustí **dvě varianty promptu** pro stejné testovací případy:
 
 | Varianta | Styl systémového promptu |
-|----------|-------------------------|
+|---------|-------------------|
 | **Základní** | Obecný: „Jsi užitečný asistent“ |
-| **Specializovaný** | Detailní: „Jsi expert na Zava DIY, který doporučuje konkrétní produkty a poskytuje krok za krokem instrukce“ |
+| **Specializovaná** | Podrobný: „Jsi odborník na kutilství Zava, který doporučuje konkrétní produkty a poskytuje postupné pokyny“ |
 
-Po spuštění uvidíte scorecard jako:
+Po spuštění se zobrazí přehled skóre, například:
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
@@ -220,67 +221,76 @@ Po spuštění uvidíte scorecard jako:
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
+Tato čísla jsou pouze ilustrativní a nepředstavují očekávané výsledky. Pokud hodnotitel vrátí číslo JSON od 1 do 5 místo požadovaného objektu, ukázky zaznamenají skóre bez odůvodnění. Jako skóre také zaznamenají odpověď, která není ve formátu JSON a obsahuje jediné označené skóre nebo skóre na prvním řádku. Ostatní neplatné odpovědi vyhodnocování zastaví, namísto aby si skóre vymýšlely. Dokončený běh nezaručuje, že pozdější běh doběhne nebo vytvoří stejná skóre. Skóre není důkazem faktické přesnosti, proto si odpovědi prohlédněte a porovnejte je s důvěryhodnými zdroji.
+
 **Cvičení:**
-1. Spusťte hodnocení a zaznamenejte skóre pro každou variantu
-2. Upravit specializovaný prompt tak, aby byl ještě specifičtější. Zlepší se skóre?
+1. Spusťte vyhodnocování a zaznamenejte skóre každé varianty
+2. Upravte specializovaný prompt tak, aby byl ještě konkrétnější. Zlepší se skóre?
 3. Přidejte třetí variantu promptu a porovnejte všechny tři.
-4. Vyzkoušejte změnu aliasu modelu (např. `phi-4-mini` vs `phi-3.5-mini`) a porovnejte výsledky.
+4. Zkuste změnit alias modelu (např. `phi-4-mini` oproti `phi-3.5-mini`) a porovnejte výsledky.
 
 ---
 
-### Cvičení 5 – Aplikujte hodnocení na svého agenta
+### Cvičení 5 – Použijte vyhodnocování u vlastního agenta
 
-Použijte evaluační rámec jako šablonu pro své agenty:
+Použijte rámec pro vyhodnocování jako šablonu pro vlastní agenty:
 
-1. **Definujte svůj golden dataset**: napište 5 až 10 testovacích případů s očekávanými klíčovými slovy.
-2. **Napište systémový prompt**: instrukce pro agenta, které chcete testovat.
-3. **Spusťte hodnocení**: získejte základní skóre.
-4. **Iterujte**: doladěte prompt, znovu spusťte a porovnejte.
-5. **Nastavte práh**: např. „nenasazujte pod kombinované skóre 0,75“.
+1. **Definujte zlatou testovací sadu**: napište 5 až 10 testovacích případů s očekávanými klíčovými slovy.
+2. **Napište systémový prompt**: pokyny pro agenta, které chcete otestovat.
+3. **Spusťte vyhodnocování**: získejte základní skóre.
+4. **Iterujte**: upravte prompt, spusťte vyhodnocení znovu a porovnejte výsledky.
+5. **Stanovte prahovou hodnotu**: např. „nenasazujte, pokud kombinované skóre nedosáhne 0,75“.
 
 ---
 
-### Cvičení 6 – Spojení se vzorcem Editoru v Zava
+### Cvičení 6 – Souvislost se vzorem Editor od Zava
 
-Podívejte se zpět na Editor agenta ze Zava Creative Writer (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
+Vraťte se k agentovi Editor z příběhu Zava Creative Writer (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
 
 ```python
-# Editor je LLM-jako-rozhodčí v produkci:
+# The editor is an LLM-as-judge in production:
 {"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}
 ```
 
-Toto je **stejný koncept** jako LLM-as-judge v Části 8, ale vložený v produkční pipeline namísto offline testovací sady. Oba vzorce:
+Jde o **stejný koncept** jako LLM jako hodnotitel v části 8, je však začleněn do produkčního kanálu, nikoli do offline testovací sady. Oba vzory:
 
-- Používají strukturovaný JSON výstup z modelu.
-- Aplikují kritéria kvality definovaná v systémovém promptu.
-- Dělají rozhodnutí ano/ne.
+- Používají strukturovaný výstup modelu ve formátu JSON.
+- Uplatňují kritéria kvality definovaná v systémovém promptu.
+- Rozhodují o/úspěchu či neúspěchu.
 
-**Rozdíl:** Editor běží v produkci (na každý požadavek). Evaluační rámec běží ve vývoji (před nasazením).
+**Rozdíl spočívá v tom, že:** editor běží v produkci (při každém požadavku). Rámec pro vyhodnocování běží během vývoje (před nasazením).
 
 ---
 
 ## Klíčová shrnutí
 
 | Pojem | Shrnutí |
-|-------|---------|
-| **Golden datasety** | Vyvíjejte testovací případy brzy; slouží jako regresní testy pro AI |
-| **Kontroly založené na pravidlech** | Rychlé, deterministické, zachytí zjevné chyby (délka, klíčová slova, formát) |
-| **LLM jako soudce** | Nuancované hodnocení kvality pomocí stejného lokálního modelu |
-| **Porovnání promptů** | Spusťte více variant nad stejnou testovací sadou, abyste vybrali tu nejlepší |
-| **Výhoda na zařízení** | Veškeré hodnocení běží lokálně: žádné náklady na API, žádné limity, žádný únik dat z vašeho zařízení |
-| **Eval před nasazením** | Nastavte prahové hodnoty kvality a svazujte vydávání na výsledky hodnocení |
+|---------|----------|
+| **Zlaté testovací sady** | Připravte testovací případy včas; slouží jako regresní testy pro AI |
+| **Pravidlové kontroly** | Jsou rychlé a deterministické a odhalují zjevná selhání (délka, klíčová slova, formát) |
+| **LLM jako hodnotitel** | Nuancované hodnocení kvality pomocí stejného místního modelu |
+| **Porovnávání promptů** | Spusťte více variant na stejné testovací sadě a vyberte nejlepší |
+| **Výhoda zpracování v zařízení** | Veškeré vyhodnocování probíhá místně: žádné náklady na API, žádné limity požadavků, žádná data neopouštějí váš počítač |
+| **Vyhodnoťte před nasazením** | Stanovte prahové hodnoty kvality a podmiňte vydání skóre z vyhodnocení |
 
 ---
 
 ## Další kroky
 
-- **Rozšiřujte**: Přidejte více testovacích případů a kategorií do svého golden datasetu.
-- **Automatizujte**: Integrujte hodnocení do vašeho CI/CD pipeline.
-- **Pokročilí soudci**: Použijte větší model jako soudce při testování výstupu menšího modelu.
-- **Sledujte v čase**: Ukládejte výsledky hodnocení pro porovnání napříč verzemi promptů a modelů.
+- **Rozšiřujte**: Přidejte do zlaté testovací sady další testovací případy a kategorie.
+- **Automatizujte**: Začleňte vyhodnocování do kanálu/CI/CD.
+- **Pokročilí hodnotitelé**: Při testování výstupu menšího modelu použijte jako hodnotitele větší model.
+- **Sledujte vývoj v čase**: Ukládejte výsledky vyhodnocování a porovnávejte různé verze promptů a modelů.
 
 ---
 
-## Další lab
+## Další praktický úkol
 
-Pokračujte do [Části 9: Přepis hlasu pomocí Whisper](part9-whisper-voice-transcription.md) a prozkoumejte převod řeči na text lokálně pomocí Foundry Local SDK.
+Pokračujte na [Část 9: Přepis hlasu pomocí Whisper](part9-whisper-voice-transcription.md) a prozkoumejte převod řeči na text přímo v zařízení pomocí Foundry Local SDK.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Prohlášení o omezení odpovědnosti**:
+Tento dokument byl přeložen pomocí AI překladatelské služby [Co-op Translator](https://github.com/Azure/co-op-translator). Přestože usilujeme o co největší přesnost, mějte prosím na paměti, že automatizované překlady mohou obsahovat chyby nebo nepřesnosti. Originální dokument v jeho mateřském jazyce by měl být považován za autoritativní zdroj. Pro kritické informace se doporučuje profesionální lidský překlad. Nejsme odpovědní za jakékoli nedorozumění nebo nesprávné interpretace vzniklé použitím tohoto překladu.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

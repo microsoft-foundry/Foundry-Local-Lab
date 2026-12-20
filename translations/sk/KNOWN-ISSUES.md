@@ -1,98 +1,100 @@
-# Známe problémy — Foundry Local Workshop
+# Známe problémy — workshop Foundry Local
 
-Problémy zaznamenané počas zostavovania a testovania tohto workshopu na zariadení **Snapdragon X Elite (ARM64)** s Windows, Foundry Local SDK v0.9.0, CLI v0.8.117 a .NET SDK 10.0.
+Problémy, na ktoré sme narazili pri zostavovaní a testovaní tohto workshopu na zariadení **Snapdragon X Elite (ARM64)** so systémom Windows, s Foundry Local SDK v0.9.0, CLI v0.8.117 a .NET SDK 10.0.
 
-> **Naposledy overené:** 2026-03-11
+> **Posledná hardvérová validácia:** prebehla 11. 3. 2026. Tieto hlásenia opisujú nižšie uvedené verzie a nemusia sa vzťahovať na aktuálne SDK. Po migrácii SDK ešte neboli opätovne overené na hardvéri Snapdragon. Aktuálne ukážky JavaScriptu používajú SDK 2.5.0.
+
+V systéme Windows spustite `.\validate-npu-workaround.ps1` z koreňového adresára repozitára na zostavenie a spustenie ukážok C# #. Ukážky môžu sťahovať modely. Skript zaznamenáva všetky indikátory v protokole súvisiace s NPU, no samotné tieto indikátory nedokazujú, na ktorom hardvéri prebiehala inferencia.
 
 ---
 
-## 1. CPU Snapdragon X Elite Nie je Rozpoznaný ONNX Runtime
+## 1. Procesor Snapdragon X Elite nerozpozná ONNX Runtime
 
-**Stav:** Otvorené  
-**Závažnosť:** Upozornenie (nezabraňuje behu)  
-**Komponent:** ONNX Runtime / cpuinfo  
-**Reprodukcia:** Každé spustenie Foundry Local služby na hardvéri Snapdragon X Elite
+**Stav:** Historické hlásenie upstreamu [microsoft/Foundry-Local#492](https://github.com/microsoft/Foundry-Local/issues/492) bolo uzavreté; aktuálne správanie nebolo opätovne overené
+**Závažnosť:** Upozornenie (neblokujúce)
+**Komponent:** ONNX Runtime / cpuinfo
+**Historická reprodukcia:** Pri každom spustení služby Foundry Local na testovanom zariadení Snapdragon X Elite
 
-Pri každom spustení Foundry Local služby sa zobrazia dve upozornenia:
+Pri používaní staršej verzie SDK sa pri každom spustení služby Foundry Local zobrazili dve upozornenia:
 
 ```
 Error in cpuinfo: Unknown chip model name 'Snapdragon(R) X Elite - X1E78100 - Qualcomm(R) Oryon(TM) CPU'.
 Please add new Windows on Arm SoC/chip support to arm/windows/init.c!
 onnxruntime cpuid_info warning: Unknown CPU vendor. cpuinfo_vendor value: 0
 ```
-  
-**Dopad:** Upozornenia sú len kosmetické — inferencia funguje správne. Avšak zobrazujú sa pri každom spustení a môžu miasť účastníkov workshopu. Knižnica ONNX Runtime cpuinfo musí byť aktualizovaná, aby rozpoznávala jadrá Qualcomm Oryon CPU.
 
-**Očakávané:** Snapdragon X Elite by mal byť rozpoznaný ako podporovaný ARM64 CPU bez zobrazovania chybových hlásení.
+**Historický vplyv:** Inferencia fungovala aj napriek upozorneniam. Aktuálna kombinácia SDK a zariadenia nebola otestovaná.
+
+**Očakávané správanie:** Snapdragon X Elite by sa mal rozpoznať ako podporovaný procesor ARM64 bez zobrazovania správ na úrovni chyby.
 
 ---
 
-## 2. SingleAgent NullReferenceException pri Prvom Spustení
+## 2. Výnimka NullReferenceException v SingleAgent pri prvom spustení
 
-**Stav:** Otvorené (príležitostné)  
-**Závažnosť:** Kritické (pád)  
-**Komponent:** Foundry Local C# SDK + Microsoft Agent Framework  
-**Reprodukcia:** Spustiť `dotnet run agent` — pád ihneď po načítaní modelu
+**Stav:** Historické hlásenie upstreamu [microsoft/Foundry-Local#496](https://github.com/microsoft/Foundry-Local/issues/496) bolo uzavreté; aktuálne správanie nebolo opätovne overené
+**Závažnosť:** Kritická (zlyhanie)
+**Komponent:** Foundry Local C# SDK + Microsoft Agent Framework
+**Historická reprodukcia:** Pri nižšie uvedených verziách `dotnet run agent` došlo k zlyhaniu ihneď po načítaní modelu.
 
 ```
 System.NullReferenceException: Object reference not set to an instance of an object.
    at Examples.SingleAgent.RunAsync() in SingleAgent.cs:line 37
 ```
-  
-**Kontext:** Na riadku 37 sa volá `model.IsCachedAsync(default)`. Pád nastal pri prvom spustení agenta po čerstvom `foundry service stop`. Následné spustenia s rovnakým kódom už prebehli úspešne.
 
-**Dopad:** Príležitostný — naznačuje závodnú podmienku v inicializácii služby SDK alebo dotaze do katalógu. Volanie `GetModelAsync()` môže vrátiť výsledok, ešte kým služba nie je plne pripravená.
+**Kontext:** V historickej verzii sa na riadku 37 volalo `model.IsCachedAsync(default)`. K zlyhaniu došlo pri prvom spustení po zastavení služby. Ďalšie spustenia s rovnakým kódom prebehli úspešne. Ukážka a príkazy CLI sa odvtedy zmenili; aktuálnu verziu ešte treba overiť na hardvéri.
 
-**Očakávané:** `GetModelAsync()` by malo buď blokovať do pripravenosti služby alebo vrátiť jasnú chybovú správu, ak služba ešte nie je inicializovaná.
+**Vplyv:** Občasné — naznačuje súbehový problém pri inicializácii služby alebo dopyte v katalógu v SDK. Volanie `GetModelAsync()` môže vrátiť výsledok skôr, než bude služba úplne pripravená.
+
+**Očakávané správanie:** `GetModelAsync()` by malo počkať, kým bude služba pripravená, alebo vrátiť zrozumiteľnú chybovú správu, ak sa inicializácia služby ešte nedokončila.
 
 ---
 
-## 3. C# SDK Vyžaduje Explicitný RuntimeIdentifier
+## 3. C# SDK vyžaduje explicitný RuntimeIdentifier
 
-**Stav:** Otvorené — sledované v [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497)  
-**Závažnosť:** Nedostatok v dokumentácii  
-**Komponent:** NuGet balík `Microsoft.AI.Foundry.Local`  
-**Reprodukcia:** Vytvoriť .NET 8+ projekt bez `<RuntimeIdentifier>` v `.csproj`
+**Stav:** Historické hlásenie upstreamu [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497) bolo uzavreté. V systéme Windows x64 sa ukážka skopírovaná a používajúca SDK 2.5.0 zostavila a spustila chat s modelom z vyrovnávacej pamäte bez explicitného RID. ARM64 a macOS zostávajú neoverené.
+**Závažnosť:** Nedostatok v dokumentácii
+**Komponent:** `Microsoft.AI.Foundry.Local` Balík NuGet
+**Historická reprodukcia:** Vytvorte projekt pre .NET 8+ bez `<RuntimeIdentifier>` v `.csproj`
 
-Zostavenie zlyhá s:
+Zostavenie zlyhá s hlásením:
 
 ```
 NETSDK1047: Assets file doesn't have a target for 'net8.0/win-arm64'.
 ```
-  
-**Príčina:** Požiadavka na RID je očakávaná — SDK obsahuje nativne binárky (P/Invoke do `Microsoft.AI.Foundry.Local.Core` a ONNX Runtime), preto .NET potrebuje poznať platformovo špecifickú knižnicu na vyriešenie.
 
-Je to zdokumentované na MS Learn ([How to use native chat completions](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp)), kde inštrukcie na spustenie ukazujú:
+**Historický kontext:** Staršie SDK obsahovalo natívne binárne súbory a vyžadovalo rozlíšenie prostriedkov špecifických pre platformu. Vyššie uvedený test v systéme Windows x64 nedokazuje, či je rovnaké náhradné riešenie potrebné aj na iných platformách alebo s inými verziami SDK.
+
+Toto je zdokumentované na MS Learn ([Ako používať natívne dokončovanie chatu](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp)), kde pokyny na spustenie uvádzajú:
 
 ```bash
 dotnet run -r:win-x64
 dotnet run -r:win-arm64
 ```
-  
-Používatelia si však musia pamätať parameter `-r` zakaždým, čo sa ľahko zabudne.
 
-**Obídenie:** Pridať do `.csproj` fallback s automatickým detekovaním, aby `dotnet run` fungoval bez parametrov:
+Používatelia si však musia zakaždým zapamätať príznak `-r` , na čo sa dá ľahko zabudnúť.
+
+**Náhradné riešenie:** Pridajte do svojho `.csproj` automatické záložné zisťovanie, aby `dotnet run` fungovalo bez akýchkoľvek príznakov:
 
 ```xml
 <PropertyGroup Condition="'$(RuntimeIdentifier)'==''">
   <RuntimeIdentifier>$(NETCoreSdkRuntimeIdentifier)</RuntimeIdentifier>
 </PropertyGroup>
 ```
-  
-`$(NETCoreSdkRuntimeIdentifier)` je vstavaná vlastnosť MSBuild, ktorá automaticky vyrieši RID hostiteľského stroja. Testovacie projekty SDK už tento vzor používajú. Explicitné parametre `-r` sú stále akceptované, ak sú poskytnuté.
 
-> **Poznámka:** Workshopové `.csproj` už obsahuje tento fallback, takže `dotnet run` funguje hneď na každej platforme.
+`$(NETCoreSdkRuntimeIdentifier)` je vstavaná vlastnosť MSBuild, ktorá automaticky určuje RID hostiteľského počítača. Vlastné testovacie projekty SDK už používajú tento postup. Explicitné `-r` príznaky sa naďalej uplatnia, ak sú zadané.
 
-**Očakávané:** Šablóna `.csproj` v dokumentácii MS Learn by mala obsahovať tento automatický vzor, aby užívatelia nemuseli pamätať parameter `-r`.
+> **Poznámka:** Workshop `.csproj` obsahuje toto záložné riešenie, takže `dotnet run` funguje okamžite na akejkoľvek platforme.
+
+**Očakávané správanie:** Šablóna `.csproj` v dokumentácii MS Learn by mala obsahovať tento vzor automatického zisťovania, aby si používatelia nemuseli pamätať `-r` príznak.
 
 ---
 
-## 4. JavaScript Whisper — Audio Prepis Vracia Prázdny alebo Binárny Výstup
+## 4. JavaScript Whisper — prepis zvuku vracia prázdny/binárny výstup
 
-**Stav:** Otvorené (regresia — zhoršené od prvotného hlásenia)  
-**Závažnosť:** Vážne  
-**Komponent:** Implementácia JavaScript Whisper (`foundry-local-whisper.mjs`) / `model.createAudioClient()`  
-**Reprodukcia:** Spustiť `node foundry-local-whisper.mjs` — všetky audio súbory vracajú prázdny alebo binárny výstup namiesto textového prepisu
+**Stav:** Historický prázdny/binárny výstup sa nepodarilo reprodukovať v systéme Windows x64 s JavaScript SDK 1.2.4 a modelom z vyrovnávacej pamäte `whisper-tiny`; iný krátky súbor WAV vytvoril text s niekoľkými chybami rozpoznávania a pri 23,4-sekundovej nahrávke uviedol nulové trvanie. Test krátkeho súboru v SDK 2.5.0 `AudioSession` tiež vrátil text, ale nesprávne rozpoznal názvy produktov a nevrátil trvanie. Pôvodný historický súbor zostáva neoverený.
+**Závažnosť:** Závažná
+**Komponent:** Implementácia JavaScript Whisper (`foundry-local-whisper.mjs`) / `AudioSession`
+**Historická reprodukcia:** V JavaScript SDK v0.9.x `node foundry-local-whisper.mjs` vracalo prázdny alebo binárny výstup namiesto textového prepisu.
 
 ```
 ============================================================
@@ -101,78 +103,48 @@ File: zava-product-description.wav
 �
 (1.2s)
 ```
-  
-Pôvodne len 5. audio súbor vracal prázdny výstup; od verzie v0.9.x všetkých 5 súborov vracia jediný bajt (`\ufffd`) namiesto prepísaného textu. Pythonská implementácia Whisper používaná cez OpenAI SDK tie isté súbory prepisuje správne.
 
-**Očakávané:** `createAudioClient()` by mal vracať textový prepis zhodný s implementáciami v Pythone a C#.
+Pôvodne vracal prázdny výstup iba 5. zvukový súbor; od verzie v0.9.x všetkých 5 súborov vracalo jediný bajt (`\ufffd`) namiesto prepísaného textu. Pri neskoršom teste x64 `zava-customer-inquiry.wav` vznikol neprázdny prepis bez náhradných znakov, hoci názvy produktov boli nesprávne rozpoznané. Historický súbor `zava-product-description.wav` sa v aktuálnych testovacích súboroch nenachádza.
+
+**Očakávané správanie:** `AudioSession` by malo vrátiť použiteľný textový prepis. Názvy a ďalšie podrobnosti porovnajte s nahrávkou; presnosť sa môže líšiť podľa modelov a stôp.
 
 ---
 
-## 5. C# SDK Dodáva iba net8.0 — Žiadny Oficiálny Cieľ .NET 9 alebo .NET 10
+## 5. Historická verzia C# SDK 0.9.0 a cieľový framework
 
-**Stav:** Otvorené  
-**Závažnosť:** Nedostatok v dokumentácii  
-**Komponent:** NuGet balík `Microsoft.AI.Foundry.Local` v0.9.0  
-**Inštalačný príkaz:** `dotnet add package Microsoft.AI.Foundry.Local`
+**Stav:** Pozorovanie historického SDK 0.9.0; súvisiace hlásenie upstreamu [microsoft/Foundry-Local#499](https://github.com/microsoft/Foundry-Local/issues/499) bolo uzavreté
+**Závažnosť:** Nedostatok v dokumentácii
+**Komponent:** `Microsoft.AI.Foundry.Local` Balík NuGet v0.9.0
+**Príkaz na inštaláciu:** `dotnet add package Microsoft.AI.Foundry.Local`
 
-Balík NuGet dodáva iba jeden cieľový framework:
+Balík NuGet obsahuje iba jeden cieľový framework:
 
 ```
 lib/
   net8.0/
     Microsoft.AI.Foundry.Local.dll
 ```
-  
-Nie je obsiahnutý `net9.0` ani `net10.0`. Naopak, balík partner `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) dodáva `net8.0`, `net9.0`, `net10.0`, `net472` a `netstandard2.0`.
+
+Nie je zahrnutý `net9.0` ani `net10.0` TFM. Naproti tomu sprievodný balík `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) obsahuje `net8.0`, `net9.0`, `net10.0`, `net472`, a `netstandard2.0`.
 
 ### Testovanie kompatibility
 
-| Cieľový Framework | Zostavenie | Spustenie | Poznámky |
-|-------------------|------------|-----------|----------|
-| net8.0 | ✅ | ✅ | Oficiálne podporovaný |
-| net9.0 | ✅ | ✅ | Zostavený cez forward-compat — používa sa vo workshopových príkladoch |
-| net10.0 | ✅ | ✅ | Zostavený a beží pomocou forward-compat s runtime .NET 10.0.3 |
+| Cieľový framework | Zostavenie | Spustenie | Poznámky |
+|-----------------|-------|-----|-------|
+| net8.0 | ✅ | ✅ | Oficiálne podporované |
+| net9.0 | ✅ | ✅ | Zostavuje sa vďaka spätnej kompatibilite — používa sa v ukážkach workshopu |
+| net10.0 | ✅ | ✅ | Zostavuje sa a spúšťa vďaka spätnej kompatibilite s runtime .NET 10.0.3 |
 
-Zostava net8.0 sa načíta na novších runtime pomocou mechanizmu forward-compat .NET, takže zostavenie prebehne úspešne. Toto však nie je zdokumentované ani testované tímom SDK.
+Zostava net8.0 sa načíta v novších runtime prostredníctvom mechanizmu spätnej kompatibility .NET, takže zostavenie prebehne úspešne. SDK tím to však nezdokumentoval ani netestoval.
 
-### Prečo príklady cieľia net9.0
-
-1. **.NET 9 je najnovšie stabilné vydanie** — väčšina účastníkov workshopu ho bude mať nainštalovaný  
-2. **Forward kompatibilita funguje** — net8.0 zostava v NuGet balíku beží na runtime .NET 9 bez problémov  
-3. **.NET 10 (preview/RC)** je príliš nové na cielenie v workshope, ktorý má fungovať pre každého
-
-**Očakávané:** Budúce verzie SDK by mali zvážiť pridanie TFMs `net9.0` a `net10.0` vedľa `net8.0`, aby zodpovedali vzoru používanému `Microsoft.Agents.AI.OpenAI` a poskytli overenú podporu pre novšie runtime.
+Nainštalovaný balík SDK 2.5.0 obsahuje `net8.0`, `net9.0` a `netstandard2.0` zostavy. Workshop používa cieľovú platformu .NET 10; všetky tri projekty sa zostavili v systéme Windows x64, no aktuálne správanie runtime na historickom zariadení ARM64 nebolo opätovne overené. Tabuľka uvádza iba skoršie testy.
 
 ---
 
-## 6. JavaScript ChatClient Streaming Používa Callbacky, Nie Async Iterator
-
-**Stav:** Otvorené  
-**Závažnosť:** Nedostatok v dokumentácii  
-**Komponent:** JavaScript `foundry-local-sdk` v0.9.x — `ChatClient.completeStreamingChat()`
-
-`ChatClient` vrátený metódou `model.createChatClient()` poskytuje metódu `completeStreamingChat()`, ale používa **callback vzor**, namiesto vrátenia async iterátora:
-
-```javascript
-// ❌ Toto nefunguje — vyhadzuje "stream nie je asynchrónne iterovateľný"
-for await (const chunk of chatClient.completeStreamingChat(messages)) { ... }
-
-// ✅ Správny vzor — odovzdať spätné volanie
-await chatClient.completeStreamingChat(messages, (chunk) => {
-  process.stdout.write(chunk.choices?.[0]?.delta?.content ?? "");
-});
-```
-  
-**Dopad:** Vývojári oboznámení so vzorom async iterácie v OpenAI SDK (`for await`) narazia na mätúce chyby. Callback musí byť platná funkcia, inak SDK vyhodí "Callback must be a valid function."
-
-**Očakávané:** Zdokumentovať callback vzor v SDK referencii. Alternatívne podporiť async iterátor pre konzistentnosť s OpenAI SDK.
-
----
-
-## Detaily Prostredia
+## Podrobnosti o prostredí
 
 | Komponent | Verzia |
-|-----------|--------|
+|-----------|---------|
 | OS | Windows 11 ARM64 |
 | Hardvér | Snapdragon X Elite (X1E78100) |
 | Foundry Local CLI | 0.8.117 |
@@ -184,3 +156,10 @@ await chatClient.completeStreamingChat(messages, (chunk) => {
 | foundry-local-sdk (JS) | 0.9.x |
 | Node.js | 18+ |
 | ONNX Runtime | 1.18+ |
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Vyhlásenie o zodpovednosti**:
+Tento dokument bol preložený pomocou AI prekladateľskej služby [Co-op Translator](https://github.com/Azure/co-op-translator). Hoci sa snažíme o presnosť, vezmite prosím na vedomie, že automatické preklady môžu obsahovať chyby alebo nepresnosti. Pôvodný dokument v jeho natívnom jazyku by mal byť považovaný za autoritatívny zdroj. Pre kritické informácie sa odporúča profesionálny ľudský preklad. Nie sme zodpovední za žiadne nedorozumenia alebo nesprávne interpretácie vyplývajúce z použitia tohto prekladu.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->
