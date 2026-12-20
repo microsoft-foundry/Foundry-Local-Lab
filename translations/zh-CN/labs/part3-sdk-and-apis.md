@@ -1,70 +1,67 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 第3部分：使用 Foundry Local SDK 与 OpenAI
+# 第 3 部分：使用 Foundry Local SDK 和 OpenAI
+
+> **目标:** 连接到本地模型并观察流式响应。
 
 ## 概述
 
-在第1部分中，您使用 Foundry Local CLI 交互式运行模型。第2部分中，您探索了完整的 SDK API 表面。现在您将学习如何使用 SDK 和兼容 OpenAI 的 API **将 Foundry Local 集成到您的应用程序中**。
+在第 2 部分中，你了解了 Foundry Local SDK 如何准备模型。在本实验中，你将通过原生会话或兼容 OpenAI 的客户端向模型提问。
 
-Foundry Local 提供了三种语言的 SDK。请选择您最熟悉的一种——三者之间的概念是完全相同的。
+SDK 管理 <strong>控制平面</strong>: 查找、下载和加载模型。对于 <strong>数据平面</strong>, OpenAI 客户端可以向可选的本地 Web 服务发送聊天请求，而原生会话则在进程内运行。请选择 Python、JavaScript 或 C#.
+
+![SDK 架构](../../../translated_images/zh-CN/part3-sdk-architecture.9925e51f20a277e5.webp)
 
 ## 学习目标
 
-完成本实验后，您将能够：
+完成本实验后，你将能够：
 
-- 安装适合您语言的 Foundry Local SDK（Python、JavaScript 或 C#）
-- 初始化 `FoundryLocalManager` 以启动服务、检查缓存、下载并加载模型
-- 使用 OpenAI SDK 连接到本地模型
-- 发送聊天完成请求并处理流式响应
-- 了解动态端口架构
-
----
-
-## 前提条件
-
-请先完成[第1部分：Foundry Local 快速入门](part1-getting-started.md)和[第2部分：Foundry Local SDK 深入解析](part2-foundry-local-sdk.md)。
-
-安装以下三种语言运行时中的一种：
-- **Python 3.9+** - [python.org/downloads](https://www.python.org/downloads/)
-- **Node.js 18+** - [nodejs.org](https://nodejs.org/)
-- **.NET 9.0+** - [dot.net/download](https://dotnet.microsoft.com/download)
+- 使用 Foundry Local SDK 准备模型。
+- 说明可选 Web 服务及其本地 URL。
+- 使用原生会话或 OpenAI SDK 客户端发送聊天补全请求。
+- 说明流式响应与接收完整响应的区别。
+- 比较进程内原生聊天与兼容 OpenAI 的 HTTP。
 
 ---
 
-## 概念：SDK 工作原理
+## 先决条件
 
-Foundry Local SDK 管理<strong>控制平面</strong>（启动服务、下载模型），而 OpenAI SDK 处理<strong>数据平面</strong>（发送提示，接收完成结果）。
+完成 [第 1 部分](part1-getting-started.md) 和 [第 2 部分](part2-foundry-local-sdk.md)。为所选路线安装 Python 3.11–3.14、Node.js 22 或更高版本，或 .NET 10 SDK。Python 版本范围也涵盖了研讨会 requirements 中的 Agent Framework 依赖项。
 
-![SDK Architecture](../../../translated_images/zh-CN/part3-sdk-architecture.9925e51f20a277e5.webp)
+该 C# 项目面向 .NET 10。请参阅 [.NET 生命周期](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
+
+首次下载软件包和模型时需要联网。模型可用性和硬件支持因设备而异；使用 `foundry model list` 查看设备可用的别名。
 
 ---
 
 ## 实验练习
 
-### 练习1：设置环境
+### 练习 1：设置环境
+
+请使用与你选择的示例配套的依赖项清单。这样可以确保安装的 API 与示例相匹配，而不会混用不同代的 SDK。
 
 <details>
 <summary><b>🐍 Python</b></summary>
 
-```bash
+在仓库根目录中创建并激活虚拟环境：
+
+```powershell
 cd python
-python -m venv venv
-
-# 激活虚拟环境：
-# Windows（PowerShell）：
-venv\Scripts\Activate.ps1
-# Windows（命令提示符）：
-venv\Scripts\activate.bat
-# macOS：
-source venv/bin/activate
-
-pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-`requirements.txt` 安装：
-- `foundry-local-sdk` - Foundry Local SDK（导入时使用 `foundry_local`）
-- `openai` - OpenAI Python SDK
-- `agent-framework` - Microsoft Agent Framework（后续部分使用）
+在 macOS 或 Linux 上：
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+当前 Foundry 软件包为 `foundry-local-sdk`，导入名称为 `foundry_local_sdk`; `openai` 提供客户端。旧的 `foundry_local` 导入和 `FoundryLocalManager(alias)` bootstrap 属于旧版 API。请参阅 [迁移指南](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -76,9 +73,7 @@ cd javascript
 npm install
 ```
 
-`package.json` 安装：
-- `foundry-local-sdk` - Foundry Local SDK
-- `openai` - OpenAI Node.js SDK
+该项目会安装 `foundry-local-sdk` 和 `openai`。其 `package.json` 决定了 SDK 版本：使用其他版本中的示例前，请先检查版本。
 
 </details>
 
@@ -91,443 +86,108 @@ dotnet restore
 dotnet build
 ```
 
-`csharp.csproj` 使用：
-- `Microsoft.AI.Foundry.Local` - Foundry Local SDK（NuGet）
-- `OpenAI` - OpenAI C# SDK（NuGet）
-
-> **项目结构：** C# 项目在 `Program.cs` 中使用命令行路由，分发到不同示例文件。运行 `dotnet run chat`（或直接 `dotnet run`）执行本部分内容。其他部分使用 `dotnet run rag`、`dotnet run agent` 和 `dotnet run multi`。
+该项目使用 Foundry Local 和 OpenAI NuGet 软件包。对于新项目，请使用 [当前 SDK 项目配置](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) 及其特定于平台的执行提供程序指南。引用 `0.9.x` WinML 软件包的旧项目文件已过时；迁移之前，不要将它们的设置与当前 SDK 说明混用。
 
 </details>
 
----
+### 练习 2：运行流式聊天补全
 
-### 练习2：基础聊天完成
+打开所选路线的完整示例，并在运行前逐步了解以下步骤：
 
-打开适合您语言的基础聊天示例并查看代码。每个脚本遵循相同的三步模式：
-
-1. <strong>启动服务</strong> - `FoundryLocalManager` 启动 Foundry Local 运行时
-2. <strong>下载并加载模型</strong> - 检查缓存，必要时下载，然后加载到内存
-3. **创建 OpenAI 客户端** - 连接本地端点并发送流式聊天完成请求
+1. <strong>初始化管理器</strong> 并从其目录中按别名获取模型。
+2. <strong>下载并加载模型</strong> 使其准备好进行推理。
+3. **选择请求路径:** Python 和 C# 使用本地 Web 服务和 OpenAI 客户端。JavaScript 会创建原生 `ChatSession`，因此不会启动 Web 服务。
+4. <strong>发送聊天补全请求</strong> 使用已加载的模型。随着文本片段到达，逐个打印，然后进行清理。
 
 <details>
 <summary><b>🐍 Python - <code>python/foundry-local.py</code></b></summary>
 
-```python
-import sys
-import openai
-from foundry_local import FoundryLocalManager
+阅读 [`foundry-local.py`](../../../python/foundry-local.py)，然后从 `python` 目录运行：
 
-alias = "phi-3.5-mini"
-
-# 第一步：创建一个 FoundryLocalManager 并启动服务
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 第二步：检查模型是否已经下载
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(alias)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if is_cached:
-    print(f"Model already downloaded: {alias}")
-else:
-    print(f"Downloading model: {alias} (this may take several minutes)...")
-    manager.download_model(alias)
-    print(f"Download complete: {alias}")
-
-# 第三步：将模型加载到内存中
-print(f"Loading model: {alias}...")
-manager.load_model(alias)
-
-# 创建一个指向本地 Foundry 服务的 OpenAI 客户端
-client = openai.OpenAI(
-    base_url=manager.endpoint,   # 动态端口 - 切勿硬编码！
-    api_key=manager.api_key
-)
-
-# 生成流式聊天完成
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-**运行：**
 ```bash
 python foundry-local.py
 ```
+
+查找 `Configuration`, `FoundryLocalManager.initialize`, `manager.catalog.get_model`和 `model.download()` / `model.load()`。在 `manager.start_web_service()`之后，示例会根据 `manager.urls[0]`构建 OpenAI 基础 URL。API 密钥是此本地端点的占位符。
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript - <code>javascript/foundry-local.mjs</code></b></summary>
 
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
+阅读 [`foundry-local.mjs`](../../../javascript/foundry-local.mjs)，然后从 `javascript` 目录运行：
 
-const alias = "phi-3.5-mini";
-
-// 第一步：启动 Foundry 本地服务
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// 第二步：检查模型是否已下载
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (model.isCached) {
-  console.log(`Model already downloaded: ${alias}`);
-} else {
-  console.log(`Downloading model: ${alias} (this may take several minutes)...`);
-  await model.download();
-  console.log(`Download complete: ${alias}`);
-}
-
-// 第三步：将模型加载到内存中
-console.log(`Loading model: ${alias}...`);
-await model.load();
-console.log(`Model loaded: ${model.id}`);
-
-// 创建一个指向本地 Foundry 服务的 OpenAI 客户端
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",   // 动态端口 - 切勿硬编码！
-  apiKey: "foundry-local",
-});
-
-// 生成流式聊天完成
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-**运行：**
 ```bash
 node foundry-local.mjs
 ```
+
+管理器是 `FoundryLocalManager.create()`的返回值。示例通过 `manager.catalog`获取并加载模型，然后创建一个 `ChatSession` 和一个 `Request`。其 `for await` 循环会打印来自 `processStreamingRequest()`的文本项。会话、模型和管理器会在 `finally`.
 
 </details>
 
 <details>
 <summary><b>💜 C# - <code>csharp/BasicChat.cs</code></b></summary>
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
+阅读 [`BasicChat.cs`](../../../csharp/BasicChat.cs)。仓库的路由器会从 `csharp` 目录运行此示例：
 
-var alias = "phi-3.5-mini";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// Step 3: Check if the model is already downloaded
-var isCached = await model.IsCachedAsync(default);
-
-if (isCached)
-{
-    Console.WriteLine($"Model already downloaded: {alias}");
-}
-else
-{
-    Console.WriteLine($"Downloading model: {alias} (this may take several minutes)...");
-    await model.DownloadAsync(null, default);
-    Console.WriteLine($"Download complete: {alias}");
-}
-
-// Step 4: Load the model into memory
-Console.WriteLine($"Loading model: {alias}...");
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-Console.WriteLine($"Endpoint: {manager.Urls[0]}");
-
-// Create OpenAI client pointing to the LOCAL Foundry service
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")  // Dynamic port - never hardcode!
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Stream a chat completion
-var completionUpdates = chatClient.CompleteChatStreaming("What is the golden ratio?");
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-**运行：**
 ```bash
 dotnet run chat
 ```
 
+依次执行 `CreateAsync`、目录查找、下载和加载，然后调用 OpenAI `ChatClient` 。如需查看另一个当前示例，请参阅 [官方 C# Web 服务器示例](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server).
+
 </details>
+
+你应该会看到模型针对黄金比例问题给出的回答。具体措辞可能有所不同。首次运行时，下载模型或执行提供程序可能需要一些时间；如果某个别名不可用，请从目录中选择其他聊天模型。
+
+> **故障排除:** 如果 OpenAI 客户端无法连接，请确认 Web 服务已在读取其 URL 之前启动，并且客户端使用该 URL 和 `/v1`。不要猜测端口并替换它。有关当前设置和提供程序注册，请对照 [官方集成示例](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
+
+在 Windows 上，如果重定向的 Python 输出引发 `UnicodeEncodeError`，请在运行示例前于 PowerShell 中设置 `$env:PYTHONIOENCODING = "utf-8"` 。模型响应可能包含超出终端默认编码范围的字符。
+
+### 练习 3：试验提示
+
+示例运行后，每次只更改一项并比较结果：
+
+1. 更改用户问题。模型需要哪些信息才能回答？
+2. 添加一条系统消息来描述助手的角色，然后保持用户问题不变。
+3. 尝试非流式补全：客户端会返回完整答案，而不是在文本片段到达时逐个打印。请按照 [集成指南](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) 中的说明，使用适合你的语言和已安装 SDK 的步骤。
+4. 将别名更改为另一个可用的聊天模型。比较响应时间和质量，而不只是下载大小。
+
+别名是用于目录查找的短名称； `model.id` 用于标识所选变体。HTTP 客户端会在请求中使用该 ID，而 JavaScript 原生会话则根据模型对象创建。
+
+### 练习 4：尝试原生聊天
+
+上面的 Python 和 C# 示例使用本地 HTTP 端点。JavaScript 示例使用原生聊天，它在进程内运行，无需启动该端点。如果应用不需要外部 HTTP 客户端，这种方式会很有用。
+
+不同 SDK 代际的 API 各不相同。JavaScript 软件包 2.5.0 支持 `ChatSession`；较旧的直接 `ChatClient` 已弃用。 [原生聊天指南](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) 演示了原生会话。请使用与你选择的 API 相对应的完整示例和依赖项版本。
 
 ---
 
-### 练习3：尝试修改提示
+## 要点总结
 
-运行基础示例后，尝试修改代码：
-
-1. <strong>更改用户消息</strong> - 尝试不同的问题
-2. <strong>添加系统提示</strong> - 给模型定义一个角色
-3. <strong>关闭流式</strong> - 设置 `stream=False`，一次性打印完整回复
-4. <strong>尝试不同模型</strong> - 将别名从 `phi-3.5-mini` 改为 `foundry model list` 中的其他模型
-
-<details>
-<summary><b>🐍 Python</b></summary>
-
-```python
-# 添加系统提示 - 给模型一个角色设定：
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[
-        {"role": "system", "content": "You are a pirate. Answer everything in pirate speak."},
-        {"role": "user", "content": "What is the golden ratio?"}
-    ],
-    stream=True,
-)
-
-# 或者关闭流式传输：
-response = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=False,
-)
-print(response.choices[0].message.content)
-```
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript</b></summary>
-
-```javascript
-// 添加一个系统提示 - 给模型一个角色设定：
-const stream = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [
-    { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-    { role: "user", content: "What is the golden ratio?" },
-  ],
-  stream: true,
-});
-
-// 或者关闭流式传输：
-const response = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: false,
-});
-console.log(response.choices[0].message.content);
-```
-
-</details>
-
-<details>
-<summary><b>💜 C#</b></summary>
-
-```csharp
-// Add a system prompt - give the model a persona:
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a pirate. Answer everything in pirate speak."),
-        new UserChatMessage("What is the golden ratio?")
-    }
-);
-
-// Or turn off streaming:
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
----
-
-### SDK 方法参考
-
-<details>
-<summary><b>🐍 Python SDK 方法</b></summary>
-
-| 方法 | 作用 |
-|--------|---------|
-| `FoundryLocalManager()` | 创建管理实例 |
-| `manager.start_service()` | 启动 Foundry Local 服务 |
-| `manager.list_cached_models()` | 列出设备上已下载的模型 |
-| `manager.get_model_info(alias)` | 获取模型 ID 和元数据 |
-| `manager.download_model(alias, progress_callback=fn)` | 下载模型，可选进度回调 |
-| `manager.load_model(alias)` | 将模型加载到内存 |
-| `manager.endpoint` | 获取动态端点 URL |
-| `manager.api_key` | 获取 API 密钥（本地占位符） |
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript SDK 方法</b></summary>
-
-| 方法 | 作用 |
-|--------|---------|
-| `FoundryLocalManager.create({ appName })` | 创建管理实例 |
-| `FoundryLocalManager.instance` | 访问单例管理实例 |
-| `await manager.startWebService()` | 启动 Foundry Local 服务 |
-| `await manager.catalog.getModel(alias)` | 从目录获取模型 |
-| `model.isCached` | 检查模型是否已下载 |
-| `await model.download()` | 下载模型 |
-| `await model.load()` | 加载模型到内存 |
-| `model.id` | 获取用于 OpenAI API 的模型 ID |
-| `manager.urls[0] + "/v1"` | 获取动态端点 URL |
-| `"foundry-local"` | API 密钥（本地占位符） |
-
-</details>
-
-<details>
-<summary><b>💜 C# SDK 方法</b></summary>
-
-| 方法 | 作用 |
-|--------|---------|
-| `FoundryLocalManager.CreateAsync(config)` | 创建并初始化管理实例 |
-| `manager.StartWebServiceAsync()` | 启动 Foundry Local 网络服务 |
-| `manager.GetCatalogAsync()` | 获取模型目录 |
-| `catalog.ListModelsAsync()` | 列出所有可用模型 |
-| `catalog.GetModelAsync(alias)` | 根据别名获取特定模型 |
-| `model.IsCachedAsync()` | 检查模型是否已下载 |
-| `model.DownloadAsync()` | 下载模型 |
-| `model.LoadAsync()` | 加载模型到内存 |
-| `manager.Urls[0]` | 获取动态端点 URL |
-| `new ApiKeyCredential("foundry-local")` | 本地 API 密钥凭据 |
-
-</details>
-
----
-
-### 练习4：使用本地 ChatClient（替代 OpenAI SDK）
-
-在练习2和3中，您使用了 OpenAI SDK 发送聊天完成请求。JavaScript 和 C# SDK 也提供了<strong>本地 ChatClient</strong>，完全省去使用 OpenAI SDK 的需求。
-
-<details>
-<summary><b>📘 JavaScript - <code>model.createChatClient()</code></b></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel(alias);
-if (!model.isCached) await model.download();
-await model.load();
-
-// 不需要导入 OpenAI — 直接从模型获取客户端
-const chatClient = model.createChatClient();
-
-// 非流式完成
-const response = await chatClient.completeChat([
-  { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// 流式完成（使用回调模式）
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "What is the golden ratio?" }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
-    }
-  }
-);
-console.log();
-```
-
-> **注意：** ChatClient 的 `completeStreamingChat()` 使用<strong>回调</strong>模式，而非异步迭代器。将函数作为第二个参数传入。
-
-</details>
-
-<details>
-<summary><b>💜 C# - <code>model.GetChatClientAsync()</code></b></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// No OpenAI NuGet needed — get a client directly from the model
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it like a standard OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **何时使用哪种方案：**
-> | 方式 | 适用场景 |
-> |----------|----------|
-> | OpenAI SDK | 完整参数控制、生产应用、已有 OpenAI 代码 |
-> | 本地 ChatClient | 快速原型、依赖少、轻量设置 |
-
----
-
-## 关键总结
-
-| 概念 | 您学到了什么 |
+| 概念 | 所学内容 |
 |---------|------------------|
-| 控制平面 | Foundry Local SDK 负责启动服务和加载模型 |
-| 数据平面 | OpenAI SDK 负责聊天完成和流式传输 |
-| 动态端口 | 始终使用 SDK 发现端点，切勿硬编码 URL |
-| 跨语言 | 相同代码模式适用于 Python、JavaScript 和 C# |
-| OpenAI 兼容性 | 完全兼容 OpenAI API，现有 OpenAI 代码几乎无需修改 |
-| 本地 ChatClient | `createChatClient()`（JS）/`GetChatClientAsync()`（C#）提供 OpenAI SDK 替代方案 |
+| 控制平面 | Foundry Local 准备并管理模型。 |
+| 数据平面 | 推理客户端发送提示并接收回答。 |
+| 动态端点 | 在服务启动后读取服务 URL，并将其与 `/v1`. |
+| 流式响应 | 响应以多个片段的形式到达，而不是一次性返回完整消息。 |
+| 兼容性 | Foundry Local 支持兼容 OpenAI 的接口；具体功能和模型可能有所不同。 |
+| 原生聊天 | 进程内推理是本地 HTTP 客户端的一种替代方案。 |
+
+## 资源
+
+- [当前 SDK 参考](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [SDK 迁移指南](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [兼容 OpenAI 的推理集成](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [原生聊天补全](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
+
+## 下一步
+
+继续学习 [第 4 部分：构建 RAG 应用](part4-rag-fundamentals.md) 了解如何使用你自己的文档为本地模型的回答提供依据。
 
 ---
 
-## 后续步骤
-
-继续进行[第4部分：构建 RAG 应用](part4-rag-fundamentals.md)，学习如何构建完全在您设备上运行的检索增强生成管道。
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**免责声明**：
+本文件由 AI 翻译服务 [Co-op Translator](https://github.com/Azure/co-op-translator) 翻译完成。尽管我们力求准确，但请注意，自动翻译可能包含错误或不准确之处。原始语言版文件应视为权威来源。对于重要信息，建议使用专业人工翻译。我们对因使用本翻译而产生的任何误解或误释不承担责任。
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

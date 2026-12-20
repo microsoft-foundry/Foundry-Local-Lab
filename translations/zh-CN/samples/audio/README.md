@@ -1,28 +1,42 @@
-# Part 7 - Whisper 语音转录示例音频文件
+# 第 9 部分示例音频文件：Whisper 语音转录
 
-这些 WAV 文件使用 `pyttsx3`（Windows SAPI5 文字转语音）生成，主题围绕 Creative Writer 演示中的 **Zava DIY 产品**。
+这些 WAV 文件使用 `pyttsx3` 文本转语音技术，主题围绕 **Zava DIY 产品** ，内容取材于 Creative Writer 演示项目。已检入的文件是在 Windows 上使用 SAPI5 生成的。
 
 ## 生成示例
 
-```bash
-# 从仓库根目录开始 - 需要安装了 pyttsx3 的 .venv
-.venv\Scripts\Activate.ps1          # Windows
+在 Python 环境中安装 `pyttsx3` ，然后从仓库根目录运行生成器：
+
+```powershell
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
+```bash
+python -m pip install pyttsx3
+python samples/audio/generate_samples.py
+```
+
+生成器会跳过已存在且非空的文件。要重新生成某个示例，请先移动或删除要替换的特定 WAV 文件。新的 WAV 文件会被 Git 忽略；现有的六个已跟踪示例仍会保持跟踪状态。
+
 ## 示例文件
 
-| 文件 | 场景 | 时长 |
+| 文件 | 场景 | 已检入时长 |
 |------|----------|----------|
-| `zava-customer-inquiry.wav` | 客户询问关于 **Zava ProGrip 无线电钻** —— 扭矩、电池寿命、携带箱 | 约 15 秒 |
-| `zava-product-review.wav` | 客户评价 **Zava UltraSmooth 室内漆** —— 覆盖率、干燥时间、低 VOC | 约 22 秒 |
-| `zava-support-call.wav` | 关于 **Zava TitanLock 工具箱** 的支持电话 —— 更换钥匙、额外抽屉衬垫 | 约 20 秒 |
-| `zava-project-planning.wav` | DIY 爱好者规划后院甲板，使用 **Zava EcoBoard 复合甲板材料** 和 BrightBeam 灯具 | 约 25 秒 |
-| `zava-workshop-setup.wav` | 讲解完整工作间，使用 **所有五款 Zava 产品** | 约 32 秒 |
-| `zava-full-project-walkthrough.wav` | 延长的车库装修讲解，使用 **所有 Zava 产品** （长音频测试，见 [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)） | 约 4 分钟 |
+| `zava-customer-inquiry.wav` | 客户询问 **Zava ProGrip Cordless Drill** 的扭矩、电池续航时间和便携箱 | 23.4 秒 |
+| `zava-product-review.wav` | 客户评价 **Zava UltraSmooth Interior Paint** 的覆盖率、干燥时间和低 VOC 特性 | 34.9 秒 |
+| `zava-support-call.wav` | 关于 **Zava TitanLock Tool Chest** 的支持电话：询问备用钥匙和额外抽屉衬垫 | 30.6 秒 |
+| `zava-project-planning.wav` | DIY 爱好者计划使用 **Zava EcoBoard Composite Decking** 和 BrightBeam 灯具建造后院露台 | 38.3 秒 |
+| `zava-workshop-setup.wav` | 使用以下产品进行的完整工作室导览： **全部五款 Zava 产品** | 48.9 秒 |
+| `zava-full-project-walkthrough.wav` | 使用以下产品进行的扩展版车库翻新导览： **所有 Zava 产品** (如需长音频测试，请参阅 [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | 251.8 秒 |
 
-## 注意事项
+## 说明
 
-- WAV 文件已经 <strong>提交</strong> 到仓库（列在 。要创建新的 .wav 文件，请运行上述脚本重新生成新的脚本，或修改以创建新脚本。
-- 脚本使用 **Microsoft David**（美式英语）语音，语速 160 WPM，以获得清晰的转录结果。
-- 所有场景参考来自 [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json) 的产品。
+- 脚本会优先使用已安装的美式英语语音或 David 语音；如果两者都不可用，则使用第一个已安装的语音或引擎默认语音。语速设置为每分钟 160 个单词。生成的时长和语音取决于平台及已安装的语音。
+- 所有场景都引用了来自 [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**免责声明**：
+本文件由 AI 翻译服务 [Co-op Translator](https://github.com/Azure/co-op-translator) 翻译完成。尽管我们力求准确，但请注意，自动翻译可能包含错误或不准确之处。原始语言版文件应视为权威来源。对于重要信息，建议使用专业人工翻译。我们对因使用本翻译而产生的任何误解或误释不承担责任。
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

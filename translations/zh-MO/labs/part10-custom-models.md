@@ -1,137 +1,141 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 第10部分：在 Foundry Local 使用自訂或 Hugging Face 模型
+# 第 10 部分：在 Foundry Local 使用自訂或 Hugging Face 模型
 
-> **目標：** 將 Hugging Face 模型編譯成 Foundry Local 所需的優化 ONNX 格式，配置聊天範本，將其添加到本地快取，並使用 CLI、REST API 及 OpenAI SDK 對其進行推理。
+> **目標:** 探索如何將相容的 Hugging Face 模型編譯為 ONNX 格式、在 Foundry Local 註冊模型，以及使用 CLI 和相容 OpenAI 的 API。
 
-## 概觀
+## 概覽
 
-Foundry Local 隨附經策劃的預編譯模型目錄，但你不僅限於此清單。任何在 [Hugging Face](https://huggingface.co/) 上可用的基於 Transformer 的語言模型（或以 PyTorch / Safetensors 格式本地存儲）都可以編譯成優化的 ONNX 模型，並通過 Foundry Local 提供服務。
+Foundry Local 隨附預先編譯模型目錄，但你不必局限於該清單。部分可在 [Hugging Face](https://huggingface.co/) 取得或以 PyTorch / Safetensors 格式儲存的語言模型，可轉換為相容的 ONNX Runtime GenAI 模型。支援情況視乎模型架構、轉換工具及目標硬件而定。
 
-編譯流程使用了 **ONNX Runtime GenAI Model Builder**，這是一個包含於 `onnxruntime-genai` 套件中的命令列工具。模型建立器負責繁重工作：下載來源權重，轉換為 ONNX 格式，應用量化（int4、fp16、bf16），並產出 Foundry Local 期望的配置文件（包括聊天範本與分詞器）。
+以下練習會探索 **ONNX Runtime GenAI Model Builder**. Microsoft 亦有提供 [Olive 模型編譯工具的文件](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) 並建議查看最新的特定模型操作指南。轉換指令和支援的架構可能會因版本而異。
 
-在本實驗中，你將從 Hugging Face 編譯 **Qwen/Qwen3-0.6B**，在 Foundry Local 中註冊，並完全在本地裝置上與其對話。
+本實驗室以 Hugging Face 上的 **Qwen/Qwen3-0.6B** 為例。此範例需要下載模型，且尚未針對目前所有版本的 model builder 重新驗證。如果轉換失敗，請參閱最新的 [Foundry Local 編譯指南](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) 及模型的操作指南，然後再繼續。
 
 ---
 
 ## 學習目標
 
-完成本實驗後，你將能夠：
+完成本實驗室後，你將能夠：
 
-- 解釋為什麼自訂模型編譯有用及其使用時機
-- 安裝 ONNX Runtime GenAI 模型建立器
-- 透過單一命令將 Hugging Face 模型編譯為優化 ONNX 格式
-- 了解關鍵編譯參數（執行提供者、精度）
-- 建立 `inference_model.json` 聊天範本配置文件
-- 將編譯過的模型加入 Foundry Local 快取
-- 使用 CLI、REST API 及 OpenAI SDK 針對自訂模型執行推理
+- 說明自訂模型編譯的用途，以及何時可能需要編譯
+- 安裝 ONNX Runtime GenAI model builder
+- 以單一指令將 Hugging Face 模型編譯為最佳化的 ONNX 格式
+- 了解重要的編譯參數 (執行提供者、精度)
+- 建立供 SDK 快取探索使用的模型中繼資料
+- 使用 Foundry Local CLI 註冊相容的已編譯模型
+- 使用 CLI、REST API 和 OpenAI SDK，對自訂模型執行推論
 
 ---
 
 ## 先決條件
 
-| 需求 | 詳細資訊 |
+| 要求 | 詳細資料 |
 |-------------|---------|
-| **Foundry Local CLI** | 已安裝並加入你的 `PATH`（參見 [第1部分](part1-getting-started.md)） |
-| **Python 3.10+** | ONNX Runtime GenAI 模型建立器所需 |
+| **Foundry Local CLI** | 已安裝，並位於你的 `PATH` ([第 1 部分](part1-getting-started.md)) |
+| **Python 3.11–3.14** | 工作坊支援的 Python 版本範圍；builder 本身亦有版本要求 |
 | **pip** | Python 套件管理工具 |
-| <strong>硬碟空間</strong> | 至少 5 GB 可用空間以存放來源及編譯模型檔案 |
-| **Hugging Face 帳號** | 部分模型下載前需接受授權條款。Qwen3-0.6B 採用 Apache 2.0 授權，可自由取得。 |
+| <strong>磁碟空間</strong> | 至少有 5 GB 可用空間，用於來源模型及已編譯模型檔案 |
+| **Hugging Face 帳戶** | 部分模型需要先接受授權條款才能下載。Qwen3-0.6B 使用 Apache 2.0 授權，並可免費取得。 |
 
 ---
 
-## 環境設置
+## 環境設定
 
-模型編譯需要多個大型 Python 套件（PyTorch、ONNX Runtime GenAI、Transformers）。請建立專門的虛擬環境，避免影響系統 Python 或其他專案。
+模型編譯需要數個大型 Python 套件 (PyTorch、ONNX Runtime GenAI、Transformers)。請建立專用的虛擬環境，以免這些套件影響系統 Python 或其他專案。
 
 ```bash
-# 從儲存庫根目錄開始
+# From the repository root
 python -m venv .venv
 ```
-  
-啟用虛擬環境：
 
-**Windows (PowerShell)：**  
+啟用環境：
+
+**Windows (PowerShell):**
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
-  
-**macOS / Linux：**  
+
+**macOS / Linux:**
 ```bash
 source .venv/bin/activate
 ```
-  
-升級 pip 以避免依賴解析問題：
+
+升級 pip，以避免依賴項解析問題：
 
 ```bash
 python -m pip install --upgrade pip
 ```
-  
-> **提示：** 如果你先前實驗已有 `.venv`，可以重用。只要確保啟用後再繼續即可。
+
+> **提示:** 如果你已在較早的實驗室建立了 `.venv` ，可以重複使用。只要確保在繼續之前已啟用它即可。
 
 ---
 
 ## 概念：編譯流程
 
-Foundry Local 需要 ONNX 格式且帶有 ONNX Runtime GenAI 配置的模型。大多數在 Hugging Face 開源的模型以 PyTorch 或 Safetensors 權重形式發佈，因此需經過轉換步驟。
+Foundry Local 要求模型採用 ONNX 格式，並附有 ONNX Runtime GenAI 設定。Hugging Face 上大部分開源模型以 PyTorch 或 Safetensors 權重發佈，因此需要先進行轉換。
 
 ![自訂模型編譯流程](../../../images/custom-model-pipeline.svg)
 
-### 模型建立器的功能？
+### Model Builder 會做甚麼？
 
-1. <strong>下載</strong> 來源模型（來自 Hugging Face 或本地路徑）。
-2. <strong>轉換</strong> PyTorch / Safetensors 權重至 ONNX 格式。
-3. <strong>量化</strong> 模型至較低精度（例如 int4），以減少記憶體使用並提高效能。
-4. <strong>產出</strong> ONNX Runtime GenAI 配置（`genai_config.json`）、聊天範本(`chat_template.jinja`)及所有分詞器檔案，讓 Foundry Local 可載入並服務模型。
+1. **從 Hugging Face 下載** 來源模型 (或從本機路徑讀取).
+2. **將 PyTorch** 或 / Safetensors 權重轉換為 ONNX 格式。
+3. <strong>量化</strong> 模型，以降低精度 (例如 int4) 從而減少記憶體用量並提高吞吐量。
+4. <strong>產生</strong> ONNX Runtime GenAI 設定 (`genai_config.json`)、聊天範本 (`chat_template.jinja`)以及所有分詞器檔案，讓 Foundry Local 可以載入並提供模型服務。
 
-### ONNX Runtime GenAI 模型建立器 vs Microsoft Olive
+### ONNX Runtime GenAI Model Builder 與 Microsoft Olive 的比較
 
-你或許會碰到 **Microsoft Olive** 作為模型優化的備選工具。兩者皆可輸出 ONNX 模型，但用途及權衡不同：
+你可能會看到有人提及 **Microsoft Olive** ，將其作為模型最佳化的替代工具。兩種工具都可以產生 ONNX 模型，但用途各異，取捨亦有所不同：
 
-|  | **ONNX Runtime GenAI Model Builder** | **Microsoft Olive** |
+| | **ONNX Runtime GenAI Model Builder** | **Microsoft Olive** |
 |---|---|---|
 | <strong>套件</strong> | `onnxruntime-genai` | `olive-ai` |
-| <strong>主要目標</strong> | 轉換且量化生成式 AI 模型供 ONNX Runtime GenAI 推理 | 端對端模型優化框架，支援多種後端與硬體 |
-| <strong>易用性</strong> | 單一命令 — 一步完成轉換及量化 | 工作流程導向 — 可配置多重流程帶 YAML/JSON |
-| <strong>輸出格式</strong> | ONNX Runtime GenAI 格式（Foundry Local 相容） | 通用 ONNX、ONNX Runtime GenAI 或依流程決定 |
-| <strong>硬體目標</strong> | CPU、CUDA、DirectML、TensorRT RTX、WebGPU | CPU、CUDA、DirectML、TensorRT、Qualcomm QNN 及更多 |
-| <strong>量化選項</strong> | int4、int8、fp16、fp32 | int4（AWQ、GPTQ、RTN）、int8、fp16，還有圖形優化和分層調校 |
-| <strong>模型範圍</strong> | 生成式 AI 模型（LLMs、SLMs） | 任何可轉為 ONNX 的模型（視覺、NLP、語音、多模態） |
-| <strong>適用情境</strong> | 本地推理快速單模型編譯 | 生產線需細粒度優化控制 |
-| <strong>依賴體積</strong> | 中等（PyTorch、Transformers、ONNX Runtime） | 較大（加入 Olive 框架，並按流程附加額外） |
-| **Foundry Local 整合** | 直接 — 輸出即相容 | 需 `--use_ort_genai` 旗標與額外配置 |
+| <strong>主要用途</strong> | 轉換並量化生成式 AI 模型，以供 ONNX Runtime GenAI 推論 | 端對端模型最佳化架構，支援多種後端及硬件目標 |
+| <strong>易用程度</strong> | 單一指令 — 一步完成轉換和量化 | 以工作流程為本 — 使用 YAML 設定多階段流程/JSON |
+| <strong>輸出格式</strong> | ONNX Runtime GenAI 格式 | 視乎工作流程而定，可輸出通用 ONNX、ONNX Runtime GenAI 或其他格式 |
+| <strong>硬件目標</strong> | CPU、CUDA、DirectML、TensorRT RTX、WebGPU | CPU、CUDA、DirectML、TensorRT、Qualcomm QNN 等 |
+| <strong>量化選項</strong> | int4、int8、fp16、fp32 | int4 (AWQ、GPTQ、RTN)、int8、fp16，以及圖形最佳化、逐層調整 |
+| <strong>模型範圍</strong> | 生成式 AI 模型 (LLM、SLM) | 任何可轉換為 ONNX 的模型 (視覺、NLP、音訊、多模態) |
+| <strong>最適用於</strong> | 快速編譯單一模型以供本機推論 | 需要精細控制最佳化的生產流程 |
+| <strong>依賴項規模</strong> | 中等 (PyTorch、Transformers、ONNX Runtime) | 較大 (增加 Olive 架構，以及各工作流程的可選擴充項) |
+| **Foundry Local 整合** | 需要相容的資產並進行註冊 | 視乎所選的操作指南和輸出格式而定 |
 
-> **為何本實驗使用模型建立器：** 編譯單一 Hugging Face 模型並註冊至 Foundry Local，模型建立器是最簡單可靠的路徑。它以單一命令產出 Foundry Local 所需的完整輸出格式。若日後需進階優化功能（如精度感知量化、圖形手術、多輪調校），可考慮 Olive。詳情請參閱 [Microsoft Olive 文件](https://microsoft.github.io/Olive/)。
+> **注意:** Model Builder 的輸出和硬件支援因版本及模型而異。目前的 [Foundry Local 編譯指南](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) 使用 Olive；請查看該指南及 [Olive 文件](https://microsoft.github.io/Olive/) 以了解最新的轉換方式。檢查時，編譯指南所連結的操作指南儲存庫無法使用。
+
+> **注意:** 本實驗室中的 Qwen3 轉換及後續註冊，尚未使用目前的工具進行端對端重新驗證。如果失敗，請使用最新的 Foundry Local 編譯指南及其中支援的操作指南。
 
 ---
 
 ## 實驗練習
 
-### 練習1：安裝 ONNX Runtime GenAI 模型建立器
+### 練習 1：安裝 ONNX Runtime GenAI Model Builder
 
-安裝包含模型建立器工具的 ONNX Runtime GenAI 套件：
+安裝包含 model builder 工具的 ONNX Runtime GenAI 套件：
 
 ```bash
 pip install onnxruntime-genai
 ```
-  
-透過檢查模型建立器是否可用來驗證安裝：
+
+檢查 model builder 是否可用，以確認安裝成功：
 
 ```bash
 python -m onnxruntime_genai.models.builder --help
 ```
-  
-你應該看到列出 `-m`（模型名）、`-o`（輸出路徑）、`-p`（精度）、`-e`（執行提供者）等參數的幫助輸出。
 
-> **注意：** 模型建立器依賴 PyTorch、Transformers 等多套件，安裝可能需幾分鐘。
+你應會看到說明輸出，其中列出 `-m` (model name), `-o` (output path), `-p` (precision)及 `-e` (execution provider).
+
+> **注意:** Model Builder 依賴 PyTorch、Transformers、ONNX IR 及其他套件。單獨安裝 `onnxruntime-genai` 套件可能不會安裝這些 builder 依賴項。如果說明指令顯示缺少模組，請從你核准的套件來源安裝所需依賴項，然後重試。
+
+只從你信任的來源下載模型，並檢查其授權條款。Builder 的 `hf_remote=true` 選項允許執行模型提供的程式碼；除非你已審閱並信任該程式碼，否則請不要啟用此選項。請參閱 [builder 文件](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md).
 
 ---
 
-### 練習2：為 CPU 編譯 Qwen3-0.6B
+### 練習 2：為 CPU 編譯 Qwen3-0.6B
 
-執行以下命令，從 Hugging Face 下載 Qwen3-0.6B 模型並以 int4 量化為 CPU 推理編譯：
+執行以下指令，從 Hugging Face 下載 Qwen3-0.6B 模型，並以 int4 量化方式編譯，供 CPU 推論使用：
 
-**macOS / Linux：**  
+**macOS / Linux:**
 ```bash
 python -m onnxruntime_genai.models.builder \
     -m Qwen/Qwen3-0.6B \
@@ -140,8 +144,8 @@ python -m onnxruntime_genai.models.builder \
     -e cpu \
     --extra_options hf_token=false
 ```
-  
-**Windows (PowerShell)：**  
+
+**Windows (PowerShell):**
 ```powershell
 python -m onnxruntime_genai.models.builder `
     -m Qwen/Qwen3-0.6B `
@@ -150,37 +154,32 @@ python -m onnxruntime_genai.models.builder `
     -e cpu `
     --extra_options hf_token=false
 ```
-  
-#### 參數說明
 
-| 參數 | 功用 | 使用值 |
+#### 各參數的作用
+
+| 參數 | 用途 | 使用的值 |
 |-----------|---------|------------|
-| `-m` | Hugging Face 模型 ID 或本地路徑 | `Qwen/Qwen3-0.6B` |
-| `-o` | 編譯後 ONNX 模型保存目錄 | `models/qwen3` |
-| `-p` | 編譯時應用的量化精度 | `int4` |
-| `-e` | ONNX Runtime 執行提供者（目標硬體） | `cpu` |
-| `--extra_options hf_token=false` | 跳過 Hugging Face 認證（公開模型可用） | `hf_token=false` |
+| `-m` | Hugging Face 模型 ID 或本機目錄路徑 | `Qwen/Qwen3-0.6B` |
+| `-o` | 儲存已編譯 ONNX 模型的目錄 | `models/qwen3` |
+| `-p` | 編譯時採用的量化精度 | `int4` |
+| `-e` | ONNX Runtime 執行提供者 (目標硬件) | `cpu` |
+| `--extra_options hf_token=false` | 略過 Hugging Face 驗證 (適用於公開模型) | `hf_token=false` |
 
-> **需多久時間？** 編譯時間因硬體與模型大小而異。Qwen3-0.6B 在現代 CPU 上進行 int4 量化約需 5 至 15 分鐘，大模型時間更長。
+編譯時間及記憶體用量視乎硬件、模型及 builder 版本而定。
 
-命令完成後應在 `models/qwen3` 目錄中看到編譯模型檔案。確認輸出：
+指令完成後，你應會看到一個 `models/qwen3` 目錄，其中包含已編譯模型檔案。請驗證輸出：
 
 ```bash
 ls models/qwen3
 ```
-  
-你應看到檔案包括：  
-- `model.onnx` 和 `model.onnx.data` — 編譯後的模型權重  
-- `genai_config.json` — ONNX Runtime GenAI 配置  
-- `chat_template.jinja` — 模型聊天範本（自動生成）  
-- `tokenizer.json`、`tokenizer_config.json` — 分詞器檔案  
-- 其他詞彙與配置文件  
+
+檢查是否有 `genai_config.json`、ONNX 模型資產及分詞器設定。檔案名稱和支援檔案會因模型及 builder 版本而異。
 
 ---
 
-### 練習3：為 GPU 編譯（選擇性）
+### 練習 3：為 GPU 編譯 (選做)
 
-若你有帶 CUDA 支援的 NVIDIA GPU，可編譯 GPU 最優化版本以加速推理：
+如果你有支援 CUDA 的 NVIDIA GPU，可以編譯 GPU 最佳化版本，以加快推論速度：
 
 ```bash
 python -m onnxruntime_genai.models.builder \
@@ -190,12 +189,12 @@ python -m onnxruntime_genai.models.builder \
     -e cuda \
     --extra_options hf_token=false
 ```
-  
-> **注意：** GPU 編譯需 `onnxruntime-gpu` 及正常安裝 CUDA。如無，模型建立器將報錯。可跳過此練習，繼續使用 CPU 版本。
 
-#### 硬體專用編譯參考
+> **注意:** GPU 編譯需要 `onnxruntime-gpu` 及可正常運作的 CUDA 安裝。如果未具備這些條件，model builder 會回報錯誤。你可以略過此練習，繼續使用 CPU 版本。
 
-| 目標 | 執行提供者 (`-e`) | 推薦精度 (`-p`) |
+#### 硬件專用編譯參考
+
+| 目標 | 執行提供者 (`-e`) | 建議精度 (`-p`) |
 |--------|---------------------------|------------------------------|
 | CPU | `cpu` | `int4` |
 | NVIDIA GPU | `cuda` | `fp16` 或 `int4` |
@@ -203,110 +202,74 @@ python -m onnxruntime_genai.models.builder \
 | NVIDIA TensorRT RTX | `NvTensorRtRtx` | `fp16` |
 | WebGPU | `webgpu` | `int4` |
 
-#### 精度權衡
+#### 精度取捨
 
-| 精度 | 大小 | 速度 | 品質 |
-|-----------|------|-------|---------|
-| `fp32` | 最大 | 最慢 | 最高準確度 |
-| `fp16` | 大 | 快（GPU） | 非常好準確度 |
-| `int8` | 小 | 快 | 輕微準確度損失 |
-| `int4` | 最小 | 最快 | 中等準確度損失 |
+| 精度 | 大小 | 注意事項 |
+|-----------|------|----------------|
+| `fp32` | 較大 | 基準；請在你的硬件上作比較 |
+| `fp16` | 比 fp32 小 | 通常適用於支援的 GPU 硬件 |
+| `int8` | 權重較小 | 請測試模型的品質和速度 |
+| `int4` | 權重較小 | 請測試模型的品質和速度 |
 
-對大多數本地開發而言，CPU 上的 `int4` 提供最佳速度與資源平衡。生產品質建議在 CUDA GPU 使用 `fp16`。
+量化對不同模型和裝置的品質及效能影響可能各異。請針對你的模型及執行提供者所支援的選項進行基準測試。
+
+對於支援的 CUDA 設定，builder 亦提供 `--extra_options use_cuda_bf16=true` 以支援 BF16 輸入和輸出類型。請參閱 [builder 參考資料](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md) 以了解模型和版本限制；BF16 並非上述 `-p` 值的通用替代方案。
 
 ---
 
-### 練習4：建立聊天範本配置
+### 練習 4：檢查模型設定
 
-模型建立器會自動在輸出目錄產生 `chat_template.jinja` 與 `genai_config.json`。但 Foundry Local 也需要 `inference_model.json`，以瞭解如何為模型格式化提示詞。此文件定義模型名稱及包裝使用者訊息的提示範本。
+已編譯目錄應包含 `genai_config.json` 以及模型的分詞器和聊天範本檔案。實際檔案和範本格式視乎模型及轉換工具而定。如果輸出不同，請查看 [最新的編譯指南](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) 。
 
-#### 步驟1：檢查編譯輸出
+#### 步驟 1：檢查已編譯的輸出
 
-列出已編譯模型目錄內容：
+列出已編譯模型目錄的內容：
 
 ```bash
 ls models/qwen3
 ```
-  
-你應看到檔案如：  
-- `model.onnx` 和 `model.onnx.data` — 編譯權重  
-- `genai_config.json` — ONNX Runtime GenAI 配置（自動生成）  
-- `chat_template.jinja` — 模型聊天範本（自動生成）  
-- `tokenizer.json`、`tokenizer_config.json` — 分詞器檔案  
-- 其他配置及詞彙文件  
 
-#### 步驟2：生成 inference_model.json 檔案
+檢查是否有產生的 ONNX 資產、 `genai_config.json`及分詞器檔案。未必會有獨立的聊天範本檔案。
 
-`inference_model.json` 告訴 Foundry Local 如何格式化提示詞。建立 Python 腳本 `generate_chat_template.py` <strong>於專案根目錄</strong>（即包含 `models/` 目錄的同一目錄）：
+#### 步驟 2：建立供 SDK 快取探索使用的中繼資料
+
+目前的編譯指南使用 `inference_model.json` 檔案，為已編譯模型命名，供 SDK 快取探索使用。在儲存庫根目錄建立名為 `generate_model_metadata.py` **的 Python 指令碼**:
 
 ```python
-"""Generate an inference_model.json chat template for Foundry Local."""
-
 import json
-from transformers import AutoTokenizer
+from pathlib import Path
 
-MODEL_PATH = "models/qwen3"
-
-tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
-
-# 建立一個最簡對話以提取聊天範本
-messages = [
-    {"role": "system", "content": "{Content}"},
-    {"role": "user", "content": "{Content}"},
-]
-
-prompt_template = tokenizer.apply_chat_template(
-    messages,
-    tokenize=False,
-    add_generation_prompt=True,
-    enable_thinking=False,
+metadata_path = Path("models/qwen3/inference_model.json")
+metadata_path.write_text(
+    json.dumps({"Name": "qwen3-workshop:1"}, indent=2),
+    encoding="utf-8",
 )
-
-# 建立 inference_model.json 結構
-inference_model = {
-    "Name": "qwen3-0.6b",
-    "PromptTemplate": {
-        "assistant": "{Content}",
-        "prompt": prompt_template,
-    },
-}
-
-output_path = f"{MODEL_PATH}/inference_model.json"
-with open(output_path, "w", encoding="utf-8") as f:
-    json.dump(inference_model, f, indent=2, ensure_ascii=False)
-
-print(f"Chat template written to {output_path}")
-print(json.dumps(inference_model, indent=2))
+print(f"Model metadata written to {metadata_path}")
 ```
-  
-從專案根目錄執行此腳本：
+
+在儲存庫根目錄執行指令碼：
 
 ```bash
-python generate_chat_template.py
+python generate_model_metadata.py
 ```
-  
-> **注意：** `transformers` 套件已隨 `onnxruntime-genai` 安裝。如出現 `ImportError`，請先執行 `pip install transformers`。
 
-腳本會在 `models/qwen3` 下生成 `inference_model.json`。該文件告訴 Foundry Local 如何用 Qwen3 的特殊標記包裝使用者輸入。
+此 `Name` 會為 SDK 快取範例中的已編譯模型指定名稱。練習 6 中的 CLI 註冊亦會使用此唯一名稱，避免與目錄中的 `qwen3-0.6b` 模型混淆。
 
-> **重要：** `inference_model.json` 中的 `"Name"` 欄位（本腳本設為 `qwen3-0.6b`）是你後續所有指令及 API 調用中使用的<strong>模型別名</strong>。若你更改此名稱，請同時更新練習6至10中使用的模型名稱。
+#### 步驟 3：驗證設定
 
-#### 步驟3：驗證配置
-
-開啟 `models/qwen3/inference_model.json`，確認其中包含 `Name` 欄位與具有 `assistant` 和 `prompt` 鍵的 `PromptTemplate` 物件。提示範本應包含如 `<|im_start|>` 及 `<|im_end|>` 的特殊標記（具體標記視模型聊天範本而定）。
-
-> **手動替代方案：** 若不想執行腳本，也可手動建立該文件。關鍵是 `prompt` 欄位必須包含模型完整聊天範本，且以 `{Content}` 作為使用者訊息的佔位符。
+開啟 `models/qwen3/inference_model.json` 並確認其中包含 `Name` 欄位。模型的分詞器和聊天範本檔案與此中繼資料分開儲存。
 
 ---
 
-### 練習5：驗證模型目錄結構
-模型構建器會將所有編譯好的文件直接放入您指定的輸出目錄。請確認最終結構是否正確：
+### 練習 5：驗證模型目錄結構
+
+Model Builder 會將所有已編譯檔案直接放入你指定的輸出目錄。請確認最終結構正確：
 
 ```bash
 ls models/qwen3
 ```
 
-該目錄應包含以下文件：
+目錄可能包含以下檔案；名稱和支援資產視乎 builder 和模型而定：
 
 ```
 models/
@@ -316,45 +279,40 @@ models/
     tokenizer.json
     tokenizer_config.json
     genai_config.json
-    chat_template.jinja
-    inference_model.json      (created in Exercise 4)
-    vocab.json
-    merges.txt
-    special_tokens_map.json
-    added_tokens.json
+    inference_model.json      (metadata created in Exercise 4)
 ```
 
-> **注意：** 與其他某些編譯工具不同，模型構建器不會創建嵌套子目錄。所有文件都直接放在輸出資料夾中，這正是 Foundry Local 所期望的。
+CLI 需要一個相容的目錄，其中包含 `genai_config.json` 及其模型資產。
 
 ---
 
-### 練習 6：將模型添加到 Foundry Local 快取中
+### 練習 6：使用 CLI 註冊模型
 
-告訴 Foundry Local 在哪裡找到您編譯好的模型，方法是將目錄添加到其快取中：
-
-```bash
-foundry cache cd models/qwen3
-```
-
-確認模型是否出現在快取中：
+使用不同的模型 ID 註冊已編譯資料夾。註冊會引用現有檔案，不會將檔案複製到快取：
 
 ```bash
-foundry cache ls
+foundry model register models/qwen3 qwen3-workshop:1 --task chat-completion --device cpu
 ```
 
-您應該會看到您的自訂模型與任何先前快取的模型（例如 `phi-3.5-mini` 或 `phi-4-mini`）一同列出。
+檢查已註冊的模型：
+
+```bash
+foundry model info qwen3-workshop:1
+```
+
+使用註冊期間，請勿移動已編譯目錄。 `foundry cache cd` 會變更快取目錄；不會註冊模型。
 
 ---
 
 ### 練習 7：使用 CLI 執行自訂模型
 
-啟動一個與您新編譯模型的互動式聊天會話（`qwen3-0.6b` 這個別名來自您在 `inference_model.json` 中設定的 `Name` 欄位）：
+使用你已註冊的模型 ID，開始互動式聊天工作階段：
 
 ```bash
-foundry model run qwen3-0.6b --verbose
+foundry run qwen3-workshop:1 --verbose
 ```
 
-`--verbose` 標誌會顯示額外的診斷資訊，首次測試自訂模型時這非常有用。如果模型成功載入，您會看到互動提示。嘗試輸入幾條訊息：
+此 `--verbose` 旗標會顯示更多診斷資訊，首次測試自訂模型時很有幫助。如果模型成功載入，你會看到互動式提示。試著傳送幾則訊息：
 
 ```
 You: What is the capital of France?
@@ -362,47 +320,47 @@ You: Write a short poem about the ocean.
 You: Explain quantum computing in simple terms.
 ```
 
-輸入 `exit` 或按 `Ctrl+C` 結束會話。
+輸入 `exit` 或按下 `Ctrl+C` 以結束工作階段。
 
-> **故障排除：** 若模型載入失敗，請檢查以下項目：
-> - `genai_config.json` 檔案由模型構建器生成。
-> - `inference_model.json` 檔案存在且為有效 JSON。
-> - ONNX 模型檔案位於正確目錄。
-> - 您有足夠的可用 RAM（Qwen3-0.6B int4 約需 1 GB）。
-> - Qwen3 是一個推理模型，會產生 `<think>` 標籤。若您看到回應前綴有 `<think>...</think>`，這是正常行為。`inference_model.json` 中的提示模板可調整以抑制思考輸出。
+> **疑難排解:** 如果模型無法載入，請檢查以下事項：
+> - 此 `genai_config.json` 檔案由模型建置工具產生。
+> - 編譯後的資料夾仍位於傳遞給 `foundry model register`.
+> - ONNX 模型檔案位於正確的目錄中。
+> - 可用 RAM 足以容納模型、執行階段及所選的執行提供者。
+> - 如果模型輸出 `<think>...</think>` 標籤，請查閱模型專屬文件及聊天範本，確認支援哪些思考設定。
 
 ---
 
 ### 練習 8：透過 REST API 查詢自訂模型
 
-如果您在練習 7 中退出了互動會話，模型可能不再已載入。請先啟動 Foundry Local 服務並載入模型：
+如果你已在練習 7 結束互動式工作階段，模型可能已不再載入。請先啟動 Foundry Local 服務並載入模型：
 
 ```bash
-foundry service start
-foundry model load qwen3-0.6b
+foundry server start
+foundry model load qwen3-workshop:1
 ```
 
-確認服務運行的埠號：
+檢查服務正在使用哪個連接埠：
 
 ```bash
-foundry service status
+foundry server status
 ```
 
-然後發送請求（如果不同，請將 `5273` 替換為您的實際埠號）：
+然後傳送請求 (將 `5273` 替換為你的實際連接埠（如果連接埠不同）):
 
 ```bash
 curl -X POST http://localhost:5273/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -d '{"model": "qwen3-0.6b", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
+  -d '{"model": "qwen3-workshop:1", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
 ```
 
-> **Windows 注意事項：** 上述 `curl` 命令使用 bash 語法。在 Windows 上，請改用 PowerShell 的 `Invoke-RestMethod` 指令如下。
+> **Windows 注意事項:** 上述 `curl` 命令使用 bash 語法。在 Windows 上，請改用以下 PowerShell `Invoke-RestMethod` Cmdlet。
 
-**PowerShell：**
+**PowerShell:**
 
 ```powershell
 $body = @{
-    model = "qwen3-0.6b"
+    model = "qwen3-workshop:1"
     messages = @(
         @{ role = "user"; content = "What are three interesting facts about honeybees?" }
     )
@@ -418,9 +376,11 @@ Invoke-RestMethod -Uri "http://localhost:5273/v1/chat/completions" `
 
 ---
 
-### 練習 9：使用 OpenAI SDK 連接自訂模型
+### 練習 9：使用 OpenAI SDK 搭配自訂模型
 
-您可以使用與內建模型完全相同的 OpenAI SDK 程式碼連接您的自訂模型（請參閱[第 3 部分](part3-sdk-and-apis.md)）。唯一不同的是模型名稱。
+你可以使用與內建模型完全相同的 OpenAI SDK 程式碼，連線至自訂模型 (請參閱 [第 3 部分](part3-sdk-and-apis.md))。唯一的差別是模型名稱。
+
+在每個範例中，請將 `5273` 替換為練習 8 中 `foundry server status` 回報的連接埠。提出請求時，請保持服務運作並確保已載入註冊的模型。
 
 <details>
 <summary><b>Python</b></summary>
@@ -432,11 +392,11 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="http://localhost:5273/v1",
-    api_key="foundry-local",  # Foundry Local 不會驗證 API 金鑰
+    api_key="foundry-local",  # Foundry Local does not validate API keys
 )
 
 response = client.chat.completions.create(
-    model="qwen3-0.6b",
+    model="qwen3-workshop:1",
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "Explain how bees make honey, in three sentences."},
@@ -458,11 +418,11 @@ import OpenAI from "openai";
 
 const client = new OpenAI({
   baseURL: "http://localhost:5273/v1",
-  apiKey: "foundry-local", // Foundry 本地端不會驗證 API 金鑰
+  apiKey: "foundry-local", // Foundry Local does not validate API keys
 });
 
 const response = await client.chat.completions.create({
-  model: "qwen3-0.6b",
+  model: "qwen3-workshop:1",
   messages: [
     { role: "system", content: "You are a helpful assistant." },
     { role: "user", content: "Explain how bees make honey, in three sentences." },
@@ -482,15 +442,17 @@ console.log(response.choices[0].message.content);
 ```csharp
 using OpenAI;
 using OpenAI.Chat;
+using System.ClientModel;
 
-var client = new ChatClient(
-    model: "qwen3-0.6b",
+var client = new OpenAIClient(
+    new ApiKeyCredential("foundry-local"),
     new OpenAIClientOptions
     {
         Endpoint = new Uri("http://localhost:5273/v1"),
     });
+var chatClient = client.GetChatClient("qwen3-workshop:1");
 
-var response = await client.CompleteChatAsync(
+var response = await chatClient.CompleteChatAsync(
     new ChatMessage[]
     {
         new SystemChatMessage("You are a helpful assistant."),
@@ -507,272 +469,77 @@ Console.WriteLine(response.Value.Content[0].Text);
 
 </details>
 
-> **重點：** 因為 Foundry Local 提供與 OpenAI 相容的 API，任何適用於內建模型的程式碼也適用於您的自訂模型。您只需更改 `model` 參數即可。
+> **重點:** 相容的註冊模型使用相同的本機 API。不同模型可能支援不同功能及請求參數。
 
 ---
 
 ### 練習 10：使用 Foundry Local SDK 測試自訂模型
 
-在之前的實驗中，您已使用 Foundry Local SDK 啟動服務、發現端點及自動管理模型。您可以用完全相同的模式操作您的自訂編譯模型。SDK 處理服務啟動和端點發現，您的程式碼不需要硬編碼 `localhost:5273`。
+透過 CLI 註冊模型，以及使用 SDK 管理的模型目錄，是尋找自訂模型的兩種不同方式。若要探索由 SDK 管理的推論，請使用 Python、JavaScript 或 C# 範例，詳見 [目前的編譯指南](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models#run-the-compiled-model).
 
-> **注意：** 請確保在執行以下範例前已安裝 Foundry Local SDK：
-> - **Python:** `pip install foundry-local openai`
-> - **JavaScript:** `npm install foundry-local-sdk openai`
-> - **C#:** 新增 `Microsoft.AI.Foundry.Local` 和 `OpenAI` NuGet 套件
->
-> 請將每個腳本檔案<strong>儲存在儲存庫根目錄</strong>（與您的 `models/` 資料夾同目錄）。
-
-<details>
-<summary><b>Python</b></summary>
-
-```python
-"""Test a custom-compiled model using the Foundry Local SDK."""
-
-import sys
-from foundry_local import FoundryLocalManager
-from openai import OpenAI
-
-model_alias = "qwen3-0.6b"
-
-# 第一步：啟動 Foundry Local 服務並加載自訂模型
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 第二步：檢查快取中的自訂模型
-cached = manager.list_cached_models()
-print(f"Cached models: {[m.id for m in cached]}")
-
-# 第三步：將模型載入記憶體
-print(f"Loading model: {model_alias}...")
-manager.load_model(model_alias)
-
-# 第四步：使用 SDK 探測的端點建立 OpenAI 用戶端
-client = OpenAI(
-    base_url=manager.endpoint,
-    api_key=manager.api_key,
-)
-
-# 第五步：發送串流聊天補全請求
-print("\n--- Model Response ---")
-stream = client.chat.completions.create(
-    model=model_alias,
-    messages=[
-        {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": "Explain how bees make honey, in three sentences."},
-    ],
-    temperature=0.7,
-    max_tokens=200,
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-執行它：
-
-```bash
-python foundry_sdk_custom_model.py
-```
-
-</details>
-
-<details>
-<summary><b>JavaScript</b></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const modelAlias = "qwen3-0.6b";
-
-// 第一步：啟動 Foundry Local 服務
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "CustomModelDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// 第二步：從目錄獲取自訂模型
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-console.log(`Model: ${model.alias} (cached: ${model.isCached})`);
-
-// 第三步：將模型載入記憶體
-console.log(`Loading model: ${modelAlias}...`);
-await model.load();
-console.log("Loaded model:", model.id);
-
-// 第四步：使用 SDK 探測到的端點建立 OpenAI 用戶端
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-// 第五步：發送串流聊天完成請求
-console.log("\n--- Model Response ---");
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [
-    { role: "system", content: "You are a helpful assistant." },
-    { role: "user", content: "Explain how bees make honey, in three sentences." },
-  ],
-  temperature: 0.7,
-  max_tokens: 200,
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-執行它：
-
-```bash
-node foundry_sdk_custom_model.mjs
-```
-
-</details>
-
-<details>
-<summary><b>C#</b></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
-
-var modelAlias = "qwen3-0.6b";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "CustomModelDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the custom model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(modelAlias, default);
-
-// Step 3: Download if needed and load the model into memory
-Console.WriteLine($"Loading model: {modelAlias}...");
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-
-// Step 4: Create an OpenAI client
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls.First()),
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Step 5: Stream a chat completion response
-Console.WriteLine("\n--- Model Response ---");
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a helpful assistant."),
-        new UserChatMessage("Explain how bees make honey, in three sentences."),
-    },
-    new ChatCompletionOptions
-    {
-        Temperature = 0.7f,
-        MaxOutputTokenCount = 200,
-    });
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-</details>
-
-> **重點：** Foundry Local SDK 會動態發現端點，因此您永遠不會硬編碼端口號。這是生產環境應用程式的推薦做法。您的自訂編譯模型透過 SDK 的行為與內建目錄模型完全相同。
+將 SDK 的模型快取目錄設定為已編譯模型目錄的 <strong>上層目錄</strong> ，從快取模型中選擇 `qwen3-workshop:1` ，並在使用後將其卸載。指南中的範例使用不同的模型名稱及路徑，因此請按本練習調整兩者。此工作坊尚未重新驗證 SDK 快取探索及 Qwen3 轉換的端對端流程。
 
 ---
 
 ## 選擇要編譯的模型
 
-本實驗以 Qwen3-0.6B 作為參考範例，因為它體積小、編譯快，且根據 Apache 2.0 授權免費提供。不過，您也可以編譯許多其他模型。以下是一些建議：
+本實驗以 Qwen3-0.6B 作為參考範例，因為它體積小、編譯速度快，而且可依 Apache 2.0 授權免費使用。不過，你也可以編譯許多其他模型。以下是一些建議：
 
-| 模型 | Hugging Face ID | 參數數量 | 授權 | 備註 |
+| 模型 | Hugging Face ID | 參數量 | 授權 | 備註 |
 |-------|-----------------|------------|---------|-------|
-| Qwen3-0.6B | `Qwen/Qwen3-0.6B` | 0.6B | Apache 2.0 | 體積非常小，編譯快速，適合測試 |
-| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1.7B | Apache 2.0 | 品質更好，仍然快速編譯 |
-| Qwen3-4B | `Qwen/Qwen3-4B` | 4B | Apache 2.0 | 高品質，需求更多 RAM |
-| Llama 3.2 1B Instruct | `meta-llama/Llama-3.2-1B-Instruct` | 1B | Llama 3.2 | 需在 Hugging Face 接受授權條款 |
-| Mistral 7B Instruct | `mistralai/Mistral-7B-Instruct-v0.3` | 7B | Apache 2.0 | 高品質，下載更大且編譯時間較長 |
-| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3.8B | MIT | 已在 Foundry Local 目錄中（比對用途有用）|
+| Qwen3-0.6B | `Qwen/Qwen3-0.6B` | 0.6B | Apache 2.0 | 體積非常小、編譯快速，適合測試 |
+| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1.7B | Apache 2.0 | 品質更佳，編譯速度仍然很快 |
+| Qwen3-4B | `Qwen/Qwen3-4B` | 4B | Apache 2.0 | 品質出色，但需要更多 RAM |
+| Llama 3.2 1B Instruct | `meta-llama/Llama-3.2-1B-Instruct` | 1B | Llama 3.2 | 須在 Hugging Face 接受授權條款 |
+| Mistral 7B Instruct | `mistralai/Mistral-7B-Instruct-v0.3` | 7B | Apache 2.0 | 品質高，但下載檔案較大且編譯時間較長 |
+| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3.8B | MIT | 已收錄於 Foundry Local 目錄 (適合用作比較) |
 
-> **授權提醒：** 使用前務必在 Hugging Face 上查看模型授權。有些模型（例如 Llama）需要您接受授權協議並使用 `huggingface-cli login` 進行認證後才能下載。
+> **授權提醒:** 使用模型前，務必先在 Hugging Face 查閱其授權條款。部分模型 (例如 Llama) 要求你接受授權協議，並在下載前使用 `huggingface-cli login` 進行驗證。
 
 ---
 
 ## 概念：何時使用自訂模型
 
-| 情境 | 為何要自行編譯？ |
+| 情境 | 為何自行編譯？ |
 |----------|----------------------|
-| <strong>目錄中沒有您需要的模型</strong> | Foundry Local 目錄是經過策展的。如果您想要的模型未列出，請自行編譯。 |
-| <strong>微調過的模型</strong> | 如果您有在特定領域資料上微調的模型，您需要編譯您自己的權重。 |
-| <strong>特定量化需求</strong> | 您可能需要與目錄預設不同的精度或量化策略。 |
-| <strong>較新的模型發布</strong> | 當 Hugging Face 發佈新模型時，可能尚未在 Foundry Local 目錄中。自行編譯可立即使用。 |
-| <strong>研究和試驗</strong> | 在決定生產用模型前嘗試不同的模型架構、大小或配置。 |
+| <strong>所需模型不在目錄中</strong> | Foundry Local 目錄中的模型經過精選。如果你想使用的模型未列出，便需要自行編譯。 |
+| <strong>微調模型</strong> | 如果你已使用特定領域的資料微調模型，便需要自行編譯模型權重。 |
+| <strong>特定量化需求</strong> | 你可能需要使用不同於目錄預設值的精度或量化策略。 |
+| <strong>較新的模型版本</strong> | Hugging Face 發佈新模型時，該模型可能尚未收錄於 Foundry Local 目錄。自行編譯即可立即使用。 |
+| <strong>研究與實驗</strong> | 在決定用於正式環境之前，先在本機嘗試不同的模型架構、大小或設定。 |
 
 ---
 
-## 總結
+## 摘要
 
-在本實驗中，您學到了如何：
+在本實驗中，你學會了如何：
 
-| 步驟 | 您所做的事 |
+| 步驟 | 完成事項 |
 |------|-------------|
-| 1 | 安裝 ONNX Runtime GenAI 模型構建器 |
-| 2 | 將 Hugging Face 上的 `Qwen/Qwen3-0.6B` 編譯成優化的 ONNX 模型 |
-| 3 | 建立 `inference_model.json` 聊天模板設定檔 |
-| 4 | 將編譯好的模型加入 Foundry Local 快取 |
-| 5 | 透過 CLI 與自訂模型進行互動聊天 |
+| 1 | 安裝 ONNX Runtime GenAI 模型建置工具 |
+| 2 | 從 Hugging Face 編譯 `Qwen/Qwen3-0.6B` ，產生經最佳化的 ONNX 模型 |
+| 3 | 建立模型中繼資料，以供 SDK 快取探索 |
+| 4 | 使用 CLI 註冊已編譯的模型 |
+| 5 | 透過 CLI 與自訂模型進行互動式聊天 |
 | 6 | 透過 OpenAI 相容的 REST API 查詢模型 |
-| 7 | 使用 Python、JavaScript 和 C# 的 OpenAI SDK 連接模型 |
-| 8 | 透過 Foundry Local SDK 進行自訂模型的端對端測試 |
+| 7 | 從 Python、JavaScript 及 C# 使用 OpenAI SDK 連線 |
+| 8 | 探索目前的自訂模型 SDK 範例 |
 
-主要心得是<strong>任何基於 Transformer 的模型都能經由 Foundry Local 執行</strong>，只要它已被編譯成 ONNX 格式。OpenAI 相容的 API 表示您現有的應用程式程式碼無需更動，只需要替換模型名稱。
+相容模型需要使用受支援的架構、ONNX Runtime GenAI 資產及適當的設定。OpenAI 相容 API 讓用戶端透過本機服務使用已註冊的模型。
 
 ---
 
-## 重要要點整理
+## 重點摘要
 
-| 概念 | 詳情 |
+| 概念 | 詳細資料 |
 |---------|--------|
-| ONNX Runtime GenAI 模型構建器 | 一行命令即可將 Hugging Face 模型轉換成帶量化優化的 ONNX 格式 |
-| ONNX 格式 | Foundry Local 需要帶 ONNX Runtime GenAI 配置的 ONNX 模型 |
-| 聊天模板 | `inference_model.json` 檔案告訴 Foundry Local 如何為特定模型格式化提示詞 |
-| 硬體目標 | 可根據硬體編譯為 CPU、NVIDIA GPU（CUDA）、DirectML（Windows GPU）或 WebGPU |
-| 量化 | 低精度（int4）降低大小及加快速度，代價是些許精度損失；fp16 在 GPU 上仍保有高品質 |
+| ONNX Runtime GenAI 模型建置工具 | 以單一命令將 Hugging Face 模型轉換為 ONNX 格式並進行量化 |
+| ONNX 格式 | Foundry Local 需要採用 ONNX 格式並包含 ONNX Runtime GenAI 設定的模型 |
+| 聊天範本 | 模型的 tokenizer 和範本會說明如何設定提示格式 |
+| 硬件目標 | 針對 CPU、NVIDIA GPU (CUDA)、DirectML (Windows GPU)或 WebGPU 編譯，視乎你的硬件而定 |
+| 量化 | 較低精度 (int4) 可縮小模型並提升速度，但會犧牲部分準確度；fp16 則能在 GPU 上維持高品質 |
 | API 相容性 | 自訂模型使用與內建模型相同的 OpenAI 相容 API |
-| Foundry Local SDK | SDK 自動處理服務啟動、端點發現與模型載入，適用於目錄和自訂模型 |
+| Foundry Local SDK | 設定 SDK 快取或本機目錄，以探索自訂模型 |
 
 ---
 
@@ -781,7 +548,7 @@ Console.WriteLine();
 | 資源 | 連結 |
 |----------|------|
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
-| Foundry Local 自訂模型指南 | [Compile Models for Foundry Local](https://github.com/microsoft/Foundry-Local/blob/main/docs/how-to/compile-models-for-foundry-local.md) |
+| Foundry Local 自訂模型指南 | [為 Foundry Local 編譯模型](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) |
 | Qwen3 模型系列 | [huggingface.co/Qwen](https://huggingface.co/Qwen) |
 | Olive 文件 | [microsoft.github.io/Olive](https://microsoft.github.io/Olive) |
 
@@ -789,6 +556,13 @@ Console.WriteLine();
 
 ## 下一步
 
-繼續至 [第 11 部分：使用本機模型呼叫工具](part11-tool-calling.md) ，學習如何讓本機模型調用外部函式。
+繼續前往 [第 11 部分：使用本機模型呼叫工具](part11-tool-calling.md) ，了解如何讓本機模型呼叫外部函式。
 
 [← 第 9 部分：Whisper 語音轉錄](part9-whisper-voice-transcription.md) | [第 11 部分：工具呼叫 →](part11-tool-calling.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**免責聲明**：
+本文件使用 AI 翻譯服務 [Co-op Translator](https://github.com/Azure/co-op-translator) 進行翻譯。雖然我們力求準確，但請注意，自動翻譯可能包含錯誤或不準確之處。原始文件的母語版本應被視為權威來源。對於重要資訊，建議尋求專業人工翻譯。我們不對因使用本翻譯而引起的任何誤解或曲解承擔責任。
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

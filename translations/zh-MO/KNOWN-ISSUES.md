@@ -1,98 +1,100 @@
-# 已知問題 — Foundry Local 工作坊
+# 已知問題 — Foundry Local Workshop
 
-在搭建和測試此工作坊時，於運行 Windows 的 **Snapdragon X Elite (ARM64)** 裝置上，使用 Foundry Local SDK v0.9.0，CLI v0.8.117，以及 .NET SDK 10.0 遇到的問題。
+在以下環境建置及測試此 Workshop 時遇到的問題： **Snapdragon X Elite (ARM64)** 裝置，執行 Windows、Foundry Local SDK v0.9.0、CLI v0.8.117 及 .NET SDK 10.0。
 
-> **最後驗證日期：** 2026-03-11
+> **最後一次硬件驗證:** 於 2026-03-11 進行。以下報告描述的是下列版本，不一定反映目前的 SDK。SDK 遷移後，尚未在 Snapdragon 硬件上重新驗證。目前的 JavaScript 範例使用 SDK 2.5.0。
+
+在 Windows 上，執行 `.\validate-npu-workaround.ps1` 即可從存放庫根目錄建置並執行# # 範例。這些範例可能會下載模型。指令碼會記錄任何與 NPU 相關的日誌指標，但單靠這些指標無法證明推論實際由哪種硬件執行。
 
 ---
 
-## 1. Snapdragon X Elite CPU 未被 ONNX Runtime 識別
+## 1. ONNX Runtime 無法識別 Snapdragon X Elite CPU
 
-**狀態：** 開放中  
-**嚴重程度：** 警告（非阻塞）  
-**組件：** ONNX Runtime / cpuinfo  
-**重現：** 在 Snapdragon X Elite 硬件上每次啟動 Foundry Local 服務
+**狀態:** 上游歷史報告 [microsoft/Foundry-Local#492](https://github.com/microsoft/Foundry-Local/issues/492) 已關閉；目前的行為尚未重新驗證
+**嚴重程度:** 警告 (不會阻止使用)
+**元件:** ONNX Runtime / cpuinfo
+**歷史重現情況:** 在受測的 Snapdragon X Elite 裝置上，每次啟動 Foundry Local 服務時
 
-每次 Foundry Local 服務啟動時，都會發出兩條警告：
+使用較早版本的 SDK 時，每次啟動 Foundry Local 服務都會發出兩項警告：
 
 ```
 Error in cpuinfo: Unknown chip model name 'Snapdragon(R) X Elite - X1E78100 - Qualcomm(R) Oryon(TM) CPU'.
 Please add new Windows on Arm SoC/chip support to arm/windows/init.c!
 onnxruntime cpuid_info warning: Unknown CPU vendor. cpuinfo_vendor value: 0
 ```
-  
-**影響：** 這些警告屬於視覺上的問題——推理仍然正常運作。但它們會在每次執行時出現，可能會令工作坊參與者感到混淆。需要更新 ONNX Runtime 的 cpuinfo 函式庫，以識別 Qualcomm Oryon CPU 核心。
 
-**預期：** Snapdragon X Elite 應被識別為支援的 ARM64 CPU，且不產生錯誤等級訊息。
+**歷史影響:** 儘管出現警告，推論仍可正常運作。尚未檢查目前的 SDK 與裝置組合。
+
+**預期結果:** Snapdragon X Elite 應會被識別為受支援的 ARM64 CPU，且不會發出錯誤級別的訊息。
 
 ---
 
-## 2. SingleAgent 在首次執行時發生 NullReferenceException
+## 2. SingleAgent 首次執行時發生 NullReferenceException
 
-**狀態：** 開放中（間歇性）  
-**嚴重程度：** 致命（崩潰）  
-**組件：** Foundry Local C# SDK + Microsoft Agent Framework  
-**重現：** 執行 `dotnet run agent` — 於模型載入後立即崩潰
+**狀態:** 上游歷史報告 [microsoft/Foundry-Local#496](https://github.com/microsoft/Foundry-Local/issues/496) 已關閉；目前的行為尚未重新驗證
+**嚴重程度:** 嚴重 (當機)
+**元件:** Foundry Local C# SDK + Microsoft Agent Framework
+**歷史重現情況:** 使用下列版本時， `dotnet run agent` 會在模型載入後立即當機。
 
 ```
 System.NullReferenceException: Object reference not set to an instance of an object.
    at Examples.SingleAgent.RunAsync() in SingleAgent.cs:line 37
 ```
-  
-**上下文:** 第 37 行調用 `model.IsCachedAsync(default)`。崩潰發生於於新執行的代理程式首次運行，在執行過 `foundry service stop` 後。之後使用相同代碼的執行則成功。
 
-**影響：** 間歇性發生 — 表示 SDK 的服務初始化或目錄查詢中存在競態條件。`GetModelAsync()` 呼叫可能在服務完全準備好前返回。
+**背景:** 在歷史版本中，第 37 行呼叫了 `model.IsCachedAsync(default)`。停止服務後首次執行時便會當機。之後以相同程式碼執行則成功。範例及 CLI 指令現已更改；目前版本仍需進行硬件驗證。
 
-**預期：** `GetModelAsync()` 應在服務準備好前阻塞，或在服務尚未完成初始化時返回明確錯誤訊息。
+**影響:** 間歇性發生 — 可能是 SDK 服務初始化或目錄查詢時的競態條件。 `GetModelAsync()` 呼叫可能會在服務完全就緒前返回。
+
+**預期結果:** `GetModelAsync()` 應等候服務就緒後才返回；若服務尚未完成初始化，則應返回清晰的錯誤訊息。
 
 ---
 
-## 3. C# SDK 需要明確設定 RuntimeIdentifier
+## 3. C# SDK 需要明確指定 RuntimeIdentifier
 
-**狀態：** 開放 — 已在 [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497) 追蹤  
-**嚴重程度：** 文件不足  
-**組件：** `Microsoft.AI.Foundry.Local` NuGet 套件  
-**重現：** 建立未於 `.csproj` 中指定 `<RuntimeIdentifier>` 的 .NET 8+ 專案
+**狀態:** 上游歷史報告 [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497) 已關閉。在 Windows x64 上，使用 SDK 2.5.0 的範例副本無需明確指定 RID，即可建置並執行快取模型聊天。ARM64 和 macOS 尚未驗證。
+**嚴重程度:** 文件缺漏
+**元件:** `Microsoft.AI.Foundry.Local` NuGet 套件
+**歷史重現情況:** 建立 .NET 8+ 專案，但不加入 `<RuntimeIdentifier>` 至 `.csproj`
 
-構建失敗，顯示：
+建置失敗，並顯示：
 
 ```
 NETSDK1047: Assets file doesn't have a target for 'net8.0/win-arm64'.
 ```
-  
-**根本原因：** 需要指定 RID 是預期行為——SDK 包含本機原生二進制檔（對 `Microsoft.AI.Foundry.Local.Core` 和 ONNX Runtime 的 P/Invoke），因此 .NET 需要知道解析哪個平台特定的庫。
 
-此情況已於 MS Learn 文檔中記錄（[如何使用本機聊天完成](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp)），執行指令示例如下：
+**歷史背景:** 較早版本的 SDK 隨附原生二進制檔，並要求解析特定平台的資產。以上 Windows x64 檢查無法證明其他平台或其他 SDK 版本是否需要相同的解決方法。
+
+Microsoft Learn 文件中有說明 ([如何使用原生聊天完成](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp))，當中的執行指示如下：
 
 ```bash
 dotnet run -r:win-x64
 dotnet run -r:win-arm64
 ```
-  
-但用戶每次都需記得 `-r` 旗標，容易被遺忘。
 
-**解決方法：** 將自動檢測的回退添加至 `.csproj`，以便 `dotnet run` 無需任何參數也能運行：
+不過，使用者必須每次都記得 `-r` 旗標，很容易忘記。
+
+**解決方法:** 在你的 `.csproj` 加入自動偵測備用設定，令 `dotnet run` 無需任何旗標即可運作：
 
 ```xml
 <PropertyGroup Condition="'$(RuntimeIdentifier)'==''">
   <RuntimeIdentifier>$(NETCoreSdkRuntimeIdentifier)</RuntimeIdentifier>
 </PropertyGroup>
 ```
-  
-`$(NETCoreSdkRuntimeIdentifier)` 是內建的 MSBuild 屬性，會自動解析主機的 RID。SDK 自己的測試專案已經使用此模式。提供明確的 `-r` 旗標時仍然有效。
 
-> **注意：** 工作坊的 `.csproj` 模板包含此回退，確保 `dotnet run` 在任意平台能開箱即用。
+`$(NETCoreSdkRuntimeIdentifier)` 是內建的 MSBuild 屬性，可自動解析為主機電腦的 RID。SDK 本身的測試專案已採用此模式。即使有提供明確的 `-r` 旗標，仍會照常採用。
 
-**預期：** MS Learn 文檔中的 `.csproj` 範本應包含此自動檢測模式，讓使用者無需每次都記得 `-r` 旗標。
+> **注意:** 本 Workshop `.csproj` 包含此備用設定，因此 `dotnet run` 在任何平台上均可直接使用。
+
+**預期結果:** Microsoft Learn 文件中的 `.csproj` 範本應包含此自動偵測模式，讓使用者無需記住 `-r` 旗標。
 
 ---
 
-## 4. JavaScript Whisper — 音頻轉錄回傳空或二進制輸出
+## 4. JavaScript Whisper — 音訊轉錄結果為空白/二進制輸出
 
-**狀態：** 開放（迴歸 — 比初報時更嚴重）  
-**嚴重程度：** 主要問題  
-**組件：** JavaScript Whisper 實作 (`foundry-local-whisper.mjs`) / `model.createAudioClient()`  
-**重現：** 執行 `node foundry-local-whisper.mjs` — 所有音訊檔案皆回傳空或二進制輸出，非文字轉錄
+**狀態:** 歷史上出現的空白/二進制輸出，在 Windows x64 上使用 JavaScript SDK 1.2.4 和快取的 `whisper-tiny`時並未重現；另一段較短的 WAV 音訊產生了文字，但有部分識別錯誤，而且一段 23.4 秒的錄音所回報的時長為零。使用 SDK 2.5.0 對短音訊檔進行的 `AudioSession` 檢查亦有返回文字，但錯認了產品名稱，且沒有返回時長。原先的歷史檔案仍未驗證。
+**嚴重程度:** 主要
+**元件:** JavaScript Whisper 實作 (`foundry-local-whisper.mjs`) / `AudioSession`
+**歷史重現情況:** 使用 JavaScript SDK v0.9.x 時， `node foundry-local-whisper.mjs` 返回空白或二進制輸出，而非文字轉錄。
 
 ```
 ============================================================
@@ -101,77 +103,47 @@ File: zava-product-description.wav
 �
 (1.2s)
 ```
-  
-最初僅第 5 個音訊檔案回傳空值；自 v0.9.x 版本起，所有 5 個檔案回傳單一字元 (`\ufffd`)，而非轉錄文字。使用 OpenAI SDK 的 Python Whisper 實作對同一批檔案能正確轉錄。
 
-**預期：** `createAudioClient()` 應回傳與 Python/C# 實作相同的文字轉錄結果。
+最初只有第 5 個音訊檔返回空白；截至 v0.9.x，全部 5 個檔案都只返回一個位元組， (`\ufffd`) 而非轉錄文字。在之後的 x64 檢查中， `zava-customer-inquiry.wav` 產生了非空白的轉錄結果，且沒有替代字元，但產品名稱被錯認。歷史上的 `zava-product-description.wav` 並未包含在目前的測試檔案中。
+
+**預期結果:** `AudioSession` 應返回可用的文字轉錄結果。請對照錄音檢查名稱及其他細節；準確度可能因模型和音軌而異。
 
 ---
 
-## 5. C# SDK 僅發行 net8.0 — 無官方 .NET 9 或 .NET 10 目標框架
+## 5. 歷史上的 C# SDK 0.9.0 目標框架
 
-**狀態：** 開放  
-**嚴重程度：** 文件不足  
-**組件：** `Microsoft.AI.Foundry.Local` NuGet 套件 v0.9.0  
-**安裝指令：** `dotnet add package Microsoft.AI.Foundry.Local`
+**狀態:** SDK 0.9.0 的歷史觀察；相關上游報告 [microsoft/Foundry-Local#499](https://github.com/microsoft/Foundry-Local/issues/499) 已關閉
+**嚴重程度:** 文件缺漏
+**元件:** `Microsoft.AI.Foundry.Local` NuGet 套件 v0.9.0
+**安裝指令:** `dotnet add package Microsoft.AI.Foundry.Local`
 
-該 NuGet 套件僅包含單一目標框架：
+NuGet 套件只隨附單一目標框架：
 
 ```
 lib/
   net8.0/
     Microsoft.AI.Foundry.Local.dll
 ```
-  
-未包含 `net9.0` 或 `net10.0` TFM。相比之下，同伴套件 `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) 支援 `net8.0`、`net9.0`、`net10.0`、`net472`、及 `netstandard2.0`。
+
+沒有包含 `net9.0` 或 `net10.0` TFM。相比之下，配套套件 `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) 則隨附 `net8.0`, `net9.0`, `net10.0`, `net472`，以及 `netstandard2.0`.
 
 ### 相容性測試
 
 | 目標框架 | 建置 | 執行 | 備註 |
 |-----------------|-------|-----|-------|
 | net8.0 | ✅ | ✅ | 官方支援 |
-| net9.0 | ✅ | ✅ | 透過向前相容建置 — 工作坊範例使用 |
-| net10.0 | ✅ | ✅ | 透過 .NET 10.0.3 运行时的向前相容建置及運行 |
+| net9.0 | ✅ | ✅ | 透過向前相容性建置 — Workshop 範例所用 |
+| net10.0 | ✅ | ✅ | 透過向前相容性使用 .NET 10.0.3 執行階段建置及執行 |
 
-net8.0 程式碼可透過 .NET 的向前相容機制在較新執行時加載，因此構建成功。但此情況未被 SDK 團隊記錄和測試。
+net8.0 組件會透過 .NET 的向前相容機制，在較新的執行階段載入，因此建置可以成功。不過，SDK 團隊並未記錄或測試此做法。
 
-### 為什麼範例使用 net9.0 為目標框架
-
-1. **.NET 9 是最新穩定版本** — 大部分工作坊參與者會安裝
-2. <strong>向前相容可行</strong> — NuGet 套件內的 net8.0 程式碼可在 .NET 9 執行時環境正常運作
-3. **.NET 10（預覽版/RC）** 對於應適用於所有用戶的工作坊來說過於新穎
-
-**預期：** 未來 SDK 發行應考慮繼 net8.0 之外新增 net9.0 和 net10.0 TFM，以匹配 `Microsoft.Agents.AI.OpenAI` 使用模式並提供經過驗證的新版執行時支持。
-
----
-
-## 6. JavaScript ChatClient 串流使用回呼函式，非 async 迭代器
-
-**狀態：** 開放  
-**嚴重程度：** 文件不足  
-**組件：** `foundry-local-sdk` JavaScript v0.9.x — `ChatClient.completeStreamingChat()`
-
-由 `model.createChatClient()` 回傳的 `ChatClient` 提供了 `completeStreamingChat()` 方法，但採用的是 <strong>回呼函式模式</strong>，而非回傳 async iterable：
-
-```javascript
-// ❌ 呢個唔啱用 — 會拋出「stream 不是非同步可疊代嘅」
-for await (const chunk of chatClient.completeStreamingChat(messages)) { ... }
-
-// ✅ 正確嘅用法 — 傳入一個回調函數
-await chatClient.completeStreamingChat(messages, (chunk) => {
-  process.stdout.write(chunk.choices?.[0]?.delta?.content ?? "");
-});
-```
-  
-**影響：** 熟悉 OpenAI SDK async iteration 模型 (`for await`) 的開發者會遇到混淆錯誤。回呼必須是一個有效函式，否則 SDK 將拋出「Callback must be a valid function」錯誤。
-
-**預期：** SDK 參考文件應說明此回呼模式。或者可提供 async iterable 支持，以保持與 OpenAI SDK 一致。
+已安裝的 SDK 2.5.0 套件包含 `net8.0`, `net9.0` 和 `netstandard2.0` 組件。Workshop 以 .NET 10 為目標；三個專案均可在 Windows x64 上建置，但尚未在歷史上的 ARM64 裝置上重新驗證目前的執行時行為。表格僅記錄較早進行的測試。
 
 ---
 
 ## 環境詳情
 
-| 組件 | 版本 |
+| 元件 | 版本 |
 |-----------|---------|
 | 作業系統 | Windows 11 ARM64 |
 | 硬件 | Snapdragon X Elite (X1E78100) |
@@ -184,3 +156,10 @@ await chatClient.completeStreamingChat(messages, (chunk) => {
 | foundry-local-sdk (JS) | 0.9.x |
 | Node.js | 18+ |
 | ONNX Runtime | 1.18+ |
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**免責聲明**：
+本文件使用 AI 翻譯服務 [Co-op Translator](https://github.com/Azure/co-op-translator) 進行翻譯。雖然我們力求準確，但請注意，自動翻譯可能包含錯誤或不準確之處。原始文件的母語版本應被視為權威來源。對於重要資訊，建議尋求專業人工翻譯。我們不對因使用本翻譯而引起的任何誤解或曲解承擔責任。
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

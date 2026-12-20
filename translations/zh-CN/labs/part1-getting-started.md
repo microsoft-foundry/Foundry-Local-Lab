@@ -1,57 +1,56 @@
-# 第1部分：开始使用 Foundry Local
+# 第 1 部分：开始使用 Foundry Local
 
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
 ## 什么是 Foundry Local？
 
-[Foundry Local](https://foundrylocal.ai) 让你可以 <strong>直接在你的电脑上</strong> 运行开源 AI 语言模型——无需互联网，无需云端费用，并且完全保护数据隐私。它：
+[Foundry Local](https://foundrylocal.ai) 可让你运行 AI 模型 <strong>直接在你的计算机上</strong>, 无需 Azure 订阅。首次下载模型和执行提供程序需要联网；完成设置后，推理将在本地运行。它可以：
 
-- <strong>本地下载并运行模型</strong>，自动进行硬件优化（GPU、CPU 或 NPU）
-- **提供一个兼容 OpenAI 的 API**，让你可以使用熟悉的 SDK 和工具
-- **无需 Azure 订阅** 或注册——只需安装即可开始构建
+- <strong>在本地下载并运行模型</strong> 并自动针对硬件进行优化 (GPU、CPU 或 NPU)
+- **提供兼容 OpenAI 的 API** 因此你可以使用熟悉的 SDK 和工具
+- **无需 Azure 订阅** 或注册账号——安装后即可开始构建
 
-可以把它看作是完全在你机器上运行的私人 AI。
+可以把它想象成运行在你自己的设备上的专属私有 AI。
 
 ## 学习目标
 
 完成本实验后，你将能够：
 
 - 在你的操作系统上安装 Foundry Local CLI
-- 理解模型别名及其工作原理
+- 了解模型别名是什么以及它们的工作方式
 - 下载并运行你的第一个本地 AI 模型
 - 从命令行向本地模型发送聊天消息
-- 理解本地与云端托管 AI 模型的区别
+- 了解本地 AI 模型与云托管 AI 模型之间的区别
 
 ---
 
 ## 先决条件
 
-### 系统需求
+### 系统要求
 
-| 需求 | 最低配置 | 推荐配置 |
+| 要求 | 最低配置 | 推荐配置 |
 |-------------|---------|-------------|
-| <strong>内存</strong> | 8 GB | 16 GB |
-| <strong>磁盘空间</strong> | 5 GB（用于模型） | 10 GB |
-| **CPU** | 4核 | 8核以上 |
-| **GPU** | 可选 | NVIDIA，支持 CUDA 11.8+ |
-| <strong>操作系统</strong> | Windows 10/11 (x64/ARM)、Windows Server 2025、macOS 13+ | - |
+| **RAM** | 因模型而异 | 工作坊示例需要 8 GB 或更多 |
+| <strong>磁盘空间</strong> | 因模型和执行提供程序而异 | 工作坊下载需要 10 GB 可用空间 |
+| **CPU / GPU / NPU** | 受支持的设备和执行提供程序 | 请查看 [硬件指南](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli#execution-providers) 以了解你的设备 |
+| <strong>操作系统</strong> | Windows、搭载 Apple 芯片的 macOS，或受支持的 Linux 系统 | 请参阅 [平台信息](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported) |
 
-> **注意：** Foundry Local 会自动选择最适合你硬件的模型变体。如果你有 NVIDIA GPU，它将使用 CUDA 加速。如果你有 Qualcomm NPU，则使用它。否则会回退到经过优化的 CPU 变体。
+> **注意:** 别名会为你的硬件选择一个可用变体。可用的 CPU、GPU 和 NPU 提供程序取决于你的设备、驱动程序和模型。
 
 ### 安装 Foundry Local CLI
 
-**Windows**（PowerShell）：
+**Windows** (PowerShell):
 ```powershell
 winget install Microsoft.FoundryLocal
 ```
 
-**macOS**（Homebrew）：
+**macOS** (Homebrew):
 ```bash
 brew tap microsoft/foundrylocal
 brew install foundrylocal
 ```
 
-> **注意：** Foundry Local 当前仅支持 Windows 和 macOS。暂时不支持 Linux。
+**Linux:** 请参阅 [Foundry Local 发布版本](https://github.com/microsoft/Foundry-Local/releases) 以了解可用的 Linux 软件包和平台要求。
 
 验证安装：
 ```bash
@@ -62,44 +61,33 @@ foundry --version
 
 ## 实验练习
 
-### 练习1：探索可用模型
+### 练习 1：浏览可用模型
 
-Foundry Local 包含一个预优化的开源模型目录。列出它们：
+Foundry Local 包含一个经过预优化的开源模型目录。列出这些模型：
 
 ```bash
 foundry model list
 ```
 
-你会看到如下模型：
-- `phi-3.5-mini` - 微软的38亿参数模型（速度快，质量好）
-- `phi-4-mini` - 更新、更强大的 Phi 模型
-- `phi-4-mini-reasoning` - 具备链式思维推理能力的 Phi 模型（带 `<think>` 标签）
-- `phi-4` - 微软最大的 Phi 模型（10.4 GB）
-- `qwen2.5-0.5b` - 非常小且快速（适合资源受限设备）
-- `qwen2.5-7b` - 支持调用工具的强大通用模型
-- `qwen2.5-coder-7b` - 针对代码生成优化
-- `deepseek-r1-7b` - 强大的推理模型
-- `gpt-oss-20b` - 大型开源模型（MIT 许可证，12.5 GB）
-- `whisper-base` - 语音转文字转录（383 MB）
-- `whisper-large-v3-turbo` - 高精度转录（9 GB）
+目录中包含聊天模型，例如 `phi-3.5-mini`, `phi-4-mini`, `qwen2.5-0.5b` 和 `qwen3-0.6b`，以及语音模型，例如 `whisper-base` 和 `whisper-large-v3-turbo`。不同模型变体的可用性、下载大小和支持的功能各不相同。使用 `foundry model info <alias>` 和 `foundry model list --variants` 检查当前目录。
 
-> **什么是模型别名？** 类似 `phi-3.5-mini` 的别名是快捷方式。当你使用别名时，Foundry Local 会自动下载最适合你硬件的变体（NVIDIA GPU 使用 CUDA，其他情况下使用 CPU 优化版本）。你无需担心选择哪个变体。
+> **什么是模型别名?** 像 `phi-3.5-mini` 这样的别名是简短的模型名称。Foundry Local 会为你的硬件选择一个可用变体；如果需要特定设备的变体，请指定变体 ID。
 
-### 练习2：运行你的第一个模型
+### 练习 2：运行你的第一个模型
 
-下载并开始与模型进行交互聊天：
+下载模型并开始交互式聊天：
 
 ```bash
-foundry model run phi-3.5-mini
+foundry run phi-3.5-mini
 ```
 
-你首次运行时，Foundry Local 会：
+首次运行时，Foundry Local 将：
 1. 检测你的硬件
-2. 下载最佳模型变体（可能需要几分钟）
-3. 将模型加载到内存
+2. 下载最合适的模型变体 (这可能需要几分钟)
+3. 将模型加载到内存中
 4. 启动交互式聊天会话
 
-尝试问它一些问题：
+尝试向它提问：
 ```
 You: What is the golden ratio?
 You: Can you explain it as if I were 10 years old?
@@ -108,45 +96,52 @@ You: Write a haiku about mathematics
 
 输入 `exit` 或按 `Ctrl+C` 退出。
 
-### 练习3：预先下载模型
+### 练习 3：预下载模型
 
-如果你想下载模型而不启动聊天：
+如果你想下载模型但不启动聊天：
 
 ```bash
 foundry model download phi-3.5-mini
 ```
 
-查看你机器上已下载的模型：
+查看你的设备上已下载的模型：
 
 ```bash
 foundry cache list
 ```
 
-### 练习4：理解架构
+### 练习 4：了解架构
 
-Foundry Local 作为一个 **本地 HTTP 服务** 运行，暴露兼容 OpenAI 的 REST API。意思是：
+SDK 可以在你的应用程序中运行推理，也可以选择性地提供 **本地 HTTP 服务** 并通过兼容 OpenAI 的 REST API 提供服务。本工作坊中基于服务的示例：
 
-1. 服务启动时会使用 <strong>动态端口</strong>（每次都不同）
-2. 你通过 SDK 来发现实际的端点 URL
-3. 你可以使用 <strong>任何</strong> 兼容 OpenAI 的客户端库进行交互
+1. 当客户端需要通过 HTTP 访问时，启动本地服务。
+2. 查找其端点，而不要假定端口号。使用 `foundry server status` 访问 CLI 服务；对于由 SDK 管理的服务，请使用 SDK 提供的端点信息。
+3. 使用兼容的客户端库向该端点发送请求。
 
-![Foundry Local Architecture](../../../translated_images/zh-CN/part1-architecture.f6887b84d23f9e1d.webp)
+![Foundry Local 架构](../../../translated_images/zh-CN/part1-architecture.f6887b84d23f9e1d.webp)
 
-> **重要提示：** Foundry Local 每次启动都会分配一个 <strong>动态端口</strong>。切勿硬编码端口号如 `localhost:5272`。必须使用 SDK 来发现当前 URL（例如 Python 中的 `manager.endpoint` 或 JavaScript 中的 `manager.urls[0]`）。
+> **重要提示:** 本地服务可以使用动态端口或配置的端口。发送请求前请检查当前端点；不要假定示例端口与你的计算机相同。
 
 ---
 
-## 关键要点
+## 要点回顾
 
-| 概念 | 你学到了什么 |
+| 概念 | 你学到的内容 |
 |---------|------------------|
-| 本地 AI | Foundry Local 完全在你的设备上运行模型，无需云端、API 密钥或花费 |
-| 模型别名 | 像 `phi-3.5-mini` 这样的别名会自动选择适合你的硬件的最佳变体 |
-| 动态端口 | 服务在动态端口上运行；始终使用 SDK 来发现端点 |
-| CLI 和 SDK | 你可以通过 CLI（`foundry model run`）或 SDK 编程方式与模型交互 |
+| 设备端 AI | 推理在你的设备上运行；首次下载模型和提供程序需要联网 |
+| 模型别名 | 类似于 `phi-3.5-mini` 这样的别名会自动为你的硬件选择最佳变体 |
+| 服务端口 | 检查服务端点，而不要假定端口号 |
+| CLI 和 SDK | 使用 CLI (`foundry run`) 或使用 SDK；SDK 的 HTTP 服务是可选的 |
 
 ---
 
 ## 后续步骤
 
-继续阅读[第2部分：Foundry Local SDK 深入探讨](part2-foundry-local-sdk.md)，掌握用于编程管理模型、服务和缓存的 SDK API。
+继续学习 [第 2 部分：深入了解 Foundry Local SDK](part2-foundry-local-sdk.md) 掌握用于以编程方式管理模型、服务和缓存的 SDK API。
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**免责声明**：
+本文件由 AI 翻译服务 [Co-op Translator](https://github.com/Azure/co-op-translator) 翻译完成。尽管我们力求准确，但请注意，自动翻译可能包含错误或不准确之处。原始语言版文件应视为权威来源。对于重要信息，建议使用专业人工翻译。我们对因使用本翻译而产生的任何误解或误释不承担责任。
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->
