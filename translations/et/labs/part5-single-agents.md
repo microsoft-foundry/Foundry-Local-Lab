@@ -1,538 +1,194 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Osa 5: AI-agentide loomine Agent Frameworkiga
+# Osa 5&#58; AI&#45;agentide loomine Agent Frameworkiga
 
-> **Eesmärk:** Ehita oma esimene AI-agent, kellel on püsivad juhised ja määratletud isiksus, mida juhib kohalik mudel Foundry Locali kaudu.
+> **Eesmärk:** Loo juhiste ja määratletud rolliga agent, mida käitab kohalik Foundry Locali mudel&#46;
 
-## Mis on AI-agent?
+## Mis on AI&#45;agent?
 
-AI-agent kombineerib keelemudeli **süsteemi juhistega**, mis määravad selle käitumise, isiksuse ja piirangud. Erinevalt ühest vestluskompleti päringust pakub agent:
+3&#46; osas saatsid mudelile viiba&#46; Agent lisab mudeli ümber juhised ja võimaluse ülesandeid täita&#58; näiteks võid paluda tal tegutseda abivalmi koodiülevaatajana&#46; Mõned agendid saavad kasutada ka tööriistu või säilitada vestluse ajalugu, kuid need võimalused tuleb seadistada; sõna „agent” ei taga neid&#46;
 
-- **Isiksus** – järjepidev identiteet („Sa oled abivalmis koodi ülevaataja“)
-- **Mälu** – vestluse ajalugu mitme sammuna
-- **Spetsialiseerumine** – fookustatud käitumine hästi koostatud juhiste põhjal
+Selles laboris käivitad agendi, muudad selle rolli ja uurid, kuidas voorude vahel konteksti edasi kanda&#46; Vastuse loob endiselt mudel, seega kontrolli olulisi tulemusi&#46;
 
-![ChatAgent Pattern](../../../translated_images/et/part5-agent-pattern.36289d1421169525.webp)
-
----
+![ChatAgenti muster](../../../translated_images/et/part5-agent-pattern.36289d1421169525.webp)
 
 ## Microsoft Agent Framework
 
-**Microsoft Agent Framework** (AGF) pakub standardset agendi abstraktsiooni, mis töötab erinevate mudeli tagaosadega. Selles töötoas kasutame seda koos Foundry Localiga, et kõik jookseks sinu arvutis – pilve pole vaja.
+[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) pakub agentide abstraktsioone eri mudelipakkujate jaoks&#46; Python kasutab Foundry Locali integratsiooni&#46; C# pakendab üldise OpenAI&#45;ga ühilduva vestlusklienti, mis on suunatud kohalikule teenusele; raamistiku [Foundry Locali integratsioonijuhend](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) ei loetle praegu natiivset &#46;NET&#45;i pakkujat&#46; JavaScripti näide rakendab selle asemel väikese **käsitsi kirjutatud** `ChatAgent` ümbrise OpenAI kliendi ümber; see pole Agent Frameworki integratsioon&#46;
 
-| Kontseptsioon | Kirjeldus |
-|---------------|-----------|
-| `FoundryLocalClient` | Python: haldab teenuse käivitust, mudeli allalaadimist/laadimist ja loob agente |
-| `client.as_agent()` | Python: loob Foundry Local kliendist agendi |
-| `AsAIAgent()` | C#: laiendusmeetod `ChatClient`-il – loob `AIAgenti` |
-| `instructions` | Süsteemipõhine prompt, mis kujundab agendi käitumist |
-| `name` | Inimloetav silt, kasulik mitme agendi olukordades |
-| `agent.run(prompt)` / `RunAsync()` | Saadab kasutaja sõnumi ja tagastab agendi vastuse |
-
-> **Märkus:** Agent Frameworkil on Python ja .NET SDK. JavaScripti jaoks realiseerime kergekaalulise `ChatAgent` klassi, mis järgib sama mustrit, kasutades OpenAI SDK-d otse.
+| Mõiste | Selles töötoas |
+|---------|------------------|
+| Klient | Ühendab agendi kohaliku mudeliga&#46; |
+| Juhised | Kirjeldavad rolli ja soovitud käitumist&#46; |
+| Käivitamine | Saadab ülesande ja saab vastuse&#46; |
+| Seanss või ajalugu | Kannab varasemad voorud edasi, kui seda selgesõnaliselt uuesti kasutatakse&#46; |
 
 ---
 
 ## Harjutused
 
-### Harjutus 1 – Tutvu agendi mustriga
+### Harjutus 1 – agendi mustri mõistmine
 
-Enne koodi kirjutamist õpi tundma agendi põhikomponente:
+Agent ühendab mudelikliendi juhiste ja käivitamisega&#46; Juhised erinevad kasutaja sõnumist&#58; need kirjeldavad agendi püsivat rolli, samal ajal kui kasutaja sõnum annab talle ülesande selleks käivituseks&#46;
 
-1. **Mudeli klient** – ühendub Foundry Locali OpenAI-ga ühilduva API-ga
-2. **Süsteemi juhised** – „isiksuse“ prompt
-3. **Töötsükkel** – saada kasutaja sisend, saada väljund
+Mõtle koodiülevaataja peale&#46; Selle juhised võivad paluda konstruktiivset tagasisidet; kasutaja sõnum annab ülevaatamiseks koodi&#46; Kuidas võiks vastus muutuda, kui juhised paluksid selle asemel lühikest kokkuvõtet?
 
-> **Mõtle:** Kuidas erinevad süsteemi juhised tavalisest kasutaja sõnumist? Mis juhtub, kui neid muuta?
+### Harjutus 2 – ühe agendi näite käivitamine
 
----
-
-### Harjutus 2 – Käivita ühe agendi näide
+Vali üks keel&#46; Esimesel käivitamisel võidakse alla laadida mudel ja käituskeskkonna pakkujad, seega varu aega ja kettaruumi&#46; Näidetes kasutatakse eri aliaseid&#58; Python kasutab `phi-4-mini`; JavaScript ja C# kasutavad `phi-3.5-mini`&#46; Kui alias pole saadaval, vali ühilduv vestlusmudel siit&#58; `foundry model list`.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Eeltingimused:**
-```bash
+Kasuta Python 3&#46;11–3&#46;14&#46; Seadista töötoa keskkond hoidla juurkaustast&#58;
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Käivita:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
 
-**Koodi selgitus** (`python/foundry-local-with-agf.py`):
+macOS&#45;is või Linuxis&#58;
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    alias = "phi-4-mini"
-
-    # FoundryLocalClient haldab teenuse käivitamist, mudeli allalaadimist ja laadimist
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # Loo agent süsteemi juhistega
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # Mitte-voogedastus: saada täielik vastus korraga
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # Voogedastus: saada tulemused kohe, kui need genereeritakse
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
 
-**Olulised punktid:**
-- `FoundryLocalClient(model_id=alias)` haldab teenuse käivitust, allalaadimist ja mudeli laadimist ühes sammus
-- `client.as_agent()` loob agendi süsteemi juhiste ja nimega
-- `agent.run()` toetab nii voogedastamata kui ka voogedastavat režiimi
-- Paigalda käsuga `pip install agent-framework-foundry-local --pre`
+Vaata [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py)&#46; See impordib `Agent` moodulist `agent_framework` ja `FoundryLocalClient` moodulist `agent_framework.foundry`, loob `FoundryLocalClient(model=alias)`ning annab selle edasi `Agent(client=client, ...)`&#46; See prindib `result.text`, seejärel kasutab `agent.run(..., stream=True)` voogvastuse jaoks&#46; Klient valmistab ette mudeli ja kohaliku HTTP&#45;teenuse; näidis sulgeb väljumisel kliendi ja halduri&#46; Vaata [ametlikku Foundry Locali integratsiooni](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Eeltingimused:**
 ```bash
 cd javascript
 npm install
-```
-
-**Käivita:**
-```bash
 node foundry-local-with-agent.mjs
 ```
 
-**Koodi selgitus** (`javascript/foundry-local-with-agent.mjs`):
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // Säilita vestluse ajalugu mitmekäiguliste suhtluste jaoks
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-
-**Olulised punktid:**
-- JavaScript ehitab oma `ChatAgent` klassi, mis peegeldab Python AGF mustrit
-- `this.history` salvestab vestlusmängud mitme sammu toe jaoks
-- Selge `startWebService()` → vahemälu kontroll → `model.download()` → `model.load()` annab täieliku nähtavuse
+Kasuta Node&#46;js 22 või uuemat&#46; Vaata [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` tagastab halduri, mis käivitab veebiteenuse&#46; Näidis laadib mudeli ja loob OpenAI kliendi, kasutades leitud URL&#45;i koos `/v1`&#46; Selle enda `ChatAgent` saadab juhised, salvestatud ajaloo ja kasutaja sõnumi; see salvestab iga vooru mälusisesesse massiivi&#46;
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Eeltingimused:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Käivita:**
-```bash
 dotnet run agent
 ```
 
-**Koodi selgitus** (`csharp/SingleAgent.cs`):
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-
-**Olulised punktid:**
-- `AsAIAgent()` on laiendusmeetod `Microsoft.Agents.AI.OpenAI`-st – kohustuslikku `ChatAgent` klassi ei ole vaja
-- `RunAsync()` tagastab täieliku vastuse; `RunStreamingAsync()` voogedastab tokkeni kaupa
-- Paigalda käsuga `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3`
+Vaata [`SingleAgent.cs`](../../../csharp/SingleAgent.cs)&#46; Näidis valmistab ette käituskeskkonna pakkujad ja mudeli, käivitab kohaliku teenuse ning loob OpenAI `ChatClient` kliendi, mis osutab leitud URL&#45;ile&#46; `AsAIAgent()` pakendab selle kliendi Agent Frameworki agendiks `AIAgent`. `RunAsync()` tagastab vastuse; `RunStreamingAsync()` väljastab uuendusi&#46; Projekt on suunatud &#46;NET 10&#45;le ja viitab versioonile `Microsoft.Agents.AI.OpenAI` 1&#46;28&#46;0&#46; Uuemate versioonide puhul vaata [Agent Frameworki väljalaskemärkmeid](https://github.com/microsoft/agent-framework/releases) ja [ametlikku OpenAI integratsiooni](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**Oodatav tulemus:** Python ja C# prindivad täieliku nalja ja voogvastuse&#46; JavaScripti näide prindib ühe täieliku vastuse&#46; Sõnastus varieerub mudeli ja käivituse järgi&#46;
 
-### Harjutus 3 – Muuda isiksust
+> **Tõrkeotsing:** Kui mudelit ei leita või see ei laadi, kontrolli saadaolevaid aliaseid ja riistvara osades 1–2&#46; Kontrolli valitud projekti manifestist sõltuvuste versioone, mitte ära sega näiteid vanematest SDK&#45;dest&#46;
 
-Muuda agendi `instructions` teksti, et luua eri isiksusi. Proovi igaüht ja jälgi, kuidas väljund muutub:
+### Harjutus 3 – rolli muutmine
 
-| Isiksus | Juhised |
-|---------|---------|
-| Koodi ülevaataja | `"Sa oled asjatundlik koodi ülevaataja. Anna konstruktiivset tagasisidet, keskendudes loetavusele, jõudlusele ja korrektsusele."` |
-| Reisijuht | `"Sa oled sõbralik reisijuht. Anna isikupärastatud soovitusi sihtkohtade, tegevuste ja kohaliku köögi kohta."` |
-| Sokratiline juhendaja | `"Sa oled sokratiline juhendaja. Ära anna otseseid vastuseid – juhenda õpilast mõtlemapanevate küsimustega."` |
-| Tehniline kirjanik | `"Sa oled tehniline kirjanik. Selgita kontseptsioone selgelt ja lühidalt. Kasuta näiteid. Väldi žargooni."` |
+Juhised aitavad agendi vastust kujundada&#46; Proovi üht järgmistest rollidest, asendades `instructions` teksti enda valitud näites&#58;
 
-**Proovi:**
-1. Vali tabelist isiksus
-2. Asenda koodis `instructions` string
-3. Kohanda kasutaja prompt vastavalt (nt palu koodi ülevaatajal funktsiooni hinnata)
-4. Käivita näide uuesti ja võrdle väljundit
+| Roll | Juhiste näide |
+|---------|----------------------|
+| Koodiülevaataja | „Anna konstruktiivset tagasisidet loetavuse ja korrektsuse kohta&#46;” |
+| Reisijuht | „Paku külastajale tegevusi ja selgita lühidalt iga valikut&#46;” |
+| Sokraatiline juhendaja | „Juhenda õppijat küsimustega, selle asemel et kohe vastust anda&#46;” |
+| Tehniline kirjutaja | „Selgita tehnilisi ideid selgelt ja lisa lühike näide&#46;” |
 
-> **Nipp:** Agendi kvaliteet sõltub tugevalt juhistest. Konkreetsed ja hästi organiseeritud juhised annavad paremaid tulemusi kui udused.
+1. Muuda kasutaja viip rolliga sobivaks&#46;
+2. Käivita näide uuesti ja võrdle vastust algsega&#46;
+3. Muuda juhised täpsemaks ja proovi veel kord&#46;
 
----
+**Oodatav tulemus:** Vastus peaks peegeldama uut rolli, kuigi juhis ei taga õiget ega nõuetele vastavat väljundit&#46;
 
-### Harjutus 4 – Lisa mitme sammu vestlus
+### Harjutus 4 – konteksti edasi kandmine voorude vahel
 
-Laienda näidet, et toetada mitmes sammudes vestlust, võimaldades sõbralikku dialoogi agendiga.
+Agendi juhised ei tähenda automaatselt, et eraldi kutsed jagavad vestlust&#46; Üks **seanss** säilitab vestluse konteksti; kasuta seda mõlema kutse puhul uuesti&#46; Töötoa Pythoni ja C# ühe agendi näidised ei edasta jagatud seanssi, seega ei tohiks nende kahte kutset esitada mälu demonstreerimisena&#46; Selle harjutuse jaoks muuda enne kutsete asendamist agendi juhised kujule „Sa oled abivalmis assistent”&#46;
 
-<details>
-<summary><strong>🐍 Python – mitmesammu tsükkel</strong></summary>
+Pythoni näites lisa pärast `agent`loomist asenda mittevoogedastuse ja voogedastuse näidisplokid osas `try` järgmisega&#58;
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+C# näites lisa pärast `joker`loomist asenda kood alates `var prompt` kuni voogväljundini järgmisega&#58;
 
-<details>
-<summary><strong>📦 JavaScript – mitmesammu tsükkel</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+Need on täiendused olemasolevate näidismeetodite sees, mitte eraldiseisvad failid&#46; JavaScripti ühe agendi näide säilitab juba `this.history`&#46; Asenda selle olemasolev `agent.run()` väljakutse ja printimiskäsk enne puhastamist järgmisega&#58;
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// (taaskasuta ChatAgent klassi harjutusest 2)
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+Mõlemad kutsed kasutavad sama agendi eksemplari&#46; Selle ajalugu on ainult mälus ja läheb protsessi lõppedes kaotsi&#46;
 
-<details>
-<summary><strong>💜 C# – mitmesammu tsükkel</strong></summary>
+**Oodatav tulemus:** Teine vastus võib kasutada esimeses voorus öeldud nime&#46; Kui ei kasuta, kontrolli sõnumeid või seanssi ja proovi uuesti; genereeritud vastused pole deterministlikud&#46; Vaata [Agent Frameworki vestluste ja mälu juhendit](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### Harjutus 5 – struktureeritud väljundi küsimine
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-Pane tähele, kuidas agent mäletab eelnevaid samme – esita täiendav küsimus ja näe, kuidas kontekst säilib.
-
----
-
-### Harjutus 5 – Struktureeritud väljund
-
-Juhenda agenti vastama alati kindlas vormingus (nt JSON) ja parsi tulemus:
-
-<details>
-<summary><strong>🐍 Python – JSON väljund</strong></summary>
+Palu agendil tagastada JSON&#45;objekt, millel on `sentiment` ja `summary` väljad lühikese lause jaoks&#46; Järgnev Pythoni harjutus põhineb olemasoleval ühe agendi näitel&#58; lisa `import json` selle importide lähedale, muuda agendi juhised kujule `Return only JSON with string fields sentiment and summary.`ja asenda näidiskutsed osas `try` järgmisega&#58;
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+JavaScriptis või C#rakenda juhistele sama muudatus ning kasuta näite tagastatud teksti koos `JSON.parse` või `System.Text.Json.JsonDocument.Parse`vastavalt&#46; Käsitle parsimisvigu ja kontrolli enne kasutamist, et mõlemad väljad oleksid olemas ning sisaldaksid stringe&#46; Käivita näide mitu korda ja võrdle valideerimise ebaõnnestumisel töötlemata vastuseid&#46;
 
-<details>
-<summary><strong>💜 C# – JSON väljund</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **Märkus:** Väikesed kohalikud mudelid ei pruugi alati genereerida täiuslikult kehtivat JSON-i. Usaldusväärsuse parandamiseks lisa juhistesse näide ja ole formatiivsel juhul väga täpne.
+**Oodatav tulemus:** Võid saada kasuliku JSON&#45;objekti, kuid ainult juhised ei sunni skeemi järgima ega taga kehtivat vastust&#46; Ära kunagi käsitle mudeli enda raporteeritud kindlust kalibreeritud tõenäosusena&#46; Toetatud struktureeritud väljundi võimaluste kohta vaata [Agent Frameworki struktureeritud väljundi juhendit](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
-## Peamised õppetunnid
+## Peamised järeldused
 
-| Kontseptsioon | Mida õppisid |
-|---------------|--------------|
-| Agent vs. tavaline LLM-kõne | Agent ühendab mudeli juhiste ja mäluga |
-| Süsteemi juhised | Olulisim kang reguleerimaks agendi käitumist |
-| Mitme sammu vestlus | Agendid võivad kanda konteksti üle mitme kasutajapäringu |
-| Struktureeritud väljund | Juhised võivad sundida väljundit vormindama (JSON, markdown jms) |
-| Kohalik täitmine | Kõik jookseb seadmes Foundry Locali kaudu – pilve pole vaja |
-
----
+| Mõiste | Mida õppisid |
+|---------|-----------------|
+| Roll | Juhised suunavad käitumist, kuid ei taga seda&#46; |
+| Raamistik ja kohandatud kood | Python ja C# kasutavad Agent Frameworki; JavaScript rakendab oma ümbrise&#46; |
+| Vestlus | Konteksti edasi kandmiseks kasuta sama seanssi uuesti või säilita ajalugu selgesõnaliselt&#46; |
+| Struktureeritud väljund | Parsi ja valideeri mudeli väljundit ka siis, kui küsitakse JSON&#45;i&#46; |
+| Kohalik käitamine | Foundry Local käitab mudelit seadmes; algsed allalaadimised vajavad internetiühendust&#46; |
 
 ## Järgmised sammud
 
-Järgmises osas **[Osa 6: Mitme agendi töövood](part6-multi-agent-workflows.md)** ühendad mitu agenti koordineeritud torujuhtmeks, kus igaühel on spetsiaalne roll.
+Jätka [Osa 6&#58; mitme agendiga töövood](part6-multi-agent-workflows.md) spetsialiseeritud agentide ühendamiseks töövoogu&#46;
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Lahtiütlus**:
+See dokument on tõlgitud kasutades AI tõlketeenust [Co-op Translator](https://github.com/Azure/co-op-translator). Kuigi me püüdleme täpsuse poole, palun pange tähele, et automatiseeritud tõlgetes võib esineda vigu või ebatäpsusi. Originaaldokument selle emakeeles tuleks pidada autoriteetseks allikaks. Olulise teabe puhul soovitatakse kasutada professionaalset inimtõlget. Me ei vastuta selle tõlkega seotud eksimustest või valesti mõistmistest.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

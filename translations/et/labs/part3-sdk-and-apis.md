@@ -1,70 +1,67 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Osa 3: Foundry Local SDK kasutamine koos OpenAI-ga
+# 3&#46; osa&#58; Foundry Locali SDK kasutamine OpenAI&#45;ga
+
+> **Eesmärk:** Loo ühendus kohaliku mudeliga ja jälgi voogvastust&#46;
 
 ## Ülevaade
 
-Esimeses osas kasutasite Foundry Local CLI-d mudelite interaktiivseks käivitamiseks. Teises osas uurisite põhjalikult SDK API pindu. Nüüd õpite, kuidas **integreerida Foundry Local oma rakendustesse** kasutades SDK-d ja OpenAI-ga ühilduvat API-d.
+2&#46; osas tutvusid sellega, kuidas Foundry Locali SDK mudeli ette valmistab&#46; Selles laboris esitad sellele küsimuse natiivse seansi või OpenAI&#45;ga ühilduva kliendi kaudu&#46;
 
-Foundry Local pakub SDK-sid kolmele keelele. Valige endale sobivaim - kontseptsioonid on kõigis kolmes keeles identsed.
+SDK haldab **juhtkihti**: &#58; mudeli leidmist, allalaadimist ja laadimist&#46; **Andmekihi**, jaoks saab OpenAI klient saata vestluspäringu valikulisele kohalikule veebiteenusele, samas kui natiivne seanss töötab protsessisiseselt&#46; Vali Python, JavaScript või C#.
 
-## Õppe eesmärgid
+![SDK arhitektuur](../../../translated_images/et/part3-sdk-architecture.9925e51f20a277e5.webp)
 
-Selle töötoa lõpuks oskate:
+## Õpieesmärgid
 
-- Paigaldada Foundry Local SDK oma keele jaoks (Python, JavaScript või C#)
-- Algatada `FoundryLocalManager`, et käivitada teenus, kontrollida vahemälu, alla laadida ja laadida mudel
-- Ühenduda kohalikust mudelist OpenAI SDK abil
-- Saata vestluse täiendusi ja töödelda voo vastuseid
-- Mõista dünaamilist pordi arhitektuuri
+Labori lõpuks oskad&#58;
+
+- mudeli Foundry Locali SDK&#45;ga ette valmistada&#46;
+- kirjeldada valikulist veebiteenust ja selle kohalikku URL&#45;i&#46;
+- saata vestluse lõpetamise päringu natiivse seansi või OpenAI SDK kliendi abil&#46;
+- selgitada, mille poolest voogedastus erineb tervikliku vastuse saamisest&#46;
+- võrrelda protsessisisest natiivset vestlust OpenAI&#45;ga ühilduva HTTP&#45;ga&#46;
 
 ---
 
 ## Eeltingimused
 
-Lõpetage esmalt [Osa 1: Tutvumine Foundry Localiga](part1-getting-started.md) ja [Osa 2: Foundry Local SDK põhjalik juhend](part2-foundry-local-sdk.md).
+Läbi [1&#46; osa](part1-getting-started.md) ja [2&#46; osa](part2-foundry-local-sdk.md)&#46; Paigalda valitud raja jaoks Python 3&#46;11–3&#46;14, Node&#46;js 22 või uuem või &#46;NET 10 SDK&#46; Pythoni versioonivahemik sobib ka töötoa nõuetes oleva Agent Frameworki sõltuvusega&#46;
 
-Paigaldage **üks** järgmistest keele keskkondadest:
-- **Python 3.9+** - [python.org/downloads](https://www.python.org/downloads/)
-- **Node.js 18+** - [nodejs.org](https://nodejs.org/)
-- **.NET 9.0+** - [dot.net/download](https://dotnet.microsoft.com/download)
+C# projekt kasutab &#46;NET 10&#46; Vaata [&#46;NET&#45;i elutsüklit](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
 
----
-
-## Kontseptsioon: Kuidas SDK töötab
-
-Foundry Local SDK haldab **juhtimistasandit** (teenuse käivitamine, mudelite allalaadimine), samal ajal kui OpenAI SDK tegeleb **andmetasandiga** (käsu saatmine, vastuse saamine).
-
-![SDK Architecture](../../../translated_images/et/part3-sdk-architecture.9925e51f20a277e5.webp)
+Esimeseks pakettide ja mudelite allalaadimiseks on vaja internetiühendust&#46; Mudelite saadavus ja riistvaratugi on erinevad; kasuta `foundry model list` et näha sinu seadmes saadaval olevaid aliaseid&#46;
 
 ---
 
-## Töötoa harjutused
+## Laboriülesanded
 
-### Harjutus 1: Seadista oma keskkond
+### Harjutus 1&#58; keskkonna seadistamine
+
+Kasuta valitud näidisega kaasas olevat sõltuvuste manifesti&#46; Nii püsivad paigaldatud API ja näidis omavahel kooskõlas, selle asemel et eri SDK põlvkondi segada&#46;
 
 <details>
 <summary><b>🐍 Python</b></summary>
 
-```bash
+Loo ja aktiveeri hoidla juurkaustas virtuaalkeskkond&#58;
+
+```powershell
 cd python
-python -m venv venv
-
-# Aktiveeri virtuaalne keskkond:
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# Windows (Käsurida):
-venv\Scripts\activate.bat
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-Fail `requirements.txt` paigaldab:
-- `foundry-local-sdk` - Foundry Local SDK (imporditakse kui `foundry_local`)
-- `openai` - OpenAI Python SDK
-- `agent-framework` - Microsoft Agent Framework (kasutatakse hilisemates osades)
+macOS&#45;is või Linuxis&#58;
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Praeguse Foundry paketi nimi on `foundry-local-sdk`, see imporditakse nime all `foundry_local_sdk`; `openai` pakett pakub klienti&#46; Vanad `foundry_local` import ja `FoundryLocalManager(alias)` bootstrap on aegunud API&#45;d&#46; Vaata [migratsioonijuhendit](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -76,9 +73,7 @@ cd javascript
 npm install
 ```
 
-Fail `package.json` paigaldab:
-- `foundry-local-sdk` - Foundry Local SDK
-- `openai` - OpenAI Node.js SDK
+Projekt paigaldab paketid `foundry-local-sdk` ja `openai`&#46; Selle `package.json` määrab SDK versiooni&#58; kontrolli seda enne mõne teise versiooni näite kasutamist&#46;
 
 </details>
 
@@ -91,443 +86,108 @@ dotnet restore
 dotnet build
 ```
 
-Fail `csharp.csproj` kasutab:
-- `Microsoft.AI.Foundry.Local` - Foundry Local SDK (NuGet)
-- `OpenAI` - OpenAI C# SDK (NuGet)
-
-> **Projekti ülesehitus:** C# projektis on `Program.cs` käsurea marsruuter, mis suunab eraldi näidiste failidesse. Käivitage selle osa jaoks `dotnet run chat` (või ainult `dotnet run`). Teistes osades kasutage `dotnet run rag`, `dotnet run agent` ja `dotnet run multi`.
+Projekt kasutab Foundry Locali ja OpenAI NuGeti pakette&#46; Uue projekti puhul kasuta [praegust SDK projekti konfiguratsiooni](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) ja selle platvormipõhiseid käitusaja pakkuja juhiseid&#46; Vanad projektifailid, mis viitavad paketile `0.9.x` WinML, on aegunud; ära kasuta nende seadeid koos praeguste SDK juhistega ilma neid migreerimata&#46;
 
 </details>
 
----
+### Harjutus 2&#58; voogedastusega vestluse lõpetamise päringu käivitamine
 
-### Harjutus 2: Lihtne vestluse lõpuleviimine
+Ava oma raja täielik näidis ja jälgi enne selle käivitamist järgmisi samme&#58;
 
-Avage oma keele põhivestluse näide ja uurige koodi. Iga skript järgib sama kolmetapilist mustrit:
-
-1. **Teenuse alustamine** - `FoundryLocalManager` käivitab Foundry Local runtime'i
-2. **Mudelil allalaadimine ja laadimine** - kontrollige vahemälu, laadige vajadusel alla, seejärel laadige mällu
-3. **Loo OpenAI klient** - ühenduge kohaliku lõpp-punktiga ja saatke voogesitusega vestluse täiendusi
+1. **Lähtesta haldur** ja hangi kataloogist mudel aliase järgi&#46;
+2. **Laadi mudel alla ja laadi see sisse** nii et see oleks järelduste tegemiseks valmis&#46;
+3. **Vali päringu tee:** Python ja C# kasutavad kohalikku veebiteenust ja OpenAI klienti&#46; JavaScript loob natiivse `ChatSession`seansi, seega ei käivita see veebiteenust&#46;
+4. **Saada vestluse lõpetamise päring** laaditud mudeli abil&#46; Prindi iga tekstiplokk selle saabumisel ja seejärel korista ressursid&#46;
 
 <details>
 <summary><b>🐍 Python - <code>python/foundry-local.py</code></b></summary>
 
-```python
-import sys
-import openai
-from foundry_local import FoundryLocalManager
+Loe fail läbi [`foundry-local.py`](../../../python/foundry-local.py), seejärel käivita see kataloogist `python` &#58;
 
-alias = "phi-3.5-mini"
-
-# Samm 1: Loo FoundryLocalManager ja alusta teenust
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Samm 2: Kontrolli, kas mudel on juba alla laetud
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(alias)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if is_cached:
-    print(f"Model already downloaded: {alias}")
-else:
-    print(f"Downloading model: {alias} (this may take several minutes)...")
-    manager.download_model(alias)
-    print(f"Download complete: {alias}")
-
-# Samm 3: Laadi mudel mällu
-print(f"Loading model: {alias}...")
-manager.load_model(alias)
-
-# Loo OpenAI klient, mis suunab kohalikule Foundry teenusele
-client = openai.OpenAI(
-    base_url=manager.endpoint,   # Dünaamiline port - ära iial jäta fikseeritud väärtust!
-    api_key=manager.api_key
-)
-
-# Genereeri voogedastus vestluse lõpetamiseks
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-**Käivita:**
 ```bash
 python foundry-local.py
 ```
+
+Otsi kohti `Configuration`, `FoundryLocalManager.initialize`, `manager.catalog.get_model`, ja `model.download()` / `model.load()`&#46; Pärast `manager.start_web_service()`arvutab näidis OpenAI baasaadressi väärtuse `manager.urls[0]`põhjal&#46; API võti on selle kohaliku lõpp&#45;punkti jaoks kohatäide&#46;
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript - <code>javascript/foundry-local.mjs</code></b></summary>
 
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
+Loe fail läbi [`foundry-local.mjs`](../../../javascript/foundry-local.mjs), seejärel käivita see kataloogist `javascript` &#58;
 
-const alias = "phi-3.5-mini";
-
-// Samm 1: Käivita Foundry kohalik teenus
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Samm 2: Kontrolli, kas mudel on juba alla laaditud
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (model.isCached) {
-  console.log(`Model already downloaded: ${alias}`);
-} else {
-  console.log(`Downloading model: ${alias} (this may take several minutes)...`);
-  await model.download();
-  console.log(`Download complete: ${alias}`);
-}
-
-// Samm 3: Laadi mudel mällu
-console.log(`Loading model: ${alias}...`);
-await model.load();
-console.log(`Model loaded: ${model.id}`);
-
-// Loo OpenAI klient, mis on suunatud kohalikule Foundry teenusele
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",   // Dünaamiline port - ärge kunagi koodis kindlaks määrake!
-  apiKey: "foundry-local",
-});
-
-// Genereeri voogedastusega vestluse täiendamist
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-**Käivita:**
 ```bash
 node foundry-local.mjs
 ```
+
+Haldur on funktsiooni `FoundryLocalManager.create()`tagastusväärtus&#46; Näidis hangib ja laadib mudeli funktsiooni `manager.catalog`kaudu ning loob seejärel `ChatSession` ja `Request`objekti&#46; Selle `for await` tsükkel prindib tekstielemendid funktsioonist `processStreamingRequest()`&#46; Seanss, mudel ja haldur puhastatakse funktsioonis `finally`.
 
 </details>
 
 <details>
 <summary><b>💜 C# - <code>csharp/BasicChat.cs</code></b></summary>
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
+Loe fail läbi [`BasicChat.cs`](../../../csharp/BasicChat.cs)&#46; Hoidla marsruuter käivitab selle näidise kataloogist `csharp` &#58;
 
-var alias = "phi-3.5-mini";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// Step 3: Check if the model is already downloaded
-var isCached = await model.IsCachedAsync(default);
-
-if (isCached)
-{
-    Console.WriteLine($"Model already downloaded: {alias}");
-}
-else
-{
-    Console.WriteLine($"Downloading model: {alias} (this may take several minutes)...");
-    await model.DownloadAsync(null, default);
-    Console.WriteLine($"Download complete: {alias}");
-}
-
-// Step 4: Load the model into memory
-Console.WriteLine($"Loading model: {alias}...");
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-Console.WriteLine($"Endpoint: {manager.Urls[0]}");
-
-// Create OpenAI client pointing to the LOCAL Foundry service
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")  // Dynamic port - never hardcode!
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Stream a chat completion
-var completionUpdates = chatClient.CompleteChatStreaming("What is the golden ratio?");
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-**Käivita:**
 ```bash
 dotnet run chat
 ```
 
+Järgi samme `CreateAsync`, kataloogiotsingu, allalaadimise ja laadimise ning seejärel OpenAI `ChatClient` väljakutse jaoks&#46; Teise praeguse näite leiad [ametlikust C# veebiserveri näidisest](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server).
+
 </details>
+
+Peaksid nägema vastust küsimusele kuldlõike kohta&#46; Täpne sõnastus on erinev&#46; Esimesel käivitamisel võib mudeli või käitusaja pakkujate allalaadimine aega võtta; kui alias pole saadaval, vali kataloogist mõni teine vestlusmudel&#46;
+
+> **Tõrkeotsing:** Kui OpenAI klient ei saa ühendust luua, kontrolli, kas veebiteenus käivitati enne URL&#45;i lugemist ja kas klient kasutab seda URL&#45;i koos `/v1`&#45;ga&#46; Ära asenda seda oletusliku pordinumbriga&#46; Praeguste seadistus&#45; ja pakkuja registreerimise juhiste saamiseks võrdle neid [ametlike integratsiooninäidetega](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
+
+Windowsis, kui Pythoni ümbersuunatud väljundi korral tekib viga `UnicodeEncodeError`, määra enne näidise käivitamist PowerShellis `$env:PYTHONIOENCODING = "utf-8"` &#46; Mudeli vastused võivad sisaldada märke, mida terminali vaikekodeering ei toeta&#46;
+
+### Harjutus 3&#58; katseta viipadega
+
+Kui näidis töötab, muuda korraga üht asja ja võrdle tulemusi&#58;
+
+1. Muuda kasutaja küsimust&#46; Millist teavet mudel sellele vastamiseks vajab?
+2. Lisa süsteemiteade, mis kirjeldab assistendi rolli, ja jäta kasutaja küsimus samaks&#46;
+3. Proovi voogedastuseta lõpetamist&#58; klient tagastab tervikliku vastuse, selle asemel et printida saabuvaid tekstiplokke&#46; Järgi keele ja paigaldatud SDK [integratsioonijuhendit](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) &#46;
+4. Muuda alias mõneks teiseks saadaolevaks vestlusmudeliks&#46; Võrdle vastamise kiirust ja kvaliteeti, mitte ainult allalaadimise mahtu&#46;
+
+Alias on kataloogiotsinguks kasutatav lühinimi; `model.id` tähistab valitud varianti&#46; HTTP&#45;kliendid kasutavad seda ID&#45;d oma päringutes, samas kui JavaScripti natiivne seanss luuakse mudeliobjekti põhjal&#46;
+
+### Harjutus 4&#58; proovi natiivset vestlust
+
+Ülaltoodud Pythoni ja C# näited kasutavad kohalikku HTTP&#45;lõpp&#45;punkti&#46; JavaScripti näide kasutab natiivset vestlust, mis töötab protsessisiseselt ega nõua selle lõpp&#45;punkti käivitamist&#46; See on kasulik siis, kui rakendus ei vaja välist HTTP&#45;klienti&#46;
+
+API&#45;d erinevad SDK põlvkonniti&#46; JavaScripti pakett 2&#46;5&#46;0 toetab `ChatSession`; selle vanem otsene `ChatClient` on aegunud&#46; Juhend [natiivse vestluse kohta](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) näitab natiivseid seansse&#46; Kasuta valitud API&#45;le vastavat täielikku näidet ja sõltuvuste versioone&#46;
 
 ---
 
-### Harjutus 3: Eksperimenteerimine promptidega
+## Peamised õppetunnid
 
-Kui teie põhinäide töötab, proovige koodi muuta:
+| Mõiste | Mida õppisid |
+|---------|------------------|
+| Juhtkiht | Foundry Local valmistab mudeli ette ja haldab seda&#46; |
+| Andmekiht | Järelduste klient saadab viiba ja saab vastuse&#46; |
+| Dünaamiline lõpp&#45;punkt | Loe teenuse URL pärast käivitamist ja kasuta seda koos `/v1`. |
+| Voogedastus | Vastus saabub ühe tervikliku sõnumi asemel osadena&#46; |
+| Ühilduvus | Foundry Local toetab OpenAI&#45;ga ühilduvaid liideseid; üksikud funktsioonid ja mudelid võivad erineda&#46; |
+| Natiivne vestlus | Protsessisisene järelduste tegemine on kohaliku HTTP&#45;kliendi alternatiiv&#46; |
 
-1. **Muuda kasutaja sõnumit** - proovi erinevaid küsimusi
-2. **Lisa süsteemiprompt** - anna mudelile isikupära
-3. **Lülita voogesitus välja** - sea `stream=False` ja prindi kogu vastus korraga
-4. **Proovi teist mudelit** - muuda alias `phi-3.5-mini` mõneks teiseks mudeliks, mis saadaval `foundry model list` käsuga
+## Ressursid
 
-<details>
-<summary><b>🐍 Python</b></summary>
-
-```python
-# Lisa süsteemi prompt - anna mudelile isikupära:
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[
-        {"role": "system", "content": "You are a pirate. Answer everything in pirate speak."},
-        {"role": "user", "content": "What is the golden ratio?"}
-    ],
-    stream=True,
-)
-
-# Või lülita voogesitus välja:
-response = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=False,
-)
-print(response.choices[0].message.content)
-```
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript</b></summary>
-
-```javascript
-// Lisa süsteemi viip - määra mudelile isik:
-const stream = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [
-    { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-    { role: "user", content: "What is the golden ratio?" },
-  ],
-  stream: true,
-});
-
-// Või lülita voogedastus välja:
-const response = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: false,
-});
-console.log(response.choices[0].message.content);
-```
-
-</details>
-
-<details>
-<summary><b>💜 C#</b></summary>
-
-```csharp
-// Add a system prompt - give the model a persona:
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a pirate. Answer everything in pirate speak."),
-        new UserChatMessage("What is the golden ratio?")
-    }
-);
-
-// Or turn off streaming:
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
----
-
-### SDK meetodite viide
-
-<details>
-<summary><b>🐍 Python SDK meetodid</b></summary>
-
-| Meetod | Eesmärk |
-|--------|---------|
-| `FoundryLocalManager()` | Loo manageri eksemplar |
-| `manager.start_service()` | Käivita Foundry Local teenus |
-| `manager.list_cached_models()` | Näita seadmesse juba alla laaditud mudeleid |
-| `manager.get_model_info(alias)` | Hangi mudeli ID ja metaandmed |
-| `manager.download_model(alias, progress_callback=fn)` | Laadi mudel alla koos valikulise edenemisfunktsiooniga |
-| `manager.load_model(alias)` | Laadi mudel mällu |
-| `manager.endpoint` | Hangi dünaamiline lõpp-punkti URL |
-| `manager.api_key` | Hangi API võti (kohalikus kasutuses kohatäitja) |
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript SDK meetodid</b></summary>
-
-| Meetod | Eesmärk |
-|--------|---------|
-| `FoundryLocalManager.create({ appName })` | Loo manageri eksemplar |
-| `FoundryLocalManager.instance` | Juurdepääs singleton managerile |
-| `await manager.startWebService()` | Käivita Foundry Local teenus |
-| `await manager.catalog.getModel(alias)` | Hangi mudel kataloogist |
-| `model.isCached` | Kontrolli, kas mudel on juba alla laaditud |
-| `await model.download()` | Laadi mudel alla |
-| `await model.load()` | Laadi mudel mällu |
-| `model.id` | Hangi mudeli ID OpenAI API kõnede jaoks |
-| `manager.urls[0] + "/v1"` | Hangi dünaamiline lõpp-punkti URL |
-| `"foundry-local"` | API võti (kohatäitja kohalikuks kasutuseks) |
-
-</details>
-
-<details>
-<summary><b>💜 C# SDK meetodid</b></summary>
-
-| Meetod | Eesmärk |
-|--------|---------|
-| `FoundryLocalManager.CreateAsync(config)` | Loo ja initsialiseeri manager |
-| `manager.StartWebServiceAsync()` | Käivita Foundry Local veebiteenus |
-| `manager.GetCatalogAsync()` | Hangi mudelikataloog |
-| `catalog.ListModelsAsync()` | Näita kõiki saadaval olevaid mudeleid |
-| `catalog.GetModelAsync(alias)` | Hangi mudel alias järgi |
-| `model.IsCachedAsync()` | Kontrolli, kas mudel on allalaaditud |
-| `model.DownloadAsync()` | Laadi mudel alla |
-| `model.LoadAsync()` | Laadi mudel mällu |
-| `manager.Urls[0]` | Hangi dünaamiline lõpp-punkti URL |
-| `new ApiKeyCredential("foundry-local")` | API võtme mandaat kohalikuks kasutuseks |
-
-</details>
-
----
-
-### Harjutus 4: Native ChatClient kasutamine (alternatiiv OpenAI SDK-le)
-
-Harjutustes 2 ja 3 kasutasite vestluse lõpuleviimiseks OpenAI SDK-d. JavaScripti ja C# SDK-d pakuvad ka **natiivset ChatClienti**, mis võimaldab OpenAI SDK täielikult välja jätta.
-
-<details>
-<summary><b>📘 JavaScript - <code>model.createChatClient()</code></b></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel(alias);
-if (!model.isCached) await model.download();
-await model.load();
-
-// OpenAI impordit pole vaja — saa klient otse mudelist
-const chatClient = model.createChatClient();
-
-// Mittevoogesituse lõpetamine
-const response = await chatClient.completeChat([
-  { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// Voogesituse lõpetamine (kasutab tagasikutsumise mustrit)
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "What is the golden ratio?" }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
-    }
-  }
-);
-console.log();
-```
-
-> **Märkus:** ChatClient'i `completeStreamingChat()` kasutab **tagasikutsumise (callback)** mustrit, mitte asünkroonset iteratorit. Sisestage teine argument funktsioonina.
-
-</details>
-
-<details>
-<summary><b>💜 C# - <code>model.GetChatClientAsync()</code></b></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// No OpenAI NuGet needed — get a client directly from the model
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it like a standard OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **Millal mida kasutada:**
-> | Lähenemine | Sobib kõige paremini |
-> |-----------|---------------------|
-> | OpenAI SDK | Täielik parameetrite kontroll, tootmisrakendused, olemasolev OpenAI kood |
-> | Native ChatClient | Kiire prototüüpimine, vähem sõltuvusi, lihtsam seadistus |
-
----
-
-## Põhisõnumid
-
-| Kontseptsioon | Mida õppisite |
-|--------------|---------------|
-| Juhtimistasand | Foundry Local SDK haldab teenuse käivitamist ja mudelite laadimist |
-| Andmetasand | OpenAI SDK tegeleb vestluste lõpuleviimise ja voo vastustega |
-| Dünaamilised pordid | Kasutage alati SDK-d lõpp-punkti leidmiseks; ärge kunagi fikseerige URL-e |
-| Mitme keele tugi | Sama koodimuster töötab Pythonis, JavaScriptis ja C#-s |
-| OpenAI ühilduvus | Täielik OpenAI API ühilduvus tähendab, et olemasolev OpenAI kood töötab minimaalsete muudatustega |
-| Natiivne ChatClient | `createChatClient()` (JS) / `GetChatClientAsync()` (C#) pakub alternatiivi OpenAI SDK-le |
-
----
+- [Praegune SDK viitematerjal](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [SDK migratsioonijuhend](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [OpenAI&#45;ga ühilduva järelduste tegemise integratsioon](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Natiivsed vestluse lõpetamised](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
 
 ## Järgmised sammud
 
-Jätkake [Osa 4: RAG-rakenduse ehitamine](part4-rag-fundamentals.md), et õppida, kuidas luua päringupõhise genereerimise pipeline, mis töötab täielikult teie seadmes.
+Jätka [4&#46; osa&#58; RAG&#45;rakenduse loomine](part4-rag-fundamentals.md) et õppida, kuidas siduda kohaliku mudeli vastused oma dokumentidega&#46;
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Lahtiütlus**:
+See dokument on tõlgitud kasutades AI tõlketeenust [Co-op Translator](https://github.com/Azure/co-op-translator). Kuigi me püüdleme täpsuse poole, palun pange tähele, et automatiseeritud tõlgetes võib esineda vigu või ebatäpsusi. Originaaldokument selle emakeeles tuleks pidada autoriteetseks allikaks. Olulise teabe puhul soovitatakse kasutada professionaalset inimtõlget. Me ei vastuta selle tõlkega seotud eksimustest või valesti mõistmistest.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

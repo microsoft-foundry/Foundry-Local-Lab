@@ -1,304 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Osa 6: Mitmeagendilised töövood
+# 6&#46; osa&#58; mitme agendiga töövood
 
-> **Eesmärk:** Ühendada mitu spetsialiseerunud agenti koordineeritud torujuhtmeteks, mis jagavad keerulisi ülesandeid koostööd tegevate agentide vahel – kõik töötab lokaalselt koos Foundry Localiga.
+> **Eesmärk:** Ühenda spetsialiseeritud agendid kohalikuks järjestikuseks töövooks ja mõista, kuidas teave nende vahel liigub&#46;
 
-## Miks mitmeagendiline?
+## Miks kasutada mitut agenti?
 
-Üks agent suudab hallata palju ülesandeid, kuid keerukad töövood vajavad **spetsialiseerumist**. Ühe agendi asemel, kes püüab uurida, kirjutada ja redigeerida samaaegselt, jagatakse töö fookustatud rollideks:
+5&#46; osas andsid ühele agendile rolli&#46; Mitme agendiga töövoog jagab suurema ülesande väiksemateks rollideks&#58; näiteks üks agent pakub välja märkmed, teine kirjutab mustandi ja kolmas vaatab selle üle&#46;
 
-![Mitmeagendiline töövoog](../../../translated_images/et/part6-multi-agent-flow.8814fb729ce55c93.webp)
+Selline eraldamine muudab iga sammu kontrollimise lihtsamaks, kuid ei taga automaatselt tulemuste täpsust&#46; Iga agent võib vigu korrata või tekitada, seega kontrolli olulisi väiteid usaldusväärsetest allikatest&#46;
+
+![Mitme agendiga töövoog](../../../translated_images/et/part6-multi-agent-flow.8814fb729ce55c93.webp)
 
 | Muster | Kirjeldus |
-|---------|-----------|
-| **Järjestikune** | Agendi A väljund läheb agendile B → Agendile C |
-| **Tagasisideahel** | Hindaja agent võib töö saata tagasi parandamiseks |
-| **Jagatud kontekst** | Kõik agentid kasutavad sama mudelit/otsapunkti, aga erinevaid juhiseid |
-| **Tüübitud väljund** | Agendid toodavad struktureeritud tulemusi (JSON) usaldusväärseks edastuseks |
+|---------|-------------|
+| Järjestikune | Ühe sammu väljundist saab järgmise sammu sisend&#46; |
+| Tagasisideahel | Hindaja tagasiside käivitab parandamise, millele kehtib peatumisreegel&#46; |
+| Ühine mudel | Agendid kasutavad sama kohalikku mudelit või lõpp&#45;punkti, kuid erinevaid juhiseid&#46; See ei jaga automaatselt nende vestlusajalugu&#46; |
+| Struktureeritud üleandmine | Valideeritud struktuur, näiteks JSON&#45;objekt, võib muuta väljundite töötlemise lihtsamaks&#46; |
 
 ---
 
 ## Harjutused
 
-### Harjutus 1 - Käivita mitmeagendiline torujuhe
+### Harjutus 1 – käivita mitme agendiga töötlusahel
 
-Töötoa hulka kuulub täielik Uurija → Kirjutaja → Toimetaja töövoog.
+Näidetes kasutatakse järjestust Uurija → Kirjutaja → Toimetaja&#46; Vali keel ja käivita kogu näide hoidla juurkataloogist&#46; Mudeli ja käivituskeskkonna pakkuja esmakordne allalaadimine võib võtta aega&#46;
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Seadistus:**
-```bash
+Python 3&#46;11–3&#46;14 korral seadista töötoa keskkond&#58;
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Käivita:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**Mis juhtub:**
-1. **Uurija** saab teema ja tagastab punktis loetavad faktid
-2. **Kirjutaja** kasutab uurimistööd ja koostatab blogipostituse (3-4 lõiku)
-3. **Toimetaja** kontrollib artikli kvaliteeti ja tagastab VASTUVÕTA või PARANDA
+macOS&#45;is või Linuxis&#58;
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+Loe [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py)&#46; See loob ühe `Agent` abil kolm Agent Frameworki objekti `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Seadistus:**
 ```bash
 cd javascript
 npm install
-```
-
-**Käivita:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**Sama kolmeetapiline torujuhe** - Uurija → Kirjutaja → Toimetaja.
+Loe [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs)&#46; See kasutab näites käsitsi loodud `ChatAgent`kolme eksemplari, mitte Microsoft Agent Frameworki&#46; Eksemplarid jagavad OpenAI klienti, mis on suunatud kohalikule teenusele; see mitme agendiga ümbris ei säilita vestlusajalugu&#46;
+
+Kasuta Node&#46;js&#45;i versiooni 22 või uuemat, nagu töötoa `package.json`.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Seadistus:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Käivita:**
-```bash
 dotnet run multi
 ```
 
-**Sama kolmeetapiline torujuhe** - Uurija → Kirjutaja → Toimetaja.
+Loe [`MultiAgent.cs`](../../../csharp/MultiAgent.cs)&#46; See kasutab `AsAIAgent()` üht kohalikku OpenAI vestlusklienti, et luua kolm Agent Frameworki agenti&#46; Projekt sihib &#46;NET 10&#45;t&#46;
 
 </details>
 
----
+**Oodatav tulemus:** Programm väljastab uurimismärkmed, mustandi ja toimetaja hinnangu&#46; Pythoni näide kasutab `phi-4-mini`; JavaScripti ja C# näited kasutavad `phi-3.5-mini`&#46; Väljund ja mudelite saadavus võivad erineda&#46; Vajaduse korral vali mõni muu saadaolev vestlusaliase nimi&#46;
 
-### Harjutus 2 - Torujuhtme anatoomia
+### Harjutus 2 – jälgi üleandmisi
 
-Õpi, kuidas agendid on defineeritud ja ühendatud:
+Leia oma näitest need kolm kutset ja jälgi andmete liikumist&#58;
 
-**1. Jagatud mudeli klient**
+1. “ **Uurija** saab teema ja koostab märkmed&#46;
+2. “ **Kirjutaja** saab need märkmed ja kirjutab artikli mustandi&#46;
+3. “ **Toimetaja** saab nii märkmed kui ka mustandi ning annab hinnangu&#46;
 
-Kõik agentid kasutavad sama Foundry Local mudelit:
+Pythonis ja JavaScriptis kasutavad üleandmised eelmise tulemuse `.text`; C# põimib tagastatud vastuseobjektid järgmisse viipa&#46; Kood kutsub iga agendi selgesõnaliselt järjest&#46; Kuigi Python ja C# kasutavad Agent Frameworki **agente**, , ei loo ükski neist kolmest näitest Agent Frameworki töövoogu&#58; järjestus on rakenduskoodi sisse käsitsi kirjutatud&#46;
 
-```python
-# Python - FoundryLocalClient haldab kõiki asju
-from agent_framework_foundry_local import FoundryLocalClient
+**Oodatav tulemus:** Oskad täpselt kindlaks teha, millise teksti iga agent saab&#46; Nendes näidetes pole uurijal veebist otsimise tööriista&#58; tema „uurimistöö” genereeritakse mudeli olemasolevate teadmiste põhjal, mitte kontrollitud tõendite alusel&#46; Toimetaja saab mustandit märkmetega võrrelda, kuid ei saa iseseisvalt kindlaks teha, kas märkmed on tõesed&#46;
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
+> **Nõuanne:** Hinnang `ACCEPT` või `REVISE` on siin lihtsalt genereeritud tekst&#46; Näited väljastavad selle, kuid ei parsita seda, proovi uuesti ega rakenda avaldamisreegleid&#46;
 
-```javascript
-// JavaScript - OpenAI SDK suunatud Foundry Locali
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
+### Harjutus 3 – lisa neljas agent
 
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
+Laienda oma valitud näite koopiat nii, et pärast toimetaja kutset lisanduks pealkirjade kirjutaja&#46; Anna sellele juhised pakkuda välja kolm erinevat pealkirja ja edasta sellele mustand&#46; Kasuta sama loomismustrit nagu olemasolevate agentide puhul&#58; Python `Agent(client=client, ...)`, JavaScript `new ChatAgent({ client, modelId: model.id, ... })`või C# `chatClient.AsAIAgent(...)`.
 
-**2. spetsialiseeritud juhised**
-
-Igal agentil on eraldi roll:
-
-| Agent | Juhised (kokkuvõte) |
-|-------|----------------------|
-| Uurija | "Esita peamised faktid, statistika ja taust. Korralda punktidena." |
-| Kirjutaja | "Kirjuta uurimistöö märkmetest köitev blogipostitus (3-4 lõiku). Ära leiuta fakte." |
-| Toimetaja | "Kontrolli selgust, grammatikat ja faktide järjepidevust. Otsus: VASTUVÕTA või PARANDA." |
-
-**3. Andmevood agentide vahel**
-
-```python
-# Samm 1 - teadlase väljund muutub kirjutaja sisendiks
-research_result = await researcher.run(f"Research: {topic}")
-
-# Samm 2 - kirjutaja väljund muutub toimetaja sisendiks
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# Samm 3 - toimetaja vaatab üle nii uurimuse kui artikli
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **Oluline tähelepanek:** Iga agent saab kogutud konteksti eelnevate agentide väljunditest. Toimetaja näeb nii algset uurimist kui ka mustandit – see võimaldab kontrollida faktide järjepidevust.
-
----
-
-### Harjutus 3 - Lisa neljas agent
-
-Laienda torujuhet uue agendiga. Vali üks:
-
-| Agent | Eesmärk | Juhised |
-|-------|---------|---------|
-| **Faktide kontrollija** | Kontrolli artikli väiteid | `"Sa kontrollid faktilisi väiteid. Iga väite puhul märgi, kas see toetub uurimismärkmetele. Tagasta JSON kontrollitud/kontrollimata üksustega."` |
-| **Pealkirjakirjutaja** | Koosta tabavad pealkirjad | `"Loo artikli jaoks 5 pealkirjavahetust. Muuda stiile: informatiivne, klikimagnet, küsimus, nimekiri, emotsionaalne."` |
-| **Sotsiaalmeedia** | Koosta reklaampostitused | `"Koosta 3 sotsiaalmeedia postitust selle artikli reklaamimiseks: üks Twitteri jaoks (280 tähemärki), üks LinkedIni jaoks (professionaalne toon), üks Instagrami jaoks (juhuslik koos emotikonisoovitustega)."` |
+Lisa vastav näide pärast toimetaja hinnangu väljastamist, kuid enne koristamist&#46; Need koodilõigud kasutavad näidetes juba loodud muutujaid; need ei ole iseseisvad programmid&#46;
 
 <details>
-<summary><strong>🐍 Python - pealkirjakirjutaja lisamine</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# Pärast redaktori nõusolekut genereeri pealkirjad
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+Hoia koodilõik olemasoleva `try` ploki sees, et klient oleks endiselt avatud&#46;
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - pealkirjakirjutaja lisamine</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# - pealkirjakirjutaja lisamine</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
----
+**Oodatav tulemus:** Uus samm väljastab mustandil põhinevad pealkirjasoovitused&#46; Olemasolevas järjestuses käivitatakse see toimetaja hinnangust olenemata&#46; Kui soovid, et see käivituks ainult heakskiidu korral, rakenda ja valideeri see otsus sõnaselgelt, selle asemel et eeldada tekstilise hinnangu usaldusväärsust&#46;
 
-### Harjutus 4 - Kujunda oma töövoog
+Võid selle asemel lisada „faktikontrollija”, kes võrdleb väiteid esitatud märkmetega&#46; Kirjelda seda kui **kooskõlakontrollijat** välja arvatud juhul, kui sellel on juurdepääs sõltumatutele ja usaldusväärsetele allikatele&#46;
 
-Kujunda mitmeagendiline torujuhe mõne teise valdkonna jaoks. Siin on ideid:
+### Harjutus 4 – kavanda töövoog
 
-| Valdkond | Agendid | Voog |
-|----------|---------|------|
-| **Koodi ülevaade** | Analüsaator → Ülevaataja → Kokkuvõtte tegija | Analüüsi koodi struktuuri → vaata üle vead → koosta kokkuvõte |
-| **Klienditugi** | Klassifikaator → Vastaja → Kvaliteedikontroll | Klasifitseeri pilet → kirjuta vastus → kontrolli kvaliteeti |
-| **Haridus** | Viktoriini koostaja → Õpilase simulaator → Hindaja | Koosta viktoriin → simuleeri vastuseid → hinda ja kommentaari järgi |
-| **Andmeanalüüs** | Tõlgendaja → Analüütik → Reporter | Tõlgenda andmepäring → analüüsi mustrid → kirjuta aruanne |
+Vali valdkond ning kirjelda iga rolli sisendeid ja väljundeid enne koodi kirjutamist&#58;
 
-**Sammud:**
-1. Määra 3+ agenti eristuvate `juhistega`
-2. Otsusta andmevoog - mida iga agent saab ja toodab?
-3. Rakenda torujuhe kasutades harjutustes 1-3 nähtud mustreid
-4. Lisa tagasisideahel, kui mõni agent peaks hindama teise tööd
+| Valdkond | Näidisjärjestus |
+|--------|------------------|
+| Koodiülevaatus | Analüüsija → Ülevaataja → Kokkuvõtte koostaja |
+| Klienditugi | Klassifitseerija → Vastaja → Kvaliteedikontrollija |
+| Haridus | Viktoriini koostaja → Vastaja → Hindaja |
+| Andmeanalüüs | Tõlgendaja → Analüütik → Raportöör |
+
+1. Määra kolm rolli ja nende juhised&#46;
+2. Otsusta, milline teave igale sammule edastatakse ja mis juhtub vastuse puudumisel&#46;
+3. Rakenda oma keele näite põhjal järjestikune versioon&#46;
+4. Soovi korral lisa parandamistsükkel, millel on maksimaalne katsete arv ja selge tulemus juhuks, kui piir saavutatakse&#46;
+
+**Oodatav tulemus:** Oskad selgitada kutsete järjekorda, iga rolli saadavat konteksti ja töövoo peatumise tingimusi&#46; Tagasisideahela lisamine on laiendus, mitte näites juba olemas olev funktsioon&#46;
 
 ---
 
 ## Orkestreerimismustrid
 
-Siin on orkestreerimismustrid, mis kehtivad mis tahes mitmeagendilise süsteemi kohta (lähemalt [Osas 7](part7-zava-creative-writer.md)):
+### Järjestikune töötlusahel
 
-### Järjestikune torujuhe
+![Järjestikune töötlusahel](../../../translated_images/et/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-![Järjestikune torujuhe](../../../translated_images/et/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
-
-Iga agent töötleb eelmise väljundit. Lihtne ja ettearvatav.
+Järjestikuses töötlusahelas käivitatakse iga etapp pärast eelmist&#46; Seda on lihtne siluda, sest saad kontrollida iga üleandmist&#46;
 
 ### Tagasisideahel
 
 ![Tagasisideahel](../../../translated_images/et/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-Hindaja agent võib käivitada eelmiste etappide uuesti täitmise. Zava Kirjutaja kasutab seda: toimetaja võib saata tagasisidet uurijale ja kirjutajale.
+Ülevaataja võib paluda uut katset&#46; Rakenda selgesõnaline otsus, katsete ülempiir ja veakäsitlus; mudeli hinnang üksi pole usaldusväärne juhtmehhanism&#46;
 
 ### Jagatud kontekst
 
 ![Jagatud kontekst](../../../translated_images/et/part6-shared-context.63704188ab4995e4.webp)
 
-Kõik agentid jagavad ühte `foundry_config` ja kasutavad sama mudelit ning otsapunkti.
+Ühine klient või mudel säästab seadistusaega, kuid ei jaga iseenesest vestlusajalugu&#46; Näited edastavad märkmed ja mustandi viipades selgesõnaliselt&#46; Suuremate töötlusahelate jaoks [Agent Frameworki järjestikune orkestreerimine](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) pakub töövoogude koostajaid; selle vestluste üleandmised erinevad käsitsi kirjutatud viipadest, seega loe juhendit, selle asemel et eeldada samasugust käitumist&#46;
 
 ---
 
-## Põhitähelepanekud
+## Põhipunktid
 
-| Kontseptsioon | Mida õppisid |
-|---------------|--------------|
-| Agendi spetsialiseerumine | Iga agent teeb ühte asja hästi, keskendunud juhistega |
-| Andmeülekanne | Ühe agendi väljund muutub järgmise sisendiks |
-| Tagasisideahelad | Hindaja võib käivitada kordusi parema kvaliteedi nimel |
-| Struktureeritud väljund | JSON-vormingus vastused võimaldavad usaldusväärset agentidevahelist suhtlust |
-| Orkestreerimine | Koordinaator juhib torujuhtme järjestust ja vigade käsitlemist |
-| Tootmismustrid | Rakendatud [Osas 7: Zava Creative Writer](part7-zava-creative-writer.md) |
+| Mõiste | Mida õppisid |
+|---------|-----------------|
+| Spetsialiseerumine | Juhised annavad igale agendile eraldi rolli&#46; |
+| Üleandmised | Rakenduskood edastab valitud väljundid järgmistele sammudele&#46; |
+| Orkestreerimine | Näited kutsuvad agente järjest; neis ei kasutata raamistiku töövoogude koostajat&#46; |
+| Kontrollimine | Genereeritud uurimistulemused ja toimetaja hinnangud vajavad sõltumatut kontrolli&#46; |
+| Tagasiside | Uuesti proovimine ja peatumistingimused tuleb selgesõnaliselt rakendada&#46; |
+
+## Ressursid
+
+- [Agent Frameworki Foundry Locali integratsioon](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [Agent Frameworki OpenAI integratsioon](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [Järjestikune orkestreerimine](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
+
+## Järgmised sammud
+
+Jätka [7&#46; osa&#58; Zava loovkirjutaja](part7-zava-creative-writer.md) et uurida suuremat mitme agendiga rakendust&#46;
 
 ---
 
-## Edasised sammud
-
-Jätka [Osasse 7: Zava Creative Writer – Capstone rakendus](part7-zava-creative-writer.md), et uurida tootmisstiilis mitmeagendilist rakendust 4 spetsialiseerunud agentiga, voogedastusega väljundiga, tootepõhja otsinguga ja tagasisideahelatega – saadaval Pythonis, JavaScriptis ja C#-s.
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Lahtiütlus**:
+See dokument on tõlgitud kasutades AI tõlketeenust [Co-op Translator](https://github.com/Azure/co-op-translator). Kuigi me püüdleme täpsuse poole, palun pange tähele, et automatiseeritud tõlgetes võib esineda vigu või ebatäpsusi. Originaaldokument selle emakeeles tuleks pidada autoriteetseks allikaks. Olulise teabe puhul soovitatakse kasutada professionaalset inimtõlget. Me ei vastuta selle tõlkega seotud eksimustest või valesti mõistmistest.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

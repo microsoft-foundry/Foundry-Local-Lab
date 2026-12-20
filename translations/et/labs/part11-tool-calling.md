@@ -1,111 +1,103 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Osa 11: Tööriistade kutsumine kohalike mudelitega
+# 11. osa: tööriistade kasutamine kohalike mudelitega
 
-> **Eesmärk:** Võimaldada sinu kohaliku mudeli kutsuda väliseid funktsioone (tööriistu), et see saaks pärida reaalajas andmeid, teha arvutusi või suhelda API-dega — kõik käivitub privaatselt sinu seadmes.
+> **Eesmärk:** Luba oma kohalikul mudelil kutsuda väliseid funktsioone (tööriistu) et see saaks hankida reaalajas andmeid, teha arvutusi või kasutada API-sid — kõik toimub privaatselt sinu seadmes.
 
-## Mis on tööriistade kutsumine?
+## Mis on tööriistade kasutamine?
 
-Tööriistade kutsumine (tuntud ka kui **funktsioonide kutsumine**) võimaldab keelemudelil taotleda sinu määratletud funktsioonide käivitamist. Selle asemel, et arvata vastust, tuvastab mudel, millal tööriist oleks abiks, ja tagastab struktuurse päringu sinu koodi täitmiseks. Sinu rakendus käivitab funktsiooni, saadab tulemuse tagasi ning mudel kaasab selle info oma lõpliku vastuse koostamisse.
+Tööriistade kasutamine (tuntud ka kui **funktsioonide kasutamine**) võimaldab keelemudelil taotleda sinu määratud funktsioonide käivitamist. Vastuse äraarvamise asemel tunneb mudel ära, millal tööriistast võiks abi olla, ja tagastab struktureeritud päringu, mille sinu kood käivitab. Sinu rakendus käivitab funktsiooni, saadab tulemuse tagasi ning mudel kasutab seda teavet oma lõplikus vastuses.
 
-![Tööriistade kutsumise voog](../../../images/tool-calling-flow.svg)
+![Tööriistade kasutamise voog](../../../images/tool-calling-flow.svg)
 
-See muster on oluline agentide ehitamiseks, kes saavad:
+See muster on vajalik selliste agentide loomiseks, kes suudavad:
 
-- **Pärida otse reaalajas andmeid** (ilmaennustus, aktsiahinnad, andmebaasi päringud)
-- **Teha täpseid arvutusi** (matemaatika, ühikute teisendused)
+- **Otsida reaalajas andmeid** (ilm, aktsiahinnad, andmebaasipäringud)
+- **Teha täpseid arvutusi** (matemaatika, ühikute teisendamine)
 - **Teha toiminguid** (saata e-kirju, luua pileteid, uuendada kirjeid)
-- **Juurdepääsu privaatsetele süsteemidele** (sise API-d, failisüsteemid)
+- **Juurdepääs privaatsetele süsteemidele** (sisemised API-d, failisüsteemid)
 
 ---
 
-## Kuidas tööriistade kutsumine toimib
+## Kuidas tööriistade kasutamine toimib
 
-Tööriistade kutsumise voog koosneb neljast etapist:
+Tööriistade kasutamise voog koosneb neljast etapist:
 
-| Etapp | Mis juhtub |
-|-------|------------|
-| **1. Määra tööriistad** | Kirjeldad saadaolevaid funktsioone JSON Schema abil — nimi, kirjeldus ja parameetrid |
-| **2. Mudel otsustab** | Mudel saab sinu sõnumi koos tööriistade definitsioonidega. Kui tööriist oleks abiks, tagastab ta `tool_calls` vastuse tekstivastuse asemel |
-| **3. Käita kohapeal** | Sinu kood analüüsib tööriista kutse, käivitab funktsiooni ja kogub tulemuse |
-| **4. Lõplik vastus** | Saadad tööriista tulemuse tagasi mudelile, kes genereerib lõpliku vastuse |
+| Etapp | Mis toimub |
+|-------|-------------|
+| **1. Tööriistade määratlemine** | Kirjeldad saadaolevaid funktsioone JSON Schema abil — nimi, kirjeldus ja parameetrid |
+| **2. Mudel teeb otsuse** | Mudel saab sinu sõnumi koos tööriistade määratlustega. Kui tööriistast võiks abi olla, tagastab see `tool_calls` vastuse teksti asemel |
+| **3. Käivitamine kohapeal** | Sinu kood töötleb tööriistakutse, käivitab funktsiooni ja kogub tulemuse |
+| **4. Lõplik vastus** | Saadad tööriista tulemuse mudelile tagasi, mis koostab seejärel lõpliku vastuse |
 
-> **Võtmekoht:** Mudel ei käivita kunagi koodi. Ta ainult *taotleb*, et tööriist kutsutakse. Sinu rakendus otsustab, kas taotlusele vastu tulla — sellega jääd sa täies ulatuses kontrolli alla.
+> **Põhipunkt:** Mudel ei käivita kunagi koodi. See ainult *taotleb* tööriista kasutamist. Sinu rakendus otsustab, kas see taotlus täita — nii on kontroll täielikult sinu käes.
 
 ---
 
-## Millised mudelid toetavad tööriistade kutsumist?
+## Millised mudelid toetavad tööriistade kasutamist?
 
-Kõik mudelid ei toeta tööriistade kutsumist. Praeguses Foundry Local kataloogis on järgmised mudelid tööriistade kutsumise võimega:
+Kõik mudelid ei toeta tööriistade kasutamist. Kataloogis on selliseid mudeleid nagu `qwen2.5-0.5b`, `qwen3-0.6b` ja `phi-4-mini` mille puhul on see võimalus välja toodud. Saadavus, võimalused ja allalaaditavate failide suurused võivad varianditi erineda ning kataloogi uuendamisel muutuda.
 
-| Mudel            | Suurus  | Tööriistade kutsumine |
-|------------------|---------|:---------------------:|
-| qwen2.5-0.5b     | 822 MB  | ✅                    |
-| qwen2.5-1.5b     | 1.8 GB  | ✅                    |
-| qwen2.5-7b       | 6.3 GB  | ✅                    |
-| qwen2.5-14b      | 11.3 GB | ✅                    |
-| qwen2.5-coder-0.5b | 822 MB  | ✅                    |
-| qwen2.5-coder-1.5b | 1.8 GB  | ✅                    |
-| qwen2.5-coder-7b | 6.3 GB  | ✅                    |
-| qwen2.5-coder-14b | 11.3 GB | ✅                    |
-| phi-4-mini       | 4.6 GB  | ✅                    |
-| phi-3.5-mini     | 2.6 GB  | ❌                    |
-| phi-4            | 10.4 GB | ❌                    |
+Kontrolli mudelit, mida kavatsed kasutada:
 
-> **Vihje:** Selle töötoa jaoks kasutame **qwen2.5-0.5b** — see on väike (822 MB allalaadimist), kiire ja usaldusväärse tööriistade kutsumisega.
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+Otsi `supportsToolCalling` ja vaata valitud variant enne näite käivitamist üle. Selles praktilises töös kasutatakse `qwen2.5-0.5b`; toetatud mudel võib siiski teha ootamatu tööriistakutse või otsustada tööriista mitte kasutada.
 
 ---
 
 ## Õpieesmärgid
 
-Selle töötoa lõpuks oskad:
+Selle praktilise töö lõpuks oskad:
 
-- Selgitada tööriistade kutsumise mustrit ja miks see on oluline tehisintellekti agentidele
-- Määratleda tööriistade skeemid OpenAI funktsioonide kutsumise formaadis
-- Haldada mitme ringiga tööriistade kutsumise vestlusvoogu
-- Käivitada tööriistade kutsed kohapeal ja tagastada tulemused mudelile
-- Valida sobiv mudel tööriistade kutsumise stsenaariumite jaoks
+- selgitada tööriistade kasutamise mustrit ja selle olulisust tehisintellekti agentide jaoks
+- määratleda tööriistade skeeme OpenAI funktsioonide kasutamise vormingus
+- hallata mitmevoorulist tööriistade kasutamise vestlusvoogu
+- käivitada tööriistakutseid kohapeal ja saata tulemused mudelile tagasi
+- valida tööriistade kasutamise juhtude jaoks sobiva mudeli
 
 ---
 
 ## Eeltingimused
 
-| Nõue                 | Detailid                                      |
-|----------------------|----------------------------------------------|
-| **Foundry Local CLI** | Paigaldatud ja `PATH`-is ([Osa 1](part1-getting-started.md)) |
-| **Foundry Local SDK** | Paigaldatud Python, JavaScript või C# SDK ([Osa 2](part2-foundry-local-sdk.md)) |
-| **Tööriistade kutsumise mudel** | qwen2.5-0.5b (laetakse automaatselt alla) |
+| Nõue | Üksikasjad |
+|-------------|---------|
+| **Foundry Local CLI** | Paigaldatud ja sinu `PATH` ([1. osa](part1-getting-started.md)) |
+| **Foundry Local SDK** | Python, JavaScript või C# SDK paigaldatud ([2. osa](part2-foundry-local-sdk.md)) |
+| **Tööriistade kasutamist toetav mudel** | qwen2.5-0.5b (laaditakse automaatselt alla) |
 
 ---
 
 ## Harjutused
 
-### Harjutus 1 — Saada aru tööriistade kutsumise voost
+### Harjutus 1 — tööriistade kasutamise voo mõistmine
 
-Enne koodi kirjutamist vaata seda järjestuse diagrammi:
+Enne koodi kirjutamist uuri seda jadadiagrammi:
 
-![Tööriistade kutsumise järjestuse diagramm](../../../images/tool-calling-sequence.svg)
+![Tööriistade kasutamise jadadiagramm](../../../images/tool-calling-sequence.svg)
 
-**Peamised tähelepanekud:**
+**Olulised tähelepanekud:**
 
-1. Sa määratled tööriistad ette JSON Schema objektidena
-2. Mudeli vastus sisaldab `tool_calls` mitte tavalist sisu
-3. Igal tööriistakutsel on unikaalne `id`, mida pead kasutama tulemuste tagastamisel
-4. Mudel näeb kõiki eelnevaid sõnumeid *pluss* tööriista tulemusi lõpliku vastuse genereerimisel
+1. Määratled tööriistad ette JSON Schema objektidena
+2. Mudeli vastus sisaldab `tool_calls` tavalise sisu asemel
+3. Igal tööriistakutsel on kordumatu `id` millele pead tulemuste tagastamisel viitama
+4. Mudel näeb kõiki varasemaid sõnumeid *ning* tööriistade tulemusi lõpliku vastuse koostamisel
 5. Ühes vastuses võib olla mitu tööriistakutset
 
-> **Arutelu:** Miks mudel tagastab tööriistakutsed selle asemel, et funktsioone otse käivitada? Milliseid turvaeeliseid see pakub?
+> **Arutelu:** Miks tagastab mudel tööriistakutseid, selle asemel et funktsioone otse käivitada? Milliseid turvaeeliseid see pakub?
 
 ---
 
-### Harjutus 2 — Tööriistade skeemide määratlemine
+### Harjutus 2 — tööriistade skeemide määratlemine
 
-Tööriistad on määratletud OpenAI funktsioonide kutsumise standardformaadis. Iga tööriista jaoks on vaja:
+Tööriistad määratletakse standardses OpenAI funktsioonide kasutamise vormingus. Iga tööriist vajab järgmist:
 
 - **`type`**: Alati `"function"`
 - **`function.name`**: Kirjeldav funktsiooni nimi (nt `get_weather`)
-- **`function.description`**: Selge kirjeldus — mudel kasutab seda otsustamiseks, millal tööriista kutsuda
-- **`function.parameters`**: JSON Schema objekt, mis kirjeldab oodatud argumendid
+- **`function.description`**: Selge kirjeldus — mudel kasutab seda otsustamaks, millal tööriista kutsuda
+- **`function.parameters`**: Oodatavaid argumente kirjeldav JSON Schema objekt
 
 ```json
 {
@@ -127,16 +119,18 @@ Tööriistad on määratletud OpenAI funktsioonide kutsumise standardformaadis. 
 }
 ```
 
-> **Parimad tavad tööriistade kirjeldamiseks:**
-> - Ole täpne: "Hangi antud linna hetkeilm" on parem kui "Hangi ilm"
-> - Kirjelda parameetreid selgelt: mudel loeb neid kirjeldusi, et täita õiged väärtused
+> **Tööriistade kirjelduste head tavad:**
+> - Ole konkreetne: „Hangi valitud linna praegune ilm” on parem kui „Hangi ilmateade”
+> - Kirjelda parameetreid selgelt: mudel loeb neid kirjeldusi, et sisestada õiged väärtused
 > - Märgi kohustuslikud ja valikulised parameetrid — see aitab mudelil otsustada, mida küsida
 
 ---
 
-### Harjutus 3 — Käivita tööriistakutsude näited
+### Harjutus 3 — tööriistade kasutamise näidete käivitamine
 
-Iga näidiskood määratleb kaks tööriista (`get_weather` ja `get_population`), saadab küsimuse, mis kutsub tööriista kasutusele, käivitab tööriista kohapeal ja saadab tulemuse tagasi lõpliku vastuse jaoks.
+Iga keele näide määratleb kaks tööriista (`get_weather` ja `get_population`), saadab küsimuse, mis võib käivitada tööriista kasutamise, käivitab kõik taotletud tööriistad kohapeal ja saadab tulemuse lõpliku vastuse saamiseks tagasi.
+
+Näidistööriistad tagastavad **simuleeritud andmeid**: ilm on kõvakodeeritud ning rahvaarvu väärtused pärinevad väikesest otsingutabelist. Need ei võta ühendust ilmateenusega ega hangi reaalajas teavet. Samuti võib mudel tööriista kasutamisest loobuda, tagastada tühja vastuse või anda ebatäpse lõpliku vastuse, seega võrdle vastust kuvatud tööriistatulemusega. Tavalise tekstina väljastatud funktsioonipäring ei ole struktureeritud tööriistakutse ja näited seda ei käivita.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
@@ -154,27 +148,30 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**Käivita:**
+**Käivitamine:**
 ```bash
 python foundry-local-tool-calling.py
 ```
 
+> **Tõrkeotsing:** Kui ümbersuunatud väljundi korral tekib Windowsis viga `UnicodeEncodeError`, käivita enne näite alustamist PowerShellis `$env:PYTHONIOENCODING = "utf-8"` .
+
 **Oodatav väljund:**
 ```
-Starting Foundry Local service...
+Initializing Foundry Local...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({'city': 'London'})
+  Tool result: {"city": "London", "temperature": "18\u00b0C", "condition": "Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Koodi läbivaatus** (`python/foundry-local-tool-calling.py`):
+**Koodi ülevaade** (`python/foundry-local-tool-calling.py`):
 
 ```python
-# Määra tööriistad funktsiooniskeemide loendina
+# Define tools as a list of function schemas
 tools = [
     {
         "type": "function",
@@ -192,7 +189,7 @@ tools = [
     }
 ]
 
-# Saada koos tööriistadega — mudel võib vastuseks saata tool_calls asemel sisu
+# Send with tools — the model may return tool_calls instead of content
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -200,9 +197,9 @@ response = client.chat.completions.create(
     tool_choice="auto",
 )
 
-# Kontrolli, kas mudel soovib tööriista kutsuda
+# Check if the model wants to call a tool
 if response.choices[0].message.tool_calls:
-    # Käivita tööriist ja saada tulemus tagasi
+    # Execute the tool and send the result back
     ...
 ```
 
@@ -217,7 +214,7 @@ cd javascript
 npm install
 ```
 
-**Käivita:**
+**Käivitamine:**
 ```bash
 node foundry-local-tool-calling.mjs
 ```
@@ -229,29 +226,26 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Koodi läbivaatus** (`javascript/foundry-local-tool-calling.mjs`):
+**Koodi ülevaade** (`javascript/foundry-local-tool-calling.mjs`):
 
-See näide kasutab native Foundry Local SDK `ChatClient`-i OpenAI SDK asemel, demonstreerides mugavat `createChatClient()` meetodit:
+Foundry Local SDK laadib mudeli ja käivitab kohaliku teenuse. Näide edastab `model.id` argumendina `modelId` abilisele, mis kasutab sõnumite ja tööriistade määratluste saatmiseks OpenAI SDK-d:
 
 ```javascript
-// Saa ChatClient otse mudeli objektist
-const chatClient = model.createChatClient();
-
-// Saada tööriistadega — ChatClient käsitleb OpenAI-ga ühilduvat formaati
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// Kontrolli tööriistakõnesid
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // Käivita tööriistad ja saada tulemused tagasi
-    ...
-}
 ```
+
+Ülejäänud näites kontrollitakse `assistantMessage.tool_calls`, käivitatakse kõik taotletud kohalikud funktsioonid ja saadetakse tulemused mudelile tagasi. Väljund erineb mudeli ja käivituse järgi; võrdle lõplikku vastust tööriista tulemusega.
 
 </details>
 
@@ -264,7 +258,7 @@ cd csharp
 dotnet restore
 ```
 
-**Käivita:**
+**Käivitamine:**
 ```bash
 dotnet run toolcall
 ```
@@ -277,14 +271,15 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18\u00B0C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Koodi läbivaatus** (`csharp/ToolCalling.cs`):
+**Koodi ülevaade** (`csharp/ToolCalling.cs`):
 
-C# kasutab tööriistade määratlemiseks abimeest `ChatTool.CreateFunctionTool`:
+C# kasutab tööriistade määratlemiseks `ChatTool.CreateFunctionTool` abilist:
 
 ```csharp
 ChatTool getWeatherTool = ChatTool.CreateFunctionTool(
@@ -315,11 +310,11 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 
 ---
 
-### Harjutus 4 — Tööriistade kutsumise vestlusvoog
+### Harjutus 4 — tööriistade kasutamise vestlusvoog
 
-Sõnumistruktuuri mõistmine on kriitiline. Siin on täielik voog, mis näitab `messages` massiivi igas etapis:
+Sõnumistruktuuri mõistmine on väga oluline. Siin on täielik voog, mis näitab `messages` massiivi igas etapis:
 
-**Etapp 1 — Algne päring:**
+**1. etapp — esialgne päring:**
 ```json
 [
   {"role": "system", "content": "You are a helpful assistant. Use the provided tools."},
@@ -327,7 +322,7 @@ Sõnumistruktuuri mõistmine on kriitiline. Siin on täielik voog, mis näitab `
 ]
 ```
 
-**Etapp 2 — Mudel vastab `tool_calls`-ga (mitte sisuga):**
+**2. etapp — mudel vastab kujul tool_calls (mitte sisuna):**
 ```json
 {
   "role": "assistant",
@@ -344,7 +339,7 @@ Sõnumistruktuuri mõistmine on kriitiline. Siin on täielik voog, mis näitab `
 }
 ```
 
-**Etapp 3 — Sa lisad assistendi sõnumi JA tööriista tulemuse:**
+**3. etapp — lisad assistendi sõnumi JA tööriista tulemuse:**
 ```json
 [
   {"role": "system", "content": "..."},
@@ -358,18 +353,18 @@ Sõnumistruktuuri mõistmine on kriitiline. Siin on täielik voog, mis näitab `
 ]
 ```
 
-**Etapp 4 — Mudel genereerib lõpliku vastuse tööriista tulemuse põhjal.**
+**4. etapp — mudel koostab tööriista tulemuse põhjal lõpliku vastuse.**
 
-> **Tähtis:** `tool_call_id` tööriista sõnumis peab vastama tööriistakutse `id`-le. Nii seob mudel tulemused vastustega.
+> **Oluline:** Tööriista sõnumis olev `tool_call_id` peab vastama tööriistakutse `id` omale. Nii seostab mudel tulemused päringutega.
 
 ---
 
-### Harjutus 5 — Mitme tööriista kutsumine
+### Harjutus 5 — mitu tööriistakutset
 
-Mudel võib nõuda mitme tööriistakutse tegemist ühes vastuses. Proovi muuta kasutaja sõnumit, et käivitada mitu kutset:
+Mudel võib ühes vastuses taotleda mitut tööriistakutset. Proovi muuta kasutaja sõnumit nii, et see käivitaks mitu kutset:
 
 ```python
-# Pythoni keeles — muuda kasutaja sõnumit:
+# In Python — change the user message:
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Use the provided tools to answer questions."},
     {"role": "user", "content": "What is the weather and population of London?"},
@@ -377,24 +372,24 @@ messages = [
 ```
 
 ```javascript
-// JavaScriptis — muuda kasutaja sõnumit:
+// In JavaScript — change the user message:
 const messages = [
   { role: "system", content: "You are a helpful assistant. Use the provided tools to answer questions." },
   { role: "user", content: "What is the weather and population of London?" },
 ];
 ```
 
-Mudel peaks tagastama kaks `tool_calls` — ühe `get_weather` ja ühe `get_population` jaoks. Sinu kood juba haldab seda, sest see läbib kõiki kutsesid.
+Mudel võib tagastada kaks `tool_calls` — ühe `get_weather` ja teise `get_population`jaoks. Näide käsitleb mitut kutset neid tsüklis läbides, kuid mudel võib valida vähem kutseid või vastata otse.
 
-> **Proovi:** Muuda kasutaja sõnumit ja jookse näide uuesti. Kas mudel kutsub mõlemad tööriistad?
+> **Proovi järele:** Muuda kasutaja sõnumit ja käivita näide uuesti. Kas mudel kutsub mõlemat tööriista?
 
 ---
 
-### Harjutus 6 — Lisa oma tööriist
+### Harjutus 6 — oma tööriista lisamine
 
-Laienda ühte näitest uue tööriistaga. Näiteks lisa `get_time` tööriist:
+Täienda üht näidet uue tööriistaga. Näiteks lisa `get_time` tööriist:
 
-1. Määra tööriista skeem:
+1. Määratle tööriista skeem:
 ```json
 {
   "type": "function",
@@ -415,67 +410,46 @@ Laienda ühte näitest uue tööriistaga. Näiteks lisa `get_time` tööriist:
 }
 ```
 
-2. Lisa täitmislõik:
+2. Lisa käivitamisloogika:
 ```python
 # Python
 def execute_tool(name, arguments):
     if name == "get_time":
         city = arguments.get("city", "Unknown")
-        # Tegeliku rakenduse puhul kasuta ajavööndi teeki
+        # In a real app, use a timezone library
         return json.dumps({"city": city, "time": "14:30 GMT"})
-    # ... olemasolevad tööriistad ...
+    # ... existing tools ...
 ```
 
-3. Lisa tööriist `tools` massiivi ja testi küsimusega: "Mis kell on Tokyos?"
+3. Lisa tööriist `tools` massiivi ja katseta päringuga „Mis kell Tokyos on?”
 
-> **Väljakutse:** Lisa tööriist, mis teeb arvutuse, näiteks `convert_temperature`, mis teisendab Celsiuse ja Fahrenheiti vahel. Testi sellega: "Teisenda 100°F Celsiuseks."
+> **Väljakutse:** Lisa arvutusi tegev tööriist, näiteks `convert_temperature` mis teisendab Celsiuse kraade Fahrenheiti kraadideks. Katseta päringuga „Teisenda 100 °F Celsiuse kraadideks.”
 
 ---
 
-### Harjutus 7 — Tööriistade kutsumine SDK ChatClientiga (JavaScript)
+### Harjutus 7 — kohalike tööriistade kasutamise klientide võrdlemine
 
-JavaScripti näide kasutab juba SDK natiivset `ChatClient`-i OpenAI SDK asemel. See on mugavusfunktsioon, mis eemaldab vajaduse ise OpenAI klienti konstrueerida:
+Pythoni ja JavaScripti näited kasutavad OpenAI SDK-d koos Foundry Locali kohaliku REST-lõpp-punktiga. Foundry Local SDK pakub ka natiivset seansi API-t, mis ei vaja HTTP-klienti.
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// ChatClient luuakse otse mudeliobjektist
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// completeChat võtab tööriistad vastu teise argumendina
-const response = await chatClient.completeChat(messages, tools);
-```
-
-Võrdle seda Python lähenemisega, mis kasutab OpenAI SDK-d ekspliciitselt:
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-Mõlemad mustrid on kehtivad. `ChatClient` on mugavam; OpenAI SDK annab juurdepääsu täispikale OpenAI parameetrite valikule.
-
-> **Proovi:** Muuda JavaScripti näidet nii, et see kasutab OpenAI SDK-d `ChatClient` asemel. Sul on vaja `import OpenAI from "openai"` ja klient konstrueerida `manager.urls[0]` kaudu.
+Võrdle näite päringu- ja tööriistatulemuse tsüklit JavaScripti näitega jaotises [Tööriistade kasutamine Foundry Localiga](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local). Mõlema lähenemise korral käsitleb sinu rakendus taotletud funktsiooni ja tagastab selle tulemuse mudelile.
 
 ---
 
-### Harjutus 8 — Tööriista valiku mõistmine (`tool_choice`)
+### Harjutus 8 — mõistmine tool_choice
 
-`tool_choice` parameeter kontrollib, kas mudel *peab* tööriista kasutama või saab vabalt valida:
+Parameeter `tool_choice` määrab, kuidas mudel peaks tööriistu kasutama:
 
 | Väärtus | Käitumine |
-|---------|-----------|
-| `"auto"` | Mudel otsustab, kas tööriist kutstakse (vaikimisi) |
-| `"none"` | Mudel ei kutsu ühtegi tööriista, ka kui need on olemas |
-| `"required"` | Mudel peab kutsuma vähemalt ühe tööriista |
-| `{"type": "function", "function": {"name": "get_weather"}}` | Mudel peab kutsuma määratletud tööriista |
+|-------|-----------|
+| `"auto"` | Mudel otsustab, kas kutsuda tööriista (vaikimisi) |
+| `"none"` | Mudel ei kutsu ühtegi tööriista isegi siis, kui need on antud |
+| `"required"` | Taotle vähemalt üht tööriistakutset (parima võimaluse järgi) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | Taotle nimega tööriista kasutamist (parima võimaluse järgi) |
 
-Proovi kõiki valikuid Pythoni näites:
+Proovi Pythoni näites iga valikut:
 
 ```python
-# Sunni mudelit kutsuma get_weather
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -484,35 +458,42 @@ response = client.chat.completions.create(
 )
 ```
 
-> **Märkus:** Mitte kõik `tool_choice` valikud ei pruugi olla kõigi mudelite poolt toetatud. Kui mudel ei toeta `"required"` valikut, võib ta ignoreerida seda ja käituda nagu `"auto"`.
+> **Märkus:** Tugi sõltub mudelist. Valikud `"required"` ja nimega funktsioon on parima võimaluse järgi, seega kontrolli enne töötlemist alati, kas vastuses on tööriistakutseid.
 
 ---
 
-## Sageli esinevad lõksud
+## Levinud probleemid
 
-| Probleem                | Lahendus                                           |
-|-------------------------|---------------------------------------------------|
-| Mudel ei kutsu kunagi tööriistu | Veendu, et kasutad tööriistade kutsumise mudelit (nt qwen2.5-0.5b). Vaata üle tabel ülal. |
-| `tool_call_id` väärtus ei kattu | Kasuta alati `id`-d, mis tuleb tööriistakutse vastusest, mitte koodi sisse kirjutatud väärtust |
-| Mudel tagastab vigase JSON `arguments`-is | Väiksemad mudelid võivad mõnikord toota kehtetut JSON-i. Ümbritse `JSON.parse()` katse/ploki (`try/catch`) sisse |
-| Mudel kutsub tööriista, mis ei eksisteeri | Lisa vaikehaldaja oma `execute_tool` funktsiooni |
-| Lõputu tööriistade kutsumise silmus | Sea maksimum ringide arv (nt 5), et vältida lõputuid silmuseid |
+| Probleem | Lahendus |
+|---------|----------|
+| Mudel ei kutsu kunagi tööriistu | Kontrolli, kas mudel toetab tööriistade kasutamist, ja proovi viipa, mis vajab mõnda määratletud tööriista. |
+| `tool_call_id` ei ühti | Kasuta alati `id` tööriistakutse vastusest, mitte kõvakodeeritud väärtust |
+| Mudel tagastab vigase JSON-i kujul `arguments` | Väiksemad mudelid väljastavad aeg-ajalt vigast JSON-i. Ümbritse `JSON.parse()` try/catch |
+| Mudel kutsub tööriista, mida pole olemas | Lisa vaikehaldur oma `execute_tool` funktsiooni |
+| Lõputu tööriistade kasutamise tsükkel | Määra voorude maksimaalne arv (nt 5) et vältida lõputuid tsükleid |
 
 ---
 
 ## Peamised järeldused
 
-1. **Tööriistade kutsumine** võimaldab mudelitel taotleda funktsioonide käivitamist, mitte arvata vastuseid
+1. **Tööriistade kasutamine** võimaldab mudelitel vastuste äraarvamise asemel taotleda funktsioonide käivitamist
 2. Mudel **ei käivita kunagi koodi**; sinu rakendus otsustab, mida käivitada
-3. Tööriistad on määratletud kui **JSON Schema** objektid, mis järgivad OpenAI funktsioonide kutsumise formaati
-4. Vestlus toimub **mitme ringiga mustri** järgi: kasutaja, siis assistent (tool_calls), siis tööriist (tulemused), siis assistent (lõplik vastus)
-5. Kasuta alati **mudelit, mis toetab tööriistade kutsumist** (Qwen 2.5, Phi-4-mini)
-6. SDK `createChatClient()` pakub mugava viisi tööriistakutsete tegemiseks ilma OpenAI klienti ise konstrueerimata
+3. Tööriistad määratletakse **JSON Schema** objektidena OpenAI funktsioonide kasutamise vormingus
+4. Vestlus järgib **mitmevoorulist mustrit**: kasutaja, seejärel assistent (tool_calls), seejärel tööriist (tulemused), seejärel assistendi (lõplik vastus)
+5. Kontrolli alati, kas valitud **mudel ja variant toetavad tööriistade kasutamist**.
+6. Kasuta tööriistakutsete saatmiseks OpenAI-ga ühilduvat kohalikku lõpp-punkti või SDK natiivset seansi API-t
 
 ---
 
-Jätka [Osa 12: Veebiliidese loomine Zava Creative Writerile](part12-zava-ui.md), et lisada brauseripõhine kasutajaliides mitme agenti torujuhtmele reaalajas voogedastusega.
+Jätka järgmise osaga: [12. osa: Zava Creative Writeri veebiliidese loomine](part12-zava-ui.md) et lisada mitme agendiga töövoole brauseripõhine kasutajaliides reaalajas voogedastusega.
 
 ---
 
-[← Osa 10: Kohandatud mudelid](part10-custom-models.md) | [Osa 12: Zava Writer UI →](part12-zava-ui.md)
+[← 10. osa: kohandatud mudelid](part10-custom-models.md) | [12. osa: Zava Writeri kasutajaliides →](part12-zava-ui.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Lahtiütlus**:
+See dokument on tõlgitud kasutades AI tõlketeenust [Co-op Translator](https://github.com/Azure/co-op-translator). Kuigi me püüdleme täpsuse poole, palun pange tähele, et automatiseeritud tõlgetes võib esineda vigu või ebatäpsusi. Originaaldokument selle emakeeles tuleks pidada autoriteetseks allikaks. Olulise teabe puhul soovitatakse kasutada professionaalset inimtõlget. Me ei vastuta selle tõlkega seotud eksimustest või valesti mõistmistest.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

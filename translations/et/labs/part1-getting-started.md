@@ -1,152 +1,147 @@
-# Osa 1: Tutvumine Foundry Localiga
+# 1. osa: Foundry Localiga alustamine
 
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
 ## Mis on Foundry Local?
 
-[Foundry Local](https://foundrylocal.ai) võimaldab sul käitada avatud lähtekoodiga tehisintellekti keelemudeleid **otse oma arvutis** – internetiühendust ei ole vaja, pilvekulud puuduvad ning andmete privaatsus on täielik. See:
+[Foundry Local](https://foundrylocal.ai) võimaldab käitada tehisintellekti mudeleid **otse sinu arvutis**, ilma Azure’i tellimuseta. Mudelite ja täitmisteenuse pakkujate esmakordseks allalaadimiseks on vaja internetiühendust; pärast seadistamist töötab mudeli käitamine kohapeal. See:
 
-- **Laeb alla ja käitab mudeleid lokaalselt** automaatse riistvara optimeerimisega (GPU, CPU või NPU)
-- **Pakkuv OpenAI-ga ühilduvat API-d**, nii et saad kasutada tuttavaid SDKsid ja tööriistu
-- **Ei vaja Azure tellimust** ega registreerumist – lihtsalt paigalda ja hakka ehitama
+- **Laadib alla ja käitab mudeleid kohapeal** riistvara automaatse optimeerimisega (GPU, CPU või NPU)
+- **Pakub OpenAI-ga ühilduvat API-t** nii et saad kasutada tuttavaid SDK-sid ja tööriistu
+- **Ei nõua Azure’i tellimust** ega registreerumist – paigalda ja hakka arendama
 
-Mõtle sellele nagu oma isiklikule tehisintellektile, mis töötab täielikult sinu masinas.
+Kujuta ette, et sul on oma privaatne tehisintellekt, mis töötab täielikult sinu arvutis.
 
 ## Õpieesmärgid
 
-Selle labori lõpuks:
+Laboritöö lõpuks oskad:
 
-- Paigaldad Foundry Local CLI oma operatsioonisüsteemi
-- Mõistad, mis on mudeli aliasid ja kuidas need toimivad
-- Laed alla ja käivitad oma esimese kohalikus arvutis oleva tehisintellekti mudeli
-- Saadad käsurealt sõnumi kohaliku mudeliga vestlemiseks
-- Mõistad erinevust kohaliku ja pilves majutatava tehisintellekti mudelite vahel
+- installida Foundry Locali CLI oma operatsioonisüsteemi
+- saada aru, mis on mudelialiasid ja kuidas need töötavad
+- laadida alla ja käitada oma esimest kohalikku tehisintellekti mudelit
+- saata käsurealt kohalikule mudelile vestlussõnumi
+- mõista kohalike ja pilves majutatud tehisintellekti mudelite erinevust
 
 ---
 
-## Eeldused
+## Eeltingimused
 
 ### Süsteeminõuded
 
-| Nõue | Miinimum | Soovituslik |
+| Nõue | Miinimum | Soovitatav |
 |-------------|---------|-------------|
-| **RAM** | 8 GB | 16 GB |
-| **Kettaruum** | 5 GB (mudelite jaoks) | 10 GB |
-| **CPU** | 4 tuuma | 8+ tuuma |
-| **GPU** | Valikuline | NVIDIA CUDA 11.8+ toega |
-| **OS** | Windows 10/11 (x64/ARM), Windows Server 2025, macOS 13+ | - |
+| **RAM** | Sõltub mudelist | töötoa näidete jaoks vähemalt 8 GB |
+| **Kettaruum** | Sõltub mudelist ja täitmisteenuse pakkujast | töötoa allalaadimiste jaoks 10 GB vaba ruumi |
+| **CPU / GPU / NPU** | Toetatud seade ja täitmisteenuse pakkuja | Vaata [riistvarajuhiseid](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli#execution-providers) oma seadme kohta |
+| **Operatsioonisüsteem** | Windows, Apple’i kiibiga macOS või toetatud Linux | Vaata [platvormiteavet](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported) |
 
-> **Märkus:** Foundry Local valib automaatselt parima mudelivariandi sinu riistvara põhjal. Kui sul on NVIDIA GPU, kasutatakse CUDA kiirendust. Kui sul on Qualcomm NPU, kasutatakse seda. Vastasel juhul valitakse optimeeritud CPU variant.
+> **Märkus:** Alias valib sinu riistvarale saadaoleva variandi. Saadaolevad CPU-, GPU- ja NPU-pakkujad sõltuvad sinu seadmest, draiveritest ja mudelist.
 
-### Paigalda Foundry Local CLI
+### Foundry Locali CLI installimine
 
-**Windows** (PowerShell):  
+**Windows** (PowerShell):
 ```powershell
 winget install Microsoft.FoundryLocal
 ```
-  
-**macOS** (Homebrew):  
+
+**macOS** (Homebrew):
 ```bash
 brew tap microsoft/foundrylocal
 brew install foundrylocal
 ```
-  
-> **Märkus:** Praegu toetab Foundry Local ainult Windowsi ja macOSi. Linuxit hetkel ei toetata.
 
-Kontrolli paigaldust:  
+**Linux:** Vaata [Foundry Locali väljalaskeid](https://github.com/microsoft/Foundry-Local/releases) saadaolevate Linuxi pakettide ja platvorminõuete kohta.
+
+Kontrolli installimist:
 ```bash
 foundry --version
 ```
-  
+
 ---
 
-## Labori ülesanded
+## Laboriülesanded
 
-### Ülesanne 1: Uuri saadaolevaid mudeleid
+### Ülesanne 1: saadaolevate mudelite uurimine
 
-Foundry Local sisaldab kataloogi eeloptimeeritud avatud lähtekoodiga mudelitest. Pane need nimekirja:  
+Foundry Local sisaldab eeloptimeeritud avatud lähtekoodiga mudelite kataloogi. Loetle need:
 
 ```bash
 foundry model list
 ```
-  
-Näed mudeleid nagu:  
-- `phi-3.5-mini` - Microsofti 3,8 miljardi parameetriga mudel (kiire, hea kvaliteediga)  
-- `phi-4-mini` - Uuem, võimekam Phi mudel  
-- `phi-4-mini-reasoning` - Phi mudel mõttekäigu järeldustega (`<think>` märgendid)  
-- `phi-4` - Microsofti suurim Phi mudel (10,4 GB)  
-- `qwen2.5-0.5b` - Väga väike ja kiire (sobib väheste ressurssidega seadmetele)  
-- `qwen2.5-7b` - Tugev üldotstarbeline mudel tööriistade kutsumise toega  
-- `qwen2.5-coder-7b` - Optimeeritud koodi genereerimiseks  
-- `deepseek-r1-7b` - Tugev järeldusmudel  
-- `gpt-oss-20b` - Suur avatud lähtekoodiga mudel (MIT litsents, 12,5 GB)  
-- `whisper-base` - Kõnest tekstiks transkriptsioon (383 MB)  
-- `whisper-large-v3-turbo` - Kõrge täpsusega transkriptsioon (9 GB)
 
-> **Mis on mudeli alias?** Aliasid nagu `phi-3.5-mini` on otseteed. Kui kasutad aliasi, laeb Foundry Local automaatselt alla parima variandi sinu riistvarale (CUDA NVIDIA GPU-de jaoks, muidu CPU-optimeeritud). Sa ei pea kunagi muretsema õige variandi valimise pärast.
+Kataloogis on vestlusmudeleid, näiteks `phi-3.5-mini`, `phi-4-mini`, `qwen2.5-0.5b` ja `qwen3-0.6b`, ning kõnemudeleid, näiteks `whisper-base` ja `whisper-large-v3-turbo`. Saadavus, allalaaditava faili suurus ja toetatud funktsioonid erinevad mudelivarianditi. Kasuta `foundry model info <alias>` ja `foundry model list --variants` praeguse kataloogi uurimiseks.
 
-### Ülesanne 2: Käivita oma esimene mudel
+> **Mis on mudelialias?** Alias, näiteks `phi-3.5-mini` on mudeli lühinimi. Foundry Local valib sinu riistvarale saadaoleva variandi; kui vajad kindlat seadet, määra variandi ID.
 
-Lae mudel alla ja alusta vestlust interaktiivselt:  
+### Ülesanne 2: käita oma esimest mudelit
+
+Laadi alla mudel ja alusta sellega interaktiivset vestlust:
 
 ```bash
-foundry model run phi-3.5-mini
+foundry run phi-3.5-mini
 ```
-  
-Esimene kord, kui seda jooksutad, teeb Foundry Local järgmist:  
-1. Tuvastab sinu riistvara  
-2. Laeb alla optimaalse mudelivariandi (see võib võtta paar minutit)  
-3. Laeb mudeli mällu  
-4. Käivitab interaktiivse vestlus sessiooni  
 
-Proovi talle mõnda küsimust esitada:  
+Esimesel käivitamisel teeb Foundry Local järgmist:
+1. tuvastab sinu riistvara
+2. laadib alla optimaalse mudelivariandi (see võib võtta mõne minuti)
+3. laadib mudeli mällu
+4. käivitab interaktiivse vestluse
+
+Proovi esitada sellele küsimusi:
 ```
 You: What is the golden ratio?
 You: Can you explain it as if I were 10 years old?
 You: Write a haiku about mathematics
 ```
-  
-Kirjuta `exit` või vajuta `Ctrl+C`, et lõpetada.
 
-### Ülesanne 3: Eellaadi mudel
+Sisesta `exit` või vajuta `Ctrl+C` väljumiseks.
 
-Kui soovid mudelit alla laadida ilma vestlust alustamata:
+### Ülesanne 3: laadi mudel eelnevalt alla
+
+Kui soovid mudeli alla laadida vestlust alustamata:
 
 ```bash
 foundry model download phi-3.5-mini
 ```
-  
-Vaata, millised mudelid on juba sinu masinas allalaaditud:  
+
+Kontrolli, millised mudelid on sinu arvutisse juba alla laaditud:
 
 ```bash
 foundry cache list
 ```
-  
-### Ülesanne 4: Mõista arhitektuuri
 
-Foundry Local töötab kui **kohalik HTTP teenus**, mis pakub OpenAI-ga ühilduvat REST API-d. See tähendab:  
+### Ülesanne 4: saa aru arhitektuurist
 
-1. Teenus käivitub **dünaamilisel pordil** (iga kord erineval pordil)  
-2. Kasutad SDK-d, et leida tegelik lõpp-punkti URL  
-3. Võid kasutada **iga** OpenAI-ga ühilduvat klienditeeki suhtlemiseks  
+SDK saab käitada järeldamist sinu rakenduses või soovi korral pakkuda **kohalikku HTTP-teenust** OpenAI-ga ühilduva REST API-ga. Selles töötoas teenusepõhiste näidete puhul:
 
-![Foundry Local Architecture](../../../translated_images/et/part1-architecture.f6887b84d23f9e1d.webp)  
+1. Käivita kohalik teenus, kui sinu klient vajab HTTP-juurdepääsu.
+2. Tuvasta selle lõpp-punkt, selle asemel et eeldada kindlat porti. Kasuta `foundry server status` CLI teenuse puhul või SDK hallatava teenuse korral SDK lõpp-punktiteavet.
+3. Kasuta ühilduvat klienditeeki sellele lõpp-punktile päringute saatmiseks.
 
-> **Tähelepanu:** Foundry Local määrab iga käivitusega **dünaamilise pordi**. Ära kunagi kasuta kõvakodeeritud pordinumbriga aadressi nagu `localhost:5272`. Kasuta alati SDK-d, et leida praegune URL (nt Pythonis `manager.endpoint` või JavaScriptis `manager.urls[0]`).
+![Foundry Locali arhitektuur](../../../translated_images/et/part1-architecture.f6887b84d23f9e1d.webp)
+
+> **Tähtis:** Kohalik teenus võib kasutada dünaamilist või seadistatud porti. Kontrolli enne päringute saatmist selle praegust lõpp-punkti; ära eelda, et näiteport sobib sinu arvutiga.
 
 ---
 
-## Peamised õppetunnid
+## Olulisemad punktid
 
 | Mõiste | Mida õppisid |
-|---------|--------------|
-| Seadmes töötav AI | Foundry Local käitab mudeleid täielikult sinu seadmes ilma pilve, API võtiteta ja kuludeta |
-| Mudeli aliasid | Aliasid nagu `phi-3.5-mini` valivad automaatselt sinu riistvarale parima variandi |
-| Dünaamilised pordid | Teenus jookseb dünaamilisel pordil; kasuta alati SDK-d lõpp-punkti leidmiseks |
-| CLI ja SDK | Mudelitega saad suhelda CLI kaudu (`foundry model run`) või programmiliselt SDK abil |
+|---------|------------------|
+| Seadmes töötav tehisintellekt | Järeldamine toimub sinu seadmes; mudelite ja teenusepakkujate esmakordseks allalaadimiseks on vaja internetiühendust |
+| Mudelialiasid | Aliased, näiteks `phi-3.5-mini` valivad automaatselt sinu riistvarale sobivaima variandi |
+| Teenusepordid | Kontrolli teenuse lõpp-punkti, selle asemel et eeldada kindlat porti |
+| CLI ja SDK | Kasuta CLI-d (`foundry run`) või SDK-d; SDK HTTP-teenus on valikuline |
 
 ---
 
 ## Järgmised sammud
 
-Jätka [Osa 2: Foundry Local SDK detailne ülevaade](part2-foundry-local-sdk.md), et omandada SDK API kasutamine mudelite, teenuste ja vahemälu programmipõhiseks haldamiseks.
+Jätka kursusega [2. osa: Foundry Locali SDK põhjalik käsitlus](part2-foundry-local-sdk.md) et õppida kasutama SDK API-t mudelite, teenuste ja vahemällu salvestamise programmiliseks haldamiseks.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Lahtiütlus**:
+See dokument on tõlgitud kasutades AI tõlketeenust [Co-op Translator](https://github.com/Azure/co-op-translator). Kuigi me püüdleme täpsuse poole, palun pange tähele, et automatiseeritud tõlgetes võib esineda vigu või ebatäpsusi. Originaaldokument selle emakeeles tuleks pidada autoriteetseks allikaks. Olulise teabe puhul soovitatakse kasutada professionaalset inimtõlget. Me ei vastuta selle tõlkega seotud eksimustest või valesti mõistmistest.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

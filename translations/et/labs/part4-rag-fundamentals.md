@@ -1,60 +1,60 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Osa 4: RAG-rakenduse loomine Foundry Localiga
+# 4. osa: RAG-rakenduse loomine Foundry Localiga
 
 ## Ülevaade
 
-Suurte keelemudelite jõudlus on suur, kuid nad teavad ainult seda, mis oli nende treeningandmetes. **Retrieval-Augmented Generation (RAG)** lahendab selle, andes mudelile päringu ajal asjakohase konteksti – mis on võetud teie enda dokumentidest, andmebaasidest või teadmistebaasidest.
+Suured keelemudelid on võimsad, kuid teavad ainult seda, mis sisaldus nende treeningandmetes. **Otsinguga täiendatud genereerimine (RAG)** lahendab selle probleemi, andes mudelile päringu esitamise ajal asjakohase konteksti, mis hangitakse teie enda dokumentidest, andmebaasidest või teadmistebaasidest.
 
-Selles laboris ehitate täieliku RAG-torustiku, mis töötab **täielikult teie seadmes**, kasutades Foundry Localit. Ilma pilveteenusteta, vektoriandmebaasideta ega sisestuste API-dega – ainult kohalik otsing ja kohalik mudel.
+Selles laboris koostate täieliku RAG-konveieri, mis töötab **täielikult teie seadmes** ja kasutab Foundry Localit. Pilveteenuseid, vektorandmebaase ega embeddings-API-t pole vaja – ainult kohalik otsing ja kohalik mudel.
 
 ## Õpieesmärgid
 
-Selle labori lõpuks suudate:
+Labori lõpuks oskate:
 
-- Selgitada, mis on RAG ja miks see on AI-rakenduste jaoks oluline
-- Luua tekstidokumentidest kohalik teadmistebaas
-- Rakendada lihtsat otsingufunktsiooni asjakohase konteksti leidmiseks
-- Koostada süsteemi käsu, mis põhineb otsitavatel faktidel
-- Käivitada täispikk Retrieve → Augment → Generate torustik seadmes
-- Mõista lihtsa märksõnaotsingu ja vektoriotsingu vahelisi kompromisse
-
----
-
-## Eeltingimused
-
-- Läbida [Osa 3: Foundry Local SDK kasutamine OpenAI-ga](part3-sdk-and-apis.md)
-- Paigaldada Foundry Local CLI ja alla laadida mudel `phi-3.5-mini`
+- selgitada, mis on RAG ja miks see on tehisintellektirakenduste jaoks oluline
+- luua tekstidokumentidest kohaliku teadmistebaasi
+- rakendada lihtsat otsingufunktsiooni asjakohase konteksti leidmiseks
+- koostada süsteemiviiba, mis seob mudeli hangitud faktidega
+- käivitada kogu otsi → täienda → genereeri konveieri seadmes
+- mõista lihtsa märksõnaotsingu ja vektorotsingu vahelisi kompromisse
 
 ---
 
-## Kontseptsioon: Mis on RAG?
+## Eeldused
 
-Ilma RAG-ita saab LLM vastata ainult oma treeningandmete põhjal – mis võib olla aegunud, puudulik või ilma teie privaatse infota:
+- Läbige [3. osa: Foundry Local SDK kasutamine koos OpenAI-ga](part3-sdk-and-apis.md)
+- Foundry Locali CLI on installitud ja `phi-3.5-mini` mudel alla laaditud
+
+---
+
+## Mõiste: mis on RAG?
+
+Ilma RAG-ita saab LLM vastata ainult oma treeningandmete põhjal – need võivad olla aegunud, puudulikud või jätta välja teie privaatsed andmed:
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-RAGiga **otsite** esmalt asjakohased dokumendid ning seejärel **täiendate** käsku selle kontekstiga enne vastuse **genereerimist**:
+RAG-i korral **hangite** esmalt asjakohased dokumendid ja seejärel **täiendate** viipa selle kontekstiga enne **vastuse** genereerimist:
 
-![RAG Pipeline](../../../translated_images/et/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![RAG-konveier](../../../translated_images/et/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-Oluline põhimõte: **mudelil ei pea vastust „teadma“, ta peab lihtsalt lugema õigeid dokumente.**
+Oluline mõte: **mudel ei pea vastust „teadma”; tal tuleb lihtsalt õiged dokumendid läbi lugeda.**
 
 ---
 
-## Laboratoorsed ülesanded
+## Laboriharjutused
 
-### Ülesanne 1: Tutvu teadmistebaasiga
+### Harjutus 1: tutvuge teadmistebaasiga
 
-Ava oma keele RAG näide ja vaata teadmistebaasi:
+Avage oma keele RAG-i näide ja uurige teadmistebaasi:
 
 <details>
 <summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
 
-Teadmistebaas on lihtne sõnastike nimekiri, millel on `title` ja `content` väljad:
+Teadmistebaas on lihtne sõnastike loend, millel on `title` ja `content` väljad:
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,18 +73,18 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... rohkem kirjeid
+    # ... more entries
 ]
 ```
 
-Iga kirje esindab “tükki” teadmisi – keskendunud infokilpi ühe teema kohta.
+Iga kirje tähistab üht teadmiste „lõiku” – ühele teemale keskenduvat teabekildu.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript: <code>javascript/foundry-local-rag.mjs</code></b></summary>
 
-Teadmistebaas kasutab sama struktuuri objekti massiivina:
+Teadmistebaas kasutab objektide massiivi kujul sama struktuuri:
 
 ```javascript
 const KNOWLEDGE_BASE = [
@@ -100,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... veel kirjeid
+  // ... more entries
 ];
 ```
 
@@ -109,7 +109,7 @@ const KNOWLEDGE_BASE = [
 <details>
 <summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
 
-Teadmistebaas kasutab nimeliste tupplite nimekirja:
+Teadmistebaas kasutab nimega korteežide loendit:
 
 ```csharp
 private static readonly List<(string Title, string Content)> KnowledgeBase =
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **Tegelikus rakenduses** tuleks teadmistebaas luua failidest kettal, andmebaasist, otsinguindeksist või API-st. Selle labori puhul kasutame lihtsuse mõttes mälus olevat listi.
+> **Päris rakenduses**, pärineks teadmistebaas kettal olevatest failidest, andmebaasist, otsinguindeksist või API-st. Selles laboris kasutame lihtsuse huvides mälus olevat loendit.
 
 ---
 
-### Ülesanne 2: Mõista otsingufunktsiooni
+### Harjutus 2: tutvuge otsingufunktsiooniga
 
-Otsingu etapp leiab kasutaja küsimuse jaoks kõige asjakohasemad tükid. See näide kasutab **märksõnade kattuvust** – loendades, kui palju päringu sõnu esineb igas tükis:
+Otsingusamm leiab kasutaja küsimuse jaoks kõige asjakohasemad lõigud. Selles näites kasutatakse **märksõnade kattuvust** – loendatakse, mitu päringus olevat sõna leidub igas lõigus:
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -202,18 +202,18 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 </details>
 
 **Kuidas see töötab:**
-1. Jagab päringu üksikuteks sõnadeks
-2. Iga teadmiste tükiga loendab, mitu päringu sõna selles tükis esineb
-3. Sorteerib kattuvuse skoori järgi (kõrgeim ees)
-4. Tagastab kõige asjakohasemad top-k tükid
+1. Jagage päring üksikuteks sõnadeks
+2. Loendage iga teadmislõigu puhul, mitu päringus olevat sõna selles esineb
+3. Sorteerige kattuvusskoori järgi (alustades suurimast)
+4. Tagastage k kõige asjakohasemat lõiku
 
-> **Kompromiss:** Märksõnade kattuvus on lihtne, kuid piiratud; ei mõista sünonüüme ega tähendust. Tootmises kasutatavad RAG-süsteemid kasutavad tavaliselt **sisestusvektoreid** ja **vektoriandmebaasi** semantilise otsingu jaoks. Kuid märksõnade kattuvus on hea alguspunkt ega vaja lisasõltuvusi.
+> **Kompromiss:** Märksõnade kattuvus on lihtne, kuid piiratud; see ei mõista sünonüüme ega tähendust. Tootmiskeskkonna RAG-süsteemid kasutavad tavaliselt **vektormanuseid** ja **vektorandmebaasi** semantiliseks otsinguks. Märksõnade kattuvus on aga suurepärane lähtekoht ega vaja lisasõltuvusi.
 
 ---
 
-### Ülesanne 3: Mõista täiendatud käsku
+### Harjutus 3: tutvuge täiendatud viibaga
 
-Leitud kontekst sisestatakse **süsteemi käsus** enne mudelile saatmist:
+Hangitud kontekst lisatakse **süsteemiviipa** enne mudelile saatmist:
 
 ```python
 system_prompt = (
@@ -224,16 +224,16 @@ system_prompt = (
 )
 ```
 
-Olulised disainiotsused:
-- **„AINULT antud info“** – takistab mudelil faktide hallutsineerimist, mida kontekst ei sisalda
-- **„Kui kontekst ei sisalda piisavalt infot, ütle seda“** – julgustab ausaid vastuseid „ma ei tea“
-- Kogu kontekst on süsteemiteates, mis mõjutab kõiki vastuseid
+Olulised kujundusotsused:
+- **"AINULT esitatud teave"** – takistab mudelil kontekstis puuduvaid fakte hallutsineerimast
+- **"Kui kontekstis pole piisavalt teavet, ütle seda"** – julgustab ausalt vastama „ma ei tea”
+- Kontekst lisatakse süsteemisõnumisse, et see mõjutaks kõiki vastuseid
 
 ---
 
-### Ülesanne 4: Käivita RAG torustik
+### Harjutus 4: käivitage RAG-konveier
 
-Käivita täielik näide:
+Käivitage täielik näide:
 
 **Python:**
 ```bash
@@ -253,12 +253,12 @@ cd csharp
 dotnet run rag
 ```
 
-Peaksid nägema kolme tulemust:
-1. **Esitatud küsimus**
-2. **Leitud kontekst** – varem valitud teadmiste tükid
-3. **Vastus** – mudel genereeritud vastus, kasutades ainult seda konteksti
+Väljundis peaks olema kolm asja:
+1. **Esitatav** küsimus
+2. **Hangitud kontekst** – teadmistebaasist valitud lõigud
+3. **Vastus** – mudeli loodud, kasutades ainult seda konteksti
 
-Näiteks väljund:
+Näidisväljund:
 ```
 Question: How do I install Foundry Local and what hardware does it support?
 
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-Tähelepanu, mudeli vastus on **põhinenud** leitud kontekstis – mainib vaid teadmistebaasi dokumentide fakte.
+Pange tähele, kuidas mudeli vastus on **põhjendatud** hangitud kontekstiga – see mainib ainult teadmistebaasi dokumentides leiduvaid fakte.
 
 ---
 
-### Ülesanne 5: Katseta ja laienda
+### Harjutus 5: katsetage ja laiendage
 
-Proovi järgmisi muudatusi, et süvendada arusaamist:
+Proovige neid muudatusi, et oma arusaamist süvendada:
 
-1. **Muuda küsimust** – küsi midagi, mis ON teadmistebaasis ja midagi, mis EI OLE:
+1. **Muutke küsimust** – küsige midagi, mis ON teadmistebaasis, ja seejärel midagi, mida seal EI OLE:
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← Kontekstis
-   question = "How much does Foundry Local cost?"                       # ← Mitte kontekstis
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Kas mudel ütleb õigesti „Ma ei tea“, kui vastus pole kontekstis?
+   Kas mudel ütleb õigesti „ma ei tea”, kui vastust kontekstis pole?
 
-2. **Lisa uus teadmiste tükk** – lisa uus kirje `KNOWLEDGE_BASE`-i:
+2. **Lisage uus teadmuslõik** – lisage uus kirje faili `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Küsi nüüd hinda uuesti.
+   Seejärel esitage hinnaküsimus uuesti.
 
-3. **Muuda `top_k` väärtust** – too välja rohkem või vähem tükkide arvu:
+3. **Muutke `top_k`** – hangige rohkem või vähem lõike:
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Rohkem konteksti
-   context_chunks = retrieve(question, top_k=1)  # Vähem konteksti
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
-   Kuidas konteksti maht mõjutab vastuse kvaliteeti?
+   Kuidas mõjutab konteksti hulk vastuse kvaliteeti?
 
-4. **Eemalda konteksti piirang** – muuda süsteemikäsuks lihtsalt „Sa oled abivalmis assistent.“ ja vaata, kas mudel hakkab fakte hallutsineerima.
+4. **Eemaldage põhjendamise juhis** – muutke süsteemiviip lihtsalt kujule „Oled abivalmis assistent.” ja vaadake, kas mudel hakkab fakte hallutsineerima.
 
 ---
 
-## Süvitsi: RAG optimeerimine seadmes töötamiseks
+## Süvitsi: RAG-i optimeerimine seadmes töötamiseks
 
-RAG-i jooksutamine seadmes seab piiranguid, mida pilves ei ole: piiratud RAM, puudub spetsiaalne GPU (CPU/NPU käitamine) ja väike mudeli kontekstiaken. Alljärgsed disainiotsused käsitlevad neid piiranguid otse, tuginedes tootmislähedastele kohalikele RAG-rakendustele, mis on loodud Foundry Localiga.
+RAG-i käitamine seadmes seab piirangud, mida pilves ei esine: piiratud RAM, spetsiaalse GPU puudumine (CPU/NPU käitus), samuti väike mudeli kontekstiaken. Alltoodud kujundusotsused käsitlevad neid piiranguid otseselt ja põhinevad Foundry Localiga loodud tootmisstiilis kohalike RAG-rakenduste mustritel.
 
-### Tükeldamise strateegia: fikseeritud suurusega libisev aken
+### Tükeldamisstrateegia: fikseeritud suurusega libisev aken
 
-Tükeldamine – kuidas dokumendid paladeks jagada – on ühed mõjukamad otsused igas RAG süsteemis. Seadmesse töötamiseks on soovitatav alustada **fikseeritud suurusega libiseva akna ja kattuvusega**:
+Tükeldamine ehk dokumentide osadeks jagamine on üks mõjukamaid otsuseid igas RAG-süsteemis. Seadmes töötavate lahenduste puhul on soovitatav lähtekoht **fikseeritud suurusega libisev aken koos ülekattega** :
 
-| Parameeter | Soovitatav väärtus | Miks |
-|------------|--------------------|-----|
-| **Tüki suurus** | ~200 tokenit | Hoiab leitava konteksti kompaktse, jättes Phi-3.5 Mini kontekstiaknasse ruumi süsteemikäsule, vestlusajaloole ja genereeritud väljundile |
-| **Kattuvus** | ~25 tokenit (12,5%) | Takistab info kadumist tükikeste piiridel – oluline protseduuride ja samm-sammult juhiste puhul |
-| **Tokeniseerimine** | Tühiku järgi jagamine | Nullsõltuvust, pole vaja eraldi tokeniseerijat. Kõik arvutusressursid jäävad LLM-ile |
+| Parameeter | Soovitatav väärtus | Põhjus |
+|-----------|------------------|-----|
+| **Lõigu suurus** | ~200 tokenit | Hoiab hangitud konteksti kompaktsena ja jätab Phi-3.5 Mini kontekstiaknas ruumi süsteemiviibale, vestlusajaloole ning genereeritud väljundile |
+| **Ülekate** | ~25 tokenit (12.5%) | Hoiab ära teabekao lõikude piiridel – see on oluline toimingute ja samm-sammuliste juhiste puhul |
+| **Tokeniseerimine** | Tühikute järgi jagamine | Sõltuvusi pole, tokeniseerimisteeki pole vaja. Kogu arvutusressurss jääb LLM-ile |
 
-Kattuvus töötab nagu libisev aken: iga uus tükk algab 25 tokenit enne eelmise lõppu, nii et laused, mis ulatuvad tükkide piiridesse, ilmuvad mõlemas tükis.
+Ülekate toimib nagu libisev aken: iga uus lõik algab 25 tokenit enne eelmise lõppu, nii et lõikude piire ületavad laused sisalduvad mõlemas lõigus.
 
-> **Miks mitte teised strateegiad?**
-> - **Lausepõhine jagamine** annab ettearvamatud tükisuurused; mõned ohutusjuhised on pikad üksikud laused, mida raske jagada
-> - **Sektsiooniteadlik jagamine** (## pealkirjade järgi) tekitab väga erineva suurusega tükke – mõni liiga väike, teine liiga suur mudeli kontekstiaknasse
-> - **Semantiline tükeldamine** (sisendpõhine teema tuvastus) annab parima otsingukvaliteedi, kuid vajab Phi-3.5 Mini kõrval teist mudelit mälus – ohtlik riistvaral, millel on vaid 8–16 GB ühismälu
+> **Miks mitte kasutada muid strateegiaid??**
+> - **Lausetepõhine tükeldamine** annab ettearvamatu suurusega lõike; mõned ohutusprotseduurid koosnevad ühest pikast lausest, mida poleks hea tükeldada
+> - **Jaotiste järgi tükeldamine** (pealkirjade `##` alusel) tekitab väga erineva suurusega lõike – mõned liiga väikesed, teised mudeli kontekstiakna jaoks liiga suured
+> - **Semantiline tükeldamine** (manustel põhinev teematuvastus) annab parima otsingukvaliteedi, kuid nõuab lisaks Phi-3.5 Minile teist mälus olevat mudelit – see on riskantne riistvaral, kus jagatud mälu on 8–16 GB
 
-### Järgmine tasand otsingus: TF-IDF vektorid
+### Tõhusam otsing: TF-IDF-vektorid
 
-Selles laboris kasutatav märksõnade kattuvuse meetod töötab, kuid kui soovid paremat otsingut ilma sisestusmudelit lisamata, on **TF-IDF (Term Frequency-Inverse Document Frequency)** suurepärane vahesamm:
+Selles laboris kasutatav märksõnade kattuvuse lähenemine töötab, kuid kui soovite paremat otsingut manustusmudelit lisamata, on **TF-IDF (Term Frequency-Inverse Document Frequency)** suurepärane kompromiss:
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,105 +343,112 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-TF-IDF teisendab iga tüki numbrilisteks vektoriteks, lähtudes selle sõna tähtsusest selles tükis *võrreldes kõigi tükkidega*. Päringu ajal vektoriseeritakse küsimus samamoodi ja võrreldakse kosinus-sarnasuse alusel. Seda saab rakendada SQLite ja puhta JavaScripti/Pythoni abil – pole vektoriandmebaasi ega sisestuste API-d vaja.
+TF-IDF teisendab iga lõigu arvvektoriks selle põhjal, kui oluline iga sõna lõigu sees on *võrreldes kõigi lõikudega*. Päringu esitamisel teisendatakse küsimus samal viisil vektoriks ja võrreldakse seda koosinussarnasuse abil. Seda saab rakendada SQLite'i ja puhta JavaScripti abil/või Pythonis – vektorandmebaasi ega embedding-API-t pole vaja.
 
-> **Jõudlus:** TF-IDF kosinus-sarnasus fikseeritud suurusega tükkidel saavutab tavaliselt **~1 ms otsingu**, võrreldes ~100-500 ms-ga, kui sisestusmudel kodeerib iga päringu. Kõik 20+ dokumenti saadakse paladeks ja indekseeritakse alla sekundiga.
+> **Jõudlus:** Fikseeritud suurusega lõikude puhul saavutab TF-IDF-i koosinussarnasus tavaliselt **~1 ms otsinguaja**, võrreldes ~100–500 ms-ga, kui manustusmudel kodeerib iga päringu. Kõik 20+ dokumenti saab tükeldada ja indekseerida vähem kui sekundiga.
 
-### Äärmiselt madala energiatarbega/kompaktne režiim piiratud seadmetele
+### Edge/kompaktrežiim piiratud võimalustega seadmetele
 
-Kui jooksutad väga piiratud riistvaral (vanemad sülearvutid, tahvelarvutid, väliseadmed), saad ressursse vähendada kolme nupu vähendamisega:
+Väga piiratud võimalustega riistvaral käitamisel (vanemad sülearvutid, tahvelarvutid, välitööseadmed)saab ressursikasutust vähendada kolme parameetri väärtusi kärpides:
 
-| Seade | Tavaline režiim | Äärmine/kompaktne režiim |
-|--------|-----------------|--------------------------|
-| **Süsteemi käsk** | ~300 tokenit | ~80 tokenit |
-| **Maksimaalne väljundi tokenite arv** | 1024 | 512 |
-| **Leitud tükid (top-k)** | 5 | 3 |
+| Säte | Tavarežiim | Edge/kompaktrežiim |
+|---------|--------------|-------------------|
+| **Süsteemiviip** | ~300 tokenit | ~80 tokenit |
+| **Väljundi maksimaalne tokenite arv** | 1024 | 512 |
+| **Hangitud lõigud (top-k)** | 5 | 3 |
 
-Vähem leitud tükke tähendab mudelile vähem konteksti töödeldavaks, vähendades latentsust ja mälukasutust. Lühim süsteemikäsk vabastab kontekstiaknas rohkem ruumi vastusele. See kompromiss on kasulik seadmetele, kus konteksti iga token loeb.
+Väiksem hangitud lõikude arv tähendab, et mudel töötleb vähem konteksti, mis vähendab latentsust ja mälukoormust. Lühem süsteemiviip jätab kontekstiaknas rohkem ruumi tegelikule vastusele. See kompromiss tasub end ära seadmetel, kus iga kontekstiakna token loeb.
 
-### Üks mudel mälus
+### Mälus ainult üks mudel
 
-Üks olulisemaid põhimõtteid seadmes töötavale RAG-ile: **hoia mälus ainult üks mudel**. Kui kasutad lisaks sisestusmudelit otsinguks *ja* keelemudelit genereerimiseks, jagad piiratud NPU/RAM ressursse kahe mudeli vahel. Kergekaaluline otsing (märksõnade kattuvus, TF-IDF) väldib seda täielikult:
+Seadmes töötava RAG-i üks tähtsamaid põhimõtteid on järgmine: **hoidke laadituna ainult üks mudel**. Kui kasutate otsinguks manustusmudelit *ja* genereerimiseks keelemudelit, jagate piiratud NPU-/ja RAM-ressursid kahe mudeli vahel. Kergekaaluline otsing (märksõnade kattuvus, TF-IDF) väldib seda täielikult:
 
-- Pole sisestusmudelit, mis konkureeriks LLM-i mäluressursside pärast
-- Kiirem külm käivitamine – ainult üks mudel laaditakse
-- Ennustatav mälukasutus – LLM saab kogu olemasoleva ressursi
-- Töötab masinatel alates 8 GB RAM-iga
+- Manustusmudel ei võistle LLM-iga mälu pärast
+- Kiirem külmkäivitus – laadida tuleb ainult üks mudel
+- Ennustatav mälukasutus – LLM saab kõik saadaolevad ressursid
+- Töötab ka masinates, mille RAM on vaid 8 GB
 
-### SQLite kui kohalik vektorihoidla
+### SQLite kohaliku vektorandmehoidlana
 
-Väikeste kuni keskmiste dokumentide kogumite jaoks (sajad kuni madalad tuhanded tükid) on **SQLite piisavalt kiire** jämedakarvaliseks kosinus-sarnasuse otsinguks ning ei lisa lisainfrastruktuuri:
+Väikeste ja keskmise suurusega dokumendikogude korral (sadadest kuni mõne tuhande lõiguni), **on SQLite piisavalt kiire** jõumeetodil koosinussarnasuse otsinguks ega vaja mingit taristut:
 
-- Üks `.db` fail kettal – pole vaja serveriprotsessi ega seadistust
-- Tuleb iga suurema keeleruntime’iga kaasa (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
-- Salvestab dokumenditükid koos nende TF-IDF vektoritega ühes tabelis
-- Pole vaja Pinecone’i, Qdranti, Chromat ega FAISS-i sellisel tasemel
+- Üks `.db` fail kettal – serveriprotsessi ega seadistamist pole vaja
+- Sisaldub iga suurema programmeerimiskeele käituskeskkonnas (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
+- Salvestab ühes tabelis dokumendilõigud koos nende TF-IDF-vektoritega
+- Sellise mahu korral pole Pinecone'i, Qdranti, Chroma ega FAISS-i vaja
 
 ### Jõudluse kokkuvõte
 
-Need disainiotsused võimaldavad reageerivat RAG-i tarbijariistvaral:
+Need kujundusvalikud tagavad koos tarbijariistvaral sujuvalt reageeriva RAG-i:
 
-| Mõõdik | Seadmes töötamise jõudlus |
-|--------|---------------------------|
-| **Otsingu latentsus** | ~1 ms (TF-IDF) kuni ~5 ms (märksõnade kattuvus) |
-| **Andmete indekseerimise kiirus** | 20 dokumenti tükkideks ja indeksisse alla sekundiga |
-| **Mudelite arv mälus** | 1 (ainult LLM – sisestusmudelit ei ole) |
-| **Salvestusmaht** | < 1 MB tükkide + vektorite jaoks SQLite’is |
-| **Külm käivitus** | Üks mudel laadib – ei sisestuste jooksutusaega |
-| **Riistvaranõuded** | 8 GB RAM, ainult CPU (GPU-d ei nõuta) |
+| Mõõdik | Jõudlus seadmes |
+|--------|----------------------|
+| **Otsingu latentsus** | ~1 ms (TF-IDF-i korral) kuni ~5 ms (märksõnade kattuvuse korral) |
+| **Andmete sissetoomise kiirus** | 20 dokumenti tükeldatakse ja indekseeritakse < 1 sekundiga |
+| **Mälus olevad mudelid** | 1 (ainult LLM – manustusmudelit pole) |
+| **Salvestusruumi lisakulu** | < 1 MB lõikude ja SQLite'i vektorite jaoks |
+| **Külmkäivitus** | Ühe mudeli laadimine, manustuskeskkonna käivitust pole |
+| **Riistvara miinimumnõuded** | 8 GB RAM, ainult CPU (GPU-d pole vaja) |
 
-> **Millal uuendada:** Kui skaleerid sadade pikkade dokumentideni, segatüüpi sisude (tabelid, kood, proosa) või vajate päringute semantilist mõistmist, kaalu lisamudeli kasutamist ja üleminemist vektori sarnasuse otsingule. Enamikul põletitest RAG-i kasutustest kitsaste dokumentidega annab TF-IDF + SQLite suurepärase tulemuse minimaalse ressursikasutusega.
+> **Millal täiendada:** Kui teie kogu kasvab sadade pikkade dokumentideni, sisaldab eri tüüpi sisu (tabelid, kood, proosa)või vajate päringute semantilist mõistmist, kaaluge manustusmudeli lisamist ja vektorsarnasuse otsingule üleminekut. Enamiku seadmes kasutamise juhtude puhul, kus dokumendikogud on piiritletud, annab TF-IDF + SQLite suurepäraseid tulemusi minimaalsete ressursikuludega.
 
 ---
 
 ## Põhimõisted
 
-| Mõiste | Selgitus |
-|--------|----------|
-| **Otsing** | Asjakohaste dokumentide leidmine teadmistebaasist kasutaja päringu põhjal |
-| **Täiendamine** | Leitud dokumentide lisamine käsu kontekstina |
-| **Generatsioon** | LLM genereerib vastuse pakutud konteksti põhjal |
-| **Tükeldamine** | Suurte dokumentide jagamine väiksemateks, fokusseeritud osadeks |
-| **Põhjustamine** | Mudelit piiratakse kasutama ainult antud konteksti (vähendab hallutsineerimist) |
-| **Top-k** | Kõige asjakohasemate tükikeste arv, mida otsida ja kasutada |
+| Mõiste | Kirjeldus |
+|---------|-------------|
+| **Otsing** | Kasutaja päringu põhjal asjakohaste dokumentide leidmine teadmistebaasist |
+| **Täiendamine** | Hangitud dokumentide lisamine viibale kontekstina |
+| **Genereerimine** | LLM koostab vastuse, mis tugineb esitatud kontekstile |
+| **Tükeldamine** | Suurte dokumentide jagamine väiksemateks, konkreetsetele teemadele keskenduvateks osadeks |
+| **Põhjendamine** | Mudeli piiramine nii, et see kasutaks ainult esitatud konteksti (vähendab hallutsinatsioone) |
+| **Top-k** | Hangitavate kõige asjakohasemate lõikude arv |
 
 ---
 
-## RAG tootmises vs. see labor
+## RAG tootmiskeskkonnas ja selles laboris
 
-| Aspekt | See labor | Seadmes optimeeritud | Pilvetootmine |
-|--------|-----------|---------------------|--------------|
-| **Teadmistebaas** | Mälu sees olev nimekiri | Failid kettal, SQLite | Andmebaas, otsinguindeks |
-| **Otsing** | Märksõnade kattuvus | TF-IDF + kosinus-sarnasus | Vektorsisestused + sarnasuse otsing |
-| **Sisestused** | Pole vaja | Pole vaja – TF-IDF vektorid | Sisestusmudel (kohalik või pilv) |
-| **Vektori andmebaas** | Pole vaja | SQLite (üks `.db` fail) | FAISS, Chroma, Azure AI Search jne |
-| **Tükeldamine** | Käsitsi | Fikseeritud suurusega libisev aken (~200 tokenit, 25 tokeni kattuvus) | Semantiline või rekursiivne tükeldamine |
-| **Mudelite arv mälus** | 1 (LLM) | 1 (LLM) | 2+ (sisestus + LLM) |
-| **Kättesaamise latentsus** | ~5ms | ~1ms | ~100-500ms |
-| **Skaala** | 5 dokumenti | Sajad dokumendid | Miljonid dokumendid |
+| Aspekt | See labor | Seadmes optimeeritud | Pilvepõhine tootmiskeskkond |
+|--------|----------|--------------------|-----------------|
+| **Teadmistebaas** | Mälus olev loend | Failid kettal, SQLite | Andmebaas, otsinguindeks |
+| **Otsing** | Märksõnade kattuvus | TF-IDF + koosinussarnasus | Vektormanused + sarnasuse otsing |
+| **Manused** | Pole vaja | Pole vaja – TF-IDF-vektorid | Manustusmudel (kohalik või pilvepõhine) |
+| **Vektorandmehoidla** | Pole vaja | SQLite (üks `.db` fail) | FAISS, Chroma, Azure AI Search jne |
+| **Tükeldamine** | Käsitsi | Fikseeritud suurusega libisev aken (~200 tokenit, 25-tokeniline ülekate) | Semantiline või rekursiivne tükeldamine |
+| **Mälus olevad mudelid** | 1 (LLM) | 1 (LLM) | 2+ (manustusmudel + LLM) |
+| **Otsingu latentsus** | ~5 ms | ~1 ms | ~100–500 ms |
+| **Mastaap** | 5 dokumenti | Sadu dokumente | Miljoneid dokumente |
 
-Mustrid, mida siin õpid (otsi, täienda, genereeri), on samad igas suuruses. Kättesaamise meetod paraneb, kuid üldine arhitektuur jääb samaks. Keskmine veerg näitab, mida on võimalik teha seadmes kerged tehnikate abil, mis on sageli ideaalne kohalike rakenduste jaoks, kus vahetad pilveskaala privaatsuse, võrguühenduseta võimaluse ja nulllatentsusega väliste teenuste vastu.
+Siin õpitavad mustrid (hankimine, täiendamine, genereerimine) on igas mastaabis samad. Otsingumeetod muutub paremaks, kuid üldine arhitektuur jääb samaks. Keskmine veerg näitab, mida on võimalik saavutada seadmes kergete tehnikatega. See on sageli kohalike rakenduste parim valik, kui vahetad pilve mastaabi privaatsuse, võrguühenduseta kasutamise ja väliste teenuste viivituse puudumise vastu.
 
 ---
 
 ## Peamised järeldused
 
-| Mõiste | Mida õppisite |
+| Mõiste | Mida õppisid |
 |---------|------------------|
-| RAG muster | Otsi + Täienda + Genereeri: anna mudelile õige kontekst ja ta suudab vastata sinu andmete põhistele küsimustele |
-| Seadmes | Kõik töötab lokaalselt ilma pilveteenuste API-de või vektandmebaasi tellimusteta |
-| Põhjalikkuse juhised | Süsteemi promptide piirangud on kriitilised hallutsinatsioonide vältimiseks |
-| Märksõnade kattuvus | Lihtne, kuid tõhus lähtepunkt otsinguks |
-| TF-IDF + SQLite | Kerge uuendusteede, mis hoiab otsimise alla 1 ms ilma manustamismudelita |
-| Üks mudel mälus | Vältida manustamismudeli koos laadimist LLM-iga piiratud riistvaral |
-| Tükkide suurus | Umbes 200 sümbolit kattuvusega tasakaalustab otsimise täpsuse ja konteksti akna efektiivsuse |
-| Edge/kompaktrežiim | Kasuta vähem tükke ja lühemaid prompt’e väga piiratud seadmete jaoks |
-| Universaalne muster | Sama RAG arhitektuur töötab igat tüüpi andmeallikate jaoks: dokumendid, andmebaasid, API-d või vikid |
+| RAG-muster | Hangi + täienda + genereeri: anna mudelile õige kontekst ja see saab vastata sinu andmeid puudutavatele küsimustele |
+| Seadmesisene | Kõik töötab lokaalselt, ilma pilve-API-de või vektorandmebaasi tellimusteta |
+| Maandamisjuhised | Süsteemiviiba piirangud on hallutsinatsioonide vältimiseks üliolulised |
+| Märksõnade kattuvus | Lihtne, kuid tõhus lähtekoht otsingu jaoks |
+| TF-IDF + SQLite | Kerge täiendus, mis hoiab otsingu latentsuse alla 1 ms ega vaja manustamismudelit |
+| Üks mudel mälus | Piiratud riistvaraga seadmetes väldi manustamismudeli laadimist LLM-i kõrvale |
+| Tükeldamise suurus | Ligikaudu 200 tokenit koos kattuvusega tasakaalustab otsingu täpsuse ja kontekstiakna tõhusa kasutamise |
+| Ääreseadme/kompaktne režiim | Kasuta väga piiratud võimalustega seadmetes vähem tükke ja lühemaid viipasid |
+| Universaalne muster | Sama RAG-arhitektuur toimib mis tahes andmeallikaga: dokumentide, andmebaaside, API-de või wikidega |
 
-> **Tahad näha täisfunktsionaalset seadmes töötavat RAG rakendust?** Vaata [Gas Field Local RAG](https://github.com/leestott/local-rag), tootmisklassi võrguühenduseta RAG agenti, mis on tehtud Foundry Local ja Phi-3.5 Mini abil ning demonstreerib neid optimeerimismustreid pärismaailma dokumentide komplektiga.
+> **Kas soovid näha täielikku seadmesisest RAG-rakendust?** Vaata [Gas Field Local RAG](https://github.com/leestott/local-rag), Foundry Locali ja Phi-3.5 Miniga loodud tootmiskõlblikku võrguühenduseta RAG-agentti, mis demonstreerib neid optimeerimismustreid päriselulise dokumendikogumiga.
 
 ---
 
 ## Järgmised sammud
 
-Jätka [Osa 5: AI agentide loomine](part5-single-agents.md) juurde, et õppida, kuidas luua intelligentseid agente personaade, juhiste ja mitme vooru vestluste abil Microsoft Agent Frameworki kasutades.
+Jätka teemaga [5. osa: tehisintellekti agentide loomine](part5-single-agents.md) et õppida looma intelligentseid agente, kasutades Microsoft Agent Frameworki persoone, juhiseid ja mitme vooruga vestlusi.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Lahtiütlus**:
+See dokument on tõlgitud kasutades AI tõlketeenust [Co-op Translator](https://github.com/Azure/co-op-translator). Kuigi me püüdleme täpsuse poole, palun pange tähele, et automatiseeritud tõlgetes võib esineda vigu või ebatäpsusi. Originaaldokument selle emakeeles tuleks pidada autoriteetseks allikaks. Olulise teabe puhul soovitatakse kasutada professionaalset inimtõlget. Me ei vastuta selle tõlkega seotud eksimustest või valesti mõistmistest.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

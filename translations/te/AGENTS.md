@@ -1,18 +1,18 @@
 # కోడింగ్ ఏజెంట్ సూచనలు
 
-ఈ ఫైలు ఈ రిపోజిటరీలో పనిచేసే AI కోడింగ్ ఏజెంట్స్ (GitHub Copilot, Copilot Workspace, Codex, మరియు ఇతరులు) కోసం సందర్భాన్ని అందిస్తుంది.
+ఈ ఫైల్ AI కోడింగ్ ఏజెంట్లకు సందర్భ సమాచారాన్ని అందిస్తుంది (GitHub Copilot, Copilot Workspace, Codex మొదలైనవి) ఈ రిపాజిటరీలో పనిచేస్తున్నప్పుడు.
 
 ## ప్రాజెక్ట్ అవలోకనం
 
-ఈది [Foundry Local](https://foundrylocal.ai) తో AI అప్లికేషన్లు తయారు చేయడానికి **ప్రయోగాత్మక వర్క్‌షాప్** — ఇది ఒక సులభమైన రన్‌టైమ్, ఇది అంతా డివైస్‌లోనే డౌన్‌లోడ్ చేయబడిన, నిర్వహించబడిన, మరియు OpenAI-అనుగుణ API ద్వారా భాషా మోడల్స్‌ను సర్వ్ చేస్తుంది. వర్క్‌షాప్‌లో స్టెప్-బై-స్టెప్ ల్యాబ్ గైడ్లు మరియు Python, JavaScript, C# లో నడిపించగల కోడ్ నమూనాలు ఉంటే.
+ఇది **ప్రయోగాత్మక వర్క్‌షాప్** దీంతో AI అప్లికేషన్‌లను రూపొందించడానికి [Foundry Local](https://foundrylocal.ai) — OpenAI-అనుకూల API ద్వారా పూర్తిగా పరికరంలోనే భాషా మోడళ్లను డౌన్‌లోడ్ చేసి, నిర్వహించి, అందించే తేలికపాటి రన్‌టైమ్. ఈ వర్క్‌షాప్‌లో దశలవారీ ల్యాబ్ మార్గదర్శకాలు మరియు Python, JavaScript, C భాషల్లో అమలు చేయగల కోడ్ నమూనాలు ఉన్నాయి.#.
 
-## రిపోజిటరీ నిర్మాణం
+## రిపాజిటరీ నిర్మాణం
 
 ```
 ├── labs/                              # Markdown lab guides (Parts 1–13)
 ├── python/                            # Python code samples (Parts 2–6, 8–9, 11)
 ├── javascript/                        # JavaScript/Node.js code samples (Parts 2–6, 8–9, 11)
-├── csharp/                            # C# / .NET 9 code samples (Parts 2–6, 8–9, 11)
+├── csharp/                            # C# / .NET 10 code samples (Parts 2–6, 8–9, 11)
 ├── zava-creative-writer-local/        # Part 7 capstone app + Part 12 UI (Python/JS/C#)
 │   ├── ui/                            # Shared browser UI (vanilla HTML/CSS/JS)
 │   └── src/
@@ -28,94 +28,94 @@
 └── AGENTS.md                          # This file
 ```
 
-## భాష & ఫ్రేమ్‌వర్క్ వివరాలు
+## భాష మరియు ఫ్రేమ్‌వర్క్ వివరాలు
 
 ### Python
 - **స్థానం:** `python/`, `zava-creative-writer-local/src/api/`
-- **ఆధారాలు:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
-- **కీ ప్యాకేజీలు:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
-- **కనిష్ట వెర్షన్:** Python 3.9+
-- **నడిపించు:** `cd python && pip install -r requirements.txt && python foundry-local.py`
+- **డిపెండెన్సీలు:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
+- **ప్రధాన ప్యాకేజీలు:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
+- **వర్క్‌షాప్‌కు మద్దతు ఉన్న పరిధి:** Python 3.11–3.14 (Agent Framework కనెక్టర్ అవసరం)
+- **అమలు చేయండి:** `cd python && pip install -r requirements.txt && python foundry-local.py`
 
 ### JavaScript
 - **స్థానం:** `javascript/`, `zava-creative-writer-local/src/javascript/`
-- **ఆధారాలు:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
-- **కీ ప్యాకేజీలు:** `foundry-local-sdk`, `openai`
+- **డిపెండెన్సీలు:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
+- **ప్రధాన ప్యాకేజీలు:** `foundry-local-sdk`, `openai`
+- **Foundry Local SDK:** రెండు JavaScript మానిఫెస్ట్‌లలోనూ `foundry-local-sdk` 2.5.0.
 - **మాడ్యూల్ సిస్టమ్:** ES మాడ్యూల్స్ (`.mjs` ఫైళ్లు, `"type": "module"`)
-- **కనిష్ట వెర్షన్:** Node.js 18+
-- **నడిపించు:** `cd javascript && npm install && node foundry-local.mjs`
+- **కనీస వెర్షన్:** Node.js 22+
+- **అమలు చేయండి:** `cd javascript && npm install && node foundry-local.mjs`
 
 ### C#
 - **స్థానం:** `csharp/`, `zava-creative-writer-local/src/csharp/`
-- **ప్రాజెక్ట్ ఫైల్స్:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
-- **కీ ప్యాకేజీలు:** `Microsoft.AI.Foundry.Local` (నాన్-విండోస్), `Microsoft.AI.Foundry.Local.WinML` (విండోస్ — QNN EPతో సుపర్‌సెట్), `OpenAI`, `Microsoft.Agents.AI.OpenAI`
-- **లక్ష్యం:** .NET 9.0 (షరతు TFM: విండోస్‌లో `net9.0-windows10.0.26100`, మిగిలిన చోట్ల `net9.0`)
-- **నడిపించు:** `cd csharp && dotnet run [chat|rag|agent|multi]`
+- **ప్రాజెక్ట్ ఫైళ్లు:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
+- **ప్రధాన ప్యాకేజీలు:** `Microsoft.AI.Foundry.Local`, `OpenAI`, `Microsoft.Agents.AI.OpenAI`
+- **లక్ష్యం:** .NET 10.0 (షరతులతో కూడిన TFM: `net10.0-windows10.0.26100` Windowsలో, `net10.0` ఇతర చోట్ల)
+- **అమలు చేయండి:** `cd csharp && dotnet run [chat|rag|agent|multi]`
 
-## కోడింగ్ నిబంధనలు
+## కోడింగ్ సంప్రదాయాలు
 
-### సాధారణ
-- అన్ని కోడ్ నమూనాలు **స్వయంపూరిత ఒకే ఫైల్ ఉదాహరణలు** — ఏవైనా భాగస్వామ్య యుటిలిటీ లైబ్రరీలు లేదా అభివృద్ధులు లేవు.
-- ప్రతి నమూనా దాని స్వంత ఆధారాలు ఇన్స్టాల్ చేసుకుని స్వతంత్రంగా నడుస్తుంది.
-- API కీలు ఎప్పుడూ `"foundry-local"` గా సెట్ చేయబడ్డాయి — Foundry Local ఇది ప్లేస్‌హోల్డర్‌గా ఉపయోగిస్తుంది.
-- బేస్ URLలు `http://localhost:<port>/v1` ఉపయోగిస్తాయి — పోర్ట్ డైనమిక్‌గా ఉంటుంది మరియు SDK ద్వారా రన్‌టైమ్‌లో కనుగొనబడుతుంది (`manager.urls[0]` జావాస్క్రిప్ట్‌లో, `manager.endpoint` పythాన్‌లో).
-- Foundry Local SDK సర్వీస్ ప్రారంభాన్ని మరియు ఎండ్పాయింట్ కనుగొనలను నిర్వహిస్తుంది; SDK నమూనాలను హార్డ్-కోడెడ్ పోర్ట్స్ కంటే ప్రాధాన్యం ఇవ్వండి.
+### సాధారణం
+- అన్ని కోడ్ నమూనాలు **స్వతంత్రంగా పనిచేసే ఒకే-ఫైల్ ఉదాహరణలు** — పంచుకునే యుటిలిటీ లైబ్రరీలు లేదా అబ్స్ట్రాక్షన్‌లు లేవు.
+- ప్రతి నమూనా దాని స్వంత డిపెండెన్సీలను ఇన్‌స్టాల్ చేసిన తర్వాత స్వతంత్రంగా అమలవుతుంది.
+- API కీలు స్పష్టంగా కల్పిత ప్లేస్‌హోల్డర్‌లుగా ఉంటాయి, ఉదాహరణకు `"foundry-local"` లేదా `"not-required"`.
+- రన్‌టైమ్‌లో డైనమిక్ స్థానిక సేవా URLను కనుగొనండి (`manager.urls[0]` Python మరియు JavaScriptలో), ఆపై జోడించండి `/v1` OpenAI క్లయింట్ కోసం.
+- Foundry Local SDK సేవ ప్రారంభం మరియు ఎండ్‌పాయింట్ గుర్తింపును నిర్వహిస్తుంది; హార్డ్‌కోడ్ చేసిన పోర్ట్‌ల కంటే SDK పద్ధతులకు ప్రాధాన్యత ఇవ్వండి.
 
 ### Python
-- `openai` SDK తో `OpenAI(base_url=..., api_key="not-required")` ఉపయోగించండి.
-- SDK-మ్యానేజ్ చేసిన సర్వీస్ లైఫ్సైకిల్ కోసం `foundry_local` నుండి `FoundryLocalManager()` ఉపయోగించండి.
-- స్ట్రీమింగ్: `for chunk in stream:` తరహాలో `stream` ఆబ్జెక్ట్ పై లూప్ చేయండి.
-- నమూనా ఫైల్స్‌లో టైప్ అనోటేషన్లు ఉండవు (వర్క్‌షాప్ నేర్చుకునేవారికి సరళంగా ఉంచండి).
+- ఉపయోగించండి `openai` తో కూడిన SDKను `OpenAI(base_url=..., api_key="not-required")`.
+- ప్రారంభించండి `FoundryLocalManager` తో `Configuration` నుంచి `foundry_local_sdk`, ఆపై ఉపయోగించండి `FoundryLocalManager.instance` SDK నిర్వహించే లైఫ్‌సైకిల్ కోసం.
+- స్ట్రీమింగ్: దీనిపై పునరావృతం చేయండి `stream` తో ఉన్న ఆబ్జెక్ట్‌ను `for chunk in stream:`.
+- నమూనా ఫైళ్లలో టైప్ అనోటేషన్‌లు లేవు (వర్క్‌షాప్ నేర్చుకునేవారి కోసం నమూనాలను సంక్షిప్తంగా ఉంచండి).
 
 ### JavaScript
-- ES మాడ్యూల్ సింటెక్స్: `import ... from "..."`.
-- `"openai"` నుండి `OpenAI` మరియు `"foundry-local-sdk"` నుండి `FoundryLocalManager` ఉపయోగించండి.
-- SDK ప్రారంభ నమూనా: `FoundryLocalManager.create({ appName })` → `FoundryLocalManager.instance` → `manager.startWebService()` → `await catalog.getModel(alias)`.
-- స్ట్రీమింగ్: `for await (const chunk of stream)`.
-- టాప్-లెవెల్ `await` అన్ని చోట్ల ఉపయోగించబడుతుంది.
+- ES మాడ్యూల్ సింటాక్స్: `import ... from "..."`.
+- దీనితో మేనేజర్‌ను సృష్టించండి `FoundryLocalManager.create({ appName })`, ఆపై దీని ద్వారా మోడల్‌ను పొందండి, లోడ్ చేయండి `manager.catalog`.
+- నేటివ్ చాట్ కోసం, ఉపయోగించండి `ChatSession`, `Request` మరియు `Item`; దీనిని వినియోగించండి `processStreamingRequest()` తో `for await` మరియు సెషన్, మేనేజర్‌లను డిస్పోజ్ చేయండి.
+- Whisper నమూనా ఉపయోగించేది `AudioSession` మరియు `Item.audioFromUri()`; తిరిగి వచ్చిన `speechResult` టెక్స్ట్‌ను పరిశీలించండి.
+- OpenAI-అనుకూల HTTP నమూనాల కోసం, వెబ్ సేవను ప్రారంభించి ఉపయోగించండి `OpenAI` నుంచి `"openai"` కనుగొన్న URLతో.
+- టాప్-లెవల్ `await` అంతటా ఉపయోగించబడుతుంది.
 
 ### C#
-- Nullable ఎనేబుల్, ఇంప్లిసిట్ usings, .NET 9.
-- SDK-మేనేజ్ చేసిన లైఫ్సైకిల్ కోసం `FoundryLocalManager.StartServiceAsync()` ఉపయోగించండి.
-- స్ట్రీమింగ్: `CompleteChatStreaming()` లో `foreach (var update in completionUpdates)`.
-- ప్రధాన `csharp/Program.cs` CLI రౌటర్ — స్టాటిక్ `RunAsync()` మేథడ్స్‌కు డిస్పాచ్ చేస్తుంది.
+- Nullable ప్రారంభించబడింది, implicit usings, .NET 10.
+- ఉపయోగించండి `FoundryLocalManager.CreateAsync()` మరియు `manager.StartWebServiceAsync()` SDK నిర్వహించే లైఫ్‌సైకిల్ కోసం.
+- స్ట్రీమింగ్: `CompleteChatStreaming()` తో `foreach (var update in completionUpdates)`.
+- ప్రధాన `csharp/Program.cs` స్టాటిక్ పద్ధతులకు పంపించే CLI రూటర్ `RunAsync()` పద్ధతులు.
 
 ### టూల్ కాలింగ్
-- కొన్ని మోడల్స్ మాత్రమే టూల్ కాలింగ్‌కు మద్దతు ఇస్తాయి: **Qwen 2.5** ఫ్యామిలీ (`qwen2.5-*`) మరియు **Phi-4-mini** (`phi-4-mini`).
-- టూల్ స్కీమాలు OpenAI ఫంక్షన్-కాలింగ్ JSON ఫార్మాట్ అనుసరిస్తాయి (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
-- సంభాషణ బహు-తదుపరి నమూనా: యూజర్ → అసిస్టెంట్ (tool_calls) → టూల్ (ఫలితాలు) → అసిస్టెంట్ (చివరి సమాధానం).
-- టూల్ ఫలిత సందేశాలలో `tool_call_id` మోడల్ టూల్ కాల్ లోని `id`తో సరిపోలాలి.
-- Python నేరుగా OpenAI SDK ఉపయోగిస్తుంది; JavaScript SDK యొక్క స్వదేశీ `ChatClient` (`model.createChatClient()`); C# OpenAI SDKతో `ChatTool.CreateFunctionTool()` ఉపయోగిస్తుంది.
+- టూల్-కాలింగ్ మద్దతు మోడల్ మరియు వేరియంట్‌ను బట్టి మారుతుంది; ప్రస్తుత కేటలాగ్ మెటాడేటాను తనిఖీ చేయండి.
+- టూల్ స్కీమాలు OpenAI ఫంక్షన్-కాలింగ్ JSON ఫార్మాట్‌ను అనుసరిస్తాయి (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
+- సంభాషణ బహుళ-మలుపుల నమూనాను ఉపయోగిస్తుంది: యూజర్ → అసిస్టెంట్ (tool_calls) → టూల్ (ఫలితాలు) → అసిస్టెంట్ (చివరి సమాధానం).
+- టూల్ ఫలిత సందేశాల్లోని `tool_call_id` మోడల్ టూల్ కాల్‌లోని `id` తో సరిపోలాలి.
+- నమూనాలు OpenAI-అనుకూల క్లయింట్‌లను ఉపయోగిస్తాయి; C# దీనితో టూల్‌లను నిర్వచిస్తుంది `ChatTool.CreateFunctionTool()`.
 
-### ChatClient (స్వదేశీ SDK క్లయింట్)
-- JavaScript: `model.createChatClient()` ఒక `ChatClient` ఇస్తుంది, ఇందులో `completeChat(messages, tools?)` మరియు `completeStreamingChat(messages, callback)` ఉన్నాయి.
-- C#: `model.GetChatClientAsync()` ఒక సాధారణ `ChatClient` ఇస్తుంది, ఇది OpenAI NuGet ప్యాకేజ్ దిగుమతి చేయకుండా ఉపయోగించవచ్చు.
-- Python native ChatClient లేదు — OpenAI SDK తో `manager.endpoint` మరియు `manager.api_key` ఉపయోగించండి.
-- **ముఖ్యమైనది:** JavaScript `completeStreamingChat` **callback నమూనాను** ఉపయోగిస్తుంది, async iteration కాదు.
+### నేటివ్ SDK క్లయింట్లు
+- JavaScript SDK 2.5.0 నేటివ్ `ChatSession` మరియు `AudioSession`కు మద్దతు ఇస్తుంది. దాని పాత ప్రత్యక్ష `ChatClient` మరియు `AudioClient` వాడుక నిలిపివేయబడింది; `completeStreamingChat()` ఒక async iterableను అందిస్తుంది.
+- JavaScript టూల్-కాలింగ్ నమూనా OpenAI-అనుకూల HTTPనే ఉపయోగిస్తుంది, ఎందుకంటే ప్రత్యక్ష `ChatClient` మెసేజ్ ధ్రువీకరణ null-content అసిస్టెంట్ టూల్ కాల్‌లను తిరస్కరిస్తుంది.
+- నేటివ్ APIలు SDK వెర్షన్‌ను బట్టి మారుతాయి; ఇన్‌స్టాల్ చేసిన ప్యాకేజీ కోసం [ప్రస్తుత SDK సూచనలోని](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) ఉదాహరణలను ఉపయోగించండి.
 
-### Reasoning మోడల్స్
-- `phi-4-mini-reasoning` తేలికగా `<think>...</think>` ట్యాగ్స్‌లో ఆలోచనను కవర్లుగా ప్యాక్ చేస్తుంది, తర్వాత చివరి సమాధానం.
-- అవసరమైతే ఆ ట్యాగ్స్‌ని వేరు చేసి తర్కం మరియు సమాధానం విభజించండి.
+### రీజనింగ్ మోడళ్లు
+- రీజనింగ్ మార్కర్లు మోడల్-నిర్దిష్టమైనవి. వాటిని పార్స్ చేసే ముందు ఎంచుకున్న మోడల్ డాక్యుమెంటేషన్‌ను తనిఖీ చేయండి.
 
-## ల్యాబ్ గైడ్స్
+## ల్యాబ్ మార్గదర్శకాలు
 
-ల్యాబ్ ఫైల్స్ `labs/` లో Markdown గా ఉంటాయి. అవి క్రమంగా ఉంటాయి:
-- లోగో హెడ్డర్ చిత్రం
-- శీర్షిక మరియు లక్ష్య కానుకలు
-- అవలోకనం, నేర్చుకునే లక్ష్యాలు, ముందు అవసరాలు
-- భావన వివరణ శీర్షికలతో మరియు డయాగ్రామ్స్‌తో
-- సంఖ్యలతో ఎక్సర్‌సైజులు, కోడ్ బ్లాక్స్ మరియు అంచనా ఫలితాలు
-- సారాంశ పట్టిక, ప్రధాన కొనుగోలు, మరింత చదవడం
+ల్యాబ్ ఫైళ్లు `labs/` లో Markdown రూపంలో ఉన్నాయి. అవి స్థిరమైన నిర్మాణాన్ని అనుసరిస్తాయి:
+- లోగో హెడర్ చిత్రం
+- శీర్షిక మరియు లక్ష్య కాలౌట్
+- అవలోకనం, అభ్యసన లక్ష్యాలు, ముందస్తు అవసరాలు
+- రేఖాచిత్రాలతో కూడిన భావన వివరణ విభాగాలు
+- కోడ్ బ్లాక్‌లు మరియు ఆశించిన అవుట్‌పుట్‌తో కూడిన సంఖ్యా క్రమంలోని వ్యాయామాలు
+- సారాంశ పట్టిక, ముఖ్యాంశాలు, తదుపరి పఠనం
 - తదుపరి భాగానికి నావిగేషన్ లింక్
 
-ల్యాబ్ కంటెంట్ సవరించినప్పుడు:
-- ఇప్పటికే ఉన్న Markdown ఫార్మాటింగ్ శైలి మరియు విభాగాల క్రమాన్ని దృఢంగా ఉంచండి.
-- కోడ్ బ్లాక్స్ భాషను సూచించాలి (`python`, `javascript`, `csharp`, `bash`, `powershell`).
-- షెల్ కమాండ్లకు OS ముఖ్యం అయితే రెండు `bash` మరియు PowerShell వేరియంట్లు ఇవ్వండి.
-- `> **Note:**`, `> **Tip:**`, మరియు `> **Troubleshooting:**` కాలౌట్ శైలులు ఉపయోగించండి.
-- పట్టికలు `| Header | Header |` పైపు ఫార్మాట్ లో ఉంటాయి.
+ల్యాబ్ కంటెంట్‌ను సవరించేటప్పుడు:
+- ప్రస్తుత Markdown ఫార్మాటింగ్ శైలి మరియు విభాగాల క్రమాన్ని కొనసాగించండి.
+- కోడ్ బ్లాక్‌లలో భాషను తప్పనిసరిగా పేర్కొనాలి (`python`, `javascript`, `csharp`, `bash`, `powershell`).
+- ఆపరేటింగ్ సిస్టమ్‌ను బట్టి మారే షెల్ కమాండ్‌లకు bash మరియు PowerShell రెండింటి రూపాలను అందించండి.
+- ఉపయోగించండి `> **Note:**`, `> **Tip:**`, మరియు `> **Troubleshooting:**` కాలౌట్ శైలులు.
+- పట్టికలు `| Header | Header |` పైప్ ఫార్మాట్‌ను ఉపయోగిస్తాయి.
 
-## నిర్మాణ & పరీక్ష కమాండ్లు
+## బిల్డ్ మరియు పరీక్ష కమాండ్‌లు
 
 | చర్య | కమాండ్ |
 |--------|---------|
@@ -127,27 +127,34 @@
 | **Zava JS (వెబ్)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
 | **Zava C#** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
 | **Zava C# (వెబ్)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
-| **Foundry Local CLI** | `foundry model list`, `foundry model run <model>`, `foundry service status` |
-| **డయాగ్రామ్‌లు ఉత్పత్తి చేయండి** | `npx mmdc -i <input>.mmd -o <output>.svg` (root `npm install` అవసరం) |
+| **Foundry Local CLI** | `foundry model list`, `foundry run <model>`, `foundry server status` |
+| **రేఖాచిత్రాలను రూపొందించండి** | `npx mmdc -i <input>.mmd -o <output>.svg` (రూట్ అవసరం `npm install`) |
 
-## బయటి ఆధారాలు
+## బాహ్య డిపెండెన్సీలు
 
-- **Foundry Local CLI** డెవలపర్ కంప్యూటర్‌లో ఇన్‌స్టాల్ చేయబడాలి (`winget install Microsoft.FoundryLocal` లేదా `brew install foundrylocal`).
-- **Foundry Local సర్వీస్** స్థానికంగా నడుస్తుంది మరియు డైనమిక్ పోర్ట్‌పై OpenAI అనుగుణమైన REST API కోసం అందిస్తుంది.
-- ఏ నమూనా నడపడానికి క్లౌడ్ సేవలు, API కీలు, లేదా Azure సబ్‌స్క్రిప్షన్లు అవసరం లేవు.
-- భాగం 10 (కస్టమ్ మోడల్స్) కోసం అదనంగా `onnxruntime-genai` అవసరం మరియు Hugging Face నుండి మోడల్ వెయిట్‌లను డౌన్‌లోడ్ చేస్తుంది.
+- **Foundry Local CLI** CLI వ్యాయామాల కోసం ఉపయోగించబడుతుంది (`winget install Microsoft.FoundryLocal` లేదా `brew tap microsoft/foundrylocal && brew install foundrylocal`).
+- SDK యొక్క ఐచ్ఛిక **Foundry Local వెబ్ సేవ** డైనమిక్ పోర్ట్‌లో OpenAI-అనుకూల REST APIను అందిస్తుంది.
+- ఏ నమూనానైనా అమలు చేయడానికి క్లౌడ్ సేవలు, API కీలు లేదా Azure సబ్‌స్క్రిప్షన్‌లు అవసరం లేదు.
+- భాగం 10 (అనుకూల మోడళ్లు) అదనంగా అవసరం `onnxruntime-genai` మరియు Hugging Face నుంచి మోడల్ వెయిట్‌లను డౌన్‌లోడ్ చేస్తుంది.
 
-## కమిట్ చేయాల్సిన ఫైల్స్ కావు
+## కమిట్ చేయకూడని ఫైళ్లు
 
-`.gitignore` క్రింది ఆభాసాలను తప్పిస్తుంది (ముఖ్యంగా):
-- `.venv/` — Python వర్చువల్ ఎన్విరాన్మెంట్లు
-- `node_modules/` — npm ఆధారాలు
-- `models/` — కంపైల్ చేసిన ONNX మోడల్ అవుట్పుట్ (పెద్ద బైనరీ ఫైల్స్, భాగం 10 ద్వారా ఉత్పన్నం కావలెను)
-- `cache_dir/` — Hugging Face మోడల్ డౌన్‌లోడ్ క్యాష్
-- `.olive-cache/` — Microsoft Olive వర్కింగ్ డైరెక్టరీ
-- `samples/audio/*.wav` — ఉత్పత్తి చేసిన ఆడియో నమూనాలు (`python samples/audio/generate_samples.py` వలన మళ్ళీ ఉత్పత్తి)
-- స్టాండర్డ్ Python బిల్డ్ ఆర్టిఫాక్ట్స్ (`__pycache__/`, `*.egg-info/`, `dist/`, మొదలైనవి)
+ఇది `.gitignore` మినహాయించాలి (మరియు చాలా వాటికి అలాగే చేస్తుంది):
+- `.venv/` — Python వర్చువల్ ఎన్విరాన్‌మెంట్‌లు
+- `node_modules/` — npm డిపెండెన్సీలు
+- `models/` — కంపైల్ చేసిన ONNX మోడల్ అవుట్‌పుట్ (పెద్ద బైనరీ ఫైళ్లు, భాగం 10 ద్వారా రూపొందించబడతాయి)
+- `cache_dir/` — Hugging Face మోడల్ డౌన్‌లోడ్ కాష్
+- `.olive-cache/` — Microsoft Olive పని డైరెక్టరీ
+- `samples/audio/*.wav` — రూపొందించిన ఆడియో నమూనాలు (దీనితో మళ్లీ రూపొందించబడతాయి `python samples/audio/generate_samples.py`)
+- ప్రామాణిక Python బిల్డ్ ఆర్టిఫాక్ట్‌లు (`__pycache__/`, `*.egg-info/`, `dist/`, మొదలైనవి.)
 
 ## లైసెన్స్
 
-MIT — `LICENSE` చూడండి.
+MIT — చూడండి `LICENSE`.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**అస్వీకరణ**:
+ఈ పత్రం AI అనువాద సేవ [Co-op Translator](https://github.com/Azure/co-op-translator) ఉపయోగించి అనువదించబడింది. మేము ఖచ్చితత్వానికి ప్రయత్నిస్తున్నప్పటికీ, ఆటోమేటెడ్ అనువాదాలు తప్పులు లేదా అసమగ్రతలను కలిగి ఉండవచ్చు. దాని స్వదేశ భాషలో ఉన్న అసలు పత్రాన్ని అధికారం కలిగిన మూలంగా పరిగణించాలి. కీలకమైన సమాచారం కోసం, ప్రొఫెషనల్ మానవ అనువాదాన్ని సిఫారసు చేస్తాము. ఈ అనువాదం ఉపయోగం వల్ల కలిగే ఏవైనా అపార్థాలు లేదా తప్పుదారులు కోసం మేము బాధ్యత వహించము.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

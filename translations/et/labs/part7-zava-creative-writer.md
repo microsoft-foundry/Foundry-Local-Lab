@@ -1,91 +1,99 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Osa 7: Zava Creative Writer - lõpprakendus
+# 7. osa: Zava loovkirjutaja – lõpp-projekt
 
-> **Eesmärk:** Uurida tootmisstiilis mitme agendiga rakendust, kus neli spetsialiseerunud agenti teevad koostööd, et toota Zava Retail DIY-le ajakirjakvaliteediga artikleid – kõik töötades täielikult sinu seadmes Foundry Localiga.
+> **Eesmärk:** Tutvu mitme agendiga rakendusega, kus neli eriotstarbelist agenti teevad koostööd, et koostada Zava Retail DIY jaoks artikleid kohaliku mudeli abil.
 
-See on töötoa **lõpplabor**. See ühendab kõik, mida oled õppinud – SDK integratsioon (osa 3), andmete tagasitoomine lokaalsest andmekogust (osa 4), agentide isikud (osa 5) ja mitme agendi orkestreerimine (osa 6) – terviklikuks rakenduseks, mis on saadaval **Pythonis**, **JavaScriptis** ja **C#-s**.
+See on töötoa **lõpp-projekt** . See koondab kõik õpitu: SDK integreerimise (3. osa), kohalike andmete otsingu (4. osa), agentide rollikirjeldused (5. osa)ja mitme agendi orkestreerimise (6. osa) – terviklikuks rakenduseks, mis on saadaval keeltes **Python**, **JavaScript**, ja **C##**.
 
 ---
 
-## Mida Sa Avastad
+## Mida uurid
 
-| Mõiste | Kus Zava Writeris |
+| Mõiste | Zava Writeri asukoht |
 |---------|----------------------------|
-| 4-etapiline mudeli laadimine | Jagatud konfiguratsioonimoodul käivitab Foundry Locali |
-| RAG-tüüpi päringud | Tooteagent otsib kohalikust kataloogist |
-| Agendi spetsialiseerumine | 4 agenti erinevate süsteemipäringutega |
-| Vooalane väljund | Kirjutaja esitab reaaliaegselt tokeneid |
-| Struktureeritud ülesanded | Teadur → JSON, Toimetaja → JSON otsus |
-| Tagasisideahelad | Toimetaja võib käivitada uuesti (maks. 2 katset) |
+| Mudeli ettevalmistamine | Ühine konfiguratsioon valib, laadib alla ja laadib kohaliku mudeli |
+| RAG-laadne otsing | Tooteagent otsib kohalikust kataloogist |
+| Agentide spetsialiseerumine | 4 eri süsteemiviibaga agenti |
+| Vooedastus | Kirjutaja edastab tokeneid reaalajas |
+| Struktureeritud üleandmised | Uurija → JSON, toimetaja → JSON-otsus |
+| Tagasisideahelad | Toimetaja saab taotleda kuni kahte parandust |
 
 ---
 
 ## Arhitektuur
 
-Zava Creative Writer kasutab **järjestikust torujuhtme- ehk pipeline'i, kus tagasisidet juhib hindaja**. Kõik kolm keeleversiooni järgivad sama arhitektuuri:
+Zava loovkirjutaja kasutab **järjestikust töövoogu hindaja juhitud tagasisidega**. Kõigi kolme keele teostused järgivad sama arhitektuuri:
 
-![Zava Creative Writer Architecture](../../../translated_images/et/part7-zava-architecture.6abd0d700b667bf6.webp)
+![Zava loovkirjutaja arhitektuur](../../../translated_images/et/part7-zava-architecture.6abd0d700b667bf6.webp)
 
-### Neli Agentid
+### Neli agenti
 
 | Agent | Sisend | Väljund | Eesmärk |
 |-------|-------|--------|---------|
-| **Teadur** | Teema + valikuline tagasiside | `{"web": [{url, name, description}, ...]}` | Kogub taustauuringut LLM-i abil |
-| **Tooteotsing** | Toote konteksti sõne | Sobivate toodete nimekiri | LLM-i genereeritud päringud + märksõnapõhine otsing kohalikus kataloogis |
-| **Kirjutaja** | Uuringud + tooted + ülesanne + tagasiside | Voolav artikli tekst (jaotatud `---`) | Koostab ajakirjakvaliteediga artikli reaalajas |
-| **Toimetaja** | Artikkel + kirjutaja enesetagasiside | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Hinnang kvaliteedile, vajadusel kutsub uuesti käivituse |
+| **Uurija** | Teema + valikuline tagasiside | `{"web": [{url, name, description}, ...]}` | Kogub taustateavet LLM-i abil |
+| **Tooteotsing** | Toote konteksti string | Sobivate toodete loend | LLM-i loodud päringud + märksõnaotsing kohaliku kataloogi põhjal |
+| **Kirjutaja** | Uurimistöö + tooted + ülesanne + tagasiside | Voo kaudu edastatav artikli tekst (tükeldatakse kohas `---`) | Koostab reaalajas ajakirjandusliku kvaliteediga artikli |
+| **Toimetaja** | Artikkel + kirjutaja enesetagasiside | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Hindab kvaliteeti ja käivitab vajaduse korral uue katse |
 
-### Torujuhtme voo kirjeldus
+### Töövoog
 
-1. **Teadur** saab teema ja genereerib struktureeritud uurimismärkmeid (JSON)
-2. **Tooteotsing** otsib kohalikust tootekataloogist LLM-i genereeritud otsinguterminitega
-3. **Kirjutaja** ühendab uuringud + tooted + ülesande voolava artiklina, lisades enesetagasiside `---` eralduri järel
-4. **Toimetaja** hindab artiklit ja annab JSON-i tõlgendi:
-   - `"accept"` → toru lõpetab töö
-   - `"revise"` → tagasiside saadetakse tagasi teadurile ja kirjutajale (maksimaalselt 2 kordust)
+1. **Uurija** saab teema ja koostab struktureeritud uurimismärkmed (JSON-vormingus)
+2. **Tooteotsing** otsib kohalikust tootekataloogist LLM-i loodud otsinguterminite abil
+3. **Kirjutaja** ühendab uurimistöö, tooted ja ülesande voogedastusega artikliks ning lisab enesetagasiside pärast `---` eraldajat
+4. **Toimetaja** vaatab artikli üle ja tagastab JSON-vormingus otsuse:
+   - `"accept"` → töövoog lõpeb
+   - `"revise"` → tagasiside saadetakse tagasi uurijale ja kirjutajale (kuni 2 korduskatset)
+
+> **Tähtis:** Uurija koostab märkmed mudeli abil; see ei otsi veebist ega kontrolli allikaid. Enne artikli kasutamist kontrolli kõiki fakte ja viiteid. Ka toimetaja otsus on mudeli loodud ega taga kvaliteeti.
+
+Kui toimetaja tagastab vigase JSON-i või tundmatu otsuse, annab töövoog veast teada, selle asemel et käsitleda artiklit heakskiidetuna.
 
 ---
 
 ## Eeltingimused
 
-- Lõpeta [Osa 6: Mitme Agendi Töövood](part6-multi-agent-workflows.md)
-- Foundry Local CLI paigaldatud ja mudel `phi-3.5-mini` alla laaditud
+- Läbi [6. osa: mitme agendi töövood](part6-multi-agent-workflows.md)
+- Toetatud seade ja piisavalt kettaruumi `phi-3.5-mini` mudeli jaoks; näidised laadivad mudeli vajaduse korral alla
+- Pythoni teenuse jaoks Python 3.11–3.14; JavaScripti jaoks Node.js 22 või uuem; C# jaoks .NET 10 SDK#
 
 ---
 
 ## Harjutused
 
-### Harjutus 1 - Käivita Zava Creative Writer
+### Harjutus 1 – käivita Zava loovkirjutaja
 
 Vali keel ja käivita rakendus:
 
 <details>
 <summary><strong>🐍 Python – FastAPI veebiteenus</strong></summary>
 
-Python'i versioon töötab **veebiteenusena** REST API-ga, demonstreerides tootmisvalmis backend'i ehitamist.
+Pythoni versioon töötab kohaliku **veebiteenusena** ja pakub REST API-t. See on töötoa näide, mitte tootmiskeskkonna jaoks karastatud taustateenus.
 
-**Seadistamine:**
+**Seadistamine (macOS/Linux):**
 ```bash
 cd zava-creative-writer-local/src/api
 python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
 source venv/bin/activate
-
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-**Käivita:**
+**Seadistamine (Windows PowerShell):**
+```powershell
+cd zava-creative-writer-local\src\api
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+**Käivitamine:**
 ```bash
 uvicorn main:app --reload
 ```
 
-**Testeeri:**
+**Testi seda teisest terminalist (bash):**
 ```bash
-curl -X POST http://localhost:8000/api/article \
+curl --no-buffer -X POST http://localhost:8000/api/article \
   -H "Content-Type: application/json" \
   -d '{
     "research": "DIY home improvement trends",
@@ -94,14 +102,24 @@ curl -X POST http://localhost:8000/api/article \
   }'
 ```
 
-Vastus voolab tagasi uue rea eraldatud JSON-põhiste sõnumitena, mis näitavad iga agendi edenemist.
+**Testi seda teisest terminalist (PowerShell):**
+```powershell
+$body = @{
+    research = "DIY home improvement trends"
+    products = "power tools and paints"
+    assignment = "Write an article about weekend renovation projects for DIY enthusiasts"
+} | ConvertTo-Json
+Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/article -ContentType "application/json" -Body $body
+```
+
+Lõpp-punkti deklaratsioonis on `text/event-stream` kuid see väljastab Server-Sent Eventsi asemel reavahetustega eraldatud JSON-i. PowerShell võib vastuse puhverdamisega viivitada. Toimetaja parandused ja lõplik hindamiskirje väljastatakse kumbki eraldi JSON-reana.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript – Node.js CLI</strong></summary>
+<summary><strong>📦 JavaScript – Node.js-i CLI</strong></summary>
 
-JavaScripti versioon töötab **CLI-rakendusena**, trükkides agentide edenemise ja artikli otse konsooli.
+JavaScripti versioon töötab **CLI-rakendusena**, ning prindib agentide edenemise ja artikli otse konsooli.
 
 **Seadistamine:**
 ```bash
@@ -109,23 +127,23 @@ cd zava-creative-writer-local/src/javascript
 npm install
 ```
 
-**Käivita:**
+**Käivitamine:**
 ```bash
 node main.mjs
 ```
 
-Näed:
-1. Foundry Local mudeli laadimine (laadimisel edenemisriba)
-2. Iga agent töös järjest ning olekuteated
-3. Artikkel reaalajas konsoolile voolamas
-4. Toimetaja nõusoleku või parandamise otsus
+Näed järgmist:
+1. Foundry Locali mudeli allalaadimise ja laadimise olek
+2. Iga järjestikku töötav agent koos olekuteadetega
+3. Artikkel edastatakse konsooli reaalajas
+4. Toimetaja heakskiidu/või parandamise otsus
 
 </details>
 
 <details>
-<summary><strong>💜 C# – .NET konsoolirakendus</strong></summary>
+<summary><strong>💜 C# – .NET-i konsoolirakendus</strong></summary>
 
-C# versioon töötab **.NET konsoolirakendusena** samade torujuhtme ja vooväljunditega.
+C#-i# versioon töötab **..NET-i konsoolirakendusena** ning kasutab sama töövoogu ja vooedastusega väljundit.
 
 **Seadistamine:**
 ```bash
@@ -133,86 +151,79 @@ cd zava-creative-writer-local/src/csharp
 dotnet restore
 ```
 
-**Käivita:**
+**Käivitamine:**
 ```bash
 dotnet run
 ```
 
-Väljundmuster on sama, mis JavaScriptil – agentide olekuteated, voolav artikkel ja toimetaja otsus.
+Väljund on sama mustriga nagu JavaScripti versioonis: agentide olekuteated, vooedastusega artikkel ja toimetaja otsus.
 
 </details>
 
 ---
 
-### Harjutus 2 – Uuri Koodi Struktuuri
+### Harjutus 2 – tutvu koodi struktuuriga
 
-Igas keeles on sama loogikaga komponendid. Võrdle struktuure:
+Kõigi keelte teostustes on samad loogilised komponendid. Võrdle struktuure:
 
 **Python** (`src/api/`):
 | Fail | Eesmärk |
 |------|---------|
-| `foundry_config.py` | Jagatud Foundry Local haldur, mudel ja klient (4-astmeline algatus) |
-| `orchestrator.py` | Torujuhtme koordineerimine tagasisideahelaga |
+| `foundry_config.py` | Ühine Foundry Locali haldur, mudel ja klient |
+| `orchestrator.py` | Töövoo koordineerimine tagasisideahelaga |
 | `main.py` | FastAPI lõpp-punktid (`POST /api/article`) |
-| `agents/researcher/researcher.py` | LLM-põhine uurimine JSON-väljundiga |
-| `agents/product/product.py` | LLM-i päringud + märksõnaotsing |
-| `agents/writer/writer.py` | Artikli vooveeremine |
-| `agents/editor/editor.py` | JSON-põhine otsus "aktiivtakse/parandatakse" |
+| `agents/researcher/researcher.py` | LLM-põhine uurimistöö JSON-väljundiga |
+| `agents/product/product.py` | LLM-i loodud päringud + märksõnaotsing |
+| `agents/writer/writer.py` | Artikli vooedastusega genereerimine |
+| `agents/editor/editor.py` | JSON-põhine heakskiidu/või parandamise otsus |
 
 **JavaScript** (`src/javascript/`):
 | Fail | Eesmärk |
 |------|---------|
-| `foundryConfig.mjs` | Jagatud Foundry Local konfiguratsioon (4-astmeline algatus edenemisriba näiduga) |
-| `main.mjs` | Orkestreerija + CLI alguspunkt |
+| `foundryConfig.mjs` | Ühine Foundry Locali konfiguratsioon ja allalaadimise olek |
+| `main.mjs` | Orkestreerija + CLI sisenemispunkt |
 | `researcher.mjs` | LLM-põhine uurimisagent |
-| `product.mjs` | LLM päringugeneratsioon + märksõnade otsing |
-| `writer.mjs` | Artikli voogedastamine (asünkroonne generaator) |
-| `editor.mjs` | JSON aktsepteerimise/parandamise otsus |
+| `product.mjs` | LLM-i päringute genereerimine + märksõnaotsing |
+| `writer.mjs` | Artikli vooedastusega genereerimine (asünkroonne generaator) |
+| `editor.mjs` | JSON-põhine heakskiidu/või parandamise otsus |
 | `products.mjs` | Tootekataloogi andmed |
 
-**C#** (`src/csharp/`):
+**C##** (`src/csharp/`):
 | Fail | Eesmärk |
 |------|---------|
-| `Program.cs` | Täielik torujuhe: mudeli laadimine, agentide funktsioonid, orkestreerija, tagasisideahel |
-| `ZavaCreativeWriter.csproj` | .NET 9 projekt koos Foundry Local + OpenAI paketiga |
+| `Program.cs` | Täielik töövoog: mudeli laadimine, agendid, orkestreerija, tagasisideahel |
+| `ZavaCreativeWriter.csproj` | .NET 10 projekt Foundry Locali ja OpenAI pakettidega |
 
-> **Disaini märkus:** Pythonil on iga agent eraldi failis/kataloogis (sobib suurematele meeskondadele). JavaScriptil on üks moodul iga agendi kohta (sobib keskmiste projektide jaoks). C#-s on kõik ühes failis kohalike funktsioonidega (sobib iseseisvateks näideteks). Tootmises vali oma meeskonna konventsioonidele sobiv muster.
+> **Märkus kujunduse kohta:** Pythonis on iga agent eraldi failis/kataloogis (sobib suurematele tiimidele). JavaScriptis on iga agent eraldi moodulis (sobib keskmise suurusega projektidele). C#-is# on kõik ühes failis kohalike funktsioonidena (sobib iseseisvatele näidetele). Tootmiskeskkonnas vali muster, mis sobib sinu tiimi tavadega.
 
 ---
 
-### Harjutus 3 – Jälgi Jagatud Konfiguratsiooni
+### Harjutus 3 – jälgi ühist konfiguratsiooni
 
-Kogu torujuhtme agendid kasutavad ühist Foundry Local mudeli klienti. Uuri, kuidas see on seadistatud igas keeles:
+Kõik töövoo agendid kasutavad üht ja sama Foundry Locali mudeliklienti. Uuri, kuidas see igas keeles seadistatakse:
 
 <details>
 <summary><strong>🐍 Python – foundry_config.py</strong></summary>
 
 ```python
-from foundry_local import FoundryLocalManager
+import openai
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 MODEL_ALIAS = "phi-3.5-mini"
-
-# Samm 1: Loo haldur ja käivita Foundry Local teenus
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Samm 2: Kontrolli, kas mudel on juba alla laaditud
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(MODEL_ALIAS)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if not is_cached:
-    manager.download_model(MODEL_ALIAS)
-
-# Samm 3: Laadi mudel mällu
-manager.load_model(MODEL_ALIAS)
-model_id = manager.get_model_info(MODEL_ALIAS).id
-
-# Jagatud OpenAI klient
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
+FoundryLocalManager.initialize(Configuration(app_name="zava-creative-writer"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model(MODEL_ALIAS)
+if model is None:
+    raise RuntimeError(f"Model not found in catalog: {MODEL_ALIAS}")
+if not model.is_cached:
+    model.download()
+model.load()
+manager.start_web_service()
+model_id = model.id
+client = openai.OpenAI(base_url=f"{manager.urls[0]}/v1", api_key="not-required")
 ```
 
-Kõik agendid impordivad `from foundry_config import client, model_id`.
+See väljavõte näitab, kuidas aliasest saab laaditud mudel ja kohalik HTTP-klient. Kõik agendid impordivad `client` ja `model_id`; kogu fail käsitleb ka seadistamise nurjumist ning sulgeb sulgemisel kliendi, teenuse, mudeli ja halduri.
 
 </details>
 
@@ -223,11 +234,11 @@ Kõik agendid impordivad `from foundry_config import client, model_id`.
 import { FoundryLocalManager } from "foundry-local-sdk";
 import { OpenAI } from "openai";
 
-FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const MODEL_ALIAS = "phi-3.5-mini";
+const manager = FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
+manager.startWebService();
 
-// Kontrolli vahemälu → laadi alla → lae (uus SDK muster)
+// Check cache → download → load (new SDK pattern)
 const catalog = manager.catalog;
 const model = await catalog.getModel(MODEL_ALIAS);
 if (!model.isCached) {
@@ -241,12 +252,12 @@ const modelId = model.id;
 export { client, modelId };
 ```
 
-Kõik agendid impordivad `{ client, modelId } from "./foundryConfig.mjs"`.
+See väljavõte käivitab teenuse ja valmistab mudeli ette enne kliendi loomist. Kõik agendid impordivad `{ client, modelId } from "./foundryConfig.mjs"`.
 
 </details>
 
 <details>
-<summary><strong>💜 C# – Program.cs alguses</strong></summary>
+<summary><strong>💜 C# – Program.cs-i algus</strong></summary>
 
 ```csharp
 await FoundryLocalManager.CreateAsync(
@@ -256,6 +267,7 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+// The full sample discovers and, if needed, registers execution providers here.
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);
@@ -272,19 +284,19 @@ var chatClient = new OpenAIClient(key, new OpenAIClientOptions
 }).GetChatClient(catalogModel.Id);
 ```
 
-`chatClient` antakse edasi kõigile agendi funktsioonidele samas failis.
+Agendifunktsioonid kasutavad jagatud `chatClient` samas failis. Täielik näidis leiab ka käitusaja komponente ehk täitmise pakkujaid, mis võivad riistvaralist kiirendust võimaldada.
 
 </details>
 
-> **Põhimustr:** Mudeli laadimise muster (teenuse käivitamine → vahemälu kontroll → allalaadimine → laadimine) tagab kasutajale selged edenemisnäidud ja mudelit alla laaditakse vaid kord. See on parem tava kõigi Foundry Local rakenduste jaoks.
+> **Põhimuster:** Vali mudel, laadi see vajaduse korral alla ja laadi enne päringute saatmist. Pythoni näidis käivitab veebiteenuse pärast laadimist; JavaScripti ja C#-i# näidised käivitavad teenuse esmalt. Igaüks kasutab dünaamiliselt määratud teenuse URL-i.
 
 ---
 
-### Harjutus 4 – Mõista Tagasisideahelat
+### Harjutus 4 – mõista tagasisideahelat
 
-Tagasisideahel on see, mis teeb sellest torust "targa" – toimetaja võib tööd tagasi saata parandamiseks. Jälgi loogikat:
+Tagasisideahel teeb selle töövoo „nutikaks“ – toimetaja saab saata töö parandamiseks tagasi. Jälgi loogikat:
 
-```
+```text
 Orchestrator:
   1. researcher.research(topic, "No Feedback")    ← first pass
   2. product.findProducts(productContext)
@@ -299,78 +311,84 @@ Orchestrator:
     9. retryCount++
 ```
 
-**Küsimused arutamiseks:**
-- Miks on taastekatsete limiit seatud 2-le? Mis juhtuks, kui suurendada?
-- Miks saab teadur `researchFeedback` ja kirjutaja `editorFeedback`?
-- Mis juhtuks, kui toimetaja alati ütleb "paranda"?
+**Mõtisklusküsimused:**
+- Miks on korduskatsete piiriks määratud 2? Mis juhtub, kui seda suurendada?
+- Miks saab uurija `researchFeedback` aga kirjutaja saab `editorFeedback`?
+- Mis juhtuks, kui toimetaja ütleks alati „paranda“?
 
 ---
 
-### Harjutus 5 – Muuda Ühte Agenti
+### Harjutus 5 – muuda agenti
 
-Proovi ühe agendi käitumist muuta ja jälgi, kuidas see torujuhtme tööd mõjutab:
+Proovi muuta ühe agendi käitumist ja jälgi, kuidas see töövoogu mõjutab:
 
-| Muudatus | Mis muuta |
+| Muudatus | Mida muuta |
 |-------------|----------------|
-| **Rangeim toimetaja** | Muuda toimetaja süsteemipäringut nii, et ta nõuaks alati vähemalt ühte parandust |
-| **Pikemad artiklid** | Muuda kirjutaja päringut "800-1000 sõna" asemel "1500-2000 sõna" |
-| **Erinevad tooted** | Lisa või muuda tooteid tootekataloogis |
-| **Uus uurimisteema** | Muuda vaikimisi `researchContext` teist teemat käsitlevaks |
-| **Ainult JSON teadlane** | Pane teadur tagastama 10 kirjet asemel 3-5 |
+| **Rangem toimetaja** | Muuda toimetaja süsteemiviipa nii, et see taotleks alati vähemalt üht parandust |
+| **Pikemad artiklid** | Muuda kirjutaja viip „800–1000 sõna“ väärtuseks „1500–2000 sõna“ |
+| **Teised tooted** | Lisa tootekataloogi tooteid või muuda neid |
+| **Uus uurimisteema** | Muuda vaikeväärtus `researchContext` teistsuguseks teemaks |
+| **Ainult JSON-i tagastav uurija** | Pane uurija tagastama 10 üksuse asemel 3–5 |
 
-> **Nipp:** Kuna kõik kolm keelt rakendavad sama arhitektuuri, saad sama muudatuse teha endale mugavas keeles.
+> **Nõuanne:** Kuna kõigis kolmes keeles on sama arhitektuur, saad teha sama muudatuse keeles, mida kõige paremini tunned.
 
 ---
 
-### Harjutus 6 – Lisa Viies Agent
+### Harjutus 6 – lisa viies agent
 
-Laienda torujuhet uue agendiga. Mõned ideed:
+Laienda töövoogu uue agendiga. Mõned ideed:
 
-| Agent | Kus torujuhtmes | Eesmärk |
-|-------|-----------------|---------|
-| **Faktikontrollija** | Pärast kirjutajat, enne toimetajat | Kontrollib väiteid uuringuandmetega |
-| **SEO optimeerija** | Pärast toimetaja kinnitust | Lisab meta kirjelduse, märksõnad, slug'i |
-| **Illustraator** | Pärast toimetaja kinnitust | Genereerib pildipäringuid artiklile |
-| **Tõlkija** | Pärast toimetaja kinnitust | Tõlgib artikli teise keelde |
+| Agent | Asukoht töövoos | Eesmärk |
+|-------|-------------------|---------|
+| **Faktikontrollija** | Pärast kirjutajat, enne toimetajat | Kontrollib väiteid uurimisandmete põhjal |
+| **SEO-optimeerija** | Pärast toimetaja heakskiitu | Lisab metakirjelduse, märksõnad ja URL-i lühinime |
+| **Illustraator** | Pärast toimetaja heakskiitu | Loob artikli jaoks pildipäringuid |
+| **Tõlkija** | Pärast toimetaja heakskiitu | Tõlgib artikli teise keelde |
 
 **Sammud:**
-1. Kirjuta agendi süsteemipäring
-2. Loo agendi funktsioon (vastavalt keele olemasolevale mustrile)
-3. Lisa see orkestreerijasse õigele positsioonile
-4. Uuenda väljundit/logimist, et näidata uue agendi panust
+1. Kirjuta agendi süsteemiviip
+2. Loo agendifunktsioon (järgides oma keeles olemasolevat mustrit)
+3. Lisa see õigesse kohta orkestreerijas
+4. Uuenda väljundi/logimist, et näidata uue agendi panust
 
 ---
 
-## Kuidas Foundry Local ja Agendi Raamistik Koos Töötavad
+## Kuidas Foundry Local ja agendid koos töötavad
 
-See rakendus demonstreerib soovitatud mustrit mitme agendi süsteemide ehitamiseks Foundry Localiga:
+See rakendus kasutab spetsialiseeritud agentide loomiseks tavalisi vestluskutseid ja sihipäraseid viipasid. Orkestreerimine on kirjutatud rakenduses, seda ei paku agendiraamistik:
 
 | Kiht | Komponent | Roll |
 |-------|-----------|------|
-| **Täitmine (Runtime)** | Foundry Local | Laeb alla, haldab ja teenindab mudelit lokaalselt |
-| **Klient** | OpenAI SDK | Saadab vestluste täiendusi kohaliku liidese poole |
-| **Agent** | Süsteemipäring + vestlus | Spetsialiseerunud käitumine, juhiste keskendumine |
-| **Orkestreerija** | Torujuhtme koordinaator | Halduse voogude, järjestuse ja tagasisideahelate juhtimine |
-| **Raamistik** | Microsoft Agent Framework | Pakub ChatAgent abstraktsiooni ja mustreid |
+| **Käituskeskkond** | Foundry Local | Laadib mudeli alla, haldab seda ja pakub seda kohalikult kasutamiseks |
+| **Klient** | OpenAI SDK | Saadab vestluse lõpetamise päringud kohalikku lõpp-punkti |
+| **Agent** | Süsteemiviip + vestluskutse | spetsialiseeritud käitumine sihipäraste juhiste abil |
+| **Orkestreerija** | Töövoo koordineerija | Haldab andmevoogu, järjestust ja tagasisideahelaid |
 
-Oluline taipamine: **Foundry Local asendab pilvepõhise backend'i, mitte rakenduse arhitektuuri.** Need samad agendi mustrid, orkestreerimisstrateegiad ja struktureeritud ülesanded, mis töötavad pilvemudelitega, töötavad identse täpsusega kohalikul mudelil — lihtsalt suunad kliendi kohaliku otsesele liidesele Azure'i asemel.
+Oluline järeldus: samu üldisi orkestreerimise põhimõtteid saab kasutada ka kohaliku lõpp-punktiga. Mudeli võimekus, väljundi kvaliteet ja toetatud API-d võivad pilveteenusest erineda. Eraldi raamistikupõhise lähenemise kohta vt [Foundry Local koos Microsoft Agent Frameworkiga](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 ---
 
-## Põhisõnumid
+## Peamised järeldused
 
-| Mõiste | Mida Sa Õppisid |
+| Mõiste | Mida õppisid |
 |---------|-----------------|
-| Tootmisarhitektuur | Kuidas struktuurida mitme agendi rakendus jagatud konfiguratsiooni ja eraldatud agentidega |
-| 4-astmeline mudeli laadimine | Parim tava Foundry Local algatamiseks kasutajale nähtava edenemisnäiduga |
-| Agendi spetsialiseerumine | Igal 4 agendil on keskendunud juhised ja spetsiifiline väljundi formaat |
-| Vooalane genereerimine | Kirjutaja esitab reaalajas tokeneid, võimaldades kiiret kasutajaliidest |
-| Tagasisideahelad | Toimetaja juhitud katsete kordamine parandab väljundi kvaliteeti ilma inimsekkumiseta |
-| Keelteülene muster | Sama arhitektuur töötab Pythonis, JavaScriptis ja C#-s |
-| Kohalik = tootmiseks valmis | Foundry Local pakub sama OpenAI-ühilduvat API-d, mida kasutatakse pilves |
+| Rakenduse arhitektuur | Kuidas korraldada mitme agendiga näidet, kasutades ühist konfiguratsiooni ja eraldi agente |
+| Mudeli ettevalmistamine | Kuidas mudelit valida, vahemällu salvestada, laadida ja sellega ühenduda |
+| Agentide spetsialiseerumine | Igal neljast agendist on sihipärased juhised ja kindel väljundvorming |
+| Vooedastusega genereerimine | Kirjutaja väljastab tokeneid reaalajas, võimaldades tundlikke kasutajaliideseid |
+| Tagasisideahelad | Toimetaja juhitud korduskatse võib parandusi taotleda, kuid väljund vajab siiski ülevaatamist |
+| Keelteülesed mustrid | Sama arhitektuur töötab Pythonis, JavaScriptis ja C#-is# |
+| Kohalik API | Foundry Local pakub kohalikuks järeldamiseks OpenAI-ga ühilduvat lõpp-punkti |
 
 ---
 
-## Järgmine Samm
+## Järgmine samm
 
-Jätka [Osa 8: Hindamispõhine Arendus](part8-evaluation-led-development.md), et ehitada oma agentidele süsteemne hindamisraamistik, kasutades kuldseid andmekogumeid, reeglitel põhinevaid kontrollimisi ja LLM-i hindajana.
+Jätka teemaga [8. osa: hindamispõhine arendus](part8-evaluation-led-development.md) et luua oma agentidele süsteemne hindamisraamistik, kasutades kuldstandardiga andmekogumeid, reeglipõhiseid kontrolle ja LLM-i kohtuniku hinnanguid.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Lahtiütlus**:
+See dokument on tõlgitud kasutades AI tõlketeenust [Co-op Translator](https://github.com/Azure/co-op-translator). Kuigi me püüdleme täpsuse poole, palun pange tähele, et automatiseeritud tõlgetes võib esineda vigu või ebatäpsusi. Originaaldokument selle emakeeles tuleks pidada autoriteetseks allikaks. Olulise teabe puhul soovitatakse kasutada professionaalset inimtõlget. Me ei vastuta selle tõlkega seotud eksimustest või valesti mõistmistest.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,10 +1,10 @@
-# Kodeerimisagendi juhised
+# Juhised kodeerimisagentidele
 
-See fail annab konteksti AI koodiaagentidele (GitHub Copilot, Copilot Workspace, Codex jne), kes töötavad selles hoidlas.
+See fail annab tausta (GitHub Copilotile, Copilot Workspace’ile, Codexile jne) selles hoidlas töötavatele&#46;
 
 ## Projekti ülevaade
 
-See on **praktiline töötuba** AI rakenduste loomiseks kasutades [Foundry Local](https://foundrylocal.ai) — kerget käituskeskkonda, mis laadib alla, haldab ja teenindab keelemudeleid täielikult seadmes OpenAI-ga ühilduva API kaudu. Töötuba sisaldab samm-sammult juhendeid ja käideldavaid koodinäiteid Pythonis, JavaScriptis ja C#-s.
+See on **praktiline töötuba** tehisintellektirakenduste loomiseks [Foundry Local](https://foundrylocal.ai) — kerge käituskeskkond, mis laadib keelemudelid alla, haldab neid ja teenindab neid täielikult seadmes OpenAI&#45;ga ühilduva API kaudu&#46; Töötuba sisaldab samm&#45;sammult laborijuhendeid ja käivitatavaid koodinäiteid Pythonis, JavaScriptis ja C&#45;s&#46;#.
 
 ## Hoidla struktuur
 
@@ -12,7 +12,7 @@ See on **praktiline töötuba** AI rakenduste loomiseks kasutades [Foundry Local
 ├── labs/                              # Markdown lab guides (Parts 1–13)
 ├── python/                            # Python code samples (Parts 2–6, 8–9, 11)
 ├── javascript/                        # JavaScript/Node.js code samples (Parts 2–6, 8–9, 11)
-├── csharp/                            # C# / .NET 9 code samples (Parts 2–6, 8–9, 11)
+├── csharp/                            # C# / .NET 10 code samples (Parts 2–6, 8–9, 11)
 ├── zava-creative-writer-local/        # Part 7 capstone app + Part 12 UI (Python/JS/C#)
 │   ├── ui/                            # Shared browser UI (vanilla HTML/CSS/JS)
 │   └── src/
@@ -28,126 +28,133 @@ See on **praktiline töötuba** AI rakenduste loomiseks kasutades [Foundry Local
 └── AGENTS.md                          # This file
 ```
 
-## Keeled ja raamistikud
+## Keelte ja raamistike üksikasjad
 
 ### Python
 - **Asukoht:** `python/`, `zava-creative-writer-local/src/api/`
 - **Sõltuvused:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
-- **Põhipaketid:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
-- **Minimaalne versioon:** Python 3.9+
-- **Käivitus:** `cd python && pip install -r requirements.txt && python foundry-local.py`
+- **Olulised paketid:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
+- **Töötoas toetatud versioonivahemik:** Python 3.11–3.14 (Agent Frameworki konnektori nõue)
+- **Käivitamine:** `cd python && pip install -r requirements.txt && python foundry-local.py`
 
 ### JavaScript
 - **Asukoht:** `javascript/`, `zava-creative-writer-local/src/javascript/`
 - **Sõltuvused:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
-- **Põhipaketid:** `foundry-local-sdk`, `openai`
-- **Moodulisüsteem:** ES moodulid (`.mjs` failid, `"type": "module"`)
-- **Minimaalne versioon:** Node.js 18+
-- **Käivitus:** `cd javascript && npm install && node foundry-local.mjs`
+- **Olulised paketid:** `foundry-local-sdk`, `openai`
+- **Foundry Locali SDK:** Mõlemas JavaScripti manifestis on fikseeritud versioon `foundry-local-sdk` 2.5.0.
+- **Moodulisüsteem:** ES&#45;moodulid (`.mjs` failid, `"type": "module"`)
+- **Minimaalne versioon:** Node.js 22+
+- **Käivitamine:** `cd javascript && npm install && node foundry-local.mjs`
 
 ### C#
 - **Asukoht:** `csharp/`, `zava-creative-writer-local/src/csharp/`
-- **Projekti failid:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
-- **Põhipaketid:** `Microsoft.AI.Foundry.Local` (mitte-Windows), `Microsoft.AI.Foundry.Local.WinML` (Windows — QNN EP-ga laiendatud), `OpenAI`, `Microsoft.Agents.AI.OpenAI`
-- **Sihtplatvorm:** .NET 9.0 (tingimuslik TFM: Windowsil `net9.0-windows10.0.26100`, mujal `net9.0`)
-- **Käivitus:** `cd csharp && dotnet run [chat|rag|agent|multi]`
+- **Projektifailid:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
+- **Olulised paketid:** `Microsoft.AI.Foundry.Local`, `OpenAI`, `Microsoft.Agents.AI.OpenAI`
+- **Sihtversioon:** .NET 10.0 (tingimuslik TFM&#58; `net10.0-windows10.0.26100` Windowsis, `net10.0` mujal)
+- **Käivitamine:** `cd csharp && dotnet run [chat|rag|agent|multi]`
 
-## Kodeerimise tavad
+## Kodeerimistavad
 
 ### Üldine
-- Kõik koodinäited on **iseseisvad ühe failiga näited** — ei ole jagatud abiteeke ega abstraktsioone.
-- Iga näide käivitatakse iseseisvalt pärast oma sõltuvuste paigaldamist.
-- API võtmed on alati seatud väärtusele `"foundry-local"` — Foundry Local kasutab seda kohatäitjana.
-- Põhi-URL-id kasutavad `http://localhost:<port>/v1` — port on dünaamiline ja leitakse käivitamisel SDK kaudu (`manager.urls[0]` JavaScriptis, `manager.endpoint` Pythonis).
-- Foundry Local SDK haldab teenuse käivitamist ja lõpp-punktide leidmist; eelistada SDK mustreid eelkõige teiste kõvasti kodeeritud portide asemel.
+- Kõik koodinäited on **iseseisvad ühefaililised näited** — neis pole ühiseid utiliiditeeke ega abstraktsioone&#46;
+- Iga näide töötab iseseisvalt pärast selle sõltuvuste paigaldamist&#46;
+- API&#45;võtmed on selgelt võltsitud kohatäited, näiteks `"foundry-local"` või `"not-required"`.
+- Leia käitusajal dünaamilise kohaliku teenuse URL (`manager.urls[0]` Pythonis ja JavaScriptis), seejärel lisa `/v1` OpenAI kliendi jaoks&#46;
+- Foundry Locali SDK käivitab teenuse ja leiab lõpp&#45;punkti; eelista SDK mustreid kõvakodeeritud portidele&#46;
 
 ### Python
-- Kasutatakse `openai` SDK-d koos `OpenAI(base_url=..., api_key="not-required")`.
-- SDK-poolse teenuse elutsükli haldamiseks kasutatakse `FoundryLocalManager()` klassi moodulist `foundry_local`.
-- Voogedastus: iteratsioon `stream` objekti üle `for chunk in stream:`.
-- Näidetes ei ole tüübisildistusi (et näited oleksid selged ja lihtsad).
+- Kasuta `openai` SDK&#45;d koos `OpenAI(base_url=..., api_key="not-required")`.
+- Initsialiseeri `FoundryLocalManager` abil `Configuration` from `foundry_local_sdk`, seejärel kasuta `FoundryLocalManager.instance` SDK hallatava elutsükli jaoks&#46;
+- Voogedastuse korral töötle ükshaaval `stream` objekti koos `for chunk in stream:`.
+- Näitefailides pole tüübiannotatsioone (hoia näited töötoa õppijate jaoks lühikesed).
 
 ### JavaScript
-- ES mooduli süntaks: `import ... from "..."`.
-- Kasutatakse `OpenAI` paketist `"openai"` ja `FoundryLocalManager` paketist `"foundry-local-sdk"`.
-- SDK käivitamise muster: `FoundryLocalManager.create({ appName })` → `FoundryLocalManager.instance` → `manager.startWebService()` → `await catalog.getModel(alias)`.
-- Voogedastus: `for await (const chunk of stream)`.
-- Taseülene `await` on kogu koodis laialt kasutusel.
+- ES&#45;mooduli süntaks&#58; `import ... from "..."`.
+- Loo haldur, kasutades `FoundryLocalManager.create({ appName })`, seejärel hangi ja laadi mudel läbi `manager.catalog`.
+- Natiivse vestluse jaoks kasuta `ChatSession`, `Request` ja `Item`; töötle `processStreamingRequest()` koos `for await` ning vabasta seanss ja haldur&#46;
+- Whisperi näide kasutab `AudioSession` ja `Item.audioFromUri()`; vaata tagastatud `speechResult` teksti&#46;
+- OpenAI&#45;ga ühilduvate HTTP&#45;näidete puhul käivita veebiteenus ja kasuta `OpenAI` alates `"openai"` leitud URL&#45;iga&#46;
+- Ülataseme `await` kasutatakse läbivalt&#46;
 
 ### C#
-- Nullable on lubatud, automaatsed `using` direktiivid, .NET 9.
-- SDK hallatud elutsükli jaoks kasutatakse `FoundryLocalManager.StartServiceAsync()`.
-- Voogedastus: `CompleteChatStreaming()` koos `foreach (var update in completionUpdates)`.
-- Peamine fail `csharp/Program.cs` on käsurea liides, mis suunab päringud staatilistele `RunAsync()` meetoditele.
+- Nullable on lubatud, implicit usings on kasutusel, &#46;NET 10&#46;
+- Kasuta `FoundryLocalManager.CreateAsync()` ja `manager.StartWebServiceAsync()` SDK hallatava elutsükli jaoks&#46;
+- Voogedastus&#58; `CompleteChatStreaming()` koos `foreach (var update in completionUpdates)`.
+- Põhiline `csharp/Program.cs` on CLI&#45;ruuter, mis suunab päringud staatiliste `RunAsync()` meetodite juurde&#46;
 
-### Tööriistade kasutamine
-- Tööriistakõnet toetavad ainult teatud mudelid: **Qwen 2.5** perekond (`qwen2.5-*`) ja **Phi-4-mini** (`phi-4-mini`).
-- Tööriista skeemid järgivad OpenAI funktsioonikõne JSON formaati (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
-- Vestlus on mitmetasandiline muster: kasutaja → assistent (tööriistakõned) → tööriist (tulemused) → assistent (lõplik vastus).
-- Tööriista tulemuste sõnumites peab `tool_call_id` vastama mudeli tööriistakõne `id`-le.
-- Python kasutab OpenAI SDK-d otse; JavaScript SDK sisseehitatud `ChatClient` (via `model.createChatClient()`); C# kasutab OpenAI SDK-d koos `ChatTool.CreateFunctionTool()`.
+### Tööriistakutsed
+- Tööriistakutsete tugi oleneb mudelist ja variandist; kontrolli kehtivaid kataloogi metaandmeid&#46;
+- Tööriistaskeemid järgivad OpenAI funktsioonikutsete JSON&#45;vormingut (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
+- Vestluses kasutatakse mitmekäigulist mustrit&#58; kasutaja → assistent (tool_calls) → tööriist (tulemused) → assistent (lõplik vastus).
+- Tööriistatulemuse sõnumites olev `tool_call_id` peab vastama `id` mudeli tööriistakutses olevale väärtusele&#46;
+- Näidetes kasutatakse OpenAI&#45;ga ühilduvaid kliente; C# määratleb tööriistad, kasutades `ChatTool.CreateFunctionTool()`.
 
-### ChatClient (natiivne SDK klient)
-- JavaScript: `model.createChatClient()` tagastab `ChatClient` objekti, millel on meetodid `completeChat(messages, tools?)` ja `completeStreamingChat(messages, callback)`.
-- C#: `model.GetChatClientAsync()` tagastab tavalise `ChatClient`, mida saab kasutada ilma OpenAI NuGet paketita.
-- Pythonil natiivset ChatClienti ei ole — kasutatakse OpenAI SDK-t koos `manager.endpoint` ja `manager.api_key`.
-- **Oluline:** JavaScripti `completeStreamingChat` kasutab **callback-mustrit**, mitte asünkroonset iteratsiooni.
+### Natiivsed SDK&#45;kliendid
+- JavaScripti SDK 2&#46;5&#46;0 toetab natiivseid `ChatSession` ja `AudioSession`Selle pärand&#45;otse `ChatClient` ja `AudioClient` on aegunud; `completeStreamingChat()` tagastab asünkroonse itereeritava objekti&#46;
+- JavaScripti tööriistakutsete näites kasutatakse endiselt OpenAI&#45;ga ühilduvat HTTP&#45;d, sest otse `ChatClient` sõnumite valideerimine lükkab null&#45;sisuga assistendi tööriistakutsed tagasi&#46;
+- Natiivsed API&#45;d erinevad SDK versiooniti; kasuta [kehtiva SDK viite](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) näiteid installitud paketi jaoks&#46;
 
-### Loogikasse seotud mudelid
-- `phi-4-mini-reasoning` pakendab oma mõtlemisprotsessi `<think>...</think>` siltide vahele enne lõplikku vastust.
-- Vajadusel tuleb sildid välja sõeluda, et eraldada põhjendus ja vastus.
+### Arutlusmudelid
+- Arutlusmarkerid sõltuvad mudelist&#46; Enne nende parsimist vaata valitud mudeli dokumentatsiooni&#46;
 
-## Laborijuhtumid
+## Laborijuhendid
 
-Laborifailid on `labs/` kaustas Markdown vormingus. Suhtuvad järgmiselt:
+Laborifailid asuvad kataloogis `labs/` Markdown&#45;failidena&#46; Nende struktuur on ühtne&#58;
 - Logo päise pilt
-- Pealkiri ja eesmärgi esiletõstmine
+- Pealkiri ja eesmärgi esiletõst
 - Ülevaade, õpieesmärgid, eeltingimused
-- Kontseptsioonide selgitused diagrammidega
-- Numbrilised harjutused koos koodiblokkide ja ootuspärase väljundiga
-- Kokkuvõtte tabel, peamised õppetunnid, edasine lugemine
-- Navigeerimislink järgmise osa juurde
+- Mõisteid selgitavad jaotised diagrammidega
+- Nummerdatud harjutused koodiplokkide ja oodatava väljundiga
+- Kokkuvõtlik tabel, põhipunktid, lisalugemine
+- Navigeerimislink järgmisele osale
 
-Laborisisu muutmisel:
-- Säilita olemasolev Markdown vormindus ja jaotiste hierarhia.
-- Koodiblokid määratle keele järgi (`python`, `javascript`, `csharp`, `bash`, `powershell`).
-- Kontrolli, et shell-käskude puhul on nii bash kui PowerShell variandid seal, kus OS eristub.
-- Kasuta väljaesiletõstetud vorme `> **Note:**`, `> **Tip:**`, `> **Troubleshooting:**`.
-- Tabelid on `| Pealkiri | Pealkiri |` toruvormingus.
+Laborisisu muutmisel&#58;
+- Säilita olemasolev Markdowni vormindusstiil ja jaotiste hierarhia&#46;
+- Koodiplokkidel peab olema määratud keel (`python`, `javascript`, `csharp`, `bash`, `powershell`).
+- Esita shellikäskude puhul nii bash&#45; kui ka PowerShelli variandid, kui operatsioonisüsteem on oluline&#46;
+- Kasuta `> **Note:**`, `> **Tip:**`ning `> **Troubleshooting:**` teavituskasti stiile&#46;
+- Tabelites kasutatakse `| Header | Header |` püstkriipsudega vormingut&#46;
 
-## Koosta & testi käsud
+## Järgu&#45; ja testimiskäsud
 
 | Tegevus | Käsk |
 |--------|---------|
-| **Python näited** | `cd python && pip install -r requirements.txt && python <script>.py` |
-| **JS näited** | `cd javascript && npm install && node <script>.mjs` |
+| **Pythoni näited** | `cd python && pip install -r requirements.txt && python <script>.py` |
+| **JS&#45;i näited** | `cd javascript && npm install && node <script>.mjs` |
 | **C# näited** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
 | **Zava Python** | `cd zava-creative-writer-local/src/api && pip install -r requirements.txt && uvicorn main:app` |
 | **Zava JS** | `cd zava-creative-writer-local/src/javascript && npm install && node main.mjs` |
 | **Zava JS (veeb)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
 | **Zava C#** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
 | **Zava C# (veeb)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
-| **Foundry Local CLI** | `foundry model list`, `foundry model run <model>`, `foundry service status` |
-| **Diagrammide genereerimine** | `npx mmdc -i <input>.mmd -o <output>.svg` (nõuab globaalselt `npm install`) |
+| **Foundry Locali CLI** | `foundry model list`, `foundry run <model>`, `foundry server status` |
+| **Diagrammide loomine** | `npx mmdc -i <input>.mmd -o <output>.svg` (nõuab root&#45;kasutaja õigusi `npm install`) |
 
 ## Välised sõltuvused
 
-- **Foundry Local CLI** peab olema arendaja masinas paigaldatud (`winget install Microsoft.FoundryLocal` või `brew install foundrylocal`).
-- **Foundry Local teenus** töötab lokaalselt ja avaldab OpenAI-ga ühilduva REST API dünaamilisel pordil.
-- Pilveteenuseid, API võtmeid ega Azure tellimusi pole ühegi näite käivitamiseks vaja.
-- Osa 10 (kohandatud mudelid) vajab lisaks `onnxruntime-genai` ja laadib mudeli kaalud alla Hugging Face'ist.
+- **Foundry Locali CLI** kasutatakse CLI&#45;harjutustes (`winget install Microsoft.FoundryLocal` või `brew tap microsoft/foundrylocal && brew install foundrylocal`).
+- SDK valikuline **Foundry Locali veebiteenus** pakub dünaamilises pordis OpenAI&#45;ga ühilduvat REST API&#45;t&#46;
+- Ühegi näite käitamiseks pole vaja pilveteenuseid, API&#45;võtmeid ega Azure&#39;i tellimusi&#46;
+- 10&#46; osa (kohandatud mudelid) vajab lisaks `onnxruntime-genai` ning laadib mudelite kaalud alla Hugging Face&#39;ist&#46;
 
-## Failid, mida ei tohiks versioonihaldusesse panna
+## Failid, mida ei tohiks sisse kanda
 
-Fail `.gitignore` välistab (ja välistab enamikku):
-- `.venv/` — Python virtuaalkeskkonnad
-- `node_modules/` — npm sõltuvused
-- `models/` — kompileeritud ONNX mudeliväljundid (suured binaarfailid, genereeritud Osa 10 poolt)
-- `cache_dir/` — Hugging Face mudelite vahemälu
-- `.olive-cache/` — Microsoft Olive töökataloog
-- `samples/audio/*.wav` — genereeritud helinäited (uuesti genereeritav käsuga `python samples/audio/generate_samples.py`)
-- Standard Python ehituse vahefailid (`__pycache__/`, `*.egg-info/`, `dist/` jne)
+Fail `.gitignore` peaks välistama (ja enamiku puhul teebki seda):
+- `.venv/` — Pythoni virtuaalkeskkonnad
+- `node_modules/` — npm&#45;i sõltuvused
+- `models/` — kompileeritud ONNX&#45;mudeli väljund (suured binaarfailid, mis luuakse 10&#46; osas)
+- `cache_dir/` — Hugging Face&#39;i mudelite allalaadimise vahemälu
+- `.olive-cache/` — Microsoft Olive&#39;i töökataloog
+- `samples/audio/*.wav` — loodud helinäidised (luuakse uuesti käsuga `python samples/audio/generate_samples.py`)
+- Standardsed Pythoni järguartefaktid (`__pycache__/`, `*.egg-info/`, `dist/`, jne&#46;)
 
 ## Litsents
 
-MIT — vaata faili `LICENSE`.
+MIT — vaata `LICENSE`.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Lahtiütlus**:
+See dokument on tõlgitud kasutades AI tõlketeenust [Co-op Translator](https://github.com/Azure/co-op-translator). Kuigi me püüdleme täpsuse poole, palun pange tähele, et automatiseeritud tõlgetes võib esineda vigu või ebatäpsusi. Originaaldokument selle emakeeles tuleks pidada autoriteetseks allikaks. Olulise teabe puhul soovitatakse kasutada professionaalset inimtõlget. Me ei vastuta selle tõlkega seotud eksimustest või valesti mõistmistest.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,72 +1,80 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# భాగం 2: Foundry Local SDK లో లోతైన అవగాహన
+# భాగం 2: Foundry Local SDK లోతైన పరిశీలన
 
-> **గోల్ఛెయ్యడం:** ప్రోగ్రామాటిక్‌గా మోడల్లు, సర్వీసులు మరియు కాష్చె నిర్వహించడానికి Foundry Local SDK లో పూర్తి నైపుణ్యం పొందడం - మరియు CLI కంటే SDK ని ఎందుకు సిఫారసు చేస్తారో అర్థం చేసుకోవడం.
+> **లక్ష్యం:** Foundry Local SDKను ఉపయోగించి స్థానిక మోడళ్లను కనుగొని నిర్వహించడం, అలాగే స్థానిక వెబ్ సేవను ఎప్పుడు ఉపయోగించాలో అర్థం చేసుకోవడం.
 
-## అవలోకనం
+## సారాంశం
 
-భాగం 1 లో మీరు **Foundry Local CLI** ఉపయోగించి మోడల్లు డౌన్‌లోడ్ చేసి ఇంటరాక్టివ్‌గా నడిపించాల్సింది. CLI అన్వేషణ కోసం చక్కగా ఉండగా, అసలు అప్లికేషన్లు నిర్మించేటప్పుడు మీరు **ప్రోగ్రామాటిక్ నియంత్రణ** అవసరం అవుతుంది. Foundry Local SDK మీకు ఇదే ఇస్తుంది - ఇది **కంట్రోల్ ప్లేన్** (సర్వీసు ప్రారంభం, మోడల్లు కనుగొనడం, డౌన్‌లోడ్, లోడ్)ను నిర్వహిస్తుంది అందుకని మీ అప్లికేషన్ కోడ్ **డేటా ప్లేన్** (ప్రాంప్ట్స్ పంపడం, పూర్తి ఫలితాలు అందుకోవడం)పైన కేంద్రీకృతం అవుతుంది.
+భాగం 1లో మీరు Foundry Local కమాండ్-లైన్ ఇంటర్‌ఫేస్‌ను ఉపయోగించి (CLI) తో మోడళ్లను అన్వేషించారు. ఇప్పుడు సాఫ్ట్‌వేర్ డెవలప్‌మెంట్ కిట్‌ను ఉపయోగించి అప్లికేషన్ నుంచే అదే పనిని చేయవచ్చు (SDK). మీ అప్లికేషన్‌లో మోడల్‌ను సిద్ధం చేసే భాగంగా SDKను భావించండి; ఆ తర్వాత మీ చాట్ కోడ్ దాన్ని ఉపయోగించి ప్రశ్నలకు సమాధానాలు ఇవ్వగలదు.
 
-ఈ ప్రయోగశాల Python, JavaScript, మరియు C# పరిధిలో పూర్తి SDK API ని నేర్పిస్తుంది. చివరికి మీరు ప్రతి మేతడ్ ను అర్థం చేసుకొని ఎప్పుడు ఎలా వాడాలో తెలుసుకుంటారు.
+మీరు Python, JavaScript లేదా Cలో మోడల్ జీవితచక్రాన్ని అన్వేషిస్తారు#. ఒక భాషను ఎంచుకుని, మీకు అనువైన వేగంతో వ్యాయామాలను చేయండి. పూర్తి APIకి అధికారిక ఆధారం [ప్రస్తుత SDK రిఫరెన్స్](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) .
 
-## అధ్యయన లక్ష్యాలు
+## నేర్చుకునే లక్ష్యాలు
 
-ఈ ప్రయోగశాల ముగింపులో మీరు:
+ఈ ప్రయోగశాల ముగిసేసరికి మీరు చేయగలిగేవి:
 
-- అప్లికేషన్ అభివృద్ధికి CLI పై SDK ఎందుకు ప్రాధాన్యం ఇవ్వబడిందో వివరిస్తారు
-- Python, JavaScript, లేదా C# కోసం Foundry Local SDK ఎలా ఇన్‌స్టాల్ చేయాలో తెలుసుకుంటారు
-- `FoundryLocalManager` తో సర్వీసు ప్రారంభించడం, మోడల్లు నిర్వహించడం, కాటలాగ్ ను క్వెరీ చేయడం
-- ప్రోగ్రామాటిక్‌గా మోడల్లు జాబితా చేయడం, డౌన్‌లోడ్ చేయడం, లోడ్ చేయడం, అన్‌లోడ్ చేయడం
-- `FoundryModelInfo` ఉపయోగించి మోడల్ మెటాడేటాను పరిశీలించడం
-- కాటలాగ్, కాష్చె, మరియు లోడ్ అయిన మోడల్స్ మధ్య తేడాను అర్థం చేసుకోవడం
-- కన్స్ట్రక్టర్ బూట్‌స్ట్రాప్ (Python) మరియు `create()` + కాటలాగ్ నమూనాను (JavaScript) వినియోగించడం
-- C# SDK మళ్లింపు రూపకల్పన మరియు దాని ఆబ్జెక్ట్-ఒరియెంటెడ్ API ని అర్థం చేసుకోవడం
+- CLIకి, SDKకి మధ్య తేడాను వివరించడం.
+- మేనేజర్‌ను ప్రారంభించి, దాని కేటలాగ్‌లో మోడళ్లను కనుగొనడం.
+- మోడల్‌ను డౌన్‌లోడ్ చేయడం, లోడ్ చేయడం, అన్‌లోడ్ చేయడం మధ్య తేడాను వివరించడం.
+- అలియాస్‌లు, హార్డ్‌వేర్ వేరియంట్లు, ఎగ్జిక్యూషన్ ప్రొవైడర్లను వివరించడం.
+- నేటివ్ ఇన్‌ఫరెన్స్, ఐచ్ఛిక స్థానిక వెబ్ సేవ—వీటిలో దేనిని ఎంచుకోవాలో నిర్ణయించడం.
 
 ---
 
-## ముందస్తు తగింపు
+## ముందస్తు అవసరాలు
 
-| అవసరం | వివరాలు |
-|-------------|---------|
-| **Foundry Local CLI** | ఇన్‌స్టాల్ చేసి PATH లో ఉంచడం ([భాగం 1](part1-getting-started.md)) |
-| **భాష రంటైమ్** | **Python 3.9+** మరియు/లేదా **Node.js 18+** మరియు/లేదా **.NET 9.0+** |
+పూర్తి చేయండి [భాగం 1](part1-getting-started.md). వర్క్‌షాప్ ఉదాహరణల కోసం Python 3.11–3.14, Node.js 22 లేదా తదుపరి వెర్షన్, లేదా .NET 10 SDKను ఉపయోగించండి. తదుపరి వ్యాయామాల్లో ఉపయోగించే Agent Framework డిపెండెన్సీని కూడా Python వెర్షన్ పరిధి పరిగణనలోకి తీసుకుంటుంది.
 
----
+కేటలాగ్‌ను అన్వేషించడానికి CLI ఉపయోగకరంగా ఉంటుంది; అయితే ప్రస్తుత SDKకి అప్లికేషన్‌ను ఉపయోగించే తుది వినియోగదారుడి పరికరంలో CLI అవసరం లేదు. మొదటిసారి ప్యాకేజీలు, మోడళ్లు, అవసరమైతే ఎగ్జిక్యూషన్ ప్రొవైడర్లను డౌన్‌లోడ్ చేయడానికి ఇంటర్నెట్ యాక్సెస్ అవసరం.
 
-## కల్పన: SDK vs CLI - SDK ని ఎందుకు ఉపయోగిస్తారు?
-
-| అంశం | CLI (`foundry` కమాండ్) | SDK (`foundry-local-sdk`) |
-|--------|------------------------|--------------------------|
-| **వినియోగ సందర్భం** | అన్వేషణ, మాన్యువల్ పరీక్ష | అప్లికేషన్ సమన్వయం |
-| **సర్వీస్ నిర్వహణ** | మాన్యువల్: `foundry service start` | ఆటోమేటిక్: `manager.start_service()` (Python) / `manager.startWebService()` (JS/C#) |
-| **పోర్ట్ కనుగొనటం** | CLI అవుట్పుట్ నుండి చదవడం | `manager.endpoint` (Python) / `manager.urls[0]` (JS/C#) |
-| **మోడల్ డౌన్‌లోడ్** | `foundry model download alias` | `manager.download_model(alias)` (Python) / `model.download()` (JS/C#) |
-| **లోప నిర్వహణ** | ఎగ్జిట్ కోడ్స్, stderr | ఎక్సెప్షన్స్, టైప్ చేసిన లోపాలు |
-| **ఆటోమేషన్** | షెల్ స్క్రిప్ట్స్ | స్థానిక భాష సమన్వయం |
-| **డిప్లాయ్‌మెంట్** | ఎండ్-యూజర్ మషిన్ లో CLI అవసరం | C# SDK స్వీయ-సంపూర్ణం (CLI అవసరం లేదు) |
-
-> **ముఖ్య అవగాహన:** SDK పూర్తి జీవితచక్రం నిర్వహణను చేస్తుంది: సర్వీసు ప్రారంభం, కాష్చె తనిఖీ, మోడల్లు డౌన్‌లోడ్ చేయడం, లోడ్ చేయడం, మరియు ఎండ్‌పాయింట్ కనుగొనటం - కొన్ని కోడ్ లైన్స్ లో. మీ అప్లికేషన్ CLI అవుట్పుట్ పార్స్ చేయాల్సిన లేదా సబ్రోసెస్‌లు నిర్వహించాల్సిన అవసరం లేదు.
+> **గమనిక:** వర్క్‌షాప్ C# ప్రాజెక్ట్ .NET 10ను లక్ష్యంగా చేసుకుంది; ఇది దీర్ఘకాలిక మద్దతు విడుదల. .NET 9కు మద్దతు 2026 నవంబర్ 10న ముగిసింది; చూడండి [.NET జీవితచక్రం](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
 
 ---
 
-## ప్రయోగాలు
+## భావన: SDK మరియు CLI
 
-### ప్రయోగం 1: SDK ఇన్‌స్టాల్ చేయండి
+రెండు సాధనాలూ స్థానిక మోడళ్లను నిర్వహిస్తాయి, కానీ వాటి అవసరాలు వేర్వేరు. పరస్పర చర్యల కోసం CLIని ఉపయోగించండి; మీ ప్రోగ్రామ్ మోడళ్లను స్వయంగా నిర్వహించాల్సినప్పుడు SDKని ఉపయోగించండి.
+
+| పని | CLI | SDK |
+|------|-----|-----|
+| మోడళ్లను కనుగొనడం | `foundry model list` | మేనేజర్ కేటలాగ్‌ను బ్రౌజ్ చేయడం |
+| మోడల్‌ను డౌన్‌లోడ్ చేయడం | `foundry model download <alias>` | మోడల్ ఆబ్జెక్ట్ ద్వారా డౌన్‌లోడ్ చేయడం |
+| సర్వర్‌ను పరిశీలించడం | `foundry server status` | ఐచ్ఛిక వెబ్ సేవను ప్రారంభించి దాని URLలను చదవడం |
+| ఇన్‌ఫరెన్స్ అమలు చేయడం | CLI కమాండ్‌లు | ప్రాసెస్‌లోనే నేటివ్ ఇన్‌ఫరెన్స్ లేదా OpenAI-అనుకూల స్థానిక ఎండ్‌పాయింట్ |
+
+మోడల్‌ను సిద్ధం చేసేది **కంట్రోల్ ప్లేన్** : ఇది మోడల్‌ను కనుగొంటుంది, డౌన్‌లోడ్ చేస్తుంది, లోడ్ చేస్తుంది, అన్‌లోడ్ చేస్తుంది. ఇన్‌ఫరెన్స్‌ను నిర్వహించేది **డేటా ప్లేన్** : ప్రాంప్ట్ పంపడం, రూపొందించిన ప్రతిస్పందనను స్వీకరించడం. నేటివ్ ఇన్‌ఫరెన్స్‌కు HTTP సర్వర్ అవసరం లేదు; బాహ్య ఇన్‌ఫరెన్స్ SDK ఐచ్ఛిక స్థానిక వెబ్ సేవను ఉపయోగిస్తుంది.
+
+---
+
+## ప్రయోగశాల వ్యాయామాలు
+
+### వ్యాయామం 1: SDKను ఇన్‌స్టాల్ చేయండి
+
+వేర్వేరు SDK తరాల కోడ్‌ను కలపకుండా, వర్క్‌షాప్ ప్రాజెక్ట్ డిపెండెన్సీ ఫైల్‌ను ఉపయోగించండి. ఇన్‌స్టాల్ చేసిన వెర్షన్‌లను తెలుసుకోవడానికి మీ చెక్‌అవుట్‌లోని ఫైళ్లను పరిశీలించండి.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+రిపోజిటరీ రూట్ నుంచి వర్చువల్ ఎన్విరాన్‌మెంట్‌ను సృష్టించి సక్రియం చేయండి:
+
+```powershell
+cd python
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+macOS లేదా Linuxలో, దీన్ని ఉపయోగించండి:
+
 ```bash
-pip install foundry-local-sdk
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-ఇన్‌స్టలేషన్ నిర్ధారించుకోండి:
-
-```python
-from foundry_local import FoundryLocalManager
-print("SDK installed successfully")
-```
+ప్రస్తుత ప్యాకేజీ `foundry-local-sdk`గా దిగుమతి అవుతుంది `foundry_local_sdk`. పాత `foundry_local` దిగుమతి, కన్‌స్ట్రక్టర్ బూట్‌స్ట్రాప్ పాత SDKకి చెందినవి; చూడండి [మైగ్రేషన్ గైడ్](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -74,1151 +82,270 @@ print("SDK installed successfully")
 <summary><h3>📘 JavaScript</h3></summary>
 
 ```bash
-npm install foundry-local-sdk
+cd javascript
+npm install
 ```
 
-ఇన్‌స్టలేషన్ నిర్ధారించుకోండి:
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-console.log("SDK installed successfully");
-```
+వర్క్‌షాప్‌లోని `package.json` వెర్షన్‌ను నిర్దేశిస్తుంది `foundry-local-sdk` 2.5.0. v2 JavaScript సోర్స్ ఇక్కడ ఉంది [`sdk_v2/js`](https://github.com/microsoft/Foundry-Local/tree/v2.5.0/sdk_v2/js); పాత `sdk/js` డైరెక్టరీలో పాత ఇంప్లిమెంటేషన్ వివరాలు ఉన్నాయి. వేర్వేరు ప్రధాన ప్యాకేజీ వెర్షన్‌ల ఉదాహరణలను కలపవద్దు.
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-రెండు NuGet ప్యాకేజీలున్నాయి:
-
-| ప్యాకేజీ | ప్లాట్ఫారమ్ | వివరణ |
-|---------|----------|-------------|
-| `Microsoft.AI.Foundry.Local` | క్రాస్-ప్లాట్ఫారమ్ | విండోస్, లినక్స్, macOS పై పనిచేస్తుంది |
-| `Microsoft.AI.Foundry.Local.WinML` | విండోస్ మాత్రమే | WinML హార్డ్‌వేర్ యాక్సిలరేషన్ ని జోడిస్తుంది; ప్లగిన్ ఎగ్జిక్యూషన్ ప్రొవైడర్లను డౌన్‌లోడ్ చేసి ఇన్స్టాల్ చేస్తుంది (ఉదా: Qualcomm NPU కోసం QNN) |
-
-**విండోస్ సెటప్:**
-
 ```bash
-dotnet new console -n foundry-sdk-demo
-cd foundry-sdk-demo
-```
-
-`.csproj` ఫైల్ ను ఎడిట్ చేయండి:
-
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <!-- Windows: windows-specific TFM so WinML (QNN EP plugin) can load -->
-    <TargetFramework Condition="$([MSBuild]::IsOSPlatform('Windows'))">net9.0-windows10.0.26100</TargetFramework>
-    <!-- Non-Windows: plain TFM (WinML is not available) -->
-    <TargetFramework Condition="!$([MSBuild]::IsOSPlatform('Windows'))">net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-  <!-- WinML requires these properties on Windows -->
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
-    <WindowsPackageType>None</WindowsPackageType>
-    <EnableCoreMrtTooling>false</EnableCoreMrtTooling>
-  </PropertyGroup>
-
-  <!-- Windows: WinML is a superset (base SDK + QNN EP plugin) -->
-  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local.WinML" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <!-- Non-Windows: base SDK only -->
-  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.10" />
-  </ItemGroup>
-</Project>
-```
-
-> **గమనిక:** విండోస్‌లో, WinML ప్యాకేజీ బేస్ SDK ని మరియు QNN ఎగ్జిక్యూషన్ ప్రొవైడర్ ని కలిగి ఉన్న సూపర్‌సెట్. లినక్స్/macOS పై బేస్ SDK ఉపయోగించబడుతుంది. కండిషనల్ TFM మరియు ప్యాకేజీ రిఫరెన్సులు ప్రాజెక్ట్‌ను పూర్తిగా క్రాస్-प్లాట్ఫారమ్‌గా ఉంచతాయి.
-
-ప్రాజెక్ట్ రూట్ లో `nuget.config` సృష్టించండి:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<configuration>
-  <packageSources>
-    <clear />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-    <add key="ORT" value="https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/ORT/nuget/v3/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="nuget.org">
-      <package pattern="*" />
-    </packageSource>
-    <packageSource key="ORT">
-      <package pattern="*Foundry*" />
-    </packageSource>
-  </packageSourceMapping>
-</configuration>
-```
-
-ప్యాకేజీలు రీస్టోర్ చేయండి:
-
-```bash
+cd csharp
 dotnet restore
+dotnet build
 ```
+
+కొత్త ప్రాజెక్ట్ కోసం [ప్రస్తుత SDK రిఫరెన్స్](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) ఉపయోగిస్తుంది `Microsoft.AI.Foundry.Local`. ప్లాట్‌ఫారమ్‌కు ప్రత్యేకమైన ప్రాజెక్ట్ సెట్టింగ్‌లు, రన్‌టైమ్ ఐడెంటిఫయర్, ఐచ్ఛిక Linux GPU డిపెండెన్సీలు ముఖ్యమైనవి: ఆ రిఫరెన్స్‌ను, అలాగే [అధికారిక వెబ్-సర్వర్ ప్రాజెక్ట్](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server)ను అనుసరించండి; పాత WinML ప్యాకేజీ పరిధిని కాపీ చేయవద్దు. వెర్షన్‌లను [NuGet ప్యాకేజీ పేజీ](https://www.nuget.org/packages/Microsoft.AI.Foundry.Local) జాబితా చేస్తుంది.
+
+> **గమనిక:** అధికారిక నమూనా ప్రాజెక్ట్ కాన్ఫిగరేషన్ కూడా .NET 9ను లక్ష్యంగా చేసుకుని ఉండవచ్చు. కొత్త ప్రాజెక్ట్‌గా ఉపయోగించే ముందు దాని టార్గెట్‌ను తనిఖీ చేసి, మద్దతు ఉన్న ఫ్రేమ్‌వర్క్‌కు అనుగుణంగా మార్చండి; మీ ప్లాట్‌ఫారమ్‌లో ఫలితాన్ని ధృవీకరించండి.
 
 </details>
 
----
+### వ్యాయామం 2: కేటలాగ్‌ను అన్వేషించండి
 
-### ప్రయోగం 2: సర్వీస్‌ను ప్రారంభించి కాటలాగ్ జాబితా చేయండి
+ఒక **కేటలాగ్** SDKకి అందుబాటులో ఉన్న మోడళ్లను జాబితా చేస్తుంది; అంటే ప్రతి మోడల్ డౌన్‌లోడ్ అయిందని కాదు. మీ భాషకు సంబంధించిన చిన్న క్విక్‌స్టార్ట్‌తో ప్రారంభించండి [ప్రస్తుత SDK రిఫరెన్స్](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current#quickstart)లో. ఇది మోడల్‌ను లోడ్ చేయకుండానే మేనేజర్‌ను సృష్టించి మోడళ్లను జాబితా చేస్తుంది.
 
-ఏ అప్లికేషన్ మొదటగా చేసే పని Foundry Local సర్వీస్ ప్రారంభించి అందుబాటులో ఉన్న మోడల్లు కనుగొనటం.
+| భాష | ప్రారంభించడం మరియు కేటలాగ్ |
+|----------|------------------------------|
+| Python | `FoundryLocalManager.initialize(Configuration(app_name="app-name"))`తర్వాత `FoundryLocalManager.instance.catalog.list_models()` |
+| JavaScript | `const manager = FoundryLocalManager.create({ appName: "app-name" })`తర్వాత `await manager.catalog.getModels()` |
+| C# | `CreateAsync(config, logger)`తర్వాత `FoundryLocalManager.Instance.GetCatalogAsync()` మరియు `ListModelsAsync()` |
+
+Python సింగిల్‌టన్ యాక్సెస్ ప్రస్తుత Python APIలో భాగం. JavaScript 2.5.0లో, దీని ద్వారా అందిన మేనేజర్‌ను ఉపయోగించండి `create()` మరియు పని పూర్తయ్యాక దాన్ని డిస్పోజ్ చేయండి.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+ఈ ఉదాహరణను ఇలా సేవ్ చేయండి `inspect_catalog.py` లో `python`, ఆపై అమలు చేయండి `python inspect_catalog.py` ఆ డైరెక్టరీ నుంచి:
+
 ```python
-from foundry_local import FoundryLocalManager
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
-# మేనేజర్‌ను సృష్టించి సేవను ప్రారంభించండి
-manager = FoundryLocalManager()
-manager.start_service()
-
-# క్యాటలాగ్‌లో అందుబాటులో ఉన్న అన్ని మోడళ్లను జాబితా చేయండి
-catalog = manager.list_catalog_models()
-print(f"Models available in catalog: {len(catalog)}")
-
-for model in catalog:
-    print(f"  - {model.alias} ({model.id})")
-    print(f"    Task: {model.task}, Size: {model.file_size_mb} MB")
-    print(f"    Device: {model.device_type}, Provider: {model.publisher}")
+FoundryLocalManager.initialize(Configuration(app_name="CatalogExercise"))
+manager = FoundryLocalManager.instance
+try:
+    models = manager.catalog.list_models()
+    print(f"Available aliases: {len(models)}")
+    for model in models[:10]:
+        print(model.alias)
+finally:
+    manager.close()
 ```
 
-#### Python SDK - సర్వీస్ నిర్వహణ మేతడ్స్
-
-| మేతడ్ | సిగ్నేచర్ | వివరణ |
-|--------|-----------|-------------|
-| `is_service_running()` | `() -> bool` | సర్వీస్ నడుస్తుందా కాదా చెక్ చేయు |
-| `start_service()` | `() -> None` | Foundry Local సర్వీస్ ప్రారంభించు |
-| `service_uri` | `@property -> str` | బేస్ సర్వీస్ URI |
-| `endpoint` | `@property -> str` | API ఎండ్‌పాయింట్ (సర్వీస్ URI + `/v1`) |
-| `api_key` | `@property -> str` | API కీ (పరిసరాల నుండి లేదా డిఫాల్ట్ ప్లేస్‌హోల్డర్) |
-
-#### Python SDK - కాటలాగ్ నిర్వహణ మేతడ్స్
-
-| మేతడ్ | సిగ్నేచర్ | వివరణ |
-|--------|-----------|-------------|
-| `list_catalog_models()` | `() -> list[FoundryModelInfo]` | కాటలాగ్ లోని అన్ని మోడల్స్ జాబితా చేయండి |
-| `refresh_catalog()` | `() -> None` | సర్వీస్ నుండి కాటలాగ్ రిఫ్రెష్ చేయండి |
-| `get_model_info()` | `(alias_or_model_id: str, raise_on_not_found=false) -> FoundryModelInfo \| None` | ఒక నిర్దిష్ట మోడల్ సమాచారం అందుకోండి |
+**ఆశించిన ఫలితం:** మొత్తం సంఖ్య, గరిష్ఠంగా పది అలియాస్‌లు కనిపిస్తాయి. ఈ జాబితా ద్వారా ఏ మోడల్ కూడా డౌన్‌లోడ్ కాదు. జాబితా చేయడంలో విఫలమైనా మేనేజర్ మూసివేయబడుతుంది.
 
 </details>
 
 <details>
 <summary><h3>📘 JavaScript</h3></summary>
 
+వర్క్‌షాప్ డిపెండెన్సీలను ఇన్‌స్టాల్ చేసిన తర్వాత, ఈ పూర్తి JavaScript 2.5.0 ఉదాహరణను ప్రయత్నించండి. దీన్ని ఇలా సేవ్ చేయండి `inspect-catalog.mjs` లో `javascript`, ఆపై అమలు చేయండి `node inspect-catalog.mjs`:
+
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 
-// మేనేజర్‌ని సృష్టించి సేవ ప్రారంభించండి
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const manager = FoundryLocalManager.create({ appName: "CatalogExercise" });
+try {
+  const catalog = manager.catalog;
+  const models = await catalog.getModels();
+  console.log(`Available aliases: ${models.length}`);
 
-// క్యాటలాగ్‌ను బ్రౌజ్ చేయండి
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Model alias: ${model.alias}`);
-console.log(`Model ID:    ${model.id}`);
-console.log(`Cached:      ${model.isCached}`);
+  const model = await catalog.getModel("phi-3.5-mini");
+  console.log(`Alias: ${model.alias}; selected ID: ${model.id}`);
+  for (const variant of model.variants) {
+    const info = variant.info;
+    console.log(`${variant.id}: ${info.runtime?.deviceType ?? "unknown device"}`);
+    console.log(`  Provider: ${info.runtime?.executionProvider ?? "unknown"}`);
+    console.log(`  Size (MB): ${info.fileSizeMb ?? "unknown"}; licence: ${info.license ?? "unknown"}`);
+  }
+} finally {
+  manager.dispose();
+}
 ```
 
-#### JavaScript SDK - మేనేజర్ మేతడ్స్
-
-| మేతడ్ | సిగ్నేచర్ | వివరణ |
-|--------|-----------|-------------|
-| `FoundryLocalManager.create()` | `(options: { appName: string }) => void` | SDK సింగిల్టన్ ని ప్రథమీకరించు |
-| `FoundryLocalManager.instance` | `FoundryLocalManager` | సింగిల్టన్ మేనేజర్ యాక్సెస్ చేయండి |
-| `manager.startWebService()` | `() => Promise<void>` | Foundry Local వెబ్ సర్వీస్ ప్రారంభించండి |
-| `manager.urls` | `string[]` | సర్వీస్ కోసం బేస్ URLs సంగ్రహం |
-
-#### JavaScript SDK - కాటలాగ్ మరియు మోడల్ మేతడ్స్
-
-| మేతడ్ | సిగ్నేచర్ | వివరణ |
-|--------|-----------|-------------|
-| `manager.catalog` | `Catalog` | మోడల్ కాటలాగ్ యాక్సెస్ చేయండి |
-| `catalog.getModel()` | `(alias: string) => Promise<Model>` | అలియాస్ ద్వారా మోడల్ ఆబ్జెక్ట్ పొందండి |
+**ఆశించిన ఫలితం:** అలియాస్‌ల సంఖ్య, ఎంచుకున్న ID, అలాగే ఆ అలియాస్ వేరియంట్‌ల IDలు మరియు అందుబాటులో ఉన్న మెటాడేటా కనిపిస్తాయి. సంఖ్య, ఫీల్డ్‌లు పరికరం, కేటలాగ్‌ను బట్టి మారతాయి. ఆ అలియాస్ లేకపోతే, ఇక్కడి నుంచి మరొకదాన్ని ఎంచుకోండి `foundry model list`. కేటలాగ్‌ను పరిశీలించడం వల్ల మోడల్ డౌన్‌లోడ్ కాదు. ఈ ఉదాహరణ [వెర్షన్ చేయబడిన JavaScript మోడల్ API](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/imodel.ts) మరియు [మెటాడేటా రకాలు](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/types.ts).
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-C# SDK v0.8.0+ ఆబ్జెక్ట్-ఒరియెంటెడ్ ఆర్కిటెక్చర్ ఉపయోగిస్తుంది `Configuration`, `Catalog`, మరియు `Model` ఆబ్జెక్టులతో:
+లో [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs), తర్వాత వెంటనే కింది భాగాన్ని చొప్పించండి `var catalog = await manager.GetCatalogAsync(default);`:
 
 ```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// Step 1: Configure
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-// Step 2: Create the manager
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 3: Browse the catalog
-var catalog = await manager.GetCatalogAsync(default);
 var models = await catalog.ListModelsAsync(default);
-
-Console.WriteLine($"Models available in catalog: {models.Count()}");
-
-foreach (var model in models)
-{
-    Console.WriteLine($"  - {model.Alias} ({model.ModelId})");
-}
+Console.WriteLine($"Available aliases: {models.Count}");
+foreach (var entry in models.Take(10))
+    Console.WriteLine(entry.Alias);
 ```
 
-#### C# SDK - కీలక క్లాసులు
-
-| క్లాస్ | ఉద్దేశ్యం |
-|-------|---------|
-| `Configuration` | అప్లికేషన్ పేరు, లాగ్ స్థాయి, కాష్చే డైరెక్టరీ, వెబ్ సర్వర్ URLs సెట్ చేయడం |
-| `FoundryLocalManager` | ప్రధాన ప్రవేశపు పాయింట్ - `CreateAsync()`తో సృష్టించబడి `.Instance` ద్వారా యాక్సెస్ చేయబడుతుంది |
-| `Catalog` | కాటలాగ్ బ్రౌజ్ చేయుట, శోధించుట, మోడల్స్ పొందుట |
-| `Model` | ఒక నిర్దిష్ట మోడల్ ಪ್ರತినిధ్యం - డౌన్‌లోడ్, లోడ్, క్లయింట్లు పొందుట |
-
-#### C# SDK - మేనేజర్ మరియు కాటలాగ్ మేతడ్స్
-
-| మేతడ్ | వివరణ |
-|--------|-------------|
-| `FoundryLocalManager.CreateAsync(config, logger)` | మేనేజర్ ప్రారంభించండి |
-| `FoundryLocalManager.Instance` | సింగిల్టన్ మేనేజర్ యాక్సెస్ చేయండి |
-| `manager.GetCatalogAsync()` | మోడల్ కాటలాగ్ పొందండి |
-| `catalog.ListModelsAsync()` | అందుబాటులో ఉన్న అన్ని మోడల్స్ జాబితా చేయండి |
-| `catalog.GetModelAsync(alias: "alias")` | ఒక నిర్దిష్ట అలియాస్ వున్న మోడల్ పొందండి |
-| `catalog.GetCachedModelsAsync()` | డౌన్‌లోడ్ అయిన మోడల్స్ జాబితా చేయండి |
-| `catalog.GetLoadedModelsAsync()` | ప్రస్తుతంగా లోడ్ చేసిన మోడల్స్ జాబితా చేయండి |
-
-> **C# ఆర్కిటెక్చర్ గమనిక:** C# SDK v0.8.0+ రూపకల్పన అప్లికేషన్‌ను **స్వీయ-సంపూర్ణం**గా మార్చింది; ఇది ఎండ్-యూజర్’s మషీన్ లో Foundry Local CLI అవసరం లేకుండా ఉంటుంది. SDK స్వంతంగా మోడల్ నిర్వహణ మరియు ఇన్‌ఫరెన్స్ నిర్వహిస్తది.
+అమలు చేయండి `dotnet run chat` నుంచి `csharp`. **ఆశించిన ఫలితం:** నమూనా ఎంచుకున్న మోడల్‌ను డౌన్‌లోడ్ చేసి లోడ్ చేయడానికి ముందు మొత్తం సంఖ్య, గరిష్ఠంగా పది అలియాస్‌లు కనిపిస్తాయి. ఈ స్నిపెట్ ఇప్పటికే ఉన్న మెథడ్‌కు జోడించాల్సింది; ఇది స్వతంత్ర ప్రోగ్రామ్ కాదు.
 
 </details>
 
----
+ట్రాక్‌లలోని మెటాడేటాను పరిశీలించడానికి, ఉపయోగించండి `foundry model info phi-3.5-mini` మరియు `foundry model list --variants` పాత `FoundryModelInfo` APIలోని ఫీల్డ్‌లపై ఆధారపడకుండా.
 
-### ప్రయోగం 3: మోడల్ డౌన్‌లోడ్ చేసి లోడ్ చేయండి
+### వ్యాయామం 3: డౌన్‌లోడ్ చేయడం, లోడ్ చేయడం, అన్‌లోడ్ చేయడం
 
-SDK డౌన్‌లోడ్ (డిస్క్‌కు) మరియు లోడ్ (మెమరీకి)ని వేరుగా నిర్వహిస్తుంది. ఇది మీరు సెటప్ సమయంలో ప్రీ-డౌన్‌లోడ్ చేసి, అవసరానికి అనుగుణంగా లోడ్ చేసుకునేందుకు అనుమతిస్తుంది.
+ఇప్పుడు మోడల్ ప్రయాణాన్ని అనుసరించండి. ఒక **క్యాష్** అనేది డిస్క్‌లోని నిల్వ; లోడ్ చేయడం వల్ల ఎంచుకున్న మోడల్ ఇన్‌ఫరెన్స్ కోసం రన్‌టైమ్‌లోకి వస్తుంది. అన్‌లోడ్ చేయడం వల్ల అది మెమరీ నుంచి విడుదల అవుతుంది, కానీ క్యాష్‌లోని డౌన్‌లోడ్ తొలగిపోదు.
 
-<details>
-<summary><h3>🐍 Python</h3></summary>
+1. దీని నుంచి ఒక అలియాస్‌ను ఎంచుకోండి `foundry model list` లేదా SDK కేటలాగ్ నుంచి. ఒక **అలియాస్** అనేది ఇలాంటి సంక్షిప్త పేరు `phi-4-mini`, `phi-3.5-mini`లేదా `qwen2.5-0.5b`.
+2. దీనితో మోడల్ ఆబ్జెక్ట్‌ను పొందండి `manager.catalog.get_model(alias)` Pythonలో, `await manager.catalog.getModel(alias)` JavaScriptలో, లేదా `await catalog.GetModelAsync(alias)` Cలో#.
+3. అది విజయవంతంగా లభించిందో లేదో తనిఖీ చేయండి. అవసరమైతే డౌన్‌లోడ్ చేసి, ఆపై లోడ్ చేయండి. ఉపయోగించిన తర్వాత అన్‌లోడ్ చేసి, వనరులను శుభ్రపరచండి.
 
-```python
-from foundry_local import FoundryLocalManager
+పూర్తి చాట్ ఉదాహరణ కోసం, సరిపోలే వర్క్‌షాప్ నమూనాను చదవండి: [`python/foundry-local.py`](../../../python/foundry-local.py), [`javascript/foundry-local.mjs`](../../../javascript/foundry-local.mjs)లేదా [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs). దాన్ని అమలు చేయడం గురించి భాగం 3లో మార్గనిర్దేశం ఉంటుంది. Python, JavaScript నమూనాలు శుభ్రపరచడానికి `finally` ను ఉపయోగిస్తాయి; C# నమూనా సాధారణ మార్గంలో అన్‌లోడ్ చేస్తుంది, కాబట్టి దానికి అనుగుణంగా మార్చేటప్పుడు లోపాల సమయంలోనూ సురక్షితంగా శుభ్రపరిచే విధానాన్ని జోడించండి.
 
-alias = "phi-3.5-mini"
+| దశ | Python | JavaScript | C# |
+|------|--------|------------|----|
+| డౌన్‌లోడ్ | `model.download()` | `await model.download()` | `await model.DownloadAsync()` |
+| లోడ్ | `model.load()` | `await model.load()` | `await model.LoadAsync()` |
+| అన్‌లోడ్ | `model.unload()` | `await model.unload()` | `await model.UnloadAsync()` |
 
-# ఎంపిక A: మాన్యువల్ దశలవారీగా
-manager = FoundryLocalManager()
-manager.start_service()
+ఇవి దశ 2లో మీరు పొందిన మోడల్‌పై చేసే విడివిడి ఆపరేషన్‌లు; స్వతంత్ర ప్రోగ్రామ్‌లు కావు. అన్‌లోడ్ చేసిన తర్వాత కూడా డౌన్‌లోడ్ చేసిన కాపీ క్యాష్‌లో ఉంటుంది, కాబట్టి తర్వాతి రన్‌లో దాన్ని మళ్లీ ఉపయోగించవచ్చు.
 
-# ముందుగా క్యాషేను తనిఖీ చేయండి
-cached = manager.list_cached_models()
-model_info = manager.get_model_info(alias)
-is_cached = any(m.id == model_info.id for m in cached) if model_info else False
+ముందుగా CLIతో పూర్తి జీవితచక్రాన్ని ప్రయత్నించండి; అందుబాటులో లేకపోతే అలియాస్‌ను మార్చండి:
 
-if not is_cached:
-    print(f"Downloading {alias}...")
-    manager.download_model(alias)
-
-print(f"Loading {alias}...")
-loaded = manager.load_model(alias)
-print(f"Loaded: {loaded.id}")
-print(f"Endpoint: {manager.endpoint}")
-
-# ఎంపిక B: ఒక లైనర్ బూట్‌స్ట్రాప్పింగ్ (సిఫారసు చేయబడింది)
-# కన్స్ట్రక్టర్‌కు అలియాస్‌ను పాస్ చేయండి - ఇది సర్వీసును ప్రారంభించి, డౌన్‌లోడ్ చేసి, స్వయంచాలకంగా లోడ్ చేస్తుంది
-manager = FoundryLocalManager(alias)
-print(f"Ready! Endpoint: {manager.endpoint}")
+```bash
+foundry model download phi-3.5-mini
+foundry cache list
+foundry model load phi-3.5-mini
+foundry model list --loaded
+foundry model unload phi-3.5-mini
+foundry cache list
 ```
 
-#### Python - మోడల్ నిర్వహణ మేతడ్స్
+**ఆశించిన ఫలితం:** అన్‌లోడ్ చేసిన తర్వాత కూడా క్యాష్‌లోని మోడల్ జాబితాలో ఉంటుంది. మొదటి డౌన్‌లోడ్‌కు సమయం పట్టవచ్చు. ఈ కమాండ్‌లు CLI డీమన్‌ను నిర్వహిస్తాయి; SDK అప్లికేషన్‌లు తమ స్వంత ఇన్-ప్రాసెస్ రన్‌టైమ్‌ను నిర్వహిస్తాయి, వాటి కాన్ఫిగరేషన్ లేదా క్యాష్ స్థానాలు భిన్నంగా ఉండవచ్చు. డీమన్‌లో లోడ్ చేసిన మోడళ్ల జాబితానే SDK అప్లికేషన్‌లో లోడ్ చేసిన మోడళ్ల జాబితా అని అనుకోకండి. చూడండి [CLI రిఫరెన్స్](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli).
 
-| మేతడ్ | సిగ్నేచర్ | వివరణ |
-|--------|-----------|-------------|
-| `download_model()` | `(alias_or_model_id, token=None, force=False) -> FoundryModelInfo` | మోడల్ ను లోకల్ కాష్చెలో డౌన్‌లోడ్ చేయండి |
-| `load_model()` | `(alias_or_model_id, ttl=600) -> FoundryModelInfo` | మోడల్ ను ఇన్ఫరెన్స్ సర్వర్ లో లోడ్ చేయండి |
-| `unload_model()` | `(alias_or_model_id, force=False) -> None` | సర్వర్ నుండి మోడల్ ను అన్‌లోడ్ చేయండి |
-| `list_loaded_models()` | `() -> list[FoundryModelInfo]` | ప్రస్తుతంగా లోడ్ అయిన మోడల్స్ జాబితా చేయండి |
+అదే జీవితచక్రాన్ని SDKలో చూడటానికి, దిగువ వ్యాయామం 5లోని పూర్తి JavaScript ఉదాహరణను ఉపయోగించండి. ఆపరేషన్‌కు ముందు, తర్వాత తన స్వంత మేనేజర్ ద్వారా క్యాష్ చేసిన, లోడ్ చేసిన మోడళ్లను ఇది తనిఖీ చేస్తుంది.
 
-#### Python - కాష్చె నిర్వహణ మేతడ్స్
+> **చిట్కా:** మొదటి డౌన్‌లోడ్‌కు కొన్ని నిమిషాలు, గణనీయమైన డిస్క్ స్థలం పట్టవచ్చు. లభ్యత, మోడల్ పరిమాణం, అనుకూల హార్డ్‌వేర్ మారవచ్చు; కాబట్టి స్థిర జాబితాపై ఆధారపడకుండా తాజా కేటలాగ్‌ను తనిఖీ చేయండి. ఈ [అప్‌స్ట్రీమ్ ప్రాజెక్ట్](https://github.com/microsoft/Foundry-Local) GPT-OSS, Qwen, DeepSeek, Mistral, Phi వంటి మోడల్ కుటుంబాలను వివరిస్తుంది; ప్రతి పరికరంలో ప్రతి మోడల్ లేదా వేరియంట్ అందుబాటులో ఉండదు.
 
-| మేతడ్ | సిగ్నేచర్ | వివరణ |
-|--------|-----------|-------------|
-| `get_cache_location()` | `() -> str` | కాష్చె డైరెక్టరీ పొజిషన్ పొందండి |
-| `list_cached_models()` | `() -> list[FoundryModelInfo]` | డౌన్‌లోడ్ అయిన మోడల్స్ జాబితా చేయండి |
+### వ్యాయామం 4: వేరియంట్‌లు, హార్డ్‌వేర్‌ను అర్థం చేసుకోండి
 
-</details>
+ఒక **వేరియంట్** అనేది నిర్దిష్ట రన్‌టైమ్ లేదా పరికరం కోసం సిద్ధం చేసిన మోడల్. ఒక **ఎగ్జిక్యూషన్ ప్రొవైడర్** (EP) ఇన్‌ఫరెన్స్‌ను CPU, GPU లేదా NPU వంటి హార్డ్‌వేర్‌కు అనుసంధానిస్తుంది. అందుబాటులో ఉన్న అనుకూల వేరియంట్‌ను SDK ఎంచుకునేలా అలియాస్ సహాయపడుతుంది; అయితే ప్రతి కాన్ఫిగరేషన్‌లో నిర్దిష్ట పరికరమే ఎంచుకోబడుతుందని లేదా అత్యుత్తమ పనితీరు వస్తుందని హామీ ఇవ్వదు.
 
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
+అమలు చేయండి `foundry model list --variants` మరియు `foundry model info <alias>` అందుబాటులో ఉన్న ఎంపికలను పరిశీలించడానికి. SDK-నిర్దిష్ట మెటాడేటా, ఎంపిక పద్ధతుల కోసం ఇన్‌స్టాల్ చేసిన వెర్షన్‌కు సంబంధించిన రిఫరెన్స్‌ను చూడండి.
+
+డౌన్‌లోడ్ చేయడానికి ముందు మోడల్ పని, పరిమాణం, లైసెన్స్, అందుబాటులో ఉన్న వేరియంట్‌లను పోల్చడానికి మెటాడేటా సహాయపడుతుంది. ఈ వివరాలను తాజా కేటలాగ్‌లో తనిఖీ చేయండి; చాట్‌కు సరిపోయే మోడల్ ప్రసంగ లిప్యంతరీకరణకు లేదా టూల్ కాలింగ్‌కు తప్పనిసరిగా సరిపోతుందని చెప్పలేం.
+
+ప్రస్తుత [ఇన్‌ఫరెన్స్ ఇంటిగ్రేషన్ గైడ్](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) ఉదాహరణల్లో ఎగ్జిక్యూషన్ ప్రొవైడర్ నమోదు కూడా ఉంది. హార్డ్‌వేర్ మద్దతు, సెటప్ ప్లాట్‌ఫారమ్‌, ప్యాకేజీ వెర్షన్‌ను బట్టి మారుతాయి. ప్రత్యేక WinML ప్యాకేజీ ఉందని లేదా నిర్దిష్ట NPU ప్రొవైడర్ అందుబాటులో ఉందని అనుకోకండి: అధికారిక ప్రాజెక్ట్ కాన్ఫిగరేషన్, మీ పరికరంలో అందుబాటులో ఉన్న ప్రొవైడర్లను తనిఖీ చేయండి.
+
+### వ్యాయామం 5: నేటివ్ ఇన్‌ఫరెన్స్ లేదా స్థానిక HTTP?
+
+నేటివ్ ఇన్‌ఫరెన్స్ అప్లికేషన్ ప్రాసెస్‌లోనే నడుస్తుంది. మోడల్‌ను ఆ అప్లికేషన్ మాత్రమే ఉపయోగించాల్సినప్పుడు ఇది మంచి ప్రారంభ మార్గం. ప్రతి భాషకు పూర్తి, ప్రస్తుత ఉదాహరణలు [నేటివ్ చాట్ గైడ్](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) లో ఉన్నాయి.
+
+స్థానిక వెబ్ సేవ OpenAI-అనుకూల REST ఎండ్‌పాయింట్‌ను అందిస్తుంది. OpenAI SDK లేదా మరొక HTTP క్లయింట్ మోడల్‌ను పిలవాల్సినప్పుడు దీన్ని ఉపయోగించండి. సేవకు కేటాయించిన URLను చదవడానికి ముందు దాన్ని ప్రారంభించండి; ఆపై భాగం 3లో చూపిన విధంగా OpenAI క్లయింట్ కోసం `/v1` ను జోడించండి. డైనమిక్‌గా కేటాయించే పోర్ట్, స్థిర పోర్ట్ ఖాళీగా ఉందని ముందే ఊహించకుండా చేస్తుంది.
+
+> **గమనిక:** JavaScript SDK 2.5.0, దిగువ నేటివ్ ఉదాహరణ కోసం `ChatSession` ను ఉపయోగిస్తుంది. దాని పాత ప్రత్యక్ష `ChatClient` తొలగించబడినది; దాని ప్రతిస్పందన ఫార్మాట్ కూడా భిన్నంగా ఉంటుంది. చూడండి [నేటివ్ చాట్ గైడ్](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions).
+
+నేటివ్ స్ట్రీమింగ్, SDK జీవితచక్ర పరిశీలనను కలిపి ప్రయత్నించండి. ఈ పూర్తి JavaScript 2.5.0 ఉదాహరణను ఇలా సేవ్ చేయండి `native-lifecycle.mjs` లో `javascript` మరియు అమలు చేయండి `node native-lifecycle.mjs`:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-// దశలవారీగా విధానం
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (!model.isCached) {
-  console.log(`Downloading ${alias}...`);
-  await model.download();
-}
-
-console.log(`Loading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-```
-
-#### JavaScript - మోడల్ మేతడ్స్
-
-| మేతడ్ | సిగ్నేచర్ | వివరణ |
-|--------|-----------|-------------|
-| `model.isCached` | `boolean` | మోడల్ ఇప్పటికే డౌన్‌లోడ్ అయిందా అని |
-| `model.download()` | `() => Promise<void>` | మోడల్ ను లోకల్ కాష్చెలో డౌన్‌లోడ్ చేయండి |
-| `model.load()` | `() => Promise<void>` | ఇన్ఫరెన్స్ సర్వర్ లో లోడ్ చేయండి |
-| `model.unload()` | `() => Promise<void>` | ఇన్ఫరెన్స్ సర్వర్ నుండి అన్‌లోడ్ చేయండి |
-| `model.id` | `string` | మోడల్ వియుక్త గుర్తింపు సంఖ్య |
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "phi-3.5-mini";
-
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// View available variants
-Console.WriteLine($"Model: {model.Alias}");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  Variant: {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load into memory
-Console.WriteLine("Loading...");
-await model.LoadAsync(default);
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-#### C# - మోడల్ మేతడ్స్
-
-| మేతడ్ | వివరణ |
-|--------|-------------|
-| `model.DownloadAsync(progress?)` | ఎంచుకున్న వేరియంట్ను డౌన్‌లోడ్ చేయండి |
-| `model.LoadAsync()` | మోడల్ ను మెమరీలో లోడ్ చేయండి |
-| `model.UnloadAsync()` | మోడల్ ను అన్‌లోడ్ చేయండి |
-| `model.SelectVariant(variant)` | ఒక ప్రత్యేక వేరియంట్ (CPU/GPU/NPU) ఎంచుకోండి |
-| `model.SelectedVariant` | ప్రస్తుతం ఎంచుకున్న వేరియంట్ |
-| `model.Variants` | ఈ మోడల్ కి అందుబాటులో ఉన్న అన్ని వేరియంట్లు |
-| `model.GetPathAsync()` | లోకల్ ఫైల్ మార్గం పొందండి |
-| `model.GetChatClientAsync()` | స్థానిక చాట్ క్లయింట్ పొందండి (OpenAI SDK అవసరం లేదు) |
-| `model.GetAudioClientAsync()` | ట్రాన్స్క్రిప్షన్ కోసం ఆడియో క్లయింట్ పొందండి |
-
-</details>
-
----
-
-### ప్రయోగం 4: మోడల్ మెటాడేటాను పరిశీలించండి
-
-`FoundryModelInfo` ఆబ్జెక్టులో ప్రతి మోడల్ గురించి సంపన్నమైన మెటాడేటా ఉంటుంది. ఈ ఫీల్డ్స్ అర్థం చేసుకోవడం మీ అప్లికేషన్ కు సరైన మోడల్ ఎంచుకోవటానికి సహాయపడుతుంది.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# ఒక నిర్దిష్ట మోడల్ గురించి విపులమైన సమాచారం పొందండి
-info = manager.get_model_info("phi-3.5-mini")
-if info:
-    print(f"Alias:              {info.alias}")
-    print(f"Model ID:           {info.id}")
-    print(f"Version:            {info.version}")
-    print(f"Task:               {info.task}")
-    print(f"Device Type:        {info.device_type}")
-    print(f"Execution Provider: {info.execution_provider}")
-    print(f"File Size (MB):     {info.file_size_mb}")
-    print(f"Publisher:          {info.publisher}")
-    print(f"License:            {info.license}")
-    print(f"Tool Calling:       {info.supports_tool_calling}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Alias:              ${model.alias}`);
-console.log(`Model ID:           ${model.id}`);
-console.log(`Cached:             ${model.isCached}`);
-```
-
-</details>
-
-#### FoundryModelInfo ఫీల్డ్స్
-
-| ఫీల్డ్ | రకం | వివరాలు |
-|-------|------|-------------|
-| `alias` | string | చిన్న పేరు (ఉదా: `phi-3.5-mini`) |
-| `id` | string | ప్రత్యేక మోడల్ గుర్తింపు సంఖ్య |
-| `version` | string | మోడల్ సంస్కరణ |
-| `task` | string | `chat-completions` లేదా `automatic-speech-recognition` |
-| `device_type` | DeviceType | CPU, GPU, లేదా NPU |
-| `execution_provider` | string | రన్‌టైమ్ బ్యాక్‌ఎండ్ (CUDA, CPU, QNN, WebGPU, మొదలైనవి) |
-| `file_size_mb` | int | డిస్క్ పై MBలలో పరిమాణం |
-| `supports_tool_calling` | bool | మోడల్ ఫంక్షన్/టూల్ కాలింగ్ ని మద్దతు ఇస్తుందా |
-| `publisher` | string | మోడల్ ప్రచురించినవారు |
-| `license` | string | లైసెన్స్ పేరు |
-| `uri` | string | మోడల్ URI |
-| `prompt_template` | dict/null | ప్రాంప్ట్ టెంప్లేట్, ఉంటే |
-
----
-
-### ప్రయోగం 5: మోడల్ జీవితచక్రం నిర్వహణ
-
-పూర్తి జీవితచక్రాన్ని ప్రాక్టీస్ చేయండి: జాబితా చేయండి → డౌన్‌లోడ్ చేయండి → లోడ్ చేయండి → వాడండి → అన్‌లోడ్ చేయండి.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-alias = "qwen2.5-0.5b"  # త్వరిత పరీక్ష కోసం చిన్న మోడల్
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 1. క్యాటలాగ్‌లో ఏం ఉన్నదో తనిఖీ చేయండి
-catalog = manager.list_catalog_models()
-print(f"Catalog: {len(catalog)} models")
-
-# 2. ఇప్పటికే డౌన్‌లోడ్ చేసినది ఏమిటి చూడండి
-cached = manager.list_cached_models()
-print(f"Cached: {len(cached)} models")
-for m in cached:
-    print(f"  - {m.alias} ({m.file_size_mb} MB)")
-
-# 3. ఒక మోడల్‌ను డౌన్లోడ్ చేయండి
-print(f"\nDownloading {alias}...")
-manager.download_model(alias)
-print("Download complete")
-
-# 4. ఇప్పుడు అది క్యాషేని లో ఉందో ధృవీకరించండి
-cached = manager.list_cached_models()
-print(f"Cached after download: {len(cached)} models")
-
-# 5. దానిని లోడ్ చేయండి
-print(f"\nLoading {alias}...")
-loaded_info = manager.load_model(alias)
-print(f"Loaded: {loaded_info.id}")
-
-# 6. ఏం లోడ్ అయిందో తనిఖీ చేయండి
-loaded = manager.list_loaded_models()
-print(f"\nLoaded models: {len(loaded)}")
-for m in loaded:
-    print(f"  - {m.alias} ({m.id})")
-
-# 7. దానిని అన్‌లోడ్ చేయండి
-print(f"\nUnloading {alias}...")
-manager.unload_model(alias)
-loaded = manager.list_loaded_models()
-print(f"Loaded models after unload: {len(loaded)}")
-```
-
-</details>
-<summary><h3>📘 జావాస్క్రిప్ట్</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "qwen2.5-0.5b"; // వేగవంతమైన పరీక్ష కోసం చిన్న మోడల్
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// 1. క్యాటలాగ్ నుండి మోడల్ పొందండి
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.alias} (${model.id})`);
-console.log(`Cached: ${model.isCached}`);
-
-// 2. అవసరమైతే 다운로드 చేయండి
-if (!model.isCached) {
-  console.log(`\nDownloading ${alias}...`);
-  await model.download();
-  console.log("Download complete");
-}
-
-// 3. దాన్ని లోడ్ చేయండి
-console.log(`\nLoading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-
-// 4. దాన్ని అన్‌లోడ్ చేయండి
-console.log(`\nUnloading ${alias}...`);
-await model.unload();
-console.log("Unloaded");
-```
-
-</details>
-
----
-
-### వ్యాయామం 6: క్విక్-స్టార్ట్ ప్యాటర్న్లు
-
-ప్రతి భాష ఒకే కాల్‌లో సర్వీస్‌ను ప్రారంభించి, మోడల్‌ను లోడ్ చేయడానికి షార్ట్‌కట్ అందిస్తుంది. ఇవి ఎక్కువ మొత్తంలో అప్లికేషన్ల కోసం **శిఫార్సు చేయబడిన నమూనాలు**.
-
-<details>
-<summary><h3>🐍 పైథాన్ - కన్‌స్ట్రక్టర్ బూట్‌స్ట్రాప్</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-# కన్స్ట్రక్టర్ కి ఒక అలియాస్ ఇవ్వండి - ఇది అన్నింటినీ నిర్వహిస్తుంది:
-# 1. సర్వీస్ పనిచేస్తున్నట్లయితే ప్రారంభిస్తుంది
-# 2. మోడల్ కాష్ లో లేకుంటే డౌన్ లోడ్ చేస్తుంది
-# 3. మోడల్ ని ఇన్ఫరెన్స్ సర్వర్ కి లోడ్ చేస్తుంది
-manager = FoundryLocalManager("phi-3.5-mini")
-
-# అప్పుడు వెంటనే ఉపయోగించడానికి సిద్ధంగా ఉంటుంది
-print(f"Endpoint: {manager.endpoint}")
-print(f"Model ID: {manager.get_model_info('phi-3.5-mini').id}")
-```
-
-`bootstrap` పరామితి (డిఫాల్ట్ `True`) ఈ ప్రవర్తనను నియంత్రిస్తుంది. మాన్యువల్ నియంత్రణ కావాలంటే `bootstrap=False` సెట్ చేయండి:
-
-```python
-# మాన్యువల్ మోడ్ - ఏమి ఆటోమాటిక్‌గా జరగదు
-manager = FoundryLocalManager(bootstrap=False)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 జావాస్క్రిప్ట్ - `create()` + క్యాటలాగ్</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// create() + startWebService() + catalog.getModel() అన్నీ నిర్వహిస్తాయి:
-// 1. సర్వీస్ ప్రారంభిస్తుంది
-// 2. క్యాటలాగ్ నుండి మోడల్ పొందుతుంది
-// 3. అవసరమైతే డౌన్‌లోడ్ చేసి మోడల్ لوడ్ చేస్తుంది
-FoundryLocalManager.create({ appName: "QuickStart" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// తక్షణంగా ఉపయోగించడానికి సిద్ధంగా ఉంది
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-console.log(`Model ID: ${model.id}`);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - `CreateAsync()` + క్యాటలాగ్</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var config = new Configuration
-{
-    AppName = "QuickStart",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-> **C# గమనిక:** C# SDK యాప్ పేరు, లాగింగ్, కాషే డైరెక్టరీలు, మరియు స్పెసిఫిక్ వెబ్ సర్వర్ పోర్ట్‌ను పిన్ చేయడానికి `Configuration` ఉపయోగిస్తుంది. ఇది మూడు SDKలలో అత్యంత కస్టమైజ్ చేయదగినది.
-
-</details>
-
----
-
-### వ్యాయామం 7: నేటివ్ ChatClient (అంతర్గతంగా OpenAI SDK అవసరం లేదు)
-
-జావాస్క్రిప్ట్ మరియు C# SDKలు ఒక `createChatClient()` సౌకర్యవంతమైన విధానాన్ని అందిస్తాయి, ఇది ఓపెన్ ఏఐ SDK ని వేరుగా ఇన్స్టాల్ లేదా కాన్ఫిగర్ చేయకుండా నేటివ్ చాట్ క్లయింట్‌ని ఇచ్చేస్తుంది.
-
-<details>
-<summary><h3>📘 జావాస్క్రిప్ట్ - <code>model.createChatClient()</code></h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// మోడల్ నుండి తక్షణమే ChatClient సృష్టించండి — OpenAI ఇంపోర్ట్ అవసరం లేదు
-const chatClient = model.createChatClient();
-
-// completeChat OpenAI-తో అనుకూలమైన స్పందన వస్తువును 반환ిస్తుంది
-const response = await chatClient.completeChat([
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// స్ట్రీమింగ్ కాల్‌బ్యాక్ ప్యాటర్న్ ఉపయోగిస్తుంది
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "Explain quantum computing briefly." }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
+import { ChatSession, FoundryLocalManager, Item, Request } from "foundry-local-sdk";
+
+const manager = FoundryLocalManager.create({ appName: "NativeLifecycle" });
+let model;
+let session;
+let loaded = false;
+try {
+  const catalog = manager.catalog;
+  model = await catalog.getModel("phi-3.5-mini");
+  console.log("Cached before:", (await catalog.getCachedModels()).map(m => m.id));
+  if (!model.isCached) await model.download();
+  await model.load();
+  loaded = true;
+  console.log("Loaded:", (await catalog.getLoadedModels()).map(m => m.id));
+  session = new ChatSession(model);
+  const request = new Request().addItem(Item.userMessage("What is the golden ratio?"));
+  const stream = session.processStreamingRequest(request);
+  for await (const item of stream) {
+    if (item.type === "text" && item.textType === "default") process.stdout.write(item.text);
+  }
+  await stream.response;
+  console.log();
+  session.dispose();
+  session = undefined;
+  await model.unload();
+  loaded = false;
+  console.log("Loaded after unload:", (await catalog.getLoadedModels()).map(m => m.id));
+  console.log("Cached after unload:", (await catalog.getCachedModels()).map(m => m.id));
+} finally {
+  try {
+    session?.dispose();
+  } finally {
+    try {
+      if (loaded) await model.unload();
+    } finally {
+      manager.dispose();
     }
   }
-);
-```
-
-`ChatClient` టूल్స్ కాలింగ్‌ను కూడా మద్దతు ఇస్తుంది — రెండవ ఆర్గుమెంట్‌గా టూల్స్ పంపండి:
-
-```javascript
-const response = await chatClient.completeChat(messages, tools);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - <code>model.GetChatClientAsync()</code></h3></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// Get a native chat client — no OpenAI NuGet package needed
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it exactly like the OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **எప్పుడు எどன pattern వాడాలి:**
-> - **`createChatClient()`** — త్వరిత ప్రోటోటైపింగ్, తక్కువ డిపెండెన్సులు, సులభమైన కోడ్
-> - **OpenAI SDK** — పర్యవేక్షణ పై పూర్తి నియంత్రణ (తాపం, top_p, స్టాప్ టోకెన్లు మొదలైనవి), ఉత్పత్తి అప్లికేషన్లకు ఉత్తమం
-
----
-
-### వ్యాయామం 8: మోడల్ వేరియంట్లు మరియు హార్డ్వేర్ ఎంపిక
-
-మోడల్స్‌లో వేర్వేరు హార్డ్వేర్ కోసం అనుకూలీకరించిన ఎన్నో **వేరియంట్లు** ఉండవచ్చు. SDK తనతోనే బాగా పనిచేసే వేరియంట్‌ని ఆటోమేటిక్‌గా ఎంచుకుంటుంది, కానీ మీరు కూడా మాన్యువల్‌గా పరిశీలించి ఎంచుకోవచ్చు.
-
-<details>
-<summary><h3>📘 జావాస్క్రిప్ట్</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "VariantDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-
-// అందుబాటులో ఉన్న అన్ని వేరియంట్లను జాబితా చేయండి
-console.log(`Model: ${model.alias}`);
-console.log(`Variants: ${model.variants.length}`);
-for (const variant of model.variants) {
-  console.log(`  - ${variant.modelId}`);
-  console.log(`    Device: ${variant.deviceType}, Provider: ${variant.executionProvider}`);
-}
-
-// మీ హార్డ్వేర్‌కు ఉత్తమ వేరియంట్‌ను SDK ఆటోమేటిక్‌గా ఎంచుకుంటుంది
-// తప్పించుకోవడానికి, selectVariant()ను ఉపయోగించండి:
-// model.selectVariant(model.variants[0]);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-Console.WriteLine($"Model: {model.Alias}");
-Console.WriteLine($"Selected variant: {model.SelectedVariant?.Info.ModelId}");
-Console.WriteLine($"All variants:");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  - {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// To select a specific variant:
-// model.SelectVariant(model.Variants.First());
-```
-
-</details>
-
-<details>
-<summary><h3>🐍 పైథాన్</h3></summary>
-
-పైథాన్‌లో, SDK హార్డ్వేర్ ఆధారంగా ఉత్తమ వేరియంట్‌ని ఆటోమేటిక్‌గా ఎంచుకుంటుంది. ఎంచుకున్నది చూసేందుకు `get_model_info()` ఉపయోగించండి:
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected model: {info.id}")
-print(f"Device: {info.device_type}")
-print(f"Provider: {info.execution_provider}")
-```
-
-</details>
-
-#### NPU వేరియంట్లు ఉన్న మోడల్స్
-
-కొన్ని మోడల్స్ న్యూరల్ ప్రాసెసింగ్ యూనిట్లు (Qualcomm Snapdragon, Intel Core Ultra) కలిగిన పరికరాల కోసం NPU కి అనుకూలమైన వేరియంట్లు కలిగి ఉంటాయి:
-
-| మోడల్ | NPU వేరియంట్ అందుబాటు |
-|-------|:---:|
-| phi-3.5-mini | ✅ |
-| phi-3-mini-128k | ✅ |
-| phi-3-mini-4k | ✅ |
-| deepseek-r1-14b | ✅ |
-| deepseek-r1-7b | ✅ |
-| qwen2.5-1.5b | ✅ |
-| qwen2.5-7b | ✅ |
-
-> **సలహా:** NPU సామర్థ్యం ఉన్న హార్డ్వేర్‌లో, SDK అందుబాటులో ఉన్నప్పుడు ఆటోమేటిక్‌గా NPU వేరియంట్‌ని ఎంచుకుంటుంది. మీ కోడ్ మార్చాల్సిన అవసరం లేదు. Windows C# ప్రాజెక్టుల్లో, QNN ఎగ్జిక్యూషన్ ప్రొవైడర్ ఎనేబుల్ చేయడానికి `Microsoft.AI.Foundry.Local.WinML` NuGet ప్యాకేజీని జోడించండి — QNN WinML ద్వారా ప్లగిన్ EP గా సరఫరా చేయబడుతుంది.
-
----
-
-### వ్యాయామం 9: మోడల్ అప్గ్రేడ్‌లు మరియు క్యాటలాగ్ రిఫ్రెష్
-
-మోడల్ క్యాటలాగ్ పీరియాడిక్‌గా నవీకరించబడుతుంది. నవీకరణలను తనిఖీ చేయడానికి మరియు వర్తింపజేయడానికి ఈ విధానాలను ఉపయోగించండి.
-
-<details>
-<summary><h3>🐍 పైథాన్</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-alias = "phi-3.5-mini"
-
-# తాజా మోడల్ జాబితాను పొందడానికి కాటలాగ్‌ను రిఫ్రెష్ చేయండి
-manager.refresh_catalog()
-
-# క్యాష్ చేసిన మోడల్‌కు కొత్త వెర్షన్ లభ్యమవుతుందో లేదో తనిఖీ చేయండి
-if manager.is_model_upgradeable(alias):
-    print(f"{alias} has a newer version available!")
-    manager.upgrade_model(alias)
-    print("Upgrade complete")
-else:
-    print(f"{alias} is up to date")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 జావాస్క్రిప్ట్</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "UpgradeDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// తాజా మోడల్ జాబితా పొందడానికి క్యాటలాగ్‌ని రిఫ్రెష్ చేయండి
-await manager.catalog.updateModels();
-console.log("Catalog refreshed");
-
-// రిఫ్రెష్ తరువాత అందుబాటులో ఉన్న అన్ని మోడల్స్‌ను జాబితా చేయండి
-const models = await manager.catalog.getModels();
-console.log(`${models.length} models available`);
-```
-
-</details>
-
----
-
-### వ్యాయామం 10: రీజనింగ్ మోడల్స్‌తో పని
-
-**phi-4-mini-reasoning** మోడల్ చైన్-ఆఫ్-థాట్ రీజనింగ్‌ను కలిగి ఉంటుంది. ఇది తుది సమాధానం ఇవ్వడం ముందే, `<think>...</think>` ట్యాగ్లలో అంతర్గత ఆలోచనను చుట్టబడుతుంది. ఇది బహుళ-దశ లాజిక్, గణితం లేదా సమస్య పరిష్కారం అవసరమైన పనులకు ఉపయోగకరం.
-
-<details>
-<summary><h3>🐍 పైథాన్</h3></summary>
-
-```python
-import openai
-from foundry_local import FoundryLocalManager
-
-# phi-4-mini-reasoning సుమారు 4.6 GB
-manager = FoundryLocalManager("phi-4-mini-reasoning")
-
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-model_id = manager.get_model_info("phi-4-mini-reasoning").id
-
-response = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "What is 17 × 23?"}],
-)
-
-content = response.choices[0].message.content
-
-# మోడల్ తన ఆలోచనలను <think>...</think> ట్యాగ్‌లలో చుట్టుకొంటే ఉంది
-if "<think>" in content and "</think>" in content:
-    think_start = content.index("<think>") + len("<think>")
-    think_end = content.index("</think>")
-    thinking = content[think_start:think_end].strip()
-    answer = content[think_end + len("</think>"):].strip()
-    print(f"Thinking: {thinking}")
-    print(f"Answer: {answer}")
-else:
-    print(content)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 జావాస్క్రిప్ట్</h3></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ReasoningDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-4-mini-reasoning");
-if (!model.isCached) await model.download();
-await model.load();
-
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-const response = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is 17 × 23?" }],
-});
-
-const content = response.choices[0].message.content;
-
-// చైన్-ఆఫ్-థాట్త్ ఆలోచనను పర్సు చేయండి
-const thinkMatch = content.match(/<think>([\s\S]*?)<\/think>/);
-if (thinkMatch) {
-  console.log(`Thinking: ${thinkMatch[1].trim()}`);
-  console.log(`Answer: ${content.replace(/<think>[\s\S]*?<\/think>/, "").trim()}`);
-} else {
-  console.log(content);
 }
 ```
 
-</details>
+**ఆశించిన ఫలితం:** వచనం ముక్కలుగా వస్తుంది. అన్‌లోడ్ చేసిన తర్వాత ఈ మేనేజర్‌లో మోడల్ లోడ్ అయినట్లుగా కనిపించదు, కానీ క్యాష్‌లో మాత్రం ఉంటుంది. జాబితాల్లో ఇతర మోడళ్లు కూడా కనిపించవచ్చు. ఈ ఉదాహరణ వెబ్ సేవను ప్రారంభించదు. మీ పరికరానికి అదనపు ఎగ్జిక్యూషన్ ప్రొవైడర్ సెటప్ అవసరమైతే, చూడండి [అధికారిక ఇంటిగ్రేషన్ గైడ్](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
 
-> **ఎప్పుడు రీజనింగ్ మోడల్స్ వాడాలి:**
-> - గణితం మరియు లాజిక్ సమస్యలు
-> - బహుళ దశల ప్రణాళికా పనులు
-> - సంక్లిష్ట కోడ్ జనరేషన్
-> - పని చూపించడం ఖచ్చితత్వం పెంచే పనులు
->
-> **వ్యత్యాసం:** రీజనింగ్ మోడల్స్ ఎక్కువ టోకెన్లు (<think> భాగం) ఉత్పత్తి చేస్తాయి మరియు మందగి ఉంటాయి. సాధారణ ప్రశ్న-జవాబులకు, phi-3.5-mini వంటి స్టాండర్డ్ మోడల్ వేగంగా ఉంటుంది.
+> **సమస్యల పరిష్కారం:** నేటివ్ జనరేషన్‌కు మోడల్ కాంటెక్స్ట్ క్యాష్ కోసం గణనీయమైన మెమరీ అవసరం కావచ్చు. కేటాయింపు విఫలమైతే, మెమరీని ఎక్కువగా ఉపయోగించే ఇతర అప్లికేషన్‌లను మూసివేయండి లేదా చిన్న మోడల్‌ను ప్రయత్నించండి, ఉదాహరణకు `qwen2.5-0.5b`, అలియాస్‌ను మార్చడం ద్వారా. ఫలితాలు, మెమరీ అవసరాలు మోడల్ మరియు పరికరాన్ని బట్టి మారుతాయి.
 
----
+Python మరియు C# నేర్చుకునేవారు పూర్తి ఉదాహరణలను [నేటివ్ చాట్ గైడ్](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)లో అనుసరించి, ఫలితాలను తమ పార్ట్ 3 HTTP నమూనాతో పోల్చవచ్చు.
 
-### వ్యాయామం 11: అలియాసులు మరియు హార్డ్వేర్ ఎంపిక అర్థం చేసుకోవడం
+### వ్యాయామం 6: మోడల్ సంస్కరణలు మరియు కేటలాగ్ నవీకరణలను తనిఖీ చేయండి
 
-మీరు పూర్తి మోడల్ ID కంటే **అలియాస్** (`phi-3.5-mini` లాంటిది) ప్రాసెస్ చేసినపుడు, SDK మీ హార్డ్వేర్‌కు ఉత్తమ వేరియంట్‌ని ఆటోమేటిక్‌గా ఎంచుకుంటుంది:
-
-| హార్డ్వేర్ | ఎంచుకున్న ఎగ్జిక్యూషన్ ప్రొవైడర్ |
-|------------|---------------------------------|
-| NVIDIA GPU (CUDA) | `CUDAExecutionProvider` |
-| Qualcomm NPU | `QNNExecutionProvider` (WinML ప్లగిన్ ద్వారా) |
-| Intel NPU | `OpenVINOExecutionProvider` |
-| AMD GPU | `VitisAIExecutionProvider` |
-| NVIDIA RTX | `NvTensorRTRTXExecutionProvider` |
-| ఏదైనా పరికరం (Fallback) | `CPUExecutionProvider` లేదా `WebGpuExecutionProvider` |
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# ఆ అలియాస్ మీ హార్డ్వేర్ కోసం ఉత్తమ వేరియంట్‌ను పరిష్కరించుతుంది
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected variant: {info.id}")
-print(f"Execution provider: {info.execution_provider}")
-print(f"Device type: {info.device_type}")
-```
-
-> **సలహా:** మీ అప్లికేషన్ కోడ్‌లో ఎల్లప్పుడూ అలియాసులను ఉపయోగించండి. యూజర్ మెషీన్‌కి డిప్లోయ్ చేసినప్పుడు, SDK సమయానుసారం ఉత్తమ వేరియంట్‌ని ఎంచుకుంటుంది - NVIDIAకి CUDA, Qualcommకి QNN, మిగిలినవాటికి CPU.
-
----
-
-### వ్యాయామం 12: C# కాన్ఫిగరేషన్ ఎంపికలు
-
-C# SDK `Configuration` క్లాస్ రన్‌టైమ్‌పై ఫైన్-గ్రెయిన్ నియంత్రణని అందిస్తుంది:
-
-```csharp
-var config = new Configuration
-{
-    AppName = "MyApp",
-    LogLevel = Microsoft.AI.Foundry.Local.LogLevel.Information,
-
-    // Pin a specific port (useful for debugging)
-    Web = new Configuration.WebService
-    {
-        Urls = "http://127.0.0.1:55588"
-    },
-
-    // Custom directories
-    AppDataDir = "./foundry_local_data",
-    ModelCacheDir = "{AppDataDir}/model_cache",
-    LogsDir = "{AppDataDir}/logs"
-};
-```
-
-| ప్రాపర్టీ | డిఫాల్ట్ | వివరణ |
-|----------|----------|---------|
-| `AppName` | (అవసరం) | మీ యాప్ పేరు |
-| `LogLevel` | `Information` | లాగింగ్ verbosity |
-| `Web.Urls` | (డైనమిక్) | వెబ్ సర్వర్‌కు స్పెసిఫిక్ పోర్ట్‌ను పిన్ చేయండి |
-| `AppDataDir` | OS డిఫాల్ట్ | యాప్ డేటా కోసం బేస్ డైరెక్టరీ |
-| `ModelCacheDir` | `{AppDataDir}/model_cache` | మోడల్స్ నిల్వ చేసే చోటు |
-| `LogsDir` | `{AppDataDir}/logs` | లాగ్‌లు రాయబడే చోటు |
-
----
-
-### వ్యాయామం 13: బ్రౌజర్ వాడకం (జావాస్క్రిప్ట్ మాత్రమే)
-
-జావాస్క్రిప్ట్ SDK బ్రౌజర్-కంపాటిబుల్ వెర్షన్‌ను అందిస్తుంది. బ్రౌజర్‌లో, మీరు CLI ద్వారా మాన్యువల్‌గా సర్వీస్ ప్రారంభించి హోస్ట్ URL ని నిర్దేశించాలి:
+అందుబాటులో ఉన్న మోడల్ కేటలాగ్ కాలక్రమేణా మారుతుంది. JavaScript 2.5.0 కేటలాగ్ వ్యాయామంలో, `model` ను పొందిన తర్వాత, ఎంచుకున్న వేరియంట్‌ను కేటలాగ్‌లోని తాజా సరిపోలే సంస్కరణతో పోల్చడానికి ఈ క్రింది కోడ్‌ను జోడించండి:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk/browser";
-
-// మొదటే సర్వీసును మాన్యువల్‌గా ప్రారంభించండి:
-//   foundry service start
-// తరువాత CLI అవుట్‌పుట్ నుండి URL ను ఉపయోగించండి
-FoundryLocalManager.create({ appName: "BrowserDemo" });
-const manager = FoundryLocalManager.instance;
-
-// క్యాటలాగ్ ను బ్రౌజ్ చేయండి
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-
-if (!model.isCached) {
-  await model.download();
-}
-await model.load();
+const latest = await catalog.getLatestVersion(model);
+console.log(`Selected: ${model.id}; latest matching version: ${latest.id}`);
 ```
 
-> **బ్రౌజర్ పరిమితులు:** బ్రౌజర్ వెర్షన్ `startWebService()` ని మద్దతు ఇవ్వదు. బ్రౌజర్‌లో SDK వాడేముందు Foundry Local సర్వీస్ ఇప్పటికే రన్ అవ్వాల్సి ఉంటుంది.
+**ఆశించిన ఫలితం:** IDలు సరిపోవచ్చు లేదా వేరుగా ఉండవచ్చు. ఇది SDK కేటలాగ్ మెటాడేటాను తనిఖీ చేస్తుంది; రిఫ్రెష్ చేయడం, డౌన్‌లోడ్ చేయడం, లోడ్ చేయడం లేదా మోడల్‌ను అప్‌గ్రేడ్ చేయడం బలవంతం చేయదు. వేరే సంస్కరణను ఎంచుకునే ముందు వేరియంట్, పరిమాణం, లైసెన్స్ మరియు హార్డ్‌వేర్ అనుకూలతను పరిశీలించండి. ఈ మెథడ్ గురించి [సంస్కరణతో కూడిన కేటలాగ్ సోర్స్](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/catalog.ts).
+
+పాత Python `refresh_catalog()`, `is_model_upgradeable()`, మరియు `upgrade_model()` ఉదాహరణలు పాత APIకి చెందినవి. స్పష్టమైన రిఫ్రెష్ లేదా అప్‌గ్రేడ్ చేయడానికి ప్రయత్నించే ముందు ఇన్‌స్టాల్ చేసిన సంస్కరణకు సంబంధించిన [ప్రస్తుత రిఫరెన్స్](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) మరియు మైగ్రేషన్ గైడ్‌ను చూడండి; ధృవీకరించిన API లేకుండా సమానమైన పబ్లిక్ ఆపరేషన్ ఉందని ఈ ల్యాబ్ చెప్పడం లేదు.
+
+### వ్యాయామం 7: రీజనింగ్ మోడల్‌ను పోల్చండి
+
+మీ పరికరంలో అందుబాటులో ఉన్న రెండవ చాట్-మోడల్ అలియాస్‌ను ప్రయత్నించండి. కేటలాగ్‌లో `phi-4-mini-reasoning` మీ హార్డ్‌వేర్‌కు ఉంటే, అదే గణిత ప్రశ్నను ఉపయోగించి దాన్ని అందుబాటులో ఉన్న మరో చాట్ మోడల్‌తో పోల్చండి. Microsoft యొక్క [మోడల్ కార్డ్](https://huggingface.co/microsoft/Phi-4-mini-reasoning) గణిత తర్కంపై దాని దృష్టిని వివరిస్తుంది.
+
+ఉదాహరణకు, `foundry model list`లోని అలియాస్‌లను తనిఖీ చేసిన తర్వాత, ఈ క్రింది కోడ్‌ను విడిగా అమలు చేయండి:
+
+```bash
+foundry complete phi-3.5-mini "What is 17 times 23?"
+foundry complete phi-4-mini-reasoning "What is 17 times 23?"
+```
+
+**ఆశించిన ఫలితం:** సమాధానాలను 391తో పోల్చి, ప్రతిస్పందన సమయం మరియు అవుట్‌పుట్ పొడవును గమనించండి. మోడల్‌లు వేర్వేరు లేదా తప్పు సమాధానాలు ఇవ్వవచ్చు. రీజనింగ్ మోడల్‌లో మోడల్‌కు ప్రత్యేకమైన మార్కర్‌లు ఉండవచ్చు; అన్ని మోడల్‌లు రీజనింగ్‌ను చూపిస్తాయని లేదా ఒకే ట్యాగ్‌లను ఉపయోగిస్తాయని అనుకోకండి. రీజనింగ్ అలియాస్ అందుబాటులో లేకపోతే, బదులుగా అందుబాటులో ఉన్న రెండు చాట్ మోడల్‌లను పోల్చండి.
+
+మోడల్ కనుగొనబడకపోతే లేదా లోడ్ కాకపోతే, కేటలాగ్‌ను మళ్లీ జాబితా చేసి, అనుకూల వేరియంట్‌ను ప్రయత్నించండి. హార్డ్‌వేర్ సెట్టింగ్‌లను మార్చే ముందు [CLI రిఫరెన్స్](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) మరియు ఇన్‌స్టాల్ చేసిన సంస్కరణకు సంబంధించిన SDK రిఫరెన్స్‌ను చూడండి.
 
 ---
 
-## పూర్తి API సూచిక
+## ముఖ్యాంశాలు
 
-### పైథాన్
-
-| వర్గం | పద్ధతి | వివరణ |
-|----------|--------|-------------|
-| **Init** | `FoundryLocalManager(alias?, bootstrap=True)` | మేనేజర్ సృష్టించండి; ఐచ్ఛికంగా మోడల్‌తో బూట్‌స్ట్రాప్ చేయండి |
-| **సర్వీస్** | `is_service_running()` | సర్వీస్ నడుస్తుందా కాదా తెలుసుకోండి |
-| **సర్వీస్** | `start_service()` | సర్వీస్ ప్రారంభించండి |
-| **సర్వీస్** | `endpoint` | API ఎండ్‌పాయింట్ URL |
-| **సర్వీస్** | `api_key` | API కీ |
-| **క్యాటలాగ్** | `list_catalog_models()` | అందుబాటులో ఉన్న అన్ని మోడల్స్ జాబితా |
-| **క్యాటలాగ్** | `refresh_catalog()` | క్యాటలాగ్ రిఫ్రెష్ చేయండి |
-| **క్యాటలాగ్** | `get_model_info(alias_or_model_id)` | మోడల్ మెటాడేటా పొందండి |
-| **కాషే** | `get_cache_location()` | కాషే డైరెక్టరీ మార్గం |
-| **కాషే** | `list_cached_models()` | డౌన్‌లోడ్ చేసిన మోడల్స్ జాబితా |
-| **మోడల్** | `download_model(alias_or_model_id)` | మోడల్ డౌన్‌లోడ్ చేయండి |
-| **మోడల్** | `load_model(alias_or_model_id, ttl=600)` | మోడల్ లోడ్ చేయండి |
-| **మోడల్** | `unload_model(alias_or_model_id)` | మోడల్ అన్‌లోడ్ చేయండి |
-| **మోడల్** | `list_loaded_models()` | లోడ్ అయిన మోడల్స్ జాబితా |
-| **మోడల్** | `is_model_upgradeable(alias_or_model_id)` | కొత్త వెర్షన్ అందుబాటులో ఉందా చూడండి |
-| **మోడల్** | `upgrade_model(alias_or_model_id)` | మోడల్ని తాజా వెర్షన్‌గా అప్గ్రేడ్ చేయండి |
-| **సర్వీస్** | `httpx_client` | నేరుగా API కాల్స్‌కు ప్రీ-కాన్ఫిగర్ HTTPX క్లయింట్ |
-
-### జావాస్క్రిప్ట్
-
-| వర్గం | పద్ధతి | వివరణ |
-|----------|--------|-------------|
-| **Init** | `FoundryLocalManager.create(options)` | SDK సింగిల్టన్‌ను ప్రారంభించండి |
-| **Init** | `FoundryLocalManager.instance` | సింగిల్టన్ మేనేజర్‌కి యాక్సెస్ |
-| **సర్వీస్** | `manager.startWebService()` | వెబ్ సర్వీస్ ప్రారంభించండి |
-| **సర్వీస్** | `manager.urls` | సర్వీస్‌ కోసం బేస్ URLs అర్రే |
-| **క్యాటలాగ్** | `manager.catalog` | మోడల్ క్యాటలాగ్ యాక్సెస్ చేయండి |
-| **క్యాటలాగ్** | `catalog.getModel(alias)` | అలియాస్ ద్వారా మోడల్ వస్తువు పొందండి (ప్రామిస్ రిటర్న్) |
-| **మోడల్** | `model.isCached` | మోడల్ డౌన్‌లోడ్ అయిందా తెలుసుకోండి |
-| **మోడల్** | `model.download()` | మోడల్ డౌన్‌లోడ్ చేయండి |
-| **మోడల్** | `model.load()` | మోడల్ లోడ్ చేయండి |
-| **మోడల్** | `model.unload()` | మోడల్ అన్‌లోడ్ చేయండి |
-| **మోడల్** | `model.id` | మోడల్ యొక్క యునిక ఐడీ |
-| **మోడల్** | `model.alias` | మోడల్ అలియాస్ |
-| **మోడల్** | `model.createChatClient()` | నేటివ్ చాట్ క్లయింట్ పొందండి (OpenAI SDK అవసరం లేదు) |
-| **మోడల్** | `model.createAudioClient()` | ట్రాన్స్క్రిప్షన్ కోసం ఆడియో క్లయింట్ పొందండి |
-| **మోడల్** | `model.removeFromCache()` | స్థానిక కాషే నుంచి మోడల్ తొలగించండి |
-| **మోడల్** | `model.selectVariant(variant)` | ఒక ప్రత్యేక హార్డ్వేర్ వేరియంట్ ఎంచుకోండి |
-| **మోడల్** | `model.variants` | ఈ మోడల్‌కు అందుబాటు వేరియంట్ల అర్రే |
-| **మోడల్** | `model.isLoaded()` | మోడల్ ప్రస్తుతం లోడ్ అయిందా తెలుసుకోండి |
-| **క్యాటలాగ్** | `catalog.getModels()` | అందుబాటులో ఉన్న మోడల్స్ జాబితా |
-| **క్యాటలాగ్** | `catalog.getCachedModels()` | డౌన్‌లోడ్ చేసిన మోడల్స్ జాబితా |
-| **క్యాటలాగ్** | `catalog.getLoadedModels()` | ప్రస్తుతం లోడ్ అయిన మోడల్స్ జాబితా |
-| **క్యాటలాగ్** | `catalog.updateModels()` | సర్వీస్ నుండి క్యాటలాగ్ రిఫ్రెష్ చేయండి |
-| **సర్వీస్** | `manager.stopWebService()` | Foundry Local వెబ్ సర్వీస్ ఆపండి |
-
-### C# (v0.8.0+)
-
-| వర్గం | పద్ధతి | వివరణ |
-|----------|--------|-------------|
-| **Init** | `FoundryLocalManager.CreateAsync(config, logger)` | మేనేజర్ ని ఆరంభించండి |
-| **Init** | `FoundryLocalManager.Instance` | సింగిల్టన్ యాక్సెస్ |
-| **క్యాటలాగ్** | `manager.GetCatalogAsync()` | క్యాటలాగ్ పొందండి |
-| **క్యాటలాగ్** | `catalog.ListModelsAsync()` | అన్ని మోడల్స్ జాబితా |
-| **క్యాటలాగ్** | `catalog.GetModelAsync(alias)` | ఒక నిర్దిష్ట మోడల్ పొందండి |
-| **క్యాటలాగ్** | `catalog.GetCachedModelsAsync()` | కాషే మోడల్స్ జాబితా |
-| **క్యాటలాగ్** | `catalog.GetLoadedModelsAsync()` | లోడ్ అయిన మోడల్స్ జాబితా |
-| **మోడల్** | `model.DownloadAsync(progress?)` | మోడల్ డౌన్‌లోడ్ చేయండి |
-| **మోడల్** | `model.LoadAsync()` | మోడల్ లోడ్ చేయండి |
-| **మోడల్** | `model.UnloadAsync()` | మోడల్ అన్‌లోడ్ చేయండి |
-| **మోడల్** | `model.SelectVariant(variant)` | హార్డ్వేర్ వేరియంట్ ఎంచుకోండి |
-| **మోడల్** | `model.GetChatClientAsync()` | నేటివ్ చాట్ క్లయింట్ పొందండి |
-| **మోడల్** | `model.GetAudioClientAsync()` | ఆడియో ట్రాన్స్క్రిప్షన్ క్లయింట్ పొందండి |
-| **మోడల్** | `model.GetPathAsync()` | స్థానిక ఫైల్ మార్గం పొందండి |
-| **క్యాటలాగ్** | `catalog.GetModelVariantAsync(alias, variant)` | నిర్దిష్ట హార్డ్వేర్ వేరియంట్ పొందండి |
-| **క్యాటలాగ్** | `catalog.UpdateModelsAsync()` | క్యాటలాగ్ రిఫ్రెష్ చేయండి |
-| **సర్వర్** | `manager.StartWebServerAsync()` | REST వెబ్ సర్వర్ ప్రారంభించండి |
-| **సర్వర్** | `manager.StopWebServerAsync()` | REST వెబ్ సర్వర్ ఆపండి |
-| **కాన్ఫిగ్** | `config.ModelCacheDir` | కాషే డైరెక్టరీ |
-
----
-
-## ముఖ్య విషయాలు
-
-| కాన్సెప్టు | మీరు నేర్చుకున్నది |
-|---------|-----------------|
-| **SDK vs CLI** | SDK ప్రోగ్రామాటిక్ నియంత్రణ అందిస్తుంది - అప్లికేషన్ల కోసం అత్యవసరం |
-| **కంట్రోల్ ప్లేన్** | SDK సర్వీసులు, మోడల్స్, కాషే మేనేజ్ చేస్తుంది |
-| **డైనమిక్ పోర్ట్స్** | ఎప్పుడూ `manager.endpoint` (పైథాన్) లేదా `manager.urls[0]` (JS/C#) ఉపయోగించండి - పోర్ట్ హార్డ్కోడింగ్ చేయవద్దు |
-| **అలియాసులు** | ఆటోమేటిక్ హార్డ్వేర్-ఆప్టిమల్ మోడల్ ఎంపిక కోసం అలియాసులు ఉపయోగించండి |
-| **అత్యంత త్వరిత ప్రారంభం** | Python: `FoundryLocalManager(alias)`, JS: `FoundryLocalManager.create()` + `await catalog.getModel(alias)` |
-| **C# మళ్లీ రూపకల్పన** | v0.8.0+ స్వయం-సంపూర్ణం - చివరి వినియోగదారు మెషీన్లపై CLI అవసరం లేదు |
-| **మోడల్ జీవనచక్రం** | క్యాటలాగ్ → డౌన్‌లోడ్ → లోడ్ → ఉపయోగించు → అన్లోడ్ |
-| **FoundryModelInfo** | సంపన్న మెటాడేటా: టాస్క్, డివైస్, పరిమాణం, లైసెన్స్, టూల్ కాలింగ్ మద్దతు |
-| **ChatClient** | `createChatClient()` (JS) / `GetChatClientAsync()` (C#) ఓపెన్‌ఏఐ-వెనుకవుండే వినియోగం కోసం |
-| **వేరియంట్లు** | మోడల్స్ కు హార్డ్వేర్-ప్రత్యేక వేరియంట్లు ఉండాయి (CPU, GPU, NPU); ఆటోమేటిక్‌గా ఎంచుకోబడతాయి |
-| **అప్‌గ్రేడ్‌లు** | Python: `is_model_upgradeable()` + `upgrade_model()` మోడల్స్‌ను తాజాకరించడానికి |
-| **క్యాటలాగ్ రిఫ్రెష్** | `refresh_catalog()` (Python) / `updateModels()` (JS) కొత్త మోడల్స్ కనుగొనటానికి |
-
----
+| భావన | మీరు నేర్చుకున్నది |
+|---------|------------------|
+| కేటలాగ్ మరియు క్యాష్ | అందుబాటులో ఉన్న మోడల్‌లు, డౌన్‌లోడ్ చేసిన మోడల్‌లు వేర్వేరు జాబితాలు. |
+| లైఫ్‌సైకిల్ | కనుగొనండి → డౌన్‌లోడ్ చేయండి → లోడ్ చేయండి → ఉపయోగించండి → అన్‌లోడ్ చేయండి. |
+| అలియాస్‌లు | సంక్షిప్త పేర్లు, అందుబాటులో ఉన్న అనుకూల హార్డ్‌వేర్ వేరియంట్‌ను ఎంచుకోవడంలో సహాయపడతాయి. |
+| నేటివ్ మరియు REST | ప్రాసెస్‌లోనే జరిగే ఇన్‌ఫరెన్స్‌కు వెబ్ సర్వీస్ అవసరం లేదు; OpenAI-అనుకూల క్లయింట్‌లు ఐచ్ఛిక స్థానిక ఎండ్‌పాయింట్‌ను ఉపయోగిస్తాయి. |
+| సంస్కరణలు | SDK తరాల మధ్య APIలు వేర్వేరుగా ఉంటాయి; మీరు ఇన్‌స్టాల్ చేసిన ప్యాకేజీకి సరిపోలే ఉదాహరణలను ఉపయోగించండి. |
 
 ## వనరులు
 
-| వనరు | లింక్ |
-|----------|------|
-| SDK సూచిక (అన్ని భాషలు) | [Microsoft Learn - Foundry Local SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| ఇన్‌ఫరెన్స్ SDKలు ఒకచోట చేర్చడం | [Microsoft Learn - Inference SDK Integration](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) |
-| C# SDK API సూచిక | [Foundry Local C# API Reference](https://aka.ms/fl-csharp-api-ref) |
-| C# SDK నమూనాలు | [GitHub - Foundry Local SDK Samples](https://aka.ms/foundrylocalSDK) |
-| Foundry Local వెబ్‌సైట్ | [foundrylocal.ai](https://foundrylocal.ai) |
+- [ప్రస్తుత SDK రిఫరెన్స్](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [SDK మైగ్రేషన్ గైడ్](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [ఇన్‌ఫరెన్స్ SDK ఇంటిగ్రేషన్](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [నేటివ్ చాట్ కంప్లీషన్‌లు](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
+
+## తదుపరి దశలు
+
+కొనసాగించండి: [పార్ట్ 3: OpenAIతో SDKని ఉపయోగించడం](part3-sdk-and-apis.md) స్థానిక మోడల్‌కు OpenAI క్లయింట్‌ను కనెక్ట్ చేయడానికి.
 
 ---
 
-## తర్వాతి దశలు
-
-SDKని ఓపెన్‌ఏఐ క్లయింట్ లైబ్రరీతో లింక్ చేసి మీ మొదటి చాట్ కంప్లీషన్ అప్లికేషన్‌ను రూపొందించేందుకు [Part 3: Using the SDK with OpenAI](part3-sdk-and-apis.md)కి కొనసాగించండి.
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**అస్వీకరణ**:
+ఈ పత్రం AI అనువాద సేవ [Co-op Translator](https://github.com/Azure/co-op-translator) ఉపయోగించి అనువదించబడింది. మేము ఖచ్చితత్వానికి ప్రయత్నిస్తున్నప్పటికీ, ఆటోమేటెడ్ అనువాదాలు తప్పులు లేదా అసమగ్రతలను కలిగి ఉండవచ్చు. దాని స్వదేశ భాషలో ఉన్న అసలు పత్రాన్ని అధికారం కలిగిన మూలంగా పరిగణించాలి. కీలకమైన సమాచారం కోసం, ప్రొఫెషనల్ మానవ అనువాదాన్ని సిఫారసు చేస్తాము. ఈ అనువాదం ఉపయోగం వల్ల కలిగే ఏవైనా అపార్థాలు లేదా తప్పుదారులు కోసం మేము బాధ్యత వహించము.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

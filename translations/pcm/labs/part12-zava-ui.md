@@ -1,10 +1,10 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Part 12: Building a Web UI for the Zava Creative Writer
+# Part 12: How to Build Web UI for Zava Creative Writer
 
-> **Goal:** Add one browser-based front end to the Zava Creative Writer so you fit watch the multi-agent pipeline run for real time, with live agent status badges and streamed article text, all serve from one single local web server.
+> **Goal:** Add browser-based front end to Zava Creative Writer so you fit watch the multi-agent pipeline as e dey run for real time, with live agent status badges and article text wey dey stream, all served from one local web server.
 
-For [Part 7](part7-zava-creative-writer.md) you don check the Zava Creative Writer as **CLI application** (JavaScript, C#) and **headless API** (Python). For this lab you go connect one shared **vanilla HTML/CSS/JavaScript** front end to each backend so that users fit interact with the pipeline through browser instead of terminal.
+For [Part 7](part7-zava-creative-writer.md) you don explore Zava Creative Writer as **CLI application** (JavaScript, C#) and **headless API** (Python). For dis lab, you go connect shared **vanilla HTML/CSS/JavaScript** front end to each backend so users fit interact with the pipeline through browser instead of terminal.
 
 ---
 
@@ -12,66 +12,72 @@ For [Part 7](part7-zava-creative-writer.md) you don check the Zava Creative Writ
 
 | Objective | Description |
 |-----------|-------------|
-| Serve static files from a backend | Mount one HTML/CSS/JS directory beside your API route |
-| Consume streaming NDJSON in the browser | Use the Fetch API with `ReadableStream` to read newline-delimited JSON |
-| Unified streaming protocol | Make sure Python, JavaScript, and C# backends dey emit the same message format |
+| Serve static files from backend | Mount HTML/CSS/JS directory beside your API route |
+| Use streaming NDJSON for browser | Use Fetch API with `ReadableStream` to read JSON wey dem separate with newline |
+| Streaming messages | Compare the backends' progress messages and their known differences |
 | Progressive UI updates | Update agent status badges and stream article text token by token |
-| Add an HTTP layer to a CLI app | Wrap the existing orchestrator logic inside Express-style server (JS) or ASP.NET Core minimal API (C#) |
+| Add HTTP layer to CLI app | Wrap existing orchestrator logic inside Express-style server (JS) or ASP.NET Core minimal API (C#) |
 
 ---
 
 ## Architecture
 
-The UI na one set of static files (`index.html`, `style.css`, `app.js`) wey all three backends share. Each backend expose the same two routes:
+The UI na one set of static files (`index.html`, `style.css`, `app.js`) wey all three backends dey share. Each backend get the same two routes:
 
-![Zava UI architecture — shared front end with three backends](../../../images/part12-architecture.svg)
+![Zava UI architecture — front end wey three backends dey share](../../../images/part12-architecture.svg)
 
 | Route | Method | Purpose |
 |-------|--------|---------|
-| `/` | GET | Serve the static UI |
-| `/api/article` | POST | Run the multi-agent pipeline and stream NDJSON |
+| `/` | GET | E dey serve static UI |
+| `/api/article` | POST | E dey run multi-agent pipeline and stream progress messages |
 
-The front end go send JSON body and read the response as stream of newline-delimited JSON messages. Each message get one `type` field wey the UI go use update the correct panel:
+The front end dey send JSON body and read response as newline-delimited JSON (NDJSON). E dey process object lines wey get `type` field to update the correct panel, and e dey ignore other JSON lines:
+
+The request body get `research`, `products`, and `assignment` string fields. Even though the backends set response media type to `text/event-stream`, dem no dey use Server-Sent Events framing (`data:` lines and blank-line separators).
+
+The Python backend dey send each progress message and final evaluation array on separate JSON line. Dem never confirm say the three backends dey behave the same way.
 
 | Message type | Meaning |
 |-------------|---------|
-| `message` | Status update (e.g. "Starting researcher agent task...") |
+| `message` | Status update (for example, "Starting researcher agent task...") |
 | `researcher` | Research results don ready |
 | `marketing` | Product search results don ready |
 | `writer` | Writer don start or finish (get `{ start: true }` or `{ complete: true }`) |
-| `partial` | One single streamed token from the Writer (get `{ text: "..." }`) |
+| `partial` | One streamed token from the Writer (get `{ text: "..." }`) |
 | `editor` | Editor verdict don ready |
-| `error` | Something wrong happen |
+| `error` | Something no work well |
 
-![Message type routing in the browser](../../../images/part12-message-types.svg)
+![Message type routing for browser](../../../images/part12-message-types.svg)
 
-![Streaming sequence — Browser to Backend communication](../../../images/part12-streaming-sequence.svg)
+![Streaming sequence — communication between Browser and Backend](../../../images/part12-streaming-sequence.svg)
 
 ---
 
 ## Prerequisites
 
 - Complete [Part 7: Zava Creative Writer](part7-zava-creative-writer.md)
-- Foundry Local CLI wey don install plus the `phi-3.5-mini` model don download
-- One modern web browser (Chrome, Edge, Firefox, or Safari)
+- Supported Foundry Local platform: Windows 11, version 24H2 (build 26100) or newer, or macOS/Linux wey dey run for supported architecture. See [Foundry Local SDK reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) for platform details.
+- The runtime for the backend wey you plan to run: **Python 3.11–3.14**, **Node.js 22 or newer**, or **.NET 10 SDK**.
+- Internet access and enough disk space for the first run. Each backend dey use the SDK to download `phi-3.5-mini` if e never dey cached; you no need install Foundry Local CLI or download the model before.
+- Modern web browser (Chrome, Edge, Firefox, or Safari)
 
 ---
 
-## The Shared UI
+## The UI Wey Dem Share
 
-Before you begin touch backend code, make you take small time explore the front end wey all three language tracks go use. The files dey inside `zava-creative-writer-local/ui/`:
+Before you touch any backend code, take small time to explore the front end wey all three language tracks go use. The files dey inside `zava-creative-writer-local/ui/`:
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Page layout: input form, agent status badges, article output area, collapsible detail panels |
-| `style.css` | Minimal styling with status-badge colour states (waiting, running, done, error) |
+| `index.html` | Page layout: input form, agent status badges, article output area, detail panels wey fit collapse |
+| `style.css` | Simple styling with status-badge colour states (waiting, running, done, error) |
 | `app.js` | Fetch call, `ReadableStream` line reader, and DOM update logic |
 
-> **Tip:** Open `index.html` direct for your browser to preview the layout. Nothing go work yet because backend no dey, but you fit see the structure.
+> **Tip:** Open `index.html` directly for your browser to preview the layout. Nothing go work yet because backend no dey, but you fit see how e arrange.
 
-### How the Stream Reader Works
+### How the Stream Reader Dey Work
 
-The main function for `app.js` dey read the response body chunk by chunk and split am for newline boundaries:
+The excerpt wey follow from `app.js` dey read response body chunk by chunk and split am for newline boundaries:
 
 ```javascript
 async function readStream(response) {
@@ -84,22 +90,30 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // make di incomplete trailing line remain
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-Each parsed message go dispatch to `handleMessage()`, wey go update the relevant DOM element based on `msg.type`.
+Each message wey e parse dey go to `handleMessage()`, wey dey update the correct DOM element based on `msg.type`. Read the full function inside `app.js` to see how e dey handle the remaining buffer after the stream don end.
 
 ---
 
@@ -109,7 +123,7 @@ Each parsed message go dispatch to `handleMessage()`, wey go update the relevant
 
 The Python (FastAPI) version already get streaming API endpoint. The only change na to mount the `ui/` folder as static files.
 
-**1.1** Goto the Python API directory and install dependencies:
+**1.1** Go to the Python API directory and install dependencies:
 
 ```bash
 cd zava-creative-writer-local/src/api
@@ -131,11 +145,13 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** Open your browser for `http://localhost:8000`. You suppose see the Zava Creative Writer UI with three text fields and one "Generate Article" button.
+**1.3** Open your browser for `http://localhost:8000`. You suppose see Zava Creative Writer UI with three text fields and "Generate Article" button.
 
-**1.4** Click **Generate Article** using the default values. Watch the agent status badges dem change from "Waiting" to "Running" to "Done" as each agent finish e work, plus see the article text stream enter the output panel token by token.
+**1.4** Click **Generate Article** with the default values. Watch how agent status dey change and article text dey show for output panel. If the editor ask for revision, the writer and editor go run again.
 
-> **Troubleshooting:** If the page show JSON response instead of UI, make sure say you dey run the updated `main.py` wey mount the static files. The `/api/article` endpoint still dey work for e original path; the static file mount dey serve the UI for all other routes.
+If the editor return invalid JSON or decision wey e no recognise, the backend go send error instead of assuming say dem approve the article.
+
+> **Troubleshooting:** If the page show JSON response instead of UI, make sure say you dey run the updated `main.py` wey dey mount the static files. The `/api/article` endpoint still dey work for the original path; the static file mount dey serve UI for every other route.
 
 **How e dey work:** The updated `main.py` add one line for the bottom:
 
@@ -143,15 +159,15 @@ uvicorn main:app --reload --port 8000
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-This one dey serve every file for `zava-creative-writer-local/ui/` as static asset, with `index.html` as the default document. The `/api/article` POST route register before the static mount, so e get priority.
+This dey serve every file from `zava-creative-writer-local/ui/` as static asset, with `index.html` as the default document. The `/api/article` POST route dey register before the static mount, so e get priority.
 
 ---
 
-### Exercise 2: Add a Web Server to the JavaScript Variant
+### Exercise 2: Add Web Server to JavaScript Version
 
-The JavaScript version currently na CLI application (`main.mjs`). One new file, `server.mjs`, dey wrap the same agent modules behind HTTP server and serve the shared UI.
+The JavaScript version na CLI application for now (`main.mjs`). New file, `server.mjs`, dey wrap the same agent modules behind HTTP server and serve the UI wey dem share.
 
-**2.1** Goto the JavaScript directory and install dependencies:
+**2.1** Go to JavaScript directory and install dependencies:
 
 ```bash
 cd zava-creative-writer-local/src/javascript
@@ -173,7 +189,7 @@ node server.mjs
 node server.mjs
 ```
 
-You go see:
+You suppose see:
 
 ```
 Starting Foundry Local service...
@@ -184,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** Open `http://localhost:3000` for your browser and click **Generate Article**. The same UI go work the same way for the JavaScript backend.
+**2.3** Open `http://localhost:3000` for your browser and click **Generate Article**. The JavaScript backend dey serve the same UI; compare its status messages with the Python backend.
 
-**Study the code:** Open `server.mjs` and notice the key patterns:
+**Study the code:** Open `server.mjs` and notice the important patterns:
 
-- **Static file serving** dey use Node.js built-in `http`, `fs`, and `path` modules no external framework needed.
-- **Path-traversal protection** dey normalise the requested path and confirm say e no comot for inside `ui/` directory.
-- **NDJSON streaming** dey use one `sendLine()` helper wey go serialise each object, remove internal newlines, and add one trailing newline.
-- **Agent orchestration** dey reuse the existing `researcher.mjs`, `product.mjs`, `writer.mjs`, and `editor.mjs` modules without change.
+- **Static file serving** dey use Node.js built-in `http`, `fs`, and `path` modules without needing external framework.
+- **Path-traversal protection** dey normalise the requested path and check say e dey inside the `ui/` directory.
+- **NDJSON streaming** dey use `sendLine()` helper wey dey serialise each object, remove internal newlines, and add newline for the end.
+- **Agent orchestration** dey reuse the existing `researcher.mjs`, `product.mjs`, `writer.mjs`, and `editor.mjs` modules as dem be.
 
 <details>
-<summary>Key excerpt from server.mjs</summary>
+<summary>Important excerpt from server.mjs</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// Risača
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// Raita (floe)
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -216,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### Exercise 3: Add a Minimal API to the C# Variant
+### Exercise 3: Add Minimal API to the C# Version
 
-The C# version currently na console application. One new project, `csharp-web`, dey use ASP.NET Core minimal APIs to expose the same pipeline as web service.
+The C# version na console application for now. New project, `csharp-web`, dey use ASP.NET Core minimal APIs to expose the same pipeline as web service.
 
-**3.1** Goto the C# web project and restore packages:
+**3.1** Go to C# web project and restore packages:
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -242,7 +258,7 @@ dotnet run
 dotnet run
 ```
 
-You go see:
+You suppose see:
 
 ```
 Starting Foundry Local service...
@@ -255,15 +271,15 @@ Zava Creative Writer UI is running at http://localhost:5000
 
 **3.3** Open `http://localhost:5000` for your browser and click **Generate Article**.
 
-**Study the code:** Open `Program.cs` for inside `csharp-web` directory and note:
+**Study the code:** Open `Program.cs` inside the `csharp-web` directory and notice:
 
-- The project file dey use `Microsoft.NET.Sdk.Web` instead of `Microsoft.NET.Sdk`, which add ASP.NET Core support.
-- Static files dey serve through `UseDefaultFiles` and `UseStaticFiles` point to the shared `ui/` directory.
-- The `/api/article` endpoint dey write NDJSON lines direct to `HttpContext.Response` and dey flush after each line for real-time streaming.
-- All agent logic (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) na the same as console version.
+- The project file dey use `Microsoft.NET.Sdk.Web` instead of `Microsoft.NET.Sdk`, wey dey add ASP.NET Core support.
+- Static files dey serve through `UseDefaultFiles` and `UseStaticFiles` wey point to the shared `ui/` directory.
+- The `/api/article` endpoint dey write NDJSON lines direct to `HttpContext.Response` and flush after each line for real-time streaming.
+- All agent logic (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) na the same as the console version.
 
 <details>
-<summary>Key excerpt from csharp-web/Program.cs</summary>
+<summary>Important excerpt from csharp-web/Program.cs</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -300,7 +316,7 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ### Exercise 4: Explore the Agent Status Badges
 
-Now wey you get one working UI, check how the front end dey update the status badges.
+Now wey you don explore the UI, check how the front end dey update the status badges. Actual progress depend on the backend, model, and whether the stream finish successfully.
 
 **4.1** Open `zava-creative-writer-local/ui/app.js` for your editor.
 
@@ -308,23 +324,23 @@ Now wey you get one working UI, check how the front end dey update the status ba
 
 | Message type | UI action |
 |-------------|-----------|
-| `message` wey get "researcher" | Set Researcher badge to "Running" |
-| `researcher` | Set Researcher badge to "Done" and fill Research Results panel |
-| `marketing` | Set Product Search badge to "Done" and fill Product Matches panel |
-| `writer` with `data.start` | Set Writer badge to "Running" and clear the article output |
-| `partial` | Add the token text to the article output |
-| `writer` with `data.complete` | Set Writer badge to "Done" |
-| `editor` | Set Editor badge to "Done" and fill Editor Feedback panel |
+| `message` wey get "researcher" | E set Researcher badge to "Running" |
+| `researcher` | E set Researcher badge to "Done" and fill Research Results panel |
+| `marketing` | E set Product Search badge to "Done" and fill Product Matches panel |
+| `writer` with `data.start` | E set Writer badge to "Running" and clear article output |
+| `partial` | E add token text to article output |
+| `writer` with `data.complete` | E set Writer badge to "Done" |
+| `editor` | E set Editor badge to "Done" and fill Editor Feedback panel |
 
-**4.3** Open the collapsible "Research Results", "Product Matches", and "Editor Feedback" panels under the article to inspect the raw JSON wey each agent produce.
+**4.3** Open the collapsible "Research Results", "Product Matches", and "Editor Feedback" panels wey dey below the article to check the raw JSON wey each agent produce.
 
 ---
 
-### Exercise 5: Customise the UI (Stretch)
+### Exercise 5: Customise the UI (Extra challenge)
 
 Try one or more of these improvements:
 
-**5.1 Add word count.** After Writer finish, show the article word count under the output panel. You fit calculate this inside `handleMessage` when `type === "writer"` and `data.complete` true:
+**5.1 Add word count.** After Writer finish, show the article word count below the output panel. You fit calculate am inside `handleMessage` when `type === "writer"` and `data.complete` na true:
 
 ```javascript
 case "writer":
@@ -336,9 +352,9 @@ case "writer":
   break;
 ```
 
-**5.2 Add retry indicator.** When Editor request revision, the pipeline go run again. Show banner say "Revision 1" or "Revision 2" for the status panel. Listen for `message` type wey get "Revision" and update new DOM element.
+**5.2 Add retry indicator.** When Editor ask for revision, the pipeline go run again. Show "Revision 1" or "Revision 2" banner for status panel. Listen for a `message` type wey get "Revision" and update new DOM element.
 
-**5.3 Dark mode.** Add toggle button and `.dark` class to the `<body>`. Override background, text, and panel colours for `style.css` with one `body.dark` selector.
+**5.3 Dark mode.** Add toggle button and `.dark` class to the `<body>`. Override background, text, and panel colours inside `style.css` with `body.dark` selector.
 
 ---
 
@@ -346,29 +362,29 @@ case "writer":
 
 | Wetin you do | How |
 |-------------|-----|
-| Serve the UI from the Python backend | Mount the `ui/` folder with `StaticFiles` for FastAPI |
-| Add HTTP server to JavaScript variant | Create `server.mjs` with built-in Node.js `http` module |
-| Add web API to C# variant | Create new `csharp-web` project with ASP.NET Core minimal APIs |
-| Consume streaming NDJSON for browser | Use `fetch()` with `ReadableStream` and line-by-line JSON parsing |
-| Update UI for real time | Map message types to DOM updates (badges, text, collapsible panels) |
+| You serve UI from Python backend | You mount `ui/` folder with `StaticFiles` for FastAPI |
+| You add HTTP server to JavaScript version | You create `server.mjs` using Node.js built-in `http` module |
+| Add web API to di C# variant | Create new `csharp-web` project wit ASP.NET Core minimal APIs |
+| Use streaming NDJSON inside browser | Use `fetch()` wit `ReadableStream` and JSON parsing line by line |
+| Update di UI as e dey happen | Map message types to DOM updates (badges, text, panels wey person fit collapse) |
 
 ---
 
-## Key Takeaways
+## Main Tings to Remember
 
-1. One **shared static front end** fit work with any backend wey dey talk the same streaming protocol, this one dey confirm the value of OpenAI-compatible API pattern.
-2. **Newline-delimited JSON (NDJSON)** na simple streaming format wey fit work naturally with browser `ReadableStream` API.
-3. The **Python variant** need less change because e already get FastAPI endpoint; the JavaScript and C# variants need small HTTP wrapper.
-4. Keep UI as **vanilla HTML/CSS/JS** avoid build tools, framework dependencies, plus other complexity for workshop learners.
-5. The same agent modules (Researcher, Product, Writer, Editor) dey reused without change; only the transport layer dey different.
+1. One **shared static front end** fit work wit any backend wey dey use di same streaming protocol, and dis show di value of di OpenAI-compatible API pattern.
+2. **JSON wey newline separate (NDJSON)** na simple streaming format wey browser fit use directly wit di `ReadableStream` API.
+3. Di **Python variant** need di least change because e already get FastAPI endpoint; di JavaScript and C# variants need small HTTP wrapper.
+4. If di UI remain as **vanilla HTML/CSS/JS** e no need build tools, framework dependencies, or extra complexity for people wey dey learn for workshop.
+5. Di same agent modules (Researcher, Product, Writer, Editor) dem reuse am witout any change; na only di transport layer change.
 
 ---
 
-## Further Reading
+## More Tings to Read
 
 | Resource | Link |
 |----------|------|
-| MDN: Using Readable Streams | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
+| MDN: How to Use Readable Streams | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
 | FastAPI Static Files | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
 | ASP.NET Core Static Files | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
 | NDJSON Specification | [ndjson.org](https://ndjson.org) |
@@ -376,7 +392,15 @@ case "writer":
 
 ---
 
-Continue to [Part 13: Workshop Complete](part13-workshop-complete.md) for summary of everything you don build for this workshop.
+Continue go [Part 13: Workshop don Finish](part13-workshop-complete.md) make you see summary of everything wey you don build for dis workshop.
 
 ---
-[← Part 11: Tool Calling](part11-tool-calling.md) | [Part 13: Workshop Complete →](part13-workshop-complete.md)
+
+[← Part 11: Tool Calling](part11-tool-calling.md) | [Part 13: Workshop don Finish →](part13-workshop-complete.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Disclaimer**:
+Dis document don translate wit AI translation service [Co-op Translator](https://github.com/Azure/co-op-translator). Even tho we dey try make am correct, abeg make you know say automated translation fit get errors or mistakes. Di original document for dia own language na im be di correct source. For important info, make person wey sabi human translation do am. We no go responsible for any misunderstanding or wrong understanding wey fit happen because of dis translation.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

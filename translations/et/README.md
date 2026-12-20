@@ -2,22 +2,22 @@
   <img src="https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg" alt="Foundry Local" width="280" />
 </p>
 
-# Foundry Local töötuba - AI rakenduste loomine seadmes
+# Foundry Locali töötuba – tehisintellektirakenduste loomine seadmes
 
-Praktiline töötuba keelemudelite käivitamiseks oma masinas ja intelligentsete rakenduste ehitamiseks [Foundry Local](https://foundrylocal.ai) ja [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) abil.
+Praktiline töötuba keelemudelite käitamiseks oma arvutis ja intelligentsete rakenduste loomiseks, kasutades [Foundry Locali](https://foundrylocal.ai) ja [Microsoft Agent Frameworki](https://learn.microsoft.com/en-us/agent-framework/).
 
-> **Mis on Foundry Local?** Foundry Local on kergekaaluline käitusaeg, mis võimaldab sul keelemudeleid täielikult oma riistvaral alla laadida, hallata ja teenindada. See avab **OpenAI-ühilduva API**, nii et iga tööriist või SDK, mis toetab OpenAI-d, saab ühendada - pilvekonto pole vajalik.
+> **Mis on Foundry Local?** Foundry Local on kerge käituskeskkond, mis võimaldab keelemudeleid täielikult teie riistvaras alla laadida, hallata ja teenindada. See pakub **OpenAI-ga ühilduvat API-t** nii et sellega saab ühendada mis tahes OpenAI-t toetava tööriista või SDK – pilvekontot pole vaja.
 
 ### 🌐 Mitmekeelne tugi
 
-#### Toetatud GitHub Actioni kaudu (automaatne ja alati ajakohane)
+#### GitHub Actionsi kaudu toetatud (Automatiseeritud ja alati ajakohane)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Araabia](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgaaria](../bg/README.md) | [Birma (Myanmar)](../my/README.md) | [Hiina (lihtsustatud)](../zh-CN/README.md) | [Hiina (traditsiooniline, Hongkong)](../zh-HK/README.md) | [Hiina (traditsiooniline, Macau)](../zh-MO/README.md) | [Hiina (traditsiooniline, Taiwan)](../zh-TW/README.md) | [Horvaadi](../hr/README.md) | [Tšehhi](../cs/README.md) | [Taani](../da/README.md) | [Hollandi](../nl/README.md) | [Eesti](./README.md) | [Soome](../fi/README.md) | [Prantsuse](../fr/README.md) | [Saksa](../de/README.md) | [Kreeka](../el/README.md) | [Heebrea](../he/README.md) | [Hindi](../hi/README.md) | [Ungari](../hu/README.md) | [Indoneesia](../id/README.md) | [Itaalia](../it/README.md) | [Jaapani](../ja/README.md) | [Kannada](../kn/README.md) | [Khmeri](../km/README.md) | [Korea](../ko/README.md) | [Leedu](../lt/README.md) | [Malai](../ms/README.md) | [Malajalami](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigeeria pidgin](../pcm/README.md) | [Norra](../no/README.md) | [Pärsia (Farsi)](../fa/README.md) | [Poola](../pl/README.md) | [Portugali (Brasiilia)](../pt-BR/README.md) | [Portugali (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Rumeenia](../ro/README.md) | [Vene](../ru/README.md) | [Serbia (kirilitsa)](../sr/README.md) | [Slovaki](../sk/README.md) | [Sloveeni](../sl/README.md) | [Hispaania](../es/README.md) | [Suaheli](../sw/README.md) | [Rootsi](../sv/README.md) | [Tagalog (Filipiinid)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Tai](../th/README.md) | [Türgi](../tr/README.md) | [Ukraina](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnami](../vi/README.md)
+[Araabia](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgaaria](../bg/README.md) | [Birma (Myanmar)](../my/README.md) | [Hiina (lihtsustatud)](../zh-CN/README.md) | [Hiina (traditsiooniline, Hongkong)](../zh-HK/README.md) | [Hiina (traditsiooniline, Macau)](../zh-MO/README.md) | [Hiina (traditsiooniline, Taiwan)](../zh-TW/README.md) | [Horvaatia](../hr/README.md) | [Tšehhi](../cs/README.md) | [Taani](../da/README.md) | [Hollandi](../nl/README.md) | [Eesti](./README.md) | [Soome](../fi/README.md) | [Prantsuse](../fr/README.md) | [Saksa](../de/README.md) | [Kreeka](../el/README.md) | [Heebrea](../he/README.md) | [Hindi](../hi/README.md) | [Ungari](../hu/README.md) | [Indoneesia](../id/README.md) | [Itaalia](../it/README.md) | [Jaapani](../ja/README.md) | [Kannada](../kn/README.md) | [Khmeeri](../km/README.md) | [Korea](../ko/README.md) | [Leedu](../lt/README.md) | [Malai](../ms/README.md) | [Malajalami](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigeeria pidžin](../pcm/README.md) | [Norra](../no/README.md) | [Pärsia (Farsi)](../fa/README.md) | [Poola](../pl/README.md) | [Portugali (Brasiilia)](../pt-BR/README.md) | [Portugali (Portugal)](../pt-PT/README.md) | [Pandžabi (Gurmukhi)](../pa/README.md) | [Rumeenia](../ro/README.md) | [Vene](../ru/README.md) | [Serbia (Kirillitsa)](../sr/README.md) | [Slovaki](../sk/README.md) | [Sloveeni](../sl/README.md) | [Hispaania](../es/README.md) | [Suahiili](../sw/README.md) | [Rootsi](../sv/README.md) | [Tagalogi (Filipino)](../tl/README.md) | [Tamili](../ta/README.md) | [Telugu](../te/README.md) | [Tai](../th/README.md) | [Türgi](../tr/README.md) | [Ukraina](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnami](../vi/README.md)
 
-> **Eelistad kloonimist lokaalselt?**
+> **Eelistate kloonida kohalikku arvutisse??**
 >
-> See hoidla sisaldab rohkem kui 50 keele tõlget, mis suurendab oluliselt allalaadimise mahtu. Kloonimiseks ilma tõlgeteta kasuta sparsikotšeket:
+> Selles hoidlas on üle 50 tõlke, mis suurendavad märkimisväärselt allalaaditavate andmete mahtu. Tõlgeteta kloonimiseks kasutage hõredat väljavõtet:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -33,40 +33,40 @@ Praktiline töötuba keelemudelite käivitamiseks oma masinas ja intelligentsete
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> See annab sulle kõik vajaliku kursuse läbimiseks palju kiirema allalaadimisega.
+> Nii saate kõik kursuse läbimiseks vajaliku ja allalaadimine on palju kiirem.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ---
 
 ## Õpieesmärgid
 
-Selle töötuba lõpus oskad järgmisi asju:
+Selle töötoa lõpuks oskate järgmist:
 
 | # | Eesmärk |
-|---|---------|
-| 1 | Paigalda Foundry Local ja halda mudeleid CLI kaudu |
-| 2 | Valda Foundry Local SDK API programmeeritud mudelite haldamiseks |
-| 3 | Ühendu kohaliku inference serveriga Python, JavaScript ja C# SDK-de abil |
-| 4 | Ehita Retrieval-Augmented Generation (RAG) torujuhe, mis tugineb sinu enda andmetel vastuste leidmisel |
-| 5 | Loo AI agendid püsivate juhiste ja isikupäradega |
-| 6 | Orkestreeri mitme agendi töövooge tagasiside ahelatega |
-| 7 | Uuri tootmise tipptaset - Zava Creative Writeri rakendust |
-| 8 | Ehita hindamisraamistikud kullastandardsete andmekogude ja LLM-žürii skoorimisega |
-| 9 | Teosta heli transkriptsiooni Whisperiga - kõnetekstiks teisendamine seadmes Foundry Local SDK abil |
-| 10 | Kompileeri ja käivita kohandatud või Hugging Face mudeleid ONNX Runtime GenAI ja Foundry Local abil |
-| 11 | Võimalda kohalikel mudelitel väliseid funktsioone kutsuda tööriistakutsestandardiga |
-| 12 | Ehita brauseripõhine kasutajaliides Zava Creative Writerile reaalajas voogedastusega |
+|---|-----------|
+| 1 | Installida Foundry Local ja hallata mudeleid CLI abil |
+| 2 | Valdada Foundry Locali SDK API-t mudelite programmiliseks haldamiseks |
+| 3 | Ühendada kohaliku järeldusserveriga, kasutades Pythonit, JavaScripti ja C# SDK-sid |
+| 4 | Luua otsinguga täiendatud genereerimise (RAG) konveieri, mis seob vastused teie enda andmetega |
+| 5 | Luua püsivate juhiste ja isiksustega tehisintellekti agente |
+| 6 | Korraldada tagasisideahelatega mitme agendi töövooge |
+| 7 | Tutvuda tootmiskõlbliku lõputöö rakendusega – Zava Creative Writeriga |
+| 8 | Luua hindamisraamistikke kuldstandardandmestike ja LLM-i hindajapõhise punktiarvestusega |
+| 9 | Transkribeerida heli Whisperiga – kõne tekstiks teisendamine seadmes Foundry Locali SDK abil |
+| 10 | Kompileerida ja käitada kohandatud või Hugging Face'i mudeleid ONNX Runtime GenAI ja Foundry Localiga |
+| 11 | Võimaldada kohalikel mudelitel tööriistakutsete mustri abil väliseid funktsioone kutsuda |
+| 12 | Luua Zava Creative Writerile brauseripõhine kasutajaliides reaalajas voogedastusega |
 
 ---
 
-## Eeldused
+## Eeltingimused
 
 | Nõue | Üksikasjad |
-|-------|------------|
-| **Riistvara** | Vähemalt 8 GB RAM (soovitatavalt 16 GB); AVX2-toega protsessor või toetatud GPU |
-| **Operatsioonisüsteem** | Windows 10/11 (x64/ARM), Windows Server 2025 või macOS 13+ |
-| **Foundry Local CLI** | Paigalda käsuga `winget install Microsoft.FoundryLocal` (Windows) või `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Vaata [alustamise juhendit](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| **Keeleruntime** | **Python 3.9+** ja/või **.NET 9.0+** ja/või **Node.js 18+** |
+|-------------|---------|
+| **Riistvara** | Nõuded sõltuvad mudelist ja käituskeskkonna pakkujast; valitud variandi jaoks peab olema piisavalt mälu ja kettaruumi. |
+| **Operatsioonisüsteem** | Windows, Apple'i kiibiga macOS või toetatud Linux. Vaadake [toetatud platvorme](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
+| **Foundry Locali CLI** | Installimine käsuga `winget install Microsoft.FoundryLocal` (Windows) või `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Vaadake [CLI juhendit](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) ja [väljalaskeid](https://github.com/microsoft/Foundry-Local/releases) installimise üksikasjade kohta. |
+| **Keelekeskkond** | **Python 3.11–3.14**, **.NET 10 SDK**, või **Node.js 22+**, olenevalt valitud õpperajast |
 | **Git** | Selle hoidla kloonimiseks |
 
 ---
@@ -74,253 +74,254 @@ Selle töötuba lõpus oskad järgmisi asju:
 ## Alustamine
 
 ```bash
-# 1. Kopeeri hoidla
-git clone https://github.com/microsoft-foundry/foundry-local-lab.git
-cd foundry-local-lab
+# 1. Clone the repository
+git clone https://github.com/microsoft-foundry/Foundry-Local-Lab.git
+cd Foundry-Local-Lab
 
-# 2. Kontrolli, kas Foundry Local on installitud
-foundry model list              # Saadaval olevate mudelite nimekiri
-foundry model run phi-3.5-mini  # Alusta interaktiivset vestlust
+# 2. Verify Foundry Local is installed
+foundry model list              # List available models
+foundry run phi-3.5-mini        # Start an interactive chat
 
-# 3. Vali oma keele rada (täieliku seadistuse jaoks vaata Osa 2 labor)
+# 3. Choose your language track (see Part 2 lab for full setup)
 ```
 
-| Keel | Kiiralgus |
-|-------|------------|
+| Keel | Kiirstart |
+|----------|-------------|
 | **Python** | `cd python && pip install -r requirements.txt && python foundry-local.py` |
 | **C#** | `cd csharp && dotnet run` |
 | **JavaScript** | `cd javascript && npm install && node foundry-local.mjs` |
 
 ---
 
-## Töötuba osad
+## Töötoa osad
 
-### Osa 1: Tutvustus Foundry Localiga
+### 1. osa: Foundry Localiga alustamine
 
-**Labide juhend:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
+**Laborijuhend:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
 
 - Mis on Foundry Local ja kuidas see töötab
-- CLI paigaldamine Windowsis ja macOS-is
-- Mudelite uurimine - nimekirjastamine, allalaadimine, käivitamine
-- Mudeli aliaste ja dünaamiliste portide mõistmine
+- CLI installimine Windowsis ja macOS-is
+- Mudelite uurimine – loetlemine, allalaadimine ja käitamine
+- Mudelite pseudonüümide ja dünaamiliste portide mõistmine
 
 ---
 
-### Osa 2: Foundry Local SDK süvitsi
+### 2. osa: Foundry Locali SDK põhjalik käsitlus
 
-**Labide juhend:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
+**Laborijuhend:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
 
-- Miks kasutada SDK-d CLI asemel rakenduste arendamiseks
-- Täielik SDK API viide Pythonile, JavaScriptile ja C#-le
-- Teenuse haldamine, kataloogi sirvimine, mudeli elutsükkel (allalaadimine, laadimine, vabastamine)
-- Kiirelt käivitamise mustrid: Python konstruktor, JavaScript `init()`, C# `CreateAsync()`
-- `FoundryModelInfo` metaandmed, aliasid ja riistvaralist optimeerimist toetavad mudeli valikud
+- Miks kasutada rakenduste arendamisel CLI asemel SDK-d
+- Praegused SDK mustrid Pythonis, JavaScriptis ja C-s#
+- Teenuste haldamine, kataloogi sirvimine ja mudeli elutsükkel (allalaadimine, laadimine, mahalaadimine)
+- Kiirstardi mustrid: Python `initialize()`, JavaScript `create()`, C# `CreateAsync()`
+- Mudelite metaandmed, pseudonüümid ja riistvarast sõltuvate variantide valimine
 
 ---
 
-### Osa 3: SDK-d ja API-d
+### 3. osa: SDK-d ja API-d
 
-**Labide juhend:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
+**Laborijuhend:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
 
-- Ühendamine Foundry Locali juurde Pythonist, JavaScriptist ja C#-st
-- Foundry Local SDK kasutamine teenuse programmeeritud haldamiseks
-- Reaalajas vestluste voogedastus OpenAI-ühilduva API kaudu
-- SDK meetodite viited igale keelele
+- Ühenduse loomine Foundry Localiga Pythonist, JavaScriptist ja C-st#
+- Foundry Locali SDK kasutamine teenuse programmiliseks haldamiseks
+- Vestluse lõpetuste voogedastus OpenAI-ga ühilduva API kaudu
+- Iga keele SDK meetodite juhend
 
 **Koodinäited:**
 
 | Keel | Fail | Kirjeldus |
-|-------|-------|-----------|
-| Python | `python/foundry-local.py` | Põhiline voogedastusega vestlus |
-| C# | `csharp/BasicChat.cs` | Voogedastusega vestlus .NET-iga |
-| JavaScript | `javascript/foundry-local.mjs` | Voogedastusega vestlus Node.js-iga |
+|----------|------|-------------|
+| Python | `python/foundry-local.py` | Lihtne voogedastusega vestlus |
+| C# | `csharp/BasicChat.cs` | Voogedastusega vestlus .NET-is |
+| JavaScript | `javascript/foundry-local.mjs` | Voogedastusega vestlus Node.js-is |
 
 ---
 
-### Osa 4: Retrieval-Augmented Generation (RAG)
+### 4. osa: otsinguga täiendatud genereerimine (RAG)
 
-**Labide juhend:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
+**Laborijuhend:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
 
-- Mis on RAG ja miks see oluline on
-- Mälus teadmistebaasi ehitamine
-- Märksõnade kattuvusel põhinev otsing koos skoorimisega
-- Maandatud süsteemi promptide loomine
-- Täieliku RAG torujuhe seadmes käivitamine
+- Mis on RAG ja miks see on oluline
+- Mälusisese teadmistebaasi loomine
+- Märksõnade kattuvusel põhinev otsing punktiarvestusega
+- Põhjendatud süsteemiviipade koostamine
+- Täieliku RAG-konveieri käitamine seadmes
 
 **Koodinäited:**
 
 | Keel | Fail |
-|-------|-------|
+|----------|------|
 | Python | `python/foundry-local-rag.py` |
 | C# | `csharp/RagPipeline.cs` |
 | JavaScript | `javascript/foundry-local-rag.mjs` |
 
 ---
 
-### Osa 5: AI agentide loomine
+### 5. osa: tehisintellekti agentide loomine
 
-**Labide juhend:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
+**Laborijuhend:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
 
-- Mis on AI agent (vastandina puhtale LLM-kutsule)
-- `ChatAgent` muster ja Microsoft Agent Framework
-- Süsteemi juhised, isiksused ja mitme vooru vestlused
-- Agentide struktureeritud väljund (JSON)
+- Mis on tehisintellekti agent (võrreldes tavalise LLM-i päringuga)
+- Muster `ChatAgent` ja Microsoft Agent Framework
+- Süsteemijuhised, isiksused ja mitme vooruga vestlused
+- Struktureeritud väljund (JSON) agentidelt
 
 **Koodinäited:**
 
 | Keel | Fail | Kirjeldus |
-|-------|-------|-----------|
-| Python | `python/foundry-local-with-agf.py` | Üks agent Agent Frameworkiga |
-| C# | `csharp/SingleAgent.cs` | Üks agent (ChatAgent muster) |
-| JavaScript | `javascript/foundry-local-with-agent.mjs` | Üks agent (ChatAgent muster) |
+|----------|------|-------------|
+| Python | `python/foundry-local-with-agf.py` | Üksikagent Agent Frameworkiga |
+| C# | `csharp/SingleAgent.cs` | Üksikagent (ChatAgenti muster) |
+| JavaScript | `javascript/foundry-local-with-agent.mjs` | Üksikagent (ChatAgenti muster) |
 
 ---
 
-### Osa 6: Mitme agendi töövood
+### 6. osa: mitme agendi töövood
 
-**Labide juhend:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
+**Laborijuhend:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
 
-- Mitme agendi torujuht: Teadur → Kirjutaja → Toimetaja
-- Järjestikune orkestreerimine ja tagasiside ahelad
-- Ühised konfiguratsioonid ja struktureeritud üleandmised
+- Mitme agendi konveierid: uurija → kirjutaja → toimetaja
+- Järjestikune orkestreerimine ja tagasisideahelad
+- Jagatud konfiguratsioon ja struktureeritud üleandmised
 - Oma mitme agendi töövoo kujundamine
 
 **Koodinäited:**
 
 | Keel | Fail | Kirjeldus |
-|-------|-------|-----------|
-| Python | `python/foundry-local-multi-agent.py` | Kolme agendi torujuht |
-| C# | `csharp/MultiAgent.cs` | Kolme agendi torujuht |
-| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Kolme agendi torujuht |
+|----------|------|-------------|
+| Python | `python/foundry-local-multi-agent.py` | Kolme agendi konveier |
+| C# | `csharp/MultiAgent.cs` | Kolme agendi konveier |
+| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Kolme agendi konveier |
 
 ---
 
-### Osa 7: Zava Creative Writer - tipprakendus
+### 7. osa: Zava Creative Writer – lõputöö rakendus
 
-**Labide juhend:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
+**Laborijuhend:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
 
-- Tootmistasemel mitme agendi rakendus nelja spetsialiseerunud agendiga
-- Järjestikune torujuht hindajapõhiste tagasiside ahelatega
-- Voogedastuse väljund, tootekataloogi otsing, struktureeritud JSON üleandmised
-- Täielik rakendus Pythonis (FastAPI), JavaScriptis (Node.js CLI) ja C#-s (.NET konsool)
+- Tootmisrakenduse laadne nelja spetsialiseeritud agendiga rakendus
+- Järjestikune konveier hindaja juhitavate tagasisideahelatega
+- Väljundi voogedastus, tootekataloogist otsimine ja struktureeritud JSON-i üleandmised
+- Täielik teostus Pythonis (FastAPI), JavaScript (Node.js CLI)ja C# (.NET-i konsoolirakendus)
 
 **Koodinäited:**
 
-| Keel | Kaust | Kirjeldus |
-|-------|---------|-----------|
+| Keel | Kataloog | Kirjeldus |
+|----------|-----------|-------------|
 | Python | `zava-creative-writer-local/src/api/` | FastAPI veebiteenus orkestreerijaga |
-| JavaScript | `zava-creative-writer-local/src/javascript/` | Node.js CLI rakendus |
-| C# | `zava-creative-writer-local/src/csharp/` | .NET 9 konsoolirakendus |
+| JavaScript | `zava-creative-writer-local/src/javascript/` | Node.js-i CLI-rakendus |
+| C# | `zava-creative-writer-local/src/csharp/` | .NET 10 konsoolirakendus |
 
 ---
 
-### Osa 8: Hinnangul põhinev arendus
+### 8. osa: hindamispõhine arendus
 
-**Labide juhend:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
+**Laborijuhend:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
 
-- Ehita süsteemne hindamisraamistik AI agentide jaoks kullastandardsete andmekogude abil
-- Reeglipõhised kontrollid (pikkus, märksõnade katvus, keelatud terminid) + LLM-žürii skoorimine
-- Kõrvuti võrdlus prompti variatsioonidega koos koguskooridega
-- Laiendab Zava Toimetaja agendi mustrit osas 7 offline testikomplektiks
-- Vastavad rajad Pythonile, JavaScriptile ja C#-le
+- Luua kuldstandardandmestike abil tehisintellekti agentide süsteemne hindamisraamistik
+- Reeglipõhised kontrollid (pikkus, märksõnade katvus, keelatud terminid) + LLM-i hindajapõhine punktiarvestus
+- Viibivariantide kõrvuti võrdlemine koondtulemustabelitega
+- Laiendab 7. osas tutvustatud Zava Editori agendi mustri võrguühenduseta testikomplektiks
+- Pythoni, JavaScripti ja C# õpperajad
 
 **Koodinäited:**
 
 | Keel | Fail | Kirjeldus |
-|-------|-------|-----------|
+|----------|------|-------------|
 | Python | `python/foundry-local-eval.py` | Hindamisraamistik |
 | C# | `csharp/AgentEvaluation.cs` | Hindamisraamistik |
 | JavaScript | `javascript/foundry-local-eval.mjs` | Hindamisraamistik |
 
 ---
 
-### Osa 9: Hääle transkriptsioon Whisperiga
+### 9. osa: kõne transkribeerimine Whisperiga
 
-**Labide juhend:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
-- Kõnetekstiks muutmine OpenAI Whisperiga, mis töötab lokaalselt
-- Privaatsusele keskenduv heli töötlemine – heli ei lahku kunagi teie seadmest
-- Python, JavaScript ja C# näited `client.audio.transcriptions.create()` (Python/JS) ja `AudioClient.TranscribeAudioAsync()` (C#) kasutamiseks
-- Sisaldab Zava-teemalisi näidishelifaile praktiliseks harjutamiseks
+**Laborijuhend:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
+
+- Kõne tekstiks transkribeerimine kohalikult käitatava OpenAI Whisperiga
+- Privaatsust esikohale seadev helitöötlus – heli ei lahku kunagi teie seadmest
+- Pythoni, JavaScripti ja C# õpperajad; JavaScripti näidis kasutab natiivset `AudioSession`
+- Sisaldab praktiliste harjutuste jaoks Zava-teemalisi helinäidisfaile
 
 **Koodinäited:**
 
 | Keel | Fail | Kirjeldus |
 |----------|------|-------------|
-| Python | `python/foundry-local-whisper.py` | Whisperi hääle tekstiks muutmine |
-| C# | `csharp/WhisperTranscription.cs` | Whisperi hääle tekstiks muutmine |
-| JavaScript | `javascript/foundry-local-whisper.mjs` | Whisperi hääle tekstiks muutmine |
+| Python | `python/foundry-local-whisper.py` | Whisperiga kõne transkribeerimine |
+| C# | `csharp/WhisperTranscription.cs` | Whisperi kõne transkribeerimine |
+| JavaScript | `javascript/foundry-local-whisper.mjs` | Whisperi kõne transkribeerimine |
 
-> **Märkus:** See labor kasutab **Foundry Local SDK-d**, et programmiliselt alla laadida ja laadida Whisperi mudel ning seejärel saata heli lokaalsele OpenAI-ga ühilduvale otsapunktile teksti väljastamiseks. Whisperi mudel (`whisper`) on loetletud Foundry Local kataloogis ja töötab täielikult seadmes – pole vaja pilve API võtmeid ega võrguühendust.
+> **Märkus:** Näidetes kasutatakse Foundry Local SDK-d Whisperi mudeli allalaadimiseks ja laadimiseks ning seejärel transkribeeritakse heli natiivsete heliseansside või klientide abil. Saadaolevaid Whisperi aliaseid vaadake kataloogist. Mudelite allalaadimiseks on vaja internetiühendust; järeldamine toimub kohapeal.
 
 ---
 
-### Osa 10: Kohandatud või Hugging Face mudelite kasutamine
+### 10. osa: kohandatud või Hugging Face'i mudelite kasutamine
 
 **Laborijuhend:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
 
-- Hugging Face mudelite kompileerimine optimeeritud ONNX vormingusse ONNX Runtime GenAI mudeliloome tööriistaga
-- Riistvaraspetsiifiline kompileerimine (CPU, NVIDIA GPU, DirectML, WebGPU) ja kvantimine (int4, fp16, bf16)
-- Chat-malli konfiguratsioonifailide loomine Foundry Local jaoks
-- Kompileeritud mudelite lisamine Foundry Local vahemällu
-- Kohandatud mudelite käivitamine CLI, REST API ja OpenAI SDK kaudu
-- Näidis: Qwen/Qwen3-0.6B mudeli lõplik kompileerimine
+- Hugging Face'i mudelite kompileerimine optimeeritud ONNX-vormingusse ONNX Runtime GenAI mudeliehitajaga
+- Riistvarapõhine kompileerimine (CPU, NVIDIA GPU, DirectML, WebGPU) ja kvantimine (int4, fp16, bf16)
+- Vestlusmalli konfiguratsioonifailide loomine Foundry Locali jaoks
+- Kompileeritud mudelite lisamine Foundry Locali vahemällu
+- Kohandatud mudelite käitamine CLI, REST API ja OpenAI SDK kaudu
+- Võrdlusnäide: Qweni kompileerimine/Qwen3-0.6B algusest lõpuni
 
 ---
 
-### Osa 11: Tööriistakõnede tegemine kohalike mudelitega
+### 11. osa: tööriistakutsed kohalike mudelitega
 
 **Laborijuhend:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
 
-- Lubage kohalikel mudelitel välisseadmeid kutsuda (tööriistade/funktsioonide kõne)
-- Määratlege tööriistade skeemid OpenAI funktsioonikõne vormingus
-- Töötage välja mitme vooru tööriistakõnede vestluse voog
-- Käivitage tööriistakõned lokaalselt ja tagastage tulemused mudelile
-- Valige tööriistakõnede stsenaariumide jaoks sobiv mudel (Qwen 2.5, Phi-4-mini)
-- Kasutage SDK sisseehitatud `ChatClient`-i tööriistakõnede tegemiseks (JavaScript)
+- Võimaldage kohalikel mudelitel kutsuda väliseid funktsioone (tööriista/funktsioonikutse)
+- Tööriistade skeemide määratlemine OpenAI funktsioonikutsete vormingus
+- Mitme vooruga tööriistakutsete vestlusvoo haldamine
+- Tööriistakutsete täitmine kohapeal ja tulemuste mudelile tagastamine
+- Enne tööriistakutsete kasutamist kontrollige mudeli võimalusi
+- Tööriistakutsete jaoks OpenAI-ga ühilduvate klientide kasutamine
 
 **Koodinäited:**
 
 | Keel | Fail | Kirjeldus |
 |----------|------|-------------|
-| Python | `python/foundry-local-tool-calling.py` | Tööriistakõned ilma/rahvastiku tööriistadega |
-| C# | `csharp/ToolCalling.cs` | Tööriistakõned .NET-ga |
-| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Tööriistakõned ChatClient-iga |
+| Python | `python/foundry-local-tool-calling.py` | Ilmaga seotud tööriistakutsed/rahvaarvu tööriistad |
+| C# | `csharp/ToolCalling.cs` | .NET-i tööriistakutsed |
+| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Tööriistakutsed OpenAI kliendiga |
 
 ---
 
-### Osa 12: Veebiliidese ehitamine Zava Loovkirjutajale
+### 12. osa: Zava Creative Writeri veebiliidese loomine
 
 **Laborijuhend:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
 
-- Lisage Zava Loovkirjutajale veebipõhine kasutajaliides
-- Serveeri jagatud kasutajaliidest Pythoni (FastAPI), JavaScripti (Node.js HTTP) ja C# (ASP.NET Core) kaudu
-- Tarbi sirvijas striimivat NDJSON-i Fetch API ja ReadableStream abil
-- Otseagentide oleku märgised ja reaalajas artikli teksti striimimine
+- Zava Creative Writerile brauseripõhise kasutajaliidese lisamine
+- Jagatud kasutajaliidese teenindamine Pythoni abil (FastAPI), JavaScripti abil (Node.js HTTP)ja C# (ASP.NET Core)
+- Voogedastatava NDJSON-i kasutamine brauseris Fetch API ja ReadableStreami abil
+- Agendi reaalajas olekumärgid ja artikli teksti voogedastus
 
-**Kood (jagatud kasutajaliides):**
+**Koodi (jagatud kasutajaliidese):**
 
 | Fail | Kirjeldus |
 |------|-------------|
 | `zava-creative-writer-local/ui/index.html` | Lehe paigutus |
-| `zava-creative-writer-local/ui/style.css` | Stiilid |
-| `zava-creative-writer-local/ui/app.js` | Striimilugeja ja DOM-i uuendamise loogika |
+| `zava-creative-writer-local/ui/style.css` | Kujundus |
+| `zava-creative-writer-local/ui/app.js` | Voo lugeja ja DOM-i uuendamise loogika |
 
-**Tagapõhja täiendused:**
+**Taustaprogrammi täiendused:**
 
 | Keel | Fail | Kirjeldus |
 |----------|------|-------------|
-| Python | `zava-creative-writer-local/src/api/main.py` | Uuendatud staatilise kasutajaliidese serveerimiseks |
-| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Uus HTTP-server orkestreerija ümber |
-| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Uus ASP.NET Core minimaalse API projekt |
+| Python | `zava-creative-writer-local/src/api/main.py` | Uuendatud staatilise kasutajaliidese teenindamiseks |
+| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Uus HTTP-server, mis ümbritseb orkestreerijat |
+| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Uus ASP.NET Core'i minimaalne API-projekt |
 
 ---
 
-### Osa 13: Töötuba lõpetatud
+### 13. osa: töötuba on lõppenud
 
 **Laborijuhend:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
 
-- Kokkuvõte kõigest, mida olete kõikides 12 osas ehitanud
-- Edasised ideed teie rakenduste laiendamiseks
+- Kokkuvõte kõigest, mille olete kõigi 12 osa jooksul valmis ehitanud
+- Edasised ideed rakenduste laiendamiseks
 - Lingid ressurssidele ja dokumentatsioonile
 
 ---
@@ -373,10 +374,10 @@ foundry model run phi-3.5-mini  # Alusta interaktiivset vestlust
 │       │   ├── server.mjs         # HTTP server with UI (Part 12)
 │       │   ├── foundryConfig.mjs
 │       │   └── package.json
-│       ├── csharp/                # .NET 9 console app
+│       ├── csharp/                # .NET 10 console app
 │       │   ├── Program.cs
 │       │   └── ZavaCreativeWriter.csproj
-│       └── csharp-web/            # .NET 9 web API (Part 12)
+│       └── csharp-web/            # .NET 10 web API (Part 12)
 │           ├── Program.cs
 │           └── ZavaCreativeWriterWeb.csproj
 ├── labs/                          # Step-by-step lab guides
@@ -409,12 +410,12 @@ foundry model run phi-3.5-mini  # Alusta interaktiivset vestlust
 
 | Ressurss | Link |
 |----------|------|
-| Foundry Local veebileht | [foundrylocal.ai](https://foundrylocal.ai) |
-| Mudelikataloog | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
-| Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
-| Algusjuhend | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Foundry Local SDK viide | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Microsoft Agent raamistik | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
+| Foundry Locali veebisait | [foundrylocal.ai](https://foundrylocal.ai) |
+| Mudelite kataloog | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
+| Foundry Locali GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
+| Alustamisjuhend | [Microsoft Learn – Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
+| Foundry Locali SDK viide | [Microsoft Learn – SDK viide](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) |
+| Microsoft Agent Framework | [Microsoft Learn – Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
 
@@ -422,15 +423,15 @@ foundry model run phi-3.5-mini  # Alusta interaktiivset vestlust
 
 ## Litsents
 
-See tööstuba materjal on mõeldud hariduslikel eesmärkidel.
+Selle projekti litsents on [MIT-litsents](../../LICENSE).
 
 ---
 
-**Head ehitamist! 🚀**
+**Head ehitamist! 🚀! 🚀**
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Vastutühing**:
-See dokument on tõlgitud AI tõlketeenuse [Co-op Translator](https://github.com/Azure/co-op-translator) abil. Kuigi püüame täpsust, palun arvestage, et automaatsed tõlked võivad sisaldada vigu või ebatäpsusi. Algne dokument selle emakeeles tuleks pidada autoriteetseks allikaks. Olulise teabe puhul soovitatakse kasutada professionaalset inimtõlget. Me ei vastuta selle tõlke kasutamisest tingitud arusaamatuste või valesti mõistmiste eest.
+**Lahtiütlus**:
+See dokument on tõlgitud kasutades AI tõlketeenust [Co-op Translator](https://github.com/Azure/co-op-translator). Kuigi me püüdleme täpsuse poole, palun pange tähele, et automatiseeritud tõlgetes võib esineda vigu või ebatäpsusi. Originaaldokument selle emakeeles tuleks pidada autoriteetseks allikaks. Olulise teabe puhul soovitatakse kasutada professionaalset inimtõlget. Me ei vastuta selle tõlkega seotud eksimustest või valesti mõistmistest.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

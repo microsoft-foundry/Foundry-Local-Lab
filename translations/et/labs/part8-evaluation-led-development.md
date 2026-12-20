@@ -1,76 +1,77 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Osa 8: Hindamisega juhitud arendus Foundry Localiga
+# Osa 8: hindamispõhine arendus Foundry Localiga
 
-> **Eesmärk:** Luua hindamisraamistik, mis süsteemselt testib ja hindab teie tehisintellekti agente, kasutades sama kohalikku mudelit nii testitava agendi kui ka hindajana, et saaksite julgesti käske kohandada enne lõplikku kasutuselevõttu.
+> **Eesmärk:** Koostada hindamisraamistik, mis testib ja hindab süstemaatiliselt sinu tehisintellekti agente, kasutades nii testitava agendi kui ka hindajana sama kohalikku mudelit, et saaksid viipasid kindlalt täiustada enne lahenduse väljalaskmist.
 
-## Miks hindamisega juhitud arendus?
+## Miks hindamispõhine arendus?
 
-AI agentide ehitamisel ei piisa "näib sobivat". **Hindamisega juhitud arendus** käsitleb agendi väljundeid nagu koodi: esmalt kirjutate testid, mõõdate kvaliteeti ja alles siis avaldate, kui skoor vastab künnisele.
+Tehisintellekti agentide loomisel ei piisa sellest, et „tundub piisavalt hea“. **Hindamispõhine arendus** käsitleb agentide väljundeid nagu koodi: kirjutad esmalt testid, mõõdad kvaliteeti ja lased lahenduse välja alles siis, kui tulemused ületavad seatud lävendi.
 
-Zava Creative Writer'is (Osa 7) toimib **Toimetaja agent** juba kergekaalulise hindajana; ta otsustab KINNITA või MUUDA. See labor formaliseerib selle mustri korduvaks hindamisraamistikuks, mida võite kasutada kõigi agentide või töövoogude puhul.
+Zava Creative Writeri (7. osas), **toimetajaagent** toimib juba kerge hindajana: see otsustab, kas väljund vastu võtta (ACCEPT) või üle vaadata (REVISE). Selles töötoas vormistatakse see lähenemine korratavaks hindamisraamistikuks, mida saad rakendada mis tahes agendi või töövoo puhul.
 
 | Probleem | Lahendus |
 |---------|----------|
-| Käsu muudatused rikuvad kvaliteeti vaikselt | **Kuldne andmekogu** tabab tagasiminekuid |
-| "Töötab ühe näitega" kalduvus | **Mitmed testjuhtumid** avastavad äärealad |
-| Subjektiivne kvaliteedi hindamine | **Reeglipõhine + LLM-hindaja** annab numbreid |
-| Puudub viis käsuvariantide võrdlemiseks | **Kõrvuti hindamise käivitused** kogutud skooridega |
+| Viipade muudatused halvendavad kvaliteeti märkamatult | **Kuldandmestik** aitab regressioone märgata |
+| Eelarvamus „ühe näite peal töötab“ | **Mitu testjuhtu** toovad esile erijuhud |
+| Subjektiivne kvaliteedihinnang | **Reeglipõhine hindamine + LLM hindajana** annavad mõõdetavad tulemused |
+| Viis viibavariante võrrelda puudub | **Kõrvuti hindamiskäivitused** koondtulemustega |
 
 ---
 
 ## Põhimõisted
 
-### 1. Kuldne andmekogu
+### 1. Kuldandmestikud
 
-**Kuldne andmekogu** on kureeritud testjuhtumite kogum koos teadaolevate oodatavate tulemusega. Iga test sisaldab:
+Üks **kuldandmestik** on valitud testjuhtude kogum, mille eeldatavad väljundid on teada. Iga testjuht sisaldab järgmist:
 
-- **Sisend**: Käsu või küsimuse sõnastus, mis saadetakse agendile
-- **Oodatav väljund**: Mida õige või kõrge kvaliteediga vastus peaks sisaldama (märksõnad, struktuur, faktid)
-- **Kategooria**: Rühmitus aruandluseks (nt "faktitäpsus", "toon", "täielikkus")
+- **Sisend**: Viip või küsimus, mis agendile saadetakse
+- **Eeldatav väljund**: Mida õige või kvaliteetne vastus peaks sisaldama (märksõnad, struktuur, faktid)
+- **Kategooria**: Rühmitamine aruandluse jaoks (nt „faktitäpsus“, „toon“, „põhjalikkus“)
 
 ### 2. Reeglipõhised kontrollid
 
-Kiired, deterministlikud kontrollid, mis ei vaja LLM-i:
+Kiired ja deterministlikud kontrollid, mis ei vaja LLM-i:
 
-| Kontroll | Mida see testib |
-|----------|-----------------|
-| **Pikkuse piirid** | Vastus ei ole liiga lühike (laisk) ega liiga pikk (lobisev) |
-| **Nõutud märksõnad** | Vastus mainib oodatud termineid või üksusi |
-| **Formaadi valideerimine** | JSON on parsideatav, Markdowni päised on kohal |
-| **Keelatud sisu** | Puuduvad hallutsineeritud brändinimed, puuduvad konkurendi viited |
+| Kontroll | Mida kontrollitakse |
+|-------|--------------|
+| **Pikkuse piirangud** | Vastus pole liiga lühike (pealiskaudne) ega liiga pikk (laialivalguv) |
+| **Nõutavad märksõnad** | Vastus sisaldab oodatud termineid või üksusi |
+| **Vormingu valideerimine** | JSON on parsitav, Markdowni päised on olemas |
+| **Keelatud sisu** | Ei sisalda väljamõeldud brändinimesid ega viiteid konkurentidele |
 
-### 3. LLM-hindaja
+### 3. LLM hindajana
 
-Kasutage **sama kohalikku mudelit** oma väljundite (või mõne teise käsuvariandi väljundite) hindamiseks. Hindaja saab:
+Kasuta **sama kohalikku mudelit** selle enda väljundeid hindama (või mõne teise viibavariandi väljundeid). Hindaja saab sisendiks:
 
-- Originaalküsimuse
+- Algse küsimuse
 - Agendi vastuse
 - Hindamiskriteeriumid
 
-Ja tagastab struktureeritud skoori. See peegeldab osa 7 Toimetaja mustrit, kuid rakendatuna süsteemselt testikomplekti ulatuses.
+ning tagastab struktureeritud hinde. See sarnaneb 7. osa toimetajamustriga, kuid rakendab seda süstemaatiliselt kogu testikomplektile.
 
-### 4. Hindamisega juhitud iteratsiooni tsükkel
+### 4. Hindamisel põhinev arendustsükkel
 
-![Eval-driven iteration loop](../../../images/eval-loop-flowchart.svg)
-
----
-
-## Eeldused
-
-| Nõue | Detailid |
-|-------|---------|
-| **Foundry Local CLI** | Paigaldatud koos mudeli allalaadimisega |
-| **Keele runtime** | **Python 3.9+** ja/või **Node.js 18+** ja/või **.NET 9+ SDK** |
-| **Läbitud** | [Osa 5: Üksikud agentid](part5-single-agents.md) ja [Osa 6: Mitme agendi töövood](part6-multi-agent-workflows.md) |
+![Hindamisel põhinev arendustsükkel](../../../images/eval-loop-flowchart.svg)
 
 ---
 
-## Labori harjutused
+## Eeltingimused
 
-### Harjutus 1 - Käivita hindamisraamistik
+| Nõue | Üksikasjad |
+|-------------|---------|
+| **Foundry Local SDK** | Näidised kasutavad SDK-d otse; Foundry Local CLI installimine on valikuline. Need laadivad alla `phi-3.5-mini` kui seda pole juba vahemällu salvestatud, seega taga esmakordsel käivitamisel internetiühendus ja piisav kettaruum. |
+| **Toetatud platvorm** | Windows 11, versioon 24H2 (järk 26100) või uuem; SDK toetab ka macOS-i ja Linuxit toetatud arhitektuuridel. Vaata [Foundry Local SDK viitedokumentatsiooni](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) platvormi üksikasjade kohta. |
+| **Keele käituskeskkond** | Kasuta enda valitud raja käituskeskkonda: **Python 3.11–3.14**, **Node.js 22 või uuem**, või **.NET 10 SDK-d**. |
+| **Läbitud** | [5. osa: üksikud agendid](part5-single-agents.md) ja [6. osa: mitme agendiga töövood](part6-multi-agent-workflows.md) |
 
-Workshop sisaldab täielikku hindamise näidet, mis testib Foundry Local agenti kuldse andmekogu Zava DIY küsimuste alusel.
+---
+
+## Töötoa harjutused
+
+### Harjutus 1 – käivita hindamisraamistik
+
+Töötuba sisaldab täielikku hindamisnäidist, mis testib Foundry Locali agenti Zava isetegemisega seotud küsimuste kuldandmestiku abil.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
@@ -88,18 +89,18 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**Käivita:**
+**Käivitamine:**
 ```bash
 python foundry-local-eval.py
 ```
 
 **Mis toimub:**
 1. Ühendub Foundry Localiga ja laadib mudeli
-2. Määratleb kuldse andmekogu 5 testjuhtumiks (Zava tooteküsimused)
-3. Käivitab iga testi kohta kaks käsuvarianti
-4. Hindab iga vastust **reeglipõhiste kontrollidega** (pikkus, märksõnad, formaat)
-5. Hindab iga vastust **LLM-hindajaga** (sama mudel hindab kvaliteeti 1–5)
-6. Prindib skoorikaardi, mis võrdleb mõlemaid käsuvariante
+2. Määratleb viiest testjuhust koosneva kuldandmestiku (Zava tooteid puudutavad küsimused)
+3. Käivitab iga testjuhu puhul kaks viibavarianti
+4. Hindab iga vastust **reeglipõhiste kontrollidega** (pikkus, märksõnad, vorming)
+5. Hindab iga vastust **LLM-i abil hindajana** (sama mudel hindab kvaliteeti skaalal 1–5)
+6. Kuvab hindamistabeli, kus võrreldakse mõlemat viibavarianti
 
 </details>
 
@@ -112,12 +113,12 @@ cd javascript
 npm install
 ```
 
-**Käivita:**
+**Käivitamine:**
 ```bash
 node foundry-local-eval.mjs
 ```
 
-**Sama hindamisvool:** kuldne andmekogu, topeltkäsud, reeglipõhine + LLM skoorimine, skoorikaart.
+**Sama hindamistöövoog:** kuldandmestik, kahe viibavariandi käivitamine, reeglipõhine ja LLM-i abil hindamine, hindamistabel.
 
 </details>
 
@@ -130,20 +131,20 @@ cd csharp
 dotnet restore
 ```
 
-**Käivita:**
+**Käivitamine:**
 ```bash
 dotnet run eval
 ```
 
-**Sama hindamisvool:** kuldne andmekogu, topeltkäsud, reeglipõhine + LLM skoorimine, skoorikaart.
+**Sama hindamistöövoog:** kuldandmestik, kahe viibavariandi käivitamine, reeglipõhine ja LLM-i abil hindamine, hindamistabel.
 
 </details>
 
 ---
 
-### Harjutus 2 - Mõista kuldset andmekogu
+### Harjutus 2 – tutvu kuldandmestikuga
 
-Vaadake hindamisnäites määratletud testjuhtumeid. Igal testjuhtumil on:
+Uuri hindamisnäidises määratletud testjuhte. Iga testjuht sisaldab järgmist:
 
 ```
 {
@@ -153,16 +154,16 @@ Vaadake hindamisnäites määratletud testjuhtumeid. Igal testjuhtumil on:
 }
 ```
 
-**Küsimused kaalumiseks:**
-1. Miks oodatavad väärtused on **märksõnad**, mitte täislauseid?
-2. Mitu testjuhtumit on usaldusväärseks hindamiseks vaja?
-3. Milliseid kategooriaid lisaksite oma rakendusele?
+**Mõtisklusküsimused:**
+1. Miks on eeldatavad väärtused **märksõnad** mitte terviklaused?
+2. Kui palju testjuhte on usaldusväärseks hindamiseks vaja?
+3. Milliseid kategooriaid lisaksid enda rakenduse jaoks?
 
 ---
 
-### Harjutus 3 - Mõista reeglipõhist ja LLM-hindaja skoorimist
+### Harjutus 3 – tutvu reeglipõhise ja LLM-i abil hindamisega
 
-Hindamisraamistik kasutab **kaht skoorimiskihi**:
+Hindamisraamistik kasutab **kahte hindamiskihti**:
 
 #### Reeglipõhised kontrollid (kiired, deterministlikud)
 
@@ -174,9 +175,9 @@ Hindamisraamistik kasutab **kaht skoorimiskihi**:
 Rule score: 0.58 / 1.0
 ```
 
-#### LLM-hindaja (peenekoeline, kvalitatiivne)
+#### LLM hindajana (nüansirikkad, kvalitatiivsed)
 
-Sama kohalik mudel toimib hindajana struktureeritud hindamisjuhiste alusel:
+Sama kohalik mudel toimib hindajana, kasutades struktureeritud hindamisjuhendit:
 
 ```
 Rate this response on a scale of 1-5:
@@ -191,23 +192,23 @@ Reasoning: The response correctly identifies all necessary tools
 and provides practical advice, but could include safety equipment.
 ```
 
-**Küsimused kaalumiseks:**
-1. Millal usuksite pigem reeglipõhiseid kontrollid kui LLM-hindajat?
+**Mõtisklusküsimused:**
+1. Millal usaldaksid reeglipõhiseid kontrolle rohkem kui LLM-i hindajana?
 2. Kas mudel suudab oma väljundit usaldusväärselt hinnata? Millised on piirangud?
-3. Kuidas see võrreldub Osa 7 Toimetaja agent mustriga?
+3. Kuidas see võrdub 7. osa toimetajaagendi mustriga?
 
 ---
 
-### Harjutus 4 - Võrdle käsuvariante
+### Harjutus 4 – võrdle viibavariante
 
-Näidis käivitab **kaks käsuvarianti** sama testikomplekti vastu:
+Näidis käivitab **kaks viibavarianti** samade testjuhtude põhjal:
 
-| Variant | Süsteemi käsu stiil |
-|---------|---------------------|
-| **Algne** | Üldine: "Sa oled abivalmis assistent" |
-| **Spetsialiseeritud** | Üksikasjalik: "Sa oled Zava DIY ekspert, kes soovitab konkreetseid tooteid ja annab samm-sammult juhised" |
+| Variant | Süsteemiviiba stiil |
+|---------|-------------------|
+| **Baasvariant** | Üldine: „Oled abivalmis assistent“ |
+| **Spetsialiseeritud** | Üksikasjalik: „Oled Zava isetegemise ekspert, kes soovitab konkreetseid tooteid ja annab samm-sammulisi juhiseid“ |
 
-Pärast käivitamist näete skoorikaarti nagu:
+Pärast käivitamist näed sellist hindamistabelit:
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
@@ -220,67 +221,76 @@ Pärast käivitamist näete skoorikaarti nagu:
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
+Need arvud on näitlikud, mitte oodatavad tulemused. Kui hindaja tagastab küsitud objekti asemel JSON-arvu vahemikus 1 kuni 5, salvestavad näidised hinde ilma põhjenduseta. Samuti märgivad need ära JSON-välise vastuse, milles on üks sildistatud hinne või hinne esimesel real. Muud vigased vastused peatavad hindamise, selle asemel et hinnet välja mõelda. Ühe hindamiskäivituse lõpulejõudmine ei taga, et hilisem käivitus lõpeb või annab samad hinded. Hinded ei tõesta faktitäpsust, seega vaata vastused üle ja võrdle neid usaldusväärsete allikatega.
+
 **Harjutused:**
-1. Käivita hindamine ja märgi iga variandi skoorid üles
-2. Muuda spetsialiseeritud käsku veelgi konkreetsemaks. Kas skoor paraneb?
-3. Lisa kolmas käskuvariant ja võrdle kõiki kolme.
-4. Proovi mudeli aliasit muuta (nt `phi-4-mini` vs `phi-3.5-mini`) ja võrdle tulemusi.
+1. Käivita hindamine ja pane kirja iga variandi hinded
+2. Muuda spetsialiseeritud viip veelgi konkreetsemaks. Kas hinne paraneb?
+3. Lisa kolmas viibavariant ja võrdle kõiki kolme.
+4. Proovi muuta mudeli aliast (nt `phi-4-mini` versus `phi-3.5-mini`) ja võrdle tulemusi.
 
 ---
 
-### Harjutus 5 - Kasuta hindamist oma agendi jaoks
+### Harjutus 5 – rakenda hindamist enda agendile
 
-Kasuta hindamisraamistikku mallina oma agentide jaoks:
+Kasuta hindamisraamistikku enda agentide mallina:
 
-1. **Määra oma kuldne andmekogu**: kirjuta 5–10 testjuhtumit koos oodatud märksõnadega.
-2. **Kirjuta oma süsteemi käsk**: agenti juhised, mida testida.
-3. **Käivita hindamine**: saa lähtepunkti skoorid.
-4. **Itereeri**: kohanda käsku, käivita uuesti ja võrdle.
-5. **Sea künnis**: nt "ära avalda, kui kombineeritud skoor on alla 0,75".
+1. **Määratle kuldandmestik**: kirjuta 5–10 testjuhtu koos eeldatavate märksõnadega.
+2. **Kirjuta süsteemiviip**: agendi juhised, mida soovid testida.
+3. **Käivita hindamine**: saad baastaseme hinded.
+4. **Täienda**: muuda viipa, käivita uuesti ja võrdle tulemusi.
+5. **Sea lävend**: nt „ära lase välja, kui koondhinne on alla 0,75“.
 
 ---
 
-### Harjutus 6 - Seos Zava Toimetaja murranguga
+### Harjutus 6 – seos Zava toimetajamustriga
 
-Vaadake uuesti Zava Creative Writer'i Toimetaja agenti (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
+Vaata üle Zava Creative Writeri toimetajaagent (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
 
 ```python
-# Redaktor on tootmises LLM-kohus:
+# The editor is an LLM-as-judge in production:
 {"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}
 ```
 
-See on **sama kontseptsioon** mis Osa 8 LLM-hindajad, aga integreeritud tootmisvoogu, mitte offline testikomplekti. Mõlemad mustrid:
+See on **sama põhimõte** nagu 8. osa LLM-i kasutamine hindajana, kuid see on põimitud tootmisvoogu, mitte võrguühenduseta testikomplekti. Mõlemad lähenemised:
 
-- Kasutavad mudelist struktureeritud JSON väljundit.
-- Rakendavad süsteemi käsus määratletud kvaliteedikriteeriumid.
-- Teevad läbipääsu/eittäinemise otsuse.
+- Kasutavad mudeli struktureeritud JSON-väljundit.
+- Rakendavad süsteemiviibas määratletud kvaliteedikriteeriume.
+- Teevad läbimise/või läbikukkumise otsuse.
 
-**Erinevus:** Toimetaja töötab tootmises (igal päringul). Hindamisraamistik töötab arenduses (enne avaldamist).
+**Erinevus:** Toimetaja töötab tootmiskeskkonnas (iga päringu puhul). Hindamisraamistik töötab arenduses (enne lahenduse väljalaskmist).
 
 ---
 
-## Peamised õppetunnid
+## Peamised järeldused
 
-| Mõiste | Õppetund |
+| Mõiste | Järeldus |
 |---------|----------|
-| **Kuldne andmekogu** | Koosta testjuhtumeid varakult; need on sinu AI regressioonitestid |
-| **Reeglipõhised kontrollid** | Kiired, deterministlikud ja tabavad ilmselged vead (pikkus, märksõnad, formaat) |
-| **LLM-hindaja** | Peenekoeline kvaliteedi hindamine sama kohaliku mudeliga |
-| **Käsu võrdlus** | Käivita mitu varianti sama testikomplekti vastu parima valimiseks |
-| **Seadmeline eelis** | Kõik hindamised toimuvad kohapeal: pole API kulusid, piiranguid ega andmete väljaviimist |
-| **Hinda enne avaldamist** | Sea kvaliteedikünnised ja lase väljaanded läbida hindamised |
+| **Kuldandmestikud** | Koosta testjuhud varakult; need on tehisintellekti regressioonitestid |
+| **Reeglipõhised kontrollid** | Kiired ja deterministlikud, aitavad märgata ilmselgeid tõrkeid (pikkus, märksõnad, vorming) |
+| **LLM hindajana** | Nüansirikas kvaliteedihindamine sama kohaliku mudeli abil |
+| **Viipade võrdlemine** | Käivita mitu varianti sama testikomplekti põhjal, et valida parim |
+| **Seadmes töötamise eelis** | Kõik hindamised toimuvad kohapeal: API-kulusid ega päringupiiranguid pole ning andmed ei lahku sinu seadmest |
+| **Hinda enne väljalaskmist** | Sea kvaliteedilävendid ja otsusta hindamistulemuste põhjal, kas väljalase lubada |
 
 ---
 
 ## Järgmised sammud
 
-- **Skaala üles**: Lisa rohkem testjuhtumeid ja kategooriaid oma kuldsesse andmekogusse.
-- **Automatiseeri**: Integreeri hindamine oma CI/CD voogu.
-- **Täpsemad hindajad**: Kasuta suuremat mudelit hindajana, samal ajal testides väiksema mudeli väljundit.
-- **Jälgi ajas**: Salvesta hindamistulemused, et võrrelda käsu- ja mudeliversioonide vahel.
+- **Suurenda mahtu**: Lisa kuldandmestikku rohkem testjuhte ja kategooriaid.
+- **Automatiseeri**: Lõimi hindamine oma CI-/CD-töövoogu.
+- **Täiustatud hindajad**: Kasuta väiksema mudeli väljundi testimisel hindajana suuremat mudelit.
+- **Jälgi aja jooksul**: Salvesta hindamistulemused, et võrrelda eri viiba- ja mudeliversioone.
 
 ---
 
-## Järgmine labor
+## Järgmine töötuba
 
-Jätka [Osa 9: Hääle transkriptsioon Whisperiga](part9-whisper-voice-transcription.md), et uurida kõne tekstiks seadmel Foundry Local SDK abil.
+Jätka teemaga [9. osa: kõne transkribeerimine Whisperiga](part9-whisper-voice-transcription.md) et uurida seadmes toimuvat kõnest tekstiks teisendamist Foundry Local SDK abil.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Lahtiütlus**:
+See dokument on tõlgitud kasutades AI tõlketeenust [Co-op Translator](https://github.com/Azure/co-op-translator). Kuigi me püüdleme täpsuse poole, palun pange tähele, et automatiseeritud tõlgetes võib esineda vigu või ebatäpsusi. Originaaldokument selle emakeeles tuleks pidada autoriteetseks allikaks. Olulise teabe puhul soovitatakse kasutada professionaalset inimtõlget. Me ei vastuta selle tõlkega seotud eksimustest või valesti mõistmistest.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->
