@@ -1,91 +1,99 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# အပိုင်း ၇: Zava Creative Writer - Capstone Application
+# အပိုင်း ၇: Zava Creative Writer - Capstone အက်ပလီကေးရှင်း
 
-> **ရည်ရွယ်ချက်:** Zava Retail DIY အတွက် မဂ္ဂဇင်းအရည်အသွေးရှိ စာတမ်းများကို ထုတ်လုပ်ရန် အထူးပြုထားသော လူကြီးမင်း၏ စက်ပစ္စည်းပေါ်တွင် ပြီးပြည့်စုံစွာ ဖယောင်းလုပ်နိုင်သည့် Foundry Local နဲ့ ပေါင်းစပ်ကာ လေးဦးတစ်စုသော အင်္ဂဂျင်များ ပေါင်းပြီး ပြုလုပ်ထားသော ဒုတိယလက်ရာတစ်ခုဖြစ်သည့် ထုတ်လုပ်မှုပုံစံ multi-agent application ကို လေ့လာကြမည်။
+> **ရည်မှန်းချက်:** Zava Retail DIY အတွက် ဆောင်းပါးများရေးသားရန် အထူးပြု agent လေးခု ပူးပေါင်းလုပ်ဆောင်သည့် multi-agent အက်ပလီကေးရှင်းကို လေ့လာပါ။ ၎င်းသည် local model ကို အသုံးပြုသည်။
 
-ဤမှာ အလုပ်ရုံဆွေးနွေးပွဲ၏ **capstone lab** ဖြစ်သည်။ သင့်အား ပညာရobt တွေကို တစ်စိတ်တစ်ပိုင်း လေ့လာပြီးသား SDK ပေါင်းစပ်ခြင်း (အပိုင်း ၃), ဒေသန္တရ ဒေတာမှ ရယူမှု (အပိုင်း ၄), အင်္ဂျင် တစ်ခုချင်းစီ၏ စနစ်စာတမ်း (အပိုင်း ၅), နှင့် multi-agent စီမံခန့်ခွဲမှု (အပိုင်း ၆) တို့ကို တစ်နေရာတွင် ပေါင်းစပ်ပေးထားပြီး၊ **Python**, **JavaScript**, နှင့် **C#** ရှိ ပြည့်စုံသော application ဖြစ်သည်။
+ဤသည်မှာ **နောက်ဆုံးအဆင့် လက်တွေ့ခန်း** ဖြစ်သည်။ အလုပ်ရုံဆွေးနွေးပွဲတွင် သင်လေ့လာခဲ့သမျှကို ပေါင်းစပ်ထားသည် - SDK ပေါင်းစည်းမှု (အပိုင်း ၃)၊ local data မှ ရှာဖွေထုတ်ယူခြင်း (အပိုင်း ၄)၊ agent တစ်ခုချင်းစီ၏ ကိုယ်ပိုင်အခန်းကဏ္ဍ (အပိုင်း ၅)၊ နှင့် multi-agent orchestration (အပိုင်း ၆) တို့ကို ပေါင်းစပ်ပြီး အောက်ပါဘာသာစကားများဖြင့် ရရှိနိုင်သော အက်ပလီကေးရှင်းတစ်ခုအဖြစ် ဖန်တီးထားသည် - **Python**, **JavaScript**, နှင့် **C#**.
 
 ---
 
-## သင်လေ့လာမည့်အရာများ
+## သင်လေ့လာရမည့်အရာများ
 
-| သဘောတရား | Zava Writer တွင် ဘယ်မှာရှိသလဲ |
+| အယူအဆ | Zava Writer တွင် တည်နေရာ |
 |---------|----------------------------|
-| ၄-အဆင့် မော်ဒယ် loading | Shared config module မှ Foundry Local ကို bootstrap လုပ်သည် |
-| RAG-style ရယူမှု | Product agent မှ ဒေသန္တရ စာရင်းကို ရှာဖွေသည် |
-| Agent အထူးပြုခြင်း | system prompt မတူညီသော ၄ ဦးသော agent များ |
-| Streaming အထွက် | Writer မှ စာလုံးများကို အချိန်နှင့်တပြိုင်နက် ထုတ်ပေးသည် |
-| အသီးသီး ပုံသဏ္ဍာန် hand-offs | Researcher → JSON, Editor → JSON ဆုံးဖြတ်ချက် |
-| ပြန်လည်တုံ့ပြန်မှု loops | Editor မှ  ပြန်လည် လုပ်ဆောင်မှု (max 2 ကြိမ် ထပ်ခေါ်နိုင်) ဖြစ်စေသည် |
+| Model ပြင်ဆင်ခြင်း | မျှဝေသုံး configuration သည် local model ကို ရွေးချယ်၊ ဒေါင်းလုဒ်လုပ်ပြီး တင်ပေးသည် |
+| RAG ပုံစံ ရှာဖွေထုတ်ယူခြင်း | Product agent သည် local catalog ကို ရှာဖွေသည် |
+| Agent အထူးပြုမှု | system prompt ကွဲပြားသော agent ၄ ခု |
+| Streaming output | Writer သည် token များကို အချိန်နှင့်တပြေးညီ ထုတ်ပေးသည် |
+| ဖွဲ့စည်းပုံပါ လွှဲပြောင်းမှုများ | Researcher → JSON၊ Editor → JSON ဆုံးဖြတ်ချက် |
+| တုံ့ပြန်ချက် လည်ပတ်မှုများ | Editor သည် ပြန်လည်ပြင်ဆင်မှု နှစ်ကြိမ်အထိ တောင်းဆိုနိုင်သည် |
 
 ---
 
-## ဘွဲ့ရအင်ဂျင်နီယာ ဖွဲ့စည်းပုံ
+## ဖွဲ့စည်းပုံ
 
-Zava Creative Writer သည် **လိုက်စဉ်ဆက်စပ်သော pipeline နှင့် evaluator ဦးဆောင်မှု feedback** ကို အသုံးပြုသည်။ သုံးဘာသာစကားအတွက် မော်ဒယ်သည် တူညီသော ဖွဲ့စည်းပုံကို လိုက်နာသည် -
+Zava Creative Writer သည် **အကဲဖြတ်သူ၏ တုံ့ပြန်ချက်ဖြင့် လမ်းညွှန်သော အဆင့်ဆင့် pipeline**. ကို အသုံးပြုသည်။ ဘာသာစကားသုံးမျိုးစလုံး၏ အကောင်အထည်ဖော်မှုများသည် တူညီသောဖွဲ့စည်းပုံကို လိုက်နာသည် -
 
-![Zava Creative Writer Architecture](../../../translated_images/my/part7-zava-architecture.6abd0d700b667bf6.webp)
+![Zava Creative Writer ဖွဲ့စည်းပုံ](../../../translated_images/my/part7-zava-architecture.6abd0d700b667bf6.webp)
 
-### လေးဦးသော Agent များ
+### Agent လေးခု
 
-| Agent | input | output | ရည်ရွယ်ချက် |
+| Agent | ထည့်သွင်းချက် | အထွက် | ရည်ရွယ်ချက် |
 |-------|-------|--------|---------|
-| **Researcher** | ခေါင်းစဉ် + အလိုလျောက် feedback | `{"web": [{url, name, description}, ...]}` | LLM ဖြင့် နောက်ခံ သတင်းအချက်အလက် စုဆောင်းခြင်း |
-| **Product Search** | ထုတ်ကုန် စာရင်း string | ကိုက်ညီသည့် ထုတ်ကုန်များစာရင်း | LLM ထုတ်ပေးသော query များနှင့် ဒေသန္တရ စာရင်း keyword ရှာဖွေမှုတွဲထားသည် |
-| **Writer** | Research + မုဒ် + လုပ်ငန်းတာဝန် + feedback | Streaming ဆောင်းပါးစာသား ( `---` တွင် ဖြတ်ထားသည်) | မဂ္ဂဇင်းအရည်အသွေးရှိ ဆောင်းပါး ပုံစံ အချိန်နှင့်တပြိုင်နက် ရေးသားခြင်း |
-| **Editor** | ဆောင်းပါး + writer ၏ ကိုယ်ပိုင် feedback | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | အရည်အသွေး သုံးသပ်ခြင်း၊ လိုအပ်ပါက ထပ်ဆင်ခြင်း လုပ်ငန်း တုံ့ပြန်မှု အကြောင်းပြန်ပို့ခြင်း |
+| **Researcher** | ခေါင်းစဉ် + ရွေးချယ်နိုင်သော တုံ့ပြန်ချက် | `{"web": [{url, name, description}, ...]}` | LLM မှတစ်ဆင့် နောက်ခံသုတေသန အချက်အလက်များ စုဆောင်းသည် |
+| **Product Search** | Product အကြောင်းအရာ string | ကိုက်ညီသော product များစာရင်း | LLM ဖန်တီးထားသော query များ + local catalog တွင် keyword ရှာဖွေခြင်း |
+| **Writer** | သုတေသန + product များ + တာဝန်ပေးချက် + တုံ့ပြန်ချက် | stream လုပ်ထားသော ဆောင်းပါးစာသား (တွင် ခွဲထားသည် `---`) | မဂ္ဂဇင်းအရည်အသွေးရှိသော ဆောင်းပါးကို အချိန်နှင့်တပြေးညီ ရေးဆွဲသည် |
+| **Editor** | ဆောင်းပါး + Writer ၏ ကိုယ်တိုင်တုံ့ပြန်ချက် | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | အရည်အသွေးကို စစ်ဆေးပြီး လိုအပ်ပါက ပြန်လည်လုပ်ဆောင်စေသည် |
 
-### Pipeline ထွက်စီးနည်း
+### Pipeline လုပ်ဆောင်စီးဆင်းပုံ
 
-1. **Researcher** သည် ခေါင်းစဉ်ကို လက်ခံပြီး စုစည်းထားသော သုတေသန မှတ်တမ်းများ (JSON) ထုတ်ပေးသည်။
-2. **Product Search** သည် LLM တင်ပြသော ရှာဖွေမှု စကားစုများကို အသုံးပြု၍ ဒေသန္တရ ထုတ်ကုန် စာရင်းကို ရှာဖွေသည်။
-3. **Writer** သည် သုတေသန + ထုတ်ကုန်များ + လုပ်ငန်းတာဝန် ကို ပေါင်းစပ်၍ streaming ဆောင်းပါးတစ်ပုဒ် တည်ဆောက်ပြီး `---` ကန့်သတ်ချက်တွင် ကိုယ်ပိုင် feedback ကို ထည့်သွင်းသည်။
-4. **Editor** သည် ဆောင်းပါးကို သုံးသပ်ပြီး JSON ဆုံးဖြတ်ချက် ပြန်ပေးသည် -
+1. **Researcher** သည် ခေါင်းစဉ်ကို လက်ခံပြီး ဖွဲ့စည်းပုံပါ သုတေသနမှတ်စုများကို ထုတ်ပေးသည် (JSON)
+2. **Product Search** LLM ဖန်တီးထားသော ရှာဖွေရေးစကားလုံးများကို အသုံးပြု၍ local product catalog ကို ရှာဖွေသည်
+3. **Writer** သုတေသန + product များ + တာဝန်ပေးချက်ကို ပေါင်းစပ်ပြီး stream လုပ်ထားသော ဆောင်းပါးတစ်ပုဒ် ဖန်တီးကာ ကိုယ်တိုင်တုံ့ပြန်ချက်ကို `---` ခြားနားချက်အမှတ်အသား
+4. **Editor** သည် ဆောင်းပါးကို စစ်ဆေးပြီး JSON ဆုံးဖြတ်ချက်တစ်ခု ပြန်ပေးသည် -
    - `"accept"` → pipeline ပြီးဆုံးသည်
-   - `"revise"` → feedback ကို Researcher နှင့် Writer ကို ပြန်ပို့သည် (အများဆုံး 2 ကြိမ် ထပ်ခေါ်နိုင်သည်)
+   - `"revise"` → တုံ့ပြန်ချက်ကို Researcher နှင့် Writer ထံ ပြန်ပို့သည် (အများဆုံး ၂ ကြိမ် ပြန်ကြိုးစားနိုင်သည်)
+
+> **အရေးကြီး:** Researcher သည် model ကို အသုံးပြုပြီး မှတ်စုများ ဖန်တီးသည်။ ဝဘ်ကို ရှာဖွေခြင်း သို့မဟုတ် အရင်းအမြစ်များကို အတည်ပြုခြင်း မပြုပါ။ ဆောင်းပါးတစ်ပုဒ်ကို အသုံးမပြုမီ အချက်အလက်နှင့် ကိုးကားချက်အားလုံးကို စစ်ဆေးပါ။ Editor ၏ ဆုံးဖြတ်ချက်ကိုလည်း model က ဖန်တီးထားသဖြင့် အရည်အသွေးကို အာမခံမပေးပါ။
+
+Editor က မမှန်ကန်သော JSON သို့မဟုတ် အသိအမှတ်မပြုနိုင်သော ဆုံးဖြတ်ချက်တစ်ခု ပြန်ပေးပါက pipeline သည် ဆောင်းပါးကို လက်ခံသည်ဟု သတ်မှတ်မည့်အစား အမှားတစ်ခုကို ဖော်ပြသည်။
 
 ---
 
-## မျှော်လင့်ချက်များ
+## ကြိုတင်လိုအပ်ချက်များ
 
-- [Part 6: Multi-Agent Workflows](part6-multi-agent-workflows.md) အပြီးသွားထားပါ။
-- Foundry Local CLI ကို ထည့်သွင်းထားပြီး `phi-3.5-mini` မော်ဒယ်ကို ဒေါင်းလုပ်ပြုလုပ်ထားပါ။
+- ပြီးမြောက်ထားရန် [အပိုင်း ၆: Multi-Agent Workflow များ](part6-multi-agent-workflows.md)
+- ပံ့ပိုးထားသော စက်တစ်လုံးနှင့် `phi-3.5-mini` လိုအပ်ပါက နမူနာများက ဒေါင်းလုဒ်လုပ်ပေးမည့် model အတွက် disk နေရာ လုံလောက်စွာရှိရန်
+- Python service အတွက် Python 3.11–3.14၊ JavaScript အတွက် Node.js 22 နှင့်အထက်၊ သို့မဟုတ် C အတွက် .NET 10 SDK#
 
 ---
 
 ## လေ့ကျင့်ခန်းများ
 
-### လေ့ကျင့်ခန်း ၁ - Zava Creative Writer ကို တွက်ချက်ခေါ်ရန်
+### လေ့ကျင့်ခန်း ၁ - Zava Creative Writer ကို လုပ်ဆောင်ခြင်း
 
-သင်နှစ်သက်ရာ ဘာသာစကားကို ရွေးပြီး application ကို စတင်ပါ။
+သင့်ဘာသာစကားကို ရွေးချယ်ပြီး အက်ပလီကေးရှင်းကို လုပ်ဆောင်ပါ -
 
 <details>
-<summary><strong>🐍 Python - FastAPI ဝက်ဘ် စနစ်</strong></summary>
+<summary><strong>🐍 Python - FastAPI ဝဘ်ဝန်ဆောင်မှု</strong></summary>
 
-Python ဗားရှင်းမှာ REST API ဖြင့် **ဝက်ဘ်ဝန်ဆောင်မှု** အနေဖြင့် လည်ပတ်ပြီး ထုတ်လုပ်မှု backend တည်ဆောက်နည်းကို ပြသသည်။
+Python ဗားရှင်းကို local **ဝဘ်ဝန်ဆောင်မှု** အဖြစ် လုပ်ဆောင်ပြီး REST API ပါရှိသည်။ ၎င်းသည် အလုပ်ရုံဆွေးနွေးပွဲအတွက် နမူနာဖြစ်ပြီး ထုတ်လုပ်ရေးအသုံးပြုရန် လုံခြုံခိုင်မာအောင် ပြုလုပ်ထားသော backend မဟုတ်ပါ။
 
-**သတ်မှတ်ချက်:**
+**ပြင်ဆင်သတ်မှတ်ခြင်း (macOS/Linux):**
 ```bash
 cd zava-creative-writer-local/src/api
 python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
 source venv/bin/activate
-
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-** run:**
+**ပြင်ဆင်သတ်မှတ်ခြင်း (Windows PowerShell):**
+```powershell
+cd zava-creative-writer-local\src\api
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+**လုပ်ဆောင်ရန်:**
 ```bash
 uvicorn main:app --reload
 ```
 
-** စမ်းသပ်ရန်:**
+**အခြား terminal တစ်ခုမှ စမ်းသပ်ရန် (bash):**
 ```bash
-curl -X POST http://localhost:8000/api/article \
+curl --no-buffer -X POST http://localhost:8000/api/article \
   -H "Content-Type: application/json" \
   -d '{
     "research": "DIY home improvement trends",
@@ -94,125 +102,128 @@ curl -X POST http://localhost:8000/api/article \
   }'
 ```
 
-တုံ့ပြန်ချက်သည် လိုင်းအလိုက် JSON မှတ်ချက်ဖြင့် streaming အနေနဲ့ ပြန်လာပါသည်။ agent တစ်ဦးချင်း အဆင့်ဆင့် တိုးတက်မှုကို ပြသသည်။
+**အခြား terminal တစ်ခုမှ စမ်းသပ်ရန် (PowerShell):**
+```powershell
+$body = @{
+    research = "DIY home improvement trends"
+    products = "power tools and paints"
+    assignment = "Write an article about weekend renovation projects for DIY enthusiasts"
+} | ConvertTo-Json
+Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/article -ContentType "application/json" -Body $body
+```
+
+Endpoint တွင် `text/event-stream` ကို သတ်မှတ်ထားသော်လည်း Server-Sent Events အစား newline ဖြင့် ခွဲထားသော JSON ကို ထုတ်ပေးသည်။ PowerShell သည် တုံ့ပြန်မှုကို ကြားခံထားနိုင်သည်။ Editor ပြင်ဆင်မှုများနှင့် နောက်ဆုံးအကဲဖြတ်မှုမှတ်တမ်းတို့သည် သီးခြား JSON လိုင်းများအဖြစ် ပေါ်လာသည်။
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript - Node.js CLI</strong></summary>
 
-JavaScript ဗားရှင်းသည် **CLI application** အဖြစ် အတူတကွ agent တိုးတက်မှုနှင့် ဆောင်းပါးကို တိုက်ရိုက်(console) တွင် ပုံနှိပ်ပြသသည်။
+JavaScript ဗားရှင်းသည် **CLI အက်ပလီကေးရှင်း**, အဖြစ် လုပ်ဆောင်ပြီး agent ၏ လုပ်ဆောင်မှုအခြေအနေနှင့် ဆောင်းပါးကို console သို့ တိုက်ရိုက်ထုတ်ပေးသည်။
 
-**သတ်မှတ်ချက်:**
+**ပြင်ဆင်သတ်မှတ်ခြင်း:**
 ```bash
 cd zava-creative-writer-local/src/javascript
 npm install
 ```
 
-** run:**
+**လုပ်ဆောင်ရန်:**
 ```bash
 node main.mjs
 ```
 
-သင်ကြည့်နိုင်သည် -
-1. Foundry Local မော်ဒယ် loading (ဒေါင်းလုပ်နေစဉ် progress bar ပါဝင်သည်)
-2. Agent တစ်ဦးချင်း စီ စီစဉ်မှုနှင့် status စာရွက်များ
-3. ဆောင်းပါးကို အချိန်နှင့်တပြိုင်နက် console မှာ streaming ထုတ်ပေးခြင်း
-4. editor ၏  လက်ခံ/ပြင်ဆင် ဆုံးဖြတ်ချက်
+အောက်ပါတို့ကို မြင်ရမည် -
+1. Foundry Local model ဒေါင်းလုဒ်လုပ်ခြင်းနှင့် တင်ခြင်း အခြေအနေ
+2. အခြေအနေစာတိုများနှင့်အတူ agent တစ်ခုချင်းစီ အစဉ်လိုက် လုပ်ဆောင်ခြင်း
+3. ဆောင်းပါးကို console သို့ အချိန်နှင့်တပြေးညီ stream လုပ်၍ ထုတ်ပေးခြင်း
+4. Editor ၏ လက်ခံရန်/ပြင်ဆင်ရန် ဆုံးဖြတ်ချက်
 
 </details>
 
 <details>
-<summary><strong>💜 C# - .NET Console Application</strong></summary>
+<summary><strong>💜 C# - .NET Console App</strong></summary>
 
-C# ဗားရှင်းသည် **.NET console application** အနေနှင့် တူညီသော pipeline နှင့် streaming output ကို ပေးသည်။
+C# ဗားရှင်းသည် **..NET console အက်ပလီကေးရှင်း** အဖြစ် လုပ်ဆောင်ပြီး တူညီသော pipeline နှင့် streaming output ကို အသုံးပြုသည်။
 
-**သတ်မှတ်ချက်:**
+**ပြင်ဆင်သတ်မှတ်ခြင်း:**
 ```bash
 cd zava-creative-writer-local/src/csharp
 dotnet restore
 ```
 
-**run:**
+**လုပ်ဆောင်ရန်:**
 ```bash
 dotnet run
 ```
 
-JavaScript ဗားရှင်းနှင့် တူညီသော output ပုံစံ - agent status message များ၊ streaming ဆောင်းပါးနှင့် editor ၏ ဆုံးဖြတ်ချက်များကို တွေ့နိုင်သည်။
+JavaScript ဗားရှင်းနှင့် တူညီသော output ပုံစံ - agent အခြေအနေစာတိုများ၊ stream လုပ်ထားသော ဆောင်းပါးနှင့် Editor ၏ ဆုံးဖြတ်ချက်။
 
 </details>
 
 ---
 
-### လေ့ကျင့်ခန်း ၂ - ကုဒ် ဖွဲ့စည်းပုံ ခြုံငုံကြည့်ရန်
+### လေ့ကျင့်ခန်း ၂ - Code ဖွဲ့စည်းပုံကို လေ့လာခြင်း
 
-ဘာသာစကားတိုင်းသည် တူညီသော လိုဂျစ်စစ် အစိတ်အပိုင်းများပါ၀င်သည်။ ဖွဲ့စည်းပုံများကို နှိုင်းယှဉ် ကြည့်ပါ-
+ဘာသာစကားတစ်မျိုးစီ၏ အကောင်အထည်ဖော်မှုတွင် တူညီသော ယုတ္တိပိုင်းဆိုင်ရာ အစိတ်အပိုင်းများ ပါဝင်သည်။ ဖွဲ့စည်းပုံများကို နှိုင်းယှဉ်ပါ -
 
 **Python** (`src/api/`):
 | ဖိုင် | ရည်ရွယ်ချက် |
 |------|---------|
-| `foundry_config.py` | Shared Foundry Local manager, model, client (4-အဆင့် initialization) |
-| `orchestrator.py` | Pipeline ကို စီမံခန့်ခွဲခြင်းနှင့် feedback loop |
-| `main.py` | FastAPI endpoints (`POST /api/article`) |
-| `agents/researcher/researcher.py` | LLM အခြေပြု သုတေသန၊ JSON output |
-| `agents/product/product.py` | LLM-generated query + keyword ရှာဖွေမှု |
-| `agents/writer/writer.py` | Streaming ဆောင်းပါး ထုတ်လုပ်မှု |
-| `agents/editor/editor.py` | JSON-based accept/revise ဆုံးဖြတ်ချက် |
+| `foundry_config.py` | မျှဝေသုံး Foundry Local manager၊ model နှင့် client |
+| `orchestrator.py` | တုံ့ပြန်ချက်လည်ပတ်မှုပါသော pipeline ညှိနှိုင်းဆောင်ရွက်မှု |
+| `main.py` | FastAPI endpoint များ (`POST /api/article`) |
+| `agents/researcher/researcher.py` | JSON output ပါဝင်သော LLM အခြေပြု သုတေသန |
+| `agents/product/product.py` | LLM ဖန်တီးထားသော query များ + keyword ရှာဖွေမှု |
+| `agents/writer/writer.py` | ဆောင်းပါးကို streaming ဖြင့် ဖန်တီးခြင်း |
+| `agents/editor/editor.py` | JSON အခြေပြု လက်ခံရန်/ပြင်ဆင်ရန် ဆုံးဖြတ်ချက် |
 
 **JavaScript** (`src/javascript/`):
 | ဖိုင် | ရည်ရွယ်ချက် |
 |------|---------|
-| `foundryConfig.mjs` | Shared Foundry Local config (4-အဆင့် init, progress bar ပါ) |
-| `main.mjs` | Orchestrator + CLI စတင်အချက် |
-| `researcher.mjs` | LLM အခြေပြု research agent |
-| `product.mjs` | LLM query ဒါနှင့် keyword ရှာဖွေမှု |
-| `writer.mjs` | Streaming ဆောင်းပါး ထုတ်လုပ်မှု (async generator) |
-| `editor.mjs` | JSON accept/revise ဆုံးဖြတ်ချက် |
-| `products.mjs` | ထုတ်ကုန် စာရင်းဒေတာ |
+| `foundryConfig.mjs` | မျှဝေသုံး Foundry Local configuration နှင့် ဒေါင်းလုဒ်အခြေအနေ |
+| `main.mjs` | Orchestrator + CLI စတင်ဝင်ပေါက် |
+| `researcher.mjs` | LLM အခြေပြု သုတေသန agent |
+| `product.mjs` | LLM query ဖန်တီးခြင်း + keyword ရှာဖွေမှု |
+| `writer.mjs` | ဆောင်းပါးကို streaming ဖြင့် ဖန်တီးခြင်း (async generator) |
+| `editor.mjs` | JSON လက်ခံရန်/ပြင်ဆင်ရန် ဆုံးဖြတ်ချက် |
+| `products.mjs` | Product catalog ဒေတာ |
 
 **C#** (`src/csharp/`):
 | ဖိုင် | ရည်ရွယ်ချက် |
 |------|---------|
-| `Program.cs` | ပြည့်စုံသော pipeline: မော်ဒယ် loading, agents, orchestrator, feedback loop |
-| `ZavaCreativeWriter.csproj` | .NET 9 project ရှိ Foundry Local နှင့် OpenAI ပက်ကေ့ဂျ်များ |
+| `Program.cs` | အပြည့်အစုံသော pipeline: model တင်ခြင်း၊ agent များ၊ orchestrator၊ တုံ့ပြန်ချက်လည်ပတ်မှု |
+| `ZavaCreativeWriter.csproj` | Foundry Local + OpenAI package များပါသော .NET 10 ပရောဂျက် |
 
-> **ဒီဇိုင်းမှတ်ချက်:** Python သည် agent တစ်ဦးစီကို ဖိုင်/ဖိုလ်ဒါ သီးခြား ဖွဲ့ထားသည် (အသိုင်းအဝိုင်းကြီးအတွက် သင့်တော်သည်)။ JavaScript သည် agent တဦးချင်း module တစ်ခုစီ အသုံးပြုသည် (အလတ်စား ပရောဂျက်များအတွက်ကောင်းသည်)။ C# သည် ဖိုင်တစ်ခုတည်းအတွင်း function များသီးခြားထားသည် (ကိုယ်ပိုင်မြင်ကွင်းများအတွက် ကောင်းသည်)။ ထုတ်လုပ်မှုတွင် သင့်အဖွဲ့၏ စံပြုလမ်းနှင့် ကိုက်ညီသော နည်းလမ်းကို ရွေးချယ်ပါ။
+> **ဒီဇိုင်းမှတ်ချက်:** Python သည် agent တစ်ခုစီကို သီးခြားဖိုင်တစ်ခုစီတွင် ခွဲထားသည်/လမ်းညွှန် (အဖွဲ့ကြီးများအတွက် သင့်တော်သည်)။ JavaScript သည် agent တစ်ခုစီအတွက် module တစ်ခုစီ သုံးသည် (အလတ်စား ပရောဂျက်များအတွက် သင့်တော်သည်)။ C# သည် local function များနှင့်အတူ အရာအားလုံးကို ဖိုင်တစ်ခုတည်းတွင် ထည့်ထားသည် (ကိုယ်တိုင်ပါဝင်ပြီး သီးခြားသုံးနိုင်သော နမူနာများအတွက် သင့်တော်သည်)။ ထုတ်လုပ်ရေးတွင် သင့်အဖွဲ့၏ လုပ်ထုံးလုပ်နည်းနှင့် ကိုက်ညီသော ပုံစံကို ရွေးချယ်ပါ။
 
 ---
 
-### လေ့ကျင့်ခန်း ၃ - Shared Configuration ကို ခြုံငုံကြည့်ရန်
+### လေ့ကျင့်ခန်း ၃ - မျှဝေသုံး Configuration ကို ခြေရာခံခြင်း
 
-Pipeline ထဲရှိ agent များအားလုံးသည် Foundry Local model client တစ်ခုတည်းကို ပူးပေါင်းအသုံးပြုသည်။ ဘာသာစကားတစ်ခုချင်းစီတွင် ဘယ်လို အဆင့်ဆင့် ပြုလုပ်ထားသည်ကို လေ့လာပါ။
+Pipeline အတွင်းရှိ agent အားလုံးသည် Foundry Local model client တစ်ခုတည်းကို မျှဝေသုံးကြသည်။ ဘာသာစကားတစ်မျိုးစီတွင် ၎င်းကို မည်သို့တည်ဆောက်ထားသည်ကို လေ့လာပါ -
 
 <details>
 <summary><strong>🐍 Python - foundry_config.py</strong></summary>
 
 ```python
-from foundry_local import FoundryLocalManager
+import openai
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 MODEL_ALIAS = "phi-3.5-mini"
-
-# အဆင့် ၁: မန်နေဂျာကို ဖန်တီးပြီး Foundry Local စနစ်ကို စတင်ပါ
-manager = FoundryLocalManager()
-manager.start_service()
-
-# အဆင့် ၂: မော်ဒယ်ကို ရယူပြီးဖြစ်တဲ့အခြေအနေကို စစ်ဆေးပါ
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(MODEL_ALIAS)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if not is_cached:
-    manager.download_model(MODEL_ALIAS)
-
-# အဆင့် ၃: မော်ဒယ်ကို သိုလှောင်မှတ်ဉာဏ်ထဲသို့ ဖွင့်ပါ
-manager.load_model(MODEL_ALIAS)
-model_id = manager.get_model_info(MODEL_ALIAS).id
-
-# မျှဝေထားတဲ့ OpenAI ဧည့်သည်ကိုယ်စားလှယ်
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
+FoundryLocalManager.initialize(Configuration(app_name="zava-creative-writer"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model(MODEL_ALIAS)
+if model is None:
+    raise RuntimeError(f"Model not found in catalog: {MODEL_ALIAS}")
+if not model.is_cached:
+    model.download()
+model.load()
+manager.start_web_service()
+model_id = model.id
+client = openai.OpenAI(base_url=f"{manager.urls[0]}/v1", api_key="not-required")
 ```
 
-Agent များအားလုံး `from foundry_config import client, model_id` ကို import လုပ်သည်။
+ဤကောက်နုတ်ချက်တွင် alias ကို loaded model နှင့် local HTTP client အဖြစ် မည်သို့ပြောင်းလဲသည်ကို ပြထားသည်။ Agent အားလုံးက `client` နှင့် `model_id`ကို import လုပ်ကြသည်။ ဖိုင်အပြည့်အစုံတွင် setup မအောင်မြင်ခြင်းကို ကိုင်တွယ်ခြင်းနှင့် ပိတ်ချိန်တွင် client၊ service၊ model နှင့် manager ကို ပိတ်သိမ်းခြင်းတို့လည်း ပါဝင်သည်။
 
 </details>
 
@@ -223,11 +234,11 @@ Agent များအားလုံး `from foundry_config import client, mode
 import { FoundryLocalManager } from "foundry-local-sdk";
 import { OpenAI } from "openai";
 
-FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const MODEL_ALIAS = "phi-3.5-mini";
+const manager = FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
+manager.startWebService();
 
-// ကက်ရှ်စစ်→ဒေါင်းလုတ်→ဖတ်ပါ (SDK ပုံစံအသစ်)
+// Check cache → download → load (new SDK pattern)
 const catalog = manager.catalog;
 const model = await catalog.getModel(MODEL_ALIAS);
 if (!model.isCached) {
@@ -241,12 +252,12 @@ const modelId = model.id;
 export { client, modelId };
 ```
 
-Agent များအားလုံး `{ client, modelId } from "./foundryConfig.mjs"` ကို import လုပ်သည်။
+ဤကောက်နုတ်ချက်သည် service ကို စတင်ပြီး client ကို တည်ဆောက်မီ model ကို ပြင်ဆင်ပေးသည်။ Agent အားလုံးက `{ client, modelId } from "./foundryConfig.mjs"`.
 
 </details>
 
 <details>
-<summary><strong>💜 C# - Program.cs ထိပ်ပိုင်း</strong></summary>
+<summary><strong>💜 C# - Program.cs ၏ အစပိုင်း</strong></summary>
 
 ```csharp
 await FoundryLocalManager.CreateAsync(
@@ -256,6 +267,7 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+// The full sample discovers and, if needed, registers execution providers here.
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);
@@ -272,19 +284,19 @@ var chatClient = new OpenAIClient(key, new OpenAIClientOptions
 }).GetChatClient(catalogModel.Id);
 ```
 
-`chatClient` ကို agent များအားလုံး သို့ function တွင် ဖြတ်ပိုက်ပေးသည်။
+Agent function များသည် မျှဝေသုံး `chatClient` ကို တူညီသောဖိုင်အတွင်း အသုံးပြုကြသည်။ နမူနာအပြည့်အစုံတွင် hardware acceleration ကို ဖွင့်ပေးနိုင်သော runtime အစိတ်အပိုင်းများဖြစ်သည့် execution provider များကိုလည်း ရှာဖွေသတ်မှတ်သည်။
 
 </details>
 
-> **အဓိက pattern:** မော်ဒယ် loading လမ်းကြောင်း (စနစ်စတင် → cache စစ်ဆေး → ဒေါင်းလုပ် → load) သည် အသုံးပြုသူတွင် တိကျသော ရှေ့ဆက်ရေးမှတ်ကိုမြင်ရစေပြီး မော်ဒယ်ကို တစ်ကြိမ်သာ ဒေါင်းလုပ်လုပ်သည်မှာ Foundry Local application တွင် အကောင်းဆုံး လုပ်ထုံးလုပ်နည်းဖြစ်သည်။
+> **အဓိကပုံစံ:** Model တစ်ခုကို ရွေးချယ်ပါ၊ လိုအပ်ပါက ဒေါင်းလုဒ်လုပ်ပါ၊ ထို့နောက် request များ မပို့မီ တင်ပါ။ Python နမူနာသည် model တင်ပြီးနောက် ၎င်း၏ web service ကို စတင်သည်။ JavaScript နှင့် C# နမူနာများကမူ service ကို အရင်စတင်သည်။ အားလုံးသည် သတ်မှတ်ပေးထားသော service URL ကို အသုံးပြုသည်။
 
 ---
 
-### လေ့ကျင့်ခန်း ၄ - ပြန်လည်တုံ့ပြန်မှု Loop ကို နားလည်ရန်
+### လေ့ကျင့်ခန်း ၄ - တုံ့ပြန်ချက်လည်ပတ်မှုကို နားလည်ခြင်း
 
-Feedback loop သည် pipeline ကို "အတတ်ပညာရှင်" တစ်ခု ပြောင်းလဲသည်။ Editor သည် အလုပ်ကို ပြန်လည်ပြင်ဆင်ရန် ပို့နိုင်သည်။ ဤနည်းလမ်း ကို ခြုံငုံကြည့်ပါ။
+တုံ့ပြန်ချက်လည်ပတ်မှုကြောင့် ဤ pipeline သည် "စမတ်" ဖြစ်သည် - Editor သည် ပြင်ဆင်ရန်အတွက် အလုပ်ကို ပြန်ပို့နိုင်သည်။ ယုတ္တိကို ခြေရာခံပါ -
 
-```
+```text
 Orchestrator:
   1. researcher.research(topic, "No Feedback")    ← first pass
   2. product.findProducts(productContext)
@@ -300,84 +312,83 @@ Orchestrator:
 ```
 
 **စဉ်းစားရန် မေးခွန်းများ:**
-- ပြန်လည်လုပ်ဆောင်မှု အရေအတွက် ၂ ကြိမ် နားလည်ချက် ဘာကြောင့်ပါလဲ? မြှင့်မယ်ဆိုရင် ဘာဖြစ်မလဲ?
-- Researcher သည် `researchFeedback` ကို၊ Writer သည် `editorFeedback` ကို ရရှိနေရခြင်းဘယ်ကြောင့်လဲ?
-- Editor ဟာ အမြဲ "revise" ဆိုပါက ဘာဖြစ်မလဲ?
+- ပြန်ကြိုးစားမှု ကန့်သတ်ချက်ကို ၂ ဟု အဘယ်ကြောင့် သတ်မှတ်ထားသနည်း။ တိုးမြှင့်လျှင် ဘာဖြစ်မည်နည်း။
+- Researcher က ဘာကြောင့် ရရှိသနည်း `researchFeedback` သို့သော် Writer က ဘာကြောင့် ရရှိသနည်း `editorFeedback`?
+- Editor က အမြဲတမ်း "ပြင်ဆင်ရန်" ဟု ပြောပါက ဘာဖြစ်မည်နည်း။
 
 ---
 
-### လေ့ကျင့်ခန်း ၅ - Agent တစ်ခု ပြင်ဆင်ရန်
+### လေ့ကျင့်ခန်း ၅ - Agent တစ်ခုကို ပြင်ဆင်ခြင်း
 
-Agent တစ်ဦး၏ conduct (လေ့လာမှု) ကို ပြောင်းလဲ၍ pipeline တွင် အကျိုးသက်ရောက်မှုကို တွေ့ကြပါ။
+Agent တစ်ခု၏ အပြုအမူကို ပြောင်းလဲပြီး pipeline အပေါ် မည်သို့သက်ရောက်သည်ကို လေ့လာကြည့်ပါ -
 
-| ပြင်ဆင်မှု | မည်သည်ကို ပြောင်းလဲမည်လဲ |
+| ပြုပြင်မွမ်းမံမှု | ပြောင်းလဲရန် |
 |-------------|----------------|
-| **ကျင့်သား ပြင်းထန်သော editor** | Editor ၏ system prompt ကို အမြဲပြင်ဆင်ရန် တောင်းဆိုမှုတစ်ခု ပြောင်းသည် |
-| **ဆောင်းပါး ရှည်လျားခြင်း** | Writer ၏ prompt မှ "800-1000 စာလုံး" သို့ "1500-2000 စာလုံး" ပြောင်းလဲသည် |
-| **ထုတ်ကုန်အသစ်များ** | ထုတ်ကုန်စာရင်းတွင် ထုတ်ကုန်အသစ် ထည့်သွင်းခြင်း သို့မဟုတ် ပြင်ဆင်ခြင်း |
-| **သုတေသန ခေါင်းစဉ်အသစ်** | မူလ `researchContext` ကို အခြား ခေါင်းစဉ်သို့ ပြောင်းလဲခြင်း |
-| **JSON အားသာ researcher** | Researcher သည် item ၃-၅ မဟုတ်ဘဲ ၁၀ ခု ပြန်ပေးရန် ပြောင်းလဲခြင်း |
+| **ပိုမိုတင်းကျပ်သော Editor** | အနည်းဆုံး တစ်ကြိမ် ပြင်ဆင်ရန် အမြဲတမ်းတောင်းဆိုစေဖို့ Editor ၏ system prompt ကို ပြောင်းပါ |
+| **ပိုရှည်သော ဆောင်းပါးများ** | Writer ၏ prompt ကို "စကားလုံး ၈၀၀-၁၀၀၀" မှ "စကားလုံး ၁၅၀၀-၂၀၀၀" သို့ ပြောင်းပါ |
+| **မတူညီသော product များ** | Product catalog တွင် product များ ထည့်ပါ သို့မဟုတ် ပြင်ဆင်ပါ |
+| **သုတေသန ခေါင်းစဉ်အသစ်** | မူလသတ်မှတ်ထားသော `researchContext` ကို အခြားအကြောင်းအရာတစ်ခုသို့ ပြောင်းပါ |
+| **JSON သာထုတ်ပေးသော Researcher** | Researcher ကို ၃-၅ ခုအစား အချက် ၁၀ ခု ပြန်ပေးစေပါ |
 
-> **အကြံပြုချက်:** ဘာသာစကားသုံးခုစလုံး တူညီသော ဖွဲ့စည်းပုံ ကို သုံးသည် ဆိုသဖြင့် သင့်အား ပိုပြီး လွယ်ကူသော ဘာသာစကားတြင် ပြင်ဆင်မှု လုပ်နိုင်ပါသည်။
+> **အကြံပြုချက်:** ဘာသာစကားသုံးမျိုးစလုံးတွင် တူညီသောဖွဲ့စည်းပုံကို အကောင်အထည်ဖော်ထားသောကြောင့် သင်ပိုမိုကျွမ်းကျင်သော ဘာသာစကားဖြင့် တူညီသည့် ပြုပြင်မွမ်းမံမှုကို ပြုလုပ်နိုင်သည်။
 
 ---
 
-### လေ့ကျင့်ခန်း ၆ - Agent ပဉ္စမ့ ထည့်သွင်းရန်
+### လေ့ကျင့်ခန်း ၆ - ပဉ္စမမြောက် Agent ထည့်ခြင်း
 
-Pipeline ကို agent အသစ်ဖြင့် တိုးချဲ့ပါ။ အကြံများအနည်းငယ် -
+Pipeline ကို agent အသစ်တစ်ခုဖြင့် တိုးချဲ့ပါ။ စိတ်ကူးအချို့ -
 
-| Agent | Pipeline တွင် ဘယ်နေရာရှိသလဲ | ရည်ရွယ်ချက် |
+| Agent | Pipeline အတွင်း နေရာ | ရည်ရွယ်ချက် |
 |-------|-------------------|---------|
-| **Fact-Checker** | Writer နောက်, Editor မတိုင်မီ | သုတေသနဒေတာနှင့် အတည်ပြုချက် စစ်‌ဆေးခြင်း |
-| **SEO Optimiser** | Editor လက်ခံပြီးနောက် | meta description, keywords, slug ထည့်သွင်းခြင်း |
-| **Illustrator** | Editor လက်ခံပြီးနောက် | ဆောင်းပါးအတွက် ပုံဖော်ခြင်း prompt များ ထုတ်ပေးခြင်း |
-| **Translator** | Editor လက်ခံပြီးနောက် | ဆောင်းပါးကို အခြား ဘာသာစကားသို့ ဘာသာပြန်ခြင်း |
+| **အချက်အလက်စစ်ဆေးသူ** | Writer ပြီးနောက်၊ Editor မတိုင်မီ | သုတေသနဒေတာနှင့် နှိုင်းယှဉ်၍ အဆိုအမိန့်များကို အတည်ပြုပါ |
+| **SEO ပိုမိုကောင်းမွန်အောင်ပြုလုပ်သူ** | Editor လက်ခံပြီးနောက် | Meta description၊ keyword နှင့် slug ထည့်ပါ |
+| **သရုပ်ဖော်သူ** | Editor လက်ခံပြီးနောက် | ဆောင်းပါးအတွက် ပုံဖန်တီးရန် prompt များ ထုတ်ပေးပါ |
+| **ဘာသာပြန်သူ** | Editor လက်ခံပြီးနောက် | ဆောင်းပါးကို အခြားဘာသာစကားသို့ ဘာသာပြန်ပါ |
 
 **အဆင့်များ:**
-1. Agent ၏ system prompt ကိုရေးသားပါ
-2. Agent function ကို ဖန်တီးပါ (သင့်ဘာသာစကား အတိုင်း ရှိ pattern နှင့် ကိုက်ညီစေရန်)
-3. ဤ function ကို orchestrator အတွင်း မှန်ကန်သောနေရာတွင် ထည့်ပါ
-4. အသစ်ဖြစ်စေသော agent ၏ ပုံထွက်/မှတ်တမ်းများကို update ပြုလုပ်ပါ
+1. Agent ၏ system prompt ကို ရေးပါ
+2. Agent function ကို ဖန်တီးပါ (သင့်ဘာသာစကားရှိ လက်ရှိပုံစံနှင့် ကိုက်ညီအောင်)
+3. သင့်တော်သောနေရာတွင် orchestrator ထဲသို့ ထည့်ပါ
+4. Output/အသစ်ထည့်ထားသော agent ၏ ပါဝင်မှုကို ပြသရန် မှတ်တမ်းတင်ခြင်းကို အပ်ဒိတ်လုပ်ပါ
 
 ---
 
-## Foundry Local နှင့် Agent Framework များ အတူတကွ စီးပွားခြင်း
+## Foundry Local နှင့် Agent များ အတူတကွ အလုပ်လုပ်ပုံ
 
-ဤ application သည် Foundry Local ဖြင့် multi-agent system များ ဖွဲ့စည်းရာတွင် ဖော်ပြထားသည့် အကြံပြု pattern တစ်ခု ဖြစ်ပါသည် -
+ဤအက်ပလီကေးရှင်းသည် အထူးပြု agent များ ဖန်တီးရန် ပုံမှန် chat ခေါ်ဆိုမှုများနှင့် သတ်မှတ်ထားသော prompt များကို အသုံးပြုသည်။ Orchestration ကို အက်ပလီကေးရှင်းအတွင်း ရေးသားထားပြီး agent framework တစ်ခုက ပံ့ပိုးပေးထားခြင်း မဟုတ်ပါ -
 
 | အလွှာ | အစိတ်အပိုင်း | အခန်းကဏ္ဍ |
-|-------|-------------|-------------|
-| **Runtime** | Foundry Local | မော်ဒယ်ကို ဒေသန္တရ ဒေါင်းလုပ်၊ စီမံခန့်ခွဲမှုနှင့် ဝန်ဆောင်မှု |
-| **Client** | OpenAI SDK | ဒေသန္တရ endpoint သို့ chat completion များ ပို့ပေးခြင်း |
-| **Agent** | system prompt + chat call | အထူးပြု လုပ်ဆောင်မှုများ စနစ်တကျ အညွှန်းပေးခြင်း |
-| **Orchestrator** | pipeline စီမံခန့်ခွဲခြင်း | ဒေတာ လည်ပတ်မှု၊ အဆင့်လိုက် အသွားအလာနှင့် feedback loop များ စီမံခြင်း |
-| **Framework** | Microsoft Agent Framework | `ChatAgent` abstraction နှင့် pattern များ အတွက် ထောက်ပံ့မှု |
+|-------|-----------|------|
+| **Runtime** | Foundry Local | Model ကို local တွင် ဒေါင်းလုဒ်လုပ်၊ စီမံခန့်ခွဲပြီး ဝန်ဆောင်မှုပေးသည် |
+| **Client** | OpenAI SDK | Local endpoint သို့ chat completion များ ပို့သည် |
+| **Agent** | System prompt + chat ခေါ်ဆိုမှု | သတ်မှတ်ထားသော ညွှန်ကြားချက်များဖြင့် အထူးပြုအပြုအမူကို ဖန်တီးသည် |
+| **Orchestrator** | Pipeline ညှိနှိုင်းသူ | ဒေတာစီးဆင်းမှု၊ အစီအစဉ်နှင့် တုံ့ပြန်ချက်လည်ပတ်မှုများကို စီမံခန့်ခွဲသည် |
 
-အဓိကအတွေး: **Foundry Local သည် မိုးလေဝသ cloud backend ကို လဲလှယ်ထားသော်လည်း application ဖွဲ့စည်းပုံ မပြောင်းလဲဘဲ ကောင်းမွန်စွာ လုပ်ဆောင်နိုင်သည်။** cloud-hosted မော်ဒယ်များနှင့် အတူ အသုံးပြုသော agent စနစ်၊ orchestration နည်းလမ်းများ နှင့် structured hand-offs များသည် အတူတကွ local မော်ဒယ်များနဲ့ တူညီစွာ လုပ်ဆောင်နိုင်သည် — client ကို Azure endpoint အစား local endpoint သို့သာ ညွှန်ပြပေးရုံဖြစ်သည်။
+အဓိကသိမြင်ချက်မှာ တူညီသော အထွေထွေ orchestration အယူအဆများကို local endpoint နှင့်လည်း အသုံးပြုနိုင်ခြင်းဖြစ်သည်။ Model စွမ်းရည်၊ output အရည်အသွေးနှင့် ပံ့ပိုးသော API များသည် cloud service နှင့် ကွဲပြားနိုင်သည်။ Framework ကို အခြေခံသည့် သီးခြားနည်းလမ်းအတွက် [Microsoft Agent Framework နှင့် Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 ---
 
-## အဓိက သတ်မှတ်ချက်များ
+## အဓိက မှတ်သားရန်အချက်များ
 
-| သဘောတရား | သင်မှာယူထားသည် |
+| အယူအဆ | သင်လေ့လာခဲ့သည့်အရာ |
 |---------|-----------------|
-| ထုတ်လုပ်မှု ဖွဲ့စည်းပုံ | Shared config နှင့် သီးခြား agent များဖြင့် multi-agent app ဖွဲ့စည်းနည်း |
-| ၄-အဆင့် မော်ဒယ် loading | အသုံးပြုသူမြင်နိုင်သော progress ဖြင့် Foundry Local ကို စတင်ခြင်း လုပ်ထုံးလုပ်နည်း |
-| Agent အထူးပြုခြင်း | ၄ ဦးရှိ agent တစ်ဦးစီမှာ အညွှန်းပြုချက်နှင့် output ပုံစံ သီးခြားရှိခြင်း |
-| Streaming ထုတ်လုပ်မှု | Writer က token များကို အချိန်နှင့်တပြိုင်နက် ထုတ်ပေးခြင်းဖြင့် ပြန်ပြောဆိုမှု စနစ်မြန်ဆန်စေရန် |
-| ပြန်လည်တုံ့ပြန်မှု loops | Editor ထံမှ retry များဖြင့် လူထိတွေ့မှုမပြုဘဲ output အရည်အသွေး မြှင့်တင်ခြင်း |
-| ဘာသာစကားထပ်ဖြစ်စေရေး pattern | Python, JavaScript နှင့် C# တို့တွင်တူညီသော ဖွဲ့စည်းပုံများအလုပ်လုပ်နိုင်ခြင်း |
-| ဒေသန္တရ = ထုတ်လုပ်မှုအဆင်သင့် | Foundry Local သည် cloud တင်ထားသော OpenAI-လိုအပ်ချက် API ကို ဒေသန္တရ နှင့် ဝန်ဆောင်မှုပေးသည် |
+| အက်ပလီကေးရှင်းဖွဲ့စည်းပုံ | မျှဝေသုံး configuration နှင့် သီးခြား agent များပါသော multi-agent နမူနာကို မည်သို့ဖွဲ့စည်းရမည် |
+| Model ပြင်ဆင်ခြင်း | Model တစ်ခုကို မည်သို့ရွေးချယ်၊ cache လုပ်၊ တင်ပြီး ချိတ်ဆက်ရမည် |
+| Agent အထူးပြုမှု | Agent ၄ ခုစီတွင် သတ်မှတ်ထားသော ညွှန်ကြားချက်များနှင့် သီးခြား output ပုံစံတစ်ခုစီ ရှိသည် |
+| Streaming ဖြင့် ဖန်တီးခြင်း | Writer သည် token များကို အချိန်နှင့်တပြေးညီ ထုတ်ပေး၍ တုံ့ပြန်မှုမြန်သော UI များကို ဖန်တီးနိုင်သည် |
+| တုံ့ပြန်ချက်လည်ပတ်မှုများ | Editor က ဦးဆောင်သော ပြန်ကြိုးစားမှုက ပြင်ဆင်ချက်များ တောင်းဆိုနိုင်သော်လည်း output ကို ပြန်လည်စစ်ဆေးရန် လိုအပ်နေဆဲဖြစ်သည် |
+| ဘာသာစကားအနှံ့ အသုံးပြုနိုင်သော ပုံစံများ | တူညီသောဖွဲ့စည်းပုံကို Python၊ JavaScript နှင့် C တို့တွင် အသုံးပြုနိုင်သည်# |
+| Local API | Foundry Local သည် local inference အတွက် OpenAI နှင့် ကိုက်ညီသော endpoint ကို ပံ့ပိုးပေးသည် |
 
 ---
 
 ## နောက်တစ်ဆင့်
 
-Agent များအတွက် ရိုးရာ အကဲခတ်သတ်မှတ်ချက်များ၊ စည်းကမ်းပေါ်လာချက်များ နှင့် LLM-as-judge ဆွေးနွေးမှု များအတွက် စနစ်တကျ အကဲဖြတ်ရေး framework တည်ဆောက်ရန် [အပိုင်း ၈: Evaluation-Led Development](part8-evaluation-led-development.md) သို့ ဆက်လက်သွားပါ။
+ဆက်လက်သွားရန် [အပိုင်း ၈: အကဲဖြတ်မှုဦးဆောင်သော ဖွံ့ဖြိုးတိုးတက်မှု](part8-evaluation-led-development.md) သင်၏ agent များအတွက် golden dataset များ၊ စည်းမျဉ်းအခြေပြု စစ်ဆေးမှုများနှင့် LLM-as-judge အမှတ်ပေးမှုကို အသုံးပြု၍ စနစ်တကျ အကဲဖြတ်မှု framework တစ်ခု တည်ဆောက်ရန်။
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**သတိပေးချက်**  
-ဤစာရွက်စာတမ်းကို AI ဘာသာပြန်ဝန်ဆောင်မှု [Co-op Translator](https://github.com/Azure/co-op-translator) အသုံးပြု၍ ဘာသာပြန်ထားပါသည်။ တိကျမှုအတွက် ကြိုးစားသည်ဖြစ်သော်လည်း အလိုအလျောက်ဘာသာပြန်မှုတွင် အမှားများ သို့မဟုတ် မှားယွင်းမှုများ ပါဝင်နိုင်ကြောင်း သတိပြုပါရန် မေတ္တာရပ်ခံအပ်ပါသည်။ မူလစာရွက်စာတမ်းကို ရင်းမြစ်ဘာသာစကားဖြင့် သရုပ်မှန်အဆင့်အတန်းအဖြစ် တွက်ချက်သင့်ပါသည်။ အရေးကြီးသတင်းအချက်အလက်များအတွက် လူ့ဘာသာပြန် ဝန်ဆောင်မှုကို အကြံပြုပါသည်။ ဤဘာသာပြန်မှုကို အသုံးပြုမှုကြောင့် ဖြစ်ပေါ်နိုင်သော နားမလည်မှုများ သို့မဟုတ် မှားယွင်းချက်များအတွက် ကျွန်ုပ်တို့ တာဝန်မရှိပါ။
+**ပြောကြားချက်**
+ဤစာတမ်းကို AI ဘာသာပြန်ဝန်ဆောင်မှု [Co-op Translator](https://github.com/Azure/co-op-translator) အသုံးပြု၍ ဘာသာပြန်ထားပါသည်။ ကျွန်ုပ်တို့သည် တိကျမှန်ကန်မှုအတွက် ကြိုးပမ်းနေသော်လည်း၊ စက်ကိရိယာဘာသာပြန်ခြင်းများတွင် အမှားများ သို့မဟုတ် မှားယွင်းချက်များ ပါဝင်နိုင်ကြောင်း သတိပြုပါရန် လိုအပ်ပါသည်။ မူလစာတမ်းကို မူရင်းဘာသာဖြင့်သာ ယုံကြည်စိတ်ချရသော အချက်အလက်အဖြစ် သတ်မှတ်သင့်သည်။ အရေးကြီးသည့် သတင်းအချက်အလက်များအတွက် ပရော်ဖက်ရှင်နယ် လူသားဘာသာပြန်သူဝန်ဆောင်မှုကို အကြံပြုပါသည်။ ဤဘာသာပြန်ချက်ကို အသုံးပြုခြင်းမှ ဖြစ်ပေါ်လာသော နားလည်မှုကွာခြားမှုများ သို့မဟုတ် မမှန်ကန်သော အသုံးပြုမှုများအတွက် ကျွန်ုပ်တို့ တာဝန်မခံပါ။
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

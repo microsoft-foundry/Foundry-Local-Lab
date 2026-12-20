@@ -1,98 +1,100 @@
-# သိရှိထားသောပြဿနာများ — Foundry Local Workshop
+# သိရှိထားသော ပြဿနာများ — Foundry Local Workshop
 
-Windows တွင် Snapdragon X Elite (ARM64) စက်ပစ္စည်းဖြင့် Foundry Local SDK v0.9.0, CLI v0.8.117 နှင့် .NET SDK 10.0 ကိုအသုံးပြုကာ workshop ကိုတည်ဆောက်ပြီးစမ်းသပ်စဉ်တွေ့ရှိထားသောပြဿနာများ။
+ဤ workshop ကို တည်ဆောက်စမ်းသပ်စဉ် တွေ့ရှိခဲ့သော ပြဿနာများ၊ **Snapdragon X Elite (ARM64)** စက်ပစ္စည်းတွင် Windows ဖြင့် အသုံးပြုထားပြီး Foundry Local SDK v0.9.0၊ CLI v0.8.117 နှင့် .NET SDK 10.0 တို့ကို အသုံးပြုထားသည်။
 
-> **နောက်ဆုံးအတည်ပြုထားသောရက်စွဲ:** 2026-03-11
+> **နောက်ဆုံး ဟာ့ဒ်ဝဲအတည်ပြုစစ်ဆေးမှု:** 2026-03-11။ ဤအစီရင်ခံချက်များသည် အောက်တွင်ဖော်ပြထားသော ဗားရှင်းများနှင့်သာ သက်ဆိုင်ပြီး လက်ရှိ SDK နှင့် မဖြစ်မနေ သက်ဆိုင်သည်ဟု မဆိုလိုပါ။ SDK ပြောင်းရွှေ့ပြီးနောက် Snapdragon ဟာ့ဒ်ဝဲတွင် ပြန်လည်အတည်မပြုရသေးပါ။ လက်ရှိ JavaScript နမူနာများတွင် SDK 2.5.0 ကို အသုံးပြုထားသည်။
+
+Windows တွင် `.\validate-npu-workaround.ps1` ကို repository ၏ root မှ run လုပ်၍# နမူနာများကို တည်ဆောက်ပြီး စမ်းသပ်ပါ။ နမူနာများသည် model များကို ဒေါင်းလုဒ်လုပ်နိုင်သည်။ ဤ script သည် NPU နှင့်သက်ဆိုင်သော log ညွှန်းကိန်းများကို မှတ်တမ်းတင်သော်လည်း၊ ထိုညွှန်းကိန်းများတစ်ခုတည်းဖြင့် inference ကို မည်သည့်ဟာ့ဒ်ဝဲက လုပ်ဆောင်ခဲ့သည်ကို သက်သေမပြနိုင်ပါ။
 
 ---
 
-## 1. Snapdragon X Elite CPU ကို ONNX Runtime မှ မသိရှိခြင်း
+## 1. ONNX Runtime က Snapdragon X Elite CPU ကို မသိရှိခြင်း
 
-**အခြေအနေ:** ဖွင့်ထားသည်  
-**ထိခိုက်မှုအဆင့်:** ထိခိုက်မှုမရှိသောသတိပေးချက်  
-**အပိုင်း:** ONNX Runtime / cpuinfo  
-**ပြန်လည်ထုတ်လုပ်မှု:** Snapdragon X Elite ပစ္စည်းပေါ်၌ Foundry Local service မည်သည့်အချိန်မဆို ဆောင်ရွက်သည်။
+**အခြေအနေ:** ယခင် upstream အစီရင်ခံချက် [microsoft/Foundry-Local#492](https://github.com/microsoft/Foundry-Local/issues/492) ပိတ်သိမ်းခဲ့သည်။ လက်ရှိအပြုအမူကို ပြန်လည်အတည်မပြုရသေးပါ
+**ပြင်းထန်မှု:** သတိပေးချက် (လုပ်ဆောင်မှုကို မတားဆီးသော)
+**အစိတ်အပိုင်း:** ONNX Runtime / cpuinfo
+**ယခင်က ပြန်လည်ဖြစ်ပွားစေသည့် အခြေအနေ:** စမ်းသပ်ထားသော Snapdragon X Elite စက်တွင် Foundry Local service ကို စတင်တိုင်း
 
-Foundry Local service တစ်ခုစတင်တိုင်း သတိပေးချက် နှစ်ချက် ထွက်ပေါ်လာသည်-
+ယခင် SDK ဖြင့် Foundry Local service ကို စတင်တိုင်း သတိပေးချက် နှစ်ခု ထွက်ပေါ်ခဲ့သည်-
 
 ```
 Error in cpuinfo: Unknown chip model name 'Snapdragon(R) X Elite - X1E78100 - Qualcomm(R) Oryon(TM) CPU'.
 Please add new Windows on Arm SoC/chip support to arm/windows/init.c!
 onnxruntime cpuid_info warning: Unknown CPU vendor. cpuinfo_vendor value: 0
 ```
-  
-**ထိခိုက်မှု:** သတိပေးချက်များမှာ အလှဆင်ခြင်းသာဖြစ်ပြီး ခန့်မှန်းချက်မှန်ကန်စွာလုပ်ဆောင်နေသည်။ သို့သော် run များတိုင်း တွေ့ရခြင်းကြောင့် workshop ပါဝင်သူများကို ရှင်းလင်းပေးရန်လိုအပ်သည်။ ONNX Runtime cpuinfo စာကြည့်လက်ကူကို Qualcomm Oryon CPU core များသိရှိနိုင်ရန် အပ်ဒိတ် လုပ်ရန်လိုအပ်သည်။
 
-**မျှော်မှန်းထားချက်:** Snapdragon X Elite ကို error-level မက်ဆေ့ခ်် မပေးပဲ ARM64 CPU အနေဖြင့် သုံးနိုင်ပါစေ။
+**ယခင်က ဖြစ်ပေါ်ခဲ့သော သက်ရောက်မှု:** သတိပေးချက်များ ရှိနေသော်လည်း inference အလုပ်လုပ်ခဲ့သည်။ လက်ရှိ SDK နှင့် စက်ပစ္စည်းပေါင်းစပ်မှုကို မစမ်းသပ်ရသေးပါ။
+
+**မျှော်မှန်းထားသော ရလဒ်:** Snapdragon X Elite ကို ပံ့ပိုးထားသော ARM64 CPU အဖြစ် အသိအမှတ်ပြုသင့်ပြီး error အဆင့်ရှိသော စာတိုများ မထုတ်သင့်ပါ။
 
 ---
 
-## 2. SingleAgent NullReferenceException ပထမတစ်ကြိမ် run ခေါ်သည့်အခါ
+## 2. ပထမအကြိမ်လုပ်ဆောင်ရာတွင် SingleAgent NullReferenceException ဖြစ်ခြင်း
 
-**အခြေအနေ:** ဖွင့်ထား (တခါတလေ)  
-**ထိခိုက်မှုအဆင့်:** အရေးပေါ် (ကုန်ကျမှု)  
-**အပိုင်း:** Foundry Local C# SDK + Microsoft Agent Framework  
-**ပြန်လည်ထုတ်လုပ်မှု:** `dotnet run agent` ခေါ်ပါက မော်ဒယ် load ပြီး ချက်ချင်း crash ဖြစ်သည်။
+**အခြေအနေ:** ယခင် upstream အစီရင်ခံချက် [microsoft/Foundry-Local#496](https://github.com/microsoft/Foundry-Local/issues/496) ပိတ်သိမ်းခဲ့သည်။ လက်ရှိအပြုအမူကို ပြန်လည်အတည်မပြုရသေးပါ
+**ပြင်းထန်မှု:** အရေးကြီး (ပျက်ကျခြင်း)
+**အစိတ်အပိုင်း:** Foundry Local C# SDK + Microsoft Agent Framework
+**ယခင်က ပြန်လည်ဖြစ်ပွားစေသည့် အခြေအနေ:** အောက်တွင်ဖော်ပြထားသော ဗားရှင်းများတွင် `dotnet run agent` model ကို load လုပ်ပြီးချင်း ပျက်ကျခဲ့သည်။
 
 ```
 System.NullReferenceException: Object reference not set to an instance of an object.
    at Examples.SingleAgent.RunAsync() in SingleAgent.cs:line 37
 ```
-  
-**သဘောတရား:** line 37 တွင် `model.IsCachedAsync(default)` ကိုခေါ်သည်။ agent ရဲ့ ပထမ run တွင် fresh `foundry service stop` ပြီးနောက် crash ဖြစ်ခဲ့သည်။ နောက်ပိုင်းတွင် အတူတူ code ဖြင့် run များအောင်မြင်ခဲ့သည်။
 
-**ထိခိုက်မှု:** အခါအားလျော်စွာဖြစ်သည်။ SDK service initialization သို့မဟုတ် catalog query တွင် race condition ဖြစ်နိုင်သည်။ `GetModelAsync()` ခေါ်ဆိုမှုသည် service ပြီးစီးမှ မဖြစ်မီ ပြန်ကျော်မှု ဖြစ်နိုင်သည်။
+**နောက်ခံအချက်အလက်:** ယခင်ဗားရှင်းတွင် line 37 သည် `model.IsCachedAsync(default)`ကို ခေါ်ခဲ့သည်။ service ကို ရပ်တန့်ပြီးနောက် ပထမအကြိမ်လုပ်ဆောင်ရာတွင် ပျက်ကျခဲ့သည်။ တူညီသော code ဖြင့် နောက်ပိုင်းလုပ်ဆောင်မှုများ အောင်မြင်ခဲ့သည်။ နမူနာနှင့် CLI command များကို နောက်ပိုင်းတွင် ပြောင်းလဲထားပြီး လက်ရှိဗားရှင်းကို ဟာ့ဒ်ဝဲတွင် အတည်ပြုရန် လိုအပ်နေဆဲဖြစ်သည်။
 
-**မျှော်မှန်းထားချက်:** `GetModelAsync()` သည် service ပြီးစီးမှ စောင့်ဆိုင်းပေးပါမည်၊ သို့မဟုတ် service အဆင်မပြေသေးလျှင် error message တိကျသောအရာ ပြန်ပေးရမည်။
+**သက်ရောက်မှု:** အခါအားလျော်စွာသာ ဖြစ်ပွားသည် — SDK ၏ service စတင်ပြင်ဆင်မှု သို့မဟုတ် catalog query တွင် race condition ရှိနိုင်ကြောင်း ညွှန်ပြသည်။ `GetModelAsync()` ခေါ်ဆိုမှုသည် service အပြည့်အဝ အသင့်ဖြစ်မီ ပြန်လာနိုင်သည်။
+
+**မျှော်မှန်းထားသော ရလဒ်:** `GetModelAsync()` service အသင့်ဖြစ်သည်အထိ စောင့်ဆိုင်းသင့်သည်၊ သို့မဟုတ် service စတင်ပြင်ဆင်မှု မပြီးသေးပါက ရှင်းလင်းသော error message ကို ပြန်ပေးသင့်သည်။
 
 ---
 
-## 3. C# SDK တွင် RuntimeIdentifier ကို ပေါ်လွင်စွာဖော်ပြရန် လိုအပ်သည်
+## 3. C# SDK တွင် RuntimeIdentifier ကို အတိအလင်း သတ်မှတ်ရန် လိုအပ်ခြင်း
 
-**အခြေအနေ:** ဖွင့်ထား — [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497) တွင် လိုက်လံဖြေရှင်း中  
-**ထိခိုက်မှုအဆင့်:** စာတမ်းရေးရာ လွတ်ဟပ်မှု  
-**အပိုင်း:** `Microsoft.AI.Foundry.Local` NuGet package  
-**ပြန်လည်ထုတ်လုပ်မှု:** `.csproj` အတွင်း `<RuntimeIdentifier>` မပါသော .NET 8+ ပရောဂျက်တစ်ခု ဖန်တီးခြင်း
+**အခြေအနေ:** ယခင် upstream အစီရင်ခံချက် [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497) ပိတ်သိမ်းခဲ့သည်။ Windows x64 တွင် SDK 2.5.0 အသုံးပြုထားသော နမူနာမိတ္တူတစ်ခုသည် RID ကို အတိအလင်းမသတ်မှတ်ဘဲ တည်ဆောက်နိုင်ပြီး cache ထဲရှိ model ဖြင့် chat ကို လုပ်ဆောင်နိုင်ခဲ့သည်။ ARM64 နှင့် macOS ကို အတည်မပြုရသေးပါ။
+**ပြင်းထန်မှု:** စာရွက်စာတမ်းဆိုင်ရာ ကွက်လပ်
+**အစိတ်အပိုင်း:** `Microsoft.AI.Foundry.Local` NuGet package
+**ယခင်က ပြန်လည်ဖြစ်ပွားစေသည့် အခြေအနေ:** မပါဝင်သော .NET 8+ project တစ်ခုကို ဖန်တီးပါ `<RuntimeIdentifier>` အတွင်းတွင် `.csproj`
 
-Build မအောင်မြင်ပါ။
+တည်ဆောက်မှု မအောင်မြင်ဘဲ အောက်ပါစာတို ပေါ်လာသည်-
 
 ```
 NETSDK1047: Assets file doesn't have a target for 'net8.0/win-arm64'.
 ```
-  
-**အကြောင်းရင်းအဓိက:** RID လိုအပ်ချက်သည် မျှော်မှန်းထားသည်။ SDK မှ native binaries (P/Invoke ဖြင့် `Microsoft.AI.Foundry.Local.Core` နှင့် ONNX Runtime) ထုတ်ပေးသောကြောင့်, .NET မှ platform-specific library ကို resolution လုပ်ရမည်။
 
-MS Learn တွင် စာတမ်းထဲ ( [How to use native chat completions](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp) ) run များသုံးနည်းမှာ -
+**ယခင်နောက်ခံအချက်အလက်:** ယခင် SDK တွင် native binary များ ပါဝင်ပြီး platform အလိုက် သီးခြား asset များကို ဖြေရှင်းရန် လိုအပ်ခဲ့သည်။ အထက်ပါ Windows x64 စမ်းသပ်မှုက အခြား platform များ သို့မဟုတ် အခြား SDK ဗားရှင်းများတွင်လည်း အလားတူ ဖြေရှင်းနည်း လိုအပ်ကြောင်း မသက်သေပြပါ။
+
+ဤအကြောင်းကို MS Learn တွင် မှတ်တမ်းတင်ထားသည် ([Native chat completions ကို အသုံးပြုပုံ](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp))အဲဒီနေရာရှိ run လုပ်ရန် ညွှန်ကြားချက်များတွင် အောက်ပါအတိုင်း ပြထားသည်-
 
 ```bash
 dotnet run -r:win-x64
 dotnet run -r:win-arm64
 ```
-  
-သို့သော် အသုံးပြုသူများသည် `-r` flag ကို တစ်ချိန်ချိန် လုံးမှတ်ရန်လိုအပ်ပြီး မမေ့သင့်ပါ။
 
-**နှိုင်းယှဉ်နည်း:** `.csproj` တွင် auto-detect fallback ထည့်သွင်းပြီး `dotnet run` သည် flag မလိုပဲ အလုပ်လုပ်စေမည်။
+သို့သော် အသုံးပြုသူများသည် `-r` အလံကို အကြိမ်တိုင်း မှတ်ထားရမည်ဖြစ်ပြီး မေ့လွယ်သည်။
+
+**ဖြေရှင်းနည်း:** အလိုအလျောက်ရှာဖွေသည့် fallback တစ်ခုကို သင့် `.csproj` ထဲသို့ ထည့်ပေးပါ၊ သို့မှသာ `dotnet run` မည်သည့်အလံမှ မလိုဘဲ အလုပ်လုပ်မည်-
 
 ```xml
 <PropertyGroup Condition="'$(RuntimeIdentifier)'==''">
   <RuntimeIdentifier>$(NETCoreSdkRuntimeIdentifier)</RuntimeIdentifier>
 </PropertyGroup>
 ```
-  
-`$(NETCoreSdkRuntimeIdentifier)` သည် host စက်၏ RID ကို အလိုအလျောက်ပြန်ဖြေရှင်းသော MSBuild property တစ်ခုဖြစ်သည်။ SDK ၏ မိမိစမ်းသပ်ပရောဂျက်များမှာ ဒီနည်းကိုပုံမှန်အသုံးပြုသည်။ `-r` flag ကိုထည့်သွင်းခြင်းကိုလည်း ကြိုဆိုသည်။
 
-> **မှတ်ချက်:** workshop `.csproj` တွင် fallback ကိုထည့်သွင်းပြီး platform များအပေါ် သက်ဆိုင်ရာ `dotnet run` အလုပ်လုပ်ပါသည်။
+`$(NETCoreSdkRuntimeIdentifier)` သည် host စက်၏ RID ကို အလိုအလျောက် သတ်မှတ်ပေးသော MSBuild ၏ ပါဝင်ပြီးသား property တစ်ခုဖြစ်သည်။ SDK ၏ ကိုယ်ပိုင် စမ်းသပ်ရေး project များတွင်လည်း ဤပုံစံကို အသုံးပြုပြီးဖြစ်သည်။ အတိအလင်း သတ်မှတ်ထားသော `-r` အလံများကို ပေးထားပါက လက်ခံအသုံးပြုမည်ဖြစ်သည်။
 
-**မျှော်မှန်းထားချက်:** MS Learn စာတမ်း၏ `.csproj` template တွင် အလိုအလျောက်ခွဲခြင်းကဏ္ဍပါသင့်၍ အသုံးပြုသူများက `-r` flag ကို မဖောက်မသိမှတ်ရန်ဖြစ်စေပါ။
+> **မှတ်ချက်:** ဤ workshop `.csproj` တွင် ဤ fallback ပါဝင်သဖြင့် `dotnet run` မည်သည့် platform တွင်မဆို ချက်ချင်း အလုပ်လုပ်နိုင်သည်။
+
+**မျှော်မှန်းထားသော ရလဒ်:** MS Learn docs ရှိ `.csproj` template တွင် ဤအလိုအလျောက်ရှာဖွေသည့်ပုံစံ ပါဝင်သင့်ပြီး အသုံးပြုသူများသည် `-r` အလံကို မှတ်ထားရန် မလိုအပ်သင့်ပါ။
 
 ---
 
-## 4. JavaScript Whisper — အသံမှတ်တမ်းကို အကျဉ်း/Binary ထုတ်လွှင့်ခြင်းဖြစ်နေသည်
+## 4. JavaScript Whisper — အသံမှ စာသားပြောင်းလဲမှုတွင် ဗလာ/Binary Output ပြန်ရခြင်း
 
-**အခြေအနေ:** ဖွင့်ထား (regression — အစပျိုးမှ နောက်ပိုင်းပိုဆိုးလာသည်)  
-**ထိခိုက်မှုအဆင့်:** အရေးကြီး  
-**အပိုင်း:** JavaScript Whisper အကောင်အထည် (`foundry-local-whisper.mjs`) / `model.createAudioClient()`  
-**ပြန်လည်ထုတ်လုပ်မှု:** `node foundry-local-whisper.mjs` run ပြုလုပ်ပါက အသံဖိုင်များအားလုံးသည် အကျဉ်း သို့မဟုတ် binary output အဖြစ် ထုတ်ပြန်သည်။ အသံစာသားတွေအစား မထုတ်ပေး။
+**အခြေအနေ:** ယခင်က ဗလာဖြစ်သော/binary output ကို JavaScript SDK 1.2.4 နှင့် cache လုပ်ထားသော `whisper-tiny`ဖြင့် Windows x64 တွင် ပြန်မဖြစ်ပွားခဲ့ပါ။ အခြား WAV ဖိုင်တိုတစ်ခုမှ မှတ်သားမှုအမှားအချို့ပါသော စာသားကို ထုတ်ပေးခဲ့ပြီး 23.4 စက္ကန့်ကြာ အသံဖိုင်အတွက် ကြာချိန်ကို သုညဟု ဖော်ပြခဲ့သည်။ SDK 2.5.0 ဖြင့် ဖိုင်တိုကို စစ်ဆေးရာတွင်လည်း စာသားရရှိခဲ့သော်လည်း ထုတ်ကုန်အမည်များကို မှားယွင်းမှတ်သားပြီး ကြာချိန်ကို မပေးခဲ့ပါ။ မူလသမိုင်းဝင်ဖိုင်ကို အတည်မပြုရသေးပါ။ `AudioSession` ပြင်းထန်မှု
+**အဓိက:** အစိတ်အပိုင်း
+**JavaScript Whisper အကောင်အထည်ဖော်မှု:** ယခင်က ပြန်လည်ဖြစ်ပွားစေသည့် အခြေအနေ (`foundry-local-whisper.mjs`) / `AudioSession`
+**JavaScript SDK v0.9.x တွင်:** သည် `node foundry-local-whisper.mjs` စာသားမှတ်တမ်းအစား ဗလာ သို့မဟုတ် binary output ကို ပြန်ပေးခဲ့သည်။
 
 ```
 ============================================================
@@ -101,80 +103,50 @@ File: zava-product-description.wav
 �
 (1.2s)
 ```
-  
-အစပိုင်းတွင် ငါးကြိမ်အနက် ပင် ၅ ကြိမ် အကျဉ်းထွက်သော်လည်း၊ v0.9.x မှ စ၍ ဖိုင်ငါးခုစလုံး \ufffd တစ်ဘိုက်သာ ထုတ်ပြန်သည်။ OpenAI SDK အသုံးပြု Python Whisper ကို ဖိုင်တူတူမှန်ကန်စွာ စာသားရရှိသည်။
 
-**မျှော်မှန်းထားချက်:** `createAudioClient()` သည် Python/C# အသုံးပြုမှုများနှင့် ကိုက်ညီသော စာသား မှတ်တမ်း ထုတ်ပေးရပါမည်။
+မူလက ပဉ္စမမြောက် အသံဖိုင်တစ်ခုတည်းသာ ဗလာဖြစ်ခဲ့သည်။ v0.9.x မှစ၍ ဖိုင် 5 ခုစလုံးသည် ကူးပြောင်းစာသားအစား byte တစ်ခုတည်းကို ပြန်ပေးခဲ့သည် (`\ufffd`) နောက်ပိုင်း x64 စမ်းသပ်မှုတွင် `zava-customer-inquiry.wav` သည် အစားထိုးအက္ခရာများ မပါသော ဗလာမဟုတ်သည့် မှတ်တမ်းကို ထုတ်ပေးခဲ့သော်လည်း ထုတ်ကုန်အမည်များကို မှားယွင်းမှတ်သားခဲ့သည်။ သမိုင်းဝင် `zava-product-description.wav` ကို လက်ရှိ fixture များတွင် မထည့်သွင်းထားပါ။
+
+**မျှော်မှန်းထားသော ရလဒ်:** `AudioSession` အသုံးဝင်သော စာသားမှတ်တမ်းကို ပြန်ပေးသင့်သည်။ အမည်များနှင့် အခြားအသေးစိတ်အချက်အလက်များကို အသံဖိုင်နှင့် နှိုင်းယှဉ်ပါ။ မော်ဒယ်နှင့် အသံလမ်းကြောင်းအလိုက် တိကျမှု ကွဲပြားနိုင်သည်။
 
 ---
 
-## 5. C# SDK သည် net8.0 ဟူသော Target တစ်ခုသာ ပါဝင်ပြီး Official .NET 9 သို့မဟုတ် .NET 10 Target မပါဝင်
+## 5. ယခင် C# SDK 0.9.0 Target Framework
 
-**အခြေအနေ:** ဖွင့်ထား  
-**ထိခိုက်မှုအဆင့်:** စာတမ်းရေးရာ လွတ်ဟပ်မှု  
-**အပိုင်း:** `Microsoft.AI.Foundry.Local` NuGet package v0.9.0  
-**ထည့်သွင်းရေးနည်း:** `dotnet add package Microsoft.AI.Foundry.Local`
+**အခြေအနေ:** ယခင် SDK 0.9.0 တွင် တွေ့ရှိချက်၊ ဆက်စပ် upstream အစီရင်ခံချက် [microsoft/Foundry-Local#499](https://github.com/microsoft/Foundry-Local/issues/499) ပိတ်သိမ်းခဲ့သည်
+**ပြင်းထန်မှု:** စာရွက်စာတမ်းဆိုင်ရာ ကွက်လပ်
+**အစိတ်အပိုင်း:** `Microsoft.AI.Foundry.Local` NuGet package v0.9.0
+**တပ်ဆင်ရန် command:** `dotnet add package Microsoft.AI.Foundry.Local`
 
-NuGet package သည် target framework တစ်ခုတည်းသာပါရှိသည်-
+NuGet package တွင် target framework တစ်ခုတည်းသာ ပါဝင်သည်-
 
 ```
 lib/
   net8.0/
     Microsoft.AI.Foundry.Local.dll
 ```
-  
-`net9.0` သို့မဟုတ် `net10.0` TFM မပါဝင်ပါ။ အဲဒီနေရာမှာ အတူတူဖြစ်သော `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) package မှာ `net8.0`, `net9.0`, `net10.0`, `net472` နှင့် `netstandard2.0` ပါဝင်သည်။
+
+မပါဝင်ပါ `net9.0` သို့မဟုတ် `net10.0` TFM ကို ထည့်သွင်းထားခြင်းမရှိပါ။ နှိုင်းယှဉ်ကြည့်လျှင် တွဲဖက် package `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) တွင် ပါဝင်သည် `net8.0`, `net9.0`, `net10.0`, `net472`နှင့် `netstandard2.0`.
 
 ### ကိုက်ညီမှု စမ်းသပ်ခြင်း
 
-| Target Framework | Build | Run | မှတ်ချက်  |
-|-----------------|-------|-----|---------|
-| net8.0 | ✅ | ✅ | တရားဝင်ထောက်ခံသည် |
-| net9.0 | ✅ | ✅ | forward-compat ဖြင့် build — workshop sample များတွင် အသုံးပြုသည် |
-| net10.0 | ✅ | ✅ | .NET 10.0.3 runtime ဖြင့် forward-compat build နှင့် run ဝါးသည် |
+| Target Framework | တည်ဆောက်မှု | လုပ်ဆောင်မှု | မှတ်ချက်များ |
+|-----------------|-------|-----|-------|
+| net8.0 | ✅ | ✅ | တရားဝင် ပံ့ပိုးထားသည် |
+| net9.0 | ✅ | ✅ | နောက်ပြန်လိုက်ဖက်မှုမှတစ်ဆင့် တည်ဆောက်နိုင်သည် — workshop နမူနာများတွင် အသုံးပြုထားသည် |
+| net10.0 | ✅ | ✅ | .NET 10.0.3 runtime ၏ နောက်ပြန်လိုက်ဖက်မှုမှတစ်ဆင့် တည်ဆောက်၍ လုပ်ဆောင်နိုင်သည် |
 
-net8.0 assembly သည် .NET ၏ forward-compatibility mechanism ဖြင့် နောက်ဆုံး runtime များ၌ load ရနိုင်ပြီး build အောင်မြင်သည်။ ထိုသို့ဖြစ်ခြင်းသည် SDK team မှ မမွမ်းမံခဲ့သော၊ စမ်းသပ်ချက်မလုပ်ခဲ့သေးပါ။
+net8.0 assembly သည် .NET ၏ နောက်ပြန်လိုက်ဖက်မှု ယန္တရားမှတစ်ဆင့် ပိုသစ်သော runtime များတွင် load လုပ်နိုင်သဖြင့် တည်ဆောက်မှု အောင်မြင်သည်။ သို့သော် ဤအချက်ကို မှတ်တမ်းတင်ထားခြင်းမရှိသလို SDK အဖွဲ့ကလည်း မစမ်းသပ်ရသေးပါ။
 
-### မည်သို့လေး lock များ net9.0 ကို ရွေးချယ်သနည်း
-
-1. **.NET 9 သည် အဆင့်မြင့် stable release ဖြစ်သည်** — workshop ပါဝင်သူများ အများစု ထည့်ထားလိမ့်မည်  
-2. **Forward compatibility အလုပ်လုပ်သည်** — net8.0 assembly သည် .NET 9 runtime အပေါ်တွင် ကျဆင်းမှုမရှိ run နိုင်သည်  
-3. **.NET 10 (preview/RC)** သည် workshop နှင့် မလိုက်ဖက်သော အထူးအသစ်ဖြစ်နေသည်
-
-**မျှော်မှန်းထားချက်:** နောက်ထပ် SDK များတွင် `net9.0` နှင့် `net10.0` TFMs ကို `net8.0` နှင့်အတူ ထည့်သွင်း သုံးစွဲသူများအား နောက်ဆုံး runtime များသုံးစွဲခြင်းအတွက် အတည်ပြုထောက်ခံမှု ပေးသင့်သည်။
-
----
-
-## 6. JavaScript ChatClient Streaming မှာ Async Iterator မဟုတ်ဘဲ Callback ကို သုံးသည်
-
-**အခြေအနေ:** ဖွင့်ထား  
-**ထိခိုက်မှုအဆင့်:** စာတမ်းရေးရာ လွတ်ဟပ်မှု  
-**အပိုင်း:** `foundry-local-sdk` JavaScript v0.9.x — `ChatClient.completeStreamingChat()`
-
-`model.createChatClient()` မှ ပြန်လာသော `ChatClient` တွင် `completeStreamingChat()` method ရှိသော်လည်း **callback ပုံစံ** သာသုံးပြီး async iterable မဟုတ်ပါ။
-
-```javascript
-// ❌ ဒါဟာ လည်ပတ်မှာ မဟုတ်ပါ — "stream သည် async iterable မဟုတ်ပါ" ဆိုပြီး error ပစ်တယ်
-for await (const chunk of chatClient.completeStreamingChat(messages)) { ... }
-
-// ✅ မှန်ကန်တဲ့ နမူနာ — callback ကို ပေးပို့ပါ
-await chatClient.completeStreamingChat(messages, (chunk) => {
-  process.stdout.write(chunk.choices?.[0]?.delta?.content ?? "");
-});
-```
-  
-**ထိခိုက်မှု:** OpenAI SDK ၏ async iteration ပုံစံ (`for await`) ကို သိသူများအတွက် အမှားများစွာဖြစ်ပေါ်နိုင်သည်။ Callback သည် function ဖြစ်ရမည်၊ မဟုတ်လျှင် SDK က "Callback must be a valid function." error ပေးပါသည်။
-
-**မျှော်မှန်းထားချက်:** SDK မှာ callback ပိုင်းပုံစံကို စာတမ်းများတွင် ဖော်ပြပေးရမည်။ ထို့အပြင် OpenAI SDK နှင့် ကိုက်ညီစေရန် async iterable ပုံစံကိုလည်း ထောက်ပံ့သင့်သည်။
+တပ်ဆင်ထားသော SDK 2.5.0 package တွင် `net8.0`, `net9.0` နှင့် `netstandard2.0` assembly များ ပါဝင်သည်။ ဤ workshop ကို .NET 10 အတွက် ရည်ရွယ်ထားသည်။ project သုံးခုစလုံးကို Windows x64 တွင် အောင်မြင်စွာ တည်ဆောက်ခဲ့သော်လည်း ယခင် ARM64 စက်တွင် လက်ရှိ runtime အပြုအမူကို ပြန်လည်အတည်မပြုရသေးပါ။ ဇယားတွင် ယခင်စမ်းသပ်မှုများကိုသာ မှတ်တမ်းတင်ထားသည်။
 
 ---
 
 ## ပတ်ဝန်းကျင် အသေးစိတ်
 
-| အပိုင်း | ဗားရှင်း |
+| အစိတ်အပိုင်း | ဗားရှင်း |
 |-----------|---------|
 | OS | Windows 11 ARM64 |
-| ပစ္စည်းပစ္စယောက် | Snapdragon X Elite (X1E78100) |
+| ဟာ့ဒ်ဝဲ | Snapdragon X Elite (X1E78100) |
 | Foundry Local CLI | 0.8.117 |
 | Foundry Local SDK (C#) | 0.9.0 |
 | Microsoft.Agents.AI.OpenAI | 1.0.0-rc3 |
@@ -188,6 +160,6 @@ await chatClient.completeStreamingChat(messages, (chunk) => {
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**သတိပေးချက်**:
-ဤစာတမ်းကို AI ဘာသာပြန်ဝန်ဆောင်မှု [Co-op Translator](https://github.com/Azure/co-op-translator) အသုံးပြု၍ ဘာသာပြန်ထားပါသည်။ ကျွန်ုပ်တို့သည်တိကျမှုကိုကြိုးပမ်းပါသော်လည်း အလိုအလျောက်ဘာသာပြန်မှုတွင် အမှားများ သို့မဟုတ် မှားယွင်းမှုများ ပါဝင်နိုင်ကြောင်း ကျေးဇူးပြု၍သတိပြုပါ။ တိုင်းရင်းဘာသာဖြင့် ရေးသားထားသည့် မူရင်းစာတမ်းကို တရားဝင်ရင်းမြစ်အဖြစ်ယူဆရန် လိုအပ်ပါသည်။ အရေးကြီးသော အချက်အလက်များအတွက် သက်ဆိုင်ရာ ပရော်ဖက်ရှင်နယ် လူ့ဘာသာပြန်အား အသုံးပြုရန် အကြံပြုပါသည်။ ဤဘာသာပြန်ချက် အသုံးပြုခြင်းကြောင့် ဖြစ်ပေါ်လာနိုင်သည့် နားမလည်မှုများ သို့မဟုတ် မှားယွင်းဖော်ပြချက်များအတွက် ကျွန်ုပ်တို့အနေဖြင့် တာဝန်မထားရှိပါ။
+**ပြောကြားချက်**
+ဤစာတမ်းကို AI ဘာသာပြန်ဝန်ဆောင်မှု [Co-op Translator](https://github.com/Azure/co-op-translator) အသုံးပြု၍ ဘာသာပြန်ထားပါသည်။ ကျွန်ုပ်တို့သည် တိကျမှန်ကန်မှုအတွက် ကြိုးပမ်းနေသော်လည်း၊ စက်ကိရိယာဘာသာပြန်ခြင်းများတွင် အမှားများ သို့မဟုတ် မှားယွင်းချက်များ ပါဝင်နိုင်ကြောင်း သတိပြုပါရန် လိုအပ်ပါသည်။ မူလစာတမ်းကို မူရင်းဘာသာဖြင့်သာ ယုံကြည်စိတ်ချရသော အချက်အလက်အဖြစ် သတ်မှတ်သင့်သည်။ အရေးကြီးသည့် သတင်းအချက်အလက်များအတွက် ပရော်ဖက်ရှင်နယ် လူသားဘာသာပြန်သူဝန်ဆောင်မှုကို အကြံပြုပါသည်။ ဤဘာသာပြန်ချက်ကို အသုံးပြုခြင်းမှ ဖြစ်ပေါ်လာသော နားလည်မှုကွာခြားမှုများ သို့မဟုတ် မမှန်ကန်သော အသုံးပြုမှုများအတွက် ကျွန်ုပ်တို့ တာဝန်မခံပါ။
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -2,22 +2,22 @@
   <img src="https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg" alt="Foundry Local" width="280" />
 </p>
 
-# Foundry Local Workshop - စက်ပေါ်တွင် AI အက်ပလီကေးရှင်းများ တည်ဆောက်ခြင်း
+# Foundry Local Workshop - စက်ပေါ်တွင် AI အက်ပ်များ တည်ဆောက်ခြင်း
 
-သင့်ရဲ့ကိုယ်ပိုင်ကွန်ပျူတာပေါ်မှာ ဘာသာစကားမော်ဒယ်တွေကို အသုံးပြုပြီး [Foundry Local](https://foundrylocal.ai) နဲ့ [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) ကို အသုံးပြု၍ တိုက်ရိုက် မဟာသင်တန်း။
+ကိုယ်ပိုင်ကွန်ပျူတာပေါ်တွင် ဘာသာစကားမော်ဒယ်များကို အသုံးပြုပြီး ဉာဏ်ရည်မြင့်အက်ပ်များ တည်ဆောက်ရန် လက်တွေ့လုပ်ဆောင်ရသော workshop [Foundry Local](https://foundrylocal.ai) နှင့် [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
 
-> **Foundry Local ဆိုသည်မှာ?** Foundry Local သည် ရိုးရှင်းပေါ့ပါးသော ရန်တဆိုင်ညီကွန်ပျူတာဖြစ်ပြီး သင့်ဟာ့ဒ်ဝဲပေါ် လုံးဝမော်ဒယ်များကို ဒေါင်းလုဒ်၊ စီမံခန့်ခွဲ နှင့် စီမံပေးနိုင်သည်။ ၎င်းသည် **OpenAI သင့်တော်သော API** တစ်ခုကို ထုတ်ဖော်ပေးထားပြီး OpenAI နဲ့ အညီစကားပြောနိုင်သည့် မည်သည့်ကိရိယာ သို့မဟုတ် SDK မှမဆို ချိတ်ဆက်နိုင်သည် - မလိုအပ်သော မိုးလုံလေလုံအကောင့် မလိုပါ။
+> **Foundry Local ဆိုတာဘာလဲ?** Foundry Local သည် သင့်စက်ပစ္စည်းပေါ်တွင်သာ ဘာသာစကားမော်ဒယ်များကို ဒေါင်းလုဒ်လုပ်ခြင်း၊ စီမံခန့်ခွဲခြင်းနှင့် ဝန်ဆောင်မှုပေးခြင်းတို့ကို လုပ်ဆောင်နိုင်သည့် ပေါ့ပါးသော runtime တစ်ခုဖြစ်သည်။ ၎င်းတွင် **OpenAI နှင့် ကိုက်ညီသော API** ပါဝင်သောကြောင့် OpenAI ကို အသုံးပြုနိုင်သည့် မည်သည့်ကိရိယာ သို့မဟုတ် SDK မဆို cloud အကောင့်မလိုဘဲ ချိတ်ဆက်နိုင်သည်။
 
-### 🌐 ဘာသာစကား မျိုးစုံ ထောက်ခံမှု
+### 🌐 ဘာသာစကားအများအပြား ပံ့ပိုးမှု
 
-#### GitHub Action မှတဆင့် ထောက်ခံသည် (အလိုအလျောက် သက်ဆိုင်ရာနောက်ဆုံးပေါ်အနေဖြင့်)
+#### GitHub Action မှတစ်ဆင့် ပံ့ပိုးထားသည် (အလိုအလျောက်ဖြစ်ပြီး အမြဲနောက်ဆုံးပေါ်)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabic](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgarian](../bg/README.md) | [Burmese (Myanmar)](./README.md) | [Chinese (Simplified)](../zh-CN/README.md) | [Chinese (Traditional, Hong Kong)](../zh-HK/README.md) | [Chinese (Traditional, Macau)](../zh-MO/README.md) | [Chinese (Traditional, Taiwan)](../zh-TW/README.md) | [Croatian](../hr/README.md) | [Czech](../cs/README.md) | [Danish](../da/README.md) | [Dutch](../nl/README.md) | [Estonian](../et/README.md) | [Finnish](../fi/README.md) | [French](../fr/README.md) | [German](../de/README.md) | [Greek](../el/README.md) | [Hebrew](../he/README.md) | [Hindi](../hi/README.md) | [Hungarian](../hu/README.md) | [Indonesian](../id/README.md) | [Italian](../it/README.md) | [Japanese](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korean](../ko/README.md) | [Lithuanian](../lt/README.md) | [Malay](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian Pidgin](../pcm/README.md) | [Norwegian](../no/README.md) | [Persian (Farsi)](../fa/README.md) | [Polish](../pl/README.md) | [Portuguese (Brazil)](../pt-BR/README.md) | [Portuguese (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romanian](../ro/README.md) | [Russian](../ru/README.md) | [Serbian (Cyrillic)](../sr/README.md) | [Slovak](../sk/README.md) | [Slovenian](../sl/README.md) | [Spanish](../es/README.md) | [Swahili](../sw/README.md) | [Swedish](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkish](../tr/README.md) | [Ukrainian](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamese](../vi/README.md)
+[အာရဗီ](../ar/README.md) | [ဘင်္ဂါလီ](../bn/README.md) | [ဘူဂေးရီးယား](../bg/README.md) | [မြန်မာဘာသာ (မြန်မာ)](./README.md) | [တရုတ်ဘာသာ (ရိုးရှင်းသော)](../zh-CN/README.md) | [တရုတ်ဘာသာ (ရိုးရာ၊ ဟောင်ကောင်)](../zh-HK/README.md) | [တရုတ်ဘာသာ (ရိုးရာ၊ မကာအို)](../zh-MO/README.md) | [တရုတ်ဘာသာ (ရိုးရာ၊ ထိုင်ဝမ်)](../zh-TW/README.md) | [ခရိုအေးရှား](../hr/README.md) | [ချက်](../cs/README.md) | [ဒိန်းမတ်](../da/README.md) | [ဒတ်ခ်ျ](../nl/README.md) | [အက်စ်တိုးနီးယား](../et/README.md) | [ဖင်လန်](../fi/README.md) | [ပြင်သစ်](../fr/README.md) | [ဂျာမန်](../de/README.md) | [ဂရိ](../el/README.md) | [ဟီဘရူး](../he/README.md) | [ဟိန္ဒီ](../hi/README.md) | [ဟန်ဂေရီ](../hu/README.md) | [အင်ဒိုနီးရှား](../id/README.md) | [အီတလီ](../it/README.md) | [ဂျပန်](../ja/README.md) | [ကန်နာဒါ](../kn/README.md) | [ခမာ](../km/README.md) | [ကိုရီးယား](../ko/README.md) | [လစ်သူယေးနီးယား](../lt/README.md) | [မလေး](../ms/README.md) | [မလေးလမ်](../ml/README.md) | [မာရသီ](../mr/README.md) | [နီပေါ](../ne/README.md) | [နိုင်ဂျီးရီးယား ပစ်ဂျင်](../pcm/README.md) | [နော်ဝေ](../no/README.md) | [ပါရှန် (ဖာစီ)](../fa/README.md) | [ပိုလန်](../pl/README.md) | [ပေါ်တူဂီ (ဘရာဇီး)](../pt-BR/README.md) | [ပေါ်တူဂီ (ပေါ်တူဂီ)](../pt-PT/README.md) | [ပန်ဂျာဘီ (ဂုရ်မုခီ)](../pa/README.md) | [ရိုမေးနီးယား](../ro/README.md) | [ရုရှား](../ru/README.md) | [ဆားဘီးယား (စီရယ်လစ်)](../sr/README.md) | [စလိုဗက်](../sk/README.md) | [စလိုဗေးနီးယား](../sl/README.md) | [စပိန်](../es/README.md) | [ဆွာဟီလီ](../sw/README.md) | [ဆွီဒင်](../sv/README.md) | [တဂါလော့ (ဖိလစ်ပိုင်)](../tl/README.md) | [တမီးလ်](../ta/README.md) | [တယ်လူဂူ](../te/README.md) | [ထိုင်း](../th/README.md) | [တူရကီ](../tr/README.md) | [ယူကရိန်း](../uk/README.md) | [အူရဒူ](../ur/README.md) | [ဗီယက်နမ်](../vi/README.md)
 
-> **ဒေါင်းလုပ်ကိုယ်တိုင် clone လုပ်ချင်ပါသလား?**
+> **စက်တွင်းသို့ clone လုပ်လိုပါသလား?**
 >
-> ဒီ repository မှာ ဘာသာစကား ၅၀ ကျော် ဘာသာပြန်များပါဝင်ပြီး ဒေါင်းလုပ်ဖိုင်အရွယ်အစားကို အများအပြား တိုးမြှင့်ပေးသည်။ ဘာသာပြန်မပါဘဲ clone လုပ်ရန် sparse checkout ကို အသုံးပြုပါ:
+> ဤ repository တွင် ဘာသာစကားဘာသာပြန်ချက် ၅၀ ကျော် ပါဝင်သောကြောင့် ဒေါင်းလုဒ်အရွယ်အစား သိသိသာသာ တိုးလာသည်။ ဘာသာပြန်ချက်များမပါဘဲ clone လုပ်ရန် sparse checkout ကို အသုံးပြုပါ။
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -33,59 +33,59 @@
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> သင့်အတွက် မြန်ဆန်စွာ တတ်မြောက်မှုလုပ်ဆောင်နိုင်ရန် လိုအပ်သည့် အရာအားလုံးကို ဒီလိုရရှိမည်။
+> ဤနည်းဖြင့် ဒေါင်းလုဒ်လုပ်ချိန် ပိုမိုမြန်ဆန်စွာဖြင့် သင်တန်းပြီးမြောက်ရန် လိုအပ်သမျှကို ရရှိမည်ဖြစ်သည်။
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ---
 
-## သင်ယူမှုပန်းတိုင်များ
+## သင်ယူရမည့် ရည်မှန်းချက်များ
 
-ဒီ workshop အပြီးတွင် သင်မှာ အောက်ဖော်ပြပါ အတတ်ပညာများ ရယူထားမည်ဖြစ်သည်-
+ဤ workshop ပြီးဆုံးချိန်တွင် သင်သည် အောက်ပါတို့ကို လုပ်ဆောင်နိုင်မည်ဖြစ်သည်။
 
-| # | ပန်းတိုင် |
+| # | ရည်မှန်းချက် |
 |---|-----------|
-| 1 | Foundry Local ကို install ပြုလုပ်၍ CLI ဖြင့် မော်ဒယ်များ ကို စီမံခန့်ခွဲနိုင်ခြင်း |
-| 2 | Foundry Local SDK API ကိုကောင်းကောင်းအသုံးပြု၍ မော်ဒယ် စီမံခန့်ခွဲမှု လုပ်ငန်းစဉ်များကို သိရှိနိုင်ခြင်း |
-| 3 | Python ၊ JavaScript ၊ C# SDK များ အသုံးပြု၍ local inference server နှင့်ချိတ်ဆက်နိုင်ခြင်း |
-| 4 | သင့်ဒေတာအပေါ် အဖြေများ အခြေခံထား ကဲ့သို့သော Retrieval-Augmented Generation (RAG) pipeline တည်ဆောက်ခြင်း |
-| 5 | အမြဲတမ်း လမ်းညွှန်ချက်များ နှင့် ပုဂ္ဂိုလ်များ ပါဝင်သော AI Agents များ ဖန်တီးခြင်း |
-| 6 | မိတ်ဆက်တမ်း နှင့် ပြန်လည်ထည့်သွင်း Feedback လုပ်ငန်းစဉ်များပါဝင်သည့် multi-agent workflow များ စီမံခန့်ခွဲခြင်း |
-| 7 | ထုတ်လုပ်မှုအဆင့် capstone အက်ပလီကေးရှင်းဖြစ်သည့် Zava Creative Writer ကို လေ့လာမည် |
-| 8 | ရွေးချယ်သော dataset များ နှင့် LLM-as-judge အခြေခံ scoring ဖြင့် အကဲဖြတ်မှု framework များ တည်ဆောက်ခြင်း |
-| 9 | Whisper အသုံးပြု၍ audio ကို စက်ပေါ်မှာတင် စကားသံမှ စာသား ပြောင်းခြင်း |
-| 10 | ONNX Runtime GenAI နှင့် Foundry Local ကို အသုံးပြု၍ စိတ်ကြိုက် သို့မဟုတ် Hugging Face မော်ဒယ်များကို လုပ်ဆောင်ခြင်း |
-| 11 | ဒေသန်ဆိုင်ရာ မော်ဒယ်များမှ ဘယ်သူ့အကြံပြုချက်များကိုမဆို ပြင်ပ Function များ ခေါ်နိုင်အောင် ဖြေရှင်းခြင်း |
-| 12 | Zava Creative Writer အတွက် browser မှတစ်ဆင့် တိုက်ရိုက် streaming ပါဝင်သည့် UI တည်ဆောက်ခြင်း |
+| 1 | Foundry Local ကို ထည့်သွင်းပြီး CLI ဖြင့် မော်ဒယ်များကို စီမံခန့်ခွဲခြင်း |
+| 2 | ပရိုဂရမ်မှတစ်ဆင့် မော်ဒယ်များကို စီမံခန့်ခွဲရန် Foundry Local SDK API ကို ကျွမ်းကျင်စွာ အသုံးပြုခြင်း |
+| 3 | Python၊ JavaScript နှင့် C# SDK များကို အသုံးပြု၍ ဒေသတွင်း inference server သို့ ချိတ်ဆက်ခြင်း |
+| 4 | Retrieval-Augmented Generation (RAG) မိမိ၏ကိုယ်ပိုင်ဒေတာကို အခြေခံ၍ အဖြေများထုတ်ပေးသည့် pipeline တည်ဆောက်ခြင်း |
+| 5 | တည်မြဲသောညွှန်ကြားချက်များနှင့် ကိုယ်ပိုင်အခန်းကဏ္ဍများပါဝင်သည့် AI agent များ ဖန်တီးခြင်း |
+| 6 | တုံ့ပြန်ချက်အလှည့်အပြောင်းများပါသော agent အများအပြား၏ workflow များကို စီစဉ်လုပ်ဆောင်ခြင်း |
+| 7 | လုပ်ငန်းသုံးအဆင့် capstone အက်ပ်ဖြစ်သော Zava Creative Writer ကို လေ့လာခြင်း |
+| 8 | golden dataset များနှင့် LLM-as-judge အမှတ်ပေးစနစ်တို့ဖြင့် အကဲဖြတ်ရေး framework များ တည်ဆောက်ခြင်း |
+| 9 | Whisper ဖြင့် အသံကို စာသားပြောင်းခြင်း - Foundry Local SDK ကို အသုံးပြု၍ စက်ပေါ်တွင် စကားသံမှ စာသားသို့ ပြောင်းခြင်း |
+| 10 | ONNX Runtime GenAI နှင့် Foundry Local ကို အသုံးပြု၍ စိတ်ကြိုက် သို့မဟုတ် Hugging Face မော်ဒယ်များကို compile လုပ်ပြီး run ခြင်း |
+| 11 | tool-calling ပုံစံဖြင့် ဒေသတွင်းမော်ဒယ်များကို ပြင်ပ function များ ခေါ်သုံးနိုင်စေခြင်း |
+| 12 | အချိန်နှင့်တစ်ပြေးညီ streaming ပါဝင်သည့် Zava Creative Writer အတွက် browser အခြေပြု UI တည်ဆောက်ခြင်း |
 
 ---
 
-## လိုအပ်ချက်များ
+## ကြိုတင်လိုအပ်ချက်များ
 
 | လိုအပ်ချက် | အသေးစိတ် |
 |-------------|---------|
-| **Hardware** | 8 GB RAM အနည်းဆုံး (16 GB အကြံပြု)၊ AVX2 ထောက်ပံ့ CPU သို့မဟုတ် GPU တစ်ခု |
-| **OS** | Windows 10/11 (x64/ARM), Windows Server 2025, သို့မဟုတ် macOS 13 နှင့်အထက် |
-| **Foundry Local CLI** | Windows တွင် `winget install Microsoft.FoundryLocal` သို့မဟုတ် macOS တွင် `brew tap microsoft/foundrylocal && brew install foundrylocal` ဖြင့် ထည့်သွင်းနိုင်သည်။ အသေးစိတ် အတွက် [getting started guide](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) ဖတ်ပါ။ |
-| **ဘာသာစကား runtime** | **Python 3.9+** နှင့်/သို့မဟုတ် **.NET 9.0+** နှင့်/သို့မဟုတ် **Node.js 18+** |
-| **Git** | ဒီ repository ကို clone လုပ်ရန် အသုံးပြုသည် |
+| **ဟာ့ဒ်ဝဲ** | လိုအပ်ချက်များသည် မော်ဒယ်နှင့် လုပ်ဆောင်မှုပေးသူပေါ် မူတည်ကွဲပြားသည်။ ရွေးချယ်ထားသည့် မော်ဒယ်မျိုးကွဲအတွက် လုံလောက်သော memory နှင့် disk space ရှိစေပါ။ |
+| **OS** | Windows၊ Apple silicon ပါသော macOS သို့မဟုတ် ပံ့ပိုးထားသော Linux။ ကြည့်ရန် [ပံ့ပိုးထားသော ပလက်ဖောင်းများ](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
+| **Foundry Local CLI** | အောက်ပါအတိုင်း ထည့်သွင်းပါ `winget install Microsoft.FoundryLocal` (Windows) သို့မဟုတ် `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS)။ ကြည့်ရန် [CLI ကိုးကားလမ်းညွှန်](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) နှင့် [ထုတ်ဝေမှုများ](https://github.com/microsoft/Foundry-Local/releases) ထည့်သွင်းနည်း အသေးစိတ်အတွက်။ |
+| **ပရိုဂရမ်းမင်းဘာသာစကား runtime** | **Python 3.11–3.14**, **.NET 10 SDK**, သို့မဟုတ် **Node.js 22+**, သင်ရွေးချယ်ထားသော လမ်းကြောင်းပေါ် မူတည်၍ |
+| **Git** | ဤ repository ကို clone လုပ်ရန် |
 
 ---
 
-## စတင်လေ့လာခြင်း
+## စတင်အသုံးပြုခြင်း
 
 ```bash
-# ၁။ repository ကို မိတ္တူ ဆွဲပါ
-git clone https://github.com/microsoft-foundry/foundry-local-lab.git
-cd foundry-local-lab
+# 1. Clone the repository
+git clone https://github.com/microsoft-foundry/Foundry-Local-Lab.git
+cd Foundry-Local-Lab
 
-# ၂။ Foundry Local သေချာတက်နေကြောင်း စစ်ဆေးပါ
-foundry model list              # အသုံးပြုနိုင်သော မော်ဒယ်များစာရင်း
-foundry model run phi-3.5-mini  # အပြန်အလှန် စကားပြောဖွင့်ပါ
+# 2. Verify Foundry Local is installed
+foundry model list              # List available models
+foundry run phi-3.5-mini        # Start an interactive chat
 
-# ၃။ သင့်ဘာသာစကား လမ်းကြောင်းကို ရွေးပါ (အပြည့်အစုံအတွက် အပိုင်း ၂ လက်ပ်ကို ကြည့်ပါ)
+# 3. Choose your language track (see Part 2 lab for full setup)
 ```
 
-| ဘာသာစကား | ဦးစီးစတင်ရန် |
+| ဘာသာစကား | အမြန်စတင်ရန် |
 |----------|-------------|
 | **Python** | `cd python && pip install -r requirements.txt && python foundry-local.py` |
 | **C#** | `cd csharp && dotnet run` |
@@ -95,37 +95,37 @@ foundry model run phi-3.5-mini  # အပြန်အလှန် စကားပ
 
 ## Workshop အပိုင်းများ
 
-### အပိုင်း 1: Foundry Local ဖြင့် စတင်ခြင်း
+### အပိုင်း ၁: Foundry Local ကို စတင်အသုံးပြုခြင်း
 
-**လက်တွေ့လမ်းညွှန်:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
+**လက်တွေ့ခန်း လမ်းညွှန်:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
 
-- Foundry Local ဆိုတာ ဘာလဲ၊ ဘယ်လို အလုပ်လုပ်လဲ
-- Windows နှင့် macOS ပေါ်တွင် CLI ထည့်သွင်းခြင်း
-- မော်ဒယ်များကို စူးစမ်းလေ့လာခြင်း - စာရင်းပြုစုခြင်း၊ ဒေါင်းလုပ်လုပ်ခြင်း၊ စတင် အသုံးပြုခြင်း
-- မော်ဒယ် aliases များနှင့် dynamic ports များ ပြဿနာဖြေရှင်းနည်း
-
----
-
-### အပိုင်း 2: Foundry Local SDK အသေးစိတ် လေ့လာခြင်း
-
-**လက်တွေ့လမ်းညွှန်:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
-
-- SDK ကို CLI ထက် ဘာကြောင့် အသုံးပြုသင့်သနည်း
-- Python, JavaScript, C# အတွက် SDK API ပြည့်စုံ ရည်ညွှန်းချက်
-- ဝန်ဆောင်မှု စီမံခန့်ခွဲမှု၊ စာရင်းကြည့်ခြင်း၊ မော်ဒယ် အသက်တာစက်ဝန်း (ဒေါင်းလုပ်၊ ဖွင့်၊ ပိတ်)
-- မြန်ဆန်စတင်အသုံးပြုမှု နည်းလမ်းများ: Python constructor bootstrap, JavaScript `init()`, C# `CreateAsync()`
-- `FoundryModelInfo` မက်တာဒေတာ၊ aliases များနှင့် hardware အတွက် အသင့်တော်ဆုံး မော်ဒယ် ရွေးချယ်မှု
+- Foundry Local ဆိုတာဘာလဲ၊ မည်သို့အလုပ်လုပ်သလဲ
+- Windows နှင့် macOS တွင် CLI ထည့်သွင်းခြင်း
+- မော်ဒယ်များကို လေ့လာခြင်း - စာရင်းကြည့်ခြင်း၊ ဒေါင်းလုဒ်လုပ်ခြင်း၊ run ခြင်း
+- မော်ဒယ် alias များနှင့် ပြောင်းလဲနိုင်သော port များကို နားလည်ခြင်း
 
 ---
 
-### အပိုင်း 3: SDKs နှင့် APIs
+### အပိုင်း ၂: Foundry Local SDK ကို အသေးစိတ်လေ့လာခြင်း
 
-**လက်တွေ့လမ်းညွှန်:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
+**လက်တွေ့ခန်း လမ်းညွှန်:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
 
-- Python, JavaScript, C# မှ Foundry Local သို့ ချိတ်ဆက်သုံးခြင်း
-- Foundry Local SDK ကို အသုံးပြု၍ ဝန်ဆောင်မှု မန်နေဂျ်လုပ်ခြင်း
-- OpenAI သင့်တော်သော API မှတစ်ဆင့် streaming chat completions သုံးခြင်း
-- ဘာသာစကားတစ်ခုချင်းစီအတွက် SDK မက်သေါ် အသုံးပြုနည်း
+- အက်ပ်ဖန်တီးရာတွင် CLI အစား SDK ကို အသုံးပြုသင့်သည့် အကြောင်းရင်း
+- Python၊ JavaScript နှင့် C အတွက် လက်ရှိ SDK ပုံစံများ#
+- ဝန်ဆောင်မှုစီမံခန့်ခွဲမှု၊ catalog ကြည့်ရှုခြင်း၊ မော်ဒယ် lifecycle (ဒေါင်းလုဒ်လုပ်ခြင်း၊ တင်ခြင်း၊ ဖြုတ်ခြင်း)
+- အမြန်စတင်သည့် ပုံစံများ - Python `initialize()`, JavaScript `create()`, C# `CreateAsync()`
+- မော်ဒယ် metadata၊ alias များနှင့် ဟာ့ဒ်ဝဲပေါ်မူတည်သော မော်ဒယ်မျိုးကွဲ ရွေးချယ်မှု
+
+---
+
+### အပိုင်း ၃: SDK များနှင့် API များ
+
+**လက်တွေ့ခန်း လမ်းညွှန်:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
+
+- Python၊ JavaScript နှင့် C မှ Foundry Local သို့ ချိတ်ဆက်ခြင်း#
+- ဝန်ဆောင်မှုကို ပရိုဂရမ်မှတစ်ဆင့် စီမံရန် Foundry Local SDK ကို အသုံးပြုခြင်း
+- OpenAI နှင့် ကိုက်ညီသော API မှတစ်ဆင့် chat completion များကို streaming လုပ်ခြင်း
+- ဘာသာစကားတစ်ခုစီအတွက် SDK method ကိုးကားချက်
 
 **ကုဒ်နမူနာများ:**
 
@@ -137,15 +137,15 @@ foundry model run phi-3.5-mini  # အပြန်အလှန် စကားပ
 
 ---
 
-### အပိုင်း 4: Retrieval-Augmented Generation (RAG)
+### အပိုင်း ၄: Retrieval-Augmented Generation (RAG)
 
-**လက်တွေ့လမ်းညွှန်:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
+**လက်တွေ့ခန်း လမ်းညွှန်:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
 
-- RAG ဆိုတာ ဘာလဲ၊ ဘာကြောင့် အရေးကြီးသနည်း
-- မျှဝေမှု လေ့လာမှု အတွက် in-memory knowledge base တည်ဆောက်ခြင်း
-- Keyword-overlap retrieval နှင့် ရမှတ် ချမှတ်ခြင်း
-- တွန်းအားစနစ် ပရောမ့်များ ဖန်တီးခြင်း
-- စက်ပေါ်တွင် သင့်တော်သော RAG pipeline လုပ်ဆောင်ခြင်း
+- RAG ဆိုတာဘာလဲ၊ ဘာကြောင့် အရေးကြီးသလဲ
+- memory အတွင်းရှိ knowledge base တည်ဆောက်ခြင်း
+- အမှတ်ပေးစနစ်ပါသော keyword ထပ်တူညီမှုအခြေပြု ရှာဖွေထုတ်ယူခြင်း
+- အထောက်အထားအခြေပြု system prompt များ ပေါင်းစပ်ဖန်တီးခြင်း
+- စက်ပေါ်တွင် RAG pipeline အပြည့်အစုံကို run ခြင်း
 
 **ကုဒ်နမူနာများ:**
 
@@ -157,175 +157,176 @@ foundry model run phi-3.5-mini  # အပြန်အလှန် စကားပ
 
 ---
 
-### အပိုင်း 5: AI Agents ဖန်တီးခြင်း
+### အပိုင်း ၅: AI Agent များ တည်ဆောက်ခြင်း
 
-**လက်တွေ့လမ်းညွှန်:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
+**လက်တွေ့ခန်း လမ်းညွှန်:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
 
-- AI agent ဆိုသည်မှာ ဘာလဲ (raw LLM ခေါ်ဆိုမှုနှင့် နှိုင်းယှဉ်၍)
-- `ChatAgent` ပုံစံ နှင့် Microsoft Agent Framework
-- စနစ် လမ်းညွှန်ချက်များ၊ ပုဂ္ဂိုလ်ရေးများ၊ turn များစဉ်ဆက်ထပ် စကားပြောခြင်း
-- Agent များမှ စနစ်တကျ ထုတ်ပေးသော output (JSON)
-
-**ကုဒ်နမူနာများ:**
-
-| ဘာသာစကား | ဖိုင် | ဖော်ပြချက် |
-|----------|------|-------------|
-| Python | `python/foundry-local-with-agf.py` | Agent Framework ဖြင့် single agent |
-| C# | `csharp/SingleAgent.cs` | Single agent (ChatAgent ပုံစံ) |
-| JavaScript | `javascript/foundry-local-with-agent.mjs` | Single agent (ChatAgent ပုံစံ) |
-
----
-
-### အပိုင်း 6: Multi-Agent Workflows
-
-**လက်တွေ့လမ်းညွှန်:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
-
-- Multi-agent pipeline များ: Researcher → Writer → Editor
-- စဉ်ဆက်မပြတ် ညှိနှိုင်းမှု နှင့် feedback လုပ်ငန်းစဉ်များ
-- မျှဝေ Configuration နှင့် စနစ်တက်သည့် hand-offs များ
-- ဤအတိုင်း သင့်ကိုယ်ပိုင် multi-agent workflow ရေးဆွဲခြင်း
+- AI agent ဆိုတာဘာလဲ (ပုံမှန် LLM ခေါ်ဆိုမှုနှင့် နှိုင်းယှဉ်ခြင်း)
+- အသုံးပြုပုံ `ChatAgent` နှင့် Microsoft Agent Framework
+- System ညွှန်ကြားချက်များ၊ ကိုယ်ပိုင်အခန်းကဏ္ဍများနှင့် အလှည့်များစွာပါသော စကားပြောဆိုမှုများ
+- ဖွဲ့စည်းပုံသတ်မှတ်ထားသော output (JSON) agent များမှ
 
 **ကုဒ်နမူနာများ:**
 
 | ဘာသာစကား | ဖိုင် | ဖော်ပြချက် |
 |----------|------|-------------|
-| Python | `python/foundry-local-multi-agent.py` | သုံးဦး agent pipeline |
-| C# | `csharp/MultiAgent.cs` | သုံးဦး agent pipeline |
-| JavaScript | `javascript/foundry-local-multi-agent.mjs` | သုံးဦး agent pipeline |
+| Python | `python/foundry-local-with-agf.py` | Agent Framework ဖြင့် agent တစ်ခုတည်း |
+| C# | `csharp/SingleAgent.cs` | agent တစ်ခုတည်း (ChatAgent ပုံစံ) |
+| JavaScript | `javascript/foundry-local-with-agent.mjs` | agent တစ်ခုတည်း (ChatAgent ပုံစံ) |
 
 ---
 
-### အပိုင်း 7: Zava Creative Writer – Capstone Application
+### အပိုင်း ၆: Agent အများအပြားပါသော Workflow များ
 
-**လက်တွေ့လမ်းညွှန်:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
+**လက်တွေ့ခန်း လမ်းညွှန်:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
 
-- ထုတ်လုပ်မှုအဆင့် အမျိုးမျိုး သုံး agent တွေ ပါဝင်သည့် အက်ပလီကေးရှင်းတစ်ခု
-- စဉ်ဆက်မပြတ် pipeline နှင့် evaluator နဲ့ feedback လုပ်ငန်းစဉ်များ
-- streaming output, ကုန်ပစ္စည်း စာရင်း ရှာဖွေရေး, စနစ်တကျ JSON hand-offs
-- Python (FastAPI), JavaScript (Node.js CLI), C# (.NET console) တွင် အပြည့်အစုံ ထားရှိမှု
+- agent အများအပြားပါသော pipeline များ: Researcher → Writer → Editor
+- အစဉ်လိုက် orchestration နှင့် တုံ့ပြန်ချက်အလှည့်အပြောင်းများ
+- မျှဝေသုံးစွဲသော configuration နှင့် ဖွဲ့စည်းပုံသတ်မှတ်ထားသည့် အဆင့်ဆင့်လွှဲပြောင်းမှုများ
+- ကိုယ်ပိုင် agent အများအပြားပါသော workflow ကို ဒီဇိုင်းဆွဲခြင်း
 
 **ကုဒ်နမူနာများ:**
 
-| ဘာသာစကား | ဖိုဒါ | ဖော်ပြချက် |
+| ဘာသာစကား | ဖိုင် | ဖော်ပြချက် |
+|----------|------|-------------|
+| Python | `python/foundry-local-multi-agent.py` | agent သုံးခုပါသော pipeline |
+| C# | `csharp/MultiAgent.cs` | agent သုံးခုပါသော pipeline |
+| JavaScript | `javascript/foundry-local-multi-agent.mjs` | agent သုံးခုပါသော pipeline |
+
+---
+
+### အပိုင်း ၇: Zava Creative Writer - Capstone အက်ပ်
+
+**လက်တွေ့ခန်း လမ်းညွှန်:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
+
+- အထူးပြု agent ၄ ခုပါသော လုပ်ငန်းသုံးပုံစံ agent အများအပြားသုံး အက်ပ်
+- အကဲဖြတ်သူက မောင်းနှင်သော တုံ့ပြန်ချက်အလှည့်အပြောင်းများပါသည့် အစဉ်လိုက် pipeline
+- Streaming output၊ ထုတ်ကုန် catalog ရှာဖွေမှု၊ ဖွဲ့စည်းပုံသတ်မှတ်ထားသည့် JSON လွှဲပြောင်းမှုများ
+- Python တွင် အပြည့်အစုံ အကောင်အထည်ဖော်ထားသည် (FastAPI), JavaScript (Node.js CLI)နှင့် C# (.NET console)
+
+**ကုဒ်နမူနာများ:**
+
+| ဘာသာစကား | လမ်းညွှန် | ဖော်ပြချက် |
 |----------|-----------|-------------|
-| Python | `zava-creative-writer-local/src/api/` | FastAPI ဝက်ဘ် ဝန်ဆောင်မှု နှင့် orchestrator |
-| JavaScript | `zava-creative-writer-local/src/javascript/` | Node.js CLI အက်ပလီကေးရှင်း |
-| C# | `zava-creative-writer-local/src/csharp/` | .NET 9 console အက်ပလီကေးရှင်း |
+| Python | `zava-creative-writer-local/src/api/` | orchestrator ပါသော FastAPI ဝဘ်ဝန်ဆောင်မှု |
+| JavaScript | `zava-creative-writer-local/src/javascript/` | Node.js CLI အက်ပ် |
+| C# | `zava-creative-writer-local/src/csharp/` | .NET 10 console အက်ပ် |
 
 ---
 
-### အပိုင်း 8: အကဲဖြတ်မှု ဦးတည် အောင်မြင်မှု ဖွံ့ဖြိုးတိုးတက်မှု
+### အပိုင်း ၈: အကဲဖြတ်မှုကို ဦးစားပေးသော ဖွံ့ဖြိုးတည်ဆောက်မှု
 
-**လက်တွေ့လမ်းညွှန်:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
+**လက်တွေ့ခန်း လမ်းညွှန်:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
 
-- AI agent များအတွက် systematical evaluation framework များ ဖန်တီးခြင်း၊ golden datasets အသုံးပြုခြင်း
-- စည်းမျဉ်းအရ စစ်ဆေးမှုများ (အရှည်၊ keyword coverage, တားမြစ်ချက်များ) + LLM-as-judge scoring
-- prompt အသစ်များကို side-by-side နှိုင်းယှဉ်ပြီး စုစုပေါင်း စကောများ ရရှိစေခြင်း
-- အပိုင်း 7 တွင် ဖော်ပြခဲ့သည့် Zava Editor agent ပုံစံကို offline test suite ထဲသို့ တိုးချဲ့ခြင်း
-- Python, JavaScript နှင့် C# လူ့သင်တန်းများ
+- golden dataset များကို အသုံးပြု၍ AI agent များအတွက် စနစ်တကျ အကဲဖြတ်ရေး framework တည်ဆောက်ခြင်း
+- စည်းမျဉ်းအခြေပြု စစ်ဆေးမှုများ (အရှည်၊ keyword လွှမ်းခြုံမှု၊ တားမြစ်ထားသော ဝေါဟာရများ) + LLM-as-judge အမှတ်ပေးစနစ်
+- prompt မျိုးကွဲများကို ဘေးချင်းယှဉ် နှိုင်းယှဉ်ပြီး စုပေါင်းအမှတ်ဇယားများ ပြုလုပ်ခြင်း
+- အပိုင်း ၇ ရှိ Zava Editor agent ပုံစံကို အော့ဖ်လိုင်း စမ်းသပ်မှုအစုအဖြစ် တိုးချဲ့ထားသည်
+- Python၊ JavaScript နှင့် C# လမ်းကြောင်းများ
 
 **ကုဒ်နမူနာများ:**
 
 | ဘာသာစကား | ဖိုင် | ဖော်ပြချက် |
 |----------|------|-------------|
-| Python | `python/foundry-local-eval.py` | အကဲဖြတ်မှု framework |
-| C# | `csharp/AgentEvaluation.cs` | အကဲဖြတ်မှု framework |
-| JavaScript | `javascript/foundry-local-eval.mjs` | အကဲဖြတ်မှု framework |
+| Python | `python/foundry-local-eval.py` | အကဲဖြတ်ရေး framework |
+| C# | `csharp/AgentEvaluation.cs` | အကဲဖြတ်ရေး framework |
+| JavaScript | `javascript/foundry-local-eval.mjs` | အကဲဖြတ်ရေး framework |
 
 ---
 
-### အပိုင်း 9: Whisper ဖြင့် အသံမှတ်တန်းထုတ်ခြင်း
+### အပိုင်း ၉: Whisper ဖြင့် အသံမှ စာသားပြောင်းခြင်း
 
-**လက်တွေ့လမ်းညွှန်:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
-- OpenAI Whisper ကို ဒေသန္တရမှာ ပြေးနေတဲ့ Speech-to-text transcription
-- ကိုယ်ပိုင် device ထဲမှ အယုတ်မဖြစ်စေဘဲ ပုဂ္ဂလိကအဆင့်ရှိသော အသံကို ပြုပြင်ခြင်း
-- Python, JavaScript, နှင့် C# မှာ `client.audio.transcriptions.create()` (Python/JS) နှင့် `AudioClient.TranscribeAudioAsync()` (C#) ကို အသုံးပြုခြင်း
-- လက်တွေ့သင်ကြားရန် Zava theme များပါဝင်သည့် နမူနာ အသံဖိုင်များပါဝင်သည်
+**လက်တွေ့ခန်း လမ်းညွှန်:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
+
+- စက်တွင်းတွင် run သည့် OpenAI Whisper ကို အသုံးပြု၍ စကားသံမှ စာသားသို့ ပြောင်းခြင်း
+- ကိုယ်ရေးလုံခြုံမှုကို ဦးစားပေးသော အသံလုပ်ဆောင်မှု - အသံသည် သင့်စက်ပစ္စည်းမှ မည်သည့်အခါမျှ ထွက်မသွားပါ
+- Python၊ JavaScript နှင့် C# လမ်းကြောင်းများ; JavaScript နမူနာတွင် native `AudioSession`
+- လက်တွေ့လေ့ကျင့်ရန် Zava အပြင်အဆင်ပါသော နမူနာအသံဖိုင်များ ပါဝင်သည်
 
 **ကုဒ်နမူနာများ:**
 
-| Language | File | Description |
+| ဘာသာစကား | ဖိုင် | ဖော်ပြချက် |
 |----------|------|-------------|
-| Python | `python/foundry-local-whisper.py` | Whisper အသံ transcription |
-| C# | `csharp/WhisperTranscription.cs` | Whisper အသံ transcription |
-| JavaScript | `javascript/foundry-local-whisper.mjs` | Whisper အသံ transcription |
+| Python | `python/foundry-local-whisper.py` | Whisper အသံမှ စာသားပြောင်းခြင်း |
+| C# | `csharp/WhisperTranscription.cs` | Whisper အသံမှတ်တမ်းပြောင်းခြင်း |
+| JavaScript | `javascript/foundry-local-whisper.mjs` | Whisper အသံမှတ်တမ်းပြောင်းခြင်း |
 
-> **မှတ်ချက်:** ဤလက်တွေ့အလုပ်ရုံသည် **Foundry Local SDK** ကို အသုံးပြု၍ Whisper မော်ဒယ်ကို အလိုအလျောက် ဒေါင်းလုတ်ဆွဲပြီး လုပ်ဆောင်သည်၊ ထို့နောက် ဒေသန္တရ OpenAI-ကိုက်ညီသော endpoint သို့ အသံကို ပို့ပြီး transcription ပြုလုပ်သည်။ Whisper မော်ဒယ် (`whisper`) သည် Foundry Local catalog တွင် ပါဝင်ပြီး စက်ပစ္စည်းပေါ်တွင် ပုံသေကောင်းစွာ ပြေးဆွဲနိုင်သည် - cloud API key မလိုအပ်ဘဲ နှင့် network ဝင်ရန် မလိုအပ်ပါ။
-
----
-
-### အပိုင်း ၁၀: စိတ်ကြိုက် သို့မဟုတ် Hugging Face မော်ဒယ်များ အသုံးပြုခြင်း
-
-**လက်တွေ့လမ်းညွှန်:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
-
-- Hugging Face မော်ဒယ်များကို ONNX Runtime GenAI မော်ဒယ် တည်ဆောက်သူ ဖြင့် စနစ်တကျ ONNX ပုံစံသို့ လုပ်ငန်းဆောင်ရွက်ခြင်း
-- စက်ပစ္စည်းအလိုက် ကွန်ပိုင်လ်ခြင်း (CPU, NVIDIA GPU, DirectML, WebGPU) နှင့် သတ်မှတ်ခြင်း (int4, fp16, bf16)
-- Foundry Local အတွက် chat-template ဖိုင်များ ဖန်တီးခြင်း
-- ကွန်ပိုင်လ်ပြီး မော်ဒယ်များကို Foundry Local cache ထဲသို့ ထည့်သွင်းခြင်း
-- CLI, REST API နှင့် OpenAI SDK မှတစ်ဆင့် စိတ်ကြိုက် မော်ဒယ်များ တိုးတက်အသုံးပြုခြင်း
-- ကိုးကား နမူနာ - Qwen/Qwen3-0.6B ကွန်ပိုင်လ်ပြီး အဆုံးထိပြုလုပ်ခြင်း
+> **မှတ်ချက်:** နမူနာများတွင် Whisper မော်ဒယ်ကို ဒေါင်းလုဒ်လုပ်ပြီး တင်ရန် Foundry Local SDK ကို အသုံးပြုကာ၊ မူရင်းအသံစက်ရှင်များ သို့မဟုတ် client များဖြင့် အသံကို စာသားအဖြစ် ပြောင်းလဲထားသည်။ ရရှိနိုင်သော Whisper alias များကို ကတ်တလောက်တွင် စစ်ဆေးပါ။ မော်ဒယ်များကို ဒေါင်းလုဒ်လုပ်ရန် အင်တာနက်ချိတ်ဆက်မှု လိုအပ်သော်လည်း inference ကို စက်တွင်းတွင် လုပ်ဆောင်သည်။
 
 ---
 
-### အပိုင်း ၁၁: ဒေသန္တရ မော်ဒယ်များဖြင့် Tool Calling
+### အပိုင်း ၁၀: စိတ်ကြိုက်မော်ဒယ်များ သို့မဟုတ် Hugging Face မော်ဒယ်များကို အသုံးပြုခြင်း
 
-**လက်တွေ့လမ်းညွှန်:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
+**လက်တွေ့ခန်းလမ်းညွှန်:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
 
-- ဒေသန္တရ မော်ဒယ်များကို အပြင်မှ ဖန်ဆင်းထားသော function များအား ခေါ်ယူခွင့် (tool/function calling) ခွင့်ပြုခြင်း
-- OpenAI function-calling ပုံစံဖြင့် tool schema များ သတ်မှတ်ရေးဆွဲခြင်း
-- အပတ်ပေါင်း tool-calling စကားပြောစဉ် လည်ပတ်ခြင်းကို ကိုင်တွယ်မှု
-- ဒေသန္တရတွင် tool call များ ဆောင်ရွက်ပြီး မော်ဒယ်သို့ ရလဒ်များ ပြန်ပေးပို့ခြင်း
-- Tool-calling အခြေအနေများအတွက် သင့်တော်သော မော်ဒယ် ရွေးချယ်ခြင်း (Qwen 2.5, Phi-4-mini)
-- SDK ရဲ့ ပုံမှန် `ChatClient` ကို tool calling အတွက် အသုံးပြုခြင်း (JavaScript)
+- ONNX Runtime GenAI model builder ကို အသုံးပြု၍ Hugging Face မော်ဒယ်များကို အကောင်းဆုံးပြုပြင်ထားသော ONNX ဖော်မတ်သို့ ကွန်ပိုင်လုပ်ခြင်း
+- ဟာ့ဒ်ဝဲအလိုက် ကွန်ပိုင်လုပ်ခြင်း (CPU၊ NVIDIA GPU၊ DirectML၊ WebGPU) နှင့် quantisation (int4၊ fp16၊ bf16)
+- Foundry Local အတွက် chat-template ဖွဲ့စည်းမှုပုံစံဖိုင်များ ဖန်တီးခြင်း
+- ကွန်ပိုင်လုပ်ထားသော မော်ဒယ်များကို Foundry Local cache ထဲသို့ ထည့်ခြင်း
+- CLI၊ REST API နှင့် OpenAI SDK မှတစ်ဆင့် စိတ်ကြိုက်မော်ဒယ်များကို လုပ်ဆောင်ခြင်း
+- ကိုးကားနမူနာ- Qwen ကို ကွန်ပိုင်လုပ်ခြင်း/Qwen3-0.6B ကို အစမှအဆုံး
+
+---
+
+### အပိုင်း ၁၁: စက်တွင်းမော်ဒယ်များဖြင့် ကိရိယာခေါ်ဆိုခြင်း
+
+**လက်တွေ့ခန်းလမ်းညွှန်:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
+
+- စက်တွင်းမော်ဒယ်များကို ပြင်ပလုပ်ဆောင်ချက်များ ခေါ်ဆိုနိုင်အောင် ဖွင့်ပေးခြင်း (ကိရိယာ/လုပ်ဆောင်ချက်ခေါ်ဆိုခြင်း)
+- OpenAI လုပ်ဆောင်ချက်ခေါ်ဆိုမှုပုံစံကို အသုံးပြု၍ ကိရိယာ schema များ သတ်မှတ်ခြင်း
+- အလှည့်များစွာပါသော ကိရိယာခေါ်ဆိုမှု စကားပြောစီးဆင်းမှုကို ကိုင်တွယ်ခြင်း
+- ကိရိယာခေါ်ဆိုမှုများကို စက်တွင်းတွင် လုပ်ဆောင်ပြီး ရလဒ်များကို မော်ဒယ်ထံ ပြန်ပို့ခြင်း
+- ကိရိယာခေါ်ဆိုခြင်း မသုံးမီ မော်ဒယ်၏ စွမ်းဆောင်ရည်များကို စစ်ဆေးခြင်း
+- ကိရိယာခေါ်ဆိုရန် OpenAI နှင့် ကိုက်ညီသော client များကို အသုံးပြုခြင်း
 
 **ကုဒ်နမူနာများ:**
 
-| Language | File | Description |
+| ဘာသာစကား | ဖိုင် | ဖော်ပြချက် |
 |----------|------|-------------|
-| Python | `python/foundry-local-tool-calling.py` | ရာသီဥတု/လူဦးရေ ကိရိယာများ ဖြင့် tool calling |
-| C# | `csharp/ToolCalling.cs` | .NET ဖြင့် tool calling |
-| JavaScript | `javascript/foundry-local-tool-calling.mjs` | ChatClient ဖြင့် tool calling |
+| Python | `python/foundry-local-tool-calling.py` | ရာသီဥတု/လူဦးရေ ကိရိယာများဖြင့် ကိရိယာခေါ်ဆိုခြင်း |
+| C# | `csharp/ToolCalling.cs` | .NET ဖြင့် ကိရိယာခေါ်ဆိုခြင်း |
+| JavaScript | `javascript/foundry-local-tool-calling.mjs` | OpenAI client ဖြင့် ကိရိယာခေါ်ဆိုခြင်း |
 
 ---
 
-### အပိုင်း ၁၂: Zava Creative Writer အတွက် Web UI တည်ဆောက်ခြင်း
+### အပိုင်း ၁၂: Zava Creative Writer အတွက် ဝဘ် UI တည်ဆောက်ခြင်း
 
-**လက်တွေ့လမ်းညွှန်:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
+**လက်တွေ့ခန်းလမ်းညွှန်:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
 
-- Zava Creative Writer အတွက် browser-based front end ကို ထည့်သွင်းခြင်း
-- Python (FastAPI), JavaScript (Node.js HTTP), နှင့် C# (ASP.NET Core) မှာ ပြန်လည် ဝန်ဆောင်မှုပေးခြင်း
-- Browser တွင် Fetch API နှင့် ReadableStream ဖြင့် streaming NDJSON ကို စားသုံးခြင်း
-- တိုက်ရိုက် အေးဂျင့် အခြေအနေ စာရင်းနှင့် စာရေးဆောင်းပါး live streaming ဖော်ပြမှု
+- Zava Creative Writer တွင် ဘရောက်ဆာအခြေပြု ရှေ့ပိုင်းမျက်နှာပြင် ထည့်သွင်းခြင်း
+- မျှဝေသုံးစွဲသော UI ကို Python မှ ဝန်ဆောင်မှုပေးခြင်း (FastAPI), JavaScript (Node.js HTTP), နှင့် C# (ASP.NET Core)
+- Fetch API နှင့် ReadableStream ကို အသုံးပြု၍ streaming NDJSON ကို ဘရောက်ဆာတွင် အသုံးပြုခြင်း
+- တိုက်ရိုက် agent အခြေအနေတံဆိပ်များနှင့် အချိန်နှင့်တစ်ပြေးညီ ဆောင်းပါးစာသား streaming
 
-**ကုဒ် (shared UI):**
+**ကုဒ် (မျှဝေသုံးစွဲသော UI):**
 
-| File | Description |
+| ဖိုင် | ဖော်ပြချက် |
 |------|-------------|
-| `zava-creative-writer-local/ui/index.html` | စာမျက်နှာ တည်ဆောက်ပုံ |
-| `zava-creative-writer-local/ui/style.css` | ပုံစံ သတ်မှတ်ခြင်း |
-| `zava-creative-writer-local/ui/app.js` | Stream reader နှင့် DOM update နည်းပညာ |
+| `zava-creative-writer-local/ui/index.html` | စာမျက်နှာအပြင်အဆင် |
+| `zava-creative-writer-local/ui/style.css` | စတိုင်သတ်မှတ်ခြင်း |
+| `zava-creative-writer-local/ui/app.js` | Stream reader နှင့် DOM အပ်ဒိတ်လုပ်သည့် လုပ်ဆောင်ချက် |
 
-**နောက်ခံ အပိုင်း ပေါင်းထည့်မှုများ:**
+**နောက်ကွယ်ပိုင်း ထပ်ဖြည့်ချက်များ:**
 
-| Language | File | Description |
+| ဘာသာစကား | ဖိုင် | ဖော်ပြချက် |
 |----------|------|-------------|
-| Python | `zava-creative-writer-local/src/api/main.py` | Static UI သို့ ဝန်ဆောင်မှုပေးရေး အပ်ဒိတ္ဖြည့်သွင်းခြင်း |
-| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Orchestrator ကို တည်ဆောက်သည့် HTTP Server အသစ် |
-| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | ASP.NET Core minimal API project အသစ် |
+| Python | `zava-creative-writer-local/src/api/main.py` | တည်ငြိမ် UI ကို ဝန်ဆောင်မှုပေးရန် အပ်ဒိတ်လုပ်ထားသည် |
+| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | orchestrator ကို ထုပ်ပိုးထားသော HTTP server အသစ် |
+| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | ASP.NET Core minimal API ပရောဂျက်အသစ် |
 
 ---
 
-### အပိုင်း ၁၃: အလုပ်ရုံပြီးစီးခြင်း
+### အပိုင်း ၁၃: အလုပ်ရုံဆွေးနွေးပွဲ ပြီးဆုံးခြင်း
 
-**လက်တွေ့လမ်းညွှန်:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
+**လက်တွေ့ခန်းလမ်းညွှန်:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
 
-- ၁၂ အပိုင်းအတွင်း တည်ဆောက်ခဲ့သည်များ စုစည်းတင်ပြချက်
-- သင့်အက်ပလီကေးရှင်းများ တိုးချဲ့ဖွံ့ဖြိုးရန် အတွေးအခေါ်များ
-- အချက်အလက်အသုံးအနှုန်းနှင့် စာရွက်စာတမ်း များလင့်ခ်များ
+- အပိုင်း ၁၂ ပိုင်းတစ်လျှောက် သင်တည်ဆောက်ခဲ့သမျှ၏ အကျဉ်းချုပ်
+- သင့်အက်ပ်များကို တိုးချဲ့ရန် နောက်ထပ်အကြံဉာဏ်များ
+- အရင်းအမြစ်များနှင့် စာရွက်စာတမ်းများသို့ လင့်ခ်များ
 
 ---
 
-## Project ဖွဲ့စည်းပုံ
+## ပရောဂျက်ဖွဲ့စည်းပုံ
 
 ```
 ├── python/                        # Python examples
@@ -373,10 +374,10 @@ foundry model run phi-3.5-mini  # အပြန်အလှန် စကားပ
 │       │   ├── server.mjs         # HTTP server with UI (Part 12)
 │       │   ├── foundryConfig.mjs
 │       │   └── package.json
-│       ├── csharp/                # .NET 9 console app
+│       ├── csharp/                # .NET 10 console app
 │       │   ├── Program.cs
 │       │   └── ZavaCreativeWriter.csproj
-│       └── csharp-web/            # .NET 9 web API (Part 12)
+│       └── csharp-web/            # .NET 10 web API (Part 12)
 │           ├── Program.cs
 │           └── ZavaCreativeWriterWeb.csproj
 ├── labs/                          # Step-by-step lab guides
@@ -407,30 +408,30 @@ foundry model run phi-3.5-mini  # အပြန်အလှန် စကားပ
 
 ## အရင်းအမြစ်များ
 
-| Resource | Link |
+| အရင်းအမြစ် | လင့်ခ် |
 |----------|------|
 | Foundry Local ဝဘ်ဆိုက် | [foundrylocal.ai](https://foundrylocal.ai) |
-| မော်ဒယ် catalog | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
+| မော်ဒယ်ကတ်တလောက် | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
 | Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
-| စတင်လေ့လာမှု လမ်းညွှန် | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Foundry Local SDK ကိုးကားစာမျက်နှာ | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
+| စတင်အသုံးပြုရန် လမ်းညွှန် | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
+| Foundry Local SDK ကိုးကားချက် | [Microsoft Learn - SDK ကိုးကားချက်](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) |
 | Microsoft Agent Framework | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
 
 ---
 
-## အသုံးပြုခွင့်
+## လိုင်စင်
 
-ဤ workshop ပစ္စည်းများသည် ပညာရေး အသုံးပြုရန် ဗဟုသုတ ရည်ရွယ်၍ ဖြန့်ဝေထားပါသည်။
+ဤပရောဂျက်ကို အောက်ပါလိုင်စင်ဖြင့် ခွင့်ပြုထားသည် [MIT လိုင်စင်](../../LICENSE).
 
 ---
 
-**ပျော်ရွှင်စရာ တည်ဆောက်မှု! 🚀**
+**ပျော်ရွှင်စွာ တည်ဆောက်လိုက်ပါ! 🚀**
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**မှတ်ချက်**  
-ဤစာတမ်းကို AI ဘာသာပြန်ဝန်ဆောင်မှု [Co-op Translator](https://github.com/Azure/co-op-translator) အသုံးပြု၍ ဘာသာပြန်ထားပါသည်။ ကျွန်ုပ်တို့သည် တိကျမှန်ကန်မှုအတွက် အားဖြည့်ကြ努力သော်လည်း၊ အလိုအလျောက် ဘာသာပြန်ခြင်းတွင် အမှားများ သို့မဟုတ် မမှန်ကန်သော အချက်အလက်များ ပါရှိနိုင်ကြောင်း သိရှိပါရန် သတိပေးအပ်ပါသည်။ မူရင်းစာတမ်းကို၎င်း၏ မူလဘာသာဖြင့်သာ အတည်ပြုရမည့် အရင်းအမြစ် အဖြစ်ယူဆရန် လိုအပ်ပါသည်။ အရေးကြီးသည့် အချက်အလက်များအတွက် လူ့ဘာသာပြန်ကို အသုံးပြုရန် အကြံပြုပါသည်။ ဤဘာသာပြန်မှုကို အသုံးပြုရာမှ ဖြစ်ပေါ်လာနိုင်သည့် နားမလည်မှုများ သို့မဟုတ် မမှန်ကန်သည့် အယူအဆများအတွက် ကျွန်ုပ်တို့ တာဝန်မယူပါ။
+**ပြောကြားချက်**
+ဤစာတမ်းကို AI ဘာသာပြန်ဝန်ဆောင်မှု [Co-op Translator](https://github.com/Azure/co-op-translator) အသုံးပြု၍ ဘာသာပြန်ထားပါသည်။ ကျွန်ုပ်တို့သည် တိကျမှန်ကန်မှုအတွက် ကြိုးပမ်းနေသော်လည်း၊ စက်ကိရိယာဘာသာပြန်ခြင်းများတွင် အမှားများ သို့မဟုတ် မှားယွင်းချက်များ ပါဝင်နိုင်ကြောင်း သတိပြုပါရန် လိုအပ်ပါသည်။ မူလစာတမ်းကို မူရင်းဘာသာဖြင့်သာ ယုံကြည်စိတ်ချရသော အချက်အလက်အဖြစ် သတ်မှတ်သင့်သည်။ အရေးကြီးသည့် သတင်းအချက်အလက်များအတွက် ပရော်ဖက်ရှင်နယ် လူသားဘာသာပြန်သူဝန်ဆောင်မှုကို အကြံပြုပါသည်။ ဤဘာသာပြန်ချက်ကို အသုံးပြုခြင်းမှ ဖြစ်ပေါ်လာသော နားလည်မှုကွာခြားမှုများ သို့မဟုတ် မမှန်ကန်သော အသုံးပြုမှုများအတွက် ကျွန်ုပ်တို့ တာဝန်မခံပါ။
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -2,76 +2,82 @@
 
 # အပိုင်း ၁၂: Zava Creative Writer အတွက် Web UI တည်ဆောက်ခြင်း
 
-> **ရည်မှန်းချက်:** Zava Creative Writer အတွက် browser-based front end ကိုထည့်သွင်းပြီး multi-agent pipeline ကို real time မှာကြည့်ရှုနိုင်ရန်၊ live agent status badges နှင့် article စာသားများကို stream လုပ်ပေးပြီး၊ အားလုံးကို single local web server မှာဖြန့်ဝေပေးရန်။
+> **ရည်မှန်းချက်:** Zava Creative Writer တွင် browser အခြေပြု frontend ကို ထည့်သွင်းပြီး agent အခြေအနေပြ ဘေ့ချ်များနှင့် ဆောင်းပါးစာသားကို တိုက်ရိုက်ထုတ်လွှင့်ပြသကာ multi-agent pipeline လည်ပတ်မှုကို အချိန်နှင့်တစ်ပြေးညီ စောင့်ကြည့်နိုင်စေပါမည်။ အားလုံးကို local web server တစ်ခုတည်းမှ ဆောင်ရွက်ပေးပါမည်။
 
-[အပိုင်း ၇](part7-zava-creative-writer.md) တွင် Zava Creative Writer ကို **CLI application** (JavaScript, C#) နှင့် **headless API** (Python) အဖြစ် လေ့လာခဲ့ပါတယ်။ ဒီ lab မှာတော့ shared **vanilla HTML/CSS/JavaScript** front end ကို backend တစ်ခုချင်းစီနှင့် ချိတ်ဆက်ပြီး user တွေဟာ terminal အစား browser မှတဆင့် pipeline နဲ့ အပြန်အလှန်ဆက်သွယ်နိုင်အောင် ပြုလုပ်မှာဖြစ်ပါတယ်။
+အပိုင်း [၇](part7-zava-creative-writer.md) တွင် Zava Creative Writer ကို **CLI အက်ပလီကေးရှင်း** (JavaScript၊ C#) နှင့် **headless API** (Python)အဖြစ် လေ့လာခဲ့သည်။ ဤလက်တွေ့ခန်းတွင် မျှဝေအသုံးပြုသည့် **vanilla HTML/CSS/JavaScript** frontend ကို backend တစ်ခုစီနှင့် ချိတ်ဆက်မည်ဖြစ်ပြီး အသုံးပြုသူများသည် terminal အစား browser မှတစ်ဆင့် pipeline နှင့် အပြန်အလှန်လုပ်ဆောင်နိုင်မည်ဖြစ်သည်။
 
 ---
 
-## သင်ဘာတွေသင်ယူမလဲ
+## သင်ယူရမည့်အရာများ
 
-| ရည်မှန်းချက် | ဖော်ပြချက် |
+| ရည်ရွယ်ချက် | ဖော်ပြချက် |
 |-----------|-------------|
-| Backend မှ static ဖိုင်များကို ဝန်ဆောင်ရေးလုပ်ခြင်း | သင်၏ API လမ်းကြောင်းနှင့် အတူ HTML/CSS/JS ဖိုင်တစ်ခုပိုင်ထားခြင်း |
-| Browser ထဲတွင် streaming NDJSON အသုံးပြုခြင်း | Fetch API မှ `ReadableStream` ဖြင့် newline-delimited JSON ကို ဖတ်ခြင်း |
-| တစ်ညီတစ်နည်းဖြင့် streaming protocol | Python, JavaScript, နှင့် C# backend များသည် တူညီသော message ပုံစံ မက်ဆေ့ချ် ထုတ်ပေးရေးအာမခံခြင်း |
-| UI အဆင့်မြှင့်တင်မှုများ | Agent status badges များကို update ပြုလုပ်ပြီး article စာသား ကို token တစ်ခုချင်းစီအလိုက် stream ပြသခြင်း |
-| CLI app တစ်ခုတွင် HTTP layer တင်ခြင်း | ရှိပြီးသား orchestrator logic ကို Express-style server (JS) သို့မဟုတ် ASP.NET Core minimal API (C#) နဲ့ ထုပ်ပိုးခြင်း |
+| backend မှ static ဖိုင်များ ပေးပို့ခြင်း | HTML/CSS/JS လမ်းညွှန်ကို သင်၏ API route နှင့်အတူ ချိတ်ဆက်ခြင်း |
+| browser တွင် streaming NDJSON ကို အသုံးပြုခြင်း | Fetch API ကို အသုံးပြုပြီး `ReadableStream` လိုင်းခွဲထားသော JSON ကို ဖတ်ရှုခြင်း |
+| Streaming message များ | backend များ၏ တိုးတက်မှုဆိုင်ရာ message များနှင့် ၎င်းတို့တွင် သိရှိထားသော ကွဲပြားချက်များကို နှိုင်းယှဉ်ခြင်း |
+| တဖြည်းဖြည်း ပြောင်းလဲသည့် UI အပ်ဒိတ်များ | agent အခြေအနေပြ ဘေ့ချ်များကို အပ်ဒိတ်လုပ်ပြီး ဆောင်းပါးစာသားကို token တစ်ခုချင်း ထုတ်လွှင့်ပြသခြင်း |
+| CLI အက်ပလီကေးရှင်းတွင် HTTP အလွှာ ထည့်သွင်းခြင်း | ရှိပြီးသား orchestrator logic ကို Express ပုံစံ server တစ်ခုဖြင့် ထုပ်ပိုးခြင်း (JS) သို့မဟုတ် ASP.NET Core minimal API (C#) |
 
 ---
 
-## ကျယ်ပြန့်ဖွဲ့စည်းချက်
+## ဖွဲ့စည်းပုံ
 
-UI သည် သုံး backend အားလုံးနှင့်  ပြန်လည်မျှဝေသော static ဖိုင်များ (`index.html`, `style.css`, `app.js`) လုပ်ငန်းတစ်ခု ဖြစ်ပါတယ်။ Backend တစ်ခုစီမှာ လမ်းကြောင်း နှစ်ခုတူညီစွာ ဖော်ပြထားသည်-
+UI သည် static ဖိုင်များအစုတစ်ခုတည်းဖြစ်ပြီး (`index.html`, `style.css`, `app.js`) backend သုံးခုလုံးက မျှဝေအသုံးပြုသည်။ backend တစ်ခုစီတွင် အောက်ပါ route နှစ်ခု တူညီစွာ ပါရှိသည်-
 
-![Zava UI architecture — shared front end with three backends](../../../images/part12-architecture.svg)
+![Zava UI ဖွဲ့စည်းပုံ — backend သုံးခုနှင့် မျှဝေအသုံးပြုသော frontend](../../../images/part12-architecture.svg)
 
-| လမ်းကြောင်း | နည်းလမ်း | ရည်ရွယ်ချက် |
+| Route | နည်းလမ်း | ရည်ရွယ်ချက် |
 |-------|--------|---------|
-| `/` | GET | Static UI ကို ပေးပို့သည် |
-| `/api/article` | POST | Multi-agent pipeline ကို လုပ်ဆောင်ပြီး NDJSON ကို stream ပေးသည် |
+| `/` | GET | static UI ကို ပေးပို့သည် |
+| `/api/article` | POST | multi-agent pipeline ကို လုပ်ဆောင်ပြီး တိုးတက်မှုဆိုင်ရာ message များကို ထုတ်လွှင့်ပေးသည် |
 
-Front end က JSON body တစ်ခု ပို့ပြီး နောက်ဆုံး ရရှိသော response ကို newline-delimited JSON messages စီးရီးအဖြစ် ဖတ်ရှုသည်။ မက်ဆေ့ချ် တစ်ခုချင်းစီတွင် `type` အကွက် ပါဝင်ပြီး UI က ပက်နယ်တစ်ခုချင်းကို update ပြုလုပ်ရန် အသုံးပြုသည်-
+frontend က JSON body တစ်ခု ပေးပို့ပြီး တုံ့ပြန်ချက်ကို လိုင်းခွဲထားသော JSON အဖြစ် ဖတ်ရှုသည် (NDJSON)။ ၎င်းသည် `type` အကွက်ကို အသုံးပြု၍ object ပါသော လိုင်းများကို လုပ်ဆောင်ကာ အခြား JSON လိုင်းများကို လျစ်လျူရှုသည်-
 
-| မက်ဆေ့ချ်အမျိုးအစား | အဓိပ္ပာယ် |
+request body တွင် `research`, `products`နှင့် `assignment` string အကွက်များ ပါဝင်သည်။ backend များက response media type ကို `text/event-stream`ဟု သတ်မှတ်ထားသော်လည်း Server-Sent Events ပုံစံဘောင်ကို အသုံးမပြုပါ (`data:` လိုင်းများနှင့် လိုင်းလွတ်ခွဲခြားမှုများ).
+
+Python backend သည် တိုးတက်မှုဆိုင်ရာ message တစ်ခုစီနှင့် နောက်ဆုံးအကဲဖြတ်မှု array ကို သီးခြား JSON လိုင်းတစ်ခုစီအဖြစ် ပေးပို့သည်။ backend သုံးခုသည် တူညီစွာ လုပ်ဆောင်ကြောင်း အတည်ပြုစစ်ဆေးထားခြင်း မရှိပါ။
+
+| Message အမျိုးအစား | အဓိပ္ပာယ် |
 |-------------|---------|
-| `message` | အခြေအနေ အဆင့်ပြောင်းလဲမှု (ဥပမာ- "Starting researcher agent task...") |
-| `researcher` | သုတေသနရလဒ်များ ပြင်ဆင်ပြီးဖြစ်သည် |
-| `marketing` | ထုတ်ကုန် ရှာဖွေမှု ရလဒ်များ အသင့်ရှိသည် |
-| `writer` | Writer စတင်မိ သို့မဟုတ် ပြီးဆုံးပြီး ( `{ start: true }` သို့မဟုတ် `{ complete: true }` ပါဝင်) |
-| `partial` | Writer မှ ပေးပို့သော token တစ်ခု ( `{ text: "..." }` ပါ) |
-| `editor` | Editor ၏ဆုံးဖြတ်ချက် ပြီးဆုံးကြောင်း |
-| `error` | တစ်ခုခုမှားယွင်းမှု ဖြစ်ပွားထားသည် |
+| `message` | အခြေအနေ အပ်ဒိတ် (ဥပမာ- "သုတေသီ agent လုပ်ငန်းကို စတင်နေသည်...") |
+| `researcher` | သုတေသနရလဒ်များ အသင့်ဖြစ်ပါပြီ |
+| `marketing` | ထုတ်ကုန်ရှာဖွေမှုရလဒ်များ အသင့်ဖြစ်ပါပြီ |
+| `writer` | စာရေးသူ စတင်ခြင်း သို့မဟုတ် ပြီးဆုံးခြင်း (တွင် `{ start: true }` သို့မဟုတ် `{ complete: true }`) |
+| `partial` | Writer ထံမှ ထုတ်လွှင့်လာသော token တစ်ခုတည်း (တွင် `{ text: "..." }`) |
+| `editor` | တည်းဖြတ်သူ၏ ဆုံးဖြတ်ချက် အသင့်ဖြစ်ပါပြီ |
+| `error` | တစ်ခုခု မှားယွင်းသွားသည် |
 
-![Message type routing in the browser](../../../images/part12-message-types.svg)
+![browser အတွင်း Message အမျိုးအစားများကို လမ်းကြောင်းခွဲသတ်မှတ်ခြင်း](../../../images/part12-message-types.svg)
 
-![Streaming sequence — Browser to Backend communication](../../../images/part12-streaming-sequence.svg)
-
----
-
-## မဖြစ်မနေ ကြိုတင်လိုအပ်ချက်များ
-
-- [အပိုင်း ၇: Zava Creative Writer](part7-zava-creative-writer.md) ကို ပြီးမြောက်ထားရန်
-- Foundry Local CLI ကို install ပြီး `phi-3.5-mini` model ကို download ပြီးထားရန်
-- ခေတ်မီသော web browser များ (Chrome, Edge, Firefox, Safari) တစ်ခုခု ရှိထားရန်
+![ထုတ်လွှင့်မှု အစဉ် — Browser နှင့် Backend အကြား ဆက်သွယ်မှု](../../../images/part12-streaming-sequence.svg)
 
 ---
 
-## Shared UI
+## လိုအပ်ချက်များ
 
-Backend ကုဒ်ကို ပြင်ဆင်မတိုင်မီ သုံး frontend language track များအသုံးပြုမည့် front end ကို ရှာဖွေကြည့်ရန်။ ဖိုင်များမှာ `zava-creative-writer-local/ui/` တွင်ရှိသည်-
+- ပြီးမြောက်ထားရန် [အပိုင်း ၇: Zava Creative Writer](part7-zava-creative-writer.md)
+- ပံ့ပိုးပေးထားသော Foundry Local ပလက်ဖောင်းတစ်ခု- Windows 11၊ ဗားရှင်း 24H2 (build 26100) သို့မဟုတ် နောက်ပိုင်း၊ သို့မဟုတ် macOS/ပံ့ပိုးပေးထားသော ဗိသုကာစနစ်ပေါ်ရှိ Linux။ ပလက်ဖောင်းအသေးစိတ်ကို [Foundry Local SDK ကိုးကားချက်](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) တွင် ကြည့်ပါ။
+- သင်လုပ်ဆောင်မည့် backend အတွက် runtime- **Python 3.11–3.14**, **Node.js 22 သို့မဟုတ် နောက်ပိုင်း**, သို့မဟုတ် **.NET 10 SDK**.
+- အင်တာနက်အသုံးပြုခွင့်နှင့် ပထမဆုံးအကြိမ် လုပ်ဆောင်ရန် လုံလောက်သော disk နေရာ။ backend တစ်ခုစီသည် SDK ကို အသုံးပြု၍ `phi-3.5-mini` cache ထဲတွင် မရှိသေးပါက ဒေါင်းလုဒ်လုပ်မည်။ Foundry Local CLI ကို ထည့်သွင်းရန် သို့မဟုတ် model ကို ကြိုတင်ဒေါင်းလုဒ်လုပ်ရန် မလိုအပ်ပါ။
+- ခေတ်မီ web browser တစ်ခု (Chrome၊ Edge၊ Firefox သို့မဟုတ် Safari)
+
+---
+
+## မျှဝေအသုံးပြုသော UI
+
+backend code တစ်ခုခုကို မပြင်ဆင်မီ၊ ဘာသာစကားလမ်းကြောင်း သုံးခုလုံးတွင် အသုံးပြုမည့် frontend ကို အရင်လေ့လာကြည့်ပါ။ ဖိုင်များသည် `zava-creative-writer-local/ui/`:
 
 | ဖိုင် | ရည်ရွယ်ချက် |
 |------|---------|
-| `index.html` | စာမျက်နှာ ဖွဲ့စည်းမှု - input form, agent status badges, article output နေရာ, ဖွင့်/ပိတ် panel များ |
-| `style.css` | အနည်းဆုံး အလှဆင်မှု (status-badge ရောအရောင်အခြေအနေများ - waiting, running, done, error) |
-| `app.js` | Fetch ခေါ်ဆိုမှု, `ReadableStream` စာကြောင်းဖတ်သူ, DOM update logic |
+| `index.html` | စာမျက်နှာ အပြင်အဆင်- ထည့်သွင်းမှုပုံစံ၊ agent အခြေအနေပြ ဘေ့ချ်များ၊ ဆောင်းပါးအထွက်ဧရိယာနှင့် ခေါက်သိမ်းနိုင်သော အသေးစိတ်အကန့်များ |
+| `style.css` | အခြေအနေပြ ဘေ့ချ်အရောင်များကို အနည်းဆုံးပုံစံဖြင့် သတ်မှတ်ထားသည် (စောင့်ဆိုင်းနေ၊ လုပ်ဆောင်နေ၊ ပြီးပြီ၊ အမှား) |
+| `app.js` | Fetch ခေါ်ဆိုမှု၊ `ReadableStream` လိုင်းဖတ်စက်နှင့် DOM အပ်ဒိတ် logic |
 
-> **အကြံပြုချက်:** `index.html` ကို browser မှ တိုက်ရိုက် ဖွင့်ပြီး ပုံစံကို ကြည့်ရှုနိုင်သည်။ Backend မရှိသေးသောကြောင့် မလုပ်ဆောင်ပါ။
+> **အကြံပြုချက်:** ကို `index.html` အပြင်အဆင်ကို အစမ်းကြည့်ရန် browser တွင် တိုက်ရိုက်ဖွင့်ပါ။ backend မရှိသေးသဖြင့် အလုပ်လုပ်မည်မဟုတ်သော်လည်း ဖွဲ့စည်းပုံကို မြင်နိုင်ပါသည်။
 
 ### Stream Reader အလုပ်လုပ်ပုံ
 
-`app.js` အတွင်းရှိ အဓိက function သည် response body ကို chunk တစ်ခုချင်း ဖတ်ပြီး newline ဖြင့် ခွဲခြားသည်-
+အောက်ပါ `app.js` မှ ကောက်နုတ်ချက်သည် response body ကို chunk တစ်ခုချင်း ဖတ်ရှုပြီး newline နေရာများတွင် ခွဲပေးသည်-
 
 ```javascript
 async function readStream(response) {
@@ -84,32 +90,40 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // မပြည့်စုံသေးသည့် နောက်ဆုံးလိုင်းကို ထိန်းသိမ်းထားပါ
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-ဖတ်ရှုထားသော မက်ဆေ့ချ်တိုင်းကို `handleMessage()` သို့ ပို့ပြီး `msg.type` အလိုက် သက်ဆိုင်ရာ DOM element ကို update လုပ်ပါသည်။
+ဖတ်ရှုထားသော message တစ်ခုစီကို `handleMessage()`ထံသို့ ပို့ပေးပြီး၊ ၎င်းက `msg.type`အပေါ်မူတည်၍ သက်ဆိုင်ရာ DOM element ကို အပ်ဒိတ်လုပ်သည်။ stream ပြီးသွားသည့်အခါ ကျန်ရှိသော buffer ကို ကိုင်တွယ်ပုံကို ကြည့်ရန် `app.js` တွင် လုပ်ဆောင်ချက်အပြည့်အစုံကို ဖတ်ပါ။
 
 ---
 
-## လေ့ကျင့်ခန်းများ
+## လက်တွေ့လုပ်ဆောင်ရန်များ
 
-### လေ့ကျင့်ခန်း ၁: Python Backend နှင့် UI ကို Run ခြင်း
+### လေ့ကျင့်ခန်း ၁: Python Backend ကို UI နှင့်အတူ လုပ်ဆောင်ခြင်း
 
-Python (FastAPI) variant တွင် streaming API endpoint ရှိပြီး ဖြစ်သည်။ ပြင်ဆင်ရန်လိုတာမှာ `ui/` folder ကို static files အဖြစ် mount လုပ်ခြင်းသာဖြစ်သည်။
+Python (FastAPI) ဗားရှင်းတွင် streaming API endpoint ပါဝင်ပြီးဖြစ်သည်။ ပြောင်းလဲရန် တစ်ခုတည်းမှာ `ui/` လမ်းညွှန်ကို static ဖိုင်များအဖြစ် ချိတ်ဆက်ခြင်းဖြစ်သည်။
 
-**1.1** Python API directory သို့သွားပြီး အထောက်အကူပြု packages များ install ဘား-
+**1.1** Python API လမ်းညွှန်သို့ သွားပြီး dependency များကို ထည့်သွင်းပါ-
 
 ```bash
 cd zava-creative-writer-local/src/api
@@ -121,7 +135,7 @@ cd zava-creative-writer-local\src\api
 pip install -r requirements.txt
 ```
 
-**1.2** Server ကို စတင်လုပ်ဆောင်-
+**1.2** server ကို စတင်ပါ-
 
 ```bash
 uvicorn main:app --reload --port 8000
@@ -131,27 +145,29 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** Browser ကနေ `http://localhost:8000` ဖြင့် ဝင်ကြည့်ပါ။ Zava Creative Writer UI ရှိပြီး လိုအပ်သော စာသားသုံးခု နှင့် "Generate Article" ခလုတ်ကို တွေ့မြင်ရပါမည်။
+**1.3** browser တွင် `http://localhost:8000`ကို ဖွင့်ပါ။ စာသားထည့်ရန် အကွက်သုံးခုနှင့် "ဆောင်းပါးဖန်တီးရန်" ခလုတ်ပါရှိသော Zava Creative Writer UI ကို မြင်ရပါမည်။
 
-**1.4** ကုဒ်များကို default အဖြစ်ထားပြီး **Generate Article** ကိုနှိပ်ပါ။ Agent status badge များသည် "Waiting" မှ "Running" သို့ "Done" ဆီ ပြောင်းလဲလာပြီး article စာသားသည် output panel မှာ token တစ်ခုချင်းစီ streaming ထွက်လာသည်ကို ကြည့်ရှုနိုင်ပါသည်။
+**1.4** ကို နှိပ်ပြီး **ဆောင်းပါးဖန်တီးရန်** မူရင်းတန်ဖိုးများကို အသုံးပြုပါ။ agent အခြေအနေပြောင်းလဲမှုများနှင့် အထွက်အကန့်ရှိ ဆောင်းပါးစာသားကို စောင့်ကြည့်ပါ။ တည်းဖြတ်သူက ပြင်ဆင်ရန် တောင်းဆိုပါက စာရေးသူနှင့် တည်းဖြတ်သူတို့ ပြန်လည်လုပ်ဆောင်မည်ဖြစ်သည်။
 
-> **ပြဿနာဖြေရှင်းခြင်း:** UI အစား JSON response ပဲ ဖော်ပြနေပါက static files မောင့်နေတဲ့ `main.py` ဖိုင်ကို အသစ်လုပ်ဆောင်နေကြောင်းအတည်ပြုပါ။ `/api/article` endpoint က မူရင်းလမ်းကြောင်းမှာ အလုပ်လုပ်ဆဲဖြစ်ပြီး static files mount လုပ်ထားသော လမ်းကြောင်းများမှာ UI ကို ပေးပို့ပါသည်။
+တည်းဖြတ်သူက မမှန်ကန်သော JSON သို့မဟုတ် မသိရှိထားသော ဆုံးဖြတ်ချက်တစ်ခုကို ပြန်ပေးပါက backend သည် ဆောင်းပါးကို အတည်ပြုပြီးပြီဟု မယူဆဘဲ အမှားတစ်ခု ပေးပို့သည်။
 
-**အလုပ်လုပ်ပုံ:** ပြင်ဆင်ထားသော `main.py` အောက်ဆုံးတွင်စာကြောင်းတစ်ကြောင်း ထည့်သွင်းထားသည်-
+> **ပြဿနာဖြေရှင်းခြင်း:** စာမျက်နှာတွင် UI အစား JSON တုံ့ပြန်ချက်ကို ပြသနေပါက static ဖိုင်များကို ချိတ်ဆက်ပေးသည့် အပ်ဒိတ်လုပ်ထားသော `main.py` ကို သင် လုပ်ဆောင်နေကြောင်း စစ်ဆေးပါ။ `/api/article` endpoint သည် မူလလမ်းကြောင်းအတိုင်း အလုပ်လုပ်နေဆဲဖြစ်ပြီး static ဖိုင် mount က အခြား route အားလုံးတွင် UI ကို ပေးပို့သည်။
+
+**အလုပ်လုပ်ပုံ:** အပ်ဒိတ်လုပ်ထားသော `main.py` သည် အောက်ဆုံးတွင် စာကြောင်းတစ်ကြောင်းသာ ထည့်ထားသည်-
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-ဒါက `zava-creative-writer-local/ui/` မှာရှိသောဖိုင်တိုင်းကို static asset အနေနှင့် ပေးပို့ရာတွင် `index.html` သည် default document ဖြစ်စေသည်။ `/api/article` POST route သည် static mount မှာ မတိုင်မီ register လုပ်ထားပေးသောကြောင့် အဓိကထားပေးသည်။
+၎င်းက `zava-creative-writer-local/ui/` မှ ဖိုင်အားလုံးကို static asset အဖြစ် ပေးပို့ပြီး `index.html` ကို မူရင်းစာရွက်စာတမ်းအဖြစ် အသုံးပြုသည်။ `/api/article` POST route ကို static mount မလုပ်မီ မှတ်ပုံတင်ထားသောကြောင့် ၎င်းကို ဦးစားပေးလုပ်ဆောင်သည်။
 
 ---
 
-### လေ့ကျင့်ခန်း ၂: JavaScript Variant တွင် Web Server ထည့်ခြင်း
+### လေ့ကျင့်ခန်း ၂: JavaScript ဗားရှင်းတွင် Web Server ထည့်သွင်းခြင်း
 
-JavaScript variant သည် CLI application (`main.mjs`) ဖြစ်သည်။ `server.mjs` နောက်ကွယ်တွင် အတူတူ agent modules များကို HTTP server ဖြင့် wrap လုပ်ပြီး shared UI ကိုလည်း serve လုပ်ပေးသည်။
+JavaScript ဗားရှင်းသည် လက်ရှိတွင် CLI အက်ပလီကေးရှင်းတစ်ခုဖြစ်သည် (`main.mjs`)။ ဖိုင်အသစ် `server.mjs`သည် တူညီသော agent module များကို HTTP server နောက်ကွယ်တွင် ထုပ်ပိုးပြီး မျှဝေထားသော UI ကို ပေးပို့သည်။
 
-**2.1** JavaScript directory သို့သွားကာ dependencies များ install ပြုလုပ်-
+**2.1** JavaScript လမ်းညွှန်သို့ သွားပြီး dependency များကို ထည့်သွင်းပါ-
 
 ```bash
 cd zava-creative-writer-local/src/javascript
@@ -163,7 +179,7 @@ cd zava-creative-writer-local\src\javascript
 npm install
 ```
 
-**2.2** Web server ကို စတင်လုပ်ဆောင်-
+**2.2** web server ကို စတင်ပါ-
 
 ```bash
 node server.mjs
@@ -173,7 +189,7 @@ node server.mjs
 node server.mjs
 ```
 
-အောက်ပါစာကို မျှော်လင့်ပါ-
+အောက်ပါအတိုင်း မြင်ရပါမည်-
 
 ```
 Starting Foundry Local service...
@@ -184,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** Browser မှ `http://localhost:3000` ဖြင့် ဝင်ကာ **Generate Article** ကို နှိပ်ပါ။ အတူတူဆိုတဲ့ UI သည် JavaScript backend နှင့် တစိတ်တပိုင်းဖြစ်စွာ အလုပ်လုပ်ပါသည်။
+**2.3** ကို browser တွင်ဖွင့်ပြီး `http://localhost:3000` ကို နှိပ်ပါ **ဆောင်းပါးဖန်တီးရန်**. JavaScript backend သည် တူညီသော UI ကို ပေးပို့သည်။ ၎င်း၏ အခြေအနေဆိုင်ရာ message များကို Python backend နှင့် နှိုင်းယှဉ်ပါ။
 
-**ကုဒ်အကြောင်းကြည့်ပါ:** `server.mjs` ဖိုင်ကိုဖွင့်ပြီး အဓိကပုံစံများကို သတိပြုပါ။
+**ကုဒ်ကို လေ့လာပါ:** ကို ဖွင့်ပြီး အဓိကပုံစံများကို မှတ်သားပါ- `server.mjs` အောက်ပါ အဓိကပုံစံများကို မှတ်သားပါ-
 
-- **Static file serving** အတွက် Node.js မှာ ပါဝင်သော `http`, `fs`, နှင့် `path` modules ကို အသုံးပြုထားပြီး ဘယ် framework မလိုအပ်။
-- **Path-traversal ကာကွယ်ခြင်း** အသုံးပြုသူ တောင်းဆိုသည့်လမ်းကြောင်းကို သာမန်ဖြင့် ပြန်တိမ်းပြီး `ui/` ဖိုလ်ဒါနယ်အတွင်းမှာသာ ရှိဖို့ စစ်ဆေးထားသည်။
-- **NDJSON streaming** ဆိုသည်မှာ `sendLine()` helper ကိုအသုံးပြုကာ object တစ်ခုချင်း serialization ပြုလုပ်၊ အတွင်း newlines ကို ဖယ်ရှားကာ အဆုံးတွင် newline ရေးထည့်သည်။
-- **Agent orchestration** မှာ ရှိပြီးသား `researcher.mjs`, `product.mjs`, `writer.mjs`, နှင့် `editor.mjs` modules ကို ပြင်ဆင်ခြင်းမရှိ အချိန်တိုင်း အသုံးပြုသည်။
+- **Static ဖိုင် ပေးပို့ခြင်း** သည် Node.js တွင် ပါဝင်ပြီးသား `http`, `fs`နှင့် `path` module များကို အသုံးပြုထားပြီး ပြင်ပ framework မလိုအပ်ပါ။
+- **လမ်းကြောင်းဖြတ်ကျော်မှု ကာကွယ်ခြင်း** တောင်းဆိုထားသော လမ်းကြောင်းကို ပုံမှန်ပုံစံပြောင်းပြီး ၎င်းသည် `ui/` လမ်းညွှန်အတွင်းတွင်သာ ရှိကြောင်း စစ်ဆေးသည်။
+- **NDJSON ထုတ်လွှင့်ခြင်း** သည် object တစ်ခုစီကို serialize လုပ်ကာ အတွင်းရှိ newline များကို ဖယ်ရှားပြီး အဆုံးတွင် newline တစ်ခု ထည့်ပေးသော `sendLine()` helper ကို အသုံးပြုသည်။
+- **Agent များကို စီစဉ်လုပ်ဆောင်ခြင်း** ရှိပြီးသား `researcher.mjs`, `product.mjs`, `writer.mjs`နှင့် `editor.mjs` module များကို မပြောင်းလဲဘဲ ပြန်လည်အသုံးပြုသည်။
 
 <details>
-<summary>server.mjs ဖိုင်မှ အဓိက ကောက်နုတ်ချက်</summary>
+<summary>server.mjs မှ အဓိက ကောက်နုတ်ချက်</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// သုသေသနအလုပ်ရှင်
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// စာရေးဆရာ (စီးရီးထုတ်လွှင့်သူ)
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -216,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### လေ့ကျင့်ခန်း ၃: C# Variant တွင် Minimal API တစ်ခု ထည့်သွင်းခြင်း
+### လေ့ကျင့်ခန်း ၃: C# ဗားရှင်းတွင် Minimal API ထည့်သွင်းခြင်း
 
-C# variant သည် ခြုံမှပွဲ console application ဖြစ်သည်။ ထပ်မံတည်ဆောက်ထားသော project အသစ် `csharp-web` は ASP.NET Core minimal APIs ကို အသုံးပြုပြီး web service အဖြစ် pipeline ပေးသည်။
+C# ဗားရှင်းသည် လက်ရှိတွင် console အက်ပလီကေးရှင်းတစ်ခုဖြစ်သည်။ ပရောဂျက်အသစ် `csharp-web`သည် pipeline တစ်ခုတည်းကို web service အဖြစ် ဖော်ထုတ်ရန် ASP.NET Core minimal API များကို အသုံးပြုသည်။
 
-**3.1** C# web project သို့သွားကာ package များ restore ပြုလုပ်-
+**3.1** C# web ပရောဂျက်လမ်းညွှန်သို့ သွားပြီး package များကို restore လုပ်ပါ-
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -232,7 +248,7 @@ cd zava-creative-writer-local\src\csharp-web
 dotnet restore
 ```
 
-**3.2** Web server ကို စတင်လုပ်ဆောင်-
+**3.2** web server ကို လုပ်ဆောင်ပါ-
 
 ```bash
 dotnet run
@@ -242,7 +258,7 @@ dotnet run
 dotnet run
 ```
 
-အောက်ပါ output ကို ကြည့်ရှုနိုင်ပါသည်-
+အောက်ပါအတိုင်း မြင်ရပါမည်-
 
 ```
 Starting Foundry Local service...
@@ -253,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**3.3** Browser မှ `http://localhost:5000` ဖြင့် ဝင်ကာ **Generate Article** ကို နှိပ်ပါ။
+**3.3** ကို browser တွင်ဖွင့်ပြီး `http://localhost:5000` ကို နှိပ်ပါ **ဆောင်းပါးဖန်တီးရန်**.
 
-**ကုဒ် ဖတ်ရှုမည်။** `csharp-web` directory ထဲ `Program.cs` ကို ဖွင့်လေ့လာပါ-
+**ကုဒ်ကို လေ့လာပါ:** ကို `Program.cs` လမ်းညွှန်အတွင်းတွင် ဖွင့်ပြီး `csharp-web` အောက်ပါအချက်များကို မှတ်သားပါ-
 
-- project file သည် `Microsoft.NET.Sdk` ၏ နေရာတွင် `Microsoft.NET.Sdk.Web` ကို အသုံးပြုထားပြီး ASP.NET Core support ပါထည့်သည်။
-- static files များကို `UseDefaultFiles` နဲ့ `UseStaticFiles` အသုံးပြုကာ shared `ui/` directory နေရာသည် ရည်ညွှန်းထားသည်။
-- `/api/article` endpoint က NDJSON line များကို တိုက်ရိုက် `HttpContext.Response` မှာရေးပြီး တစ်ကြောင်းတိုင်းပြီးတိုင်း flush လုပ်ကာ real-time streaming ပေးသည်။
-- All agent logic (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) သည် console version နှင့် တူညီသည်။
+- ပရောဂျက်ဖိုင်တွင် `Microsoft.NET.Sdk.Web` အစား `Microsoft.NET.Sdk`ကို အသုံးပြုထားပြီး ASP.NET Core အထောက်အပံ့ကို ထည့်သွင်းပေးသည်။
+- Static ဖိုင်များကို `UseDefaultFiles` မှတစ်ဆင့် ပေးပို့ပြီး `UseStaticFiles` ကို မျှဝေထားသော `ui/` လမ်းညွှန်သို့ ညွှန်ထားသည်။
+- သည် `/api/article` endpoint သည် NDJSON လိုင်းများကို တိုက်ရိုက်ရေးသားပြီး `HttpContext.Response` သို့ ပို့ကာ အချိန်နှင့်တစ်ပြေးညီ ထုတ်လွှင့်နိုင်ရန် လိုင်းတစ်ခုစီပြီးတိုင်း flush လုပ်သည်။
+- agent logic အားလုံး (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) သည် console ဗားရှင်းနှင့် တူညီသည်။
 
 <details>
-<summary>csharp-web/Program.cs မှ အဓိက ကောက်နုတ်ချက်</summary>
+<summary>csharp-web မှ အဓိက ကောက်နုတ်ချက်/Program.cs</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -298,33 +314,33 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ---
 
-### လေ့ကျင့်ခန်း ၄: Agent Status Badges ကို လေ့လာကြည့်ရန်
+### လေ့ကျင့်ခန်း ၄: Agent အခြေအနေပြ ဘေ့ချ်များကို လေ့လာခြင်း
 
-အခု သင် UI ကို အလုပ်လုပ်အောင် ချထားပြီးဖြစ်သည်။ Front end မှ status badges များ မည်သို့ update လုပ်သည်ကို ကြည့်ရှုပါ။
+UI ကို လေ့လာပြီးသည့်အခါ frontend က အခြေအနေပြ ဘေ့ချ်များကို မည်သို့အပ်ဒိတ်လုပ်သည်ကို ကြည့်ပါ။ အမှန်တကယ်တိုးတက်မှုသည် backend၊ model နှင့် stream တို့ အောင်မြင်စွာ ပြီးဆုံးမှုအပေါ် မူတည်သည်။
 
-**4.1** `zava-creative-writer-local/ui/app.js` ကို ရှာဖွေဖွင့်ကြည့်ပါ။
+**4.1** ကို ဖွင့်ပါ `zava-creative-writer-local/ui/app.js` သင်၏ editor တွင်။
 
-**4.2** `handleMessage()` function ကို ရှာဖွေပါ။ message types များကို DOM update များနှင့် မည်သို့ ချိတ်ဆက်ထားသည် ပြပါ-
+**4.2** လုပ်ဆောင်ချက်ကို ရှာပြီး `handleMessage()` message အမျိုးအစားများကို DOM အပ်ဒိတ်များသို့ မည်သို့ ချိတ်ဆက်ထားသည်ကို သတိပြုပါ-
 
-| Message type | UI အက်ရှင် |
+| Message အမျိုးအစား | UI လုပ်ဆောင်ချက် |
 |-------------|-----------|
-| `message` မက်ဆေ့ချ်အတွင်း "researcher" ပါသည် | Researcher badge ကို "Running" သတ်မှတ်သည် |
-| `researcher` | Researcher badge ကို "Done" သတ်မှတ်ပြီး Research Results panel ကို ပြည့်စုံစွာ ဖြည့်သည် |
-| `marketing` | Product Search badge ကို "Done" သတ်မှတ်ပြီး Product Matches panel ထည့်ရေးသည် |
-| `writer` နှင့် `data.start` | Writer badge ကို "Running" သတ်မှတ်ပြီး article output ကို ဖယ်ရှားသည် |
-| `partial` | Token စာသား ကို article output တွင် ပေါင်းထည့်သည် |
-| `writer` နှင့် `data.complete` | Writer badge ကို "Done" သတ်မှတ်သည် |
-| `editor` | Editor badge ကို "Done" သတ်မှတ်ပြီး Editor Feedback panel ဖြည့်သည် |
+| `message` "researcher" ပါဝင်သော | Researcher ဘေ့ချ်ကို "လုပ်ဆောင်နေသည်" ဟု သတ်မှတ်သည် |
+| `researcher` | Researcher ဘေ့ချ်ကို "ပြီးပြီ" ဟု သတ်မှတ်ပြီး Research Results အကန့်တွင် ရလဒ်များကို ဖြည့်သွင်းသည် |
+| `marketing` | Product Search ဘေ့ချ်ကို "ပြီးပြီ" ဟု သတ်မှတ်ပြီး Product Matches အကန့်တွင် ရလဒ်များကို ဖြည့်သွင်းသည် |
+| `writer` ပါဝင်သော `data.start` | Writer ဘေ့ချ်ကို "လုပ်ဆောင်နေသည်" ဟု သတ်မှတ်ပြီး ဆောင်းပါးအထွက်ကို ရှင်းလင်းသည် |
+| `partial` | token စာသားကို ဆောင်းပါးအထွက်သို့ ထပ်ဖြည့်သည် |
+| `writer` ပါဝင်သော `data.complete` | Writer ဘေ့ချ်ကို "ပြီးပြီ" ဟု သတ်မှတ်သည် |
+| `editor` | Editor ဘေ့ချ်ကို "ပြီးပြီ" ဟု သတ်မှတ်ပြီး Editor Feedback အကန့်တွင် အကြောင်းပြန်ချက်ကို ဖြည့်သွင်းသည် |
 
-**4.3** အောက်တွင်ရှိသော "Research Results", "Product Matches", နှင့် "Editor Feedback" panel များအား ဖွင့်ကာ တစ်ခုချင်းစီ အယ်ဂျင့်တို့ရဲ့ raw JSON output ကို ကြည့်ရှုပါ။
+**4.3** agent တစ်ခုစီ ထုတ်ပေးခဲ့သော raw JSON ကို စစ်ဆေးရန် ဆောင်းပါးအောက်ရှိ ခေါက်သိမ်းနိုင်သော "Research Results"၊ "Product Matches" နှင့် "Editor Feedback" အကန့်များကို ဖွင့်ပါ။
 
 ---
 
-### လေ့ကျင့်ခန်း ၅: UI ကို ကိုယ်ပိုင်ချဲ့ထွင်ခြင်း (အသုံးချန့်)
+### လေ့ကျင့်ခန်း ၅: UI ကို စိတ်ကြိုက်ပြင်ဆင်ခြင်း (ထပ်ဆောင်းစိန်ခေါ်မှု)
 
-အောက်ဖော်ပြပါတခု သို့မဟုတ် ပိုမိုလည်ပတ်မှုထည့်ရန် ကြိုးစားပါ-
+အောက်ပါပြင်ဆင်မှုများထဲမှ တစ်ခု သို့မဟုတ် တစ်ခုထက်ပို၍ စမ်းကြည့်ပါ-
 
-**5.1 စကားလုံးရေအတွက်ထည့်ရန်။** Writer ပြီးချိန်မှာ article word count ကို output panel အောက်တွင် ပြမည်။ `handleMessage` အတွင်း `type === "writer"` နှင့် `data.complete == true` ဖြစ်ချိန်တွင် ဤအချက်ကိုတွက်ချက်နိုင်သည်-
+**၅.၁ စကားလုံးအရေအတွက် ထည့်သွင်းခြင်း.** Writer ပြီးဆုံးပြီးနောက် အထွက်အကန့်အောက်တွင် ဆောင်းပါး၏ စကားလုံးအရေအတွက်ကို ပြသပါ။ ၎င်းကို `handleMessage` တွင် `type === "writer"` နှင့် `data.complete` တို့ true ဖြစ်သည့်အခါ တွက်ချက်နိုင်ပါသည်-
 
 ```javascript
 case "writer":
@@ -336,54 +352,55 @@ case "writer":
   break;
 ```
 
-**5.2 ပြန်လည်ကြိုးစားမှုအချက်ပြသည်။** Editor မှ ပြင်ဆင်မှုတောင်းဆိုလျှင် pipeline ပြန်စတင်ပြုလုပ်သည်။ Status panel တွင် "Revision 1" သို့ "Revision 2" လုပ်ဆောင်မှုကြေညာချက် တစ်ခုကို ပြရန်။ `message` type တွင် "Revision" ပါဝင်လျှင် အသစ် DOM element တစ်ခု update ပြုလုပ်ပါ။
+**၅.၂ ပြန်လည်ကြိုးစားမှု အညွှန်း ထည့်သွင်းခြင်း.** တည်းဖြတ်သူက ပြင်ဆင်ရန် တောင်းဆိုသည့်အခါ pipeline သည် ပြန်လည်လုပ်ဆောင်သည်။ အခြေအနေအကန့်တွင် "ပြင်ဆင်မှု ၁" သို့မဟုတ် "ပြင်ဆင်မှု ၂" ဘန်နာကို ပြသပါ။ `message` "Revision" ပါဝင်သော အမျိုးအစားကို နားထောင်ပြီး DOM element အသစ်တစ်ခုကို အပ်ဒိတ်လုပ်ပါ။
 
-**5.3 အမည်း mode။** toggle ခလုတ်တစ်ခုထည့်ကာ `<body>` တွင် `.dark` class တစ်ခု ထည့်ပါ။ `style.css` ထဲတွင် `body.dark` ဆိုပြီး background, စာသားနှင့် panel အရောင်များ ကို override ပြုလုပ်နိုင်သည်။
+**၅.၃ အမှောင်ပုံစံ.** ခလုတ်တစ်ခုနှင့် `.dark` class ကို `<body>`တွင် ထည့်ပါ။ နောက်ခံ၊ စာသားနှင့် အကန့်အရောင်များကို `style.css` တွင် `body.dark` selector တစ်ခုဖြင့် အစားထိုးသတ်မှတ်ပါ။
 
 ---
 
 ## အနှစ်ချုပ်
 
-| သင်လုပ်ဆောင်သူမည် | ဘယ်လိုလုပ်ဆောင်ခဲ့သည် |
+| သင်လုပ်ဆောင်ခဲ့သည့်အရာ | လုပ်ဆောင်ပုံ |
 |-------------|-----|
-| Python backend မှ UI ကို serve ပြုလုပ်ခြင်း | FastAPI အတွက် `StaticFiles` ဖြင့် `ui/` folder ကို mount ထားခြင်း |
-| JavaScript variant တွင် HTTP server ထည့်သွင်းခြင်း | သဘာဝ Node.js `http` module ကို အသုံးပြုကာ `server.mjs` ဖန်တီးခြင်း |
-| C# variant တွင် web API ထည့်ခြင်း | ASP.NET Core minimal APIs ဖြင့် `csharp-web` project အသစ်တည်ဆောက်ခြင်း |
-| Browser တွင်း streaming NDJSON ကို အသုံးပြုခြင်း | `fetch()` နှင့် `ReadableStream` ကိုအသုံးပြုကာ ကုဒ်ကို တန်းလိုက် JSON ဖတ်ခြင်း |
-| UI ကို real-time အဆင့်မြှင့်တင်ခြင်း | message types များကို DOM update (badges, စာသားများ၊ collapsible panels) နှင့်ချိတ်ဆက်ခြင်း |
+| Python backend မှ UI ကို ပေးပို့ခဲ့သည် | FastAPI တွင် `ui/` လမ်းညွှန်ကို `StaticFiles` ဖြင့် ချိတ်ဆက်ခဲ့သည် |
+| JavaScript ဗားရှင်းတွင် HTTP server ထည့်သွင်းခဲ့သည် | Node.js ၏ ပါဝင်ပြီးသား `server.mjs` ကို အသုံးပြု၍ `http` module ဖြင့် ဖန်တီးခဲ့သည် |
+| C အတွက် web API တစ်ခုကို ထည့်သွင်းခဲ့သည်# မူကွဲ | ASP.NET Core minimal APIs ဖြင့် `csharp-web` ပရောဂျက်အသစ်တစ်ခုကို ဖန်တီးခဲ့သည် |
+| ဘရောက်ဇာတွင် NDJSON streaming ကို အသုံးပြုခဲ့သည် | အသုံးပြုရာတွင် `fetch()` ကို `ReadableStream` နှင့် JSON ကို တစ်ကြောင်းချင်းစီ ခွဲခြမ်းစိတ်ဖြာခြင်းကိုလည်း အသုံးပြုခဲ့သည် |
+| UI ကို အချိန်နှင့်တစ်ပြေးညီ အပ်ဒိတ်လုပ်ခဲ့သည် | မက်ဆေ့ချ်အမျိုးအစားများကို DOM အပ်ဒိတ်များအဖြစ် (ဘက်ဂျ်များ၊ စာသား၊ ခေါက်သိမ်းနိုင်သော အကန့်များအဖြစ်) |
 
 ---
 
-## အဓိက အယူခံများ
+## အဓိက မှတ်သားစရာများ
 
-1. **တူညီသော streaming protocol** အသုံးပြု backend အားလုံးနှင့် အတူ shared static front end များ အဆင်ပြေစွာအလုပ်လုပ်နိုင်ပြီး၊ OpenAI-compatible API ပုံစံ၏ တန်ဖိုးကို သက်သေပြသည်။
-2. **Newline-delimited JSON (NDJSON)** သည် browser `ReadableStream` API နှင့် သဘာဝအတိုင်း လုပ်ဆောင်နိုင်သည့် ရိုးရှင်းသော streaming format ဖြစ်သည်။
-3. **Python variant** သည် FastAPI endpoint ရှိပြီးသားဖြစ်သောကြောင့် ပြင်ဆင်မှု သေးငယ်ဆုံးဖြစ်ခဲ့သည်။ JavaScript နှင့် C# variant များသည် HTTP wrapper သေးငယ်တစ်ခု လိုအပ်သည်။
-4. UI ကို **vanilla HTML/CSS/JS** အနေနဲ့ ထားခြင်းသည် build tools, framework ကို မလိုအပ်စေသဖြင့် သင်တန်းတက်သူများအတွက် ယခင်ထက် ရိုးရှင်းလွယ်ကူစေသည်။
-5. Agent modules (Researcher, Product, Writer, Editor) တူညီစွာ ပြန်အသုံးပြုထား၍ transport layer မှသာ ပြောင်းလဲထားပါသည်။
+1. တစ်ခုဖြစ်သော **မျှဝေသုံးစွဲနိုင်သည့် static front end** သည် တူညီသော streaming protocol ကို ပံ့ပိုးသည့် မည်သည့် backend နှင့်မဆို အလုပ်လုပ်နိုင်ပြီး OpenAI-compatible API ပုံစံ၏ တန်ဖိုးကို ပိုမိုထင်ရှားစေသည်။
+2. **လိုင်းအသစ်ဖြင့် ခွဲထားသော JSON (NDJSON)** သည် ဘရောက်ဇာ၏ `ReadableStream` API နှင့် မူလအတိုင်း အဆင်ပြေစွာ အလုပ်လုပ်သည့် ရိုးရှင်းသော streaming ဖော်မတ်တစ်ခုဖြစ်သည်။
+3. ဤ **Python မူကွဲ** သည် FastAPI endpoint တစ်ခု ရှိပြီးသားဖြစ်သောကြောင့် အပြောင်းအလဲ အနည်းဆုံး လိုအပ်ခဲ့သည်။ JavaScript နှင့် C# မူကွဲများအတွက်မူ ပါးလွှာသော HTTP wrapper တစ်ခု လိုအပ်ခဲ့သည်။
+4. UI ကို **ရိုးရိုး HTML/CSS/JS** အဖြစ်ထားခြင်းဖြင့် build tools၊ framework မှီခိုမှုများနှင့် workshop သင်ယူသူများအတွက် ထပ်ဆင့်ရှုပ်ထွေးမှုများကို ရှောင်ရှားနိုင်သည်။
+5. တူညီသော agent module များကို (Researcher၊ Product၊ Writer၊ Editor) မပြောင်းလဲဘဲ ပြန်လည်အသုံးပြုထားပြီး transport layer ကိုသာ ပြောင်းလဲထားသည်။
 
 ---
 
-## ပိုမိုလေ့လာရန်
+## ဆက်လက်ဖတ်ရှုရန်
 
 | အရင်းအမြစ် | လင့်ခ် |
 |----------|------|
-| MDN: Using Readable Streams | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
+| MDN: Readable Streams ကို အသုံးပြုခြင်း | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
 | FastAPI Static Files | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
 | ASP.NET Core Static Files | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
-| NDJSON Specification | [ndjson.org](https://ndjson.org) |
+| NDJSON သတ်မှတ်ချက် | [ndjson.org](https://ndjson.org) |
 | Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 
 ---
 
-ဒီလေ့လာမှု ပြီးဆုံးပါက [အပိုင်း ၁၃: လေ့လာမှု အပြီးသတ်](part13-workshop-complete.md) သို့ သွားပြီး လေ့လာမှုအနှစ်ချုပ်ကို ကြည့်ရှုနိုင်ပါသည်။
+ဆက်လက်ပြီး [အပိုင်း 13: Workshop ပြီးဆုံးပါပြီ](part13-workshop-complete.md) ဤ workshop တစ်လျှောက် သင်တည်ဆောက်ခဲ့သမျှအားလုံး၏ အကျဉ်းချုပ်ကို ဖတ်ရှုရန်။
 
 ---
-[← အပိုင်း ၁၁: ကိရိယာခေါ်ဆိုခြင်း](part11-tool-calling.md) | [အပိုင်း ၁၃: အလုပ်ရုံပြီးဆုံး →](part13-workshop-complete.md)
+
+[← အပိုင်း 11: Tool Calling](part11-tool-calling.md) | [အပိုင်း 13: Workshop ပြီးဆုံးပါပြီ →](part13-workshop-complete.md)
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**အကြောင်းကြားချက်**  
-ဤစာရွက်စာတမ်းကို AI ပြန်ဆိုခြင်းဝန်ဆောင်မှု [Co-op Translator](https://github.com/Azure/co-op-translator) အသုံးပြု၍ ဘာသာပြန်ထားခြင်းဖြစ်ပါသည်။ ငါတို့သည် တိကျမှန်ကန်မှုအတွက် ကြိုးစားပေမယ့်၊ စက်ရုပ်ဘာသာပြန်မှုများတွင် အမှားများ သို့မဟုတ် တိကျမှုနည်းပါးမှုများ ရှိနိုင်ကြောင်း သတိပြုပါရန် မေတ္တာရပ်ခံအပ်ပါသည်။ မူလစာရွက်စာတမ်းသည် မူရင်းဘာသာဖြင့် အတည်ပြုအချက်အလက်ဖြစ်သည့်အတွက် အခြေခံစရိုက်အဖြစ် သတ်မှတ်မှုပေးသင့်ပါသည်။ အရေးကြီးသော အချက်အလက်များအတွက် လူ့အကျွမ်းထုတ်ဘာသာပြန်မှုကို အကြံပြုပါသည်။ ဤဘာသာပြန်ချက်ကို အသုံးပြုရာတွင် ဖြစ်ပေါ်နိုင်သော နားလည်မှုမှားခြင်းများ သို့မဟုတ် သဘောထားဖြစ်ပေါ်မှုများအတွက် ကျွန်ုပ်တို့သည် တာဝန်ယူမမှတ်ပါ။
+**ပြောကြားချက်**
+ဤစာတမ်းကို AI ဘာသာပြန်ဝန်ဆောင်မှု [Co-op Translator](https://github.com/Azure/co-op-translator) အသုံးပြု၍ ဘာသာပြန်ထားပါသည်။ ကျွန်ုပ်တို့သည် တိကျမှန်ကန်မှုအတွက် ကြိုးပမ်းနေသော်လည်း၊ စက်ကိရိယာဘာသာပြန်ခြင်းများတွင် အမှားများ သို့မဟုတ် မှားယွင်းချက်များ ပါဝင်နိုင်ကြောင်း သတိပြုပါရန် လိုအပ်ပါသည်။ မူလစာတမ်းကို မူရင်းဘာသာဖြင့်သာ ယုံကြည်စိတ်ချရသော အချက်အလက်အဖြစ် သတ်မှတ်သင့်သည်။ အရေးကြီးသည့် သတင်းအချက်အလက်များအတွက် ပရော်ဖက်ရှင်နယ် လူသားဘာသာပြန်သူဝန်ဆောင်မှုကို အကြံပြုပါသည်။ ဤဘာသာပြန်ချက်ကို အသုံးပြုခြင်းမှ ဖြစ်ပေါ်လာသော နားလည်မှုကွာခြားမှုများ သို့မဟုတ် မမှန်ကန်သော အသုံးပြုမှုများအတွက် ကျွန်ုပ်တို့ တာဝန်မခံပါ။
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->
