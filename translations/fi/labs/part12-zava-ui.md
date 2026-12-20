@@ -2,9 +2,9 @@
 
 # Osa 12: Verkkokäyttöliittymän rakentaminen Zava Creative Writerille
 
-> **Tavoite:** Lisää selainpohjainen käyttöliittymä Zava Creative Writerille, jotta voit seurata monitoimittajaputken toimintaa reaaliajassa, sisältäen live-agenttien tilamerkit ja virtaavan artikkelin tekstin, kaikki yhdestä paikallisesta verkkopalvelimesta.
+> **Tavoite:** Lisää Zava Creative Writeriin selainpohjainen käyttöliittymä, jotta voit seurata moniagenttiputken toimintaa reaaliajassa. Näet agenttien tilamerkit ja artikkelin tekstin suoratoistona, ja kaikki tarjotaan yhdeltä paikalliselta verkkopalvelimelta.
 
-Osassa [Osa 7](part7-zava-creative-writer.md) tutustuit Zava Creative Writeriin **CLI-sovelluksena** (JavaScript, C#) ja **päänettömänä rajapintana** (Python). Tässä työpajassa liität jaetun **vanilla HTML/CSS/JavaScript** käyttöliittymän jokaiseen taustajärjestelmään, jotta käyttäjät voivat olla vuorovaikutuksessa putken kanssa selaimen kautta terminaalin sijaan.
+Osassa [7](part7-zava-creative-writer.md) tutustuit Zava Creative Writeriin **komentorivisovelluksena** (JavaScript, C#) ja **käyttöliittymättömänä API-rajapintana** (Python). Tässä harjoituksessa yhdistät kaikille taustajärjestelmille yhteisen **tavallisen HTML:n/CSS:n/JavaScriptin** käyttöliittymän, jotta käyttäjät voivat käyttää putkea selaimella päätteen sijaan.
 
 ---
 
@@ -12,66 +12,72 @@ Osassa [Osa 7](part7-zava-creative-writer.md) tutustuit Zava Creative Writeriin 
 
 | Tavoite | Kuvaus |
 |-----------|-------------|
-| Palvella staattisia tiedostoja taustajärjestelmästä | Liittää HTML/CSS/JS hakemisto API-reitin viereen |
-| Kuluttaa virtaavaa NDJSON:ia selaimessa | Käyttää Fetch API:ta `ReadableStream`illä rivinvaihdolla eroteltujen JSON-tietojen lukemiseksi |
-| Yhtenäinen virtausprotokolla | Varmistaa, että Python-, JavaScript- ja C#-taustajärjestelmät tuottavat saman viestimuodon |
-| Jatkuvat käyttöliittymäpäivitykset | Päivittää agenttien tilamerkit ja virtaa artikkelin teksti merkki merkiltä |
-| Lisää HTTP-kerros CLI-sovellukseen | Kääri olemassa oleva orkestrointilogiikka Express-tyyppisessä palvelimessa (JS) tai ASP.NET Core minimirajapinnassa (C#) |
+| Staattisten tiedostojen tarjoaminen taustajärjestelmästä | Liitä API-reitin rinnalle/HTML-/CSS- ja JS-hakemisto |
+| NDJSON-suoratoiston käsittely selaimessa | Fetch API:n käyttäminen `ReadableStream` rivinvaihdolla erotetun JSONin lukemiseen |
+| Suoratoistoviestit | Taustajärjestelmien edistymisviestien ja tunnettujen erojen vertailu |
+| Käyttöliittymän asteittaiset päivitykset | Agenttien tilamerkkien päivittäminen ja artikkelin tekstin suoratoisto tunnus kerrallaan |
+| HTTP-kerroksen lisääminen komentorivisovellukseen | Olemassa olevan orkestrointilogiikan kääriminen Express-tyyliseen palvelimeen (JS) tai ASP.NET Coren minimaaliseen API:in (C#) |
 
 ---
 
 ## Arkkitehtuuri
 
-Käyttöliittymä on yksi staattisten tiedostojen kokoelma (`index.html`, `style.css`, `app.js`), jota kaikki kolme taustajärjestelmää käyttävät. Jokainen taustajärjestelmä tarjoaa samat kaksi reittiä:
+Käyttöliittymä koostuu yhdestä staattisten tiedostojen kokonaisuudesta, (`index.html`, `style.css`, `app.js`) jota kaikki kolme taustajärjestelmää käyttävät. Kukin taustajärjestelmä tarjoaa samat kaksi reittiä:
 
-![Zava UI arkkitehtuuri — jaettu käyttöliittymä kolmella taustajärjestelmällä](../../../images/part12-architecture.svg)
+![Zava-käyttöliittymän arkkitehtuuri — yhteinen käyttöliittymä ja kolme taustajärjestelmää](../../../images/part12-architecture.svg)
 
-| Reitti | Metodi | Tarkoitus |
+| Reitti | Menetelmä | Tarkoitus |
 |-------|--------|---------|
-| `/` | GET | Palvelee staattisen käyttöliittymän |
-| `/api/article` | POST | Suorittaa monitoimittajaputken ja virtaa NDJSON:ia |
+| `/` | GET | Tarjoaa staattisen käyttöliittymän |
+| `/api/article` | POST | Suorittaa moniagenttiputken ja suoratoistaa edistymisviestejä |
 
-Käyttöliittymä lähettää JSON-rungon ja lukee vastauksen rivinvaihdolla eroteltujen JSON-viestien virtana. Jokaisessa viestissä on `type`-kenttä, jota käyttöliittymä käyttää oikean paneelin päivittämiseen:
+Käyttöliittymä lähettää JSON-rungon ja lukee vastauksen rivinvaihdolla erotettuna JSONina (NDJSON). Se käsittelee oliorivit, joissa on `type` kenttä oikean paneelin päivittämistä varten, ja ohittaa muut JSON-rivit:
+
+Pyynnön runko sisältää kentät `research`, `products`ja `assignment` . Vaikka taustajärjestelmät asettavat vastauksen mediatyypiksi `text/event-stream`, ne eivät käytä Server-Sent Events -kehystystä (`data:` rivejä ja tyhjän rivin erottimia).
+
+Python-taustajärjestelmä lähettää jokaisen edistymisviestin ja lopullisen arviointitaulukon omalla JSON-rivillään. Kolmen taustajärjestelmän ei ole varmistettu toimivan keskenään identtisesti.
 
 | Viestin tyyppi | Merkitys |
 |-------------|---------|
-| `message` | Tilapäivitys (esim. "Käynnistetään tutkijan agentin tehtävä...") |
+| `message` | Tilapäivitys (esim. ”Käynnistetään tutkija-agentin tehtävä...”) |
 | `researcher` | Tutkimustulokset ovat valmiit |
-| `marketing` | Tuotehaku tulokset ovat valmiit |
-| `writer` | Kirjoittaja aloitti tai päätti (sisältää `{ start: true }` tai `{ complete: true }`) |
-| `partial` | Yksi virtaava merkki Kirjoittajalta (sisältää `{ text: "..." }`) |
-| `editor` | Toimittajan päätös on valmis |
+| `marketing` | Tuotehaun tulokset ovat valmiit |
+| `writer` | Kirjoittaja aloitti tai lopetti (sisältää `{ start: true }` tai `{ complete: true }`) |
+| `partial` | Kirjoittajan yksittäinen suoratoistettu tunnus (sisältää `{ text: "..." }`) |
+| `editor` | Toimittajan arvio on valmis |
 | `error` | Jokin meni pieleen |
 
 ![Viestityyppien reititys selaimessa](../../../images/part12-message-types.svg)
 
-![Virtaussekvenssi — selain ja taustajärjestelmä kommunikaatio](../../../images/part12-streaming-sequence.svg)
+![Suoratoiston vaiheet — selaimen ja taustajärjestelmän välinen viestintä](../../../images/part12-streaming-sequence.svg)
 
 ---
 
-## Vaatimukset
+## Edellytykset
 
-- Valmis [Osa 7: Zava Creative Writer](part7-zava-creative-writer.md)
-- Foundry Local CLI asennettuna ja `phi-3.5-mini` malli ladattuna
-- Moderni verkkoselain (Chrome, Edge, Firefox tai Safari)
+- Suorita [Osa 7: Zava Creative Writer](part7-zava-creative-writer.md)
+- Tuettu Foundry Local -alusta: Windows 11, versio 24H2 (koontiversio 26100) tai uudempi, tai macOS/Linux tuetulla arkkitehtuurilla. Katso [Foundry Local SDK -viitteestä](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) lisätietoja alustoista.
+- Ajonaikainen ympäristö taustajärjestelmälle, jota aiot käyttää: **Python 3.11–3.14**, **Node.js 22 tai uudempi**, tai **.NET 10 SDK**.
+- Internet-yhteys ja riittävästi levytilaa ensimmäistä suoritusta varten. Kukin taustajärjestelmä käyttää SDK:ta lataamaan `phi-3.5-mini` mallin, jos sitä ei ole jo välimuistissa. Foundry Local CLI:n asentamista tai mallin ennakkolataamista ei vaadita.
+- Nykyaikainen verkkoselain (Chrome, Edge, Firefox tai Safari)
 
 ---
 
-## Jaettu käyttöliittymä
+## Yhteinen käyttöliittymä
 
-Ennen kuin kosket mihinkään taustajärjestelmän koodiin, tutustu hetki käyttöliittymään, jota kaikki kolme kieliraitaa käyttävät. Tiedostot sijaitsevat kansiossa `zava-creative-writer-local/ui/`:
+Ennen kuin kosket minkään taustajärjestelmän koodiin, tutustu hetki käyttöliittymään, jota kaikissa kolmessa kieliversiossa käytetään. Tiedostot sijaitsevat hakemistossa `zava-creative-writer-local/ui/`:
 
 | Tiedosto | Tarkoitus |
 |------|---------|
-| `index.html` | Sivun asettelu: syöttölomake, agenttien tilamerkit, artikkelin näyttöalue, laajennettavat yksityiskohtapaneelit |
-| `style.css` | Minimityyli tilamerkkien väristateille (odottaa, käynnissä, valmis, virhe) |
-| `app.js` | Fetch-kutsu, `ReadableStream` rivinlukija ja DOM-päivityslogiikka |
+| `index.html` | Sivun asettelu: syöttölomake, agenttien tilamerkit, artikkelin tulosalue ja avattavat tietopaneelit |
+| `style.css` | Yksinkertainen tyylitys tilamerkkien väritiloilla (odottaa, käynnissä, valmis, virhe) |
+| `app.js` | Fetch-kutsu, `ReadableStream` rivien lukija ja DOM-päivityslogiikka |
 
-> **Vinkki:** Avaa `index.html` suoraan selaimessasi esikatsoaksesi asettelun. Mikään ei vielä toimi, koska ei ole taustajärjestelmää, mutta rakenteen näet.
+> **Vinkki:** Avaa `index.html` suoraan selaimessasi esikatsellaksesi asettelua. Mikään ei vielä toimi, koska taustajärjestelmää ei ole, mutta näet käyttöliittymän rakenteen.
 
-### Kuinka virtalukija toimii
+### Miten suoratoiston lukija toimii
 
-Keskeinen funktio `app.js`:ssa lukee vastauksen runkona palanen kerrallaan ja jakaa rivinvaihdoissa:
+Seuraava ote tiedostosta `app.js` lukee vastausrungon paloittain ja jakaa sen rivinvaihtojen kohdalta:
 
 ```javascript
 async function readStream(response) {
@@ -84,30 +90,38 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // säilytä keskeneräinen loppurivi
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-Jokainen purettu viesti ohjataan `handleMessage()` -funktiolle, joka päivittää olennaisen DOM-elementin `msg.type` mukaan.
+Jokainen jäsennetty viesti välitetään funktiolle `handleMessage()`, joka päivittää oikean DOM-elementin kohteen perusteella `msg.type`. Lue koko funktio tiedostosta `app.js` nähdäksesi, miten se käsittelee jäljellä olevan puskurin suoratoiston päätyttyä.
 
 ---
 
 ## Harjoitukset
 
-### Harjoitus 1: Suorita Python-taustajärjestelmä käyttöliittymällä
+### Harjoitus 1: Python-taustajärjestelmän käyttöliittymän käynnistäminen
 
-Python (FastAPI) versiossa on jo virtaava API-päätepiste. Ainoa muutos on `ui/` kansion liittäminen staattiseksi tiedostoiksi.
+Pythonin (FastAPI) versiossa on jo suoratoistoa käyttävä API-päätepiste. Ainoa muutos on `ui/` hakemiston liittäminen staattisiksi tiedostoiksi.
 
 **1.1** Siirry Python API -hakemistoon ja asenna riippuvuudet:
 
@@ -131,27 +145,29 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** Avaa selain osoitteessa `http://localhost:8000`. Näet Zava Creative Writer -käyttöliittymän, jossa on kolme tekstikenttää ja "Generate Article" -painike.
+**1.3** Avaa selaimessasi osoite `http://localhost:8000`. Näet Zava Creative Writer -käyttöliittymän, jossa on kolme tekstikenttää ja ”Luo artikkeli” -painike.
 
-**1.4** Klikkaa **Generate Article** käyttäen oletusarvoja. Katso agenttien tilamerkkien vaihtuvan "Waitingista" "Runningiksi" ja "Doneksi" kun kukin agentti suorittaa työnsä, ja artikkelin teksti suoratoistaa ulostulopaneeliin token tokenilta.
+**1.4** Napsauta **Luo artikkeli** käyttäen oletusarvoja. Seuraa agenttien tilamuutoksia ja artikkelin tekstiä tulospaneelissa. Jos toimittaja pyytää korjausta, kirjoittaja ja toimittaja suorittavat tehtävän uudelleen.
 
-> **Vianmääritys:** Jos sivulla näkyy JSON-vastaus käyttöliittymän sijaan, varmista, että ajat päivitettyä `main.py`-tiedostoa, joka liittää staattiset tiedostot. `/api/article` päätepiste toimii yhä alkuperäisellä polullaan; staattinen tiedostopolku palvelee käyttöliittymää kaikissa muissa reiteissä.
+Jos toimittaja palauttaa virheellistä JSONia tai tunnistamattoman päätöksen, taustajärjestelmä lähettää virheen sen sijaan, että olettaisi artikkelin olevan hyväksytty.
 
-**Miten se toimii:** Päivitetty `main.py` lisää rivin loppuun:
+> **Vianmääritys:** Jos sivulla näkyy käyttöliittymän sijasta JSON-vastaus, varmista, että käytössäsi on päivitetty `main.py` , joka liittää staattiset tiedostot. Myös `/api/article` päätepiste toimii edelleen alkuperäisessä polussaan; staattisten tiedostojen liitos tarjoaa käyttöliittymän kaikilla muilla reiteillä.
+
+**Miten se toimii:** Päivitetty `main.py` lisää loppuun yhden rivin:
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-Tämä palvelee kaikki tiedostot hakemistosta `zava-creative-writer-local/ui/` staattisina tiedostoina oletusdokumenttina `index.html`. `/api/article` POST-reitti on rekisteröity ennen staattista liittämistä, joten se priorisoituu.
+Tämä tarjoaa kaikki tiedostot hakemistosta `zava-creative-writer-local/ui/` staattisina resursseina, ja oletussivuna käytetään tiedostoa `index.html` . `/api/article` POST-reitti rekisteröidään ennen staattisten tiedostojen liitosta, joten se on etusijalla.
 
 ---
 
-### Harjoitus 2: Lisää verkkopalvelin JavaScript-versioon
+### Harjoitus 2: Verkkopalvelimen lisääminen JavaScript-versioon
 
-JavaScript-versio on nykyisin CLI-sovellus (`main.mjs`). Uusi tiedosto `server.mjs` käärii samat agenttimoduulit HTTP-palvelimen taakse ja palvelee jaettua käyttöliittymää.
+JavaScript-versio on tällä hetkellä komentorivisovellus (`main.mjs`). Uusi tiedosto `server.mjs`käärii samat agenttimoduulit HTTP-palvelimen taakse ja tarjoaa yhteisen käyttöliittymän.
 
-**2.1** Siirry JavaScript-kansioon ja asenna riippuvuudet:
+**2.1** Siirry JavaScript-hakemistoon ja asenna riippuvuudet:
 
 ```bash
 cd zava-creative-writer-local/src/javascript
@@ -173,7 +189,7 @@ node server.mjs
 node server.mjs
 ```
 
-Näet tuloksen:
+Näet seuraavan:
 
 ```
 Starting Foundry Local service...
@@ -184,14 +200,14 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** Avaa selain osoitteessa `http://localhost:3000` ja napsauta **Generate Article**. Sama käyttöliittymä toimii identtisesti JavaScript-taustajärjestelmän kanssa.
+**2.3** Avaa `http://localhost:3000` selaimessasi ja napsauta painiketta **Luo artikkeli**. JavaScript-taustajärjestelmä tarjoaa saman käyttöliittymän; vertaa sen tilaviestejä Python-taustajärjestelmän viesteihin.
 
-**Tutki koodia:** Avaa `server.mjs` ja huomaa keskeiset mallit:
+**Tutustu koodiin:** Avaa `server.mjs` ja pane merkille keskeiset toimintamallit:
 
-- **Staattisten tiedostojen palvelu** käyttää Node.js:n sisäänrakennettuja `http`, `fs` ja `path` moduuleja ilman ulkoisia kirjastoja.
-- **Polunsuojaus** normalisoi pyydetyn polun ja varmistaa, että se pysyy `ui/` hakemiston sisällä.
-- **NDJSON-virtaus** käyttää `sendLine()` apufunktiota, joka sarjoittaa jokaisen objektin, poistaa sisäiset rivinvaihdot ja lisää loppurivinvaihdon.
-- **Agenttien orkestrointi** käyttää uudelleen olemassa olevia moduuleja `researcher.mjs`, `product.mjs`, `writer.mjs` ja `editor.mjs` muuttamatta niitä.
+- **Staattisten tiedostojen tarjoaminen** käyttää Node.js:n sisäänrakennettuja `http`, `fs`ja `path` moduuleja ilman ulkoista kehystä.
+- **Polun läpikulkuhyökkäysten torjunta** normalisoi pyydetyn polun ja varmistaa, että se pysyy hakemiston `ui/` sisällä.
+- **NDJSON-suoratoisto** käyttää apufunktiota `sendLine()` , joka sarjallistaa kunkin olion, poistaa sisäiset rivinvaihdot ja lisää loppuun rivinvaihdon.
+- **Agenttien orkestrointi** käyttää uudelleen olemassa olevia `researcher.mjs`, `product.mjs`, `writer.mjs`- ja `editor.mjs` moduuleja muuttamattomina.
 
 <details>
 <summary>Keskeinen ote tiedostosta server.mjs</summary>
@@ -201,12 +217,12 @@ function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// Tutkija
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// Kirjoittaja (suoratoisto)
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -216,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### Harjoitus 3: Lisää minimirajapinta C#-versioon
+### Harjoitus 3: Minimaalisen API:n lisääminen C# -versioon
 
-C#-versio on nyt konsolisovellus. Uusi projekti `csharp-web` käyttää ASP.NET Core minimirajapintoja tarjoamaan saman putken verkkopalveluna.
+C# versio on tällä hetkellä konsolisovellus. Uusi projekti `csharp-web`käyttää ASP.NET Coren minimaalisia API-rajapintoja saman putken tarjoamiseen verkkopalveluna.
 
-**3.1** Siirry C# web-projektiin ja palauta paketit:
+**3.1** Siirry C# verkkoprojektiin ja palauta paketit:
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -242,7 +258,7 @@ dotnet run
 dotnet run
 ```
 
-Näet tuloksen:
+Näet seuraavan:
 
 ```
 Starting Foundry Local service...
@@ -253,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**3.3** Avaa selaimessa osoite `http://localhost:5000` ja napsauta **Generate Article**.
+**3.3** Avaa `http://localhost:5000` selaimessasi ja napsauta painiketta **Luo artikkeli**.
 
-**Tutki koodia:** Avaa `Program.cs` kansiossa `csharp-web` ja huomaa:
+**Tutustu koodiin:** Avaa `Program.cs` hakemistossa `csharp-web` ja pane merkille seuraavat asiat:
 
-- Projektitiedosto käyttää `Microsoft.NET.Sdk.Web`-mallia `Microsoft.NET.Sdk`:n sijaan lisäten ASP.NET Core tuen.
-- Staattiset tiedostot palvellaan `UseDefaultFiles` ja `UseStaticFiles` avulla jaettuun `ui/` hakemistoon osoittaen.
-- `/api/article` päätepiste kirjoittaa NDJSON-rivit suoraan `HttpContext.Response`:iin ja tyhjentää ne rivin jälkeen reaaliaikaista virtausta varten.
-- Kaikki agenttilogiikka (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) on sama kuin konsoliversiossa.
+- Projektitiedosto käyttää `Microsoft.NET.Sdk.Web` sijasta `Microsoft.NET.Sdk`, mikä lisää ASP.NET Core -tuen.
+- Staattiset tiedostot tarjotaan käyttämällä `UseDefaultFiles` -toimintoa, ja `UseStaticFiles` osoittaa yhteiseen `ui/` hakemistoon.
+- -päätepiste kirjoittaa NDJSON-rivit suoraan kohteeseen `/api/article` ja tyhjentää puskurin jokaisen rivin jälkeen reaaliaikaista suoratoistoa varten. `HttpContext.Response` Kaikki agenttien logiikka
+- on sama kuin konsoliversiossa. (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) Keskeinen ote
 
 <details>
-<summary>Keskeinen ote tiedostosta csharp-web/Program.cs</summary>
+<summary>hakemiston tiedostosta csharp-web/Program.cs</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -298,33 +314,33 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ---
 
-### Harjoitus 4: Tutki agenttien tilamerkkejä
+### Harjoitus 4: Tutustu agenttien tilamerkkeihin
 
-Nyt kun käyttöliittymä on toiminnassa, katso kuinka käyttöliittymä päivittää tilamerkkejä.
+Nyt kun olet tutustunut käyttöliittymään, katso, miten käyttöliittymä päivittää tilamerkkejä. Todellinen edistyminen riippuu siitä, että taustajärjestelmä ja malli toimivat ja suoratoisto päättyy onnistuneesti.
 
-**4.1** Avaa tiedosto `zava-creative-writer-local/ui/app.js` muokkaimessasi.
+**4.1** Avaa tiedosto `zava-creative-writer-local/ui/app.js` editorissasi.
 
-**4.2** Etsi `handleMessage()`-funktio. Huomaa, miten se liittää viestityypit DOM-päivityksiin:
+**4.2** Etsi `handleMessage()` funktio. Huomaa, miten se yhdistää viestityypit DOM-päivityksiin:
 
-| Viestin tyyppi | Käyttöliittymätoiminto |
+| Viestin tyyppi | Käyttöliittymän toiminto |
 |-------------|-----------|
-| `message`, jossa on "researcher" | Asettaa Researcher-merkin tilaksi "Running" |
-| `researcher` | Asettaa Researcher-merkin "Done" ja täyttää Tutkimustulokset-paneelin |
-| `marketing` | Asettaa Tuotehaun merkin "Done" ja täyttää Tuotteen osumat -paneelin |
-| `writer`, jossa `data.start` | Asettaa Writer-merkin "Running" ja tyhjentää artikkeliesityksen |
-| `partial` | Lisää token-tekstin artikkeliesitykseen |
-| `writer`, jossa `data.complete` | Asettaa Writer-merkin "Done" |
-| `editor` | Asettaa Editor-merkin "Done" ja täyttää Toimittajan palaute -paneelin |
+| `message` sisältää sanan ”researcher” | Asettaa tutkijan tilamerkiksi ”Käynnissä” |
+| `researcher` | Asettaa tutkijan tilamerkiksi ”Valmis” ja täyttää tutkimustulospaneelin |
+| `marketing` | Asettaa tuotehaun tilamerkiksi ”Valmis” ja täyttää tuoteosumien paneelin |
+| `writer` ja `data.start` | asettaa kirjoittajan tilamerkiksi ”Käynnissä” ja tyhjentää artikkelin tulosteen |
+| `partial` | Lisää tunnuksen tekstin artikkelin tulosteeseen |
+| `writer` ja `data.complete` | asettaa kirjoittajan tilamerkiksi ”Valmis” |
+| `editor` | Asettaa toimittajan tilamerkiksi ”Valmis” ja täyttää toimittajan palautepaneelin |
 
-**4.3** Avaa laajennettavat paneelit "Research Results", "Product Matches" ja "Editor Feedback" artikkelin alla tarkastellaksesi kunkin agentin tuottaman raakamuotoisen JSON:n.
+**4.3** Avaa artikkelin alapuolelta avattavat ”Tutkimustulokset”-, ”Tuoteosumat”- ja ”Toimittajan palaute” -paneelit ja tarkastele kunkin agentin tuottamaa raakaa JSONia.
 
 ---
 
-### Harjoitus 5: Muokkaa käyttöliittymää (Lisähaaste)
+### Harjoitus 5: Mukauta käyttöliittymää (Lisätehtävä)
 
-Kokeile yhtä tai useampaa näistä parannuksista:
+Kokeile yhtä tai useampaa seuraavista parannuksista:
 
-**5.1 Lisää sanamäärälaskuri.** Kun Writer on valmis, näytä artikkelin sanamäärä ulostulopaneelin alapuolella. Voit laskea tämän `handleMessage`:ssa kun `type === "writer"` ja `data.complete` on tosi:
+**5.1 Lisää sanamäärä.** Kun kirjoittaja on valmis, näytä artikkelin sanamäärä tulospaneelin alla. Voit laskea sen tiedostossa `handleMessage` kun `type === "writer"` ja `data.complete` on tosi:
 
 ```javascript
 case "writer":
@@ -336,31 +352,31 @@ case "writer":
   break;
 ```
 
-**5.2 Lisää uudelleenyrityssignaali.** Kun Editor pyytää muokkausta, putki suoritetaan uudelleen. Näytä "Revision 1" tai "Revision 2" banneri tilapaneelissa. Kuuntele `message`-tyyppiä, joka sisältää "Revision" ja päivitä uusi DOM-elementti.
+**5.2 Lisää korjausilmaisin.** Kun toimittaja pyytää korjausta, putki suoritetaan uudelleen. Näytä tilapaneelissa ilmoitus ”Korjaus 1” tai ”Korjaus 2”. Kuuntele `message` tyyppiä, joka sisältää sanan ”Revision”, ja päivitä uusi DOM-elementti.
 
-**5.3 Tumma tila.** Lisää vaihtopainike ja `.dark`-luokka `<body>`-elementtiin. Ylikirjoita tausta-, teksti- ja paneelivärit `style.css` tiedoston `body.dark`-valitsimella.
+**5.3 Tumma tila.** Lisää vaihtopainike ja `.dark` luokka tiedostoon `<body>`. Määritä tausta-, teksti- ja paneelivärit uudelleen tiedostossa `style.css` käyttäen `body.dark` valitsinta.
 
 ---
 
 ## Yhteenveto
 
-| Mitä teit | Kuinka |
+| Mitä teit | Miten |
 |-------------|-----|
-| Palvelit käyttöliittymän Python-taustajärjestelmästä | Liitit `ui/` kansion `StaticFiles`-palvelimella FastAPI:ssa |
-| Lisäsit HTTP-palvelimen JavaScript-varianttiin | Loit `server.mjs` käyttäen Node.js:n sisäänrakennettua `http` modulia |
-| Lisäsit verkkorajapinnan C#-versioon | Loit uuden `csharp-web` projektin ASP.NET Core minimirajapinnoilla |
-| Kulutit virtaavaa NDJSON:ia selaimessa | Käytit `fetch()` ja `ReadableStream`-rajapintaa rivikohtaiseen JSON-jäsennykseen |
-| Päivitit käyttöliittymää reaaliajassa | Yhdistit viestityypit DOM-päivityksiin (merkit, teksti, laajennettavat paneelit) |
+| Tarjosit käyttöliittymän Python-taustajärjestelmästä | Liitit `ui/` hakemiston käyttämällä `StaticFiles` FastAPIssa |
+| Lisäsit JavaScript-versioon HTTP-palvelimen | Loit `server.mjs` käyttäen Node.js:n sisäänrakennettua `http` moduulia |
+| Lisätty verkkosovellusliittymä C-# varianttiin | Luotu uusi `csharp-web` projekti ASP.NET Coren minimaalisilla API-rajapinnoilla |
+| Käytetty selaimessa suoratoistettavaa NDJSON-dataa | Käytetty `fetch()` sekä `ReadableStream` rivi riviltä tehtävää JSON-jäsennystä |
+| Käyttöliittymä päivitetty reaaliajassa | Yhdistetty viestityypit DOM-päivityksiin (tunnisteet, teksti, kutistettavat paneelit) |
 
 ---
 
-## Tärkeimmät opit
+## Keskeiset huomiot
 
-1. **Jaettu staattinen käyttöliittymä** voi toimia minkä tahansa taustajärjestelmän kanssa, joka käyttää samaa virtausprotokollaa, vahvistaen OpenAI-yhteensopivan API-kuvion hyödyt.
-2. **Rivinvaihdolla eroteltu JSON (NDJSON)** on yksinkertainen virtausmuoto, joka toimii natiivisti selaimen `ReadableStream` API:n kanssa.
-3. **Python-varianttia** tarvitsi muuttaa vähiten, koska siinä oli jo FastAPI-päätepiste; JavaScript- ja C#-versiot tarvitsivat ohuehkot HTTP-kääröt.
-4. UI pidettiin **vanilla HTML/CSS/JS:nä** ilman rakennustyökaluja ja kirjastoja, jotta työpajan oppijat keskittyvät aiheeseen.
-5. Sama agenttimoduulit (Researcher, Product, Writer, Editor) käytetään uudelleen muokkaamatta; muuttuu vain kuljetuskerros.
+1. Jaettu **staattinen käyttöliittymä** voi toimia minkä tahansa saman suoratoistoprotokollan kanssa keskustelevan taustajärjestelmän kanssa, mikä korostaa OpenAI-yhteensopivan API-mallin arvoa.
+2. **Rivinvaihdolla eroteltu JSON (NDJSON)** on suoratoistoon sopiva yksinkertainen muoto, jota selain tukee natiivisti `ReadableStream` API:a.
+3. Python- **variantti** vaati vähiten muutoksia, koska siinä oli jo FastAPI-päätepiste; JavaScript- ja C-# variantit tarvitsivat ohuen HTTP-kääreen.
+4. Käyttöliittymän pitäminen **pelkkänä HTML:nä/CSS:nä/ja JS:nä** välttää koontityökalut, kehysriippuvuudet ja työpajan osallistujille aiheutuvan lisämonimutkaisuuden.
+5. Samoja agenttimoduuleja (Tutkija, tuotevastaava, kirjoittaja, toimittaja) käytetään uudelleen muuttamattomina; vain siirtokerros vaihtuu.
 
 ---
 
@@ -368,15 +384,23 @@ case "writer":
 
 | Resurssi | Linkki |
 |----------|------|
-| MDN: Readable Streamsin käyttö | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
-| FastAPI staattiset tiedostot | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
-| ASP.NET Core staattiset tiedostot | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
-| NDJSON Spesifikaatio | [ndjson.org](https://ndjson.org) |
+| MDN: luettavien virtojen käyttö | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
+| FastAPI:n staattiset tiedostot | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
+| ASP.NET Coren staattiset tiedostot | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
+| NDJSON-määritys | [ndjson.org](https://ndjson.org) |
 | Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 
 ---
 
-Jatka [Osa 13: Työpajan yhteenveto](part13-workshop-complete.md) yhteenvetoon kaikesta, mitä olet rakentanut tässä työpajassa.
+Jatka kohtaan [Osa 13: työpaja valmis](part13-workshop-complete.md) yhteenveto kaikesta, mitä olet rakentanut tämän työpajan aikana.
 
 ---
-[← Osa 11: Työkalun kutsuminen](part11-tool-calling.md) | [Osa 13: Työpaja valmis →](part13-workshop-complete.md)
+
+[← Osa 11: työkalujen kutsuminen](part11-tool-calling.md) | [Osa 13: työpaja valmis →](part13-workshop-complete.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Vastuuvapauslauseke**:
+Tämä asiakirja on käännetty käyttämällä tekoälypohjaista käännöspalvelua [Co-op Translator](https://github.com/Azure/co-op-translator). Vaikka pyrimme tarkkuuteen, otathan huomioon, että automaattiset käännökset saattavat sisältää virheitä tai epätarkkuuksia. Alkuperäinen asiakirja sen alkuperäiskielellä on virallinen lähde. Tärkeissä asioissa suositellaan ammattimaista ihmiskäännöstä. Emme ole vastuussa tämän käännöksen käytöstä aiheutuvista väärinymmärryksistä tai tulkinnoista.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

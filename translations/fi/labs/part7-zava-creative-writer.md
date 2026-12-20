@@ -1,91 +1,99 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Osa 7: Zava Creative Writer - Lopputyösovellus
+# Osa 7: Zava Creative Writer – huipentumasovellus
 
-> **Tavoite:** Tutkia tuotantotyyppistä moniagenttisovellusta, jossa neljä erikoistunutta agenttia yhteistyössä tuottavat aikakauslehtimittaisia artikkeleita Zava Retail DIY:lle — kaikki suoraan omalla laitteellasi Foundry Localin avulla.
+> **Tavoite:** Tutustu usean agentin sovellukseen, jossa neljä erikoistunutta agenttia tekee yhteistyötä Zava Retailin tee-se-itse-artikkelien luonnostelemiseksi paikallisen mallin avulla.
 
-Tämä on työpajan **lopputyöosio**. Se kokoaa yhteen kaiken oppimasi - SDK-integraation (Osa 3), paikallisesta datasta haun (Osa 4), agenttihahmot (Osa 5) ja moniagenttien orkestroinnin (Osa 6) - ja muodostaa täydellisen sovelluksen, saatavilla **Pythonilla**, **JavaScriptillä** ja **C#:lla**.
+Tämä on työpajan **huipentumalaboratorio** . Se kokoaa yhteen kaiken oppimasi – SDK-integraation (osassa 3), paikallisten tietojen haun (osassa 4), agenttien persoonat (osassa 5)ja usean agentin orkestroinnin (osassa 6) – kokonaiseksi sovellukseksi, joka on saatavilla kielillä **Python**, **JavaScript**, ja **C#**.
 
 ---
 
-## Mitä Tutkit
+## Mihin tutustut
 
-| Käsite | Missä Zava Writerissa |
-|---------|------------------------|
-| 4-vaiheinen mallin lataus | Yhteinen konfiguraatiomoduuli käynnistää Foundry Localin |
-| RAG-tyyppinen haku | Tuoteagentti etsii paikallisesta luettelosta |
-| Agenttien erikoistuminen | 4 agenttia, joilla eri järjestelmäkehotteet |
-| Virtaava tulostus | Kirjoittaja tuottaa sanoja reaaliajassa |
-| Rakenteelliset siirtymät | Tutkija → JSON, Toimittaja → JSON-päätös |
-| Palautesilmukat | Toimittaja voi laukaista uudelleensuorituksen (max 2 yritystä) |
+| Käsite | Missä Zava Writerissä |
+|---------|----------------------------|
+| Mallin valmistelu | Jaettu määritys valitsee, lataa ja ottaa käyttöön paikallisen mallin |
+| RAG-tyylinen haku | Tuoteagentti hakee paikallisesta luettelosta |
+| Agenttien erikoistuminen | 4 agenttia, joilla on erilliset järjestelmäkehotteet |
+| Tulosten suoratoisto | Kirjoittaja tuottaa tunnisteita reaaliajassa |
+| Rakenteiset siirrot | Tutkija → JSON, muokkaaja → JSON-päätös |
+| Palautesilmukat | Muokkaaja voi pyytää enintään kahta korjauskierrosta |
 
 ---
 
 ## Arkkitehtuuri
 
-Zava Creative Writer käyttää **peräkkäistä putkistoa arvioijavetoisella palautteella**. Kaikki kolme kieliversiota noudattavat samaa arkkitehtuuria:
+Zava Creative Writer käyttää **peräkkäistä työnkulkua, jossa arvioija ohjaa palautetta**. Kaikissa kolmessa kielitoteutuksessa noudatetaan samaa arkkitehtuuria:
 
-![Zava Creative Writer Arkkitehtuuri](../../../translated_images/fi/part7-zava-architecture.6abd0d700b667bf6.webp)
+![Zava Creative Writerin arkkitehtuuri](../../../translated_images/fi/part7-zava-architecture.6abd0d700b667bf6.webp)
 
-### Neljä Agenttia
+### Neljä agenttia
 
 | Agentti | Syöte | Tuloste | Tarkoitus |
-|---------|-------|---------|-----------|
+|-------|-------|--------|---------|
 | **Tutkija** | Aihe + valinnainen palaute | `{"web": [{url, name, description}, ...]}` | Kerää taustatutkimusta LLM:n avulla |
-| **Tuotehaku** | Tuotekontekstimerkkijono | Lista vastanneista tuotteista | LLM:n generoimat kyselyt + avainsanahaku paikallisessa luettelossa |
-| **Kirjoittaja** | Tutkimus + tuotteet + tehtävä + palaute | Virtaava artikkelin teksti (jaetaan `---` kohdalta) | Laatii aikakauslehtitason artikkelin reaaliajassa |
-| **Toimittaja** | Artikkeli + kirjoittajan itsearviointi | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Arvioi laatua, laukaisee tarvittaessa uudelleen yrityksen |
+| **Tuotehaku** | Tuotekontekstimerkkijono | Luettelo sopivista tuotteista | LLM:n luomat hakulausekkeet + avainsanahaku paikallisesta luettelosta |
+| **Kirjoittaja** | Tutkimus + tuotteet + tehtävänanto + palaute | Suoratoistettu artikkeliteksti (jaettuna kohdasta `---`) | Laatii reaaliajassa aikakauslehtitasoisen artikkelin |
+| **Muokkaaja** | Artikkeli + kirjoittajan itsearviointi | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Arvioi laatua ja käynnistää tarvittaessa uuden yrityksen |
 
-### Putkiston Kulku
+### Työnkulun vaiheet
 
-1. **Tutkija** vastaanottaa aiheen ja tuottaa rakenteellisia tutkimusmuistiinpanoja (JSON)
-2. **Tuotehaku** tekee hakuja paikalliseen tuotekatalogiin LLM:n generoimilla hakusanoilla
-3. **Kirjoittaja** yhdistää tutkimuksen, tuotteet, tehtävän ja virtaavan artikkelin, lisää itsearvioinnin `---` erotinmerkin jälkeen
-4. **Toimittaja** arvioi artikkelin ja palauttaa JSON-käytös:
-   - `"accept"` → putkisto loppuu
-   - `"revise"` → palaute lähetetään takaisin Tutkijalle ja Kirjoittajalle (max 2 yritystä)
+1. **Tutkija** saa aiheen ja tuottaa rakenteiset tutkimusmuistiinpanot (JSON-muodossa)
+2. **Tuotehaku** hakee paikallisesta tuoteluettelosta LLM:n luomilla hakutermeillä
+3. **Kirjoittaja** yhdistää tutkimuksen, tuotteet ja tehtävänannon suoratoistettavaksi artikkeliksi ja lisää itsearvioinnin `---` erottimen jälkeen
+4. **Muokkaaja** tarkistaa artikkelin ja palauttaa JSON-muotoisen arvion:
+   - `"accept"` → työnkulku päättyy
+   - `"revise"` → palaute lähetetään takaisin tutkijalle ja kirjoittajalle (enintään 2 uusintayritystä)
+
+> **Tärkeää:** Tutkija laatii muistiinpanot mallin avulla; se ei hae verkosta eikä tarkista lähteitä. Tarkista kaikki faktat ja viittaukset ennen artikkelin käyttöä. Myös muokkaajan arvio on mallin tuottama eikä takaa laatua.
+
+Jos muokkaaja palauttaa virheellistä JSON-dataa tai tunnistamattoman päätöksen, työnkulku ilmoittaa virheestä sen sijaan, että artikkeli hyväksyttäisiin.
 
 ---
 
-## Esivalmistelut
+## Edellytykset
 
-- Suorita [Osa 6: Moniagenttien työnkulut](part6-multi-agent-workflows.md)
-- Foundry Local CLI asennettuna ja `phi-3.5-mini` -malli ladattuna
+- Suorita ensin [Osa 6: Usean agentin työnkulut](part6-multi-agent-workflows.md)
+- Tuettu laite ja riittävästi levytilaa `phi-3.5-mini` mallille; esimerkit lataavat mallin tarvittaessa
+- Python 3.11–3.14 Python-palvelua varten; Node.js 22 tai uudempi JavaScriptiä varten; tai .NET 10 SDK C:tä varten#
 
 ---
 
 ## Harjoitukset
 
-### Harjoitus 1 - Käynnistä Zava Creative Writer
+### Harjoitus 1 – Suorita Zava Creative Writer
 
-Valitse kielesi ja aja sovellus:
+Valitse kieli ja suorita sovellus:
 
 <details>
-<summary><strong>🐍 Python - FastAPI Web-palvelu</strong></summary>
+<summary><strong>🐍 Python – FastAPI-verkkopalvelu</strong></summary>
 
-Python-versio toimii **web-palveluna** REST API:lla, näyttää esimerkin tuotannon backendistä.
+Python-versio toimii paikallisena **verkkopalveluna** jossa on REST-rajapinta. Se on työpajaesimerkki, ei tuotantokäyttöön kovennettu taustajärjestelmä.
 
-**Asennus:**
+**Asennus (macOS/Linux):**
 ```bash
 cd zava-creative-writer-local/src/api
 python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
 source venv/bin/activate
-
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-**Käynnistys:**
+**Asennus (Windows PowerShell):**
+```powershell
+cd zava-creative-writer-local\src\api
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+**Suoritus:**
 ```bash
 uvicorn main:app --reload
 ```
 
-**Testaa:**
+**Testaa toisesta pääteikkunasta (bash):**
 ```bash
-curl -X POST http://localhost:8000/api/article \
+curl --no-buffer -X POST http://localhost:8000/api/article \
   -H "Content-Type: application/json" \
   -d '{
     "research": "DIY home improvement trends",
@@ -94,14 +102,24 @@ curl -X POST http://localhost:8000/api/article \
   }'
 ```
 
-Vastaus tulee virtaavana uudelle rivi-riviltä muodostuvana JSON-viestinä, jossa näkyy kunkin agentin eteneminen.
+**Testaa toisesta pääteikkunasta (PowerShell):**
+```powershell
+$body = @{
+    research = "DIY home improvement trends"
+    products = "power tools and paints"
+    assignment = "Write an article about weekend renovation projects for DIY enthusiasts"
+} | ConvertTo-Json
+Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/article -ContentType "application/json" -Body $body
+```
+
+Päätepiste määrittää `text/event-stream` mutta lähettää rivinvaihdolla eroteltua JSON-dataa Server-Sent Events -tapahtumien sijaan. PowerShell saattaa puskuroida vastauksen. Muokkaajan korjaukset ja lopulliset arviointitietueet näkyvät kukin omilla JSON-riveillään.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - Node.js CLI</strong></summary>
+<summary><strong>📦 JavaScript – Node.js CLI</strong></summary>
 
-JavaScript-versio toimii **CLI-sovelluksena**, tulostaa agenttien etenemisen ja artikkelin suoraan konsoliin.
+JavaScript-versio toimii **CLI-sovelluksena**, ja tulostaa agenttien edistymisen ja artikkelin suoraan konsoliin.
 
 **Asennus:**
 ```bash
@@ -109,23 +127,23 @@ cd zava-creative-writer-local/src/javascript
 npm install
 ```
 
-**Käynnistys:**
+**Suoritus:**
 ```bash
 node main.mjs
 ```
 
-Näet:
-1. Foundry Local mallin lataus (edistymispalkki näkyy latauksen aikana)
-2. Jokaisen agentin peräkkäinen suoritus tilaviestien kanssa
-3. Artikkelin reaaliaikainen virtauskirjoitus konsoliin
-4. Toimittajan hyväksymis-/muokkauspäätös
+Näet seuraavaa:
+1. Foundry Local -mallin latauksen ja käyttöönoton tila
+2. Kukin agentti suoritetaan vuorollaan tilaviestien kanssa
+3. Artikkeli suoratoistetaan konsoliin reaaliajassa
+4. muokkaajan hyväksymis-/tai korjauspäätös
 
 </details>
 
 <details>
-<summary><strong>💜 C# - .NET Konsolisovellus</strong></summary>
+<summary><strong>💜 C# – .NET-konsolisovellus</strong></summary>
 
-C#-versio toimii **.NET-konsolisovelluksena**, sama putkisto ja virtausulostulo.
+C# versio toimii **..NET-konsolisovelluksena** ja käyttää samaa työnkulkua sekä tulosten suoratoistoa.
 
 **Asennus:**
 ```bash
@@ -133,101 +151,94 @@ cd zava-creative-writer-local/src/csharp
 dotnet restore
 ```
 
-**Käynnistys:**
+**Suoritus:**
 ```bash
 dotnet run
 ```
 
-Sama tulostuskuvio kuin JavaScriptissä - agenttien tilaviestit, virtaava artikkeli ja toimittajan päätös.
+Tuloste noudattaa samaa kaavaa kuin JavaScript-versiossa: agenttien tilaviestit, suoratoistettava artikkeli ja muokkaajan arvio.
 
 </details>
 
 ---
 
-### Harjoitus 2 - Tutki Koodirakennetta
+### Harjoitus 2 – Tutustu koodin rakenteeseen
 
-Jokaisella kielellä on samat loogiset osat. Vertaa rakenteita:
+Kaikissa kielitoteutuksissa on samat loogiset osat. Vertaa rakenteita:
 
 **Python** (`src/api/`):
 | Tiedosto | Tarkoitus |
-|----------|-----------|
-| `foundry_config.py` | Yhteinen Foundry Local manager, malli ja client (4-vaiheinen init) |
-| `orchestrator.py` | Putkiston koordinointi palautesilmukalla |
+|------|---------|
+| `foundry_config.py` | Jaettu Foundry Local -hallinta, malli ja asiakasohjelma |
+| `orchestrator.py` | Työnkulun koordinointi palautesilmukalla |
 | `main.py` | FastAPI-päätepisteet (`POST /api/article`) |
 | `agents/researcher/researcher.py` | LLM-pohjainen tutkimus JSON-tulosteella |
-| `agents/product/product.py` | LLM:n generoimat kyselyt + avainsanahaku |
-| `agents/writer/writer.py` | Virtaava artikkelinluonti |
-| `agents/editor/editor.py` | JSON-pohjainen hyväksy/muokkaa-päätös |
+| `agents/product/product.py` | LLM:n luomat hakulausekkeet + avainsanahaku |
+| `agents/writer/writer.py` | Artikkelin suoratoistettu luonti |
+| `agents/editor/editor.py` | JSON-pohjainen hyväksymis-/tai korjauspäätös |
 
 **JavaScript** (`src/javascript/`):
 | Tiedosto | Tarkoitus |
-|----------|-----------|
-| `foundryConfig.mjs` | Yhteinen Foundry Local konfiguraatio (4-vaiheinen init edistymispalkilla) |
-| `main.mjs` | Orkestroija + CLI-sisäänkäynti |
-| `researcher.mjs` | LLM-pohjainen tutkimusagentti |
-| `product.mjs` | LLM-kyselyiden generointi + avainsanahaku |
-| `writer.mjs` | Virtaava artikkelin generointi (async-generoija) |
-| `editor.mjs` | JSON hyväksy/muokkaa-päätös |
-| `products.mjs` | Tuotekatalogin data |
+|------|---------|
+| `foundryConfig.mjs` | Jaettu Foundry Local -määritys ja latauksen tila |
+| `main.mjs` | Orkestroija + CLI:n käynnistyspiste |
+| `researcher.mjs` | LLM-pohjainen tutkija-agentti |
+| `product.mjs` | LLM:n hakulausekkeiden luonti + avainsanahaku |
+| `writer.mjs` | Artikkelin suoratoistettu luonti (asynkroninen generaattori) |
+| `editor.mjs` | JSON-muotoinen hyväksymis-/tai korjauspäätös |
+| `products.mjs` | Tuoteluettelon tiedot |
 
 **C#** (`src/csharp/`):
 | Tiedosto | Tarkoitus |
-|----------|-----------|
-| `Program.cs` | Koko putkisto: mallin lataus, agentit, orkestroija, palautesilmukka |
-| `ZavaCreativeWriter.csproj` | .NET 9 projekti Foundry Localilla + OpenAI-paketeilla |
+|------|---------|
+| `Program.cs` | Koko työnkulku: mallin käyttöönotto, agentit, orkestroija ja palautesilmukka |
+| `ZavaCreativeWriter.csproj` | .NET 10 -projekti, jossa on Foundry Local- ja OpenAI-paketit |
 
-> **Suunnittelumuistiinpano:** Python erottaa jokaisen agentin omaksi tiedostoksi/ympäristöksi (hyvä isommille tiimeille). JavaScript käyttää yhtä moduulia per agentti (hyvä keskisuurille projekteille). C# pitää kaiken samassa tiedostossa paikallisilla funktioilla (hyvä itsenäisille esimerkeille). Tuotannossa valitse malli, joka sopii tiimisi tapoihin.
+> **Suunnitteluhuomautus:** Pythonissa kukin agentti on omassa tiedostossaan/hakemistossa (sopii suurille tiimeille). JavaScriptissä on yksi moduuli agenttia kohti (sopii keskikokoisiin projekteihin). C# koko toteutus on yhdessä tiedostossa paikallisine funktioineen (sopii itsenäisiin esimerkkeihin). Tuotannossa valitse tiimisi käytäntöihin sopiva malli.
 
 ---
 
-### Harjoitus 3 - Seuraa Yhteistä Konfiguraatiota
+### Harjoitus 3 – Jäljitä jaettu määritys
 
-Jokainen putkiston agentti jakaa saman Foundry Local -malliasiakkaan. Tutki, miten se on toteutettu kussakin kielessä:
+Kaikilla työnkulun agenteilla on yhteinen Foundry Local -malliasiakas. Tutki, miten se määritetään kussakin kielessä:
 
 <details>
-<summary><strong>🐍 Python - foundry_config.py</strong></summary>
+<summary><strong>🐍 Python – foundry_config.py</strong></summary>
 
 ```python
-from foundry_local import FoundryLocalManager
+import openai
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 MODEL_ALIAS = "phi-3.5-mini"
-
-# Vaihe 1: Luo manageri ja käynnistä Foundry Local -palvelu
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Vaihe 2: Tarkista, onko malli jo ladattu
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(MODEL_ALIAS)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if not is_cached:
-    manager.download_model(MODEL_ALIAS)
-
-# Vaihe 3: Lataa malli muistiin
-manager.load_model(MODEL_ALIAS)
-model_id = manager.get_model_info(MODEL_ALIAS).id
-
-# Jaettu OpenAI-asiakas
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
+FoundryLocalManager.initialize(Configuration(app_name="zava-creative-writer"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model(MODEL_ALIAS)
+if model is None:
+    raise RuntimeError(f"Model not found in catalog: {MODEL_ALIAS}")
+if not model.is_cached:
+    model.download()
+model.load()
+manager.start_web_service()
+model_id = model.id
+client = openai.OpenAI(base_url=f"{manager.urls[0]}/v1", api_key="not-required")
 ```
 
-Kaikki agentit tuovat `from foundry_config import client, model_id`.
+Tämä ote näyttää, miten aliaksesta muodostetaan ladattu malli ja paikallinen HTTP-asiakas. Kaikki agentit tuovat moduulit `client` ja `model_id`; koko tiedosto käsittelee myös määrityksen epäonnistumista ja sulkee asiakkaan, palvelun, mallin ja hallinnan sammutuksen yhteydessä.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - foundryConfig.mjs</strong></summary>
+<summary><strong>📦 JavaScript – foundryConfig.mjs</strong></summary>
 
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 import { OpenAI } from "openai";
 
-FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const MODEL_ALIAS = "phi-3.5-mini";
+const manager = FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
+manager.startWebService();
 
-// Tarkista välimuisti → lataa → käynnistä (uusi SDK-malli)
+// Check cache → download → load (new SDK pattern)
 const catalog = manager.catalog;
 const model = await catalog.getModel(MODEL_ALIAS);
 if (!model.isCached) {
@@ -241,12 +252,12 @@ const modelId = model.id;
 export { client, modelId };
 ```
 
-Kaikki agentit tuovat `{ client, modelId } from "./foundryConfig.mjs"`.
+Tämä ote käynnistää palvelun ja valmistelee mallin ennen asiakkaan muodostamista. Kaikki agentit tuovat moduulin `{ client, modelId } from "./foundryConfig.mjs"`.
 
 </details>
 
 <details>
-<summary><strong>💜 C# - Program.cs:n alku</strong></summary>
+<summary><strong>💜 C# – Program.cs-tiedoston alku</strong></summary>
 
 ```csharp
 await FoundryLocalManager.CreateAsync(
@@ -256,6 +267,7 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+// The full sample discovers and, if needed, registers execution providers here.
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);
@@ -272,19 +284,19 @@ var chatClient = new OpenAIClient(key, new OpenAIClientOptions
 }).GetChatClient(catalogModel.Id);
 ```
 
-`chatClient` välitetään kaikille agenttifunktioille samassa tiedostossa.
+Agenttifunktiot käyttävät samaa `chatClient` samassa tiedostossa. Koko esimerkki myös selvittää suoritusympäristön tarjoajat, jotka ovat laitteistokiihdytyksen mahdollistavia ajonaikaisia komponentteja.
 
 </details>
 
-> **Keskeinen malli:** mallin latauksen malli (käynnistä palvelu → tarkista välimuisti → lataa → lataa malli) takaa näkyvän etenemisen käyttäjälle ja mallin lataamisen vain kerran. Tämä on suositeltu käytäntö kaikissa Foundry Local -sovelluksissa.
+> **Keskeinen toimintamalli:** Valitse malli, lataa se tarvittaessa ja ota se käyttöön ennen pyyntöjen lähettämistä. Python-esimerkki käynnistää verkkopalvelunsa lataamisen jälkeen; JavaScript- ja C# -esimerkit käynnistävät palvelunsa ensin. Kaikki käyttävät dynaamisesti määritettyä palvelun URL-osoitetta.
 
 ---
 
-### Harjoitus 4 - Ymmärrä Palautesilmukka
+### Harjoitus 4 – Ymmärrä palautesilmukka
 
-Palautesilmukka tekee putkistosta "älykkään" — Toimittaja voi palauttaa työn muokattavaksi. Seuraa logiikkaa:
+Palautesilmukka tekee tästä työnkulusta ”älykkään” – muokkaaja voi lähettää työn takaisin korjattavaksi. Jäljitä logiikkaa:
 
-```
+```text
 Orchestrator:
   1. researcher.research(topic, "No Feedback")    ← first pass
   2. product.findProducts(productContext)
@@ -299,78 +311,84 @@ Orchestrator:
     9. retryCount++
 ```
 
-**Pohdittavia kysymyksiä:**
-- Miksi uudelleenyritysraja on 2? Mitä tapahtuu, jos kasvatat sitä?
-- Miksi tutkija saa `researchFeedback` mutta kirjoittaja `editorFeedback`?
-- Mitä tapahtuisi, jos toimittaja sanoisi aina "revise"?
+**Pohdittavaa:**
+- Miksi uusintayritysten rajaksi on asetettu 2? Mitä tapahtuu, jos kasvatat sitä?
+- Miksi tutkija saa `researchFeedback` mutta kirjoittaja saa `editorFeedback`?
+- Mitä tapahtuisi, jos muokkaaja sanoisi aina ”korjaa”?
 
 ---
 
-### Harjoitus 5 - Muokkaa Agentin Käyttäytymistä
+### Harjoitus 5 – Muokkaa agenttia
 
-Yritä muuttaa yhden agentin toimintaa ja seuraa, miten se vaikuttaa putkistoon:
+Kokeile muuttaa yhden agentin toimintaa ja tarkkaile, miten se vaikuttaa työnkulkuun:
 
-| Muutos | Mitä muuttaa |
-|--------|--------------|
-| **Tiukempi toimittaja** | Muuta toimittajan järjestelmäkehotetta niin, että se vaatii aina vähintään yhden muokkauskierroksen |
-| **Pidemmät artikkelit** | Muuta kirjoittajan kehotetta "800-1000 sanaa" → "1500-2000 sanaa" |
-| **Eri tuotteet** | Lisää tai muokkaa tuotteita tuotekatalogissa |
-| **Uusi tutkimusaihe** | Vaihda oletus `researchContext` eri aiheeseen |
-| **Vain JSON-tutkija** | Tee tutkijasta palauttamaan 10 kohdetta 3-5 sijaan |
+| Muutos | Mitä muutetaan |
+|-------------|----------------|
+| **Tiukempi muokkaaja** | Muuta muokkaajan järjestelmäkehotetta niin, että se pyytää aina vähintään yhtä korjauskierrosta |
+| **Pidemmät artikkelit** | Muuta kirjoittajan kehotteen sanamäärä ”800–1000 sanasta” muotoon ”1500–2000 sanaa” |
+| **Eri tuotteet** | Lisää tuotteita tuoteluetteloon tai muokkaa niitä |
+| **Uusi tutkimusaihe** | Muuta oletusarvoinen `researchContext` toiseksi aiheeksi |
+| **Vain JSON-dataa palauttava tutkija** | Muuta tutkija palauttamaan 10 kohdetta 3–5 kohteen sijaan |
 
-> **Vinkki:** Koska kaikki kolme kieltä käyttävät samaa arkkitehtuuria, voit tehdä saman muutoksen siinä kielessä, jossa olet mukavin.
+> **Vinkki:** Koska kaikissa kolmessa kielessä käytetään samaa arkkitehtuuria, voit tehdä saman muutoksen sillä kielellä, jota osaat parhaiten.
 
 ---
 
-### Harjoitus 6 - Lisää Viides Agentti
+### Harjoitus 6 – Lisää viides agentti
 
-Laajenna putkistoa uudella agentilla. Joitakin ideoita:
+Laajenna työnkulkua uudella agentilla. Tässä muutamia ideoita:
 
-| Agentti | Missä putkistossa | Tarkoitus |
-|---------|--------------------|-----------|
-| **Faktantarkistaja** | Kirjoittajan jälkeen, ennen Toimittajaa | Varmistaa väitteet tutkimusdatan perusteella |
-| **SEO-Optimoiija** | Toimittajan hyväksynnän jälkeen | Lisää meta-kuvaus, avainsanat, URL-polku |
-| **Kuvittaja** | Toimittajan hyväksynnän jälkeen | Luo kuvan ohjeistuksia artikkeliin |
-| **Kääntäjä** | Toimittajan hyväksynnän jälkeen | Käännä artikkeli toiselle kielelle |
+| Agentti | Kohta työnkulussa | Tarkoitus |
+|-------|-------------------|---------|
+| **Faktojen tarkistaja** | Kirjoittajan jälkeen, ennen muokkaajaa | Tarkista väitteet tutkimustietojen perusteella |
+| **Hakukoneoptimoinnin asiantuntija** | Muokkaajan hyväksynnän jälkeen | Lisää metakuvaus, avainsanat ja URL-tunniste |
+| **Kuvittaja** | Muokkaajan hyväksynnän jälkeen | Luo artikkelia varten kuvakehotteita |
+| **Kääntäjä** | Muokkaajan hyväksynnän jälkeen | Käännä artikkeli toiselle kielelle |
 
 **Vaiheet:**
-1. Kirjoita agentin järjestelmäkehotus
-2. Luo agenttifunktio (vastaa olemassa olevaa mallia kielessäsi)
+1. Kirjoita agentin järjestelmäkehote
+2. Luo agenttifunktio (noudattaen kielesi nykyistä toteutustapaa)
 3. Lisää se orkestroijaan oikeaan kohtaan
-4. Päivitä tulostus/lokinäkymä näyttämään agentin panos
+4. Päivitä tulosteen/kirjaus niin, että uuden agentin osuus näkyy
 
 ---
 
-## Miten Foundry Local ja Agenttikehys Toimivat Yhdessä
+## Foundry Localin ja agenttien yhteistyö
 
-Tämä sovellus demonstroi suositeltua mallia moniagenttijärjestelmille Foundry Localin kanssa:
+Tässä sovelluksessa käytetään tavallisia chat-kutsuja ja kohdennettuja kehotteita erikoistuneiden agenttien luomiseen. Orkestrointi toteutetaan sovelluksessa, eikä sitä tarjoa agenttikehys:
 
-| Kerros | Komponentti | Rooli |
-|--------|-------------|-------|
-| **Ajonaika** | Foundry Local | Lataa, hallinnoi ja palvelee mallia paikallisesti |
-| **Asiakas** | OpenAI SDK | Lähettää chat-valmiit vastaukset paikalliselle päätepisteelle |
-| **Agentti** | Järjestelmäkehotus + chat-kutsu | erikoistunut käyttäytyminen keskittyneiden ohjeiden kautta |
-| **Orkestroija** | Putkiston koordinaattori | Hallinnoi datan kulkua, sarjoitusta ja palautesilmukoita |
-| **Kehys** | Microsoft Agent Framework | Tarjoaa `ChatAgent`-abstraktion ja mallirakenteet |
+| Taso | Komponentti | Rooli |
+|-------|-----------|------|
+| **Suoritusympäristö** | Foundry Local | Lataa, hallinnoi ja tarjoaa mallin paikallisesti |
+| **Asiakasohjelma** | OpenAI SDK | Lähettää chat completion -pyynnöt paikalliseen päätepisteeseen |
+| **Agentti** | Järjestelmäkehote + chat-kutsu | kohdennettujen ohjeiden avulla toteutettu erikoistunut toiminta |
+| **Orkestroija** | Työnkulun koordinaattori | Hallinnoi tietovirtaa, järjestystä ja palautesilmukoita |
 
-Keskeinen ymmärrys: **Foundry Local korvaa pilvialustan, ei sovelluksen arkkitehtuuria.** Samat agenttimallit, orkestrointistrategiat ja rakenteelliset siirtymät, jotka toimivat pilvessä, toimivat identtisesti paikallisilla malleilla — sinun tarvitsee vain osoittaa asiakas paikalliselle päätepisteelle Azuren sijaan.
-
----
-
-## Keskeiset Opit
-
-| Käsite | Mitä Opit |
-|--------|-----------|
-| Tuotantoarkkitehtuuri | Kuinka rakentaa moniagenttisovellus yhteisellä konfiguraatiolla ja erillisin agentein |
-| 4-vaiheinen mallin lataus | Parhaat käytännöt Foundry Localin aloitukseen käyttäjän nähtävällä edistymisellä |
-| Agenttien erikoistuminen | Jokaisella 4 agentilla on omat ohjeensa ja oma tulostemuotonsa |
-| Virtaava generointi | Kirjoittaja tuottaa sanoja reaaliajassa, mahdollistaen reagoivat käyttöliittymät |
-| Palautesilmukat | Toimittajan ohjaama uudelleenyritys parantaa laatua ilman ihmiskäsittelyä |
-| Poikkikieliset mallit | Sama arkkitehtuuri toimii Pythonissa, JavaScriptissä ja C#:ssa |
-| Paikallinen = tuotantovalmi | Foundry Local palvelee samaa OpenAI-yhteensopivaa API:a kuin pilvipalvelut |
+Keskeinen oivallus: samoja yleisiä orkestrointi-ideoita voidaan käyttää paikallisen päätepisteen kanssa. Mallin ominaisuudet, tulosten laatu ja tuetut rajapinnat voivat poiketa pilvipalvelusta. Erillinen kehysperustainen lähestymistapa esitellään tässä: [Foundry Local ja Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 ---
 
-## Seuraava Ask
+## Keskeiset opit
 
-Jatka [Osa 8: Arviointivetoisen kehityksen](part8-evaluation-led-development.md) pariin rakentaaksesi systemaattisen arviointikehyksen agenteillesi käyttäen kulta-aineistoja, sääntöpohjaisia tarkistuksia ja LLM:n tuomarointipisteytyksiä.
+| Käsite | Mitä opit |
+|---------|-----------------|
+| Sovelluksen arkkitehtuuri | Miten rakennetaan usean agentin esimerkki, jossa on jaettu määritys ja erilliset agentit |
+| Mallin valmistelu | Miten malli valitaan, tallennetaan välimuistiin, otetaan käyttöön ja siihen yhdistetään |
+| Agenttien erikoistuminen | Jokaisella neljästä agentista on kohdennetut ohjeet ja tietty tulostemuoto |
+| Suoratoistettu generointi | Kirjoittaja tuottaa tunnisteita reaaliajassa, mikä mahdollistaa responsiiviset käyttöliittymät |
+| Palautesilmukat | Muokkaajan käynnistämä uusintayritys voi pyytää korjauksia, mutta tulos on silti tarkistettava |
+| Eri kielten yhteiset mallit | Sama arkkitehtuuri toimii Pythonilla, JavaScriptillä ja C:llä# |
+| Paikallinen API | Foundry Local tarjoaa paikallista päättelyä varten OpenAI-yhteensopivan päätepisteen |
+
+---
+
+## Seuraava vaihe
+
+Siirry seuraavaksi osaan [Osa 8: Arviointilähtöinen kehitys](part8-evaluation-led-development.md) ja rakenna agenteillesi järjestelmällinen arviointikehys, jossa käytetään kultaisia tietojoukkoja, sääntöpohjaisia tarkistuksia ja LLM-tuomarin pisteytystä.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Vastuuvapauslauseke**:
+Tämä asiakirja on käännetty käyttämällä tekoälypohjaista käännöspalvelua [Co-op Translator](https://github.com/Azure/co-op-translator). Vaikka pyrimme tarkkuuteen, otathan huomioon, että automaattiset käännökset saattavat sisältää virheitä tai epätarkkuuksia. Alkuperäinen asiakirja sen alkuperäiskielellä on virallinen lähde. Tärkeissä asioissa suositellaan ammattimaista ihmiskäännöstä. Emme ole vastuussa tämän käännöksen käytöstä aiheutuvista väärinymmärryksistä tai tulkinnoista.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

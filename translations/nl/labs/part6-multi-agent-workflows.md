@@ -1,304 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Deel 6: Multi-Agent Workflows
+# Deel 6: Workflows met meerdere agents
 
-> **Doel:** Combineer meerdere gespecialiseerde agents in gecoördineerde pipelines die complexe taken verdelen over samenwerkende agents - allemaal lokaal uitgevoerd met Foundry Local.
+> **Doel:** Verbind gespecialiseerde agents in een lokale, opeenvolgende workflow en begrijp hoe informatie tussen hen wordt doorgegeven.
 
-## Waarom Multi-Agent?
+## Waarom meerdere agents?
 
-Een enkele agent kan veel taken aan, maar complexe workflows profiteren van **Specialisatie**. In plaats van dat één agent tegelijk onderzoek doet, schrijft en redigeert, verdeel je het werk in gerichte rollen:
+In deel 5 gaf je één agent een rol. Een workflow met meerdere agents verdeelt een grotere taak in kleinere rollen: de ene agent doet bijvoorbeeld voorstellen voor notities, een andere schrijft een concept en een derde beoordeelt het.
 
-![Multi-Agent Workflow](../../../translated_images/nl/part6-multi-agent-flow.8814fb729ce55c93.webp)
+Door deze scheiding is elke stap eenvoudiger te controleren, maar de resultaten zijn daardoor niet automatisch nauwkeurig. Elke agent kan fouten herhalen of introduceren. Controleer belangrijke beweringen daarom aan de hand van betrouwbare bronnen.
+
+![Workflow met meerdere agents](../../../translated_images/nl/part6-multi-agent-flow.8814fb729ce55c93.webp)
 
 | Patroon | Beschrijving |
-|---------|--------------|
-| **Sequentieel** | Output van Agent A voedt Agent B → Agent C |
-| **Feedbackloop** | Een beoordelende agent kan werk terugsturen voor herziening |
-| **Gedeelde context** | Alle agents gebruiken hetzelfde model/endpoint, maar met verschillende instructies |
-| **Getypeerde output** | Agents produceren gestructureerde resultaten (JSON) voor betrouwbare overdracht |
+|---------|-------------|
+| Sequentieel | De uitvoer van de ene stap wordt de invoer voor de volgende. |
+| Feedbacklus | Feedback van een beoordelaar leidt tot een herziening, volgens een stopregel. |
+| Gedeeld model | Agents gebruiken hetzelfde lokale model of eindpunt, maar verschillende instructies. Hun gespreksgeschiedenis wordt hierdoor niet automatisch gedeeld. |
+| Gestructureerde overdracht | Een gevalideerde structuur, zoals een JSON-object, kan de uitvoer eenvoudiger verwerkbaar maken. |
 
 ---
 
 ## Oefeningen
 
-### Oefening 1 - Draai de Multi-Agent Pipeline
+### Oefening 1 - De pipeline met meerdere agents uitvoeren
 
-De workshop bevat een complete Researcher → Writer → Editor workflow.
+De voorbeelden gebruiken een reeks Onderzoeker → Schrijver → Redacteur. Kies een taal en voer het volledige voorbeeld uit vanuit de hoofdmap van de repository. Het downloaden van modellen en uitvoeringsproviders kan de eerste keer even duren.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Setup:**
-```bash
+Stel met Python 3.11–3.14 de workshopomgeving in:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Uitvoeren:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**Wat er gebeurt:**
-1. **Researcher** ontvangt een onderwerp en geeft feitelijke opsomming terug
-2. **Writer** gebruikt het onderzoek om een blogpost te schrijven (3-4 alinea’s)
-3. **Editor** beoordeelt het artikel op kwaliteit en geeft ACCEPT of REVISE terug
+Op macOS of Linux:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+Lees [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py). Dit maakt drie Agent Framework `Agent` -objecten aan met één `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Setup:**
 ```bash
 cd javascript
 npm install
-```
-
-**Uitvoeren:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**Zelfde driefasenpipeline** - Researcher → Writer → Editor.
+Lees [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs). Dit gebruikt drie instanties van de zelfgeschreven `ChatAgent`, niet Microsoft Agent Framework. De instanties delen een OpenAI-client die naar de lokale service verwijst; deze wrapper voor meerdere agents bewaart geen gespreksgeschiedenis.
+
+Gebruik Node.js 22 of hoger, zoals aangegeven in de `package.json`.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Setup:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Uitvoeren:**
-```bash
 dotnet run multi
 ```
 
-**Zelfde driefasenpipeline** - Researcher → Writer → Editor.
+Lees [`MultiAgent.cs`](../../../csharp/MultiAgent.cs). Dit gebruikt `AsAIAgent()` om drie Agent Framework-agents aan te maken vanuit één lokale OpenAI-chatclient. Het project is gericht op .NET 10.
 
 </details>
 
----
+**Verwacht resultaat:** Het programma drukt onderzoeksnotities, een concept en een redactioneel oordeel af. Het Python-voorbeeld gebruikt `phi-4-mini`; de JavaScript- en C# -voorbeelden gebruiken `phi-3.5-mini`. De uitvoer en beschikbaarheid van modellen kunnen variëren. Kies zo nodig een andere beschikbare chatalias.
 
-### Oefening 2 - Anatomie van de Pipeline
+### Oefening 2 - De overdrachten volgen
 
-Bekijk hoe agents zijn gedefinieerd en verbonden:
+Zoek deze drie aanroepen in je voorbeeld en volg de gegevens:
 
-**1. Gedeelde modelclient**
+1. De **Onderzoeker** krijgt het onderwerp en maakt notities.
+2. De **Schrijver** krijgt die notities en schrijft een artikelconcept.
+3. De **Redacteur** krijgt zowel de notities als het concept en geeft een oordeel.
 
-Alle agents delen hetzelfde Foundry Local model:
+In Python en JavaScript gebruiken de overdrachten de `.text`van het voorgaande resultaat; in C# worden de geretourneerde antwoordobjecten in de volgende prompt geïnterpoleerd. De code roept elke agent expliciet op volgorde aan. Hoewel Python en C# Agent Framework **-agents gebruiken**, bouwt geen van deze drie voorbeelden een Agent Framework-workflow: de volgorde is vastgelegd in zelfgeschreven applicatiecode.
 
-```python
-# Python - FoundryLocalClient handelt alles af
-from agent_framework_foundry_local import FoundryLocalClient
+**Verwacht resultaat:** Je kunt precies aangeven welke tekst elke agent ontvangt. De Onderzoeker heeft in deze voorbeelden geen webzoekfunctie: zijn 'onderzoek' wordt gegenereerd op basis van de bestaande kennis van het model en is geen geverifieerd bewijs. De Redacteur kan het concept vergelijken met de notities, maar kan niet zelfstandig vaststellen of de notities waar zijn.
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
+> **Tip:** Een oordeel als `ACCEPT` of `REVISE` is hier gewoon gegenereerde tekst. De voorbeelden drukken het af, maar parseren het niet, proberen het niet opnieuw en dwingen geen publicatieregels af.
 
-```javascript
-// JavaScript - OpenAI SDK gericht op Foundry Local
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
+### Oefening 3 - Een vierde agent toevoegen
 
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
+Breid een kopie van het voorbeeld van je keuze uit met een koppenmaker na de aanroep van de redacteur. Geef deze de instructie om drie verschillende koppen voor te stellen en geef het concept mee. Gebruik hetzelfde constructiepatroon als voor de bestaande agents: Python `Agent(client=client, ...)`, JavaScript `new ChatAgent({ client, modelId: model.id, ... })`, of C# `chatClient.AsAIAgent(...)`.
 
-**2. gespecialiseerde instructies**
-
-Elke agent heeft een eigen persona:
-
-| Agent | Instructies (samenvatting) |
-|-------|----------------------------|
-| Researcher | "Bied kernfeiten, statistieken, en achtergrondinformatie. Orden als opsomming." |
-| Writer | "Schrijf een boeiende blogpost (3-4 alinea’s) op basis van de onderzoeksnotities. Verzin geen feiten." |
-| Editor | "Beoordeel op helderheid, grammatica, en feitelijke consistentie. Beslissing: ACCEPT of REVISE." |
-
-**3. Datastromen tussen agents**
-
-```python
-# Stap 1 - output van onderzoeker wordt input voor schrijver
-research_result = await researcher.run(f"Research: {topic}")
-
-# Stap 2 - output van schrijver wordt input voor redacteur
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# Stap 3 - redacteur beoordeelt zowel onderzoek als artikel
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **Belangrijk inzicht:** Elke agent ontvangt de cumulatieve context van eerdere agents. De editor ziet zowel het originele onderzoek als de concepttekst - zo kan hij feitelijke consistentie controleren.
-
----
-
-### Oefening 3 - Voeg een Vierde Agent toe
-
-Breid de pipeline uit met een nieuwe agent. Kies een van:
-
-| Agent | Doel | Instructies |
-|-------|------|-------------|
-| **Fact-Checker** | Verifieert beweringen in het artikel | `"Je controleert feitelijke beweringen. Geef voor elke bewering aan of deze wordt ondersteund door de onderzoeksnotities. Retourneer JSON met geverifieerde/niet-geverifieerde items."` |
-| **Headline Writer** | Maakt pakkende titels | `"Genereer 5 titelopties voor het artikel. Varieer in stijl: informatief, clickbait, vraag, lijstje, emotioneel."` |
-| **Social Media** | Maakt promotieposts | `"Maak 3 social media berichten ter promotie van dit artikel: één voor Twitter (280 tekens), één voor LinkedIn (professionele toon), één voor Instagram (informeel met emoji suggesties)."` |
+Voeg het overeenkomstige voorbeeld toe nadat het oordeel van de redacteur is afgedrukt, maar vóór het opruimen. Deze fragmenten gebruiken de variabelen die al door de voorbeelden zijn aangemaakt; het zijn geen zelfstandige programma's.
 
 <details>
-<summary><strong>🐍 Python - toevoeging Headline Writer</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# Nadat de editor accepteert, genereer titels
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+Houd het fragment binnen het bestaande `try` -blok, zodat de client nog open is.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - toevoeging Headline Writer</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# - toevoeging Headline Writer</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
----
+**Verwacht resultaat:** De nieuwe stap drukt suggesties voor koppen af op basis van het concept. In de bestaande reeks wordt deze stap uitgevoerd ongeacht het oordeel van de redacteur. Als je wilt dat de stap alleen na goedkeuring wordt uitgevoerd, implementeer en valideer die beslissing dan expliciet in plaats van ervan uit te gaan dat een tekstoordeel betrouwbaar is.
 
-### Oefening 4 - Ontwerp Je Eigen Workflow
+Je kunt in plaats daarvan een 'feitencontroleur' toevoegen die beweringen vergelijkt met aangeleverde notities. Beschrijf deze als een **consistentiecontroleur** tenzij deze toegang heeft tot onafhankelijke, betrouwbare bronnen.
 
-Ontwerp een multi-agent pipeline voor een ander domein. Hier zijn wat ideeën:
+### Oefening 4 - Een workflow ontwerpen
 
-| Domein | Agents | Stroom |
-|--------|--------|--------|
-| **Code Review** | Analyser → Reviewer → Summariser | Analyseer codestructuur → beoordeel op issues → maak samenvattend rapport |
-| **Klantenservice** | Classifier → Responder → QA | Classificeer ticket → stel antwoord op → controleer kwaliteit |
-| **Onderwijs** | Quiz Maker → Student Simulator → Grader | Genereer quiz → simuleer antwoorden → geef cijfer en uitleg |
-| **Data Analyse** | Interpreter → Analist → Reporter | Interpreteer dataverzoek → analyseer patronen → schrijf rapport |
+Kies een domein en beschrijf de invoer en uitvoer van elke rol voordat je code schrijft:
 
-**Stappen:**
-1. Definieer 3+ agents met verschillende `instructies`
-2. Bepaal de datastroom - wat ontvangt en produceert elke agent?
-3. Implementeer de pipeline met de patronen uit Oefeningen 1-3
-4. Voeg een feedbackloop toe als een agent werk van een ander moet evalueren
+| Domein | Voorbeeldreeks |
+|--------|------------------|
+| Codebeoordeling | Analist → Beoordelaar → Samenvatter |
+| Klantenondersteuning | Classificeerder → Antwoordgever → Kwaliteitscontroleur |
+| Onderwijs | Quizmaker → Beantwoorder → Beoordelaar |
+| Gegevensanalyse | Interpreter → Analist → Rapporteur |
+
+1. Definieer drie rollen en hun instructies.
+2. Bepaal welke informatie naar elke stap wordt doorgegeven en wat er gebeurt als een antwoord ontbreekt.
+3. Implementeer een sequentiële versie met het voorbeeld voor jouw taal.
+4. Voeg eventueel een herzieningslus toe met een maximaal aantal pogingen en een duidelijke uitkomst wanneer die limiet is bereikt.
+
+**Verwacht resultaat:** Je kunt de volgorde van de aanroepen uitleggen, welke context elke rol krijgt en wanneer de workflow stopt. Een feedbacklus toevoegen is een uitbreiding, niet iets wat al in het voorbeeld zit.
 
 ---
 
 ## Orkestratiepatronen
 
-Hier zijn orkestratiepatronen die gelden voor elk multi-agent systeem (uitgebreid behandeld in [Deel 7](part7-zava-creative-writer.md)):
+### Sequentiële pipeline
 
-### Sequentiële Pipeline
+![Sequentiële pipeline](../../../translated_images/nl/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-![Sequential Pipeline](../../../translated_images/nl/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
+In een sequentiële pipeline wordt elke fase uitgevoerd nadat de vorige fase is afgerond. Dit is eenvoudig te debuggen, omdat je elke overdracht kunt inspecteren.
 
-Elke agent verwerkt de output van de vorige. Simpel en voorspelbaar.
+### Feedbacklus
 
-### Feedbackloop
+![Feedbacklus](../../../translated_images/nl/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-![Feedback Loop](../../../translated_images/nl/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
+Een beoordelaar kan om een nieuwe poging vragen. Implementeer een expliciete beslissing, een limiet voor het aantal pogingen en foutafhandeling; alleen het oordeel van een model is geen betrouwbaar besturingsmechanisme.
 
-Een beoordelende agent kan eerdere stappen opnieuw laten draaien. De Zava Writer gebruikt dit: de editor kan feedback geven aan de researcher en writer.
+### Gedeelde context
 
-### Gedeelde Context
+![Gedeelde context](../../../translated_images/nl/part6-shared-context.63704188ab4995e4.webp)
 
-![Shared Context](../../../translated_images/nl/part6-shared-context.63704188ab4995e4.webp)
-
-Alle agents delen één `foundry_config` zodat ze hetzelfde model en endpoint gebruiken.
+Een gedeelde client of een gedeeld model bespaart instelwerk, maar deelt op zichzelf geen gespreksgeschiedenis. De voorbeelden geven notities en het concept expliciet mee in prompts. Voor grotere pipelines biedt [sequentiële orkestratie van Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) workflowbouwers; de overdracht van gesprekken werkt daar anders dan bij deze zelfgeschreven prompts. Raadpleeg daarom de handleiding in plaats van ervan uit te gaan dat het gedrag identiek is.
 
 ---
 
-## Belangrijkste Leerpunten
+## Belangrijkste inzichten
 
 | Concept | Wat je hebt geleerd |
-|---------|--------------------|
-| Agent Specialisatie | Elke agent doet één ding goed met gerichte instructies |
-| Data overdracht | Output van de ene agent wordt input voor de volgende |
-| Feedbackloops | Een beoordelaar kan retries triggeren voor betere kwaliteit |
-| Gestructureerde output | JSON-antwoorden maken betrouwbare communicatie mogelijk |
-| Orkestratie | Een coördinator beheert de pipelinereeks en foutafhandeling |
-| Productiepatronen | Toegepast in [Deel 7: Zava Creative Writer](part7-zava-creative-writer.md) |
+|---------|-----------------|
+| Specialisatie | Instructies geven elke agent een aparte rol. |
+| Overdrachten | Applicatiecode geeft geselecteerde uitvoer door aan latere stappen. |
+| Orkestratie | De voorbeelden roepen agents sequentieel aan; ze gebruiken geen workflowbouwer van een framework. |
+| Verificatie | Gegenereerd onderzoek en redactionele oordelen moeten onafhankelijk worden gecontroleerd. |
+| Feedback | Opnieuw proberen en stopvoorwaarden moeten expliciet worden geïmplementeerd. |
+
+## Bronnen
+
+- [Integratie van Foundry Local met Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [OpenAI-integratie voor Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [Sequentiële orkestratie](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
+
+## Volgende stappen
+
+Ga verder met [Deel 7: Zava Creative Writer](part7-zava-creative-writer.md) om een grotere toepassing met meerdere agents te verkennen.
 
 ---
 
-## Volgende Stappen
-
-Ga verder naar [Deel 7: Zava Creative Writer - Capstone Applicatie](part7-zava-creative-writer.md) om een productieachtige multi-agent app met 4 gespecialiseerde agents, streaming output, productzoekfunctie, en feedbackloops te verkennen - beschikbaar in Python, JavaScript, en C#.
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Disclaimer**:
+Dit document is vertaald met behulp van de AI vertaaldienst [Co-op Translator](https://github.com/Azure/co-op-translator). Hoewel we streven naar nauwkeurigheid, dient u er rekening mee te houden dat geautomatiseerde vertalingen fouten of onnauwkeurigheden kunnen bevatten. Het originele document in de oorspronkelijke taal moet worden beschouwd als de gezaghebbende bron. Voor kritieke informatie wordt professionele menselijke vertaling aanbevolen. Wij zijn niet aansprakelijk voor eventuele misverstanden of verkeerde interpretaties die voortvloeien uit het gebruik van deze vertaling.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

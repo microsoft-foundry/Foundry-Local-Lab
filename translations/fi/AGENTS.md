@@ -1,10 +1,10 @@
-# Koodausagentin ohjeet
+# Koodausagenttien ohjeet
 
-Tämä tiedosto tarjoaa kontekstin tämän repositorion tekoälykoodausagenteille (GitHub Copilot, Copilot Workspace, Codex jne.).
+Tämä tiedosto tarjoaa kontekstia tekoälykoodausagenteille (GitHub Copilot, Copilot Workspace, Codex jne.) tässä repositoriossa työskenteleville.
 
 ## Projektin yleiskatsaus
 
-Tämä on **käytännön työpaja** tekoälysovellusten rakentamiseen [Foundry Localin](https://foundrylocal.ai) avulla — kevyt suoritusympäristö, joka lataa, hallinnoi ja tarjoaa kielimalleja kokonaan laitteella OpenAI-yhteensopivan API:n kautta. Työpajassa on vaiheittaiset laboratoriovinkit ja ajettavat koodiesimerkit Pythonilla, JavaScriptillä ja C#:lla.
+Tämä on **käytännön työpaja** tekoälysovellusten rakentamiseen [Foundry Local](https://foundrylocal.ai) — kevyt ajonaikainen ympäristö, joka lataa, hallinnoi ja tarjoaa kielimalleja kokonaan laitteessa OpenAI-yhteensopivan API:n kautta. Työpaja sisältää vaiheittaiset laboratorio-ohjeet ja suoritettavia koodiesimerkkejä Pythonilla, JavaScriptillä ja C#.
 
 ## Repositorion rakenne
 
@@ -12,7 +12,7 @@ Tämä on **käytännön työpaja** tekoälysovellusten rakentamiseen [Foundry L
 ├── labs/                              # Markdown lab guides (Parts 1–13)
 ├── python/                            # Python code samples (Parts 2–6, 8–9, 11)
 ├── javascript/                        # JavaScript/Node.js code samples (Parts 2–6, 8–9, 11)
-├── csharp/                            # C# / .NET 9 code samples (Parts 2–6, 8–9, 11)
+├── csharp/                            # C# / .NET 10 code samples (Parts 2–6, 8–9, 11)
 ├── zava-creative-writer-local/        # Part 7 capstone app + Part 12 UI (Python/JS/C#)
 │   ├── ui/                            # Shared browser UI (vanilla HTML/CSS/JS)
 │   └── src/
@@ -28,126 +28,133 @@ Tämä on **käytännön työpaja** tekoälysovellusten rakentamiseen [Foundry L
 └── AGENTS.md                          # This file
 ```
 
-## Kielikohtaiset ja kehyskohtaiset tiedot
+## Kielten ja kehysten tiedot
 
 ### Python
 - **Sijainti:** `python/`, `zava-creative-writer-local/src/api/`
 - **Riippuvuudet:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
 - **Keskeiset paketit:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
-- **Minimiversio:** Python 3.9+
-- **Ajo:** `cd python && pip install -r requirements.txt && python foundry-local.py`
+- **Työpajan tuetut versiot:** Python 3.11–3.14 (Agent Framework -yhdistimen vaatimus)
+- **Suorita:** `cd python && pip install -r requirements.txt && python foundry-local.py`
 
 ### JavaScript
 - **Sijainti:** `javascript/`, `zava-creative-writer-local/src/javascript/`
 - **Riippuvuudet:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
 - **Keskeiset paketit:** `foundry-local-sdk`, `openai`
-- **Moduulijärjestelmä:** ES-moduulit (`.mjs`-tiedostot, `"type": "module"`)
-- **Minimiversio:** Node.js 18+
-- **Ajo:** `cd javascript && npm install && node foundry-local.mjs`
+- **Foundry Local SDK:** Molemmissa JavaScript-manifesteissa on kiinnitetty versio `foundry-local-sdk` 2.5.0.
+- **Moduulijärjestelmä:** ES-moduulit (`.mjs` tiedostoja, `"type": "module"`)
+- **Vähimmäisversio:** Node.js 22+
+- **Suorita:** `cd javascript && npm install && node foundry-local.mjs`
 
 ### C#
 - **Sijainti:** `csharp/`, `zava-creative-writer-local/src/csharp/`
 - **Projektitiedostot:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
-- **Keskeiset paketit:** `Microsoft.AI.Foundry.Local` (ei-Windows), `Microsoft.AI.Foundry.Local.WinML` (Windows — laajennettu QNN EP:llä), `OpenAI`, `Microsoft.Agents.AI.OpenAI`
-- **Kohde:** .NET 9.0 (ehtoinen TFM: `net9.0-windows10.0.26100` Windowsilla, `net9.0` muualla)
-- **Ajo:** `cd csharp && dotnet run [chat|rag|agent|multi]`
+- **Keskeiset paketit:** `Microsoft.AI.Foundry.Local`, `OpenAI`, `Microsoft.Agents.AI.OpenAI`
+- **Kohde:** .NET 10.0 (ehdollinen TFM: `net10.0-windows10.0.26100` Windowsissa, `net10.0` muualla)
+- **Suorita:** `cd csharp && dotnet run [chat|rag|agent|multi]`
 
 ## Koodauskäytännöt
 
 ### Yleistä
-- Kaikki koodiesimerkit ovat **itsenäisiä yksittäistiedosto-esimerkkejä** — ei jaettuja apukirjastoja tai abstraktioita.
-- Kukin esimerkki suoritetaan itsenäisesti omien riippuvuuksiensa asennuksen jälkeen.
-- API-avaimet ovat aina `"foundry-local"` — Foundry Local käyttää tätä paikkamerkkinä.
-- Perus-URL:t käyttävät `http://localhost:<port>/v1` — portti on dynaaminen ja löydetään suoritusajossa SDK:lla (`manager.urls[0]` JS:ssä, `manager.endpoint` Pythonissa).
-- Foundry Local SDK huolehtii palvelun käynnistyksestä ja päätepisteiden löytämisestä; suositaan SDK:n kuvioita kiinteiden porttien sijaan.
+- Kaikki koodiesimerkit ovat **itsenäisiä, yhdessä tiedostossa olevia esimerkkejä** — niissä ei käytetä jaettuja apukirjastoja tai abstraktioita.
+- Jokainen esimerkki toimii itsenäisesti, kun sen omat riippuvuudet on asennettu.
+- API-avaimet ovat selvästi tekaistuja paikkamerkkejä, kuten `"foundry-local"` tai `"not-required"`.
+- Selvitä dynaaminen paikallisen palvelun URL-osoite suorituksen aikana (`manager.urls[0]` Pythonissa ja JavaScriptissä), ja lisää sen perään `/v1` OpenAI-asiakasta varten.
+- Foundry Local SDK huolehtii palvelun käynnistyksestä ja päätepisteen selvittämisestä; suosi SDK:n toimintamalleja kovakoodattujen porttien sijaan.
 
 ### Python
-- Käytä `openai` SDK:ta `OpenAI(base_url=..., api_key="not-required")`.
-- Käytä `FoundryLocalManager()` luokkaa `foundry_local`-kirjastosta SDK:n hallitsemaan palvelun elinkaareen.
-- Streaming: iteroi `stream`-objektia `for chunk in stream:` -rakenteella.
-- Ei tyyppimerkintöjä esimerkkitiedostoissa (pidä esimerkit napakoina työpajan tekijöille).
+- Käytä `openai` SDK:ta yhdessä `OpenAI(base_url=..., api_key="not-required")`.
+- Alusta `FoundryLocalManager` komennolla `Configuration` komennosta `foundry_local_sdk`, ja käytä sen jälkeen `FoundryLocalManager.instance` SDK:n hallitsemaan elinkaareen.
+- Suoratoisto: iteroi `stream` objektia, jossa on `for chunk in stream:`.
+- Esimerkkitiedostoissa ei käytetä tyyppimerkintöjä (pidä esimerkit ytimekkäinä työpajan osallistujia varten).
 
 ### JavaScript
 - ES-moduulisyntaksi: `import ... from "..."`.
-- Käytä `OpenAI`-luokkaa `"openai"`-kirjastosta ja `FoundryLocalManager`ia `"foundry-local-sdk"`-kirjastosta.
-- SDK:n alustuskuvio: `FoundryLocalManager.create({ appName })` → `FoundryLocalManager.instance` → `manager.startWebService()` → `await catalog.getModel(alias)`.
-- Streaming: `for await (const chunk of stream)`.
-- Top-level `await` on käytössä laajasti.
+- Luo hallintaolio komennolla `FoundryLocalManager.create({ appName })`, hae ja lataa sitten malli komennolla `manager.catalog`.
+- Natiivissa keskustelussa käytä `ChatSession`, `Request` ja `Item`; käsittele `processStreamingRequest()` kanssa `for await` ja vapauta istunto ja hallintaolio.
+- Whisper-esimerkissä käytetään `AudioSession` ja `Item.audioFromUri()`; tarkastele palautettua `speechResult` tekstiä.
+- OpenAI-yhteensopivissa HTTP-esimerkeissä käynnistä verkkopalvelu ja käytä `OpenAI` osoitteesta `"openai"` löytyvän URL-osoitteen kanssa.
+- Tason ylimmän tason `await` on käytössä kaikkialla.
 
 ### C#
-- Nullable käytössä, implisiittiset usingt, .NET 9.
-- Käytä `FoundryLocalManager.StartServiceAsync()` SDK:n hallitsemaan elinkaareen.
-- Streaming: `CompleteChatStreaming()` ja `foreach (var update in completionUpdates)`.
-- Pääasiallinen `csharp/Program.cs` on komentoriviliittymän reititin, joka kutsuu staattisia `RunAsync()`-metodeja.
+- Nullable käytössä, implisiittiset using-lausekkeet, .NET 10.
+- Käytä `FoundryLocalManager.CreateAsync()` ja `manager.StartWebServiceAsync()` SDK:n hallitsemaan elinkaareen.
+- Suoratoisto: `CompleteChatStreaming()` komennolla `foreach (var update in completionUpdates)`.
+- Pääasiallinen `csharp/Program.cs` on CLI-reititin, joka ohjaa kutsut staattisiin `RunAsync()` metodeihin.
 
-### Työkalukutsut
-- Vain tietyt mallit tukevat työkalukutsuja: **Qwen 2.5** -perhe (`qwen2.5-*`) ja **Phi-4-mini** (`phi-4-mini`).
-- Työkalujen skeemat noudattavat OpenAI:n funktiokutsujen JSON-muotoa (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
-- Keskustelu käyttää monivuorokuvioita: käyttäjä → avustaja (tool_calls) → työkalu (tulokset) → avustaja (lopullinen vastaus).
-- Työkalutulosten `tool_call_id`-kentän tulee vastata mallin työkalukutsun `id`-kenttää.
-- Python käyttää OpenAI SDK:ta suoraan; JavaScript käyttää SDK:n natiivia `ChatClient`-oliota (`model.createChatClient()`); C# käyttää OpenAI SDK:ta yhdessä `ChatTool.CreateFunctionTool()` -metodin kanssa.
+### Työkalujen kutsuminen
+- Työkalukutsujen tuki vaihtelee mallin ja muunnelman mukaan; tarkista ajantasaiset luettelon metatiedot.
+- Työkalumääritykset noudattavat OpenAI:n funktiokutsujen JSON-muotoa (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
+- Keskustelussa käytetään monivuoroista mallia: käyttäjä → avustaja (tool_calls) → työkalu (tulokset) → avustaja (lopullinen vastaus).
+- Työkalutulosviestien `tool_call_id` on vastattava `id` mallin työkalukutsussa olevaa arvoa.
+- Esimerkeissä käytetään OpenAI-yhteensopivia asiakasohjelmia; C# määrittää työkalut komennolla `ChatTool.CreateFunctionTool()`.
 
-### ChatClient (natiivin SDK:n client)
-- JavaScript: `model.createChatClient()` palauttaa `ChatClient`-olion, jolla on `completeChat(messages, tools?)` ja `completeStreamingChat(messages, callback)`.
-- C#: `model.GetChatClientAsync()` palauttaa tavallisen `ChatClient`-olion, jota voi käyttää ilman OpenAI NuGet-paketin tuontia.
-- Pythonilla ei ole natiivia ChatClientia — käytä OpenAI SDK:ta ja `manager.endpoint` sekä `manager.api_key`.
-- **Tärkeää:** JavaScriptin `completeStreamingChat` käyttää **callback-kuviota**, ei async-iterointia.
+### Natiivit SDK-asiakasohjelmat
+- JavaScript SDK 2.5.0 tukee natiiveja `ChatSession` ja `AudioSession`. Sen vanhentuneet suorat `ChatClient` ja `AudioClient` ovat vanhentuneita; `completeStreamingChat()` palauttaa asynkronisesti iteroitavan olion.
+- JavaScriptin työkalukutsuesimerkissä käytetään edelleen OpenAI-yhteensopivaa HTTP:tä, sillä suora `ChatClient` viestin validointi hylkää avustajan työkalukutsut, joiden sisältö on null.
+- Natiivit API:t vaihtelevat SDK-version mukaan; katso [nykyisen SDK:n viiteoppaasta](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) asennetun paketin esimerkkejä.
 
 ### Päättelymallit
-- `phi-4-mini-reasoning` ympäröi päättelynsä `<think>...</think>`-tageilla ennen loppuvastausta.
-- Parsitaan tagit erottamaan päättely vastauksesta tarvittaessa.
+- Päättelymerkit ovat mallikohtaisia. Tarkista valitun mallin dokumentaatio ennen niiden jäsentämistä.
 
-## Laboratoriovinkit
+## Laboratorio-ohjeet
 
-Labratiedostot sijaitsevat `labs/` -hakemistossa Markdown-muotoisina. Niillä on yhtenäinen rakenne:
-- Logo otsikkokuvana
-- Otsikko ja tavoitekutsu
-- Yleiskatsaus, oppimistavoitteet, esitiedot
-- Käsiteosuudet kuvioineen
-- Numeroidut harjoitukset, joissa on koodilohkot ja odotettu tulos
-- Yhteenvetotaulukko, keskeiset opit, jatkolukemista
-- Navigointilinkki seuraavaan osaan
+Laboratoriotiedostot ovat hakemistossa `labs/` Markdown-muodossa. Niissä noudatetaan yhtenäistä rakennetta:
+- Logon sisältävä otsakekuva
+- Otsikko ja tavoiteteksti
+- Yleiskatsaus, oppimistavoitteet, edellytykset
+- Käsitteiden selitysosioita kaavioineen
+- Numeroituja harjoituksia, koodilohkoja ja odotettuja tuloksia
+- Yhteenvetotaulukko, keskeiset huomiot, lisälukemista
+- Siirtymislinkki seuraavaan osaan
 
-Muokattaessa labran sisältöjä:
-- Säilytä Markdownin nykyinen muotoilu ja otsikkotasot.
-- Koodilohkoissa ilmoitetaan kieli (`python`, `javascript`, `csharp`, `bash`, `powershell`).
-- Anna sekä bash- että PowerShell-versiot komentorivityökaluille, jossa käyttöjärjestelmällä on merkitystä.
-- Käytä kutsutyyliä `> **Note:**`, `> **Tip:**`, ja `> **Troubleshooting:**`.
-- Taulukot käyttävät `| Otsikko | Otsikko |` putkimuotoilua.
+Kun muokkaat laboratorion sisältöä:
+- Säilytä nykyinen Markdown-muotoilutyyli ja osiohierarkia.
+- Koodilohkoissa on ilmoitettava ohjelmointikieli (`python`, `javascript`, `csharp`, `bash`, `powershell`).
+- Tarjoa komentorivikomennoista sekä bash- että PowerShell-versiot, kun käyttöjärjestelmällä on merkitystä.
+- Käytä `> **Note:**`, `> **Tip:**`, sekä `> **Troubleshooting:**` huomiolaatikoiden tyylejä.
+- Taulukoissa käytetään `| Header | Header |` putkimerkintätapaa.
 
-## Käännös- ja testauskomennot
+## Koonti- ja testikomennot
 
 | Toiminto | Komento |
 |--------|---------|
 | **Python-esimerkit** | `cd python && pip install -r requirements.txt && python <script>.py` |
 | **JS-esimerkit** | `cd javascript && npm install && node <script>.mjs` |
-| **C#-esimerkit** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
-| **Zava Python** | `cd zava-creative-writer-local/src/api && pip install -r requirements.txt && uvicorn main:app` |
-| **Zava JS** | `cd zava-creative-writer-local/src/javascript && npm install && node main.mjs` |
-| **Zava JS (web)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
-| **Zava C#** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
-| **Zava C# (web)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
-| **Foundry Local CLI** | `foundry model list`, `foundry model run <model>`, `foundry service status` |
-| **Kuvioiden generointi** | `npx mmdc -i <input>.mmd -o <output>.svg` (vaatii root:n `npm install`) |
+| **C# -esimerkit** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
+| **Aja Python** | `cd zava-creative-writer-local/src/api && pip install -r requirements.txt && uvicorn main:app` |
+| **Aja JS** | `cd zava-creative-writer-local/src/javascript && npm install && node main.mjs` |
+| **Aja JS (verkkopalvelu)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
+| **Aja C#** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
+| **Aja C# (verkkopalvelu)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
+| **Foundry Local CLI** | `foundry model list`, `foundry run <model>`, `foundry server status` |
+| **Luo kaavioita** | `npx mmdc -i <input>.mmd -o <output>.svg` (vaatii root-käyttöoikeudet `npm install`) |
 
 ## Ulkoiset riippuvuudet
 
-- **Foundry Local CLI** tulee olla asennettuna kehittäjän koneelle (`winget install Microsoft.FoundryLocal` tai `brew install foundrylocal`).
-- **Foundry Local -palvelu** toimii paikallisesti ja tarjoaa OpenAI-yhteensopivan REST API:n dynaamisella portilla.
-- Kukaan pilvipalveluja, API-avaimia tai Azure-tilauksia ei tarvita esimerkkien suorittamiseen.
-- Osa 10 (mukautetut mallit) vaatii lisäksi `onnxruntime-genai` ja lataa mallipainot Hugging Facesta.
+- **Foundry Local CLI:tä** käytetään CLI-harjoituksissa (`winget install Microsoft.FoundryLocal` tai `brew tap microsoft/foundrylocal && brew install foundrylocal`).
+- SDK:n valinnainen **Foundry Local -verkkopalvelu** tarjoaa OpenAI-yhteensopivan REST-rajapinnan dynaamisessa portissa.
+- Esimerkkien suorittamiseen ei tarvita pilvipalveluita, API-avaimia eikä Azure-tilauksia.
+- Osa 10 (mukautetut mallit) edellyttää lisäksi `onnxruntime-genai` ja lataa mallipainot Hugging Facesta.
 
-## Tiedostot, joita ei tule sitoa
+## Tiedostot, joita ei pidä lisätä versionhallintaan
 
-`.gitignore` sulkee pois (ja sulkee suurimman osan):
-- `.venv/` — Python-virtuaaliympäristöt
+Tiedoston `.gitignore` tulee sulkea pois (ja se sulkee pois useimmat seuraavista):
+- `.venv/` — Pythonin virtuaaliympäristöt
 - `node_modules/` — npm-riippuvuudet
-- `models/` — käännetyt ONNX-mallit (suuret binääritiedostot, tuotettu osa 10:ssä)
-- `cache_dir/` — Hugging Face -mallilatausten välimuisti
-- `.olive-cache/` — Microsoft Oliven työskentelyhakemisto
-- `samples/audio/*.wav` — generoituja ääninäytteitä (uudelleen luodaan `python samples/audio/generate_samples.py` -scriptein)
-- Tavalliset Pythonin kokoamisjätteet (`__pycache__/`, `*.egg-info/`, `dist/` jne.)
+- `models/` — käännetty ONNX-mallin tuloste (suuret binääritiedostot, jotka luodaan osassa 10)
+- `cache_dir/` — Hugging Face -mallien latausvälimuisti
+- `.olive-cache/` — Microsoft Olive -työhakemisto
+- `samples/audio/*.wav` — luodut ääninäytteet (luodaan uudelleen komennolla `python samples/audio/generate_samples.py`)
+- Pythonin tavanomaiset koontitiedostot (`__pycache__/`, `*.egg-info/`, `dist/`, jne.)
 
 ## Lisenssi
 
 MIT — katso `LICENSE`.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Vastuuvapauslauseke**:
+Tämä asiakirja on käännetty käyttämällä tekoälypohjaista käännöspalvelua [Co-op Translator](https://github.com/Azure/co-op-translator). Vaikka pyrimme tarkkuuteen, otathan huomioon, että automaattiset käännökset saattavat sisältää virheitä tai epätarkkuuksia. Alkuperäinen asiakirja sen alkuperäiskielellä on virallinen lähde. Tärkeissä asioissa suositellaan ammattimaista ihmiskäännöstä. Emme ole vastuussa tämän käännöksen käytöstä aiheutuvista väärinymmärryksistä tai tulkinnoista.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

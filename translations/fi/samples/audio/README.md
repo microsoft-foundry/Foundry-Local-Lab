@@ -1,28 +1,42 @@
-# Näyteäänitiedostot osaan 7 - Whisper-äänen transkriptio
+# Esimerkkiaäänitiedostot osaan 9: Whisper-puheentunnistus
 
-Nämä WAV-tiedostot on luotu käyttämällä `pyttsx3`-kirjastoa (Windows SAPI5 -tekstistä puheeksi) ja ne liittyvät **Zava DIY -tuotteisiin** Creative Writer -demosta.
+Nämä WAV-tiedostot käyttävät `pyttsx3` tekstistä puheeksi -toimintoa, ja niiden teemana ovat **Zavan tee-se-itse-tuotteet** Creative Writer -demosta. Versionhallintaan tallennetut tiedostot luotiin Windowsissa SAPI5:tä käyttäen.
 
-## Luo näytteet
+## Esimerkkien luominen
 
-```bash
-# Repo juuresta - vaatii .venv:n, johon on asennettu pyttsx3
-.venv\Scripts\Activate.ps1          # Windows
+Asenna `pyttsx3` Python-ympäristöösi ja suorita sitten generaattori repositorion juuresta:
+
+```powershell
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
-## Näytetiedostot
+```bash
+python -m pip install pyttsx3
+python samples/audio/generate_samples.py
+```
 
-| Tiedosto | Tilanne | Kesto |
+Generaattori ohittaa olemassa olevat tiedostot, jotka eivät ole tyhjiä. Jos haluat luoda esimerkin uudelleen, siirrä ensin korvattava WAV-tiedosto toiseen paikkaan tai poista se. Git ohittaa uudet WAV-tiedostot; kuusi olemassa olevaa seurattua esimerkkiä pysyvät versionhallinnassa.
+
+## Esimerkkitiedostot
+
+| Tiedosto | Tilanne | Versionhallintaan tallennettu kesto |
 |------|----------|----------|
-| `zava-customer-inquiry.wav` | Asiakas kyselee **Zava ProGrip Cordless Drill** -ruuvinvääntimestä – vääntömomentti, akun kesto, kantokotelo | ~15 s |
-| `zava-product-review.wav` | Asiakas arvostelee **Zava UltraSmooth Interior Paint** -sisämaalin – peittävyys, kuivumisaika, vähäpäästöisyys | ~22 s |
-| `zava-support-call.wav` | Tukipuhelu koskien **Zava TitanLock Tool Chest** -työkalulaatikkoa – varmuusavaimet, lisälaatikon vuoraukset | ~20 s |
-| `zava-project-planning.wav` | Tee-se-itse-harrastaja suunnittelee takapihan terassia käyttäen **Zava EcoBoard Composite Decking** -materiaalin ja BrightBeam-valaisimet | ~25 s |
-| `zava-workshop-setup.wav` | Kattava esittely työpajasta, jossa käytetään **kaikkia viittä Zava-tuotetta** | ~32 s |
-| `zava-full-project-walkthrough.wav` | Pitkä garage-remontin esittely käyttäen **kaikkia Zava-tuotteita** (pitkien äänitteiden testaukseen, katso [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | ~4 min |
+| `zava-customer-inquiry.wav` | Asiakas tiedustelee **Zava ProGrip -akkuporakoneesta** – vääntömomentista, akun kestosta ja kantolaukusta | 23,4 s |
+| `zava-product-review.wav` | Asiakas kertoo kokemuksistaan **Zava UltraSmooth -sisämaalista** – peittävyydestä, kuivumisajasta ja vähäisistä VOC-päästöistä | 34,9 s |
+| `zava-support-call.wav` | Tukipuhelu, joka koskee **Zava TitanLock -työkalukaappia** – vara-avaimia ja ylimääräisiä laatikon suojamattoja | 30,6 s |
+| `zava-project-planning.wav` | Takapihan terassia suunnitteleva tee-se-itse-rakentaja käyttää **Zava EcoBoard -komposiittiterassilautoja** ja BrightBeam-valoja | 38,3 s |
+| `zava-workshop-setup.wav` | Katsaus kokonaisvaltaiseen työpajaan, jossa käytetään **kaikkia viittä Zava-tuotetta** | 48,9 s |
+| `zava-full-project-walkthrough.wav` | Laaja katsaus autotalliremonttiin, jossa käytetään **kaikkia Zava-tuotteita** (pitkän äänitallenteen testausta varten, katso [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | 251,8 s |
 
-## Huomautukset
+## Huomautuksia
 
-- WAV-tiedostot on **sitoutettu** repositorioon (lista on tiedostossa`). Uusien .wav-tiedostojen luomiseksi suorita yllä oleva skripti uudelleen tai muokkaa sitä luomaan uusia skriptejä.
-- Skripti käyttää **Microsoft David** (US English) -ääntä nopeudella 160 wpm varmistaakseen selkeän transkription.
-- Kaikki tilanteet viittaavat tuotteisiin tiedostossa [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
+- Skripti suosii asennettua yhdysvaltainenglannin- tai David-ääntä; jos kumpaakaan ei ole saatavilla, se käyttää ensimmäistä asennettua ääntä tai puhesynteesimoottorin oletusääntä. Se asettaa puhenopeudeksi 160 sanaa minuutissa. Luodun äänitiedoston kesto ja käytetty ääni riippuvat alustasta ja asennetuista äänistä.
+- Kaikissa tilanteissa viitataan tuotteisiin, jotka ovat peräisin [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Vastuuvapauslauseke**:
+Tämä asiakirja on käännetty käyttämällä tekoälypohjaista käännöspalvelua [Co-op Translator](https://github.com/Azure/co-op-translator). Vaikka pyrimme tarkkuuteen, otathan huomioon, että automaattiset käännökset saattavat sisältää virheitä tai epätarkkuuksia. Alkuperäinen asiakirja sen alkuperäiskielellä on virallinen lähde. Tärkeissä asioissa suositellaan ammattimaista ihmiskäännöstä. Emme ole vastuussa tämän käännöksen käytöstä aiheutuvista väärinymmärryksistä tai tulkinnoista.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

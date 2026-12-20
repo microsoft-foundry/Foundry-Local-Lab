@@ -2,22 +2,22 @@
   <img src="https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg" alt="Foundry Local" width="280" />
 </p>
 
-# Foundry Local -työpaja – Rakenna tekoälysovelluksia laitteellasi
+# Foundry Local -työpaja – tekoälysovellusten rakentaminen laitteella
 
-Käytännön työpaja kielimallien ajamiseen omassa koneessasi ja älykkäiden sovellusten rakentamiseen [Foundry Localin](https://foundrylocal.ai) ja [Microsoft Agent Frameworkin](https://learn.microsoft.com/en-us/agent-framework/) avulla.
+Käytännönläheinen työpaja, jossa suoritetaan kielimalleja omalla koneella ja rakennetaan älykkäitä sovelluksia käyttäen [Foundry Localia](https://foundrylocal.ai) ja [Microsoft Agent Frameworkia](https://learn.microsoft.com/en-us/agent-framework/).
 
-> **Mikä on Foundry Local?** Foundry Local on kevyt käyttöaikaympäristö, jonka avulla voit ladata, hallita ja tarjota kielimalleja kokonaan omalla laitteellasi. Se tarjoaa **OpenAI-yhteensopivan API:n**, joten mikä tahansa OpenAI:ta käyttävä työkalu tai SDK voi muodostaa yhteyden – pilvitiliä ei tarvita.
+> **Mikä Foundry Local on?** Foundry Local on kevyt suoritusaikaympäristö, jonka avulla voit ladata, hallita ja käyttää kielimalleja kokonaan omalla laitteistollasi. Se tarjoaa **OpenAI-yhteensopivan rajapinnan** joten siihen voi muodostaa yhteyden millä tahansa OpenAI-yhteensopivalla työkalulla tai SDK:lla – pilvitiliä ei tarvita.
 
 ### 🌐 Monikielinen tuki
 
-#### Tuki GitHub Actionin kautta (automaattinen ja aina ajan tasalla)
+#### GitHub Actionin kautta tuetut kielet (Automaattinen ja aina ajan tasalla)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabic](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgarian](../bg/README.md) | [Burmese (Myanmar)](../my/README.md) | [Chinese (Simplified)](../zh-CN/README.md) | [Chinese (Traditional, Hong Kong)](../zh-HK/README.md) | [Chinese (Traditional, Macau)](../zh-MO/README.md) | [Chinese (Traditional, Taiwan)](../zh-TW/README.md) | [Croatian](../hr/README.md) | [Czech](../cs/README.md) | [Danish](../da/README.md) | [Dutch](../nl/README.md) | [Estonian](../et/README.md) | [Finnish](./README.md) | [French](../fr/README.md) | [German](../de/README.md) | [Greek](../el/README.md) | [Hebrew](../he/README.md) | [Hindi](../hi/README.md) | [Hungarian](../hu/README.md) | [Indonesian](../id/README.md) | [Italian](../it/README.md) | [Japanese](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korean](../ko/README.md) | [Lithuanian](../lt/README.md) | [Malay](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian Pidgin](../pcm/README.md) | [Norwegian](../no/README.md) | [Persian (Farsi)](../fa/README.md) | [Polish](../pl/README.md) | [Portuguese (Brazil)](../pt-BR/README.md) | [Portuguese (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romanian](../ro/README.md) | [Russian](../ru/README.md) | [Serbian (Cyrillic)](../sr/README.md) | [Slovak](../sk/README.md) | [Slovenian](../sl/README.md) | [Spanish](../es/README.md) | [Swahili](../sw/README.md) | [Swedish](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkish](../tr/README.md) | [Ukrainian](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamese](../vi/README.md)
+[arabia](../ar/README.md) | [bengali](../bn/README.md) | [bulgaria](../bg/README.md) | [burma (Myanmar)](../my/README.md) | [kiina (yksinkertaistettu)](../zh-CN/README.md) | [kiina (perinteinen, Hongkong)](../zh-HK/README.md) | [kiina (perinteinen, Macao)](../zh-MO/README.md) | [kiina (perinteinen, Taiwan)](../zh-TW/README.md) | [kroatia](../hr/README.md) | [tšekki](../cs/README.md) | [tanska](../da/README.md) | [hollanti](../nl/README.md) | [viro](../et/README.md) | [suomi](./README.md) | [ranska](../fr/README.md) | [saksa](../de/README.md) | [kreikka](../el/README.md) | [heprea](../he/README.md) | [hindi](../hi/README.md) | [unkari](../hu/README.md) | [indonesia](../id/README.md) | [italia](../it/README.md) | [japani](../ja/README.md) | [kannada](../kn/README.md) | [khmer](../km/README.md) | [korea](../ko/README.md) | [liettua](../lt/README.md) | [malaiji](../ms/README.md) | [malajalam](../ml/README.md) | [marathi](../mr/README.md) | [nepali](../ne/README.md) | [nigerian pidgin](../pcm/README.md) | [norja](../no/README.md) | [persia (farsi)](../fa/README.md) | [puola](../pl/README.md) | [portugali (Brasilia)](../pt-BR/README.md) | [portugali (Portugali)](../pt-PT/README.md) | [punjabi (gurmukhi)](../pa/README.md) | [romania](../ro/README.md) | [venäjä](../ru/README.md) | [serbia (kyrillinen)](../sr/README.md) | [slovakia](../sk/README.md) | [slovenia](../sl/README.md) | [espanja](../es/README.md) | [swahili](../sw/README.md) | [ruotsi](../sv/README.md) | [tagalog (filipino)](../tl/README.md) | [tamili](../ta/README.md) | [telugu](../te/README.md) | [thai](../th/README.md) | [turkki](../tr/README.md) | [ukraina](../uk/README.md) | [urdu](../ur/README.md) | [vietnam](../vi/README.md)
 
-> **Haluatko mieluummin kloonata paikallisesti?**
+> **Kloonaatko mieluummin paikallisesti?**
 >
-> Tämä arkisto sisältää yli 50 kielen käännökset, mikä lisää merkittävästi lataustiedoston kokoa. Jos haluat kloonata ilman käännöksiä, käytä sparse checkout -ominaisuutta:
+> Tässä repositoriossa on yli 50 käännöstä, mikä kasvattaa latauskokoa merkittävästi. Voit kloonata repositorion ilman käännöksiä käyttämällä harvaa uloskuittausta:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -33,59 +33,59 @@ Käytännön työpaja kielimallien ajamiseen omassa koneessasi ja älykkäiden s
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Tämä antaa kaiken tarvittavan kurssin suorittamiseen huomattavasti nopeammalla latauksella.
+> Näin saat kaiken kurssin suorittamiseen tarvittavan huomattavasti nopeammalla latauksella.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ---
 
 ## Oppimistavoitteet
 
-Tämän työpajan lopussa osaat:
+Työpajan lopussa osaat:
 
 | # | Tavoite |
 |---|-----------|
-| 1 | Asentaa Foundry Local ja hallita malleja komentoriviltä |
-| 2 | Hallita Foundry Local SDK:n API:a ohjelmalliseen mallien hallintaan |
-| 3 | Yhdistää paikalliseen päättelypalvelimeen Python-, JavaScript- ja C#-SDK:illa |
-| 4 | Rakentaa RAG-putkiston (Retrieval-Augmented Generation), joka perustaa vastaukset omiin tietoihisi |
+| 1 | Asentaa Foundry Localin ja hallita malleja CLI:llä |
+| 2 | Hallita Foundry Local SDK:n API:n mallien ohjelmalliseen hallintaan |
+| 3 | Muodostaa yhteyden paikalliseen päättelypalvelimeen Python-, JavaScript- ja C-# SDK:iden avulla |
+| 4 | Rakentaa hakuavusteisen generoinnin (RAG-) putken, joka perustaa vastaukset omiin tietoihisi |
 | 5 | Luoda tekoälyagentteja, joilla on pysyvät ohjeet ja persoonat |
-| 6 | Orkestroida monien agenttien työnkulkuja palautesilmukoineen |
-| 7 | Tutustua tuotantotason päätössovellukseen – Zava Creative Writeriin |
-| 8 | Rakentaa arviointikehyksiä kultaiset aineistot ja LLM-tuomarointi-menetelmät hyödyntäen |
-| 9 | Tekstittää ääntä Whisperillä – puheesta tekstiksi paikallisesti Foundry Local SDK:n avulla |
-| 10 | Koota ja ajaa omia tai Hugging Face -malleja ONNX Runtime GenAI:n ja Foundry Localin avulla |
-| 11 | Mahdollistaa paikallisille malleille ulkoisten funktioiden kutsuminen työkalu-kutsumismallilla |
-| 12 | Rakentaa selaimessa toimiva käyttöliittymä Zava Creative Writerille reaaliaikaisella suoratoistolla |
+| 6 | Orkestroida moniagenttisia työnkulkuja palautesilmukoineen |
+| 7 | Tutustua tuotantotasoiseen huipennussovellukseen – Zava Creative Writeriin |
+| 8 | Rakentaa arviointikehyksiä vertailuaineistoilla ja LLM-tuomarin pisteytyksellä |
+| 9 | Litteroida ääntä Whisperillä – puhe tekstiksi laitteella Foundry Local SDK:n avulla |
+| 10 | Kääntää ja suorittaa mukautettuja tai Hugging Face -malleja ONNX Runtime GenAIlla ja Foundry Localilla |
+| 11 | Ottaa käyttöön paikallisten mallien ulkoisten funktioiden kutsuminen työkalukutsumismallin avulla |
+| 12 | Rakentaa selainpohjainen käyttöliittymä Zava Creative Writerille reaaliaikaisella suoratoistolla |
 
 ---
 
 ## Edellytykset
 
-| Vaatimus | Yksityiskohdat |
+| Vaatimus | Tiedot |
 |-------------|---------|
-| **Laitteisto** | Vähintään 8 GB RAM (suositus 16 GB); AVX2-yhteensopiva CPU tai tuettu GPU |
-| **Käyttöjärjestelmä** | Windows 10/11 (x64/ARM), Windows Server 2025 tai macOS 13+ |
-| **Foundry Local CLI** | Asenna `winget install Microsoft.FoundryLocal` (Windows) tai `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Katso [aloitusopas](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) lisätietoja varten. |
-| **Kieliajoalustat** | **Python 3.9+** ja/tai **.NET 9.0+** ja/tai **Node.js 18+** |
-| **Git** | Tätä arkistoa varten kloonaamiseen |
+| **Laitteisto** | Vaatimukset vaihtelevat mallin ja suorituspalveluntarjoajan mukaan; varaa valitulle versiolle riittävästi muistia ja levytilaa. |
+| **Käyttöjärjestelmä** | Windows, Apple Silicon -laitteiden macOS tai tuettu Linux. Katso [tuetut käyttöympäristöt](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
+| **Foundry Local CLI** | Asenna komennolla `winget install Microsoft.FoundryLocal` (Windows) tai `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Katso asennustiedot [CLI-viiteoppaasta](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) ja [julkaisuista](https://github.com/microsoft/Foundry-Local/releases) . |
+| **Kieliajoympäristö** | **Python 3.11–3.14**, **..NET 10 SDK**, tai **Node.js 22+**, valitun opintopolun mukaan |
+| **Git** | Tämän repositorion kloonaamiseen |
 
 ---
 
-## Aloitus
+## Aloittaminen
 
 ```bash
-# 1. Kloonaa repositorio
-git clone https://github.com/microsoft-foundry/foundry-local-lab.git
-cd foundry-local-lab
+# 1. Clone the repository
+git clone https://github.com/microsoft-foundry/Foundry-Local-Lab.git
+cd Foundry-Local-Lab
 
-# 2. Varmista, että Foundry Local on asennettu
-foundry model list              # Listaa saatavilla olevat mallit
-foundry model run phi-3.5-mini  # Aloita interaktiivinen keskustelu
+# 2. Verify Foundry Local is installed
+foundry model list              # List available models
+foundry run phi-3.5-mini        # Start an interactive chat
 
-# 3. Valitse kielipolkusi (katso Osa 2 labraa täydelliseen asennukseen)
+# 3. Choose your language track (see Part 2 lab for full setup)
 ```
 
-| Kieli | Nopeasti käyntiin |
+| Kieli | Pika-aloitus |
 |----------|-------------|
 | **Python** | `cd python && pip install -r requirements.txt && python foundry-local.py` |
 | **C#** | `cd csharp && dotnet run` |
@@ -95,57 +95,57 @@ foundry model run phi-3.5-mini  # Aloita interaktiivinen keskustelu
 
 ## Työpajan osat
 
-### Osa 1: Aloittaminen Foundry Localin kanssa
+### Osa 1: Aloitus Foundry Localilla
 
-**Harjoitusopas:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
+**Laboratorio-opas:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
 
-- Mikä on Foundry Local ja miten se toimii
+- Mikä Foundry Local on ja miten se toimii
 - CLI:n asentaminen Windowsiin ja macOS:ään
-- Mallien tutkiminen – listaus, lataus, ajaminen
-- Mallien alias-nimien ja dynaamisten porttien ymmärtäminen
+- Malleihin tutustuminen – luettelointi, lataaminen ja suorittaminen
+- Mallialiasten ja dynaamisten porttien ymmärtäminen
 
 ---
 
-### Osa 2: Foundry Local SDK:n syväluotaus
+### Osa 2: Syväsukellus Foundry Local SDK:hon
 
-**Harjoitusopas:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
+**Laboratorio-opas:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
 
-- Miksi SDK:n käyttö on parempi sovelluskehityksessä kuin CLI
-- Täydellinen SDK-API-referenssi Pythonille, JavaScriptille ja C#:lle
-- Palvelun hallinta, katalogin selaus, mallien elinkaaren hallinta (lataus, kuormaus, purku)
-- Nopean aloituksen mallit: Python-konstruktorin alku, JavaScriptin `init()`, C#:n `CreateAsync()`
-- `FoundryModelInfo` metatiedot, alias-nimet ja laitteistolle optimaaliset mallivalinnat
+- Miksi käyttää sovelluskehityksessä SDK:ta CLI:n sijaan
+- Pythonin, JavaScriptin ja C:n ajantasaiset SDK-mallit#
+- Palvelun hallinta, luettelon selaaminen ja mallin elinkaaren hallinta (lataaminen, lataaminen muistiin ja muistista poistaminen)
+- Pika-aloitusmallit: Python `initialize()`, JavaScript `create()`, C# `CreateAsync()`
+- Mallin metatiedot, aliakset ja laitteistosta riippuvaisen version valinta
 
 ---
 
 ### Osa 3: SDK:t ja API:t
 
-**Harjoitusopas:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
+**Laboratorio-opas:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
 
-- Yhdistäminen Foundry Localiin Pythonilla, JavaScriptillä ja C#:lla
-- Foundry Local SDK:n käyttö palvelun ohjelmalliseen hallintaan
-- Chat-kompletiot suoratoistona OpenAI-yhteensopivan API:n kautta
-- SDK-menetelmäreferenssi jokaiselle kielelle
+- Yhteyden muodostaminen Foundry Localiin Pythonista, JavaScriptistä ja C:stä#
+- Foundry Local SDK:n käyttäminen palvelun ohjelmalliseen hallintaan
+- Keskustelun täydennysten suoratoisto OpenAI-yhteensopivan API:n kautta
+- Kunkin kielen SDK-metodien viiteopas
 
 **Koodiesimerkit:**
 
 | Kieli | Tiedosto | Kuvaus |
 |----------|------|-------------|
-| Python | `python/foundry-local.py` | Perus chat-suoratoisto |
-| C# | `csharp/BasicChat.cs` | Chat-suoratoisto .NET:llä |
-| JavaScript | `javascript/foundry-local.mjs` | Chat-suoratoisto Node.js:llä |
+| Python | `python/foundry-local.py` | Perustason keskustelun suoratoisto |
+| C# | `csharp/BasicChat.cs` | Keskustelun suoratoisto .NETillä |
+| JavaScript | `javascript/foundry-local.mjs` | Keskustelun suoratoisto Node.js:llä |
 
 ---
 
-### Osa 4: Retrieval-Augmented Generation (RAG)
+### Osa 4: Hakuavusteinen generointi (RAG)
 
-**Harjoitusopas:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
+**Laboratorio-opas:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
 
-- Mikä on RAG ja miksi se on tärkeä
-- Muistissa toimivan tietokannan rakentaminen
-- Avainsana-yhdenmukaisuutta hyödyntävä haku pisteytyksellä
-- Maadoitettujen järjestelmäohjeiden koostaminen
-- Kokonaisen RAG-putkiston ajaminen laitteella
+- Mitä RAG on ja miksi sillä on merkitystä
+- Muistissa olevan tietämyskannan rakentaminen
+- Avainsanojen päällekkäisyyteen perustuva haku pisteytyksellä
+- Perusteltujen järjestelmäkehotteiden koostaminen
+- Täydellisen RAG-putken suorittaminen laitteella
 
 **Koodiesimerkit:**
 
@@ -159,11 +159,11 @@ foundry model run phi-3.5-mini  # Aloita interaktiivinen keskustelu
 
 ### Osa 5: Tekoälyagenttien rakentaminen
 
-**Harjoitusopas:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
+**Laboratorio-opas:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
 
-- Mikä on tekoälyagentti (verrattuna pelkkään LLM-kutsuun)
-- `ChatAgent`-malli ja Microsoft Agent Framework
-- Järjestelmäohjeet, persoonat, monivuoropuhelut
+- Mikä tekoälyagentti on (verrattuna suoraan LLM-kutsuun)
+- -malli `ChatAgent` ja Microsoft Agent Framework
+- Järjestelmäohjeet, persoonat ja monivuorovaikutteiset keskustelut
 - Rakenteinen tuloste (JSON) agenteilta
 
 **Koodiesimerkit:**
@@ -176,33 +176,33 @@ foundry model run phi-3.5-mini  # Aloita interaktiivinen keskustelu
 
 ---
 
-### Osa 6: Monen agentin työnkulut
+### Osa 6: Moniagenttiset työnkulut
 
-**Harjoitusopas:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
+**Laboratorio-opas:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
 
-- Monen agentin putkistot: Tutkija → Kirjoittaja → Toimittaja
-- Sarjallinen orkestrointi ja palautesilmukat
-- Jaettu konfiguraatio ja rakenteelliset siirrot
-- Oman monen agentin työnkulun suunnittelu
+- Moniagenttiset putket: tutkija → kirjoittaja → toimittaja
+- Peräkkäinen orkestrointi ja palautesilmukat
+- Jaettu määritys ja rakenteiset luovutukset
+- Oman moniagenttisen työnkulun suunnittelu
 
 **Koodiesimerkit:**
 
 | Kieli | Tiedosto | Kuvaus |
 |----------|------|-------------|
-| Python | `python/foundry-local-multi-agent.py` | Kolmen agentin putkisto |
-| C# | `csharp/MultiAgent.cs` | Kolmen agentin putkisto |
-| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Kolmen agentin putkisto |
+| Python | `python/foundry-local-multi-agent.py` | Kolmen agentin putki |
+| C# | `csharp/MultiAgent.cs` | Kolmen agentin putki |
+| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Kolmen agentin putki |
 
 ---
 
-### Osa 7: Zava Creative Writer – päättötyösovellus
+### Osa 7: Zava Creative Writer – huipennussovellus
 
-**Harjoitusopas:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
+**Laboratorio-opas:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
 
-- Tuotantotason monen agentin sovellus neljällä erikoistuneella agentilla
-- Sarjallinen putkisto arvioijavetoinen palautesilmukoilla
-- Suoratoistettu tulostus, tuoteluettelohaku, rakenteelliset JSON-siirrot
-- Täysi toteutus Pythonilla (FastAPI), JavaScriptillä (Node.js CLI) ja C#:lla (.NET-konsoli)
+- Tuotantotyyppinen moniagenttisovellus, jossa on 4 erikoistunutta agenttia
+- Peräkkäinen putki ja arvioijan ohjaamat palautesilmukat
+- Suoratoistotuloste, tuoteluettelohaku ja rakenteiset JSON-luovutukset
+- Täysi toteutus: Python (FastAPI), JavaScript (Node.js CLI)ja C# (.NET-konsoli)
 
 **Koodiesimerkit:**
 
@@ -210,19 +210,19 @@ foundry model run phi-3.5-mini  # Aloita interaktiivinen keskustelu
 |----------|-----------|-------------|
 | Python | `zava-creative-writer-local/src/api/` | FastAPI-verkkopalvelu orkestroijalla |
 | JavaScript | `zava-creative-writer-local/src/javascript/` | Node.js CLI -sovellus |
-| C# | `zava-creative-writer-local/src/csharp/` | .NET 9 -konsolisovellus |
+| C# | `zava-creative-writer-local/src/csharp/` | .NET 10 -konsolisovellus |
 
 ---
 
-### Osa 8: Arviointivetoine kehitys
+### Osa 8: Arviointilähtöinen kehitys
 
-**Harjoitusopas:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
+**Laboratorio-opas:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
 
-- Rakentaa systemaattisen arviointikehyksen tekoälyagenteille kultaisilla aineistoilla
-- Sääntöpohjaiset tarkistukset (pituus, avainsanan kattavuus, kielletyt termit) + LLM-tuomaristipisteytys
-- Sivuttainen vertailu eri kehotetyyppien välillä kokonaisarvosanauksin
-- Laajentaa Zava Editor -agenttimallia osaan 7 offline-testipaketiksi
-- Python-, JavaScript- ja C#-polut
+- Rakenna tekoälyagenttien järjestelmällinen arviointikehys vertailuaineistojen avulla
+- Sääntöpohjaiset tarkistukset (pituus, avainsanojen kattavuus ja kielletyt termit) + LLM-tuomarin pisteytys
+- Kehoteversioiden rinnakkainen vertailu koontipistekorteilla
+- Laajentaa osan 7 Zava Editor -agenttimallia offline-testisarjaksi
+- Pythonin, JavaScriptin ja C:n# opintopolut
 
 **Koodiesimerkit:**
 
@@ -234,93 +234,94 @@ foundry model run phi-3.5-mini  # Aloita interaktiivinen keskustelu
 
 ---
 
-### Osa 9: Äänitallennuksen tekstitys Whisperillä
+### Osa 9: Puheen litterointi Whisperillä
 
-**Harjoitusopas:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
-- Puheesta tekstiksi -tekstitys OpenAI Whisperillä, joka toimii paikallisesti
-- Yksityisyys ensin -äänentoisto – ääni ei koskaan poistu laitteeltasi
-- Python-, JavaScript- ja C#-polut `client.audio.transcriptions.create()` (Python/JS) ja `AudioClient.TranscribeAudioAsync()` (C#) avulla
-- Sisältää Zava-teemaisia esimerkkitiedostoja käytännön harjoittelua varten
+**Laboratorio-opas:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
+
+- Puheen muuntaminen tekstiksi paikallisesti suoritettavalla OpenAI Whisperillä
+- Yksityisyys etusijalla äänen käsittelyssä – ääni ei koskaan poistu laitteeltasi
+- Pythonin, JavaScriptin ja C:n# opintopolut; JavaScript-esimerkissä käytetään natiivia `AudioSession`
+- Sisältää Zava-teemaisia äänitiedostoja käytännön harjoitteluun
 
 **Koodiesimerkit:**
 
 | Kieli | Tiedosto | Kuvaus |
 |----------|------|-------------|
-| Python | `python/foundry-local-whisper.py` | Whisper-puheentunnistus |
+| Python | `python/foundry-local-whisper.py` | Whisper-pohjainen puheen litterointi |
 | C# | `csharp/WhisperTranscription.cs` | Whisper-puheentunnistus |
 | JavaScript | `javascript/foundry-local-whisper.mjs` | Whisper-puheentunnistus |
 
-> **Huom:** Tämä työpaja käyttää **Foundry Local SDK:ta** ohjelmallisesti lataamaan ja lataamaan Whisper-mallin, ja sitten lähettää äänen paikalliseen OpenAI-yhteensopivaan päätepisteeseen tekstitystä varten. Whisper-malli (`whisper`) on listattu Foundry Localin luettelossa ja toimii kokonaan laitteella – pilvi-API-avaimia tai verkkoyhteyttä ei tarvita.
+> **Huomautus:** Esimerkeissä Foundry Local SDK:ta käytetään Whisper-mallin lataamiseen ja käyttöönottoon. Tämän jälkeen puhe litteroidaan natiivien ääni-istuntojen tai asiakasohjelmien avulla. Katso luettelosta saatavilla olevat Whisper-aliakset. Mallien lataaminen edellyttää internetyhteyttä; päättely suoritetaan paikallisesti.
 
 ---
 
 ### Osa 10: Mukautettujen tai Hugging Face -mallien käyttäminen
 
-**Työpajan ohje:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
+**Työpajaopas:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
 
-- Hugging Face -mallien kääntäminen optimoituun ONNX-muotoon ONNX Runtime GenAI -mallinrakentajan avulla
-- Laiterajoitteinen kääntäminen (CPU, NVIDIA GPU, DirectML, WebGPU) ja kvantisointi (int4, fp16, bf16)
-- Keskustelupohjien määritystiedostojen luominen Foundry Localille
-- Käännettyjen mallien lisääminen Foundry Local -välimuistiin
+- Hugging Face -mallien kääntäminen optimoituun ONNX-muotoon ONNX Runtime GenAI -mallinrakentajalla
+- Laitteistokohtainen kääntäminen (CPU, NVIDIA-näytönohjain, DirectML, WebGPU) ja kvantisointi (int4, fp16, bf16)
+- Chat-mallipohjan määritystiedostojen luominen Foundry Localia varten
+- Käännettyjen mallien lisääminen Foundry Localin välimuistiin
 - Mukautettujen mallien suorittaminen CLI:n, REST API:n ja OpenAI SDK:n kautta
-- Esimerkkivertailu: Qwen/Qwen3-0.6B koko ketjun kääntäminen
+- Viite-esimerkki: Qwenin kääntäminen/Qwen3-0.6B päästä päähän
 
 ---
 
 ### Osa 11: Työkalukutsut paikallisilla malleilla
 
-**Työpajan ohje:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
+**Työpajaopas:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
 
-- Mahdollista paikallisten mallien kutsua ulkoisia toimintoja (työkalukutsu/toimintokutsu)
-- Määrittele työkalujen skeemat OpenAI:n toimintokutsumuodon avulla
-- Hallitse monikierroksista työkalukeskustelun kulkua
+- Ota paikalliset mallit kutsumaan ulkoisia funktioita (työkalu-/funktiokutsut)
+- Määritä työkalumääritykset OpenAI-funktiokutsumuodossa
+- Käsittele monivaiheista työkalukutsujen keskustelunkulkua
 - Suorita työkalukutsut paikallisesti ja palauta tulokset mallille
-- Valitse oikea malli työkalukutsutilanteisiin (Qwen 2.5, Phi-4-mini)
-- Käytä SDK:n natiivia `ChatClientia` työkalukutsuihin (JavaScript)
+- Tarkista mallin ominaisuudet ennen työkalukutsujen käyttämistä
+- Käytä työkalukutsuissa OpenAI-yhteensopivia asiakasohjelmia
 
 **Koodiesimerkit:**
 
 | Kieli | Tiedosto | Kuvaus |
 |----------|------|-------------|
-| Python | `python/foundry-local-tool-calling.py` | Työkalukutsut sää-/väestötyökaluilla |
+| Python | `python/foundry-local-tool-calling.py` | Työkalukutsut sää- ja/väestötyökaluilla |
 | C# | `csharp/ToolCalling.cs` | Työkalukutsut .NETillä |
-| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Työkalukutsut ChatClientilla |
+| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Työkalukutsut OpenAI-asiakasohjelmalla |
 
 ---
 
 ### Osa 12: Verkkokäyttöliittymän rakentaminen Zava Creative Writerille
 
-**Työpajan ohje:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
+**Työpajaopas:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
 
-- Lisää selainpohjainen käyttöliittymä Zava Creative Writerille
-- Tarjoa jaettu käyttöliittymä Pythonista (FastAPI), JavaScriptistä (Node.js HTTP) ja C#:sta (ASP.NET Core)
-- Kuluta selaimessa suoratoistettua NDJSONia Fetch API:n ja ReadableStreamin avulla
-- Elävät agenttitilamerkit ja reaaliaikainen artikkelitekstin suoratoisto
+- Lisää selainpohjainen käyttöliittymä Zava Creative Writeriin
+- Tarjoa jaettu käyttöliittymä Pythonilla (FastAPI), JavaScriptillä (Node.js HTTP:llä)ja C:llä# (ASP.NET Corella)
+- Käytä selaimessa suoratoistavaa NDJSON-dataa Fetch API:n ja ReadableStreamin avulla
+- Agentin tilaa ilmaisevat tunnisteet ja artikkelitekstin reaaliaikainen suoratoisto
 
-**Koodi (jaettu käyttöliittymä):**
+**Koodin (jaettu käyttöliittymä):**
 
 | Tiedosto | Kuvaus |
 |------|-------------|
 | `zava-creative-writer-local/ui/index.html` | Sivun asettelu |
-| `zava-creative-writer-local/ui/style.css` | Tyylittely |
-| `zava-creative-writer-local/ui/app.js` | Suoratoistolukija ja DOM-päivityslogiikka |
+| `zava-creative-writer-local/ui/style.css` | Tyylit |
+| `zava-creative-writer-local/ui/app.js` | Suoratoiston lukija ja DOM-päivityslogiikka |
 
-**Backend-laajennukset:**
+**Taustajärjestelmän lisäykset:**
 
 | Kieli | Tiedosto | Kuvaus |
 |----------|------|-------------|
 | Python | `zava-creative-writer-local/src/api/main.py` | Päivitetty tarjoamaan staattinen käyttöliittymä |
 | JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Uusi HTTP-palvelin, joka käärii orkestroijan |
-| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Uusi ASP.NET Core minimal API -projekti |
+| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Uusi ASP.NET Coren minimal API -projekti |
 
 ---
 
 ### Osa 13: Työpaja valmis
 
-**Työpajan ohje:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
+**Työpajaopas:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
 
-- Yhteenveto kaikesta, mitä olet rakentanut kaikissa 12 osassa
-- Lisäideoita sovellustesi laajentamiseen
+- Yhteenveto kaikesta, mitä olet rakentanut 12 osan aikana
+- Lisää ideoita sovellustesi laajentamiseen
 - Linkkejä resursseihin ja dokumentaatioon
 
 ---
@@ -373,10 +374,10 @@ foundry model run phi-3.5-mini  # Aloita interaktiivinen keskustelu
 │       │   ├── server.mjs         # HTTP server with UI (Part 12)
 │       │   ├── foundryConfig.mjs
 │       │   └── package.json
-│       ├── csharp/                # .NET 9 console app
+│       ├── csharp/                # .NET 10 console app
 │       │   ├── Program.cs
 │       │   └── ZavaCreativeWriter.csproj
-│       └── csharp-web/            # .NET 9 web API (Part 12)
+│       └── csharp-web/            # .NET 10 web API (Part 12)
 │           ├── Program.cs
 │           └── ZavaCreativeWriterWeb.csproj
 ├── labs/                          # Step-by-step lab guides
@@ -409,12 +410,12 @@ foundry model run phi-3.5-mini  # Aloita interaktiivinen keskustelu
 
 | Resurssi | Linkki |
 |----------|------|
-| Foundry Local -sivusto | [foundrylocal.ai](https://foundrylocal.ai) |
-| Malliluettelo | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
-| Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
-| Aloitusopas | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Foundry Local SDK viite | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Microsoft Agent Framework | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
+| Foundry Local -verkkosivusto | [foundrylocal.ai](https://foundrylocal.ai) |
+| Malliluettelo | [foundrylocal.ai/mallit](https://www.foundrylocal.ai/models) |
+| Foundry Local GitHubissa | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
+| Aloitusopas | [Microsoft Learn – Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
+| Foundry Local SDK:n viiteopas | [Microsoft Learn – SDK:n viiteopas](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) |
+| Microsoft Agent Framework | [Microsoft Learn – Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
 
@@ -422,15 +423,15 @@ foundry model run phi-3.5-mini  # Aloita interaktiivinen keskustelu
 
 ## Lisenssi
 
-Tämä työpajamateriaali on tarkoitettu opetuskäyttöön.
+Tämä projekti on lisensoitu [MIT-lisenssillä](../../LICENSE).
 
 ---
 
-**Hauskaa rakentamista! 🚀**
+**Mukavia rakennuspuuhia!! 🚀**
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Vastuuvapauslauseke**:  
-Tämä asiakirja on käännetty käyttämällä tekoälypohjaista käännöspalvelua [Co-op Translator](https://github.com/Azure/co-op-translator). Pyrimme tarkkuuteen, mutta huomioithan, että automaattisissa käännöksissä saattaa esiintyä virheitä tai epätarkkuuksia. Alkuperäinen asiakirja omalla kielellään on erotettava auktoriteettina. Kritiikissä tiedoissa suositellaan ammattilaisten tekemää ihmiskäännöstä. Emme ole vastuussa tästä käännöksestä aiheutuvista väärinymmärryksistä tai tulkinnoista.
+**Vastuuvapauslauseke**:
+Tämä asiakirja on käännetty käyttämällä tekoälypohjaista käännöspalvelua [Co-op Translator](https://github.com/Azure/co-op-translator). Vaikka pyrimme tarkkuuteen, otathan huomioon, että automaattiset käännökset saattavat sisältää virheitä tai epätarkkuuksia. Alkuperäinen asiakirja sen alkuperäiskielellä on virallinen lähde. Tärkeissä asioissa suositellaan ammattimaista ihmiskäännöstä. Emme ole vastuussa tämän käännöksen käytöstä aiheutuvista väärinymmärryksistä tai tulkinnoista.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,26 +1,26 @@
-# Osa 1: Aloittaminen Foundry Localin kanssa
+# Osa 1: Aloitus Foundry Localin käyttöön
 
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-## Mikä on Foundry Local?
+## Mikä Foundry Local on?
 
-[Foundry Local](https://foundrylocal.ai) antaa sinun ajaa avoimen lähdekoodin AI-kielimalleja **suoraan tietokoneellasi** – ei internet-yhteyttä, ei pilvikustannuksia, ja täydellinen tietosuoja. Se:
+[Foundry Local](https://foundrylocal.ai) avulla voit suorittaa tekoälymalleja **suoraan tietokoneellasi**, ilman Azure-tilausta. Alkumallien ja suorituspalveluntarjoajien lataamiseen tarvitaan internetyhteys; asennuksen jälkeen päättely suoritetaan paikallisesti. Se:
 
-- **Lataa ja ajaa malleja paikallisesti** automaattisella laitteisto-optimoinnilla (GPU, CPU tai NPU)
-- **Tarjoaa OpenAI-yhteensopivan API:n**, joten voit käyttää tuttuja SDK:ita ja työkaluja
+- **Lataa ja suorittaa malleja paikallisesti** laitteiston automaattisella optimoinnilla (GPU:lla, CPU:lla tai NPU:lla)
+- **Tarjoaa OpenAI-yhteensopivan API-rajapinnan** joten voit käyttää tuttuja SDK:ita ja työkaluja
 - **Ei vaadi Azure-tilausta** tai rekisteröitymistä – asenna vain ja ala rakentaa
 
-Ajattele sitä kuin omaksi yksityiseksi tekoälyksesi, joka toimii kokonaan laitteellasi.
+Ajattele sitä omana yksityisenä tekoälynäsi, joka toimii kokonaan omalla tietokoneellasi.
 
 ## Oppimistavoitteet
 
-Tämän laboratorion lopussa osaat:
+Tämän harjoituksen lopuksi osaat:
 
 - Asentaa Foundry Local CLI:n käyttöjärjestelmääsi
-- Ymmärtää mitä mallialiäsit ovat ja miten ne toimivat
-- Ladata ja ajaa ensimmäisen paikallisen AI-mallin
-- Lähettää keskustelukomennon paikalliselle mallille komentoriviltä
-- Ymmärtää paikallisten ja pilvipohjaisten AI-mallien erot
+- Ymmärtää, mitä mallialiakset ovat ja miten ne toimivat
+- Ladata ja suorittaa ensimmäisen paikallisen tekoälymallisi
+- Lähettää komentoriviltä chat-viestin paikalliselle mallille
+- Ymmärtää paikallisten ja pilvipalvelussa isännöityjen tekoälymallien eron
 
 ---
 
@@ -28,15 +28,14 @@ Tämän laboratorion lopussa osaat:
 
 ### Järjestelmävaatimukset
 
-| Vaatimus | Minimi | Suositus |
-|----------|---------|----------|
-| **RAM** | 8 GB | 16 GB |
-| **Tallennustila** | 5 GB (malleille) | 10 GB |
-| **CPU** | 4 ydintä | 8+ ydintä |
-| **GPU** | Valinnainen | NVIDIA CUDA 11.8+ |
-| **Käyttöjärjestelmä** | Windows 10/11 (x64/ARM), Windows Server 2025, macOS 13+ | - |
+| Vaatimus | Vähimmäisvaatimus | Suositus |
+|-------------|---------|-------------|
+| **RAM-muisti** | Vaihtelee mallin mukaan | Työpajan esimerkkejä varten vähintään 8 Gt |
+| **Levytila** | Vaihtelee mallin ja suorituspalveluntarjoajan mukaan | Työpajan latauksia varten 10 Gt vapaata tilaa |
+| **CPU / GPU / NPU** | Tuettu laite ja suorituspalveluntarjoaja | Tarkista [laitteisto-ohjeet](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli#execution-providers) laitteellesi |
+| **Käyttöjärjestelmä** | Windows, macOS Apple Silicon -laitteilla tai tuettu Linux | Katso [alustatiedot](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported) |
 
-> **Huom:** Foundry Local valitsee automaattisesti parhaan mallivariaation laitteistosi mukaan. Jos sinulla on NVIDIA GPU, se käyttää CUDA-kiihdytystä. Jos sinulla on Qualcomm NPU, se käyttää sitä. Muussa tapauksessa se valitsee optimoidun CPU-vaihtoehdon.
+> **Huomautus:** Alias valitsee laitteistollesi sopivan käytettävissä olevan vaihtoehdon. Käytettävissä olevat CPU-, GPU- ja NPU-palveluntarjoajat riippuvat laitteestasi, ajureistasi ja mallista.
 
 ### Asenna Foundry Local CLI
 
@@ -51,7 +50,7 @@ brew tap microsoft/foundrylocal
 brew install foundrylocal
 ```
 
-> **Huom:** Foundry Local tukee tällä hetkellä vain Windowsia ja macOS:ää. Linuxia ei vielä tueta.
+**Linux:** Katso [Foundry Local -julkaisut](https://github.com/microsoft/Foundry-Local/releases) saatavilla olevat Linux-paketit ja alustavaatimukset.
 
 Varmista asennus:
 ```bash
@@ -62,42 +61,31 @@ foundry --version
 
 ## Harjoitukset
 
-### Harjoitus 1: Tutki saatavilla olevia malleja
+### Harjoitus 1: Tutustu saatavilla oleviin malleihin
 
-Foundry Local sisältää valikoiman esityöstettyjä avoimen lähdekoodin malleja. Listaa ne:
+Foundry Local sisältää luettelon valmiiksi optimoiduista avoimen lähdekoodin malleista. Näytä luettelo:
 
 ```bash
 foundry model list
 ```
 
-Näet malleja kuten:
-- `phi-3.5-mini` – Microsoftin 3,8 miljardin parametrin malli (nopea, hyvä laatu)
-- `phi-4-mini` – Uudempi, kykenevämpi Phi-malli
-- `phi-4-mini-reasoning` – Phi-malli ketjupäättelyllä (`<think>`-tagit)
-- `phi-4` – Microsoftin suurin Phi-malli (10,4 GB)
-- `qwen2.5-0.5b` – Erittäin pieni ja nopea (hyvä vähäresurssisille laitteille)
-- `qwen2.5-7b` – Vahva yleiskäyttöinen malli työkalukutsujen tuella
-- `qwen2.5-coder-7b` – Koodin generointiin optimoitu
-- `deepseek-r1-7b` – Vahva päättelymalli
-- `gpt-oss-20b` – Suuri avoimen lähdekoodin malli (MIT-lisenssi, 12,5 GB)
-- `whisper-base` – Puheesta tekstiksi -transkriptio (383 MB)
-- `whisper-large-v3-turbo` – Tarkka transkriptio (9 GB)
+Luettelossa on chat-malleja, kuten `phi-3.5-mini`, `phi-4-mini`, `qwen2.5-0.5b` ja `qwen3-0.6b`, sekä puhemalleja, kuten `whisper-base` ja `whisper-large-v3-turbo`. Saatavuus, latauskoko ja tuetut ominaisuudet vaihtelevat malliversion mukaan. Käytä komentoja `foundry model info <alias>` ja `foundry model list --variants` tarkistaaksesi ajantasaisen luettelon.
 
-> **Mikä on mallialias?** Alias-nimet kuten `phi-3.5-mini` ovat pikakuvakkeita. Kun käytät aliasia, Foundry Local lataa automaattisesti parhaan variantin laitteistollesi (CUDA NVIDIA GPU:lle, CPU-optimoitu muuten). Sinun ei koskaan tarvitse huolehtia oikean variantin valinnasta.
+> **Mikä on mallialias?** Alias, kuten `phi-3.5-mini` on lyhyt mallinimi. Foundry Local valitsee laitteistollesi sopivan käytettävissä olevan vaihtoehdon; määritä variantin tunnus, jos tarvitset tietylle laitteelle tarkoitetun vaihtoehdon.
 
-### Harjoitus 2: Aja ensimmäinen mallisi
+### Harjoitus 2: Suorita ensimmäinen mallisi
 
-Lataa ja aloita vuorovaikutteinen keskustelu mallin kanssa:
+Lataa malli ja aloita interaktiivinen keskustelu:
 
 ```bash
-foundry model run phi-3.5-mini
+foundry run phi-3.5-mini
 ```
 
 Kun suoritat tämän ensimmäistä kertaa, Foundry Local:
-1. Havaitsee laitteistosi
-2. Lataa optimaalisen mallivariaation (voi kestää muutaman minuutin)
+1. Tunnistaa laitteistosi
+2. Lataa optimaalisen malliversion (tähän voi kulua muutama minuutti)
 3. Lataa mallin muistiin
-4. Käynnistää vuorovaikutteisen keskustelusession
+4. Käynnistää interaktiivisen keskusteluistunnon
 
 Kokeile esittää sille kysymyksiä:
 ```
@@ -106,17 +94,17 @@ You: Can you explain it as if I were 10 years old?
 You: Write a haiku about mathematics
 ```
 
-Kirjoita `exit` tai paina `Ctrl+C` lopettaaksesi.
+Kirjoita `exit` tai poistu painamalla `Ctrl+C` .
 
 ### Harjoitus 3: Lataa malli etukäteen
 
-Jos haluat ladata mallin ilman keskustelun aloittamista:
+Jos haluat ladata mallin aloittamatta keskustelua:
 
 ```bash
 foundry model download phi-3.5-mini
 ```
 
-Tarkista mitkä mallit on jo ladattu koneellesi:
+Tarkista, mitkä mallit on jo ladattu tietokoneellesi:
 
 ```bash
 foundry cache list
@@ -124,15 +112,15 @@ foundry cache list
 
 ### Harjoitus 4: Ymmärrä arkkitehtuuri
 
-Foundry Local toimii **paikallisena HTTP-palveluna**, joka tarjoaa OpenAI-yhteensopivan REST API:n. Tämä tarkoittaa:
+SDK voi suorittaa päättelyn sovelluksessasi tai tarjota valinnaisen **paikallisen HTTP-palvelun** OpenAI-yhteensopivalla REST-rajapinnalla. Tässä työpajassa palveluun perustuvissa esimerkeissä:
 
-1. Palvelu käynnistyy **dynaamisella portilla** (eri portti joka käynnistyskerralla)
-2. Käytät SDK:ta löytääksesi oikean päätepisteen URL-osoitteen
-3. Voit käyttää **mitä tahansa** OpenAI-yhteensopivaa asiakirjastoa sen kanssa kommunikoimiseen
+1. Käynnistä paikallinen palvelu, kun asiakasohjelmasi tarvitsee HTTP-yhteyden.
+2. Selvitä sen päätepiste sen sijaan, että olettaisit portin. Käytä `foundry server status` CLI-palvelua varten tai SDK:n hallinnoiman palvelun päätepistetietoja.
+3. Lähetä pyyntöjä päätepisteeseen yhteensopivan asiakaskirjaston avulla.
 
-![Foundry Local Architecture](../../../translated_images/fi/part1-architecture.f6887b84d23f9e1d.webp)
+![Foundry Localin arkkitehtuuri](../../../translated_images/fi/part1-architecture.f6887b84d23f9e1d.webp)
 
-> **Tärkeää:** Foundry Local määrittää **dynaamisen portin** aina käynnistyessään. Älä koskaan kovakoodaa porttinumeroa kuten `localhost:5272`. Käytä aina SDK:ta löytääksesi nykyisen URL-osoitteen (esim. `manager.endpoint` Pythonissa tai `manager.urls[0]` JavaScriptissä).
+> **Tärkeää:** Paikallinen palvelu voi käyttää dynaamista tai määritettyä porttia. Tarkista sen nykyinen päätepiste ennen pyyntöjen lähettämistä; älä oleta esimerkin portin vastaavan tietokonettasi.
 
 ---
 
@@ -140,13 +128,20 @@ Foundry Local toimii **paikallisena HTTP-palveluna**, joka tarjoaa OpenAI-yhteen
 
 | Käsite | Mitä opit |
 |---------|------------------|
-| Laitteiston paikallinen AI | Foundry Local ajaa mallit kokonaan laitteellasi ilman pilveä, API-avaimia tai kustannuksia |
-| Mallialiäsit | Alias-nimet kuten `phi-3.5-mini` valitsevat automaattisesti parhaan variantin laitteistollesi |
-| Dynaamiset portit | Palvelu toimii dynaamisella portilla; käytä aina SDK:ta löytääksesi päätepisteen |
-| CLI ja SDK | Voit käyttää malleja CLI:n (`foundry model run`) kautta tai ohjelmallisesti SDK:n avulla |
+| Laitteessa toimiva tekoäly | Päättely suoritetaan laitteellasi; mallin ja palveluntarjoajan lataaminen edellyttää aluksi internetyhteyttä |
+| Mallialiakset | Aliakset, kuten `phi-3.5-mini` valitsevat automaattisesti laitteistollesi sopivimman vaihtoehdon |
+| Palvelun portit | Tarkista palvelun päätepiste sen sijaan, että olettaisit portin |
+| CLI ja SDK | Käytä CLI:tä (`foundry run`) tai SDK:ta; SDK:n HTTP-palvelu on valinnainen |
 
 ---
 
-## Seuraavat askeleet
+## Seuraavat vaiheet
 
-Jatka osaan [Osa 2: Foundry Local SDK Syväluotaus](part2-foundry-local-sdk.md) hallitaksesi SDK API:ta mallien, palveluiden ja välimuistin hallintaan ohjelmallisesti.
+Jatka osaan [Osa 2: Foundry Local SDK:n syväsukellus](part2-foundry-local-sdk.md) oppimaan hallitsemaan ohjelmallisesti malleja, palveluita ja välimuistia SDK-rajapinnan avulla.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Vastuuvapauslauseke**:
+Tämä asiakirja on käännetty käyttämällä tekoälypohjaista käännöspalvelua [Co-op Translator](https://github.com/Azure/co-op-translator). Vaikka pyrimme tarkkuuteen, otathan huomioon, että automaattiset käännökset saattavat sisältää virheitä tai epätarkkuuksia. Alkuperäinen asiakirja sen alkuperäiskielellä on virallinen lähde. Tärkeissä asioissa suositellaan ammattimaista ihmiskäännöstä. Emme ole vastuussa tämän käännöksen käytöstä aiheutuvista väärinymmärryksistä tai tulkinnoista.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->
