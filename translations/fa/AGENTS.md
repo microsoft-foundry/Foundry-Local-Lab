@@ -1,10 +1,10 @@
 # دستورالعمل‌های عامل کدنویسی
 
-این فایل زمینه را برای عامل‌های کدنویسی هوش مصنوعی (GitHub Copilot، Copilot Workspace، Codex و غیره) که در این مخزن کار می‌کنند، فراهم می‌کند.
+این فایل برای عامل‌های هوش مصنوعیِ کدنویسی زمینه فراهم می‌کند (مانند GitHub Copilot، Copilot Workspace، Codex و غیره) که در این مخزن کار می‌کنند.
 
-## مرور کلی پروژه
+## مروری بر پروژه
 
-این یک **کارگاه عملی** برای ساخت برنامه‌های هوش مصنوعی با [Foundry Local](https://foundrylocal.ai) است — یک محیط اجرایی سبک که مدل‌های زبانی را به‌طور کامل روی دستگاه بارگیری، مدیریت و ارائه می‌دهد از طریق یک API سازگار با OpenAI. این کارگاه شامل راهنماهای آزمایشگاهی مرحله‌به‌مرحله و نمونه‌های قابل اجرا در پایتون، جاوااسکریپت و C# است.
+این یک **کارگاه عملی** برای ساخت برنامه‌های هوش مصنوعی با [Foundry Local](https://foundrylocal.ai) است—یک محیط اجرایی سبک که مدل‌های زبانی را کاملاً روی دستگاه دانلود، مدیریت و از طریق یک API سازگار با OpenAI ارائه می‌کند. این کارگاه شامل راهنماهای آزمایشگاهی گام‌به‌گام و نمونه‌کدهای قابل اجرا با Python، JavaScript و C#.
 
 ## ساختار مخزن
 
@@ -12,7 +12,7 @@
 ├── labs/                              # Markdown lab guides (Parts 1–13)
 ├── python/                            # Python code samples (Parts 2–6, 8–9, 11)
 ├── javascript/                        # JavaScript/Node.js code samples (Parts 2–6, 8–9, 11)
-├── csharp/                            # C# / .NET 9 code samples (Parts 2–6, 8–9, 11)
+├── csharp/                            # C# / .NET 10 code samples (Parts 2–6, 8–9, 11)
 ├── zava-creative-writer-local/        # Part 7 capstone app + Part 12 UI (Python/JS/C#)
 │   ├── ui/                            # Shared browser UI (vanilla HTML/CSS/JS)
 │   └── src/
@@ -28,133 +28,133 @@
 └── AGENTS.md                          # This file
 ```
 
-## جزئیات زبان و فریم‌ورک
+## جزئیات زبان‌ها و چارچوب‌ها
 
-### پایتون
-- **موقعیت:** `python/`، `zava-creative-writer-local/src/api/`
-- **وابستگی‌ها:** `python/requirements.txt`، `zava-creative-writer-local/src/api/requirements.txt`
-- **بسته‌های کلیدی:** `foundry-local-sdk`، `openai`، `agent-framework-foundry-local`، `fastapi`، `uvicorn`
-- **نسخه حداقل:** پایتون 3.9+
-- **اجرابا:** `cd python && pip install -r requirements.txt && python foundry-local.py`
+### Python
+- **مکان:** `python/`, `zava-creative-writer-local/src/api/`
+- **وابستگی‌ها:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
+- **بسته‌های کلیدی:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
+- **محدوده نسخه‌های پشتیبانی‌شده در کارگاه:** Python 3.11 تا 3.14 (نیازمندی اتصال‌دهنده Agent Framework)
+- **اجرا:** `cd python && pip install -r requirements.txt && python foundry-local.py`
 
-### جاوااسکریپت
-- **موقعیت:** `javascript/`، `zava-creative-writer-local/src/javascript/`
-- **وابستگی‌ها:** `javascript/package.json`، `zava-creative-writer-local/src/javascript/package.json`
-- **بسته‌های کلیدی:** `foundry-local-sdk`، `openai`
-- **سیستم ماژول:** ماژول‌های ES (فایل‌های `.mjs`، `"type": "module"`)
-- **نسخه حداقل:** Node.js 18+
-- **اجرابا:** `cd javascript && npm install && node foundry-local.mjs`
+### JavaScript
+- **مکان:** `javascript/`, `zava-creative-writer-local/src/javascript/`
+- **وابستگی‌ها:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
+- **بسته‌های کلیدی:** `foundry-local-sdk`, `openai`
+- **SDK مربوط به Foundry Local:** هر دو فایل مانیفست JavaScript نسخه `foundry-local-sdk` 2.5.0.
+- **سیستم ماژول:** ماژول‌های ES (`.mjs` فایل‌ها، `"type": "module"`)
+- **حداقل نسخه:** Node.js 22+
+- **اجرا:** `cd javascript && npm install && node foundry-local.mjs`
 
 ### C#
-- **موقعیت:** `csharp/`، `zava-creative-writer-local/src/csharp/`
-- **فایل‌های پروژه:** `csharp/csharp.csproj`، `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
-- **بسته‌های کلیدی:** `Microsoft.AI.Foundry.Local` (غیرویندوز)، `Microsoft.AI.Foundry.Local.WinML` (ویندوز — مجموعهٔ کامل با QNN EP)، `OpenAI`، `Microsoft.Agents.AI.OpenAI`
-- **هدف:** .NET 9.0 (TFM شرطی: `net9.0-windows10.0.26100` روی ویندوز، `net9.0` در بقیه)
-- **اجرابا:** `cd csharp && dotnet run [chat|rag|agent|multi]`
+- **مکان:** `csharp/`, `zava-creative-writer-local/src/csharp/`
+- **فایل‌های پروژه:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
+- **بسته‌های کلیدی:** `Microsoft.AI.Foundry.Local`, `OpenAI`, `Microsoft.Agents.AI.OpenAI`
+- **هدف:** .NET 10.0 (TFM شرطی: `net10.0-windows10.0.26100` در Windows، `net10.0` و در جاهای دیگر)
+- **اجرا:** `cd csharp && dotnet run [chat|rag|agent|multi]`
 
-## کنوانسیون‌های کدنویسی
+## قراردادهای کدنویسی
 
-### کلی
-- تمام نمونه‌های کد، **مثال‌های تک‌فایل مستقل** هستند — بدون کتابخانه‌های ابزاری یا انتزاعات مشترک.
-- هر نمونه پس از نصب وابستگی‌های خودش به طور مستقل اجرا می‌شود.
-- کلیدهای API همیشه روی `"foundry-local"` تنظیم شده‌اند — Foundry Local این را به عنوان جایگزین استفاده می‌کند.
-- آدرس‌های پایه از `http://localhost:<port>/v1` استفاده می‌کنند — پورت پویاست و در زمان اجرا از طریق SDK کشف می‌شود (`manager.urls[0]` در JS، `manager.endpoint` در پایتون).
-- SDK Foundry Local مدیریت راه‌اندازی سرویس و کشف نقطه انتهایی را انجام می‌دهد؛ الگوهای SDK را ترجیح دهید به جای پورت‌های سخت‌کد شده.
+### کلیات
+- همه نمونه‌های کد، **نمونه‌های مستقل و تک‌فایلی** هستند؛ هیچ کتابخانهٔ کمکی یا انتزاع مشترکی ندارند.
+- هر نمونه پس از نصب وابستگی‌های خودش، مستقل اجرا می‌شود.
+- کلیدهای API به‌وضوح مقدارهای جایگزین ساختگی هستند، مانند `"foundry-local"` یا `"not-required"`.
+- نشانی پویای سرویس محلی را هنگام اجرا پیدا کنید (`manager.urls[0]` در Python و JavaScript)و سپس اضافه کنید `/v1` برای کلاینت OpenAI.
+- SDK مربوط به Foundry Local راه‌اندازی سرویس و پیدا کردن نقطه پایانی را مدیریت می‌کند؛ الگوهای SDK را به پورت‌های ثابت ترجیح دهید.
 
-### پایتون
-- از SDK `openai` با `OpenAI(base_url=..., api_key="not-required")` استفاده کنید.
-- از `FoundryLocalManager()` در `foundry_local` برای چرخه زندگی مدیریت‌شده SDK استفاده کنید.
-- برای استریم: روی شیء `stream` با `for chunk in stream:` تکرار کنید.
-- در فایل‌های نمونه هیچ نوعی را علامت نزنید (نمونه‌ها را ساده برای یادگیرندگان کارگاه نگه دارید).
+### Python
+- از `openai` SDK با `OpenAI(base_url=..., api_key="not-required")`.
+- مقداردهی اولیه کنید `FoundryLocalManager` با `Configuration` از `foundry_local_sdk`، سپس برای چرخهٔ عمر مدیریت‌شده توسط SDK از `FoundryLocalManager.instance` استفاده کنید.
+- برای جریان‌سازی: روی شیء `stream` تکرار کنید که دارای `for chunk in stream:`.
+- در فایل‌های نمونه هیچ حاشیه‌نویسی نوعی وجود ندارد (تا نمونه‌ها برای شرکت‌کنندگان کارگاه مختصر بمانند).
 
-### جاوااسکریپت
+### JavaScript
 - نحو ماژول ES: `import ... from "..."`.
-- از `OpenAI` از `"openai"` و `FoundryLocalManager` از `"foundry-local-sdk"` استفاده کنید.
-- الگوی مقداردهی اولیه SDK: `FoundryLocalManager.create({ appName })` → `FoundryLocalManager.instance` → `manager.startWebService()` → `await catalog.getModel(alias)`.
-- استریم: `for await (const chunk of stream)`.
-- از `await` در سطح بالا به طور کامل استفاده می‌شود.
+- مدیر را با `FoundryLocalManager.create({ appName })`ایجاد کنید، سپس از طریق `manager.catalog`.
+- برای گفت‌وگوی بومی، از `ChatSession`, `Request` و `Item`استفاده کنید؛ `processStreamingRequest()` را با `for await` مصرف کنید و نشست و مدیر را آزاد کنید.
+- نمونهٔ Whisper از `AudioSession` و `Item.audioFromUri()`استفاده می‌کند؛ شیء بازگشتی `speechResult` متن را بررسی کنید.
+- برای نمونه‌های HTTP سازگار با OpenAI، سرویس وب را راه‌اندازی و از `OpenAI` از `"openai"` با نشانی کشف‌شده استفاده کنید.
+- سطح بالا `await` در سراسر پروژه استفاده شده است.
 
 ### C#
-- فعال بودن Nullable، usings ضمنی، .NET 9.
-- از `FoundryLocalManager.StartServiceAsync()` برای چرخه زندگی مدیریت شده SDK استفاده کنید.
-- استریم: `CompleteChatStreaming()` با `foreach (var update in completionUpdates)`.
-- `csharp/Program.cs` اصلی یک مسیریاب CLI است که به متدهای ایستا `RunAsync()` ارسال می‌کند.
+- Nullable فعال است، usingهای ضمنی فعال هستند و نسخهٔ .NET 10 به‌کار می‌رود.
+- از `FoundryLocalManager.CreateAsync()` و `manager.StartWebServiceAsync()` برای چرخهٔ عمر مدیریت‌شده توسط SDK استفاده کنید.
+- جریان‌سازی: `CompleteChatStreaming()` با `foreach (var update in completionUpdates)`.
+- تابع اصلی `csharp/Program.cs` یک مسیریاب CLI است که درخواست‌ها را به متدهای ایستای `RunAsync()` ارسال می‌کند.
 
 ### فراخوانی ابزار
-- فقط برخی مدل‌ها از فراخوانی ابزار پشتیبانی می‌کنند: خانواده **Qwen 2.5** (`qwen2.5-*`) و **Phi-4-mini** (`phi-4-mini`).
-- طرح‌های ابزار از قالب JSON فراخوانی تابع OpenAI پیروی می‌کنند (`type: "function"`، `function.name`، `function.description`، `function.parameters`).
-- مکالمه از الگوی چندگامی استفاده می‌کند: کاربر → دستیار (tool_calls) → ابزار (نتایج) → دستیار (پاسخ نهایی).
-- `tool_call_id` در پیام‌های نتایج ابزار باید با `id` فراخوانی ابزار مدل مطابقت داشته باشد.
-- پایتون از SDK OpenAI به طور مستقیم استفاده می‌کند؛ جاوااسکریپت از `ChatClient` بومی SDK (`model.createChatClient()`); C# از SDK OpenAI با `ChatTool.CreateFunctionTool()` بهره می‌برد.
+- پشتیبانی از فراخوانی ابزار بسته به مدل و گونهٔ آن متفاوت است؛ فرادادهٔ فهرست فعلی را بررسی کنید.
+- طرح‌واره‌های ابزار از قالب JSON فراخوانی تابع OpenAI پیروی می‌کنند (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
+- گفت‌وگو از الگویی چندمرحله‌ای پیروی می‌کند: کاربر ← دستیار (tool_calls) ← ابزار (نتایج) ← دستیار (پاسخ نهایی).
+- مقدار `tool_call_id` در پیام‌های نتیجهٔ ابزار باید با مقدار `id` از فراخوانی ابزار مدل مطابقت داشته باشد.
+- نمونه‌ها از کلاینت‌های سازگار با OpenAI استفاده می‌کنند؛ در C# ابزارها با `ChatTool.CreateFunctionTool()`.
 
-### ChatClient (مشتری بومی SDK)
-- جاوااسکریپت: `model.createChatClient()` یک `ChatClient` برمی‌گرداند با `completeChat(messages, tools?)` و `completeStreamingChat(messages, callback)`.
-- C#: `model.GetChatClientAsync()` یک `ChatClient` استاندارد برمی‌گرداند که بدون وارد کردن بسته NuGet OpenAI می‌توان استفاده کرد.
-- پایتون مشتری Native ChatClient ندارد — از SDK OpenAI با `manager.endpoint` و `manager.api_key` استفاده کنید.
-- **مهم:** در جاوااسکریپت، `completeStreamingChat` از الگوی **کال‌بک** استفاده می‌کند، نه تکرار async.
+### کلاینت‌های SDK بومی
+- نسخهٔ 2.5.0 از SDK جاوااسکریپت از `ChatSession` بومی و `AudioSession`پشتیبانی می‌کند. مستقیمِ قدیمی آن، `ChatClient` و `AudioClient` منسوخ شده‌اند؛ `completeStreamingChat()` یک iterable ناهمگام برمی‌گرداند.
+- نمونهٔ فراخوانی ابزار JavaScript همچنان از HTTP سازگار با OpenAI استفاده می‌کند، زیرا مستقیم `ChatClient` اعتبارسنجی پیام، فراخوانی ابزار دستیار با محتوای null را رد می‌کند.
+- APIهای بومی بسته به نسخهٔ SDK متفاوت‌اند؛ از نمونه‌های موجود در [مرجع فعلی SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) برای بستهٔ نصب‌شده استفاده کنید.
 
-### مدل‌های استدلال
-- `phi-4-mini-reasoning` تفکر خود را قبل از پاسخ نهایی در برچسب‌های `<think>...</think>` جای می‌دهد.
-- در صورت نیاز برچسب‌ها را تجزیه کنید تا استدلال از پاسخ جدا شود.
+### مدل‌های استدلالی
+- نشانگرهای استدلال مختص هر مدل هستند. پیش از تجزیهٔ آن‌ها، مستندات مدل انتخاب‌شده را بررسی کنید.
 
 ## راهنماهای آزمایشگاهی
 
-فایل‌های آزمایشگاه در `labs/` به صورت Markdown هستند. آنها ساختار ثابتی دارند:
+فایل‌های آزمایشگاه در `labs/` به‌صورت Markdown هستند و ساختار یکسانی دارند:
 - تصویر سربرگ لوگو
-- عنوان و هدف مورد استفاده
+- عنوان و کادر برجستهٔ هدف
 - مرور کلی، اهداف یادگیری، پیش‌نیازها
-- بخش‌های توضیح مفاهیم با نمودارها
-- تمرین‌های شماره دار با بلوک‌های کد و خروجی مورد انتظار
-- جدول خلاصه، نکات کلیدی، مطالعه بیشتر
-- لینک ناوبری به بخش بعدی
+- بخش‌های توضیح مفاهیم همراه با نمودار
+- تمرین‌های شماره‌گذاری‌شده با بلوک‌های کد و خروجی مورد انتظار
+- جدول خلاصه، نکات کلیدی، مطالعهٔ بیشتر
+- پیوند پیمایش به بخش بعدی
 
 هنگام ویرایش محتوای آزمایشگاه:
-- سبک قالب‌بندی Markdown موجود و سلسله مراتب بخش‌ها را حفظ کنید.
-- بلوک‌های کد باید زبان را مشخص کنند (`python`، `javascript`، `csharp`، `bash`، `powershell`).
-- برای دستورات شل که سیستم عامل مهم است، هر دو نسخه bash و PowerShell را ارائه دهید.
-- از سبک‌های یادداشت `> **Note:**`، `> **Tip:**`، و `> **Troubleshooting:**` استفاده کنید.
-- جداول با فرمت لوله‌ای `| Header | Header |` هستند.
+- قالب‌بندی Markdown و سلسله‌مراتب بخش‌های موجود را حفظ کنید.
+- برای بلوک‌های کد، زبان را مشخص کنید (`python`, `javascript`, `csharp`, `bash`, `powershell`).
+- برای دستورهای پوسته، هرجا سیستم‌عامل اهمیت دارد، گونه‌های bash و PowerShell را هر دو ارائه دهید.
+- از سبک‌های کادر برجستهٔ `> **Note:**`, `> **Tip:**`و `> **Troubleshooting:**` استفاده کنید.
+- جدول‌ها از قالب `| Header | Header |` لوله‌ای استفاده می‌کنند.
 
-## دستورات ساخت و تست
+## دستورهای ساخت و آزمون
 
-| اقدام | دستور |
+| عملیات | دستور |
 |--------|---------|
-| **نمونه‌های پایتون** | `cd python && pip install -r requirements.txt && python <script>.py` |
+| **نمونه‌های Python** | `cd python && pip install -r requirements.txt && python <script>.py` |
 | **نمونه‌های JS** | `cd javascript && npm install && node <script>.mjs` |
-| **نمونه‌های C#** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
-| **Zava پایتون** | `cd zava-creative-writer-local/src/api && pip install -r requirements.txt && uvicorn main:app` |
+| **نمونه‌های C# نمونه‌ها** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
+| **Zava Python** | `cd zava-creative-writer-local/src/api && pip install -r requirements.txt && uvicorn main:app` |
 | **Zava JS** | `cd zava-creative-writer-local/src/javascript && npm install && node main.mjs` |
 | **Zava JS (وب)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
 | **Zava C#** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
 | **Zava C# (وب)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
-| **خط فرمان Foundry Local** | `foundry model list`، `foundry model run <model>`، `foundry service status` |
-| **ایجاد نمودارها** | `npx mmdc -i <input>.mmd -o <output>.svg` (نیازمند نصب npm به صورت ریشه) |
+| **رابط خط فرمان Foundry Local** | `foundry model list`, `foundry run <model>`, `foundry server status` |
+| **تولید نمودارها** | `npx mmdc -i <input>.mmd -o <output>.svg` (به root نیاز دارد `npm install`) |
 
 ## وابستگی‌های خارجی
 
-- **خط فرمان Foundry Local** باید روی ماشین توسعه‌دهنده نصب شده باشد (`winget install Microsoft.FoundryLocal` یا `brew install foundrylocal`).
-- **سرویس Foundry Local** به صورت محلی اجرا می‌شود و یک API REST سازگار با OpenAI را روی پورتی پویا ارائه می‌دهد.
-- هیچ سرویس ابری، کلید API، یا اشتراک Azure برای اجرای هیچ نمونه‌ای لازم نیست.
-- بخش ۱۰ (مدل‌های سفارشی) به علاوه نیازمند `onnxruntime-genai` و بارگیری وزن مدل‌ها از Hugging Face است.
+- **رابط خط فرمان Foundry Local** برای تمرین‌های CLI استفاده می‌شود (`winget install Microsoft.FoundryLocal` یا `brew tap microsoft/foundrylocal && brew install foundrylocal`).
+- اختیاریِ SDK **سرویس وب Foundry Local** یک REST API سازگار با OpenAI را روی پورتی پویا ارائه می‌دهد.
+- برای اجرای هیچ‌یک از نمونه‌ها به سرویس ابری، کلید API یا اشتراک Azure نیازی نیست.
+- بخش ۱۰ (مدل‌های سفارشی) علاوه بر این به `onnxruntime-genai` نیاز دارد و وزن‌های مدل را از Hugging Face دانلود می‌کند.
 
-## فایل‌هایی که نباید کامیت شوند
+## فایل‌هایی که نباید ثبت شوند
 
-فایل `.gitignore` باید (و برای بیشتر موارد این کار را می‌کند) موارد زیر را حذف کند:
-- `.venv/` — محیط‌های مجازی پایتون
+فایل `.gitignore` باید موارد زیر را نادیده بگیرد (و این کار را برای بیشتر موارد انجام می‌دهد):
+- `.venv/` — محیط‌های مجازی Python
 - `node_modules/` — وابستگی‌های npm
-- `models/` — خروجی مدل ONNX کامپایل شده (فایل‌های باینری حجیم، ایجاد شده توسط بخش ۱۰)
-- `cache_dir/` — کش بارگیری مدل Hugging Face
-- `.olive-cache/` — دایرکتوری کاری Microsoft Olive
-- `samples/audio/*.wav` — نمونه‌های صوتی تولید شده (تولید شده دوباره از طریق `python samples/audio/generate_samples.py`)
-- آثار ساخت استاندارد پایتون (`__pycache__/`، `*.egg-info/`، `dist/` و غیره)
+- `models/` — خروجی کامپایل‌شدهٔ مدل ONNX (فایل‌های دودویی حجیم که در بخش ۱۰ تولید می‌شوند)
+- `cache_dir/` — حافظهٔ نهان دانلود مدل Hugging Face
+- `.olive-cache/` — پوشهٔ کاری Microsoft Olive
+- `samples/audio/*.wav` — نمونه‌های صوتی تولیدشده (که با استفاده از `python samples/audio/generate_samples.py`)
+- مصنوعات ساخت استاندارد Python (`__pycache__/`, `*.egg-info/`, `dist/`و غیره، دوباره تولید می‌شوند.)
 
 ## مجوز
 
-MIT — لطفاً فایل `LICENSE` را ببینید.
+MIT — برای جزئیات، مراجعه کنید به `LICENSE`.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**سلب مسئولیت**:  
-این سند با استفاده از خدمات ترجمه هوش مصنوعی [Co-op Translator](https://github.com/Azure/co-op-translator) ترجمه شده است. در حالی که ما برای دقت تلاش می‌کنیم، لطفاً توجه داشته باشید که ترجمه‌های خودکار ممکن است حاوی خطاها یا نادرستی‌هایی باشند. سند اصلی به زبان بومی آن باید به عنوان منبع معتبر در نظر گرفته شود. برای اطلاعات حیاتی، توصیه می‌شود از ترجمه حرفه‌ای انسانی استفاده شود. ما مسئول هیچ گونه سوءتفاهم یا برداشت نادرست ناشی از استفاده از این ترجمه نیستیم.
+**سلب مسئولیت**:
+این سند با استفاده از سرویس ترجمه هوش مصنوعی [Co-op Translator](https://github.com/Azure/co-op-translator) ترجمه شده است. در حالی که ما در تلاش برای دقت هستیم، لطفاً توجه داشته باشید که ترجمه‌های خودکار ممکن است شامل خطاها یا نادرستی‌هایی باشند. سند اصلی به زبان مادری خود باید به عنوان منبع معتبر در نظر گرفته شود. برای اطلاعات حیاتی، ترجمه حرفه‌ای انسانی توصیه می‌شود. ما در قبال هرگونه سوء تفاهم یا برداشت نادرست ناشی از استفاده از این ترجمه مسئولیتی نداریم.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

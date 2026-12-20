@@ -1,35 +1,27 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# الجزء 5: بناء وكلاء الذكاء الاصطناعي باستخدام إطار العمل الخاص بالوكلاء
+# الجزء 5: إنشاء وكلاء الذكاء الاصطناعي باستخدام إطار عمل الوكلاء
 
-> **الهدف:** بناء وكيل الذكاء الاصطناعي الأول الخاص بك مع تعليمات مستمرة وشخصية محددة، يعمل بنموذج محلي عبر Foundry Local.
+> **الهدف:** إنشاء وكيل له تعليمات ودور محدد، يعمل بنموذج Foundry Local محلي.
 
-## ما هو وكيل الذكاء الاصطناعي؟
+## ما الوكيل الذكي؟
 
-وكيل الذكاء الاصطناعي يحيط نموذج اللغة بـ **تعليمات النظام** التي تحدد سلوكه وشخصيته وقيوده. على عكس مكالمة إتمام محادثة واحدة، يوفر الوكيل:
+في الجزء 3، أرسلت مطالبة إلى نموذج. يضيف الوكيل تعليمات وطريقة لتنفيذ المهام باستخدام ذلك النموذج؛ فعلى سبيل المثال، يمكنك أن تطلب منه أن يتصرف كمراجع شيفرة مساعد. ويمكن لبعض الوكلاء أيضًا استخدام الأدوات أو الاحتفاظ بسجل المحادثة، لكن هذه الإمكانات تحتاج إلى إعداد، ولا يضمنها مجرد وصفه بأنه «وكيل».
 
-- **الشخصية** - هوية ثابتة ("أنت مراجع شيفرة مفيد")
-- **الذاكرة** - تاريخ المحادثة عبر الأدوار
-- **التخصص** - سلوك مركز مدفوع بتعليمات مصممة جيدًا
+في هذا المختبر، ستشغّل وكيلاً، وتغيّر دوره، وتستكشف كيفية نقل السياق بين الأدوار. يظل النموذج هو من ينشئ الإجابة، لذا تحقّق من النتائج المهمة.
 
-![ChatAgent Pattern](../../../translated_images/ar/part5-agent-pattern.36289d1421169525.webp)
+![نمط ChatAgent](../../../translated_images/ar/part5-agent-pattern.36289d1421169525.webp)
 
----
+## إطار عمل الوكلاء من Microsoft
 
-## إطار عمل Microsoft Agent
+[يوفّر إطار عمل الوكلاء من Microsoft](https://learn.microsoft.com/en-us/agent-framework/) تجريدات للوكلاء مع موفّري نماذج مختلفين. تستخدم Python تكامله مع Foundry Local. أما C# فيغلّف عميلاً عاماً للمحادثة متوافقًا مع OpenAI وموجّهًا إلى الخدمة المحلية؛ ولا يسرد [دليل تكامل Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) حاليًا موفّرًا أصليًا لـ .NET. أما مثال JavaScript فينفّذ بدلاً من ذلك **مغلّفًا** `ChatAgent` مكتوبًا يدويًا حول عميل OpenAI؛ وليس تكاملاً مع إطار عمل الوكلاء.
 
-يوفر **إطار عمل Microsoft Agent** (AGF) تجريدًا قياسيًا للوكيل يعمل عبر خلفيات نماذج مختلفة. في هذه الورشة، نزوّجه مع Foundry Local بحيث يعمل كل شيء على جهازك - دون الحاجة للسحابة.
-
-| المفهوم | الوصف |
-|---------|-------------|
-| `FoundryLocalClient` | بايثون: يدير بدء الخدمة، تحميل/تنزيل النموذج، ويُنشئ الوكلاء |
-| `client.as_agent()` | بايثون: ينشئ وكيلًا من عميل Foundry Local |
-| `AsAIAgent()` | C#: طريقة امتداد على `ChatClient` - تُنشئ `AIAgent` |
-| `instructions` | أمر النظام الذي يشكل سلوك الوكيل |
-| `name` | تسمية قابلة للقراءة للبشر، مفيدة في سيناريوهات متعددة وكلاء |
-| `agent.run(prompt)` / `RunAsync()` | يرسل رسالة المستخدم ويرجع استجابة الوكيل |
-
-> **ملاحظة:** إطار عمل الوكلاء لديه SDK للبايثون و .NET. بالنسبة لجافا سكريبت، ننفذ فئة `ChatAgent` خفيفة تعكس نفس النموذج باستخدام OpenAI SDK مباشرة.
+| المفهوم | في هذه الورشة |
+|---------|------------------|
+| العميل | يربط الوكيل بنموذج محلي. |
+| التعليمات | تصف الدور والسلوك المطلوب. |
+| التنفيذ | يرسل مهمة ويتلقى استجابة. |
+| الجلسة أو السجل | ينقل الأدوار السابقة عند إعادة استخدامه صراحةً. |
 
 ---
 
@@ -37,509 +29,166 @@
 
 ### التمرين 1 - فهم نمط الوكيل
 
-قبل كتابة الكود، راجع المكونات الرئيسية للوكيل:
+يجمع الوكيل بين عميل نموذج وتعليمات واستدعاء. تختلف التعليمات عن رسالة المستخدم: فهي تصف الدور المستمر للوكيل، بينما تمنحه رسالة المستخدم مهمة لهذا التنفيذ.
 
-1. **عميل النموذج** - يتصل بواجهة Foundry Local المتوافقة مع OpenAI
-2. **تعليمات النظام** - أمر "الشخصية"
-3. **حلقة التشغيل** - إرسال مدخلات المستخدم، استلام المخرجات
+تخيّل مراجعًا للشيفرة. قد تطلب منه تعليماته تقديم ملاحظات بنّاءة، بينما توفّر رسالة المستخدم الشيفرة المطلوب مراجعتها. كيف قد تتغير الإجابة لو طلبت التعليمات بدلاً من ذلك ملخصًا موجزًا؟
 
-> **فكر في الأمر:** كيف تختلف تعليمات النظام عن رسالة المستخدم العادية؟ ماذا يحدث إذا قمت بتغييرها؟
+### التمرين 2 - تشغيل مثال الوكيل أحاديّ الوكيل
 
----
-
-### التمرين 2 - تشغيل مثال الوكيل الواحد
+اختر لغة واحدة. قد يؤدي التشغيل الأول إلى تنزيل نموذج وموفّرات تنفيذ، لذا خصّص وقتًا ومساحة قرص كافيين. تستخدم العينات أسماء مستعارة مختلفة: تستخدم Python `phi-4-mini`؛ بينما يستخدم JavaScript وC# استخدم `phi-3.5-mini`. إذا لم يكن الاسم المستعار متاحًا، فاختر نموذج محادثة متوافقًا من `foundry model list`.
 
 <details>
-<summary><strong>🐍 بايثون</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
-**المتطلبات الأساسية:**
-```bash
+استخدم Python 3.11–3.14. أعدّ بيئة الورشة من جذر المستودع:
+
+```powershell
 cd python
-python -m venv venv
-
-# ويندوز (باورشيل):
-venv\Scripts\Activate.ps1
-# ماك أو إس:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**تشغيل:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
 
-**شرح الكود** (`python/foundry-local-with-agf.py`):
+على macOS أو Linux:
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    alias = "phi-4-mini"
-
-    # يتعامل FoundryLocalClient مع بدء الخدمة وتنزيل النموذج والتحميل
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # إنشاء وكيل مع تعليمات النظام
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # غير البث: الحصول على الاستجابة الكاملة دفعة واحدة
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # البث: الحصول على النتائج أثناء توليدها
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
 
-**نقاط رئيسية:**
-- `FoundryLocalClient(model_id=alias)` يدير بدء الخدمة، التنزيل، وتحميل النموذج في خطوة واحدة
-- `client.as_agent()` ينشئ وكيلًا مع تعليمات النظام واسم
-- `agent.run()` يدعم وضعي عدم التدفق والتدفق
-- التثبيت عبر `pip install agent-framework-foundry-local --pre`
+اقرأ [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py). يستورد `Agent` من `agent_framework` و `FoundryLocalClient` من `agent_framework.foundry`، وينشئ `FoundryLocalClient(model=alias)`ويمرّره إلى `Agent(client=client, ...)`. يطبع `result.text`ثم يستخدم `agent.run(..., stream=True)` للحصول على استجابة متدفقة. يجهّز العميل النموذج وخدمة HTTP المحلية؛ وتغلق العينة العميل والمدير عند الإنهاء. راجع [تكامل Foundry Local الرسمي](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
-<summary><strong>📦 جافا سكريبت</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
-**المتطلبات الأساسية:**
 ```bash
 cd javascript
 npm install
-```
-
-**التشغيل:**
-```bash
 node foundry-local-with-agent.mjs
 ```
 
-**شرح الكود** (`javascript/foundry-local-with-agent.mjs`):
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // احتفظ بتاريخ المحادثة للتفاعلات متعددة الجولات
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-
-**نقاط رئيسية:**
-- جافا سكريبت تبني فئة `ChatAgent` الخاصة بها التي تعكس نمط AGF للبايثون
-- `this.history` تخزن أدوار المحادثة لدعم الأدوار المتعددة
-- `startWebService()` صريحة → تحقق التخزين المؤقت → `model.download()` → `model.load()` تمنح رؤية كاملة
+استخدم Node.js 22 أو إصدارًا أحدث. اقرأ [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` يعيد المدير، الذي يشغّل خدمة الويب. تحمّل العينة النموذج وتنشئ عميلاً لـ OpenAI باستخدام عنوان URL المكتشف بالإضافة إلى `/v1`. أما `ChatAgent` الخاص بها فيرسل التعليمات والسجل المحفوظ ورسالة المستخدم؛ ويحفظ كل دور في مصفوفة داخل الذاكرة.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**المتطلبات الأساسية:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**تشغيل:**
-```bash
 dotnet run agent
 ```
 
-**شرح الكود** (`csharp/SingleAgent.cs`):
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-
-**نقاط رئيسية:**
-- `AsAIAgent()` طريقة امتداد من `Microsoft.Agents.AI.OpenAI` - لا حاجة لفئة `ChatAgent` مخصصة
-- `RunAsync()` يرجع الاستجابة الكاملة؛ `RunStreamingAsync()` يبث الرموز بشكل متتالي
-- التثبيت عبر `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3`
+اقرأ [`SingleAgent.cs`](../../../csharp/SingleAgent.cs). تجهّز العينة موفّرات التنفيذ ونموذجًا، وتشغّل خدمة محلية، وتنشئ عميلاً لـ OpenAI `ChatClient` موجّهًا إلى عنوان URL المكتشف. `AsAIAgent()` ويغلّف ذلك العميل باعتباره وكيلاً في إطار عمل الوكلاء `AIAgent`. `RunAsync()` ويعيد استجابة؛ أما `RunStreamingAsync()` فيُصدر التحديثات. يستهدف المشروع .NET 10 ويشير إلى `Microsoft.Agents.AI.OpenAI` 1.28.0. للإصدارات الأحدث، راجع [ملاحظات إصدار إطار عمل الوكلاء](https://github.com/microsoft/agent-framework/releases) و [تكامل OpenAI الرسمي](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**النتيجة المتوقعة:** يطبع Python وC# نكتة كاملة واستجابة متدفقة. يطبع مثال JavaScript استجابة كاملة واحدة. تختلف الصياغة باختلاف النموذج والتشغيل.
+
+> **استكشاف الأخطاء وإصلاحها:** إذا لم يُعثر على النموذج أو تعذّر تحميله، فتحقّق من الأسماء المستعارة والأجهزة المتاحة في الجزأين 1–2. تحقّق من إصدارات التبعيات في ملف بيان المشروع المحدد بدلاً من خلط أمثلة من حزم SDK أقدم.
 
 ### التمرين 3 - تغيير الشخصية
 
-عدل تعليمات الوكيل `instructions` لإنشاء شخصية مختلفة. جرّب كل واحدة وراقب كيف يتغير المخرج:
+تساعد التعليمات في تشكيل استجابة الوكيل. جرّب أحد الأدوار التالية باستبدال `instructions` النص في العينة التي اخترتها:
 
-| الشخصية | التعليمات |
-|---------|-------------|
-| مراجع الشيفرة | `"أنت مراجع شيفرة خبير. قدم ملاحظات بناءة تركز على القراءة، الأداء، والصحة."` |
-| دليل السفر | `"أنت دليل سفر ودود. قدم توصيات شخصية للوجهات، الأنشطة، والمأكولات المحلية."` |
-| المعلم السقراطي | `"أنت معلم سقراطي. لا تعطي إجابات مباشرة - بدلاً من ذلك، وجه الطالب بأسئلة مدروسة."` |
-| كاتب تقني | `"أنت كاتب تقني. اشرح المفاهيم بوضوح وإيجاز. استخدم أمثلة. تجنب المصطلحات المعقدة."` |
+| الشخصية | مثال على التعليمات |
+|---------|----------------------|
+| مراجع شيفرة | «قدّم ملاحظات بنّاءة حول سهولة القراءة والصحة.» |
+| مرشد سياحي | «اقترح أنشطة للزائر واشرح بإيجاز سبب كل اختيار.» |
+| مدرّس سقراطي | «وجّه المتعلّم بالأسئلة بدلاً من إعطائه الإجابة مباشرةً.» |
+| كاتب تقني | «اشرح الأفكار التقنية بوضوح وأدرج مثالاً موجزًا.» |
 
-**جرب ذلك:**
-1. اختر شخصية من الجدول أعلاه
-2. استبدل سلسلة `instructions` في الكود
-3. عدّل موجه المستخدم ليتناسب (مثلاً اطلب من مراجع الشيفرة مراجعة دالة)
-4. شغّل المثال مرة أخرى وقارن المخرجات
+1. غيّر مطالبة المستخدم لتناسب الدور.
+2. شغّل المثال مجددًا وقارن الإجابة بالإجابة الأصلية.
+3. اجعل التعليمات أكثر تحديدًا وجرّب مرة أخرى.
 
-> **نصيحة:** جودة الوكيل تعتمد بشكل كبير على التعليمات. التعليمات المحددة والمنظمة جيدًا تنتج نتائج أفضل من التعليمات الغامضة.
+**النتيجة المتوقعة:** ينبغي أن تعكس الاستجابة الدور الجديد، مع أن التعليمات لا تضمن إخراجًا صحيحًا أو ملتزمًا بها.
 
----
+### التمرين 4 - نقل السياق بين الأدوار
 
-### التمرين 4 - إضافة محادثة متعددة الأدوار
+لا تعني تعليمات الوكيل تلقائيًا أن الاستدعاءات المستقلة تشترك في محادثة. تحتفظ **الجلسة** بسياق المحادثة؛ أعد استخدامها في كلا الاستدعاءين. لا تمرّر عينتا Python وC# أحاديّتا الوكيل في الورشة جلسة مشتركة، لذا لا ينبغي تقديم استدعائيهما على أنهما عرض للذاكرة. في هذا التمرين، غيّر تعليمات الوكيل إلى «أنت مساعد ودود» قبل استبدال الاستدعاءات.
 
-وسع المثال لدعم حلقة محادثة متعددة الأدوار حتى تتمكن من إجراء محادثة تفاعلية مع الوكيل.
-
-<details>
-<summary><strong>🐍 بايثون - حلقة متعددة الأدوار</strong></summary>
+في عينة Python، بعد إنشاء `agent`، استبدل كتلتَي العرض غير المتدفق والمتدفق داخل `try` بما يلي:
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+في عينة C# ، بعد إنشاء `joker`، استبدل الشيفرة بدءًا من `var prompt` وحتى مخرجات البث بما يلي:
 
-<details>
-<summary><strong>📦 جافا سكريبت - حلقة متعددة الأدوار</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+هذه إضافات داخل أساليب العينات الموجودة، وليست ملفات مستقلة. في JavaScript، تحتفظ عينة الوكيل الأحاديّ بالفعل بـ `this.history`. استبدل استدعاء `agent.run()` الموجود وعبارة الطباعة، قبل التنظيف، بما يلي:
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// (إعادة استخدام فئة ChatAgent من التمرين 2)
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+يستخدم الاستدعاءان مثيل الوكيل نفسه. لا يُحفظ سجله إلا في الذاكرة ويُفقد عند انتهاء العملية.
 
-<details>
-<summary><strong>💜 C# - حلقة متعددة الأدوار</strong></summary>
+**النتيجة المتوقعة:** يمكن للاستجابة الثانية استخدام الاسم الوارد في الدور الأول. إذا لم تفعل ذلك، فتحقّق من الرسائل أو الجلسة وحاول مرة أخرى؛ فالإجابات المُنشأة ليست حتمية. راجع [محادثات إطار عمل الوكلاء والذاكرة](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### التمرين 5 - طلب مخرجات منظّمة
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-لاحظ كيف يتذكر الوكيل الأدوار السابقة - اطرح سؤال متابعة وشاهد كيف يتم حمل السياق.
-
----
-
-### التمرين 5 - إخراج منظم
-
-وجّه الوكيل للرد دائمًا بصيغة محددة (مثلاً JSON) وحلل النتيجة:
-
-<details>
-<summary><strong>🐍 بايثون - إخراج JSON</strong></summary>
+اطلب من الوكيل إرجاع كائن JSON يتضمن `sentiment` و `summary` لحقلين في جملة قصيرة. يعتمد تمرين Python التالي على عينة الوكيل الأحاديّ الموجودة: أضف `import json` بالقرب من عمليات الاستيراد، وغيّر تعليمات الوكيل إلى `Return only JSON with string fields sentiment and summary.`، واستبدل استدعاءات العرض داخل `try` بما يلي:
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+في JavaScript أو C#، طبّق التغيير نفسه على التعليمات واستخدم النص الذي تعيده العينة مع `JSON.parse` أو `System.Text.Json.JsonDocument.Parse`على التوالي. عالج أخطاء التحليل وتحقّق من وجود كلا الحقلين وأن قيمتيهما سلسلتان نصيتان قبل استخدامهما. شغّل المثال عدة مرات وقارن الاستجابات الخام إذا فشل التحقق.
 
-<details>
-<summary><strong>💜 C# - إخراج JSON</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **ملاحظة:** قد لا تنتج النماذج المحلية الصغيرة JSON صالحًا تمامًا طوال الوقت. يمكنك تحسين الموثوقية عبر تضمين مثال في التعليمات وأن تكون واضحًا جدًا بشأن التنسيق المتوقع.
+**النتيجة المتوقعة:** قد تحصل على كائن JSON مفيد، لكن التعليمات وحدها لا تفرض مخططًا ولا تضمن استجابة صالحة. لا تتعامل مطلقًا مع الثقة التي يعلن عنها النموذج عن نفسه باعتبارها احتمالاً مضبوطًا. للاطلاع على خيارات المخرجات المنظّمة المدعومة، راجع [دليل المخرجات المنظّمة في إطار عمل الوكلاء](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
-## النقاط الرئيسية
+## أهم النقاط
 
-| المفهوم | ما تعلمته |
+| المفهوم | ما تعلّمته |
 |---------|-----------------|
-| الوكيل مقابل استدعاء LLM الخام | الوكيل يحيط نموذجًا بالتعليمات والذاكرة |
-| تعليمات النظام | الرافعة الأهم في التحكم بسلوك الوكيل |
-| المحادثة متعددة الأدوار | يمكن للوكلاء حمل السياق عبر تفاعلات المستخدم المتعددة |
-| الإخراج المنظم | يمكن للتعليمات فرض شكل الإخراج (JSON، ماركداون، الخ) |
-| التنفيذ المحلي | كل شيء يعمل على الجهاز عبر Foundry Local - دون الحاجة للسحابة |
-
----
+| الدور | توجّه التعليمات السلوك لكنها لا تضمنه. |
+| إطار العمل والشيفرة المخصصة | يستخدم Python وC# إطار عمل الوكلاء؛ أما JavaScript فينفّذ مغلّفًا خاصًا به. |
+| المحادثة | أعِد استخدام جلسة أو احتفظ بالسجل صراحةً لنقل السياق. |
+| المخرجات المنظّمة | حلّل مخرجات النموذج وتحقّق من صحتها، حتى عند طلب JSON. |
+| التنفيذ المحلي | يشغّل Foundry Local النموذج على الجهاز؛ وتتطلب التنزيلات الأولية اتصالاً بالشبكة. |
 
 ## الخطوات التالية
 
-في **[الجزء 6: تدفقات العمل متعددة الوكلاء](part6-multi-agent-workflows.md)**، ستدمج عدة وكلاء في خط سير منسق حيث يكون لكل وكيل دور متخصص.
+تابع إلى [الجزء 6: مهام سير العمل متعددة الوكلاء](part6-multi-agent-workflows.md) لربط الوكلاء المتخصصين ضمن مسار عمل.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**إخلاء المسؤولية**:  
-تمت ترجمة هذا المستند باستخدام خدمة الترجمة الآلية [Co-op Translator](https://github.com/Azure/co-op-translator). بينما نسعى لتحقيق الدقة، يرجى العلم أن الترجمات الآلية قد تحتوي على أخطاء أو عدم دقة. يجب اعتبار المستند الأصلي بلغته الأصلية المصدر المرجعي والموثوق. للمعلومات الهامة، يُنصح بالترجمة البشرية المهنية. نحن غير مسؤولين عن أي سوء فهم أو تفسيرات خاطئة ناتجة عن استخدام هذه الترجمة.
+**تنويه**:
+تمت ترجمة هذا المستند باستخدام خدمة الترجمة بالذكاء الاصطناعي [Co-op Translator](https://github.com/Azure/co-op-translator). بينما نسعى للدقة، يرجى العلم أن الترجمات الآلية قد تحتوي على أخطاء أو عدم دقة. يجب اعتبار المستند الأصلي بلغته الأصلية المصدر الرسمي والمعتمد. للمعلومات الهامة، يُنصح بالاستعانة بترجمة بشرية محترفة. نحن غير مسؤولين عن أي سوء فهم أو تفسير ناتج عن استخدام هذه الترجمة.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

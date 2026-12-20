@@ -1,311 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# الجزء 6: تدفقات عمل متعددة الوكلاء
+# الجزء 6: سير عمل متعدد الوكلاء
 
-> **الهدف:** دمج عدة وكلاء متخصصين في خطوط أنابيب منسقة تقسم المهام المعقدة بين الوكلاء المتعاونين - وكل ذلك يعمل محليًا باستخدام Foundry Local.
+> **الهدف:** ربط وكلاء متخصصين في سير عمل محلي ومتتابع، وفهم كيفية انتقال المعلومات بينهم.
 
-## لماذا تعدد الوكلاء؟
+## لماذا نستخدم عدة وكلاء؟
 
-يمكن لوكيل واحد أن يتولى مهام عديدة، لكن تدفقات العمل المعقدة تستفيد من **التخصص**. بدلاً من أن يحاول وكيل واحد البحث والكتابة والتحرير في نفس الوقت، تقوم بتقسيم العمل إلى أدوار مركزة:
+في الجزء 5، منحتَ وكيلاً واحداً دوراً. يقسّم سير العمل متعدد الوكلاء مهمة أكبر إلى أدوار أصغر: مثلاً، يقترح وكيل ملاحظات، ويكتب آخر مسودة، ثم يراجعها وكيل ثالث.
 
-![تدفق عمل متعدد الوكلاء](../../../translated_images/ar/part6-multi-agent-flow.8814fb729ce55c93.webp)
+يسهّل هذا الفصل فحص كل خطوة، لكنه لا يجعل النتائج دقيقة تلقائياً. فقد يكرر كل وكيل الأخطاء أو يُدخلها، لذا تحقّق من الادعاءات المهمة بالرجوع إلى مصادر موثوقة.
+
+![سير عمل متعدد الوكلاء](../../../translated_images/ar/part6-multi-agent-flow.8814fb729ce55c93.webp)
 
 | النمط | الوصف |
 |---------|-------------|
-| **تتابعي** | مخرجات الوكيل A تُدخل إلى الوكيل B → الوكيل C |
-| **حلقة تغذية راجعة** | يمكن لوكيل التقييم إرسال العمل مرة أخرى للمراجعة |
-| **سياق مشترك** | جميع الوكلاء يستخدمون نفس النموذج/النقطة النهاية، لكن بتعليمات مختلفة |
-| **مخرجات مصنفة** | يولد الوكلاء نتائج منظمة (JSON) لتسليم موثوق |
+| متتابع | يصبح ناتج إحدى الخطوات مدخلاً للخطوة التالية. |
+| حلقة تغذية راجعة | تؤدي ملاحظات المُقيِّم إلى مراجعة، مع مراعاة قاعدة إيقاف. |
+| نموذج مشترك | يستخدم الوكلاء النموذج المحلي أو نقطة النهاية نفسها، لكن بتعليمات مختلفة. وهذا لا يعني أنهم يتشاركون تلقائياً سجلات محادثاتهم. |
+| تسليم منظّم | يمكن لبنية تم التحقق منها، مثل كائن JSON، أن تسهّل معالجة المخرجات. |
 
 ---
 
 ## التمارين
 
-### التمرين 1 - تشغيل خط أنابيب متعدد الوكلاء
+### التمرين 1 - تشغيل مسار العمل متعدد الوكلاء
 
-يتضمن الورشة تدفق عمل كامل: الباحث → الكاتب → المحرر.
+تستخدم الأمثلة تسلسلاً من باحث ← كاتب ← محرر. اختر لغة وشغّل المثال كاملاً من جذر المستودع. قد يستغرق تنزيل النموذج وموفّر التنفيذ وقتاً في المرة الأولى.
 
 <details>
-<summary><strong>🐍 بايثون</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
-**الإعداد:**
-```bash
+باستخدام Python 3.11–3.14، أعدّ بيئة ورشة العمل:
+
+```powershell
 cd python
-python -m venv venv
-
-# ويندوز (باورشيل):
-venv\Scripts\Activate.ps1
-# ماك أو إس:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**التشغيل:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**ما يحدث:**
-1. **الباحث** يستقبل موضوعًا ويرد بنقاط حقائق موجزة
-2. **الكاتب** يأخذ البحث ويكتب مسودة تدوينة (3-4 فقرات)
-3. **المحرر** يراجع المقال للجودة ويرد بقبول أو تعديل
+على macOS أو Linux:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+اقرأ [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py). ينشئ ثلاثة كائنات من Agent Framework `Agent` باستخدام `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
-<summary><strong>📦 جافاسكريبت</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
-**الإعداد:**
 ```bash
 cd javascript
 npm install
-```
-
-**التشغيل:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**نفس خط الأنابيب ثلاثي المراحل** - الباحث → الكاتب → المحرر.
+اقرأ [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs). يستخدم ثلاث حالات من `ChatAgent`المكتوب يدوياً في العينة، وليس Microsoft Agent Framework. وتتشارك الحالات عميل OpenAI موجهاً إلى الخدمة المحلية؛ ولا يحتفظ هذا الغلاف متعدد الوكلاء بسجل المحادثة.
+
+استخدم Node.js 22 أو إصداراً أحدث، وفقاً لما تحدده `package.json`.
 
 </details>
 
 <details>
-<summary><strong>💜 سي#</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
-**الإعداد:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**التشغيل:**
-```bash
 dotnet run multi
 ```
 
-**نفس خط الأنابيب ثلاثي المراحل** - الباحث → الكاتب → المحرر.
+اقرأ [`MultiAgent.cs`](../../../csharp/MultiAgent.cs). يستخدم `AsAIAgent()` لإنشاء ثلاثة وكلاء من Agent Framework باستخدام عميل دردشة OpenAI محلي واحد. يستهدف المشروع .NET 10.
 
 </details>
 
----
+**النتيجة المتوقعة:** يطبع البرنامج ملاحظات البحث ومسودة وحكماً تحريرياً. يستخدم مثال Python `phi-4-mini`؛ أما مثالا JavaScript وC# فيستخدمان `phi-3.5-mini`. تختلف المخرجات ومدى توفر النماذج. اختر اسماً مستعاراً آخر للدردشة متاحاً عند الحاجة.
 
-### التمرين 2 - تشريح خط الأنابيب
+### التمرين 2 - تتبّع عمليات التسليم
 
-ادرس كيف يتم تعريف الوكلاء وربطهم:
+اعثر على الاستدعاءات الثلاثة التالية في عينتك وتتبّع البيانات:
 
-**1. عميل نموذج مشترك**
+1. يتلقى **الباحث** الموضوع وينتج ملاحظات.
+2. يتلقى **الكاتب** تلك الملاحظات ويكتب مسودة مقال.
+3. يتلقى **المحرر** الملاحظات والمسودة معاً وينتج حكماً.
 
-جميع الوكلاء يشتركون في نفس نموذج Foundry Local:
+في Python وJavaScript، تستخدم عمليات التسليم `.text`للنتيجة السابقة؛ أما C# فيُدرج كائنات الاستجابة المُعادة في المطالبة التالية. يستدعي الكود كل وكيل صراحةً وبالترتيب. ومع أن Python وC# يستخدمان Agent Framework **للوكلاء،**, فإن أياً من هذه الأمثلة الثلاثة لا ينشئ سير عمل باستخدام Agent Framework: إذ يُكتب التسلسل يدوياً في كود التطبيق.
 
-```python
-# بايثون - يتولى FoundryLocalClient كل شيء
-from agent_framework_foundry_local import FoundryLocalClient
+**النتيجة المتوقعة:** يمكنك تحديد النص الذي يتلقاه كل وكيل بدقة. لا يمتلك الباحث في هذه الأمثلة أداة للبحث على الويب؛ فـ«بحثه» يُنشأ من المعرفة الموجودة مسبقاً لدى النموذج، وليس دليلاً تم التحقق منه. ويمكن للمحرر مقارنة المسودة بالملاحظات، لكنه لا يستطيع التحقق بصورة مستقلة من صحة الملاحظات.
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
-
-```javascript
-// جافا سكريبت - مجموعة تطوير برمجيات OpenAI تشير إلى Foundry Local
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
-
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
-
-**2. تعليمات متخصصة**
-
-كل وكيل له شخصية مميزة:
-
-| الوكيل | التعليمات (ملخص) |
-|-------|----------------------|
-| الباحث | "قدم حقائق رئيسية، إحصائيات، وخلفيات. نظّمها كنقاط بارزة." |
-| الكاتب | "اكتب تدوينة جاذبة (3-4 فقرات) استنادًا إلى ملاحظات البحث. لا تخترع حقائق." |
-| المحرر | "راجع من حيث الوضوح والقواعد والاتساق الواقعي. الحكم: قبول أو تعديل." |
-
-**3. تدفقات البيانات بين الوكلاء**
-
-```python
-# الخطوة 1 - مخرجات الباحث تصبح مدخلات للكاتب
-research_result = await researcher.run(f"Research: {topic}")
-
-# الخطوة 2 - مخرجات الكاتب تصبح مدخلات للمحرر
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# الخطوة 3 - المحرر يراجع كل من البحث والمقالة
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **البصيرة الأساسية:** يستلم كل وكيل السياق التراكمي من الوكلاء السابقين. يرى المحرر كلًا من البحث الأصلي والمسودة - مما يتيح له التحقق من الاتساق الواقعي.
-
----
+> **تلميح:** إن صدور حكم مثل `ACCEPT` أو `REVISE` ليس سوى نص مُنشأ في هذه الحالة. تطبع الأمثلة ذلك النص، لكنها لا تحلله أو تعيد المحاولة أو تفرض قواعد النشر.
 
 ### التمرين 3 - إضافة وكيل رابع
 
-قم بتمديد خط الأنابيب بإضافة وكيل جديد. اختر واحدًا:
+وسّع نسخة من العينة التي اخترتها بإضافة كاتب عناوين بعد استدعاء المحرر. اطلب منه اقتراح ثلاثة عناوين مختلفة، ومرّر إليه المسودة. استخدم نمط الإنشاء نفسه المتبع للوكلاء الموجودين: Python `Agent(client=client, ...)`أو JavaScript `new ChatAgent({ client, modelId: model.id, ... })`أو C# `chatClient.AsAIAgent(...)`.
 
-| الوكيل | الغرض | التعليمات |
-|-------|---------|-------------|
-| **مدقق الحقائق** | التحقق من صحة الادعاءات في المقال | `"أنت تتحقق من الادعاءات الواقعية. لكل ادعاء، اذكر ما إذا كان مدعومًا بملاحظات البحث. أرجع JSON بالعناصر المحققة وغير المحققة."` |
-| **كاتب العناوين** | إنشاء عناوين جذابة | `"أنتج 5 خيارات عناوين للمقال. تنوع الأسلوب: إعلامي، جذب للنقر، سؤال، قائمة، عاطفي."` |
-| **وسائل التواصل الاجتماعي** | إنشاء منشورات ترويجية | `"اصنع 3 منشورات على وسائل التواصل الاجتماعي تروّج للمقال: واحد لتويتر (280 حرفًا)، واحد للينكدإن (نبرة محترفة)، واحد لإنستغرام (رسمي مع اقتراحات رموز تعبيرية)."` |
+أدرج المثال المطابق بعد طباعة حكم المحرر، وقبل التنظيف. تستخدم هذه المقاطع المتغيرات التي أنشأتها العينات مسبقاً؛ وهي ليست برامج مستقلة.
 
 <details>
-<summary><strong>🐍 بايثون - إضافة كاتب عناوين</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# بعد قبول المحرر، قم بإنشاء العناوين الرئيسية
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+أبقِ المقطع داخل `try` الموجودة كي يظل العميل مفتوحاً.
 
 </details>
 
 <details>
-<summary><strong>📦 جافاسكريبت - إضافة كاتب عناوين</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 سي# - إضافة كاتب عناوين</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
+**النتيجة المتوقعة:** تطبع الخطوة الجديدة اقتراحات للعناوين استناداً إلى المسودة. وفي التسلسل الموجود، تُنفذ هذه الخطوة بصرف النظر عن حكم المحرر. إذا أردت تشغيلها بعد القبول فقط، فنفّذ هذا القرار وتحقق منه صراحةً بدلاً من افتراض موثوقية حكم نصي.
+
+يمكنك بدلاً من ذلك إضافة «مدقق للحقائق» يقارن الادعاءات بالملاحظات المقدمة. صِفه بأنه **مدقق للاتساق** ما لم يكن لديه وصول إلى مصادر مستقلة وموثوقة.
+
+### التمرين 4 - تصميم سير عمل
+
+اختر مجالاً وصِف مدخلات كل دور ومخرجاته قبل كتابة الكود:
+
+| المجال | تسلسل مثال |
+|--------|------------------|
+| مراجعة الكود | محلّل → مراجع → ملخّص |
+| دعم العملاء | مصنّف → مستجيب → مدقق للجودة |
+| التعليم | منشئ للاختبارات → مجيب → مصحّح |
+| تحليل البيانات | مفسّر → محلّل → معدّ التقارير |
+
+1. حدّد ثلاثة أدوار وتعليماتها.
+2. قرّر المعلومات التي تنتقل إلى كل خطوة وما يجب فعله إذا لم تصل استجابة.
+3. نفّذ إصداراً متتابعاً باستخدام العينة الخاصة بلغتك.
+4. اختيارياً، أضف حلقة مراجعة بعدد أقصى للمحاولات ونتيجة واضحة عند بلوغ الحد.
+
+**النتيجة المتوقعة:** يمكنك شرح ترتيب الاستدعاءات والسياق الذي يتلقاه كل دور ومتى يتوقف سير العمل. إضافة حلقة تغذية راجعة امتدادٌ للعمل، وليست ميزة موجودة أصلاً في العينة.
+
 ---
 
-### التمرين 4 - صمم تدفق عمل خاص بك
+## أنماط التنسيق
 
-صمم خط أنابيب متعدد الوكلاء لمجال مختلف. إليك بعض الأفكار:
+### مسار عمل متتابع
 
-| المجال | الوكلاء | التدفق |
-|--------|--------|------|
-| **مراجعة الكود** | محلل → مراجع → ملخص | تحليل بنية الكود → مراجعة المشكلات → إنتاج تقرير ملخص |
-| **دعم العملاء** | مصنف → مستجيب → ضمان الجودة | تصنيف التذكرة → صياغة الرد → فحص الجودة |
-| **التعليم** | صانع اختبار → محاكاة طالب → مقيم | إنشاء اختبار → محاكاة الأجوبة → تقييم وشرح |
-| **تحليل البيانات** | مفسر → محلل → مراسل | تفسير طلب البيانات → تحليل الأنماط → كتابة تقرير |
+![مسار عمل متتابع](../../../translated_images/ar/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-**الخطوات:**
-1. حدد 3 وكلاء أو أكثر مع `تعليمات` متميزة
-2. قرر تدفق البيانات - ماذا يستلم وينتج كل وكيل؟
-3. نفذ خط الأنابيب باستخدام الأنماط من التمارين 1-3
-4. أضف حلقة تغذية راجعة إذا كان يجب لأحد الوكلاء تقييم عمل وكيل آخر
-
----
-
-## أنماط التنسيق (التنسيق الآلي)
-
-هنا أنماط التنسيق التي تنطبق على أي نظام متعدد الوكلاء (تم شرحها بعمق في [الجزء 7](part7-zava-creative-writer.md)):
-
-### خط أنابيب تتابعي
-
-![خط أنابيب تتابعي](../../../translated_images/ar/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
-
-يعالج كل وكيل مخرجات الوكيل السابق. بسيط وقابل للتوقع.
+في مسار العمل المتتابع، تُنفذ كل مرحلة بعد المرحلة السابقة. ويسهل تصحيح أخطائه لأنك تستطيع فحص كل عملية تسليم.
 
 ### حلقة تغذية راجعة
 
 ![حلقة تغذية راجعة](../../../translated_images/ar/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-يمكن لوكيل التقييم أن يحفز إعادة تنفيذ المراحل السابقة. يستخدم Zava Writer هذا: حيث يمكن للمحرر إرسال ملاحظات للباحث والكاتب.
+يمكن للمراجع طلب محاولة أخرى. نفّذ قراراً صريحاً، وحداً للمحاولات، ومعالجةً للأخطاء؛ فحكم النموذج وحده ليس آلية تحكم موثوقة.
 
 ### سياق مشترك
 
 ![سياق مشترك](../../../translated_images/ar/part6-shared-context.63704188ab4995e4.webp)
 
-جميع الوكلاء يشتركون في `foundry_config` واحد لذلك يستخدمون نفس النموذج والنقطة النهاية.
+يوفّر العميل أو النموذج المشترك عناء الإعداد، لكنه لا يشارك سجل المحادثة بحد ذاته. تمرّر العينات الملاحظات والمسودة صراحةً في المطالبات. أما لمسارات العمل الأكبر، [فيوفر التنسيق المتتابع في Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) أدوات لإنشاء سير العمل؛ وتختلف عمليات تسليم المحادثة فيه عن المطالبات المكتوبة يدوياً هنا، لذا راجع الدليل بدلاً من افتراض تطابق السلوك.
 
 ---
 
-## النقاط الرئيسية
+## أهم النقاط
 
 | المفهوم | ما تعلمته |
 |---------|-----------------|
-| تخصص الوكيل | كل وكيل يقوم بشيء واحد جيدًا بتعليمات مركزة |
-| تسليم البيانات | مخرجات وكيل تصبح مدخلات للوكيل التالي |
-| حلقات التغذية الراجعة | يمكن للمقيم تحفيز المحاولات المتكررة لجودة أعلى |
-| مخرجات منظمة | الردود بصيغة JSON تتيح تواصلًا موثوقًا بين الوكلاء |
-| التنسيق | منسق يدير تسلسل خط الأنابيب وتعامل الأخطاء |
-| أنماط الإنتاج | مطبقة في [الجزء 7: كاتب زافا الإبداعي](part7-zava-creative-writer.md) |
+| التخصص | تمنح التعليمات كل وكيل دوراً مميزاً. |
+| عمليات التسليم | يمرّر كود التطبيق مخرجات مختارة إلى الخطوات اللاحقة. |
+| التنسيق | تستدعي العينات الوكلاء بالتتابع؛ ولا تستخدم منشئاً لسير العمل ضمن إطار عمل. |
+| التحقق | يتطلب البحث المُنشأ والأحكام التحريرية عمليات تحقق مستقلة. |
+| التغذية الراجعة | يجب تنفيذ إعادة المحاولة وشروط الإيقاف صراحةً. |
 
----
+## الموارد
+
+- [تكامل Foundry Local مع Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [تكامل OpenAI مع Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [التنسيق المتتابع](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
 
 ## الخطوات التالية
 
-واصل إلى [الجزء 7: كاتب زافا الإبداعي - تطبيق خاتمة](part7-zava-creative-writer.md) لاستكشاف تطبيق متعدد الوكلاء بأسلوب إنتاجي مع 4 وكلاء متخصصين، إخراج متدفق، بحث عن المنتج، وحلقات تغذية راجعة - متاح في بايثون، جافاسكريبت، وسي#.
+تابع إلى [الجزء 7: كاتب Zava الإبداعي](part7-zava-creative-writer.md) لاستكشاف تطبيق أكبر متعدد الوكلاء.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**إخلاء المسؤولية**:  
-تم ترجمة هذا المستند باستخدام خدمة الترجمة الآلية [Co-op Translator](https://github.com/Azure/co-op-translator). بينما نسعى لتحقيق الدقة، يرجى العلم أن الترجمات الآلية قد تحتوي على أخطاء أو عدم دقة. يجب اعتبار المستند الأصلي بلغته الأصلية المصدر الموثوق به. للمعلومات الحساسة، ينصح باستخدام ترجمة بشرية محترفة. نحن غير مسؤولين عن أي سوء فهم أو تفسيرات خاطئة تنشأ من استخدام هذه الترجمة.
+**تنويه**:
+تمت ترجمة هذا المستند باستخدام خدمة الترجمة بالذكاء الاصطناعي [Co-op Translator](https://github.com/Azure/co-op-translator). بينما نسعى للدقة، يرجى العلم أن الترجمات الآلية قد تحتوي على أخطاء أو عدم دقة. يجب اعتبار المستند الأصلي بلغته الأصلية المصدر الرسمي والمعتمد. للمعلومات الهامة، يُنصح بالاستعانة بترجمة بشرية محترفة. نحن غير مسؤولين عن أي سوء فهم أو تفسير ناتج عن استخدام هذه الترجمة.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -2,34 +2,26 @@
 
 # بخش ۵: ساخت عامل‌های هوش مصنوعی با چارچوب عامل
 
-> **هدف:** ساخت اولین عامل هوش مصنوعی با دستورالعمل‌های پایدار و شخصیت تعریف‌شده، با استفاده از مدل محلی از طریق Foundry Local.
+> **هدف:** عاملی با دستورالعمل‌ها و نقشی مشخص بسازید که با یک مدل محلی Foundry Local کار می‌کند.
 
 ## عامل هوش مصنوعی چیست؟
 
-یک عامل هوش مصنوعی، یک مدل زبان را با **دستورالعمل‌های سیستمی** که رفتار، شخصیت و محدودیت‌های آن را تعریف می‌کنند، می‌پوشاند. بر خلاف فراخوانی تک‌مرتبه چت، یک عامل امکانات زیر را فراهم می‌کند:
+در بخش ۳، درخواستی را برای یک مدل فرستادید. عامل، دستورالعمل‌ها و روشی برای اجرای وظایف را به آن مدل اضافه می‌کند؛ برای مثال، می‌توانید از آن بخواهید مانند بازبین کدِ مفیدی عمل کند. بعضی عامل‌ها می‌توانند از ابزارها نیز استفاده کنند یا سابقهٔ گفتگو را نگه دارند، اما این قابلیت‌ها باید پیکربندی شوند و صرفاً با واژهٔ «عامل» تضمین نمی‌شوند.
 
-- **شخصیت** - هویت ثابتی ("شما یک بازبین کد مفید هستید")
-- **حافظه** - تاریخچه مکالمه در بین نوبت‌ها
-- **تخصص** - رفتار متمرکز شده که براساس دستورالعمل‌های دقیق توسعه یافته است
+در این آزمایشگاه، عاملی را اجرا می‌کنید، نقشش را تغییر می‌دهید و بررسی می‌کنید که چگونه می‌توان بافت گفتگو را بین نوبت‌ها منتقل کرد. پاسخ همچنان توسط مدل تولید می‌شود، پس نتایج مهم را بررسی کنید.
 
-![ChatAgent Pattern](../../../translated_images/fa/part5-agent-pattern.36289d1421169525.webp)
-
----
+![الگوی ChatAgent](../../../translated_images/fa/part5-agent-pattern.36289d1421169525.webp)
 
 ## چارچوب عامل مایکروسافت
 
-**چارچوب عامل مایکروسافت** (AGF) یک انتزاع استاندارد عامل را فراهم می‌کند که در بک‌اندهای مختلف مدل کار می‌کند. در این کارگاه، آن را با Foundry Local جفت می‌کنیم تا همه چیز روی دستگاه شما اجرا شود - بدون نیاز به فضای ابری.
+[چارچوب عامل مایکروسافت](https://learn.microsoft.com/en-us/agent-framework/) انتزاع‌هایی برای عامل‌ها و ارائه‌دهندگان مدل مختلف فراهم می‌کند. در Python از یکپارچه‌سازی Foundry Local استفاده می‌شود. در C# یک کلاینت گفتگوی عمومیِ سازگار با OpenAI را به سرویس محلی متصل می‌کند؛ [راهنمای یکپارچه‌سازی Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) در حال حاضر ارائه‌دهندهٔ بومی .NET را فهرست نکرده است. در عوض، نمونهٔ JavaScript یک **دستی‌نوشته** `ChatAgent` در اطراف کلاینت OpenAI پیاده‌سازی می‌کند؛ این نمونه یکپارچه‌سازی چارچوب عامل نیست.
 
-| مفهوم | توضیح |
-|---------|-------------|
-| `FoundryLocalClient` | پایتون: شروع سرویس، دانلود/بارگذاری مدل، و ایجاد عامل‌ها را مدیریت می‌کند |
-| `client.as_agent()` | پایتون: از کلاینت Foundry Local یک عامل می‌سازد |
-| `AsAIAgent()` | سی‌شارپ: متد توسعه‌ای روی `ChatClient` - یک `AIAgent` می‌سازد |
-| `instructions` | پرامپت سیستمی که رفتار عامل را شکل می‌دهد |
-| `name` | برچسب قابل خواندن برای انسان، مفید در سناریوهای چند عامله |
-| `agent.run(prompt)` / `RunAsync()` | پیام کاربر ارسال و پاسخ عامل را برمی‌گرداند |
-
-> **نکته:** چارچوب عامل SDKهای پایتون و دات‌نت دارد. برای جاوااسکریپت، ما یک کلاس سبک `ChatAgent` پیاده‌سازی می‌کنیم که الگوی مشابه را با استفاده مستقیم از OpenAI SDK تکرار می‌کند.
+| مفهوم | در این کارگاه |
+|---------|------------------|
+| کلاینت | عامل را به یک مدل محلی متصل می‌کند. |
+| دستورالعمل‌ها | نقش و رفتار مطلوب را شرح می‌دهند. |
+| اجرا | وظیفه‌ای می‌فرستد و پاسخی دریافت می‌کند. |
+| نشست یا سابقه | در صورت استفادهٔ مجددِ صریح، نوبت‌های قبلی را نگه می‌دارد. |
 
 ---
 
@@ -37,509 +29,166 @@
 
 ### تمرین ۱ - درک الگوی عامل
 
-قبل از نوشتن کد، اجزای کلیدی یک عامل را مطالعه کنید:
+عامل، کلاینت مدل را با دستورالعمل‌ها و فراخوانی ترکیب می‌کند. دستورالعمل‌ها با پیام کاربر فرق دارند: آن‌ها نقش همیشگی عامل را توصیف می‌کنند، درحالی‌که پیام کاربر وظیفه‌ای را برای این اجرا به آن می‌دهد.
 
-1. **کلاینت مدل** - اتصال به API سازگار با OpenAI در Foundry Local
-2. **دستورالعمل‌های سیستمی** - پرامپت "شخصیت"
-3. **حلقه اجرا** - ارسال ورودی کاربر، دریافت خروجی
+یک بازبین کد را در نظر بگیرید. دستورالعمل‌هایش ممکن است از او بخواهند بازخوردی سازنده ارائه کند؛ پیام کاربر هم کدی را برای بازبینی در اختیارش می‌گذارد. اگر دستورالعمل‌ها به‌جای آن خواستار خلاصه‌ای کوتاه بودند، پاسخ چه تغییری می‌کرد؟
 
-> **فکر کنید:** دستورالعمل‌های سیستمی چگونه با پیام معمولی کاربر متفاوت است؟ اگر آنها را تغییر دهید چه اتفاقی می‌افتد؟
+### تمرین ۲ - اجرای نمونهٔ تک‌عاملی
 
----
-
-### تمرین ۲ - اجرای نمونه یک عامل
+یک زبان را انتخاب کنید. اجرای نخست ممکن است مدل و ارائه‌دهندگان اجرا را بارگیری کند، پس برای آن زمان و فضای دیسک در نظر بگیرید. نمونه‌ها از نام‌های مستعار متفاوتی استفاده می‌کنند: Python از `phi-4-mini`؛ JavaScript و C# از `phi-3.5-mini`استفاده می‌کنند. اگر نام مستعاری در دسترس نبود، یک مدل گفتگوی سازگار را از `foundry model list`.
 
 <details>
-<summary><strong>🐍 پایتون</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
-**پیش‌نیازها:**
-```bash
+از Python 3.11–3.14 استفاده کنید. از ریشهٔ مخزن، محیط کارگاه را آماده کنید:
+
+```powershell
 cd python
-python -m venv venv
-
-# ویندوز (پاورشل):
-venv\Scripts\Activate.ps1
-# مک‌اواس:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**اجرّا:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
 
-**بررسی کد** (`python/foundry-local-with-agf.py`):
+در macOS یا Linux:
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    alias = "phi-4-mini"
-
-    # کلاینت FoundryLocal مسئول شروع سرویس، دانلود مدل و بارگذاری است
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # ایجاد یک عامل با دستورالعمل‌های سیستم
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # غیرپخش زنده: دریافت پاسخ کامل به صورت همزمان
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # پخش زنده: دریافت نتایج در حین تولید شدن
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
 
-**نکات کلیدی:**
-- `FoundryLocalClient(model_id=alias)` شروع سرویس، دانلود و بارگذاری مدل را در یک مرحله انجام می‌دهد
-- `client.as_agent()` عاملی با دستورالعمل‌های سیستمی و نام ایجاد می‌کند
-- `agent.run()` حالت‌های غیرجریان و جریان را پشتیبانی می‌کند
-- نصب با دستور `pip install agent-framework-foundry-local --pre`
+بخوانید [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py). این کد، `Agent` را از `agent_framework` و `FoundryLocalClient` را از `agent_framework.foundry`وارد می‌کند، `FoundryLocalClient(model=alias)`را می‌سازد و آن را به `Agent(client=client, ...)`می‌دهد. کد، `result.text`را چاپ می‌کند و سپس برای دریافت پاسخ جریانی از `agent.run(..., stream=True)` استفاده می‌کند. کلاینت، مدل و سرویس HTTP محلی را آماده می‌کند؛ نمونه هنگام خاموش‌شدن، کلاینت و مدیر را می‌بندد. به [یکپارچه‌سازی رسمی Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
-<summary><strong>📦 جاوااسکریپت</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
-**پیش‌نیازها:**
 ```bash
 cd javascript
 npm install
-```
-
-**اجرّا:**
-```bash
 node foundry-local-with-agent.mjs
 ```
 
-**بررسی کد** (`javascript/foundry-local-with-agent.mjs`):
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // نگه‌داشتن تاریخچهٔ گفتگو برای تعاملات چندمرحله‌ای
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-
-**نکات کلیدی:**
-- جاوااسکریپت کلاس `ChatAgent` خود را ساخته که الگوی AGF پایتون را بازتولید می‌کند
-- `this.history` گردش‌های مکالمه را برای پشتیبانی چند نوبته ذخیره می‌کند
-- اجراهای متوالی `startWebService()` → بررسی کش → `model.download()` → `model.load()` کنترل کامل را فراهم می‌کند
+از Node.js نسخهٔ ۲۲ یا جدیدتر استفاده کنید. بخوانید [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` مدیر را برمی‌گرداند و این مدیر سرویس وب را راه‌اندازی می‌کند. نمونه، مدل را بارگیری می‌کند و با استفاده از نشانی URL شناسایی‌شده به‌علاوهٔ `/v1`یک کلاینت OpenAI می‌سازد. خودِ `ChatAgent` دستورالعمل‌ها، سابقهٔ ذخیره‌شده و پیام کاربر را می‌فرستد؛ هر نوبت را در آرایه‌ای در حافظه ذخیره می‌کند.
 
 </details>
 
 <details>
-<summary><strong>💜 سی‌شارپ</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
-**پیش‌نیازها:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**اجرّا:**
-```bash
 dotnet run agent
 ```
 
-**بررسی کد** (`csharp/SingleAgent.cs`):
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-
-**نکات کلیدی:**
-- `AsAIAgent()` متد توسعه‌ای از `Microsoft.Agents.AI.OpenAI` است - نیازی به کلاس `ChatAgent` سفارشی نیست
-- `RunAsync()` پاسخ کامل را برمی‌گرداند؛ `RunStreamingAsync()` به صورت توکن به توکن جریان می‌دهد
-- نصب با دستور `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3`
+بخوانید [`SingleAgent.cs`](../../../csharp/SingleAgent.cs). نمونه، ارائه‌دهندگان اجرا و یک مدل را آماده می‌کند، سرویس محلی را راه‌اندازی می‌کند و یک OpenAI `ChatClient` می‌سازد که به نشانی URL شناسایی‌شدهٔ آن اشاره می‌کند. `AsAIAgent()` آن کلاینت را به‌عنوان یک عامل چارچوب عامل می‌پیچد `AIAgent`. `RunAsync()` پاسخی برمی‌گرداند؛ `RunStreamingAsync()` به‌روزرسانی‌ها را ارائه می‌کند. پروژه .NET 10 را هدف می‌گیرد و به `Microsoft.Agents.AI.OpenAI` 1.28.0 ارجاع می‌دهد. برای نسخه‌های جدیدتر، [یادداشت‌های انتشار چارچوب عامل](https://github.com/microsoft/agent-framework/releases) و [یکپارچه‌سازی رسمی OpenAI](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**نتیجهٔ مورد انتظار:** Python و C# یک لطیفهٔ کامل و یک پاسخ جریانی چاپ می‌کنند. نمونهٔ JavaScript یک پاسخ کامل چاپ می‌کند. عبارت‌بندی پاسخ بسته به مدل و اجرا متفاوت است.
+
+> **عیب‌یابی:** اگر مدل پیدا نشد یا بارگیری نشد، نام‌های مستعار و سخت‌افزار را در بخش‌های ۱ تا ۲ بررسی کنید. نسخه‌های وابستگی را در فایل manifest پروژهٔ انتخاب‌شده بررسی کنید و نمونه‌های SDKهای قدیمی‌تر را با هم ترکیب نکنید.
 
 ### تمرین ۳ - تغییر شخصیت
 
-دستورالعمل‌های عامل `instructions` را تغییر دهید تا شخصیت متفاوتی بسازید. هر کدام را امتحان کنید و ببینید خروجی چگونه تغییر می‌کند:
+دستورالعمل‌ها به شکل‌دادن پاسخ عامل کمک می‌کنند. با جایگزین‌کردن متن `instructions` در نمونهٔ انتخابی‌تان، یکی از نقش‌های زیر را امتحان کنید:
 
-| شخصیت | دستورالعمل‌ها |
-|---------|-------------|
-| بازبین کد | `"شما یک بازبین کد خبره هستید. بازخورد سازنده با تمرکز بر خوانایی، عملکرد و درستی ارائه دهید."` |
-| راهنمای سفر | `"شما یک راهنمای سفر دوستانه هستید. توصیه‌های شخصی‌سازی شده درباره مقصدها، فعالیت‌ها و غذاهای محلی بدهید."` |
-| معلم سقراطی | `"شما یک معلم سقراطی هستید. هرگز پاسخ مستقیم ندهید - به جای آن با سوالات تأمل‌برانگیز دانش‌آموز را هدایت کنید."` |
-| نویسنده فنی | `"شما نویسنده فنی هستید. مفاهیم را واضح و مختصر توضیح دهید. از مثال استفاده کنید. از اصطلاحات پیچیده بپرهیزید."` |
+| شخصیت | نمونهٔ دستورالعمل‌ها |
+|---------|----------------------|
+| بازبین کد | «دربارهٔ خوانایی و درستی، بازخوردی سازنده بده.» |
+| راهنمای سفر | «فعالیت‌هایی را برای یک بازدیدکننده پیشنهاد بده و هر انتخاب را کوتاه توضیح بده.» |
+| مدرس سقراطی | «به‌جای آنکه فوراً پاسخ را بدهی، با پرسش‌ها یادگیرنده را راهنمایی کن.» |
+| نویسندهٔ فنی | «ایده‌های فنی را روشن توضیح بده و نمونه‌ای کوتاه بیاور.» |
 
-**امتحان کنید:**
-1. یک شخصیت از جدول بالا انتخاب کنید
-2. رشته `instructions` را در کد جایگزین کنید
-3. پرامپت کاربری را متناسب تنظیم کنید (مثلاً از بازبین کد بخواهید یک تابع را بررسی کند)
-4. نمونه را دوباره اجرا کرده و خروجی را مقایسه کنید
+1. درخواست کاربر را متناسب با نقش تغییر دهید.
+2. نمونه را دوباره اجرا کنید و پاسخ را با پاسخ اولیه مقایسه کنید.
+3. دستورالعمل‌ها را دقیق‌تر کنید و یک بار دیگر امتحان کنید.
 
-> **نکته:** کیفیت عامل به شدت به دستورالعمل‌ها وابسته است. دستورالعمل‌های مشخص و ساختارمند نتایج بهتری نسبت به مبهم‌ها تولید می‌کنند.
+**نتیجهٔ مورد انتظار:** پاسخ باید بازتاب‌دهندهٔ نقش جدید باشد، هرچند دستورالعمل، درستی یا انطباق خروجی را تضمین نمی‌کند.
 
----
+### تمرین ۴ - انتقال بافت گفتگو بین نوبت‌ها
 
-### تمرین ۴ - افزودن مکالمه چند نوبتی
+دستورالعمل‌های عامل به‌خودی‌خود به این معنا نیستند که فراخوانی‌های مستقل، گفتگویی مشترک دارند. یک **نشست** بافت گفتگو را نگه می‌دارد؛ برای هر دو فراخوانی از همان نشست استفادهٔ مجدد کنید. نمونه‌های تک‌عاملی Python و C# کارگاه، نشست مشترکی را منتقل نمی‌کنند؛ بنابراین نباید دو فراخوانی آن‌ها را نمایش حافظه معرفی کرد. برای این تمرین، پیش از جایگزینی فراخوانی‌ها، دستورالعمل‌های عامل را به «تو دستیاری مفید هستی» تغییر دهید.
 
-نمونه را گسترش دهید تا از یک حلقه چت چند نوبتی پشتیبانی کند تا بتوانید مکالمه رفت و برگشتی با عامل داشته باشید.
-
-<details>
-<summary><strong>🐍 پایتون - حلقه چند نوبتی</strong></summary>
+در نمونهٔ Python، پس از ساختن `agent`، بلوک‌های نمایشیِ غیرجریانی و جریانی را درون `try` با این کد جایگزین کنید:
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+در نمونهٔ C# ، پس از ساختن `joker`، کد را از `var prompt` تا خروجی جریانی با این کد جایگزین کنید:
 
-<details>
-<summary><strong>📦 جاوااسکریپت - حلقه چند نوبتی</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+این‌ها افزودنی‌هایی درون متدهای نمونهٔ موجود هستند، نه فایل‌های مستقل. در JavaScript، نمونهٔ تک‌عاملی از پیش `this.history`را نگه می‌دارد. فراخوانی `agent.run()` و دستور چاپ موجود آن را پیش از پاک‌سازی با این کد جایگزین کنید:
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// (استفاده مجدد از کلاس ChatAgent از تمرین ۲)
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+هر دو فراخوانی از یک نمونهٔ عامل استفاده می‌کنند. سابقهٔ آن فقط در حافظه است و با پایان فرایند از بین می‌رود.
 
-<details>
-<summary><strong>💜 سی‌شارپ - حلقه چند نوبتی</strong></summary>
+**نتیجهٔ مورد انتظار:** پاسخ دوم می‌تواند از نامی که در نوبت نخست گفته شده استفاده کند. اگر چنین نکرد، پیام‌ها یا نشست را بررسی کنید و دوباره امتحان کنید؛ پاسخ‌های تولیدشده قطعی نیستند. به [گفتگوها و حافظه در چارچوب عامل](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### تمرین ۵ - درخواست خروجی ساختاریافته
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-توجه کنید عامل چگونه نوبت‌های قبلی را به خاطر می‌آورد - یک سوال پیگیری بپرسید و ببینید زمینه چگونه حفظ می‌شود.
-
----
-
-### تمرین ۵ - خروجی ساختارمند
-
-به عامل دستور دهید همیشه به فرمت مشخصی پاسخ دهد (مثلاً JSON) و نتیجه را تحلیل کنید:
-
-<details>
-<summary><strong>🐍 پایتون - خروجی JSON</strong></summary>
+از عامل بخواهید یک شیء JSON با فیلدهای `sentiment` و `summary` برای جمله‌ای کوتاه برگرداند. تمرین Python زیر بر نمونهٔ تک‌عاملی موجود بنا شده است: نزدیک importها، `import json` را اضافه کنید، دستورالعمل‌های عامل را به `Return only JSON with string fields sentiment and summary.`تغییر دهید و فراخوانی‌های نمایشی درون `try` را با این کد جایگزین کنید:
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+در JavaScript یا C#، همین تغییر را در دستورالعمل‌ها اعمال کنید و از متن برگشتی نمونه همراه با `JSON.parse` یا `System.Text.Json.JsonDocument.Parse`به‌ترتیب استفاده کنید. خطاهای تجزیه را مدیریت کنید و پیش از استفاده، بررسی کنید که هر دو فیلد وجود داشته باشند و رشته باشند. نمونه را چند بار اجرا کنید و اگر اعتبارسنجی ناموفق بود، پاسخ‌های خام را مقایسه کنید.
 
-<details>
-<summary><strong>💜 سی‌شارپ - خروجی JSON</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **نکته:** مدل‌های کوچک محلی همیشه خروجی JSON کاملاً معتبر تولید نمی‌کنند. می‌توانید با اضافه کردن نمونه در دستورالعمل‌ها و بیان بسیار صریح فرمت مورد انتظار، قابلیت اطمینان را افزایش دهید.
+**نتیجهٔ مورد انتظار:** ممکن است شیء JSON مفیدی دریافت کنید، اما دستورالعمل‌ها به‌تنهایی طرح‌واره‌ای را اعمال نمی‌کنند یا پاسخ معتبر را تضمین نمی‌کنند. هرگز اطمینانِ اعلام‌شدهٔ مدل را احتمالی کالیبره‌شده تلقی نکنید. برای گزینه‌های پشتیبانی‌شدهٔ خروجی ساختاریافته، به [راهنمای خروجی ساختاریافتهٔ چارچوب عامل](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
-## نکات کلیدی
+## نکته‌های کلیدی
 
-| مفهوم | آنچه یاد گرفتید |
+| مفهوم | آنچه آموختید |
 |---------|-----------------|
-| عامل در مقابل فراخوانی خام LLM | عامل مدل را با دستورالعمل‌ها و حافظه می‌پوشاند |
-| دستورالعمل‌های سیستمی | مهم‌ترین اهرم برای کنترل رفتار عامل |
-| مکالمه چند نوبتی | عامل‌ها می‌توانند زمینه را در چند تعامل کاربر حفظ کنند |
-| خروجی ساختارمند | دستورالعمل‌ها می‌توانند فرمت خروجی را تحمیل کنند (JSON، مارک‌داون، و غیره) |
-| اجرای محلی | همه چیز روی دستگاه با Foundry Local اجرا می‌شود - نیاز به فضای ابری نیست |
+| نقش | دستورالعمل‌ها رفتار را هدایت می‌کنند، اما آن را تضمین نمی‌کنند. |
+| چارچوب و کد سفارشی | Python و C# از چارچوب عامل استفاده می‌کنند؛ JavaScript پوشش‌دهندهٔ خودش را پیاده‌سازی می‌کند. |
+| گفتگو | برای انتقال بافت گفتگو، از یک نشست دوباره استفاده کنید یا سابقه را صریحاً نگه دارید. |
+| خروجی ساختاریافته | خروجی مدل را تجزیه و اعتبارسنجی کنید، حتی وقتی JSON درخواست شده است. |
+| اجرای محلی | Foundry Local مدل را روی دستگاه اجرا می‌کند؛ برای بارگیری اولیه به اتصال نیاز است. |
 
----
+## گام‌های بعدی
 
-## مراحل بعدی
-
-در **[بخش ۶: گردش‌کارهای چند عاملی](part6-multi-agent-workflows.md)**، چند عامل را در یک جریان هماهنگ ترکیب می‌کنید که هر عامل نقش تخصصی دارد.
+به [بخش ۶: گردش‌کارهای چندعاملی](part6-multi-agent-workflows.md) ادامه دهید تا عامل‌های تخصصی را به یک خط لوله متصل کنید.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**سلب مسئولیت**:  
-این سند با استفاده از سرویس ترجمه هوش مصنوعی [Co-op Translator](https://github.com/Azure/co-op-translator) ترجمه شده است. در حالی که ما در تلاش برای دقت هستیم، لطفاً توجه داشته باشید که ترجمه‌های خودکار ممکن است شامل خطاها یا نادرستی‌هایی باشند. سند اصلی به زبان بومی خود باید به عنوان منبع معتبر در نظر گرفته شود. برای اطلاعات حیاتی، ترجمه حرفه‌ای انسانی توصیه می‌شود. ما مسئول هیچ گونه سوء تفاهم یا تفسیر نادرستی که ناشی از استفاده از این ترجمه باشد، نیستیم.
+**سلب مسئولیت**:
+این سند با استفاده از سرویس ترجمه هوش مصنوعی [Co-op Translator](https://github.com/Azure/co-op-translator) ترجمه شده است. در حالی که ما در تلاش برای دقت هستیم، لطفاً توجه داشته باشید که ترجمه‌های خودکار ممکن است شامل خطاها یا نادرستی‌هایی باشند. سند اصلی به زبان مادری خود باید به عنوان منبع معتبر در نظر گرفته شود. برای اطلاعات حیاتی، ترجمه حرفه‌ای انسانی توصیه می‌شود. ما در قبال هرگونه سوء تفاهم یا برداشت نادرست ناشی از استفاده از این ترجمه مسئولیتی نداریم.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->
