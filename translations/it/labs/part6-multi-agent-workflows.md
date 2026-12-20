@@ -2,310 +2,223 @@
 
 # Parte 6: Flussi di lavoro multi-agente
 
-> **Obiettivo:** Combinare più agenti specializzati in pipeline coordinate che dividono compiti complessi tra agenti che collaborano - tutti in esecuzione locale con Foundry Local.
+> **Obiettivo:** Collega agenti specializzati in un flusso di lavoro locale e sequenziale e scopri come vengono passate le informazioni.
 
-## Perché Multi-Agente?
+## Perché usare più agenti?
 
-Un singolo agente può gestire molte attività, ma i flussi di lavoro complessi beneficiano della **Specializzazione**. Invece che un agente tenti di ricercare, scrivere e correggere simultaneamente, si suddivide il lavoro in ruoli focalizzati:
+Nella Parte 5 hai assegnato un ruolo a un agente. Un flusso di lavoro multi-agente suddivide un'attività più ampia in ruoli più piccoli: per esempio, un agente propone appunti, un altro scrive una bozza e un terzo la revisiona.
 
-![Multi-Agent Workflow](../../../translated_images/it/part6-multi-agent-flow.8814fb729ce55c93.webp)
+Questa separazione rende ogni passaggio più facile da esaminare, ma non rende automaticamente accurati i risultati. Ogni agente può ripetere o introdurre errori, quindi verifica le affermazioni importanti consultando fonti affidabili.
 
-| Pattern | Descrizione |
+![Flusso di lavoro multi-agente](../../../translated_images/it/part6-multi-agent-flow.8814fb729ce55c93.webp)
+
+| Modello | Descrizione |
 |---------|-------------|
-| **Sequenziale** | L'output dell'Agente A alimenta l'Agente B → Agente C |
-| **Loop di feedback** | Un agente valutatore può restituire il lavoro per una revisione |
-| **Contesto condiviso** | Tutti gli agenti usano lo stesso modello/endpoint, ma istruzioni diverse |
-| **Output tipizzato** | Gli agenti producono risultati strutturati (JSON) per passaggi affidabili |
+| Sequenziale | L'output di un passaggio diventa l'input del successivo. |
+| Ciclo di feedback | Il feedback di un valutatore avvia una revisione, soggetta a una regola di arresto. |
+| Modello condiviso | Gli agenti usano lo stesso modello o endpoint locale, ma istruzioni diverse. Questo non condivide automaticamente le cronologie delle loro conversazioni. |
+| Passaggio strutturato | Una struttura convalidata, come un oggetto JSON, può rendere più facile elaborare gli output. |
 
 ---
 
 ## Esercizi
 
-### Esercizio 1 - Esegui la Pipeline Multi-Agente
+### Esercizio 1 - Esegui la pipeline multi-agente
 
-Il workshop include un flusso completo Ricercatore → Scrittore → Editor.
+Gli esempi usano una sequenza Ricercatore → Scrittore → Editor. Scegli un linguaggio ed esegui l'esempio completo dalla directory principale del repository. Il download iniziale del modello e del provider di esecuzione potrebbe richiedere del tempo.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Configurazione:**
-```bash
+Con Python 3.11–3.14, configura l'ambiente del workshop:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Esegui:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**Cosa succede:**
-1. **Ricercatore** riceve un argomento e restituisce fatti a punti elenco
-2. **Scrittore** prende la ricerca e redige un post sul blog (3-4 paragrafi)
-3. **Editor** rivede l’articolo per qualità e restituisce ACCETTA o REVISA
+Su macOS o Linux:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+Leggi [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py). Crea tre oggetti Agent Framework `Agent` usando un unico `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Configurazione:**
 ```bash
 cd javascript
 npm install
-```
-
-**Esegui:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**Stessa pipeline a tre fasi** - Ricercatore → Scrittore → Editor.
+Leggi [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs). Usa tre istanze del `ChatAgent`scritto a mano nell'esempio, non Microsoft Agent Framework. Le istanze condividono un client OpenAI configurato per usare il servizio locale; questo wrapper multi-agente non conserva la cronologia delle conversazioni.
+
+Usa Node.js 22 o versione successiva, come specificato nel `package.json`.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Configurazione:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Esegui:**
-```bash
 dotnet run multi
 ```
 
-**Stessa pipeline a tre fasi** - Ricercatore → Scrittore → Editor.
+Leggi [`MultiAgent.cs`](../../../csharp/MultiAgent.cs). Usa `AsAIAgent()` per creare tre agenti Agent Framework a partire da un unico client di chat OpenAI locale. Il progetto è destinato a .NET 10.
 
 </details>
 
----
+**Risultato atteso:** Il programma stampa appunti di ricerca, una bozza e un verdetto editoriale. L'esempio Python usa `phi-4-mini`; gli esempi JavaScript e C# usano `phi-3.5-mini`. L'output e la disponibilità dei modelli possono variare. Se necessario, scegli un altro alias di chat disponibile.
 
-### Esercizio 2 - Anatomia della Pipeline
+### Esercizio 2 - Segui i passaggi di consegne
 
-Studia come gli agenti sono definiti e collegati:
+Individua queste tre chiamate nel tuo esempio e segui il flusso dei dati:
 
-**1. Client modello condiviso**
+1. Il **Ricercatore** riceve l'argomento e produce appunti.
+2. Lo **Scrittore** riceve quegli appunti e prepara una bozza dell'articolo.
+3. L' **Editor** riceve sia gli appunti sia la bozza e produce un verdetto.
 
-Tutti gli agenti condividono lo stesso modello Foundry Local:
+In Python e JavaScript i passaggi di consegne usano il `.text`; C# interpola gli oggetti di risposta restituiti nel prompt successivo. Il codice chiama esplicitamente ogni agente nell'ordine previsto. Sebbene Python e C# usino agenti **Agent Framework**, nessuno di questi tre esempi crea un flusso di lavoro Agent Framework: la sequenza è gestita da codice applicativo scritto a mano.
 
-```python
-# Python - FoundryLocalClient gestisce tutto
-from agent_framework_foundry_local import FoundryLocalClient
+**Risultato atteso:** Sai identificare esattamente quale testo riceve ciascun agente. In questi esempi il Ricercatore non dispone di uno strumento di ricerca sul Web: la sua «ricerca» viene generata a partire dalle conoscenze già presenti nel modello, non da prove verificate. L'Editor può confrontare la bozza con gli appunti, ma non può stabilire autonomamente se gli appunti siano veri.
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
+> **Suggerimento:** Un verdetto di `ACCEPT` o `REVISE` qui è solo testo generato. Gli esempi lo stampano, ma non lo analizzano, non riprovano e non applicano regole di pubblicazione.
 
-```javascript
-// JavaScript - SDK OpenAI puntato a Foundry Locale
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
+### Esercizio 3 - Aggiungi un quarto agente
 
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
+Estendi una copia dell'esempio che hai scelto aggiungendo un autore di titoli dopo la chiamata all'editor. Invitalo a proporre tre titoli distinti e passagli la bozza. Usa lo stesso schema di creazione degli agenti esistenti: Python `Agent(client=client, ...)`, JavaScript `new ChatAgent({ client, modelId: model.id, ... })`o C# `chatClient.AsAIAgent(...)`.
 
-**2. istruzioni specializzate**
-
-Ogni agente ha una persona distinta:
-
-| Agente | Istruzioni (sintesi) |
-|-------|----------------------|
-| Ricercatore | "Fornisci fatti chiave, statistiche e contesto. Organizza come punti elenco." |
-| Scrittore | "Scrivi un post coinvolgente (3-4 paragrafi) dalle note di ricerca. Non inventare fatti." |
-| Editor | "Rivedi per chiarezza, grammatica e coerenza fattuale. Giudizio: ACCETTA o REVISA." |
-
-**3. Flussi di dati tra agenti**
-
-```python
-# Passo 1 - l'output del ricercatore diventa input per lo scrittore
-research_result = await researcher.run(f"Research: {topic}")
-
-# Passo 2 - l'output dello scrittore diventa input per l'editor
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# Passo 3 - l'editor rivede sia la ricerca che l'articolo
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **Insight chiave:** Ogni agente riceve il contesto cumulativo dai precedenti agenti. L’editor vede sia la ricerca originale che la bozza - questo consente di verificare la coerenza fattuale.
-
----
-
-### Esercizio 3 - Aggiungi un Quarto Agente
-
-Estendi la pipeline aggiungendo un nuovo agente. Scegline uno:
-
-| Agente | Scopo | Istruzioni |
-|-------|---------|-------------|
-| **Fact-Checker** | Verifica le affermazioni nell’articolo | `"Verifichi le affermazioni fattuali. Per ciascuna dichiara se è supportata dalle note di ricerca. Restituisci JSON con elementi verificati/non verificati."` |
-| **Headline Writer** | Crea titoli accattivanti | `"Genera 5 opzioni di titoli per l’articolo. Varia lo stile: informativo, clickbait, domanda, lista, emotivo."` |
-| **Social Media** | Crea post promozionali | `"Crea 3 post per social media promuovendo questo articolo: uno per Twitter (280 caratteri), uno per LinkedIn (tono professionale), uno per Instagram (informale con suggerimenti emoji)."` |
+Inserisci l'esempio corrispondente dopo la stampa del verdetto dell'editor, ma prima della pulizia. Questi frammenti usano le variabili già create dagli esempi; non sono programmi autonomi.
 
 <details>
-<summary><strong>🐍 Python - aggiunta di un Headline Writer</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# Dopo che l'editor accetta, genera i titoli
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+Mantieni il frammento all'interno del blocco `try` esistente, così il client rimane aperto.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - aggiunta di un Headline Writer</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# - aggiunta di un Headline Writer</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
+**Risultato atteso:** Il nuovo passaggio stampa suggerimenti per i titoli basati sulla bozza. Nella sequenza esistente, viene eseguito indipendentemente dal verdetto dell'editor. Se vuoi eseguirlo solo dopo l'approvazione, implementa e convalida esplicitamente questa decisione, invece di presumere che un verdetto testuale sia affidabile.
+
+In alternativa, potresti aggiungere un «verificatore dei fatti» che confronti le affermazioni con gli appunti forniti. Definiscilo un **verificatore di coerenza** a meno che non abbia accesso a fonti indipendenti e affidabili.
+
+### Esercizio 4 - Progetta un flusso di lavoro
+
+Scegli un ambito e descrivi gli input e gli output di ciascun ruolo prima di scrivere il codice:
+
+| Ambito | Sequenza di esempio |
+|--------|------------------|
+| Revisione del codice | Analista → Revisore → Riepilogatore |
+| Assistenza clienti | Classificatore → Addetto alle risposte → Controllore della qualità |
+| Istruzione | Creatore di quiz → Risponditore → Valutatore |
+| Analisi dei dati | Interprete → Analista → Redattore |
+
+1. Definisci tre ruoli e le relative istruzioni.
+2. Decidi quali informazioni passare a ogni passaggio e cosa fare se manca una risposta.
+3. Implementa una versione sequenziale usando l'esempio del tuo linguaggio.
+4. Facoltativamente, aggiungi un ciclo di revisione con un numero massimo di tentativi e un esito chiaro al raggiungimento del limite.
+
+**Risultato atteso:** Sai spiegare l'ordine delle chiamate, il contesto ricevuto da ciascun ruolo e quando si interrompe il flusso di lavoro. Aggiungere un ciclo di feedback è un'estensione, non una funzionalità già presente nell'esempio.
+
 ---
 
-### Esercizio 4 - Progetta il Tuo Flusso di Lavoro
-
-Progetta una pipeline multi-agente per un dominio differente. Ecco alcune idee:
-
-| Dominio | Agenti | Flusso |
-|--------|--------|--------|
-| **Revisione codice** | Analizzatore → Revisore → Sintetizzatore | Analizza struttura codice → revisiona per errori → produce rapporto riassuntivo |
-| **Supporto clienti** | Classificatore → Risponditore → QA | Classifica ticket → redigi risposta → verifica qualità |
-| **Istruzione** | Creatore quiz → Simulatore studente → Valutatore | Genera quiz → simula risposte → valuta e spiega |
-| **Analisi dati** | Interprete → Analista → Reporter | Interpreta richiesta dati → analizza pattern → scrivi rapporto |
-
-**Passi:**
-1. Definisci 3+ agenti con `istruzioni` distinte
-2. Decidi il flusso dati - cosa riceve e produce ogni agente?
-3. Implementa la pipeline usando i pattern degli Esercizi 1-3
-4. Aggiungi un loop di feedback se un agente deve valutare il lavoro di un altro
-
----
-
-## Pattern di Orchestrazione
-
-Ecco i pattern di orchestrazione che si applicano a qualsiasi sistema multi-agente (esplorati in dettaglio in [Parte 7](part7-zava-creative-writer.md)):
+## Modelli di orchestrazione
 
 ### Pipeline sequenziale
 
-![Sequential Pipeline](../../../translated_images/it/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
+![Pipeline sequenziale](../../../translated_images/it/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-Ogni agente elabora l'output del precedente. Semplice e prevedibile.
+In una pipeline sequenziale, ogni fase viene eseguita dopo quella precedente. È facile da sottoporre a debug perché puoi esaminare ogni passaggio di consegne.
 
-### Loop di Feedback
+### Ciclo di feedback
 
-![Feedback Loop](../../../translated_images/it/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
+![Ciclo di feedback](../../../translated_images/it/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-Un agente valutatore può innescare la riesecuzione di fasi precedenti. Zava Writer usa questo: l’editor può inviare feedback a ricercatore e scrittore.
+Un revisore può richiedere un altro tentativo. Implementa una decisione esplicita, un limite di tentativi e la gestione degli errori; il solo verdetto di un modello non è un meccanismo di controllo affidabile.
 
-### Contesto Condiviso
+### Contesto condiviso
 
-![Shared Context](../../../translated_images/it/part6-shared-context.63704188ab4995e4.webp)
+![Contesto condiviso](../../../translated_images/it/part6-shared-context.63704188ab4995e4.webp)
 
-Tutti gli agenti condividono un unico `foundry_config` quindi usano lo stesso modello e endpoint.
+Un client o modello condiviso evita di ripetere la configurazione, ma non condivide di per sé la cronologia delle conversazioni. Negli esempi, gli appunti e la bozza vengono passati esplicitamente nei prompt. Per pipeline più ampie, [l'orchestrazione sequenziale di Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) offre strumenti per creare flussi di lavoro; i passaggi di consegne delle conversazioni sono diversi da quelli di questi prompt scritti a mano, quindi consulta la guida invece di presumere che il comportamento sia identico.
 
 ---
 
-## Punti chiave
+## Concetti chiave
 
 | Concetto | Cosa hai imparato |
-|---------|------------------|
-| Specializzazione agente | Ogni agente fa bene un compito con istruzioni mirate |
-| Passaggio dati | L’output di un agente diventa input per il successivo |
-| Loop di feedback | Un valutatore può innescare ritentativi per qualità superiore |
-| Output strutturato | Risposte in formato JSON permettono comunicazione affidabile tra agenti |
-| Orchestrazione | Un coordinatore gestisce la sequenza e la gestione degli errori |
-| Pattern di produzione | Applicati in [Parte 7: Zava Creative Writer](part7-zava-creative-writer.md) |
+|---------|-----------------|
+| Specializzazione | Le istruzioni assegnano a ogni agente un ruolo distinto. |
+| Passaggi di consegne | Il codice applicativo passa gli output selezionati ai passaggi successivi. |
+| Orchestrazione | Gli esempi chiamano gli agenti in sequenza; non usano un generatore di flussi di lavoro di un framework. |
+| Verifica | La ricerca generata e i verdetti editoriali richiedono verifiche indipendenti. |
+| Feedback | I nuovi tentativi e le condizioni di arresto devono essere implementati esplicitamente. |
 
----
+## Risorse
 
-## Passi successivi
+- [Integrazione di Foundry Local per Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [Integrazione OpenAI per Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [Orchestrazione sequenziale](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
 
-Continua con [Parte 7: Zava Creative Writer - Applicazione Capstone](part7-zava-creative-writer.md) per esplorare un’app multi-agente in stile produzione con 4 agenti specializzati, output streaming, ricerca prodotto e loop di feedback - disponibile in Python, JavaScript e C#.
+## Prossimi passi
+
+Continua con [Parte 7: Zava Creative Writer](part7-zava-creative-writer.md) per esplorare un'applicazione multi-agente più ampia.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
 **Disclaimer**:
-Questo documento è stato tradotto utilizzando il servizio di traduzione AI [Co-op Translator](https://github.com/Azure/co-op-translator). Pur impegnandoci per l'accuratezza, si prega di notare che le traduzioni automatizzate possono contenere errori o imprecisioni. Il documento originale nella sua lingua nativa deve essere considerato la fonte autorevole. Per informazioni critiche, si raccomanda una traduzione professionale umana. Non siamo responsabili per eventuali fraintendimenti o interpretazioni errate derivanti dall'uso di questa traduzione.
+Questo documento è stato tradotto utilizzando il servizio di traduzione AI [Co-op Translator](https://github.com/Azure/co-op-translator). Sebbene ci impegniamo per garantire la precisione, si prega di notare che le traduzioni automatizzate possono contenere errori o imprecisioni. Il documento originale nella sua lingua nativa deve essere considerato la fonte autorevole. Per informazioni critiche, si raccomanda una traduzione professionale effettuata da un essere umano. Non siamo responsabili per eventuali malintesi o interpretazioni errate derivanti dall’uso di questa traduzione.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->
