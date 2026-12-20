@@ -2,287 +2,197 @@
 
 # Partie 6 : Flux de travail multi-agents
 
-> **Objectif :** Combiner plusieurs agents spécialisés en pipelines coordonnées qui divisent des tâches complexes entre agents collaboratifs - tous fonctionnant localement avec Foundry Local.
+> **Objectif:** Relier des agents spécialisés dans un flux de travail local et séquentiel, et comprendre comment les informations passent de l’un à l’autre.
 
-## Pourquoi Multi-Agent ?
+## Pourquoi utiliser plusieurs agents ?
 
-Un seul agent peut gérer de nombreuses tâches, mais les flux de travail complexes bénéficient de la **Spécialisation**. Au lieu qu'un agent tente de rechercher, écrire et éditer simultanément, on divise le travail en rôles ciblés :
+Dans la partie 5, vous avez attribué un rôle à un agent. Un flux de travail multi-agents divise une tâche plus vaste en rôles plus restreints : par exemple, un agent propose des notes, un autre rédige un brouillon et un troisième le relit.
+
+Cette séparation facilite l’examen de chaque étape, mais ne garantit pas l’exactitude des résultats. Chaque agent peut répéter ou introduire des erreurs ; vérifiez donc les affirmations importantes à l’aide de sources fiables.
 
 ![Flux de travail multi-agents](../../../translated_images/fr/part6-multi-agent-flow.8814fb729ce55c93.webp)
 
 | Modèle | Description |
 |---------|-------------|
-| **Séquentiel** | La sortie de l’Agent A alimente l’Agent B → Agent C |
-| **Boucle de rétroaction** | Un agent évaluateur peut renvoyer le travail pour révision |
-| **Contexte partagé** | Tous les agents utilisent le même modèle/endpoint, mais des instructions différentes |
-| **Sortie typée** | Les agents produisent des résultats structurés (JSON) pour des remises fiables |
+| Séquentiel | La sortie d’une étape devient l’entrée de la suivante. |
+| Boucle de rétroaction | Les commentaires d’un évaluateur déclenchent une révision, sous réserve d’une règle d’arrêt. |
+| Modèle partagé | Les agents utilisent le même modèle ou point de terminaison local, mais des instructions différentes. Cela ne partage pas automatiquement leur historique de conversation. |
+| Transmission structurée | Une structure validée, comme un objet JSON, peut faciliter le traitement des sorties. |
 
 ---
 
 ## Exercices
 
-### Exercice 1 - Exécuter le pipeline multi-agent
+### Exercice 1 - Exécuter le pipeline multi-agents
 
-L’atelier inclut un flux complet Chercheur → Rédacteur → Éditeur.
+Les exemples utilisent une séquence Chercheur → Rédacteur → Éditeur. Choisissez un langage et exécutez l’exemple complet depuis la racine du dépôt. Le téléchargement initial des modèles et des fournisseurs d’exécution peut prendre du temps.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Configuration :**
-```bash
+Avec Python 3.11–3.14, configurez l’environnement de l’atelier :
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell) :
-venv\Scripts\Activate.ps1
-# macOS :
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Exécution :**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**Ce qui se passe :**
-1. **Chercheur** reçoit un sujet et retourne des faits sous forme de points clés
-2. **Rédacteur** prend la recherche et rédige un article de blog (3-4 paragraphes)
-3. **Éditeur** relit l’article pour la qualité et retourne ACCEPTÉ ou À RÉVISER
+Sur macOS ou Linux :
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+Consultez [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py). Il crée trois objets Agent Framework `Agent` à l’aide d’un seul `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Configuration :**
 ```bash
 cd javascript
 npm install
-```
-
-**Exécution :**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**Même pipeline en trois étapes** - Chercheur → Rédacteur → Éditeur.
+Consultez [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs). Il utilise trois instances de l’exemple, implémentées manuellement, de `ChatAgent`, et non Microsoft Agent Framework. Les instances partagent un client OpenAI configuré pour utiliser le service local ; cette enveloppe multi-agents ne conserve pas l’historique des conversations.
+
+Utilisez Node.js 22 ou une version ultérieure, comme indiqué dans le `package.json`.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Configuration :**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Exécution :**
-```bash
 dotnet run multi
 ```
 
-**Même pipeline en trois étapes** - Chercheur → Rédacteur → Éditeur.
+Consultez [`MultiAgent.cs`](../../../csharp/MultiAgent.cs). Il utilise `AsAIAgent()` pour créer trois agents Agent Framework à partir d’un seul client de discussion OpenAI local. Le projet cible .NET 10.
 
 </details>
 
----
+**Résultat attendu:** Le programme affiche des notes de recherche, un brouillon et un verdict éditorial. L’exemple Python utilise `phi-4-mini`; les exemples JavaScript et C# utilisent `phi-3.5-mini`. Les sorties et la disponibilité des modèles varient. Choisissez un autre alias de modèle de discussion disponible si nécessaire.
 
-### Exercice 2 - Anatomie du pipeline
+### Exercice 2 - Suivre les transmissions
 
-Étudiez comment les agents sont définis et connectés :
+Repérez ces trois appels dans votre exemple et suivez le cheminement des données :
 
-**1. Client modèle partagé**
+1. Le **Chercheur** reçoit le sujet et produit des notes.
+2. Le **Rédacteur** reçoit ces notes et rédige un article.
+3. L’ **Éditeur** reçoit les notes et le brouillon, puis produit un verdict.
 
-Tous les agents partagent le même modèle Foundry Local :
+En Python et en JavaScript, les transmissions utilisent le résultat précédent, via son `.text`output# ; en C# utilisent Agent Framework **agents**, aucun de ces trois exemples ne construit un flux de travail Agent Framework : l’enchaînement est écrit manuellement dans le code de l’application.
 
-```python
-# Python - FoundryLocalClient gère tout
-from agent_framework_foundry_local import FoundryLocalClient
+**Résultat attendu:** Vous pouvez déterminer précisément quel texte chaque agent reçoit. Dans ces exemples, le Chercheur ne dispose d’aucun outil de recherche sur le Web : ses « recherches » sont générées à partir des connaissances préexistantes du modèle et ne constituent pas des éléments vérifiés. L’Éditeur peut comparer le brouillon aux notes, mais ne peut pas établir de manière indépendante si les notes sont exactes.
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
-
-```javascript
-// JavaScript - SDK OpenAI pointé sur Foundry Local
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
-
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
-
-**2. Instructions spécialisées**
-
-Chaque agent possède une personnalité distincte :
-
-| Agent | Instructions (résumé) |
-|-------|----------------------|
-| Chercheur | "Fournir les faits clés, statistiques et contexte. Organiser sous forme de points." |
-| Rédacteur | "Rédiger un article engageant (3-4 paragraphes) à partir des notes de recherche. Ne pas inventer de faits." |
-| Éditeur | "Vérifier la clarté, la grammaire et la cohérence factuelle. Verdict : ACCEPTÉ ou À RÉVISER." |
-
-**3. Flux de données entre agents**
-
-```python
-# Étape 1 - la sortie du chercheur devient l'entrée pour l'écrivain
-research_result = await researcher.run(f"Research: {topic}")
-
-# Étape 2 - la sortie de l'écrivain devient l'entrée pour le rédacteur
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# Étape 3 - le rédacteur examine à la fois la recherche et l'article
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **Idée clé :** Chaque agent reçoit le contexte cumulatif des agents précédents. L’éditeur voit à la fois la recherche originale et le brouillon - cela lui permet de vérifier la cohérence factuelle.
-
----
+> **Conseil:** accepté `ACCEPT` ou `REVISE` rejeté ne sont ici que du texte généré. Les exemples l’affichent, mais ne l’analysent pas, ne réessaient pas et n’appliquent aucune règle de publication.
 
 ### Exercice 3 - Ajouter un quatrième agent
 
-Étendez le pipeline en ajoutant un nouvel agent. Choisissez-en un :
+À partir d’une copie de l’exemple de votre choix, ajoutez un rédacteur de titres après l’appel à l’éditeur. Demandez-lui de proposer trois titres distincts et transmettez-lui le brouillon. Reprenez le modèle de création des agents existants : en Python `Agent(client=client, ...)`, en JavaScript `new ChatAgent({ client, modelId: model.id, ... })`, ou en C# `chatClient.AsAIAgent(...)`.
 
-| Agent | But | Instructions |
-|-------|---------|-------------|
-| **Vérificateur de faits** | Vérifier les affirmations dans l’article | `"Vous vérifiez les affirmations factuelles. Pour chaque affirmation, indiquez si elle est soutenue par les notes de recherche. Retournez un JSON avec les éléments vérifiés/non vérifiés."` |
-| **Rédacteur de titre** | Créer des titres accrocheurs | `"Générer 5 options de titres pour l’article. Varier les styles : informatif, clickbait, question, liste, émotionnel."` |
-| **Réseaux sociaux** | Créer des posts promotionnels | `"Créer 3 posts pour réseaux sociaux promouvant cet article : un pour Twitter (280 caractères), un pour LinkedIn (ton professionnel), un pour Instagram (décontracté avec suggestions d’émojis)."` |
+Insérez l’exemple correspondant après l’affichage du verdict de l’éditeur, mais avant le nettoyage. Ces extraits utilisent les variables déjà créées par les exemples ; ce ne sont pas des programmes autonomes.
 
 <details>
-<summary><strong>🐍 Python - ajout d’un Rédacteur de titre</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# Après l'acceptation par l'éditeur, générer les titres
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+Placez l’extrait dans le bloc `try` existant afin que le client reste ouvert.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - ajout d’un Rédacteur de titre</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# - ajout d’un Rédacteur de titre</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
----
+**Résultat attendu:** La nouvelle étape affiche des suggestions de titres fondées sur le brouillon. Dans la séquence existante, elle s’exécute quel que soit le verdict de l’éditeur. Pour ne l’exécuter qu’en cas d’acceptation, implémentez cette décision explicitement et validez-la, au lieu de supposer qu’un verdict textuel est fiable.
 
-### Exercice 4 - Concevez votre propre flux de travail
+Vous pourriez plutôt ajouter un « vérificateur de faits » qui compare les affirmations aux notes fournies. Décrivez-le comme un **vérificateur de cohérence** sauf s’il a accès à des sources indépendantes et fiables.
 
-Concevez un pipeline multi-agent pour un domaine différent. Voici quelques idées :
+### Exercice 4 - Concevoir un flux de travail
 
-| Domaine | Agents | Flux |
-|--------|--------|------|
-| **Revue de code** | Analyseur → Relecteur → Synthétiseur | Analyser la structure du code → réviser pour les problèmes → produire un rapport résumé |
-| **Support client** | Classificateur → Répondeur → Contrôle qualité | Classer le ticket → rédiger réponse → vérifier la qualité |
-| **Éducation** | Créateur de quiz → Simulateur d’étudiant → Correcteur | Générer quiz → simuler réponses → corriger et expliquer |
-| **Analyse de données** | Interprète → Analyste → Rapporteur | Interpréter la demande de données → analyser les tendances → rédiger un rapport |
+Choisissez un domaine et décrivez les entrées et les sorties de chaque rôle avant d’écrire du code :
 
-**Étapes :**
-1. Définir 3+ agents avec des `instructions` distinctes
-2. Décider du flux de données - ce que chaque agent reçoit et produit
-3. Implémenter le pipeline en utilisant les modèles des Exercices 1-3
-4. Ajouter une boucle de rétroaction si un agent doit évaluer le travail d’un autre
+| Domaine | Exemple de séquence |
+|--------|------------------|
+| Révision de code | Analyste → Réviseur → Résumeur |
+| Assistance à la clientèle | Classificateur → Répondant → Contrôleur qualité |
+| Éducation | Créateur de quiz → Répondant → Correcteur |
+| Analyse de données | Interpréteur → Analyste → Rapporteur |
+
+1. Définissez trois rôles et leurs instructions.
+2. Décidez quelles informations sont transmises à chaque étape et ce qui se passe si une réponse est manquante.
+3. Implémentez une version séquentielle en vous appuyant sur l’exemple de votre langage.
+4. Vous pouvez ajouter une boucle de révision avec un nombre maximal de tentatives et un résultat clairement défini lorsque cette limite est atteinte.
+
+**Résultat attendu:** Vous pouvez expliquer l’ordre des appels, le contexte reçu par chaque rôle et le moment où le flux de travail s’arrête. L’ajout d’une boucle de rétroaction est une extension, et non une fonctionnalité déjà présente dans l’exemple.
 
 ---
 
 ## Modèles d’orchestration
 
-Voici des modèles d’orchestration qui s’appliquent à tout système multi-agent (explorés en détail dans [Partie 7](part7-zava-creative-writer.md)) :
-
 ### Pipeline séquentiel
 
 ![Pipeline séquentiel](../../../translated_images/fr/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-Chaque agent traite la sortie du précédent. Simple et prévisible.
+Dans un pipeline séquentiel, chaque étape s’exécute après la précédente. Le débogage est simple, car vous pouvez examiner chaque transmission.
 
 ### Boucle de rétroaction
 
 ![Boucle de rétroaction](../../../translated_images/fr/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-Un agent évaluateur peut déclencher la réexécution des étapes antérieures. L’écrivain Zava utilise cela : l’éditeur peut envoyer des retours au chercheur et au rédacteur.
+Un réviseur peut demander une nouvelle tentative. Implémentez une décision explicite, une limite de tentatives et la gestion des erreurs ; le verdict d’un modèle, à lui seul, n’est pas un mécanisme de contrôle fiable.
 
 ### Contexte partagé
 
 ![Contexte partagé](../../../translated_images/fr/part6-shared-context.63704188ab4995e4.webp)
 
-Tous les agents partagent une seule `foundry_config` afin d'utiliser le même modèle et endpoint.
+Un client ou un modèle partagé évite de répéter la configuration, mais ne partage pas en soi l’historique des conversations. Dans les exemples, les notes et le brouillon sont transmis explicitement dans les invites. Pour les pipelines plus complexes, [l’orchestration séquentielle d’Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) propose des outils de création de flux de travail ; les transmissions de conversation y diffèrent de celles de ces invites écrites manuellement. Consultez donc le guide au lieu de supposer que le comportement est identique.
 
 ---
 
@@ -290,15 +200,25 @@ Tous les agents partagent une seule `foundry_config` afin d'utiliser le même mo
 
 | Concept | Ce que vous avez appris |
 |---------|-----------------|
-| Spécialisation des agents | Chaque agent fait bien une tâche grâce à des instructions ciblées |
-| Transferts de données | La sortie d’un agent devient l’entrée du suivant |
-| Boucles de rétroaction | Un évaluateur peut déclencher des réessais pour une meilleure qualité |
-| Sortie structurée | Des réponses au format JSON permettent une communication fiable entre agents |
-| Orchestration | Un coordinateur gère la séquence du pipeline et la gestion des erreurs |
-| Modèles de production | Appliqués dans [Partie 7 : Écrivain créatif Zava](part7-zava-creative-writer.md) |
+| Spécialisation | Les instructions attribuent un rôle distinct à chaque agent. |
+| Transmissions | Le code de l’application transmet certaines sorties aux étapes suivantes. |
+| Orchestration | Les exemples appellent les agents de manière séquentielle ; ils n’utilisent pas de générateur de flux de travail de framework. |
+| Vérification | Les recherches générées et les verdicts éditoriaux nécessitent des vérifications indépendantes. |
+| Rétroaction | Les nouvelles tentatives et les conditions d’arrêt doivent être implémentées explicitement. |
+
+## Ressources
+
+- [Intégration de Foundry Local à Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [Intégration d’OpenAI à Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [Orchestration séquentielle](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
+
+## Étapes suivantes
+
+Passez à [Partie 7 : Zava Creative Writer](part7-zava-creative-writer.md) pour découvrir une application multi-agents plus complète.
 
 ---
 
-## Prochaines étapes
-
-Continuez vers la [Partie 7 : Écrivain créatif Zava - Application finale](part7-zava-creative-writer.md) pour explorer une application multi-agent de style production avec 4 agents spécialisés, sortie en streaming, recherche produit et boucles de rétroaction - disponible en Python, JavaScript et C#.
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Avertissement** :
+Ce document a été traduit à l'aide du service de traduction automatique [Co-op Translator](https://github.com/Azure/co-op-translator). Bien que nous nous efforçions d'assurer l'exactitude, veuillez noter que les traductions automatisées peuvent contenir des erreurs ou des inexactitudes. Le document original dans sa langue native doit être considéré comme la source faisant autorité. Pour les informations critiques, il est recommandé de recourir à une traduction professionnelle réalisée par un humain. Nous ne saurions être tenus responsables des malentendus ou erreurs d'interprétation découlant de l'utilisation de cette traduction.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

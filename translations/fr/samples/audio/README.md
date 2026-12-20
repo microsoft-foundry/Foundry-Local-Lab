@@ -1,28 +1,42 @@
-# Fichiers Audio d'Exemple pour la Partie 7 - Transcription Vocale Whisper
+# Fichiers audio d’exemple pour la partie 9 : transcription vocale avec Whisper
 
-Ces fichiers WAV sont générés à l'aide de `pyttsx3` (synthèse vocale Windows SAPI5) et tournent autour des **produits Zava DIY** issus de la démo Creative Writer.
+Ces fichiers WAV utilisent `pyttsx3` la synthèse vocale et sont inspirés de **produits de bricolage Zava** du démonstrateur Creative Writer. Les fichiers inclus dans le dépôt ont été générés sous Windows avec SAPI5.
 
 ## Générer les échantillons
 
-```bash
-# Depuis la racine du dépôt - nécessite le .venv avec pyttsx3 installé
-.venv\Scripts\Activate.ps1          # Windows
+Installez `pyttsx3` dans votre environnement Python, puis exécutez le générateur depuis la racine du dépôt :
+
+```powershell
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
-## Fichiers d'exemple
+```bash
+python -m pip install pyttsx3
+python samples/audio/generate_samples.py
+```
 
-| Fichier | Scénario | Durée |
-|---------|----------|-------|
-| `zava-customer-inquiry.wav` | Client posant des questions sur la **Perceuse sans fil Zava ProGrip** - couple, autonomie de la batterie, mallette de transport | ~15 sec |
-| `zava-product-review.wav` | Client évaluant la **Peinture intérieure Zava UltraSmooth** - couverture, temps de séchage, faible COV | ~22 sec |
-| `zava-support-call.wav` | Appel de support au sujet de la **Boîte à outils Zava TitanLock** - clés de remplacement, doublures supplémentaires pour tiroirs | ~20 sec |
-| `zava-project-planning.wav` | Bricoleur planifiant une terrasse extérieure avec **les lames composites Zava EcoBoard** & les lumières BrightBeam | ~25 sec |
-| `zava-workshop-setup.wav` | Présentation complète d'un atelier utilisant **les cinq produits Zava** | ~32 sec |
-| `zava-full-project-walkthrough.wav` | Visite prolongée de la rénovation de garage utilisant **tous les produits Zava** (pour test audio longue durée, voir [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | ~4 min |
+Le générateur ignore les fichiers existants non vides. Pour régénérer un échantillon, déplacez ou supprimez d’abord le fichier WAV précis que vous souhaitez remplacer. Les nouveaux fichiers WAV sont ignorés par Git ; les six échantillons déjà suivis restent suivis.
 
-## Notes
+## Fichiers d’exemple
 
-- Les fichiers WAV sont **committés** dans le dépôt (listés dans `. Pour créer de nouveaux fichiers .wav, exécutez le script ci-dessus pour régénérer de nouveaux scripts ou modifiez-le pour créer de nouveaux scripts.
-- Le script utilise la voix **Microsoft David** (anglais US) à 160 mots par minute pour des résultats de transcription clairs.
-- Tous les scénarios font référence aux produits dans [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
+| Fichier | Scénario | Durée du fichier inclus dans le dépôt |
+|------|----------|----------|
+| `zava-customer-inquiry.wav` | Client qui se renseigne sur la **perceuse sans fil Zava ProGrip** - couple, autonomie de la batterie, mallette de transport | 23,4 s |
+| `zava-product-review.wav` | Client qui donne son avis sur la **peinture d’intérieur Zava UltraSmooth** - pouvoir couvrant, temps de séchage, faibles émissions de COV | 34,9 s |
+| `zava-support-call.wav` | Appel au service d’assistance au sujet du **coffre à outils Zava TitanLock** - clés de rechange, tapis de tiroir supplémentaires | 30,6 s |
+| `zava-project-planning.wav` | Bricoleur qui prévoit de construire une terrasse dans son jardin avec le **revêtement de terrasse composite Zava EcoBoard** et les luminaires BrightBeam | 38,3 s |
+| `zava-workshop-setup.wav` | Visite guidée d’un atelier complet utilisant les **cinq produits Zava** | 48,9 s |
+| `zava-full-project-walkthrough.wav` | Visite guidée détaillée de la rénovation d’un garage utilisant **tous les produits Zava** (pour tester l’audio long, consultez [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | 251,8 s |
+
+## Remarques
+
+- Le script privilégie une voix installée en anglais américain ou la voix David ; si aucune des deux n’est disponible, il utilise la première voix installée ou celle par défaut du moteur. Il règle le débit de parole à 160 mots par minute. La durée générée et la voix dépendent de la plateforme et des voix installées.
+- Tous les scénarios font référence à des produits issus de [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Avertissement** :
+Ce document a été traduit à l'aide du service de traduction automatique [Co-op Translator](https://github.com/Azure/co-op-translator). Bien que nous nous efforçions d'assurer l'exactitude, veuillez noter que les traductions automatisées peuvent contenir des erreurs ou des inexactitudes. Le document original dans sa langue native doit être considéré comme la source faisant autorité. Pour les informations critiques, il est recommandé de recourir à une traduction professionnelle réalisée par un humain. Nous ne saurions être tenus responsables des malentendus ou erreurs d'interprétation découlant de l'utilisation de cette traduction.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

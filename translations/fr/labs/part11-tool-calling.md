@@ -1,69 +1,61 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Partie 11 : Appel d’outils avec des modèles locaux
+# Partie 11 : Appel d’outils avec des modèles locaux
 
-> **Objectif :** Permettre à votre modèle local d’appeler des fonctions externes (outils) pour qu’il puisse récupérer des données en temps réel, effectuer des calculs ou interagir avec des API — le tout en s’exécutant en privé sur votre appareil.
+> **Objectif:** Permettre à votre modèle local d’appeler des fonctions externes (outils) afin qu’il puisse récupérer des données en temps réel, effectuer des calculs ou interagir avec des API — le tout en privé sur votre appareil.
 
-## Qu’est-ce que l’appel d’outils ?
+## Qu’est-ce que l’appel d’outils ?
 
-L’appel d’outils (également appelé **appel de fonction**) permet à un modèle de langage de demander l’exécution de fonctions que vous définissez. Au lieu de deviner une réponse, le modèle reconnaît quand un outil serait utile et renvoie une requête structurée à votre code pour exécution. Votre application exécute la fonction, renvoie le résultat, et le modèle intègre cette information dans sa réponse finale.
+L’appel d’outils (également appelé **appel de fonction**) permet à un modèle de langage de demander l’exécution des fonctions que vous définissez. Au lieu de deviner une réponse, le modèle reconnaît quand un outil serait utile et renvoie une demande structurée à exécuter par votre code. Votre application exécute la fonction, renvoie le résultat et le modèle intègre ces informations à sa réponse finale.
 
-![Tool-calling flow](../../../images/tool-calling-flow.svg)
+![Flux d’appel d’outils](../../../images/tool-calling-flow.svg)
 
-Ce schéma est essentiel pour construire des agents capables de :
+Ce modèle est essentiel pour créer des agents capables de :
 
-- **Rechercher des données en direct** (météo, cours boursiers, requêtes en base de données)
+- **Rechercher des données en temps réel** (météo, cours des actions, requêtes de base de données)
 - **Effectuer des calculs précis** (mathématiques, conversions d’unités)
-- **Prendre des actions** (envoyer des emails, créer des tickets, mettre à jour des enregistrements)
+- **Effectuer des actions** (envoyer des e-mails, créer des tickets, mettre à jour des enregistrements)
 - **Accéder à des systèmes privés** (API internes, systèmes de fichiers)
 
 ---
 
 ## Comment fonctionne l’appel d’outils
 
-Le processus d’appel d’outils comporte quatre étapes :
+Le flux d’appel d’outils comporte quatre étapes :
 
 | Étape | Ce qui se passe |
-|-------|-----------------|
+|-------|-------------|
 | **1. Définir les outils** | Vous décrivez les fonctions disponibles à l’aide de JSON Schema — nom, description et paramètres |
-| **2. Décision du modèle** | Le modèle reçoit votre message plus les définitions des outils. S’il juge qu’un outil est utile, il renvoie une réponse `tool_calls` au lieu d’une réponse textuelle |
-| **3. Exécution locale** | Votre code analyse l’appel d’outil, exécute la fonction et collecte le résultat |
-| **4. Réponse finale** | Vous renvoyez le résultat à l’outil au modèle, qui produit sa réponse finale |
+| **2. Le modèle prend une décision** | Le modèle reçoit votre message ainsi que les définitions des outils. Si un outil peut être utile, il renvoie une `tool_calls` réponse au lieu d’une réponse textuelle |
+| **3. Exécuter localement** | Votre code analyse l’appel d’outil, exécute la fonction et recueille le résultat |
+| **4. Réponse finale** | Vous renvoyez le résultat de l’outil au modèle, qui produit sa réponse finale |
 
-> **Point clé :** Le modèle n’exécute jamais de code. Il *demande seulement* qu’un outil soit appelé. C’est votre application qui décide d’honorer ou non cette requête — vous gardez ainsi un contrôle total.
-
----
-
-## Quels modèles supportent l’appel d’outils ?
-
-Tous les modèles ne supportent pas l’appel d’outils. Dans le catalogue actuel de Foundry Local, les modèles suivants proposent cette fonctionnalité :
-
-| Modèle | Taille | Appel d’outils |
-|--------|--------|:-------------:|
-| qwen2.5-0.5b | 822 MB | ✅ |
-| qwen2.5-1.5b | 1.8 GB | ✅ |
-| qwen2.5-7b | 6.3 GB | ✅ |
-| qwen2.5-14b | 11.3 GB | ✅ |
-| qwen2.5-coder-0.5b | 822 MB | ✅ |
-| qwen2.5-coder-1.5b | 1.8 GB | ✅ |
-| qwen2.5-coder-7b | 6.3 GB | ✅ |
-| qwen2.5-coder-14b | 11.3 GB | ✅ |
-| phi-4-mini | 4.6 GB | ✅ |
-| phi-3.5-mini | 2.6 GB | ❌ |
-| phi-4 | 10.4 GB | ❌ |
-
-> **Astuce :** Pour ce laboratoire, nous utilisons **qwen2.5-0.5b** — il est petit (822 Mo à télécharger), rapide, et a un support fiable de l’appel d’outils.
+> **Point clé:** Le modèle n’exécute jamais de code. Il se contente de *demander* l’appel d’un outil. Votre application décide de donner suite ou non à cette demande — vous gardez ainsi le contrôle total.
 
 ---
 
-## Objectifs d’apprentissage
+## Quels modèles prennent en charge l’appel d’outils ?
 
-À la fin de ce laboratoire, vous serez capable de :
+Tous les modèles ne prennent pas en charge l’appel d’outils. Le catalogue comprend des modèles tels que `qwen2.5-0.5b`, `qwen3-0.6b` et `phi-4-mini` qui annoncent cette fonctionnalité. La disponibilité, les capacités et les tailles de téléchargement peuvent varier selon la variante et évoluer au gré des mises à jour du catalogue.
 
-- Expliquer le schéma d’appel d’outils et son importance pour les agents IA
-- Définir des schémas d’outils avec le format OpenAI d’appel de fonctions
-- Gérer les conversations à tours multiples avec appel d’outils
-- Exécuter localement les appels d’outils et renvoyer les résultats au modèle
+Vérifiez le modèle que vous prévoyez d’utiliser :
+
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+Recherchez `supportsToolCalling` et examinez la variante sélectionnée avant d’exécuter un exemple. Cet atelier utilise `qwen2.5-0.5b`; même un modèle compatible peut générer un appel d’outil inattendu ou choisir de ne pas en effectuer.
+
+---
+
+## Objectifs pédagogiques
+
+À la fin de cet atelier, vous serez en mesure de :
+
+- Expliquer le modèle d’appel d’outils et son importance pour les agents d’IA
+- Définir des schémas d’outils au format d’appel de fonctions OpenAI
+- Gérer le flux de conversation d’appel d’outils à plusieurs tours
+- Exécuter des appels d’outils localement et renvoyer les résultats au modèle
 - Choisir le modèle adapté aux scénarios d’appel d’outils
 
 ---
@@ -71,10 +63,10 @@ Tous les modèles ne supportent pas l’appel d’outils. Dans le catalogue actu
 ## Prérequis
 
 | Exigence | Détails |
-|----------|---------|
-| **Foundry Local CLI** | Installé et dans votre `PATH` ([Partie 1](part1-getting-started.md)) |
-| **Foundry Local SDK** | SDK Python, JavaScript ou C# installé ([Partie 2](part2-foundry-local-sdk.md)) |
-| **Un modèle avec appel d’outils** | qwen2.5-0.5b (sera téléchargé automatiquement) |
+|-------------|---------|
+| **CLI Foundry Local** | Installée et sur votre `PATH` ([Partie 1](part1-getting-started.md)) |
+| **SDK Foundry Local** | Python, JavaScript ou C# SDK installé ([Partie 2](part2-foundry-local-sdk.md)) |
+| **Un modèle prenant en charge l’appel d’outils** | qwen2.5-0.5b (sera téléchargé automatiquement) |
 
 ---
 
@@ -82,30 +74,30 @@ Tous les modèles ne supportent pas l’appel d’outils. Dans le catalogue actu
 
 ### Exercice 1 — Comprendre le flux d’appel d’outils
 
-Avant d’écrire du code, examinez ce diagramme de séquence :
+Avant d’écrire du code, étudiez ce diagramme de séquence :
 
-![Tool-calling sequence diagram](../../../images/tool-calling-sequence.svg)
+![Diagramme de séquence d’appel d’outils](../../../images/tool-calling-sequence.svg)
 
-**Observations clés :**
+**Observations clés:**
 
-1. Vous définissez les outils à l’avance comme des objets JSON Schema
-2. La réponse du modèle contient `tool_calls` au lieu d’un contenu classique
-3. Chaque appel d’outil a un `id` unique que vous devez référencer pour renvoyer les résultats
-4. Le modèle voit tous les messages précédents *plus* les résultats des outils lorsqu’il génère la réponse finale
-5. Plusieurs appels d’outils peuvent survenir dans une seule réponse
+1. Vous définissez les outils à l’avance sous forme d’objets JSON Schema
+2. La réponse du modèle contient `tool_calls` à la place d’un contenu ordinaire
+3. Chaque appel d’outil possède un `id` unique auquel vous devez faire référence lors du renvoi des résultats
+4. Le modèle voit tous les messages précédents *ainsi que* les résultats des outils lors de la génération de la réponse finale
+5. Plusieurs appels d’outils peuvent être effectués dans une même réponse
 
-> **Discussion :** Pourquoi le modèle renvoie-t-il des appels d’outils plutôt que d’exécuter directement les fonctions ? Quels avantages en termes de sécurité cela procure-t-il ?
+> **Discussion:** Pourquoi le modèle renvoie-t-il des appels d’outils au lieu d’exécuter directement les fonctions ? Quels avantages en matière de sécurité cela procure-t-il ?
 
 ---
 
-### Exercice 2 — Définir les schémas d’outils
+### Exercice 2 — Définir des schémas d’outils
 
-Les outils sont définis avec le format standard d’appel de fonction OpenAI. Chaque outil requiert :
+Les outils sont définis au format standard d’appel de fonctions OpenAI. Chaque outil nécessite :
 
-- **`type`** : Toujours `"function"`
-- **`function.name`** : Un nom descriptif de la fonction (ex. `get_weather`)
-- **`function.description`** : Une description claire — le modèle s’en sert pour décider quand appeler l’outil
-- **`function.parameters`** : Un objet JSON Schema décrivant les arguments attendus
+- **`type`**: Toujours `"function"`
+- **`function.name`**: Un nom de fonction descriptif (par exemple `get_weather`)
+- **`function.description`**: Une description claire — le modèle s’en sert pour décider quand appeler l’outil
+- **`function.parameters`**: Un objet JSON Schema décrivant les arguments attendus
 
 ```json
 {
@@ -127,54 +119,59 @@ Les outils sont définis avec le format standard d’appel de fonction OpenAI. C
 }
 ```
 
-> **Bonnes pratiques pour les descriptions d’outils :**
-> - Soyez précis : "Obtenir la météo actuelle d’une ville donnée" est mieux que "Obtenir la météo"
-> - Décrivez clairement les paramètres : le modèle lit ces descriptions pour remplir les bonnes valeurs
-> - Marquez les paramètres obligatoires et optionnels — cela aide le modèle à savoir quoi demander
+> **Bonnes pratiques pour les descriptions d’outils:**
+> - Soyez précis : « Obtenir la météo actuelle pour une ville donnée » vaut mieux que « Obtenir la météo »
+> - Décrivez clairement les paramètres : le modèle lit ces descriptions pour renseigner les valeurs appropriées
+> - Indiquez les paramètres obligatoires et facultatifs — cela aide le modèle à décider ce qu’il doit demander
 
 ---
 
-### Exercice 3 — Exécutez les exemples d’appel d’outils
+### Exercice 3 — Exécuter les exemples d’appel d’outils
 
-Chaque exemple dans un langage définit deux outils (`get_weather` et `get_population`), envoie une question qui déclenche l’usage d’un outil, exécute l’outil localement, puis renvoie le résultat pour une réponse finale.
+Chaque exemple de langage définit deux outils (`get_weather` et `get_population`), envoie une question susceptible de déclencher l’utilisation d’un outil, exécute localement tout outil demandé, puis renvoie le résultat pour obtenir une réponse finale.
+
+Les outils d’exemple renvoient des **données simulées**: la météo est codée en dur et les valeurs de population proviennent d’une petite table de recherche. Ils ne contactent pas de service météorologique et ne récupèrent pas d’informations en direct. Un modèle peut aussi choisir de ne pas utiliser d’outil, renvoyer une réponse vide ou fournir une réponse finale inexacte ; comparez donc sa réponse au résultat affiché par l’outil. Une demande de fonction affichée comme du texte ordinaire n’est pas un appel d’outil structuré et n’est pas exécutée par les exemples.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Prérequis :**
+**Prérequis:**
 ```bash
 cd python
 python -m venv venv
 
-# Windows (PowerShell) :
+# Windows (PowerShell):
 venv\Scripts\Activate.ps1
-# macOS / Linux :
+# macOS / Linux:
 source venv/bin/activate
 
 pip install -r requirements.txt
 ```
 
-**Exécution :**
+**Exécution:**
 ```bash
 python foundry-local-tool-calling.py
 ```
 
-**Sortie attendue :**
+> **Dépannage:** Sous Windows, si la redirection de la sortie génère `UnicodeEncodeError`, exécutez `$env:PYTHONIOENCODING = "utf-8"` dans PowerShell avant de lancer l’exemple.
+
+**Résultat attendu:**
 ```
-Starting Foundry Local service...
+Initializing Foundry Local...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({'city': 'London'})
+  Tool result: {"city": "London", "temperature": "18\u00b0C", "condition": "Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Explication du code** (`python/foundry-local-tool-calling.py`) :
+**Explication du code** (`python/foundry-local-tool-calling.py`):
 
 ```python
-# Définir les outils comme une liste de schémas de fonctions
+# Define tools as a list of function schemas
 tools = [
     {
         "type": "function",
@@ -192,7 +189,7 @@ tools = [
     }
 ]
 
-# Envoyer avec les outils — le modèle peut renvoyer des appels d'outils au lieu de contenu
+# Send with tools — the model may return tool_calls instead of content
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -200,9 +197,9 @@ response = client.chat.completions.create(
     tool_choice="auto",
 )
 
-# Vérifier si le modèle souhaite appeler un outil
+# Check if the model wants to call a tool
 if response.choices[0].message.tool_calls:
-    # Exécuter l'outil et renvoyer le résultat
+    # Execute the tool and send the result back
     ...
 ```
 
@@ -211,65 +208,62 @@ if response.choices[0].message.tool_calls:
 <details>
 <summary><strong>🟨 JavaScript (Node.js)</strong></summary>
 
-**Prérequis :**
+**Prérequis:**
 ```bash
 cd javascript
 npm install
 ```
 
-**Exécution :**
+**Exécution:**
 ```bash
 node foundry-local-tool-calling.mjs
 ```
 
-**Sortie attendue :**
+**Résultat attendu:**
 ```
 Starting Foundry Local service...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Explication du code** (`javascript/foundry-local-tool-calling.mjs`) :
+**Explication du code** (`javascript/foundry-local-tool-calling.mjs`):
 
-Cet exemple utilise le `ChatClient` natif du Foundry Local SDK plutôt que le SDK OpenAI, démontrant la commodité de la méthode `createChatClient()` :
+Le SDK Foundry Local charge le modèle et démarre le service local. L’exemple transmet `model.id` sous forme de `modelId` à une fonction auxiliaire, qui utilise le SDK OpenAI pour envoyer les messages et les définitions d’outils :
 
 ```javascript
-// Obtenir un ChatClient directement à partir de l'objet modèle
-const chatClient = model.createChatClient();
-
-// Envoyer avec des outils — ChatClient gère le format compatible OpenAI
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// Vérifier les appels d'outils
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // Exécuter les outils et renvoyer les résultats
-    ...
-}
 ```
+
+Le reste de l’exemple vérifie `assistantMessage.tool_calls`, exécute chaque fonction locale demandée et renvoie les résultats au modèle. La sortie varie selon le modèle et l’exécution ; vérifiez la réponse finale par rapport au résultat de l’outil.
 
 </details>
 
 <details>
 <summary><strong>🟦 C# (.NET)</strong></summary>
 
-**Prérequis :**
+**Prérequis:**
 ```bash
 cd csharp
 dotnet restore
 ```
 
-**Exécution :**
+**Exécution:**
 ```bash
 dotnet run toolcall
 ```
 
-**Sortie attendue :**
+**Résultat attendu:**
 ```
 Starting Foundry Local service...
 Loading model: qwen2.5-0.5b...
@@ -277,14 +271,15 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18\u00B0C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Explication du code** (`csharp/ToolCalling.cs`) :
+**Explication du code** (`csharp/ToolCalling.cs`):
 
-C# utilise l’aide `ChatTool.CreateFunctionTool` pour définir les outils :
+C# utilise l’assistant `ChatTool.CreateFunctionTool` pour définir les outils :
 
 ```csharp
 ChatTool getWeatherTool = ChatTool.CreateFunctionTool(
@@ -315,11 +310,11 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 
 ---
 
-### Exercice 4 — Le flux de conversation avec appel d’outils
+### Exercice 4 — Le flux de conversation d’appel d’outils
 
-Comprendre la structure des messages est critique. Voici le flux complet, montrant le tableau `messages` à chaque étape :
+Il est essentiel de comprendre la structure des messages. Voici le flux complet, avec le tableau `messages` à chaque étape :
 
-**Étape 1 — Requête initiale :**
+**Étape 1 — Requête initiale:**
 ```json
 [
   {"role": "system", "content": "You are a helpful assistant. Use the provided tools."},
@@ -327,7 +322,7 @@ Comprendre la structure des messages est critique. Voici le flux complet, montra
 ]
 ```
 
-**Étape 2 — Le modèle répond avec `tool_calls` (pas de contenu) :**
+**Étape 2 — Le modèle répond avec tool_calls (et non du contenu):**
 ```json
 {
   "role": "assistant",
@@ -344,7 +339,7 @@ Comprendre la structure des messages est critique. Voici le flux complet, montra
 }
 ```
 
-**Étape 3 — Vous ajoutez le message de l’assistant ET le résultat de l’outil :**
+**Étape 3 — Vous ajoutez le message de l’assistant ET le résultat de l’outil:**
 ```json
 [
   {"role": "system", "content": "..."},
@@ -358,18 +353,18 @@ Comprendre la structure des messages est critique. Voici le flux complet, montra
 ]
 ```
 
-**Étape 4 — Le modèle produit la réponse finale utilisant le résultat de l’outil.**
+**Étape 4 — Le modèle produit la réponse finale à partir du résultat de l’outil.**
 
-> **Important :** Le `tool_call_id` dans le message de l’outil doit correspondre à l’`id` de l’appel d’outil. C’est ainsi que le modèle associe les résultats aux requêtes.
+> **Important:** Le `tool_call_id` dans le message de l’outil doit correspondre à celui de `id` de l’appel d’outil. C’est ainsi que le modèle associe les résultats aux demandes.
 
 ---
 
-### Exercice 5 — Appels multiples d’outils
+### Exercice 5 — Plusieurs appels d’outils
 
-Un modèle peut demander plusieurs appels d’outils dans une seule réponse. Essayez de modifier le message utilisateur pour déclencher plusieurs appels :
+Un modèle peut demander plusieurs appels d’outils dans une seule réponse. Essayez de modifier le message de l’utilisateur pour déclencher plusieurs appels :
 
 ```python
-# En Python — changer le message utilisateur :
+# In Python — change the user message:
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Use the provided tools to answer questions."},
     {"role": "user", "content": "What is the weather and population of London?"},
@@ -377,22 +372,22 @@ messages = [
 ```
 
 ```javascript
-// En JavaScript — modifier le message utilisateur :
+// In JavaScript — change the user message:
 const messages = [
   { role: "system", content: "You are a helpful assistant. Use the provided tools to answer questions." },
   { role: "user", content: "What is the weather and population of London?" },
 ];
 ```
 
-Le modèle devrait renvoyer deux `tool_calls` — un pour `get_weather` et un autre pour `get_population`. Votre code gère déjà cela car il boucle sur tous les appels d’outil.
+Le modèle peut renvoyer deux `tool_calls` — un pour `get_weather` et un pour `get_population`. L’exemple gère plusieurs appels en les parcourant dans une boucle, mais le modèle peut en choisir moins ou répondre directement.
 
-> **Essayez :** Modifiez le message utilisateur et lancez à nouveau l’exemple. Le modèle appelle-t-il les deux outils ?
+> **À vous de jouer:** Modifiez le message de l’utilisateur et relancez l’exemple. Le modèle appelle-t-il les deux outils ?
 
 ---
 
-### Exercice 6 — Ajoutez votre propre outil
+### Exercice 6 — Ajouter votre propre outil
 
-Étendez un des exemples avec un nouvel outil. Par exemple, ajoutez un outil `get_time` :
+Étendez l’un des exemples en y ajoutant un outil. Par exemple, ajoutez un outil `get_time` :
 
 1. Définissez le schéma de l’outil :
 ```json
@@ -421,61 +416,40 @@ Le modèle devrait renvoyer deux `tool_calls` — un pour `get_weather` et un au
 def execute_tool(name, arguments):
     if name == "get_time":
         city = arguments.get("city", "Unknown")
-        # Dans une application réelle, utilisez une bibliothèque de fuseau horaire
+        # In a real app, use a timezone library
         return json.dumps({"city": city, "time": "14:30 GMT"})
-    # ... outils existants ...
+    # ... existing tools ...
 ```
 
-3. Ajoutez l’outil au tableau `tools` et testez avec : "Quelle heure est-il à Tokyo ?"
+3. Ajoutez l’outil au tableau `tools` et testez avec : « Quelle heure est-il à Tokyo ? »
 
-> **Défi :** Ajoutez un outil qui réalise un calcul, par exemple `convert_temperature` convertissant Celsius en Fahrenheit. Testez avec : "Convertir 100°F en Celsius."
+> **Défi:** Ajoutez un outil qui effectue un calcul, par exemple un outil `convert_temperature` qui convertit les degrés Celsius en degrés Fahrenheit et inversement. Testez-le avec : « Convertis 100 °F en Celsius. »
 
 ---
 
-### Exercice 7 — Appel d’outils avec le ChatClient du SDK (JavaScript)
+### Exercice 7 — Comparer les clients locaux d’appel d’outils
 
-L’exemple JavaScript utilise déjà le `ChatClient` natif du SDK au lieu du SDK OpenAI. C’est une fonctionnalité pratique qui évite d’avoir à construire soi-même un client OpenAI :
+Les exemples Python et JavaScript utilisent le SDK OpenAI avec le point de terminaison REST local de Foundry Local. Le SDK Foundry Local propose également une API de session native qui ne nécessite pas de client HTTP.
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// ChatClient est créé directement à partir de l'objet modèle
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// completeChat accepte les outils comme second paramètre
-const response = await chatClient.completeChat(messages, tools);
-```
-
-Comparez cela avec l’approche Python qui utilise explicitement le SDK OpenAI :
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-Les deux schémas sont valides. Le `ChatClient` est plus pratique ; le SDK OpenAI donne accès à toute la gamme des paramètres OpenAI.
-
-> **Essayez :** Modifiez l’exemple JavaScript pour utiliser le SDK OpenAI au lieu de `ChatClient`. Vous aurez besoin de `import OpenAI from "openai"` et de construire le client avec l’endpoint issu de `manager.urls[0]`.
+Comparez la boucle de requête et de résultat d’outil de l’exemple à l’exemple JavaScript de [Utiliser l’appel d’outils avec Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local). Dans les deux approches, votre application gère la fonction demandée et renvoie son résultat au modèle.
 
 ---
 
-### Exercice 8 — Comprendre `tool_choice`
+### Exercice 8 — Comprendre tool_choice
 
-Le paramètre `tool_choice` contrôle si le modèle *doit* utiliser un outil ou peut choisir librement :
+Le paramètre `tool_choice` indique comment le modèle doit utiliser les outils :
 
 | Valeur | Comportement |
-|--------|--------------|
-| `"auto"` | Le modèle décide s’il appelle un outil (par défaut) |
-| `"none"` | Le modèle n’appellera aucun outil, même si disponibles |
-| `"required"` | Le modèle doit appeler au moins un outil |
-| `{"type": "function", "function": {"name": "get_weather"}}` | Le modèle doit appeler l’outil spécifié |
+|-------|-----------|
+| `"auto"` | Le modèle décide s’il doit appeler un outil (par défaut) |
+| `"none"` | Le modèle n’appellera aucun outil, même si des outils sont fournis |
+| `"required"` | Demander au moins un appel d’outil (au mieux) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | Demander l’outil nommé (au mieux) |
 
-Testez chaque option dans l’exemple Python :
+Essayez chaque option dans l’exemple Python :
 
 ```python
-# Forcer le modèle à appeler get_weather
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -484,35 +458,42 @@ response = client.chat.completions.create(
 )
 ```
 
-> **Remarque :** Toutes les options `tool_choice` ne sont pas forcément supportées par tous les modèles. Si un modèle ne supporte pas `"required"`, il peut ignorer cette option et se comporter comme avec `"auto"`.
+> **Remarque:** La prise en charge varie selon le modèle. Les options `"required"` et de fonction nommée sont des demandes au mieux ; vérifiez donc toujours la présence d’appels d’outils dans la réponse avant de la traiter.
 
 ---
 
 ## Pièges courants
 
 | Problème | Solution |
-|----------|----------|
-| Le modèle n’appelle jamais les outils | Assurez-vous d’utiliser un modèle avec appel d’outils (ex. qwen2.5-0.5b). Vérifiez le tableau ci-dessus. |
-| Incohérence de `tool_call_id` | Utilisez toujours l’`id` de la réponse d’appel d’outil, pas une valeur codée en dur |
-| Le modèle renvoie un JSON malformé dans `arguments` | Les petits modèles peuvent produire un JSON invalide. Entourez `JSON.parse()` d’un try/catch |
-| Le modèle appelle un outil qui n’existe pas | Ajoutez un gestionnaire par défaut dans votre fonction `execute_tool` |
-| Boucle infinie d’appel d’outils | Limitez le nombre maximal de tours (ex. 5) pour éviter les boucles sans fin |
+|---------|----------|
+| Le modèle n’appelle jamais les outils | Vérifiez que le modèle prend en charge l’appel d’outils et essayez une invite qui nécessite l’un des outils définis. |
+| `tool_call_id` non concordance | Utilisez toujours le `id` de la réponse à l’appel d’outil, et non une valeur codée en dur |
+| Le modèle renvoie un JSON mal formé dans `arguments` | Les petits modèles produisent parfois un JSON non valide. Encadrez `JSON.parse()` dans un bloc try/catch |
+| Le modèle appelle un outil inexistant | Ajoutez un gestionnaire par défaut dans votre fonction `execute_tool` function |
+| Boucle infinie d’appels d’outils | Définissez un nombre maximal de tours (par exemple 5) pour éviter les boucles incontrôlées |
 
 ---
 
 ## Points clés à retenir
 
-1. **L’appel d’outils** permet aux modèles de demander l’exécution de fonctions plutôt que de deviner des réponses
-2. Le modèle **n’exécute jamais de code** ; votre application décide ce qu’elle exécute
-3. Les outils sont définis comme des objets **JSON Schema** suivant le format OpenAI d’appel de fonction
-4. La conversation utilise un **schéma à tours multiples** : utilisateur, puis assistant (tool_calls), puis outil (résultats), puis assistant (réponse finale)
-5. Toujours utiliser un **modèle supportant l’appel d’outils** (Qwen 2.5, Phi-4-mini)
-6. Le SDK offre `createChatClient()` pour faire des requêtes d’appel d’outils sans construire un client OpenAI
+1. **L’appel d’outils** permet aux modèles de demander l’exécution d’une fonction au lieu de deviner les réponses
+2. Le modèle **n’exécute jamais de code**; votre application décide ce qui doit être exécuté
+3. Les outils sont définis sous forme d’objets **JSON Schema** conformes au format d’appel de fonctions OpenAI
+4. La conversation suit un **modèle à plusieurs tours**: utilisateur, puis assistant (tool_calls), puis outil (résultats), puis assistant (réponse finale)
+5. Vérifiez toujours que le **modèle et la variante choisis prennent en charge l’appel d’outils**.
+6. Utilisez un point de terminaison local compatible avec OpenAI ou l’API de session native du SDK pour envoyer des requêtes d’appel d’outils
 
 ---
 
-Continuez avec [Partie 12 : Construire une interface web pour le Zava Creative Writer](part12-zava-ui.md) pour ajouter une interface navigateur au pipeline multi-agents avec streaming en temps réel.
+Passez à la [Partie 12 : Créer une interface Web pour Zava Creative Writer](part12-zava-ui.md) pour ajouter une interface côté navigateur au pipeline multi-agent avec diffusion en continu en temps réel.
 
 ---
 
-[← Partie 10 : Modèles personnalisés](part10-custom-models.md) | [Partie 12 : Interface du Zava Writer →](part12-zava-ui.md)
+[← Partie 10 : Modèles personnalisés](part10-custom-models.md) | [Partie 12 : Interface de Zava Writer →](part12-zava-ui.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Avertissement** :
+Ce document a été traduit à l'aide du service de traduction automatique [Co-op Translator](https://github.com/Azure/co-op-translator). Bien que nous nous efforçions d'assurer l'exactitude, veuillez noter que les traductions automatisées peuvent contenir des erreurs ou des inexactitudes. Le document original dans sa langue native doit être considéré comme la source faisant autorité. Pour les informations critiques, il est recommandé de recourir à une traduction professionnelle réalisée par un humain. Nous ne saurions être tenus responsables des malentendus ou erreurs d'interprétation découlant de l'utilisation de cette traduction.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

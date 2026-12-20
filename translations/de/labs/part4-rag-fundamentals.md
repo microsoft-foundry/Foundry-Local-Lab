@@ -1,60 +1,60 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Teil 4: Aufbau einer RAG-Anwendung mit Foundry Local
+# Teil 4: Erstellen einer RAG-Anwendung mit Foundry Local
 
 ## Überblick
 
-Große Sprachmodelle sind mächtig, aber sie kennen nur das, was in ihren Trainingsdaten enthalten war. **Retrieval-Augmented Generation (RAG)** löst dieses Problem, indem dem Modell zur Abfragezeit relevanter Kontext bereitgestellt wird – abgerufen aus Ihren eigenen Dokumenten, Datenbanken oder Wissensbasen.
+Große Sprachmodelle sind leistungsstark, wissen aber nur, was in ihren Trainingsdaten enthalten war. **Retrieval-Augmented Generation (RAG)** löst dieses Problem, indem es dem Modell zum Abfragezeitpunkt relevanten Kontext bereitstellt – aus Ihren eigenen Dokumenten, Datenbanken oder Wissensdatenbanken.
 
-In diesem Workshop bauen Sie eine komplette RAG-Pipeline, die **vollständig auf Ihrem Gerät** läuft, mit Foundry Local. Keine Cloud-Dienste, keine Vektordatenbanken, keine Embeddings-API – nur lokale Suche und ein lokales Modell.
+In diesem Lab erstellen Sie eine vollständige RAG-Pipeline, die **vollständig auf Ihrem Gerät** mit Foundry Local ausgeführt wird. Keine Cloud-Dienste, keine Vektordatenbanken, keine Embeddings-API – nur lokale Suche und ein lokales Modell.
 
 ## Lernziele
 
-Am Ende dieses Workshops werden Sie in der Lage sein:
+Am Ende dieses Labs können Sie:
 
-- Erklären, was RAG ist und warum es für KI-Anwendungen wichtig ist
-- Eine lokale Wissensbasis aus Textdokumenten erstellen
-- Eine einfache Suchfunktion implementieren, um relevanten Kontext zu finden
-- Einen System-Prompt verfassen, der das Modell auf abgerufene Fakten stützt
-- Die vollständige Retrieve → Augment → Generate-Pipeline auf dem Gerät ausführen
-- Die Kompromisse zwischen einfacher Stichwortsuche und Vektorsuche verstehen
+- erklären, was RAG ist und warum es für KI-Anwendungen wichtig ist
+- eine lokale Wissensdatenbank aus Textdokumenten erstellen
+- eine einfache Suchfunktion implementieren, um relevanten Kontext zu finden
+- einen System-Prompt formulieren, der das Modell auf die abgerufenen Fakten stützt
+- die vollständige Retrieve-→-Augment-→-Generate-Pipeline auf dem Gerät ausführen
+- die Abwägungen zwischen einfacher Stichwortsuche und Vektorsuche nachvollziehen
 
 ---
 
 ## Voraussetzungen
 
-- Abschluss von [Teil 3: Verwendung des Foundry Local SDK mit OpenAI](part3-sdk-and-apis.md)
-- Foundry Local CLI installiert und `phi-3.5-mini` Modell heruntergeladen
+- Schließen Sie [Teil 3: Verwenden des Foundry Local SDK mit OpenAI](part3-sdk-and-apis.md)
+- Foundry Local CLI ist installiert und das `phi-3.5-mini` Modell wurde heruntergeladen
 
 ---
 
 ## Konzept: Was ist RAG?
 
-Ohne RAG kann ein LLM nur aus seinen Trainingsdaten antworten – diese können veraltet, unvollständig oder Ihre privaten Informationen nicht enthalten sein:
+Ohne RAG kann ein LLM nur auf Grundlage seiner Trainingsdaten antworten – die möglicherweise veraltet oder unvollständig sind oder Ihre privaten Informationen nicht enthalten:
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-Mit RAG **rufen Sie zuerst relevante Dokumente ab** und **erweitern** dann den Prompt mit diesem Kontext, bevor Sie eine Antwort **generieren**:
+Mit RAG **rufen Sie zunächst** relevante Dokumente ab und **ergänzen** den Prompt vor dem **Generieren** einer Antwort um diesen Kontext:
 
-![RAG Pipeline](../../../translated_images/de/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![RAG-Pipeline](../../../translated_images/de/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-Die entscheidende Erkenntnis: **Das Modell muss die Antwort nicht „wissen“; es muss nur die richtigen Dokumente lesen.**
+Die entscheidende Erkenntnis: **das Modell muss die Antwort nicht „kennen“; es muss nur die richtigen Dokumente lesen.**
 
 ---
 
-## Laborübungen
+## Lab-Übungen
 
-### Übung 1: Verstehen der Wissensbasis
+### Übung 1: Die Wissensdatenbank verstehen
 
-Öffnen Sie das RAG-Beispiel für Ihre Sprache und untersuchen Sie die Wissensbasis:
+Öffnen Sie das RAG-Beispiel für Ihre Sprache und sehen Sie sich die Wissensdatenbank an:
 
 <details>
 <summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
 
-Die Wissensbasis ist eine einfache Liste von Dictionaries mit den Feldern `title` und `content`:
+Die Wissensdatenbank ist eine einfache Liste von Dictionaries mit den Feldern `title` und `content` :
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,18 +73,18 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... mehr Einträge
+    # ... more entries
 ]
 ```
 
-Jeder Eintrag repräsentiert ein „Wissensstück“ – ein fokussiertes Informationsstück zu einem Thema.
+Jeder Eintrag steht für einen „Chunk“ an Wissen – eine konzentrierte Information zu einem Thema.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript: <code>javascript/foundry-local-rag.mjs</code></b></summary>
 
-Die Wissensbasis verwendet dieselbe Struktur als Array von Objekten:
+Die Wissensdatenbank verwendet dieselbe Struktur in Form eines Arrays von Objekten:
 
 ```javascript
 const KNOWLEDGE_BASE = [
@@ -100,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... mehr Einträge
+  // ... more entries
 ];
 ```
 
@@ -109,7 +109,7 @@ const KNOWLEDGE_BASE = [
 <details>
 <summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
 
-Die Wissensbasis verwendet eine Liste benannter Tupel:
+Die Wissensdatenbank verwendet eine Liste benannter Tupel:
 
 ```csharp
 private static readonly List<(string Title, string Content)> KnowledgeBase =
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **In einer echten Anwendung** käme die Wissensbasis aus Dateien auf der Festplatte, einer Datenbank, einem Suchindex oder einer API. Für dieses Labor verwenden wir eine In-Memory-Liste, um es einfach zu halten.
+> **In einer realen Anwendung**, stammt die Wissensdatenbank aus Dateien auf dem Datenträger, einer Datenbank, einem Suchindex oder einer API. In diesem Lab verwenden wir der Einfachheit halber eine Liste im Arbeitsspeicher.
 
 ---
 
-### Übung 2: Verstehen der Suchfunktion
+### Übung 2: Die Abruffunktion verstehen
 
-Der Retrieval-Schritt findet die relevantesten Wissensstücke für eine Benutzerfrage. Dieses Beispiel verwendet **Stichwortüberlappung** – es wird gezählt, wie viele Wörter der Anfrage auch in jedem Wissensstück auftauchen:
+Beim Abrufschritt werden die relevantesten Chunks für die Frage eines Benutzers gefunden. Dieses Beispiel verwendet **Stichwortüberschneidungen** – es wird gezählt, wie viele Wörter der Anfrage auch in jedem Chunk vorkommen:
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -201,19 +201,19 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 
 </details>
 
-**Funktionsweise:**
-1. Die Anfrage wird in einzelne Wörter aufgeteilt
-2. Für jedes Wissensstück wird gezählt, wie viele Wörter aus der Anfrage darin vorkommen
-3. Sortiert nach Überlappungswert (höchster zuerst)
-4. Die top-k relevantesten Wissensstücke werden zurückgegeben
+**So funktioniert es:**
+1. Die Anfrage in einzelne Wörter aufteilen
+2. Für jeden Wissens-Chunk zählen, wie viele Wörter der Anfrage darin vorkommen
+3. Nach dem Überschneidungswert sortieren (höchster zuerst)
+4. Die relevantesten Top-k-Chunks zurückgeben
 
-> **Komfort/Komplexität:** Stichwortüberlappung ist einfach, aber eingeschränkt; Synonyme oder Bedeutung werden nicht erkannt. Produktions-RAG-Systeme verwenden typischerweise **Embedding-Vektoren** und eine **Vektordatenbank** für semantische Suche. Stichwortüberlappung ist aber ein guter Startpunkt und erfordert keine zusätzlichen Abhängigkeiten.
+> **Abwägung:** Stichwortüberschneidungen sind einfach, aber begrenzt; Synonyme oder Bedeutungen werden nicht erkannt. In produktiven RAG-Systemen werden typischerweise **Embedding-Vektoren** und eine **Vektordatenbank** für die semantische Suche verwendet. Stichwortüberschneidungen sind jedoch ein guter Einstieg und erfordern keine zusätzlichen Abhängigkeiten.
 
 ---
 
-### Übung 3: Verstehen des erweiterten Prompts
+### Übung 3: Den erweiterten Prompt verstehen
 
-Der abgerufene Kontext wird vor dem Senden an das Modell in den **System-Prompt** eingefügt:
+Der abgerufene Kontext wird in den **System-Prompt** eingefügt, bevor er an das Modell gesendet wird:
 
 ```python
 system_prompt = (
@@ -225,15 +225,15 @@ system_prompt = (
 ```
 
 Wichtige Designentscheidungen:
-- **„AUSSCHLIEßLICH die bereitgestellten Informationen“** – verhindert, dass das Modell Fakten erfindet, die nicht im Kontext stehen
-- **„Wenn der Kontext nicht genügend Informationen enthält, sage das“** – fördert ehrliche „Ich weiß nicht“-Antworten
-- Der Kontext wird in die Systemnachricht gesetzt, sodass alle Antworten davon geprägt sind
+- **"NUR die bereitgestellten Informationen"** – verhindert, dass das Modell Fakten erfindet, die nicht im Kontext stehen
+- **"Wenn der Kontext nicht genügend Informationen enthält, soll dies gesagt werden"** – fördert ehrliche Antworten im Sinne von „Ich weiß es nicht“
+- Der Kontext wird in die Systemnachricht eingefügt, damit er alle Antworten beeinflusst
 
 ---
 
-### Übung 4: Ausführen der RAG-Pipeline
+### Übung 4: Die RAG-Pipeline ausführen
 
-Führen Sie das komplette Beispiel aus:
+Führen Sie das vollständige Beispiel aus:
 
 **Python:**
 ```bash
@@ -253,10 +253,10 @@ cd csharp
 dotnet run rag
 ```
 
-Es sollten drei Dinge ausgegeben werden:
-1. **Die gestellte Frage**
-2. **Der abgerufene Kontext** – die Wissensstücke, die aus der Wissensbasis ausgewählt wurden
-3. **Die Antwort** – vom Modell ausschließlich basierend auf diesem Kontext generiert
+Sie sollten drei ausgegebene Elemente sehen:
+1. **Die gestellte** Frage
+2. **Den abgerufenen Kontext** – die aus der Wissensdatenbank ausgewählten Chunks
+3. **Die Antwort** – vom Modell ausschließlich auf Grundlage dieses Kontexts generiert
 
 Beispielausgabe:
 ```
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-Beachten Sie, wie die Modellantwort **im abgerufenen Kontext verankert** ist – es werden nur Fakten aus den Wissensbasisdokumenten genannt.
+Beachten Sie, wie die Antwort des Modells **im Kontext verankert** ist – sie enthält nur Fakten aus den Dokumenten der Wissensdatenbank.
 
 ---
 
-### Übung 5: Experimentieren und Erweitern
+### Übung 5: Experimentieren und erweitern
 
-Probieren Sie diese Änderungen, um Ihr Verständnis zu vertiefen:
+Probieren Sie diese Änderungen aus, um Ihr Verständnis zu vertiefen:
 
-1. **Ändern Sie die Frage** – stellen Sie eine Frage, die in der Wissensbasis IST, und eine, die NICHT drin ist:
+1. **Ändern Sie die Frage** – fragen Sie nach etwas, das in der Wissensdatenbank enthalten ist, und nach etwas, das NICHT darin enthalten ist:
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← Im Kontext
-   question = "How much does Foundry Local cost?"                       # ← Nicht im Kontext
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Sagt das Modell korrekt „Ich weiß es nicht“, wenn die Antwort nicht im Kontext steht?
+   Sagt das Modell korrekt „Ich weiß es nicht“, wenn die Antwort nicht im Kontext enthalten ist?
 
-2. **Fügen Sie ein neues Wissensstück hinzu** – ergänzen Sie `KNOWLEDGE_BASE` um einen neuen Eintrag:
+2. **Fügen Sie einen neuen Wissens-Chunk hinzu** – hängen Sie einen neuen Eintrag an `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Stellen Sie die Preisfrage erneut.
+   Fragen Sie nun erneut nach dem Preis.
 
-3. **Ändern Sie `top_k`** – rufen Sie mehr oder weniger Wissensstücke ab:
+3. **Ändern Sie `top_k`** – rufen Sie mehr oder weniger Chunks ab:
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Mehr Kontext
-   context_chunks = retrieve(question, top_k=1)  # Weniger Kontext
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
-   Wie beeinflusst die Kontextmenge die Antwortqualität?
+   Wie wirkt sich die Menge des Kontexts auf die Antwortqualität aus?
 
-4. **Entfernen Sie die Grounding-Anweisung** – ändern Sie den System-Prompt zu „Du bist ein hilfreicher Assistent.“ und prüfen Sie, ob das Modell anfängt Fakten zu erfinden.
+4. **Entfernen Sie die Anweisung zur Verankerung** – ändern Sie den System-Prompt einfach in „Du bist ein hilfreicher Assistent.“ und beobachten Sie, ob das Modell beginnt, Fakten zu erfinden.
 
 ---
 
-## Deep Dive: Optimierung von RAG für die Geräte-Performance
+## Vertiefung: RAG für die Leistung auf dem Gerät optimieren
 
-RAG auf dem Gerät auszuführen bringt Einschränkungen mit sich, die Sie in der Cloud nicht haben: begrenzter RAM, keine dedizierte GPU (CPU/NPU-Ausführung) und kleines Kontextfenster des Modells. Die folgenden Designentscheidungen adressieren diese Einschränkungen direkt und basieren auf Mustern von Produktions-RAG-Anwendungen lokal mit Foundry Local gebaut.
+Die Ausführung von RAG auf dem Gerät bringt Einschränkungen mit sich, die es in der Cloud nicht gibt: begrenzter Arbeitsspeicher, keine dedizierte GPU (CPU/NPU-Ausführung)und ein kleines Kontextfenster des Modells. Die folgenden Designentscheidungen berücksichtigen diese Einschränkungen direkt und beruhen auf Mustern aus produktionsnahen lokalen RAG-Anwendungen mit Foundry Local.
 
-### Chunking-Strategie: Fixed-Size Sliding Window
+### Chunking-Strategie: Schiebefenster mit fester Größe
 
-Chunking – also wie Dokumente in Teile zerlegt werden – ist eine der einflussreichsten Entscheidungen in jedem RAG-System. Für Geräteszenarien ist ein **festes Fenster mit Überlappung** der empfohlene Ausgangspunkt:
+Chunking – also das Aufteilen von Dokumenten in Abschnitte – ist eine der folgenreichsten Entscheidungen in jedem RAG-System. Für Szenarien auf dem Gerät ist ein **Schiebefenster mit fester Größe und Überlappung** der empfohlene Ausgangspunkt:
 
 | Parameter | Empfohlener Wert | Warum |
-|-----------|------------------|-------|
-| **Chunk-Größe** | ~200 Tokens | Hält den abgerufenen Kontext kompakt, lässt Platz im Phi-3.5 Mini-Kontextfenster für Systemprompt, Gesprächsverlauf und generierte Ausgabe |
-| **Überlappung** | ~25 Tokens (12,5%) | Verhindert Informationsverlust an Chunk-Grenzen – wichtig bei Prozeduren und Schritt-für-Schritt-Anleitungen |
-| **Tokenisierung** | Whitespace-Split | Keine Abhängigkeiten, keine Tokenizer-Bibliothek nötig. Das gesamte Rechenbudget bleibt beim LLM |
+|-----------|------------------|-----|
+| **Chunk-Größe** | ~200 Tokens | Hält den abgerufenen Kontext kompakt und lässt im Kontextfenster von Phi-3.5 Mini Platz für den System-Prompt, den Gesprächsverlauf und die generierte Ausgabe |
+| **Überlappung** | ~25 Tokens (12.5%) | Verhindert Informationsverlust an Chunk-Grenzen – wichtig bei Abläufen und Schritt-für-Schritt-Anleitungen |
+| **Tokenisierung** | Aufteilung anhand von Leerzeichen | Keine Abhängigkeiten, keine Tokenizer-Bibliothek erforderlich. Das gesamte Rechenbudget bleibt dem LLM vorbehalten |
 
-Die Überlappung funktioniert wie ein gleitendes Fenster: Jeder neue Chunk startet 25 Tokens vor dem Ende des vorherigen, sodass Sätze, die über Chunk-Grenzen gehen, in beiden Chunks erscheinen.
+Die Überlappung funktioniert wie ein Schiebefenster: Jeder neue Chunk beginnt 25 Tokens vor dem Ende des vorherigen, sodass Sätze, die Chunk-Grenzen überschreiten, in beiden Chunks vorkommen.
 
-> **Warum nicht andere Strategien?**
-> - **Satz-basiertes Splitten** erzeugt unvorhersehbare Chunk-Größen; manche Sicherheitsanweisungen sind einzelne, lange Sätze, die schlecht splitten
-> - **Abschnittsorientiertes Splitten** (an `##` Überschriften) erzeugt sehr unterschiedliche Chunk-Größen – manche zu klein, andere zu groß für das Kontextfenster des Modells
-> - **Semantisches Chunking** (embedding-basierte Themenerkennung) liefert die beste Suchqualität, benötigt aber ein zweites Modell im Speicher neben Phi-3.5 Mini – riskant auf Hardware mit 8-16 GB gemeinsamem Speicher
+> **Warum nicht andere Strategien??**
+> - **Aufteilung nach Sätzen** führt zu unvorhersehbaren Chunk-Größen; manche Sicherheitsverfahren bestehen aus einem einzigen langen Satz, der sich nicht gut aufteilen lässt
+> - **Aufteilung nach Abschnitten** (anhand von `##` Überschriften) erzeugt stark unterschiedliche Chunk-Größen – manche sind zu klein, andere zu groß für das Kontextfenster des Modells
+> - **Semantisches Chunking** (themenbasierte Erkennung anhand von Embeddings) liefert die beste Abrufqualität, erfordert aber neben Phi-3.5 Mini ein zweites Modell im Arbeitsspeicher – riskant bei Hardware mit 8–16 GB gemeinsam genutztem Speicher
 
-### Verbesserte Suche: TF-IDF Vektoren
+### Nächster Schritt beim Abruf: TF-IDF-Vektoren
 
-Der Stichwortüberlappungsansatz aus diesem Labor funktioniert, aber wenn Sie bessere Suche wollen, ohne ein Embedding-Modell hinzuzufügen, ist **TF-IDF (Term Frequency-Inverse Document Frequency)** ein exzellenter Mittelweg:
+Der Ansatz mit Stichwortüberschneidungen in diesem Lab funktioniert, aber wenn Sie bessere Suchergebnisse erzielen möchten, ohne ein Embedding-Modell hinzuzufügen, ist **TF-IDF (Term Frequency-Inverse Document Frequency)** ein hervorragender Mittelweg:
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,105 +343,112 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-TF-IDF wandelt jeden Chunk in einen numerischen Vektor um, basierend darauf, wie wichtig jedes Wort innerhalb dieses Chunks *relativ zu allen Chunks* ist. Zur Abfragezeit wird die Frage auf dieselbe Weise vektorisiert und per Kosinusähnlichkeit verglichen. Sie können das mit SQLite und reinem JavaScript/Python implementieren – keine Vektor-Datenbank, keine Embeddings-API.
+TF-IDF wandelt jeden Chunk in einen numerischen Vektor um, der darauf basiert, wie wichtig jedes Wort innerhalb dieses Chunks ist *im Verhältnis zu allen Chunks*. Zur Abfragezeit wird die Frage auf dieselbe Weise in einen Vektor umgewandelt und mithilfe der Kosinusähnlichkeit verglichen. Dies lässt sich mit SQLite und reinem JavaScript/Python implementieren – ohne Vektordatenbank und ohne Embedding-API.
 
-> **Performance:** TF-IDF Kosinusähnlichkeit über feste Chunk-Größen erreicht typischerweise **~1ms Retrieval**, verglichen mit ~100-500ms, wenn ein Embedding-Modell jede Anfrage kodiert. Über 20 Dokumente können in weniger als einer Sekunde gechunkt und indexiert werden.
+> **Leistung:** Die Kosinusähnlichkeit von TF-IDF über Chunks fester Größe ermöglicht typischerweise einen **~Abruf in 1 ms**, im Vergleich zu ~100–500 ms, wenn ein Embedding-Modell jede Anfrage codiert. Alle mehr als 20 Dokumente lassen sich in weniger als einer Sekunde in Chunks aufteilen und indizieren.
 
-### Edge/Compact-Modus für Geräte mit eingeschränkten Ressourcen
+### Edge/Kompaktmodus für ressourcenbeschränkte Geräte
 
-Beim Betrieb auf sehr eingeschränkter Hardware (ältere Laptops, Tablets, Feldgeräte) können Sie den Ressourcenverbrauch senken, indem Sie drei Regler verkleinern:
+Bei der Ausführung auf stark eingeschränkter Hardware (ältere Laptops, Tablets, Feldgeräte)können Sie den Ressourcenverbrauch durch Anpassung von drei Parametern senken:
 
-| Einstellung | Standardmodus | Edge/Compact-Modus |
-|-------------|--------------|-------------------|
+| Einstellung | Standardmodus | Edge/Kompaktmodus |
+|---------|--------------|-------------------|
 | **System-Prompt** | ~300 Tokens | ~80 Tokens |
-| **Max. Ausgabe-Token** | 1024 | 512 |
-| **Abgerufene Chunks (top-k)** | 5 | 3 |
+| **Maximale Ausgabetokens** | 1024 | 512 |
+| **Abgerufene Chunks (Top-k)** | 5 | 3 |
 
-Weniger abgerufene Chunks bedeuten weniger Kontext für das Modell, was Latenz und Speicherbelastung verringert. Ein kürzerer System-Prompt gibt mehr Raum im Kontextfenster für die eigentliche Antwort. Dieser Kompromiss lohnt sich auf Geräten, bei denen jeder Token im Kontextfenster zählt.
+Weniger abgerufene Chunks bedeuten weniger Kontext, den das Modell verarbeiten muss, wodurch Latenz und Speicherbedarf sinken. Ein kürzerer System-Prompt schafft im Kontextfenster mehr Platz für die eigentliche Antwort. Dieser Kompromiss lohnt sich auf Geräten, bei denen jedes Token im Kontextfenster zählt.
 
-### Ein Modell im Speicher
+### Ein einzelnes Modell im Arbeitsspeicher
 
-Einer der wichtigsten Grundsätze für On-Device-RAG: **Nur ein Modell laden**. Wenn Sie ein Embedding-Modell für Retrieval *und* ein Sprachmodell für die Generierung verwenden, teilen Sie die begrenzten NPU/RAM-Ressourcen auf zwei Modelle auf. Leichte Retrieval-Methoden (Stichwortüberlappung, TF-IDF) vermeiden das komplett:
+Eines der wichtigsten Prinzipien für RAG auf dem Gerät: **nur ein Modell geladen halten**. Wenn Sie für den Abruf ein Embedding-Modell verwenden *und* für die Generierung ein Sprachmodell, teilen Sie die begrenzten NPU- und/RAM-Ressourcen auf zwei Modelle auf. Leichtgewichtiger Abruf durch (Stichwortüberschneidungen oder TF-IDF) vermeidet dies vollständig:
 
-- Kein Embedding-Modell, das mit dem LLM um Speicher konkurriert
-- Schnellerer Kaltstart – nur ein Modell zum Laden
-- Berechenbarer Speicherverbrauch – das LLM bekommt alle Ressourcen
-- Funktioniert auf Maschinen mit nur 8 GB RAM
+- Kein Embedding-Modell, das mit dem LLM um Arbeitsspeicher konkurriert
+- Schnellerer Kaltstart – es muss nur ein Modell geladen werden
+- Vorhersehbarer Speicherbedarf – dem LLM stehen alle verfügbaren Ressourcen zur Verfügung
+- Funktioniert auf Geräten mit nur 8 GB RAM
 
-### SQLite als lokale Vektor-Datenbank
+### SQLite als lokaler Vektorspeicher
 
-Für kleine bis mittelgroße Dokumentensammlungen (Hunderte bis niedrige Tausende von Chunks) ist **SQLite schnell genug** für brute-force Kosinusähnlichkeitssuche und benötigt kein zusätzliches Setup:
+Für kleine bis mittelgroße Dokumentensammlungen (mit Hunderten bis wenigen Tausend Chunks), **ist SQLite schnell genug** für eine Brute-Force-Suche nach Kosinusähnlichkeit und benötigt keinerlei Infrastruktur:
 
-- Einzelne `.db`-Datei auf der Festplatte – kein Serverprozess, keine Konfiguration
-- Wird von allen wichtigen Laufzeitumgebungen mitgeliefert (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
-- Speichert Dokumenten-Chunks zusammen mit ihren TF-IDF-Vektoren in einer Tabelle
-- Keine Notwendigkeit für Pinecone, Qdrant, Chroma oder FAISS bei diesem Umfang
+- Eine einzelne `.db` Datei auf dem Datenträger – kein Serverprozess, keine Konfiguration
+- Ist in jeder wichtigen Sprachlaufzeitumgebung enthalten (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
+- Speichert Dokument-Chunks zusammen mit ihren TF-IDF-Vektoren in einer Tabelle
+- In diesem Umfang sind Pinecone, Qdrant, Chroma oder FAISS nicht erforderlich
 
 ### Leistungsübersicht
 
-Diese Designentscheidungen ermöglichen eine reaktionsschnelle RAG auf Consumer-Hardware:
+Diese Designentscheidungen sorgen gemeinsam für eine reaktionsschnelle RAG-Ausführung auf handelsüblicher Hardware:
 
-| Kennzahl | On-Device Performance |
-|----------|-----------------------|
-| **Retrieval-Latenz** | ~1ms (TF-IDF) bis ~5ms (Stichwortüberlappung) |
-| **Ingestionsgeschwindigkeit** | 20 Dokumente in < 1 Sekunde gechunkt und indexiert |
-| **Modelle im Speicher** | 1 (nur LLM - kein Embedding-Modell) |
-| **Speicherplatzbedarf** | < 1 MB für Chunks + Vektoren in SQLite |
-| **Kaltstart** | Einziges Modell laden, kein Embedding-Runtime-Start |
-| **Hardware-Mindestanforderung** | 8 GB RAM, CPU-only (keine GPU benötigt) |
+| Metrik | Leistung auf dem Gerät |
+|--------|----------------------|
+| **Abruflatenz** | ~1 ms (TF-IDF) bis ~5 ms (Stichwortüberschneidungen) |
+| **Aufnahmegeschwindigkeit** | 20 Dokumente werden in Chunks aufgeteilt und indiziert in < 1 Sekunde |
+| **Modelle im Arbeitsspeicher** | 1 (Nur das LLM – kein Embedding-Modell) |
+| **Speicherbedarf** | < 1 MB für Chunks und Vektoren in SQLite |
+| **Kaltstart** | Ein einzelnes Modell wird geladen, keine Startzeit für eine Embedding-Laufzeitumgebung |
+| **Mindestanforderungen an die Hardware** | 8 GB RAM, nur CPU (keine GPU erforderlich) |
 
-> **Wann aufrüsten:** Wenn Sie auf Hunderte langer Dokumente skalieren, gemischte Inhaltstypen (Tabellen, Code, Prosa) verwalten oder semantisches Verständnis von Abfragen benötigen, ziehen Sie ein Embedding-Modell und Vektor-Similarity-Suche in Betracht. Für die meisten On-Device-Anwendungsfälle mit fokussierten Dokumentensätzen liefert TF-IDF + SQLite exzellente Ergebnisse bei minimalem Ressourcenverbrauch.
+> **Wann sollte man aufrüsten?:** Wenn Sie auf Hunderte langer Dokumente, verschiedene Inhaltstypen (Tabellen, Code, Fließtext)oder semantisches Verständnis von Anfragen skalieren müssen, sollten Sie ein Embedding-Modell hinzufügen und auf eine Vektorähnlichkeitssuche umsteigen. Für die meisten Anwendungsfälle auf dem Gerät mit gezielten Dokumentensammlungen liefert TF-IDF + SQLite mit minimalem Ressourcenverbrauch hervorragende Ergebnisse.
 
 ---
 
-## Schlüsselkonzepte
+## Wichtige Konzepte
 
 | Konzept | Beschreibung |
-|---------|--------------|
-| **Retrieval** | Finden relevanter Dokumente aus einer Wissensbasis basierend auf der Benutzeranfrage |
-| **Augmentation** | Einfügen abgerufener Dokumente in den Prompt als Kontext |
-| **Generation** | Das LLM erzeugt eine Antwort, die im bereitgestellten Kontext verankert ist |
-| **Chunking** | Zerlegen großer Dokumente in kleinere, fokussierte Einheiten |
-| **Grounding** | Das Modell wird darauf beschränkt, nur den bereitgestellten Kontext zu verwenden (reduziert Halluzinationen) |
-| **Top-k** | Anzahl der relevantesten Chunks, die abgerufen werden |
+|---------|-------------|
+| **Abruf** | Relevante Dokumente anhand der Benutzeranfrage in einer Wissensdatenbank finden |
+| **Erweiterung** | Abgerufene Dokumente als Kontext in den Prompt einfügen |
+| **Generierung** | Das LLM erzeugt eine Antwort, die auf dem bereitgestellten Kontext beruht |
+| **Chunking** | Große Dokumente in kleinere, thematisch fokussierte Abschnitte aufteilen |
+| **Verankerung** | Das Modell darauf beschränken, ausschließlich den bereitgestellten Kontext zu verwenden (verringert Halluzinationen) |
+| **Top-k** | Anzahl der relevantesten abzurufenden Chunks |
 
 ---
 
-## RAG in der Produktion vs. Dieses Labor
+## RAG in der Produktion im Vergleich zu diesem Lab
 
-| Aspekt | Dieses Labor | Optimiert für On-Device | Cloud-Produktion |
-|--------|--------------|------------------------|------------------|
-| **Wissensbasis** | In-Memory-Liste | Dateien auf Festplatte, SQLite | Datenbank, Suchindex |
-| **Retrieval** | Stichwortüberlappung | TF-IDF + Kosinusähnlichkeit | Vektor-Embeddings + Ähnlichkeitssuche |
-| **Embeddings** | Keine nötig | Keine – TF-IDF Vektoren | Embedding-Modell (lokal oder Cloud) |
-| **Vektor-Store** | Nicht benötigt | SQLite (einzelne `.db`-Datei) | FAISS, Chroma, Azure AI Search, etc. |
-| **Chunking** | Manuell | Fixe Fenstergröße (~200 Tokens, 25 Tokens Überlappung) | Semantisch oder rekursiv chunking |
-| **Modelle im Speicher** | 1 (LLM) | 1 (LLM) | 2+ (Embedding + LLM) |
-| **Abruflatenz** | ~5ms | ~1ms | ~100-500ms |
+| Aspekt | Dieses Lab | Für die Ausführung auf dem Gerät optimiert | Cloud-Produktion |
+|--------|----------|--------------------|-----------------|
+| **Wissensdatenbank** | Liste im Arbeitsspeicher | Dateien auf dem Datenträger, SQLite | Datenbank, Suchindex |
+| **Abruf** | Stichwortüberschneidungen | TF-IDF + Kosinusähnlichkeit | Vektor-Embeddings + Ähnlichkeitssuche |
+| **Embeddings** | Nicht erforderlich | Keine – TF-IDF-Vektoren | Embedding-Modell (lokal oder in der Cloud) |
+| **Vektorspeicher** | Nicht erforderlich | SQLite (einzelne `.db` Datei) | FAISS, Chroma, Azure AI Search usw. |
+| **Chunking** | Manuell | Schiebefenster mit fester Größe (~200 Tokens, 25 Tokens Überlappung) | Semantisches oder rekursives Chunking |
+| **Modelle im Arbeitsspeicher** | 1 (LLM) | 1 (LLM) | 2+ (Embedding + LLM) |
+| **Abruflatenz** | ~5 ms | ~1 ms | ~100–500 ms |
 | **Skalierung** | 5 Dokumente | Hunderte von Dokumenten | Millionen von Dokumenten |
 
-Die hier erlernten Muster (abrufen, ergänzen, generieren) sind bei jeder Skalierung gleich. Die Abrufmethode verbessert sich, aber die Gesamtarchitektur bleibt identisch. Die mittlere Spalte zeigt, was mit leichten Techniken auf dem Gerät erreicht werden kann, oft der Sweet Spot für lokale Anwendungen, bei denen man Cloud-Skalierung gegen Datenschutz, Offline-Fähigkeit und null Latenz zu externen Diensten eintauscht.
+Die Muster, die Sie hier kennenlernen (abrufen, erweitern, generieren) sind bei jeder Skalierung gleich. Die Abrufmethode wird verbessert, aber die Gesamtarchitektur bleibt identisch. Die mittlere Spalte zeigt, was mit leichtgewichtigen Techniken auf dem Gerät möglich ist – oft der ideale Kompromiss für lokale Anwendungen, bei denen Sie zugunsten von Datenschutz, Offline-Fähigkeit und ohne Verzögerung durch externe Dienste auf die Skalierbarkeit der Cloud verzichten.
 
 ---
 
-## Wichtige Erkenntnisse
+## Wichtigste Erkenntnisse
 
-| Konzept | Was Sie gelernt haben |
-|---------|----------------------|
-| RAG-Muster | Abrufen + Ergänzen + Generieren: geben Sie dem Modell den richtigen Kontext, und es kann Fragen zu Ihren Daten beantworten |
-| Auf dem Gerät | Alles läuft lokal ohne Cloud-APIs oder Vektor-Datenbank-Abonnements |
-| Verankerungsanweisungen | System-Prompt-Beschränkungen sind entscheidend, um Halluzinationen zu vermeiden |
-| Schlüsselwortüberlappung | Ein einfacher, aber effektiver Ausgangspunkt für den Abruf |
-| TF-IDF + SQLite | Ein leichter Upgrade-Pfad, der den Abruf unter 1 ms hält, ohne ein Einbettungsmodell |
-| Ein Modell im Speicher | Vermeiden Sie das Laden eines Einbettungsmodells zusätzlich zum LLM auf eingeschränkter Hardware |
-| Chunk-Größe | Etwa 200 Tokens mit Überlappung balanciert Abrufgenauigkeit und Kontextfenstereffizienz |
-| Edge-/Kompaktmodus | Verwenden Sie weniger Chunks und kürzere Prompts für sehr eingeschränkte Geräte |
-| Universelles Muster | Die gleiche RAG-Architektur funktioniert für jede Datenquelle: Dokumente, Datenbanken, APIs oder Wikis |
+| Konzept | Das haben Sie gelernt |
+|---------|------------------|
+| RAG-Muster | Abrufen + Erweitern + Generieren: Geben Sie dem Modell den richtigen Kontext, und es kann Fragen zu Ihren Daten beantworten |
+| Auf dem Gerät | Alles wird lokal ausgeführt, ohne Cloud-APIs oder Abonnements für Vektordatenbanken |
+| Anweisungen zur Fundierung | Einschränkungen in der Systemaufforderung sind entscheidend, um Halluzinationen zu verhindern |
+| Schlüsselwortübereinstimmung | Ein einfacher, aber effektiver Ausgangspunkt für den Abruf |
+| TF-IDF + SQLite | Ein leichtgewichtiger Upgrade-Pfad, der den Abruf ohne Embedding-Modell unter 1 ms hält |
+| Ein Modell im Speicher | Vermeiden Sie es, auf Geräten mit begrenzten Ressourcen zusätzlich zum LLM ein Embedding-Modell zu laden |
+| Chunk-Größe | Etwa 200 Tokens mit Überlappung bieten ein ausgewogenes Verhältnis zwischen Abrufgenauigkeit und effizienter Nutzung des Kontextfensters |
+| Edge/Kompaktmodus | Verwenden Sie weniger Chunks und kürzere Prompts für Geräte mit sehr begrenzten Ressourcen |
+| Universelles Muster | Dieselbe RAG-Architektur funktioniert mit jeder Datenquelle: Dokumenten, Datenbanken, APIs oder Wikis |
 
-> **Möchten Sie eine vollständige RAG-Anwendung auf dem Gerät sehen?** Schauen Sie sich [Gas Field Local RAG](https://github.com/leestott/local-rag) an, einen produktionsähnlichen Offline-RAG-Agenten, der mit Foundry Local und Phi-3.5 Mini gebaut wurde und diese Optimierungsmuster an einem realen Dokumentensatz demonstriert.
+> **Möchten Sie eine vollständige On-Device-RAG-Anwendung sehen?** Sehen Sie sich [Gas Field Local RAG](https://github.com/leestott/local-rag), einen produktionsreifen Offline-RAG-Agenten an, der mit Foundry Local und Phi-3.5 Mini entwickelt wurde und diese Optimierungsmuster anhand eines realen Dokumentensatzes veranschaulicht.
 
 ---
 
 ## Nächste Schritte
 
-Fahren Sie mit [Teil 5: Aufbau von KI-Agenten](part5-single-agents.md) fort, um zu lernen, wie man intelligente Agenten mit Personas, Anweisungen und Mehrfachdialogen unter Verwendung des Microsoft Agent Frameworks erstellt.
+Weiter mit [Teil 5: KI-Agenten entwickeln](part5-single-agents.md) um zu erfahren, wie Sie mit dem Microsoft Agent Framework intelligente Agenten mit Personas, Anweisungen und mehrstufigen Unterhaltungen erstellen.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Haftungsausschluss**:
+Dieses Dokument wurde mit dem KI-Übersetzungsdienst [Co-op Translator](https://github.com/Azure/co-op-translator) übersetzt. Obwohl wir uns um Genauigkeit bemühen, beachten Sie bitte, dass automatisierte Übersetzungen Fehler oder Ungenauigkeiten enthalten können. Das Originaldokument in seiner Ursprungssprache gilt als maßgebliche Quelle. Bei kritischen Informationen wird eine professionelle menschliche Übersetzung empfohlen. Wir übernehmen keine Haftung für Missverständnisse oder Fehlinterpretationen, die aus der Verwendung dieser Übersetzung entstehen.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

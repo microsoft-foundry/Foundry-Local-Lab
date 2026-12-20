@@ -1,35 +1,27 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Partie 5 : Création d'agents IA avec le cadre Agent Framework
+# Partie 5 : Créer des agents IA avec Agent Framework
 
-> **Objectif :** Construisez votre premier agent IA avec des instructions persistantes et une personnalité définie, alimenté par un modèle local via Foundry Local.
+> **Objectif:** Créer un agent doté d’instructions et d’un rôle défini, propulsé par un modèle Foundry Local exécuté localement.
 
-## Qu'est-ce qu'un agent IA ?
+## Qu’est-ce qu’un agent IA ?
 
-Un agent IA enveloppe un modèle de langage avec des **instructions système** qui définissent son comportement, sa personnalité et ses contraintes. Contrairement à un simple appel de complétion de chat, un agent offre :
+Dans la partie 3, vous avez envoyé une invite à un modèle. Un agent ajoute des instructions et un moyen d’exécuter des tâches avec ce modèle : par exemple, vous pouvez lui demander d’agir comme un réviseur de code utile. Certains agents peuvent aussi utiliser des outils ou conserver l’historique d’une conversation, mais ces fonctionnalités doivent être configurées ; le terme « agent » ne les garantit pas.
 
-- **Persona** - une identité cohérente ("Vous êtes un réviseur de code utile")
-- **Mémoire** - historique de conversation à travers les tours d’échange
-- **Spécialisation** - comportement ciblé piloté par des instructions bien conçues
+Dans cet atelier, vous exécuterez un agent, modifierez son rôle et découvrirez comment conserver le contexte d’un échange à l’autre. Le modèle génère toujours la réponse : vérifiez donc les résultats importants.
 
-![ChatAgent Pattern](../../../translated_images/fr/part5-agent-pattern.36289d1421169525.webp)
+![Modèle ChatAgent](../../../translated_images/fr/part5-agent-pattern.36289d1421169525.webp)
 
----
+## Microsoft Agent Framework
 
-## Le cadre Microsoft Agent Framework
+[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) fournit des abstractions d’agent pour différents fournisseurs de modèles. Python utilise son intégration Foundry Local. C# encapsule un client de conversation générique compatible avec OpenAI, pointé vers le service local ; le framework [Guide d’intégration Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) ne répertorie actuellement aucun fournisseur .NET natif. L’exemple JavaScript implémente plutôt un petit **écrit à la main** `ChatAgent` wrapper autour du client OpenAI ; il ne s’agit pas d’une intégration à Agent Framework.
 
-Le **Microsoft Agent Framework** (AGF) fournit une abstraction standard d’agent qui fonctionne avec différents backend de modèles. Dans cet atelier, nous l’associons à Foundry Local pour que tout fonctionne sur votre machine - aucun cloud nécessaire.
-
-| Concept | Description |
-|---------|-------------|
-| `FoundryLocalClient` | Python : gère le démarrage du service, le téléchargement/le chargement du modèle, et crée des agents |
-| `client.as_agent()` | Python : crée un agent à partir du client Foundry Local |
-| `AsAIAgent()` | C# : méthode d’extension sur `ChatClient` - crée un `AIAgent` |
-| `instructions` | Invite système qui façonne le comportement de l’agent |
-| `name` | Étiquette lisible par l’humain, utile dans des scénarios multi-agents |
-| `agent.run(prompt)` / `RunAsync()` | Envoie un message utilisateur et retourne la réponse de l’agent |
-
-> **Note :** L’Agent Framework dispose d’un SDK Python et .NET. Pour JavaScript, nous implémentons une classe légère `ChatAgent` qui suit le même modèle en utilisant directement le SDK OpenAI.
+| Concept | Dans cet atelier |
+|---------|------------------|
+| Client | Connecte l’agent à un modèle local. |
+| Instructions | Décrivent le rôle et le comportement souhaité. |
+| Exécution | Envoie une tâche et reçoit une réponse. |
+| Session ou historique | Conserve les échanges précédents lorsqu’il est explicitement réutilisé. |
 
 ---
 
@@ -37,502 +29,166 @@ Le **Microsoft Agent Framework** (AGF) fournit une abstraction standard d’agen
 
 ### Exercice 1 - Comprendre le modèle d’agent
 
-Avant d’écrire du code, étudiez les composants clés d’un agent :
+Un agent associe un client de modèle à des instructions et à un appel. Les instructions sont différentes du message de l’utilisateur : elles décrivent le rôle permanent de l’agent, tandis que le message de l’utilisateur lui donne une tâche à accomplir pour cette exécution.
 
-1. **Client modèle** - se connecte à l’API compatible OpenAI de Foundry Local  
-2. **Instructions système** - l’invite de "personnalité"  
-3. **Boucle d’exécution** - envoi de l’entrée utilisateur, réception de la sortie  
+Prenons l’exemple d’un réviseur de code. Ses instructions pourraient lui demander de fournir des commentaires constructifs ; le message d’un utilisateur lui fournit le code à réviser. Comment la réponse pourrait-elle changer si les instructions demandaient plutôt un bref résumé ?
 
-> **Réfléchissez-y :** En quoi les instructions système diffèrent-elles d’un message utilisateur classique ? Que se passe-t-il si vous les modifiez ?
+### Exercice 2 - Exécuter l’exemple à agent unique
 
----
-
-### Exercice 2 - Exécuter l’exemple mono-agent
+Choisissez un langage. La première exécution peut télécharger un modèle et des fournisseurs d’exécution : prévoyez donc suffisamment de temps et d’espace disque. Les exemples utilisent des alias différents : Python utilise `phi-4-mini`; JavaScript et C# utilisent `phi-3.5-mini`. Si un alias n’est pas disponible, choisissez un modèle de conversation compatible parmi `foundry model list`.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Prérequis :**
-```bash
+Utilisez Python 3.11–3.14. À la racine du dépôt, configurez l’environnement de l’atelier :
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell) :
-venv\Scripts\Activate.ps1
-# macOS :
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Exécution :**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
 
-**Parcours du code** (`python/foundry-local-with-agf.py`) :
+Sur macOS ou Linux :
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    alias = "phi-4-mini"
-
-    # FoundryLocalClient gère le démarrage du service, le téléchargement du modèle et le chargement
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # Créez un agent avec des instructions système
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # Non-streaming : obtenir la réponse complète en une seule fois
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # Streaming : obtenir les résultats au fur et à mesure qu'ils sont générés
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
 
-**Points clés :**
-- `FoundryLocalClient(model_id=alias)` gère le démarrage du service, le téléchargement et le chargement du modèle en une seule étape
-- `client.as_agent()` crée un agent avec des instructions système et un nom
-- `agent.run()` supporte les modes non-streaming et streaming
-- Installation via `pip install agent-framework-foundry-local --pre`
+Consultez [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py). Il importe `Agent` depuis `agent_framework` et `FoundryLocalClient` depuis `agent_framework.foundry`, crée `FoundryLocalClient(model=alias)`et le transmet à `Agent(client=client, ...)`. Il affiche `result.text`, puis utilise `agent.run(..., stream=True)` pour une réponse diffusée en continu. Le client prépare le modèle et le service HTTP local ; l’exemple ferme le client et le gestionnaire à l’arrêt. Consultez le [guide officiel d’intégration Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Prérequis :**
 ```bash
 cd javascript
 npm install
-```
-
-**Exécution :**
-```bash
 node foundry-local-with-agent.mjs
 ```
 
-**Parcours du code** (`javascript/foundry-local-with-agent.mjs`) :
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // Conserver l'historique des conversations pour les interactions à tours multiples
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-
-**Points clés :**
-- JavaScript construit sa propre classe `ChatAgent` qui reflète le modèle AGF Python
-- `this.history` stocke les échanges pour supporter les conversations multi-tours
-- Démarrage explicite `startWebService()` → vérification du cache → `model.download()` → `model.load()` pour une visibilité complète
+Utilisez Node.js 22 ou une version ultérieure. Consultez [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` renvoie le gestionnaire, qui démarre le service Web. L’exemple charge le modèle et construit un client OpenAI à l’aide de l’URL découverte, à laquelle il ajoute `/v1`. Son propre `ChatAgent` envoie les instructions, l’historique enregistré et le message de l’utilisateur ; il enregistre chaque échange dans un tableau en mémoire.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Prérequis :**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Exécution :**
-```bash
 dotnet run agent
 ```
 
-**Parcours du code** (`csharp/SingleAgent.cs`) :
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-
-**Points clés :**
-- `AsAIAgent()` est une méthode d’extension de `Microsoft.Agents.AI.OpenAI` - pas besoin de classe `ChatAgent` personnalisée
-- `RunAsync()` retourne la réponse complète ; `RunStreamingAsync()` stream les tokens un par un
-- Installation via `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3`
+Consultez [`SingleAgent.cs`](../../../csharp/SingleAgent.cs). L’exemple prépare les fournisseurs d’exécution et un modèle, démarre un service local et crée un client OpenAI `ChatClient` pointant vers l’URL découverte. `AsAIAgent()` encapsule ce client sous la forme d’un agent Agent Framework `AIAgent`. `RunAsync()` renvoie une réponse ; `RunStreamingAsync()` génère des mises à jour. Le projet cible .NET 10 et référence `Microsoft.Agents.AI.OpenAI` 1.28.0. Pour les versions plus récentes, consultez les [notes de version d’Agent Framework](https://github.com/microsoft/agent-framework/releases) et l’ [intégration officielle à OpenAI](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**Résultat attendu:** Python et C# affichent une blague complète et une réponse diffusée en continu. L’exemple JavaScript affiche une réponse complète. La formulation varie selon le modèle et l’exécution.
 
-### Exercice 3 - Changer la persona
+> **Dépannage:** Si le modèle est introuvable ou ne se charge pas, vérifiez les alias disponibles et le matériel indiqué dans les parties 1 et 2. Vérifiez les versions des dépendances dans le manifeste du projet sélectionné plutôt que de mélanger des exemples provenant d’anciens SDK.
 
-Modifiez les `instructions` de l’agent pour créer une persona différente. Essayez chacune et observez comment la sortie change :
+### Exercice 3 - Modifier le personnage
 
-| Persona | Instructions |
-|---------|-------------|
-| Réviseur de code | `"Vous êtes un expert en revue de code. Fournissez des commentaires constructifs axés sur la lisibilité, la performance et la justesse."` |
-| Guide de voyage | `"Vous êtes un guide de voyage amical. Donnez des recommandations personnalisées pour des destinations, activités et la cuisine locale."` |
-| Tuteur socratique | `"Vous êtes un tuteur socratique. Ne donnez jamais de réponses directes - guidez l’étudiant avec des questions réfléchies."` |
-| Rédacteur technique | `"Vous êtes un rédacteur technique. Expliquez les concepts clairement et de manière concise. Utilisez des exemples. Évitez le jargon."` |
+Les instructions contribuent à façonner la réponse d’un agent. Essayez l’un des rôles suivants en remplaçant le `instructions` texte dans l’exemple de votre choix :
 
-**À essayer :**  
-1. Choisissez une persona dans le tableau ci-dessus  
-2. Remplacez la chaîne `instructions` dans le code  
-3. Adaptez l’invite utilisateur en conséquence (par ex. demandez au réviseur de code d’évaluer une fonction)  
-4. Exécutez à nouveau l’exemple et comparez la sortie  
+| Personnage | Exemple d’instructions |
+|---------|----------------------|
+| Réviseur de code | « Fournis des commentaires constructifs sur la lisibilité et la correction du code. » |
+| Guide touristique | « Propose des activités à un visiteur et explique brièvement chaque choix. » |
+| Tuteur socratique | « Guide l’apprenant en lui posant des questions plutôt qu’en donnant immédiatement la réponse. » |
+| Rédacteur technique | « Explique clairement les notions techniques et inclus un bref exemple. » |
 
-> **Astuce :** La qualité d’un agent dépend beaucoup des instructions. Des instructions spécifiques et bien structurées produisent de meilleurs résultats que des instructions vagues.
+1. Modifiez l’invite de l’utilisateur pour l’adapter au rôle.
+2. Exécutez à nouveau l’exemple et comparez la réponse à l’originale.
+3. Précisez davantage les instructions et faites un nouvel essai.
 
----
+**Résultat attendu:** La réponse devrait refléter le nouveau rôle, même si une instruction ne garantit pas que la réponse sera correcte ou conforme.
 
-### Exercice 4 - Ajouter une conversation multi-tours
+### Exercice 4 - Conserver le contexte d’un échange à l’autre
 
-Étendez l’exemple pour supporter une boucle de chat multi-tours afin d’avoir un échange interactif avec l’agent.
+Les instructions d’un agent ne signifient pas automatiquement que des appels indépendants partagent une conversation. Une **session** conserve le contexte d’une conversation ; réutilisez-la pour les deux appels. Les exemples à agent unique de l’atelier en Python et en C# ne transmettent pas de session partagée : leurs deux appels ne doivent donc pas être présentés comme une démonstration de mémoire. Pour cet exercice, modifiez les instructions de l’agent et remplacez-les par « Vous êtes un assistant utile » avant de remplacer les appels.
 
-<details>
-<summary><strong>🐍 Python - boucle multi-tours</strong></summary>
+Dans l’exemple Python, après avoir créé `agent`, remplacez les blocs de démonstration sans diffusion en continu et avec diffusion en continu à l’intérieur de `try` par :
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+Dans l’exemple C# , après avoir créé `joker`, remplacez le code allant de `var prompt` jusqu’à la sortie diffusée en continu par :
 
-<details>
-<summary><strong>📦 JavaScript - boucle multi-tours</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+Ces ajouts s’insèrent dans les méthodes existantes de l’exemple ; ce ne sont pas des fichiers autonomes. En JavaScript, l’exemple à agent unique conserve déjà `this.history`. Remplacez son appel `agent.run()` et son instruction d’affichage existants, avant le nettoyage, par :
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// (réutiliser la classe ChatAgent de l’exercice 2)
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+Les deux appels utilisent la même instance d’agent. Son historique est conservé uniquement en mémoire et est perdu à la fin du processus.
 
-<details>
-<summary><strong>💜 C# - boucle multi-tours</strong></summary>
+**Résultat attendu:** La deuxième réponse peut reprendre le nom fourni lors du premier échange. Si ce n’est pas le cas, inspectez les messages ou la session et réessayez ; les réponses générées ne sont pas déterministes. Consultez [Conversations et mémoire dans Agent Framework](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### Exercice 5 - Demander une sortie structurée
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-Notez comment l’agent se souvient des tours précédents - posez une question de suivi et constatez que le contexte persiste.
-
----
-
-### Exercice 5 - Sortie structurée
-
-Demandez à l’agent de toujours répondre dans un format spécifique (par ex. JSON) et analysez le résultat :
-
-<details>
-<summary><strong>🐍 Python - sortie JSON</strong></summary>
+Demandez à l’agent de renvoyer un objet JSON comportant les champs `sentiment` et `summary` pour une courte phrase. L’exercice Python suivant s’appuie sur l’exemple à agent unique existant : ajoutez `import json` près des imports, remplacez les instructions de l’agent par `Return only JSON with string fields sentiment and summary.`, puis remplacez les appels de démonstration à l’intérieur de `try` par :
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+En JavaScript ou en C#, apportez la même modification aux instructions et utilisez le texte renvoyé par l’exemple avec `JSON.parse` ou `System.Text.Json.JsonDocument.Parse`, respectivement. Gérez les erreurs d’analyse et vérifiez que les deux champs existent et contiennent des chaînes avant de les utiliser. Exécutez l’exemple plusieurs fois et comparez les réponses brutes si la validation échoue.
 
-<details>
-<summary><strong>💜 C# - sortie JSON</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **Note :** Les petits modèles locaux ne produisent pas toujours du JSON parfaitement valide. Vous pouvez améliorer la fiabilité en incluant un exemple dans les instructions et en étant très explicite sur le format attendu.
+**Résultat attendu:** Vous pourriez obtenir un objet JSON utile, mais les instructions à elles seules n’imposent pas de schéma et ne garantissent pas une réponse valide. Ne considérez jamais la confiance déclarée par un modèle comme une probabilité calibrée. Pour connaître les options de sortie structurée prises en charge, consultez le [guide des sorties structurées d’Agent Framework](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
 ## Points clés à retenir
 
 | Concept | Ce que vous avez appris |
-|---------|------------------------|
-| Agent vs appel brut LLM | Un agent encapsule un modèle avec des instructions et une mémoire |
-| Instructions système | Le levier le plus important pour contrôler le comportement de l’agent |
-| Conversation multi-tours | Les agents peuvent porter le contexte sur plusieurs interactions utilisateur |
-| Sortie structurée | Les instructions peuvent contraindre le format de sortie (JSON, markdown, etc.) |
-| Exécution locale | Tout fonctionne sur la machine via Foundry Local - aucun cloud requis |
-
----
+|---------|-----------------|
+| Rôle | Les instructions orientent le comportement sans le garantir. |
+| Framework et code personnalisé | Python et C# utilisent Agent Framework ; JavaScript implémente son propre wrapper. |
+| Conversation | Réutilisez une session ou conservez explicitement l’historique pour maintenir le contexte. |
+| Sortie structurée | Analysez et validez la sortie du modèle, même lorsque vous demandez du JSON. |
+| Exécution locale | Foundry Local exécute le modèle sur l’appareil ; une connexion est nécessaire pour les téléchargements initiaux. |
 
 ## Étapes suivantes
 
-Dans **[Partie 6 : flux de travail multi-agents](part6-multi-agent-workflows.md)**, vous combinerez plusieurs agents dans un pipeline coordonné où chaque agent a un rôle spécialisé.
+Passez à la [Partie 6 : Flux de travail multi-agents](part6-multi-agent-workflows.md) pour relier des agents spécialisés dans un pipeline.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Avertissement** :
+Ce document a été traduit à l'aide du service de traduction automatique [Co-op Translator](https://github.com/Azure/co-op-translator). Bien que nous nous efforçions d'assurer l'exactitude, veuillez noter que les traductions automatisées peuvent contenir des erreurs ou des inexactitudes. Le document original dans sa langue native doit être considéré comme la source faisant autorité. Pour les informations critiques, il est recommandé de recourir à une traduction professionnelle réalisée par un humain. Nous ne saurions être tenus responsables des malentendus ou erreurs d'interprétation découlant de l'utilisation de cette traduction.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->
