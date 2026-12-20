@@ -1,18 +1,18 @@
-# Coding Agent Instructions
+# Instruktioner för kodningsagenter
 
-This file provides context for AI coding agents (GitHub Copilot, Copilot Workspace, Codex, etc.) working in this repository.
+Den här filen ger kontext för AI-kodningsagenter (GitHub Copilot, Copilot Workspace, Codex, etc.) som arbetar i det här arkivet.
 
-## Project Overview
+## Projektöversikt
 
-This is a **hands-on workshop** for building AI applications with [Foundry Local](https://foundrylocal.ai) — a lightweight runtime that downloads, manages, and serves language models entirely on-device via an OpenAI-compatible API. The workshop includes step-by-step lab guides and runnable code samples in Python, JavaScript, and C#.
+Det här är en **praktisk workshop** för att bygga AI-applikationer med [Foundry Local](https://foundrylocal.ai) — en lättviktskörmiljö som laddar ned, hanterar och kör språkmodeller helt på enheten via ett OpenAI-kompatibelt API. Workshopen innehåller stegvisa labbguider och körbara kodexempel i Python, JavaScript och C#.
 
-## Repository Structure
+## Arkivstruktur
 
 ```
 ├── labs/                              # Markdown lab guides (Parts 1–13)
 ├── python/                            # Python code samples (Parts 2–6, 8–9, 11)
 ├── javascript/                        # JavaScript/Node.js code samples (Parts 2–6, 8–9, 11)
-├── csharp/                            # C# / .NET 9 code samples (Parts 2–6, 8–9, 11)
+├── csharp/                            # C# / .NET 10 code samples (Parts 2–6, 8–9, 11)
 ├── zava-creative-writer-local/        # Part 7 capstone app + Part 12 UI (Python/JS/C#)
 │   ├── ui/                            # Shared browser UI (vanilla HTML/CSS/JS)
 │   └── src/
@@ -28,127 +28,127 @@ This is a **hands-on workshop** for building AI applications with [Foundry Local
 └── AGENTS.md                          # This file
 ```
 
-## Language & Framework Details
+## Språk- och ramverksdetaljer
 
 ### Python
-- **Location:** `python/`, `zava-creative-writer-local/src/api/`
-- **Dependencies:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
-- **Key packages:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
-- **Min version:** Python 3.9+
-- **Run:** `cd python && pip install -r requirements.txt && python foundry-local.py`
+- **Plats:** `python/`, `zava-creative-writer-local/src/api/`
+- **Beroenden:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
+- **Viktiga paket:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
+- **Workshopens versioner som stöds:** Python 3.11–3.14 (Krav för Agent Framework-anslutningen)
+- **Kör:** `cd python && pip install -r requirements.txt && python foundry-local.py`
 
 ### JavaScript
-- **Location:** `javascript/`, `zava-creative-writer-local/src/javascript/`
-- **Dependencies:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
-- **Key packages:** `foundry-local-sdk`, `openai`
-- **Module system:** ES modules (`.mjs` files, `"type": "module"`)
-- **Min version:** Node.js 18+
-- **Run:** `cd javascript && npm install && node foundry-local.mjs`
+- **Plats:** `javascript/`, `zava-creative-writer-local/src/javascript/`
+- **Beroenden:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
+- **Viktiga paket:** `foundry-local-sdk`, `openai`
+- **Foundry Local SDK:** Båda JavaScript-manifesten låser versionen till `foundry-local-sdk` 2.5.0.
+- **Modulsystem:** ES-moduler (`.mjs` filer, `"type": "module"`)
+- **Minsta version:** Node.js 22+
+- **Kör:** `cd javascript && npm install && node foundry-local.mjs`
 
 ### C#
-- **Location:** `csharp/`, `zava-creative-writer-local/src/csharp/`
-- **Project files:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
-- **Key packages:** `Microsoft.AI.Foundry.Local` (non-Windows), `Microsoft.AI.Foundry.Local.WinML` (Windows — superset with QNN EP), `OpenAI`, `Microsoft.Agents.AI.OpenAI`
-- **Target:** .NET 9.0 (conditional TFM: `net9.0-windows10.0.26100` on Windows, `net9.0` elsewhere)
-- **Run:** `cd csharp && dotnet run [chat|rag|agent|multi]`
+- **Plats:** `csharp/`, `zava-creative-writer-local/src/csharp/`
+- **Projektfiler:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
+- **Viktiga paket:** `Microsoft.AI.Foundry.Local`, `OpenAI`, `Microsoft.Agents.AI.OpenAI`
+- **Mål:** .NET 10.0 (villkorligt TFM: `net10.0-windows10.0.26100` i Windows, `net10.0` annars)
+- **Kör:** `cd csharp && dotnet run [chat|rag|agent|multi]`
 
-## Coding Conventions
+## Kodningskonventioner
 
-### General
-- All code samples are **self-contained single-file examples** — no shared utility libraries or abstractions.
-- Each sample runs independently after installing its own dependencies.
-- API keys are always set to `"foundry-local"` — Foundry Local uses this as a placeholder.
-- Base URLs use `http://localhost:<port>/v1` — the port is dynamic and discovered at runtime via the SDK (`manager.urls[0]` in JS, `manager.endpoint` in Python).
-- The Foundry Local SDK handles service startup and endpoint discovery; prefer SDK patterns over hard-coded ports.
+### Allmänt
+- Alla kodexempel är **fristående exempel i en enda fil** — inga gemensamma hjälpbibliotek eller abstraktioner.
+- Varje exempel körs fristående efter att dess egna beroenden har installerats.
+- API-nycklar är tydligt angivna som falska platshållare, till exempel `"foundry-local"` eller `"not-required"`.
+- Hitta den dynamiska URL:en för den lokala tjänsten vid körning (`manager.urls[0]` i Python och JavaScript), och lägg sedan till `/v1` för OpenAI-klienten.
+- Foundry Local SDK hanterar tjänstens start och identifiering av slutpunkten; föredra SDK-mönster framför hårdkodade portar.
 
 ### Python
-- Use `openai` SDK with `OpenAI(base_url=..., api_key="not-required")`.
-- Use `FoundryLocalManager()` from `foundry_local` for SDK-managed service lifecycle.
-- Streaming: iterate over `stream` object with `for chunk in stream:`.
-- No type annotations in sample files (keep samples concise for workshop learners).
+- Använd `openai` SDK med `OpenAI(base_url=..., api_key="not-required")`.
+- Initiera `FoundryLocalManager` med `Configuration` från `foundry_local_sdk`, använd sedan `FoundryLocalManager.instance` för den SDK-hanterade livscykeln.
+- Strömning: iterera över `stream` objekt med `for chunk in stream:`.
+- Inga typannoteringar i exempelfilerna (håller exemplen koncisa för deltagarna i workshopen).
 
 ### JavaScript
-- ES module syntax: `import ... from "..."`.
-- Use `OpenAI` from `"openai"` and `FoundryLocalManager` from `"foundry-local-sdk"`.
-- SDK init pattern: `FoundryLocalManager.create({ appName })` → `FoundryLocalManager.instance` → `manager.startWebService()` → `await catalog.getModel(alias)`.
-- Streaming: `for await (const chunk of stream)`.
-- Top-level `await` is used throughout.
+- ES-modulsyntax: `import ... from "..."`.
+- Skapa hanteraren med `FoundryLocalManager.create({ appName })`, hämta och läs sedan in en modell via `manager.catalog`.
+- För inbyggd chatt använder du `ChatSession`, `Request` och `Item`; använd `processStreamingRequest()` med `for await` och stäng sessionen och hanteraren.
+- Whisper-exemplet använder `AudioSession` och `Item.audioFromUri()`; granska det returnerade `speechResult` texten.
+- För OpenAI-kompatibla HTTP-exempel startar du webbtjänsten och använder `OpenAI` från `"openai"` med den upptäckta URL:en.
+- Toppnivå- `await` används genomgående.
 
 ### C#
-- Nullable enabled, implicit usings, .NET 9.
-- Use `FoundryLocalManager.StartServiceAsync()` for SDK-managed lifecycle.
-- Streaming: `CompleteChatStreaming()` with `foreach (var update in completionUpdates)`.
-- The main `csharp/Program.cs` is a CLI router dispatching to static `RunAsync()` methods.
+- Nullable är aktiverat, implicit usings och .NET 10.
+- Använd `FoundryLocalManager.CreateAsync()` och `manager.StartWebServiceAsync()` för SDK-hanterad livscykel.
+- Strömning: `CompleteChatStreaming()` med `foreach (var update in completionUpdates)`.
+- Huvud- `csharp/Program.cs` är en CLI-router som skickar anrop vidare till statiska `RunAsync()` metoder.
 
-### Tool Calling
-- Only certain models support tool calling: **Qwen 2.5** family (`qwen2.5-*`) and **Phi-4-mini** (`phi-4-mini`).
-- Tool schemas follow the OpenAI function-calling JSON format (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
-- The conversation uses a multi-turn pattern: user → assistant (tool_calls) → tool (results) → assistant (final answer).
-- The `tool_call_id` in tool result messages must match the `id` from the model's tool call.
-- Python uses the OpenAI SDK directly; JavaScript uses the SDK's native `ChatClient` (`model.createChatClient()`); C# uses the OpenAI SDK with `ChatTool.CreateFunctionTool()`.
+### Verktygsanrop
+- Stödet för verktygsanrop varierar mellan modeller och varianter; kontrollera aktuell katalogmetadata.
+- Verktygsscheman följer JSON-formatet för OpenAI-funktionsanrop (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
+- Konversationen följer ett flerstegsmönster: användare → assistent (tool_calls) → verktyg (resultat) → assistentens (slutliga svar).
+- Det `tool_call_id` i verktygsresultatmeddelanden måste överensstämma med `id` från modellens verktygsanrop.
+- Exemplen använder OpenAI-kompatibla klienter; C# definierar verktyg med `ChatTool.CreateFunctionTool()`.
 
-### ChatClient (Native SDK Client)
-- JavaScript: `model.createChatClient()` returns a `ChatClient` with `completeChat(messages, tools?)` and `completeStreamingChat(messages, callback)`.
-- C#: `model.GetChatClientAsync()` returns a standard `ChatClient` that can be used without importing the OpenAI NuGet package.
-- Python does not have a native ChatClient — use the OpenAI SDK with `manager.endpoint` and `manager.api_key`.
-- **Important:** JavaScript `completeStreamingChat` uses a **callback pattern**, not async iteration.
+### Inbyggda SDK-klienter
+- JavaScript SDK 2.5.0 stöder inbyggda `ChatSession` och `AudioSession`. Dess äldre direkta `ChatClient` och `AudioClient` är föråldrade; `completeStreamingChat()` returnerar en asynkron itererbar sekvens.
+- JavaScript-exemplet med verktygsanrop använder fortfarande OpenAI-kompatibel HTTP eftersom direkt `ChatClient` meddelandevalidering avvisar assistentens verktygsanrop med null-innehåll.
+- Inbyggda API:er varierar mellan SDK-versioner; använd exempel från [den aktuella SDK-referensen](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) för det installerade paketet.
 
-### Reasoning Models
-- `phi-4-mini-reasoning` wraps its thinking in `<think>...</think>` tags before the final answer.
-- Parse the tags to separate reasoning from the answer when needed.
+### Resonerande modeller
+- Resoneringsmarkörer är modellspecifika. Kontrollera dokumentationen för den valda modellen innan du tolkar dem.
 
-## Lab Guides
+## Labbguider
 
-Lab files are in `labs/` as Markdown. They follow a consistent structure:
-- Logo header image
-- Title and goal callout
-- Overview, Learning Objectives, Prerequisites
-- Concept explanation sections with diagrams
-- Numbered exercises with code blocks and expected output
-- Summary table, Key Takeaways, Further Reading
-- Navigation link to the next part
+Labbfilerna finns i `labs/` som Markdown. De följer en enhetlig struktur:
+- Logotypbild i sidhuvudet
+- Titel och målbeskrivning
+- Översikt, lärandemål, förkunskaper
+- Avsnitt med konceptförklaringar och diagram
+- Numrerade övningar med kodblock och förväntade utdata
+- Sammanfattningstabell, viktiga slutsatser, vidare läsning
+- Navigeringslänk till nästa del
 
-When editing lab content:
-- Maintain the existing Markdown formatting style and section hierarchy.
-- Code blocks must specify the language (`python`, `javascript`, `csharp`, `bash`, `powershell`).
-- Provide both bash and PowerShell variants for shell commands where OS matters.
-- Use `> **Note:**`, `> **Tip:**`, and `> **Troubleshooting:**` callout styles.
-- Tables use the `| Header | Header |` pipe format.
+När du redigerar labbinnehåll:
+- Behåll den befintliga Markdown-formateringen och avsnittshierarkin.
+- Kodblock måste ange språk (`python`, `javascript`, `csharp`, `bash`, `powershell`).
+- Tillhandahåll varianter för både bash och PowerShell för skalkommandon när operativsystemet spelar roll.
+- Använd `> **Note:**`, `> **Tip:**`, samt `> **Troubleshooting:**` format för informationsrutor.
+- Tabeller använder `| Header | Header |` rörformatet.
 
-## Build & Test Commands
+## Kommando för bygge och test
 
-| Action | Command |
+| Åtgärd | Kommando |
 |--------|---------|
-| **Python samples** | `cd python && pip install -r requirements.txt && python <script>.py` |
-| **JS samples** | `cd javascript && npm install && node <script>.mjs` |
-| **C# samples** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
+| **Python-exempel** | `cd python && pip install -r requirements.txt && python <script>.py` |
+| **JS-exempel** | `cd javascript && npm install && node <script>.mjs` |
+| **C# -exempel** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
 | **Zava Python** | `cd zava-creative-writer-local/src/api && pip install -r requirements.txt && uvicorn main:app` |
 | **Zava JS** | `cd zava-creative-writer-local/src/javascript && npm install && node main.mjs` |
-| **Zava JS (web)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
+| **Zava JS (webb)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
 | **Zava C#** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
-| **Zava C# (web)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
-| **Foundry Local CLI** | `foundry model list`, `foundry model run <model>`, `foundry service status` |
-| **Generate diagrams** | `npx mmdc -i <input>.mmd -o <output>.svg` (requires root `npm install`) |
+| **Zava C# (webb)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
+| **Foundry Local CLI** | `foundry model list`, `foundry run <model>`, `foundry server status` |
+| **Generera diagram** | `npx mmdc -i <input>.mmd -o <output>.svg` (kräver root `npm install`) |
 
-## External Dependencies
+## Externa beroenden
 
-- **Foundry Local CLI** must be installed on the developer's machine (`winget install Microsoft.FoundryLocal` or `brew install foundrylocal`).
-- **Foundry Local service** runs locally and exposes an OpenAI-compatible REST API on a dynamic port.
-- No cloud services, API keys, or Azure subscriptions are required to run any sample.
-- Part 10 (custom models) additionally requires `onnxruntime-genai` and downloads model weights from Hugging Face.
+- **Foundry Local CLI** används för CLI-övningarna (`winget install Microsoft.FoundryLocal` eller `brew tap microsoft/foundrylocal && brew install foundrylocal`).
+- SDK:ts valfria **Foundry Local-webbtjänst** tillhandahåller ett OpenAI-kompatibelt REST API på en dynamisk port.
+- Inga molntjänster, API-nycklar eller Azure-prenumerationer krävs för att köra något av exemplen.
+- Del 10 (anpassade modeller) kräver dessutom `onnxruntime-genai` och laddar ned modellvikter från Hugging Face.
 
-## Files That Should Not Be Committed
+## Filer som inte bör checkas in
 
-The `.gitignore` should exclude (and does for most):
-- `.venv/` — Python virtuella miljöer
+Filen `.gitignore` bör utesluta (och gör det för det mesta):
+- `.venv/` — virtuella Python-miljöer
 - `node_modules/` — npm-beroenden
-- `models/` — kompilerad ONNX-modellutdata (stora binära filer, genererade av del 10)
-- `cache_dir/` — Hugging Face modellnedladdningscache
-- `.olive-cache/` — Microsoft Olive arbetskatalog
-- `samples/audio/*.wav` — genererade ljudexempel (nygenereras via `python samples/audio/generate_samples.py`)
-- Standard Python byggartefakter (`__pycache__/`, `*.egg-info/`, `dist/`, etc.)
+- `models/` — kompilerade ONNX-modellutdata (stora binärfiler som genereras av del 10)
+- `cache_dir/` — nedladdningscache för Hugging Face-modeller
+- `.olive-cache/` — Microsoft Olive-arbetskatalog
+- `samples/audio/*.wav` — genererade ljudexempel (återskapas via `python samples/audio/generate_samples.py`)
+- Vanliga Python-byggartefakter (`__pycache__/`, `*.egg-info/`, `dist/`, osv.)
 
-## Licence
+## Licens
 
 MIT — se `LICENSE`.
 
@@ -156,5 +156,5 @@ MIT — se `LICENSE`.
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
 **Ansvarsfriskrivning**:
-Detta dokument har översatts med hjälp av AI-översättningstjänsten [Co-op Translator](https://github.com/Azure/co-op-translator). Även om vi strävar efter noggrannhet, vänligen var medveten om att automatiska översättningar kan innehålla fel eller brister. Det ursprungliga dokumentet på dess modersmål bör anses vara den auktoritativa källan. För kritisk information rekommenderas professionell mänsklig översättning. Vi ansvarar inte för några missförstånd eller feltolkningar som uppstår från användningen av denna översättning.
+Detta dokument har översatts med hjälp av AI-översättningstjänsten [Co-op Translator](https://github.com/Azure/co-op-translator). Även om vi strävar efter noggrannhet, var vänlig notera att automatiska översättningar kan innehålla fel eller brister. Det ursprungliga dokumentet på dess modersmål bör betraktas som den auktoritativa källan. För kritisk information rekommenderas professionell mänsklig översättning. Vi ansvarar inte för några missförstånd eller feltolkningar som uppstår till följd av användningen av denna översättning.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

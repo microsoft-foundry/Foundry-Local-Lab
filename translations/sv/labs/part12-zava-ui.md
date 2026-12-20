@@ -2,76 +2,82 @@
 
 # Del 12: Bygga ett webbgränssnitt för Zava Creative Writer
 
-> **Mål:** Lägg till ett webbläsarbaserat gränssnitt till Zava Creative Writer så att du kan följa multi-agent-pipelinen i realtid, med live-statusmärken för agenterna och strömmande artikeltxt, allt serverat från en enda lokal webbserver.
+> **Mål:** Lägg till ett webbläsarbaserat gränssnitt till Zava Creative Writer så att du kan följa pipelinekörningen med flera agenter i realtid, med statusmärken för agenterna som uppdateras direkt och artikeltext som strömmas, allt från en enda lokal webbserver.
 
-I [Del 7](part7-zava-creative-writer.md) utforskade du Zava Creative Writer som en **CLI-applikation** (JavaScript, C#) och en **headless API** (Python). I detta labb kopplar du ett gemensamt **vanilla HTML/CSS/JavaScript**-gränssnitt till varje backend så att användare kan interagera med pipelinen via en webbläsare istället för en terminal.
+I [Del 7](part7-zava-creative-writer.md) utforskade du Zava Creative Writer som ett **CLI-program** (JavaScript, C#) och ett **headless API** (Python). I den här labben kopplar du ett gemensamt **vanilla HTML/CSS/JavaScript** -gränssnitt till varje backend, så att användarna kan interagera med pipelinen via en webbläsare i stället för en terminal.
 
 ---
 
-## Vad du kommer att lära dig
+## Det här får du lära dig
 
 | Mål | Beskrivning |
 |-----------|-------------|
-| Servera statiska filer från en backend | Montera en HTML/CSS/JS-katalog vid sidan av din API-rutt |
-| Konsumera strömmande NDJSON i webbläsaren | Använd Fetch API med `ReadableStream` för att läsa nylinjeavgränsad JSON |
-| Enhetligt strömprotokoll | Säkerställ att Python-, JavaScript- och C#-backend levererar samma meddelandeformat |
-| Progressiv UI-uppdatering | Uppdatera agentstatusmärken och strömma artikelttext token för token |
-| Lägg till ett HTTP-lager till en CLI-app | Wrappa befintlig orkestreringslogik i en Express-liknande server (JS) eller ASP.NET Core minimal API (C#) |
+| Visa statiska filer från en backend | Montera en HTML/CSS/JS-katalog bredvid API-routen |
+| Hantera strömmande NDJSON i webbläsaren | Använd Fetch API med `ReadableStream` för att läsa radavgränsad JSON |
+| Strömmande meddelanden | Jämför backend-versionernas förloppsmeddelanden och kända skillnader |
+| Progressiva uppdateringar av gränssnittet | Uppdatera agenternas statusmärken och strömma artikeltext token för token |
+| Lägg till ett HTTP-lager i ett CLI-program | Omslut befintlig orkestreringslogik med en Express-liknande server (JS) eller ett minimalt API med ASP.NET Core (C#) |
 
 ---
 
 ## Arkitektur
 
-UI:t är en uppsättning statiska filer (`index.html`, `style.css`, `app.js`) som delas av alla tre backend. Varje backend exponerar samma två rutter:
+Gränssnittet består av en uppsättning statiska filer (`index.html`, `style.css`, `app.js`) som delas av alla tre backenderna. Varje backend exponerar samma två routar:
 
-![Zava UI-arkitektur — gemensamt frontend med tre backend](../../../images/part12-architecture.svg)
+![Zava UI-arkitektur — ett gemensamt gränssnitt med tre backender](../../../images/part12-architecture.svg)
 
-| Rutt | Metod | Syfte |
+| Route | Metod | Syfte |
 |-------|--------|---------|
-| `/` | GET | Serverar det statiska UI:t |
-| `/api/article` | POST | Kör multi-agent-pipelinen och strömmar NDJSON |
+| `/` | GET | Visar det statiska gränssnittet |
+| `/api/article` | POST | Kör pipelinen med flera agenter och strömmar förloppsmeddelanden |
 
-Frontend skickar en JSON-body och läser svaret som en ström av nylinjeavgränsade JSON-meddelanden. Varje meddelande har ett `type`-fält som UI använder för att uppdatera rätt panel:
+Gränssnittet skickar en JSON-body och läser svaret som radavgränsad JSON (NDJSON). Det bearbetar objekt per rad med ett `type` -fält för att uppdatera rätt panel och ignorerar andra JSON-rader:
+
+Begärans body innehåller `research`, `products`, och `assignment` strängfält. Även om backenderna anger svarstypen `text/event-stream`, använder de inte Server-Sent Events-inramning (`data:` rader och avgränsare med tomma rader).
+
+Python-backenden skickar varje förloppsmeddelande och den slutliga utvärderingsmatrisen på en egen JSON-rad. Det har inte verifierats att de tre backenderna fungerar identiskt.
 
 | Meddelandetyp | Betydelse |
 |-------------|---------|
-| `message` | Statusuppdatering (t.ex. "Startar forskaragentuppgift...") |
-| `researcher` | Forskningsresultat är klara |
-| `marketing` | Produktsökningsresultat är klara |
-| `writer` | Skribenten startad eller klar (innehåller `{ start: true }` eller `{ complete: true }`) |
-| `partial` | Enstaka token från Writer (innehåller `{ text: "..." }`) |
-| `editor` | Redaktörens beslut är klart |
+| `message` | Statusuppdatering (t.ex. ”Startar forskaragentens uppgift...”) |
+| `researcher` | Forskningsresultaten är klara |
+| `marketing` | Produktsökresultaten är klara |
+| `writer` | Skribenten har startat eller avslutat (innehåller `{ start: true }` eller `{ complete: true }`) |
+| `partial` | En enskild token som strömmas från skribenten (innehåller `{ text: "..." }`) |
+| `editor` | Redaktörens bedömning är klar |
 | `error` | Något gick fel |
 
-![Meddelandetyp-routning i webbläsaren](../../../images/part12-message-types.svg)
+![Routning av meddelandetyper i webbläsaren](../../../images/part12-message-types.svg)
 
-![Strömningssekvens — Kommunikation mellan webbläsaren och backend](../../../images/part12-streaming-sequence.svg)
+![Strömningssekvens — kommunikation mellan webbläsare och backend](../../../images/part12-streaming-sequence.svg)
 
 ---
 
-## Förutsättningar
+## Förkunskaper
 
 - Slutför [Del 7: Zava Creative Writer](part7-zava-creative-writer.md)
-- Foundry Local CLI installerat och modellen `phi-3.5-mini` nedladdad
+- En plattform som stöds av Foundry Local: Windows 11, version 24H2 (version 26100) eller senare, eller macOS/Linux på en arkitektur som stöds. Se [Foundry Local SDK-referensen](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) för plattformsinformation.
+- Körmiljön för den backend du tänker köra: **Python 3.11–3.14**, **Node.js 22 eller senare**, eller **.NET 10 SDK**.
+- Internetåtkomst och tillräckligt med diskutrymme för första körningen. Varje backend använder SDK:t för att hämta `phi-3.5-mini` om den inte redan finns i cacheminnet; du behöver inte installera Foundry Local CLI eller hämta modellen i förväg.
 - En modern webbläsare (Chrome, Edge, Firefox eller Safari)
 
 ---
 
-## Det Gemensamma UI:t
+## Det gemensamma gränssnittet
 
-Innan du rör backend-koden, ta en stund att utforska frontend som alla tre språkspår kommer att använda. Filerna finns i `zava-creative-writer-local/ui/`:
+Innan du ändrar någon backendkod kan du ta en stund och utforska gränssnittet som används i alla tre språkspåren. Filerna finns i `zava-creative-writer-local/ui/`:
 
 | Fil | Syfte |
 |------|---------|
-| `index.html` | Sidlayout: inmatningsformulär, agentstatusmärken, artikelutgång, kollapsbara detaljpaneler |
-| `style.css` | Minimal styling med statusmärkets färgstate (väntar, kör, klar, fel) |
-| `app.js` | Fetch-anrop, `ReadableStream` radläsare och DOM-uppdateringslogik |
+| `index.html` | Sidlayout: inmatningsformulär, statusmärken för agenter, artikelutdata och utfällbara detaljpaneler |
+| `style.css` | Enkel formatering med färgtillstånd för statusmärken (väntar, körs, klar, fel) |
+| `app.js` | Fetch-anrop, `ReadableStream` radläsare och logik för DOM-uppdatering |
 
-> **Tips:** Öppna `index.html` direkt i din webbläsare för att förhandsgranska layouten. Ingenting fungerar än eftersom det inte finns någon backend, men du kan se strukturen.
+> **Tips:** Öppna `index.html` direkt i webbläsaren för att förhandsgranska layouten. Inget fungerar ännu eftersom det inte finns någon backend, men du kan se strukturen.
 
-### Hur strömläsaren fungerar
+### Så fungerar strömläsaren
 
-Nyckelfunktionen i `app.js` läser svarskroppen bit för bit och delar vid nylinjer:
+Följande utdrag från `app.js` läser svarskroppen bit för bit och delar upp den vid radbrytningar:
 
 ```javascript
 async function readStream(response) {
@@ -84,32 +90,40 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // behåll den ofullständiga avslutande raden
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-Varje parsat meddelande skickas vidare till `handleMessage()`, som uppdaterar relevant DOM-element baserat på `msg.type`.
+Varje tolkade meddelande skickas vidare till `handleMessage()`, som uppdaterar det relevanta DOM-elementet utifrån `msg.type`. Läs hela funktionen i `app.js` för att se hur den hanterar återstående buffert när strömmen avslutas.
 
 ---
 
 ## Övningar
 
-### Övning 1: Kör Python-backend med UI
+### Övning 1: Kör Python-backenden med gränssnittet
 
-Python-varianten (FastAPI) har redan en strömmande API-endpoint. Den enda ändringen är att montera `ui/`-mappen som statiska filer.
+Python- (FastAPI-) varianten har redan en API-slutpunkt för strömning. Den enda ändringen är att montera `ui/` -mappen som statiska filer.
 
-**1.1** Navigera till Python API-katalogen och installera beroenden:
+**1.1** Gå till Python API-katalogen och installera beroenden:
 
 ```bash
 cd zava-creative-writer-local/src/api
@@ -131,27 +145,29 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** Öppna din webbläsare på `http://localhost:8000`. Du bör se Zava Creative Writer UI med tre textfält och en knapp "Generate Article".
+**1.3** Öppna `http://localhost:8000`i webbläsaren. Du bör se Zava Creative Writer-gränssnittet med tre textfält och en knapp med texten ”Generate Article”.
 
-**1.4** Klicka på **Generate Article** med standardvärdena. Följ agentstatusmärkena som går från "Waiting" till "Running" till "Done" när varje agent avslutar, och se artikelttexten strömma in i utmatningspanelen token för token.
+**1.4** Klicka på **Generate Article** med standardvärdena. Håll utkik efter statusändringar för agenterna och artikeltext i utmatningspanelen. Om redaktören begär en ändring körs skribenten och redaktören igen.
 
-> **Felsökning:** Om sidan visar ett JSON-svar istället för UI, säkerställ att du kör den uppdaterade `main.py` som monterar de statiska filerna. `/api/article` endpoint fungerar fortfarande på sin ursprungliga väg; den statiska filmonteringen serverar UI:t på alla andra rutter.
+Om redaktören returnerar ogiltig JSON eller ett beslut som inte känns igen skickar backend ett fel i stället för att anta att artikeln är godkänd.
 
-**Hur det fungerar:** Den uppdaterade `main.py` lägger till en rad längst ner:
+> **Felsökning:** Om sidan visar ett JSON-svar i stället för gränssnittet ska du kontrollera att du kör den uppdaterade `main.py` som monterar de statiska filerna. Slutpunkten `/api/article` fungerar fortfarande på sin ursprungliga sökväg; den statiska filmontagen visar gränssnittet på alla andra routar.
+
+**Så fungerar det:** Den uppdaterade `main.py` lägger till en enda rad längst ned:
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-Detta serverar varje fil från `zava-creative-writer-local/ui/` som en statisk resurs, med `index.html` som standarddokument. `/api/article` POST-rutten registreras före den statiska monteringen och har därför hög prioritet.
+Detta visar varje fil från `zava-creative-writer-local/ui/` som en statisk resurs, med `index.html` som standarddokument. POST- `/api/article` routen registreras före den statiska montagen och har därför företräde.
 
 ---
 
-### Övning 2: Lägg till en webbserver till JavaScript-varianten
+### Övning 2: Lägg till en webbserver i JavaScript-varianten
 
-JavaScript-varianten är för närvarande en CLI-applikation (`main.mjs`). En ny fil, `server.mjs`, paketerar samma agentmoduler bakom en HTTP-server och serverar det gemensamma UI:t.
+JavaScript-varianten är för närvarande ett CLI-program (`main.mjs`). En ny fil, `server.mjs`, omsluter samma agentmoduler i en HTTP-server och visar det gemensamma gränssnittet.
 
-**2.1** Navigera till JavaScript-katalogen och installera beroenden:
+**2.1** Gå till JavaScript-katalogen och installera beroenden:
 
 ```bash
 cd zava-creative-writer-local/src/javascript
@@ -184,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** Öppna `http://localhost:3000` i din webbläsare och klicka på **Generate Article**. Samma UI fungerar identiskt mot JavaScript-backenden.
+**2.3** Öppna `http://localhost:3000` i webbläsaren och klicka på **Generate Article**. JavaScript-backenden visar samma gränssnitt; jämför dess statusmeddelanden med Python-backendens.
 
-**Studera koden:** Öppna `server.mjs` och notera nyckelmönster:
+**Granska koden:** Öppna `server.mjs` och notera de viktigaste mönstren:
 
-- **Statisk filservering** använder Node.js inbyggda `http`, `fs` och `path` moduler utan externa ramverk.
-- **Skydd mot path-traversering** normaliserar den begärda sökvägen och kontrollerar att den stannar inom `ui/`-katalogen.
-- **NDJSON-strömning** använder en hjälpfunktion `sendLine()` som serialiserar varje objekt, tar bort interna nylinjer och lägger till en avslutande ny rad.
-- **Agentorkestrering** återanvänder de befintliga modulerna `researcher.mjs`, `product.mjs`, `writer.mjs` och `editor.mjs` utan ändringar.
+- **Visning av statiska filer** använder Node.js inbyggda `http`, `fs`, och `path` -moduler utan att någon extern ram krävs.
+- **Skydd mot sökvägsmanipulering** normaliserar den begärda sökvägen och verifierar att den förblir inom `ui/` -katalogen.
+- **NDJSON-strömning** använder en `sendLine()` hjälpfunktion som serialiserar varje objekt, tar bort interna radbrytningar och lägger till en avslutande radbrytning.
+- **Agentorkestrering** återanvänder befintliga `researcher.mjs`, `product.mjs`, `writer.mjs`, och `editor.mjs` -moduler oförändrade.
 
 <details>
-<summary>Nyckelutdrag från server.mjs</summary>
+<summary>Viktigt kodutdrag från server.mjs</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// Forskare
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// Författare (strömmande)
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -216,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### Övning 3: Lägg till ett minimalistiskt API till C#-varianten
+### Övning 3: Lägg till ett minimalt API i C# -varianten
 
-C#-varianten är för närvarande en konsolapplikation. Ett nytt projekt, `csharp-web`, använder ASP.NET Core minimal API:er för att exponera samma pipeline som en webbservice.
+C# -varianten är för närvarande ett konsolprogram. Ett nytt projekt, `csharp-web`, använder minimala API:er i ASP.NET Core för att exponera samma pipeline som en webbtjänst.
 
-**3.1** Navigera till C# webprojektet och återställ paket:
+**3.1** Gå till C# webbprojektet och återställ paketen:
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -253,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**3.3** Öppna `http://localhost:5000` i din webbläsare och klicka på **Generate Article**.
+**3.3** Öppna `http://localhost:5000` i webbläsaren och klicka på **Generate Article**.
 
-**Studera koden:** Öppna `Program.cs` i `csharp-web`-katalogen och notera:
+**Granska koden:** Öppna `Program.cs` i `csharp-web` -katalogen och notera följande:
 
-- Projektfilen använder `Microsoft.NET.Sdk.Web` istället för `Microsoft.NET.Sdk`, vilket lägger till stöd för ASP.NET Core.
-- Statiska filer serveras via `UseDefaultFiles` och `UseStaticFiles` pekade på den gemensamma `ui/`-katalogen.
-- `/api/article` endpoint skriver NDJSON-rader direkt till `HttpContext.Response` och tömmer efter varje rad för realtidsströmning.
-- All agentlogik (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) är densamma som konsolversionen.
+- Projektfilen använder `Microsoft.NET.Sdk.Web` i stället för `Microsoft.NET.Sdk`, vilket lägger till stöd för ASP.NET Core.
+- Statiska filer visas via `UseDefaultFiles` och `UseStaticFiles` pekar på den gemensamma `ui/` -katalogen.
+- Slutpunkten `/api/article` skriver NDJSON-rader direkt till `HttpContext.Response` och tömmer bufferten efter varje rad för strömning i realtid.
+- All agentlogik (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) är densamma som i konsolversionen.
 
 <details>
-<summary>Nyckelutdrag från csharp-web/Program.cs</summary>
+<summary>Viktigt kodutdrag från csharp-web/Program.cs</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -298,33 +314,33 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ---
 
-### Övning 4: Utforska agentstatusmärkena
+### Övning 4: Utforska agenternas statusmärken
 
-Nu när du har ett fungerande UI, titta på hur frontend uppdaterar statusmärkena.
+Nu när du har utforskat gränssnittet kan du titta på hur det uppdaterar statusmärkena. Det faktiska förloppet beror på att backend, modellen och strömmen slutförs utan problem.
 
-**4.1** Öppna `zava-creative-writer-local/ui/app.js` i din editor.
+**4.1** Öppna `zava-creative-writer-local/ui/app.js` i redigeraren.
 
-**4.2** Hitta funktionen `handleMessage()`. Notera hur den mappar meddelandetyper till DOM-uppdateringar:
+**4.2** Hitta funktionen `handleMessage()` . Lägg märke till hur den mappar meddelandetyper till DOM-uppdateringar:
 
-| Meddelandetyp | UI-åtgärd |
+| Meddelandetyp | Åtgärd i gränssnittet |
 |-------------|-----------|
-| `message` som innehåller "researcher" | Sätter forskarmärket till "Running" |
-| `researcher` | Sätter forskarmärket till "Done" och fyller forskningsresultatpanelen |
-| `marketing` | Sätter produktsökningsmärket till "Done" och fyller produkttrefferpanelen |
-| `writer` med `data.start` | Sätter skribentmärket till "Running" och rensar artikelutgången |
-| `partial` | Lägger till token-text till artikelutgången |
-| `writer` med `data.complete` | Sätter skribentmärket till "Done" |
-| `editor` | Sätter redaktörsmärket till "Done" och fyller redaktörskommentarspanelen |
+| `message` som innehåller ”researcher” | Ändrar forskarens statusmärke till ”Körs” |
+| `researcher` | Ändrar forskarens statusmärke till ”Klar” och fyller i panelen med forskningsresultat |
+| `marketing` | Ändrar produktsökningens statusmärke till ”Klar” och fyller i panelen med produktträffar |
+| `writer` med `data.start` | Ändrar skribentens statusmärke till ”Körs” och rensar artikelutdata |
+| `partial` | Lägger till tokentexten i artikelutdata |
+| `writer` med `data.complete` | Ändrar skribentens statusmärke till ”Klar” |
+| `editor` | Ändrar redaktörens statusmärke till ”Klar” och fyller i panelen med redaktörens feedback |
 
-**4.3** Öppna de kollapsbara panelerna "Research Results", "Product Matches" och "Editor Feedback" under artikeln för att inspektera den råa JSON var och en av agenterna producerade.
+**4.3** Öppna de utfällbara panelerna ”Forskningsresultat”, ”Produktträffar” och ”Redaktörens feedback” under artikeln för att granska rå-JSON:en som varje agent skapade.
 
 ---
 
-### Övning 5: Anpassa UI:t (Stretch)
+### Övning 5: Anpassa gränssnittet (Fördjupning)
 
-Prova en eller flera av dessa förbättringar:
+Prova en eller flera av följande förbättringar:
 
-**5.1 Lägg till en ord-räknare.** När skribenten är klar, visa artikelns ordantal under utmatningspanelen. Du kan beräkna detta i `handleMessage` när `type === "writer"` och `data.complete` är sant:
+**5.1 Lägg till en ordräkning.** Visa artikelns ordantal under utmatningspanelen när skribenten är klar. Du kan beräkna det i `handleMessage` när `type === "writer"` och `data.complete` är true:
 
 ```javascript
 case "writer":
@@ -336,9 +352,9 @@ case "writer":
   break;
 ```
 
-**5.2 Lägg till en indikator för omskrivning.** När redaktören begär en revidering körs pipelinen om. Visa en "Revision 1" eller "Revision 2" banner i statuspanelen. Lyssna efter ett `message`-typ med "Revision" och uppdatera ett nytt DOM-element.
+**5.2 Lägg till en indikator för nya försök.** När redaktören begär en ändring körs pipelinen igen. Visa en banderoll med texten ”Ändring 1” eller ”Ändring 2” i statuspanelen. Lyssna efter en `message` -typ som innehåller ”Revision” och uppdatera ett nytt DOM-element.
 
-**5.3 Mörkt läge.** Lägg till en växlingsknapp och en `.dark`-klass till `<body>`. Åsidosätt bakgrunds-, text- och panelfärger i `style.css` med en `body.dark`-selektor.
+**5.3 Mörkt läge.** Lägg till en växlingsknapp och en `.dark` -klass på `<body>`. Åsidosätt bakgrunds-, text- och panelfärger i `style.css` med en `body.dark` -väljare.
 
 ---
 
@@ -346,21 +362,21 @@ case "writer":
 
 | Vad du gjorde | Hur |
 |-------------|-----|
-| Serverade UI:t från Python-backenden | Monterade `ui/`-mappen med `StaticFiles` i FastAPI |
-| Lade till HTTP-server till JavaScript-varianten | Skapade `server.mjs` med inbyggda Node.js `http`-modulen |
-| Lade till web-API till C#-varianten | Skapade nytt `csharp-web` projekt med ASP.NET Core minimal APIs |
-| Konsumerade strömmande NDJSON i webbläsaren | Använde `fetch()` med `ReadableStream` och rad-för-rad JSON-parsing |
-| Uppdaterade UI:t i realtid | Mappade meddelandetyper till DOM-uppdateringar (märken, text, kollapsbara paneler) |
+| Visade gränssnittet från Python-backenden | Monterade `ui/` -mappen med `StaticFiles` i FastAPI |
+| Lade till en HTTP-server i JavaScript-varianten | Skapade `server.mjs` med Node.js inbyggda `http` -modul |
+| Lade till ett web API till C# varianten | Skapade ett nytt `csharp-web` projekt med ASP.NET Cores minimal-API:er |
+| Använde strömmande NDJSON i webbläsaren | Använde `fetch()` med `ReadableStream` och JSON-tolkning rad för rad |
+| Uppdaterade gränssnittet i realtid | Mappade meddelandetyper till DOM-uppdateringar (märken, text, expanderbara paneler) |
 
 ---
 
 ## Viktiga lärdomar
 
-1. Ett **gemensamt statiskt frontend** kan fungera med vilken backend som helst som talar samma strömprotokoll, vilket stärker värdet av OpenAI-kompatibla API-mönster.
-2. **Nylinjeavgränsad JSON (NDJSON)** är ett enkelt strömformat som fungerar nativt med webbläsarens `ReadableStream` API.
-3. **Python-varianten** behövde minst ändring eftersom den redan hade en FastAPI-endpoint; JavaScript- och C#-varianterna behövde ett tunt HTTP-wrapper.
-4. Att behålla UI:t som **vanilla HTML/CSS/JS** undviker byggverktyg, ramverksberoenden och ytterligare komplexitet för workshopdeltagarna.
-5. Samma agentmoduler (Researcher, Product, Writer, Editor) återanvänds utan modifiering; endast transportlagret ändras.
+1. En **delad statisk frontend** kan fungera med alla backend-system som använder samma strömningsprotokoll, vilket understryker värdet av det OpenAI-kompatibla API-mönstret.
+2. **JSON avgränsad med radbrytningar (NDJSON)** är ett enkelt strömningsformat som fungerar direkt med webbläsarens `ReadableStream` API.
+3. Den **Python-varianten** krävde minst ändringar eftersom den redan hade en FastAPI-slutpunkt; JavaScript- och C# varianterna behövde ett tunt HTTP-lager.
+4. Att hålla gränssnittet som **vanilla HTML/CSS/JS** undviker byggverktyg, ramverksberoenden och ytterligare komplexitet för deltagare i workshopen.
+5. Samma agentmoduler (Researcher, Product, Writer, Editor) återanvänds utan ändringar; endast transportlagret ändras.
 
 ---
 
@@ -368,22 +384,23 @@ case "writer":
 
 | Resurs | Länk |
 |----------|------|
-| MDN: Using Readable Streams | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
-| FastAPI Static Files | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
-| ASP.NET Core Static Files | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
-| NDJSON Specification | [ndjson.org](https://ndjson.org) |
+| MDN: Använda läsbara strömmar | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
+| FastAPI: statiska filer | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
+| Statiska filer i ASP.NET Core | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
+| NDJSON-specifikationen | [ndjson.org](https://ndjson.org) |
 | Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 
 ---
 
-Fortsätt till [Del 13: Workshop klar](part13-workshop-complete.md) för en sammanfattning av allt du byggt under denna workshop.
+Fortsätt till [Del 13: Workshopen är klar](part13-workshop-complete.md) för en sammanfattning av allt du har byggt under den här workshopen.
 
 ---
-[← Del 11: Verktygsanrop](part11-tool-calling.md) | [Del 13: Verkstaden klar →](part13-workshop-complete.md)
+
+[← Del 11: Verktygsanrop](part11-tool-calling.md) | [Del 13: Workshopen är klar →](part13-workshop-complete.md)
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
 **Ansvarsfriskrivning**:
-Detta dokument har översatts med hjälp av AI-översättningstjänsten [Co-op Translator](https://github.com/Azure/co-op-translator). Även om vi strävar efter noggrannhet, bör du vara medveten om att automatiska översättningar kan innehålla fel eller brister. Det ursprungliga dokumentet på dess modersmål bör anses vara den auktoritativa källan. För kritisk information rekommenderas professionell mänsklig översättning. Vi ansvarar inte för några missförstånd eller feltolkningar som uppstår vid användning av denna översättning.
+Detta dokument har översatts med hjälp av AI-översättningstjänsten [Co-op Translator](https://github.com/Azure/co-op-translator). Även om vi strävar efter noggrannhet, var vänlig notera att automatiska översättningar kan innehålla fel eller brister. Det ursprungliga dokumentet på dess modersmål bör betraktas som den auktoritativa källan. För kritisk information rekommenderas professionell mänsklig översättning. Vi ansvarar inte för några missförstånd eller feltolkningar som uppstår till följd av användningen av denna översättning.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

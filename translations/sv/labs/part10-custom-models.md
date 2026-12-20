@@ -1,51 +1,51 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Del 10: Använda anpassade eller Hugging Face-modeller med Foundry Local
+# Del 10: Använda anpassade modeller eller Hugging Face-modeller med Foundry Local
 
-> **Mål:** Kompilera en Hugging Face-modell till det optimerade ONNX-format som Foundry Local kräver, konfigurera den med en chattmall, lägg till den i den lokala cachen och kör inferens mot den med hjälp av CLI, REST API och OpenAI SDK.
+> **Mål:** Utforska hur du kompilerar en kompatibel Hugging Face-modell till ONNX-format, registrerar den med Foundry Local och använder CLI:n och ett OpenAI-kompatibelt API.
 
 ## Översikt
 
-Foundry Local levereras med en noggrant utvald katalog av förkompilerade modeller, men du är inte begränsad till den listan. Vilken transformerbaserad språkmodell som helst tillgänglig på [Hugging Face](https://huggingface.co/) (eller lagrad lokalt i PyTorch / Safetensors-format) kan kompileras till en optimerad ONNX-modell och serveras genom Foundry Local.
+Foundry Local levereras med en katalog över förkompilerade modeller, men du är inte begränsad till den listan. Vissa språkmodeller som finns på [Hugging Face](https://huggingface.co/) eller lagras lokalt som PyTorch / Safetensors-format kan konverteras till en kompatibel ONNX Runtime GenAI-modell. Stödet beror på modellarkitekturen, konverteringsverktygen och målmaskinvaran.
 
-Kompileringspipen använder **ONNX Runtime GenAI Model Builder**, ett kommandoradsverktyg som ingår i `onnxruntime-genai`-paketet. Modellbyggaren hanterar det tunga arbetet: laddar ner källvikterna, konverterar dem till ONNX-format, applicerar kvantisering (int4, fp16, bf16), och genererar konfigurationsfilerna (inklusive chattmallen och tokeniseraren) som Foundry Local förväntar sig.
+Övningarna nedan utforskar **ONNX Runtime GenAI Model Builder**. Microsoft dokumenterar även [Olive för modellkompilering](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) och rekommenderar att du kontrollerar de aktuella modellspecifika instruktionerna. Konverteringskommandon och arkitekturer som stöds kan ändras mellan versioner.
 
-I detta laboration kommer du att kompilera **Qwen/Qwen3-0.6B** från Hugging Face, registrera den i Foundry Local och chatta med den helt på din enhet.
+Det här labbet använder **Qwen/Qwen3-0.6B** från Hugging Face som exempel. Exemplet kräver att modellen hämtas och har inte validerats på nytt med alla aktuella versioner av model builder. Om konverteringen misslyckas kan du läsa den aktuella [kompileringsguiden för Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) och modellens instruktioner innan du fortsätter.
 
 ---
 
-## Läromål
+## Lärandemål
 
-I slutet av denna labb kommer du att kunna:
+När du är klar med labbet kan du:
 
-- Förklara varför anpassad modellkompilering är användbar och när du kan behöva den
+- Förklara varför kompilering av anpassade modeller är användbart och när det kan behövas
 - Installera ONNX Runtime GenAI model builder
 - Kompilera en Hugging Face-modell till optimerat ONNX-format med ett enda kommando
-- Förstå nyckelparametrar för kompilering (exekveringsleverantör, precision)
-- Skapa konfigurationsfilen `inference_model.json` för chattmallen
-- Lägga till en kompilerad modell i Foundry Local-cachen
-- Köra inferens mot den anpassade modellen med CLI, REST API och OpenAI SDK
+- Förstå de viktigaste kompileringsparametrarna (körningsleverantör, precision)
+- Skapa modellmetadata för identifiering i SDK-cachen
+- Registrera en kompatibel kompilerad modell med Foundry Local CLI
+- Köra inferens med den anpassade modellen via CLI:n, REST API och OpenAI SDK
 
 ---
 
 ## Förutsättningar
 
-| Krav | Detaljer |
+| Krav | Information |
 |-------------|---------|
-| **Foundry Local CLI** | Installerad och på din `PATH` ([Del 1](part1-getting-started.md)) |
-| **Python 3.10+** | Krävs av ONNX Runtime GenAI model builder |
-| **pip** | Python-pakethanterare |
-| **Diskutrymme** | Minst 5 GB ledigt för käll- och kompilerade modellfiler |
-| **Hugging Face-konto** | Vissa modeller kräver att du accepterar en licens innan nedladdning. Qwen3-0.6B använder Apache 2.0-licensen och är fritt tillgänglig. |
+| **Foundry Local CLI** | Installerad och tillgänglig i din `PATH` ([Del 1](part1-getting-started.md)) |
+| **Python 3.11–3.14** | Workshoppens Python-versioner som stöds; model builder har också egna versionskrav |
+| **pip** | Pakethanterare för Python |
+| **Diskutrymme** | Minst 5 GB ledigt utrymme för käll- och kompilerade modellfiler |
+| **Hugging Face-konto** | För vissa modeller måste du godkänna en licens innan du kan hämta dem. Qwen3-0.6B använder Apache 2.0-licensen och är fritt tillgänglig. |
 
 ---
 
-## Miljöinställning
+## Miljökonfiguration
 
-Modellkompilering kräver flera stora Python-paket (PyTorch, ONNX Runtime GenAI, Transformers). Skapa en dedikerad virtuell miljö så att dessa inte stör din system-Python eller andra projekt.
+Modellkompilering kräver flera stora Python-paket (PyTorch, ONNX Runtime GenAI, Transformers). Skapa en särskild virtuell miljö så att de inte påverkar systemets Python-installation eller andra projekt.
 
 ```bash
-# Från arkivets rotpunkt
+# From the repository root
 python -m venv .venv
 ```
 
@@ -61,75 +61,79 @@ Aktivera miljön:
 source .venv/bin/activate
 ```
 
-Uppgradera pip för att undvika beroendeproblem:
+Uppgradera pip för att undvika problem med beroendelösning:
 
 ```bash
 python -m pip install --upgrade pip
 ```
 
-> **Tips:** Om du redan har en `.venv` från tidigare lägen kan du återanvända den. Se bara till att den är aktiverad innan du fortsätter.
+> **Tips:** Om du redan har en `.venv` från tidigare labb kan du återanvända den. Se bara till att den är aktiverad innan du fortsätter.
 
 ---
 
-## Koncept: Kompileringspipen
+## Begrepp: kompileringskedjan
 
-Foundry Local kräver modeller i ONNX-format med konfiguration för ONNX Runtime GenAI. De flesta öppen källkodsmodeller på Hugging Face distribueras som PyTorch eller Safetensors-vikter, så en konverteringssteg behövs.
+Foundry Local kräver modeller i ONNX-format med ONNX Runtime GenAI-konfiguration. De flesta modeller med öppen källkod på Hugging Face distribueras som PyTorch- eller Safetensors-vikter, så de måste konverteras.
 
-![Custom model compilation pipeline](../../../images/custom-model-pipeline.svg)
+![Kompileringskedja för anpassade modeller](../../../images/custom-model-pipeline.svg)
 
-### Vad gör Model Builder?
+### Vad gör model builder?
 
-1. **Laddar ner** källmodellen från Hugging Face (eller läser från en lokal sökväg).
-2. **Konverterar** PyTorch / Safetensors-vikterna till ONNX-format.
-3. **Kvantiserar** modellen till en lägre precision (t.ex. int4) för att minska minnesanvändning och öka genomströmningen.
-4. **Genererar** ONNX Runtime GenAI-konfiguration (`genai_config.json`), chattmall (`chat_template.jinja`) och alla tokeniserarfiler så att Foundry Local kan ladda och servera modellen.
+1. **Hämtar** källmodellen från Hugging Face (eller läser den från en lokal sökväg).
+2. **Konverterar** PyTorch- eller / Safetensors-vikterna till ONNX-format.
+3. **Kvantiserar** modellen till en lägre precision (till exempel int4) för att minska minnesanvändningen och öka genomströmningen.
+4. **Skapar** ONNX Runtime GenAI-konfigurationen (`genai_config.json`), chattmallen (`chat_template.jinja`)och alla tokenizerfiler så att Foundry Local kan läsa in modellen och tillhandahålla den.
 
-### ONNX Runtime GenAI Model Builder vs Microsoft Olive
+### ONNX Runtime GenAI Model Builder jämfört med Microsoft Olive
 
-Du kan stöta på referenser till **Microsoft Olive** som ett alternativt verktyg för modelloptimering. Båda verktygen kan producera ONNX-modeller, men de tjänar olika syften och har olika kompromisser:
+Du kan stöta på hänvisningar till **Microsoft Olive** som ett alternativt verktyg för modelloptimering. Båda verktygen kan skapa ONNX-modeller, men de har olika syften och olika avvägningar:
 
 | | **ONNX Runtime GenAI Model Builder** | **Microsoft Olive** |
 |---|---|---|
 | **Paket** | `onnxruntime-genai` | `olive-ai` |
-| **Primärt syfte** | Konvertera och kvantisera generativa AI-modeller för ONNX Runtime GenAI-inferens | Slut-till-slut modelloptimeringsramverk som stödjer många backends och hårdvarumål |
-| **Användarvänlighet** | Enkel kommando — enstegs konvertering + kvantisering | Flödesbaserat — konfigurerbara flerstegs pipelines med YAML/JSON |
-| **Utdataformat** | ONNX Runtime GenAI-format (klart för Foundry Local) | Generisk ONNX, ONNX Runtime GenAI, eller andra format beroende på arbetsflöde |
-| **Hårdvarumål** | CPU, CUDA, DirectML, TensorRT RTX, WebGPU | CPU, CUDA, DirectML, TensorRT, Qualcomm QNN med mera |
-| **Kvantiseringalternativ** | int4, int8, fp16, fp32 | int4 (AWQ, GPTQ, RTN), int8, fp16, plus grafoptimeringar, lagervisel finjustering |
-| **Modellomfång** | Generativa AI-modeller (LLM, SLM) | Alla ONNX-konverterbara modeller (vision, NLP, ljud, multimodala) |
-| **Bäst för** | Snabb kompilering av enstaka modell för lokal inferens | Produktionsflöden som behöver finjusterad optimeringskontroll |
-| **Beroendeavtryck** | Måttligt (PyTorch, Transformers, ONNX Runtime) | Större (lägger till Olive-ramverket, valfria tillägg per arbetsflöde) |
-| **Integrering med Foundry Local** | Direkt — utdata är omedelbart kompatibel | Kräver `--use_ort_genai`-flagga och ytterligare konfiguration |
+| **Huvudsyfte** | Konvertera och kvantisera generativa AI-modeller för inferens med ONNX Runtime GenAI | Ramverk för modelloptimering från början till slut som stöder många bakändar och maskinvarumål |
+| **Användarvänlighet** | Ett kommando – konvertering och kvantisering i ett steg | Arbetsflödesbaserat – konfigurerbara pipelines med flera pass och YAML/JSON |
+| **Utdataformat** | ONNX Runtime GenAI-format | Generisk ONNX, ONNX Runtime GenAI eller andra format beroende på arbetsflödet |
+| **Maskinvarumål** | CPU, CUDA, DirectML, TensorRT RTX, WebGPU | CPU, CUDA, DirectML, TensorRT, Qualcomm QNN med flera |
+| **Kvantiseringsalternativ** | int4, int8, fp16, fp32 | int4 (AWQ, GPTQ, RTN), int8, fp16 samt grafoptimeringar och justering per lager |
+| **Modellomfattning** | Generativa AI-modeller (LLM:er, SLM:er) | Alla modeller som kan konverteras till ONNX (datorseende, NLP, ljud, multimodalt) |
+| **Lämpar sig bäst för** | Snabb kompilering av en enskild modell för lokal inferens | Produktionspipelines som kräver finkornig kontroll över optimeringen |
+| **Beroendeavtryck** | Måttligt (PyTorch, Transformers, ONNX Runtime) | Större (lägger till Olive-ramverket och valfria tillägg per arbetsflöde) |
+| **Integration med Foundry Local** | Kräver kompatibla resurser och registrering | Beror på det valda receptet och utdataformatet |
 
-> **Varför detta labb använder Model Builder:** För uppgiften att kompilera en enstaka Hugging Face-modell och registrera den i Foundry Local är Model Builder den enklaste och mest pålitliga vägen. Den producerar det exakta utdataformat Foundry Local förväntar sig med ett enda kommando. Om du senare behöver avancerade optimeringsfunktioner — som noggrannhetsmedveten kvantisering, grafoperationer eller flerstegsfinjustering — är Olive ett kraftfullt alternativ att utforska. Se [Microsoft Olive dokumentation](https://microsoft.github.io/Olive/) för mer information.
+> **Obs:** Utdata från Model Builder och stöd för maskinvara varierar beroende på version och modell. Den aktuella [kompileringsguiden för Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) använder Olive; kontrollera den och [Olive-dokumentationen](https://microsoft.github.io/Olive/) för en uppdaterad konverteringsmetod. Receptlagringsplatsen som länkas från kompileringsguiden var inte tillgänglig när den kontrollerades.
+
+> **Obs:** Qwen3-konverteringen och den efterföljande registreringen i det här labbet har inte validerats på nytt från början till slut med de aktuella verktygen. Om de misslyckas använder du den aktuella kompileringsguiden för Foundry Local och ett recept som stöds.
 
 ---
 
-## Laborationsövningar
+## Labbövningar
 
 ### Övning 1: Installera ONNX Runtime GenAI Model Builder
 
-Installera ONNX Runtime GenAI-paketet som inkluderar model builder-verktyget:
+Installera ONNX Runtime GenAI-paketet, som innehåller verktyget model builder:
 
 ```bash
 pip install onnxruntime-genai
 ```
 
-Verifiera installationen genom att kontrollera att model builder är tillgänglig:
+Verifiera installationen genom att kontrollera att model builder är tillgängligt:
 
 ```bash
 python -m onnxruntime_genai.models.builder --help
 ```
 
-Du bör se hjälputdata som listar parametrar som `-m` (modellnamn), `-o` (utdataväg), `-p` (precision) och `-e` (exekveringsleverantör).
+Du bör se hjälputdata med parametrar som `-m` (modellnamn), `-o` (sökväg för utdata), `-p` (precision), och `-e` (körningsleverantör).
 
-> **Notera:** Model Builder är beroende av PyTorch, Transformers och flera andra paket. Installationen kan ta några minuter.
+> **Obs:** Model Builder är beroende av PyTorch, Transformers, ONNX IR och andra paket. Själva paketet `onnxruntime-genai` installerar kanske inte dessa beroenden för model builder. Om hjälpkommandot rapporterar en saknad modul installerar du de nödvändiga beroendena från en godkänd paketkälla och försöker igen.
+
+Hämta endast modeller från källor du litar på och kontrollera deras licenser. Alternativet `hf_remote=true` i model builder tillåter körning av kod som tillhandahålls med modellen; låt det vara inaktiverat om du inte har granskat och litar på koden. Se [dokumentationen för model builder](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md).
 
 ---
 
 ### Övning 2: Kompilera Qwen3-0.6B för CPU
 
-Kör följande kommando för att ladda ner Qwen3-0.6B från Hugging Face och kompilera den för CPU-inferens med int4-kvantisering:
+Kör följande kommando för att hämta Qwen3-0.6B-modellen från Hugging Face och kompilera den för CPU-inferens med int4-kvantisering:
 
 **macOS / Linux:**
 ```bash
@@ -155,32 +159,27 @@ python -m onnxruntime_genai.models.builder `
 
 | Parameter | Syfte | Använt värde |
 |-----------|---------|------------|
-| `-m` | Hugging Face modell-ID eller lokal katalogväg | `Qwen/Qwen3-0.6B` |
+| `-m` | Hugging Face-modellens ID eller en lokal katalogsökväg | `Qwen/Qwen3-0.6B` |
 | `-o` | Katalog där den kompilerade ONNX-modellen sparas | `models/qwen3` |
-| `-p` | Kvantiseringsprecision som appliceras under kompilering | `int4` |
-| `-e` | ONNX Runtime exekveringsleverantör (mål-hårdvara) | `cpu` |
-| `--extra_options hf_token=false` | Hoppar över Hugging Face-autentisering (fungerar för publika modeller) | `hf_token=false` |
+| `-p` | Kvantiseringsprecision som används vid kompileringen | `int4` |
+| `-e` | Körningsleverantör för ONNX Runtime (målmaskinvara) | `cpu` |
+| `--extra_options hf_token=false` | Hoppar över autentisering med Hugging Face (fungerar bra för offentliga modeller) | `hf_token=false` |
 
-> **Hur lång tid tar det?** Kompileringstiden beror på din hårdvara och modellens storlek. För Qwen3-0.6B med int4-kvantisering på en modern CPU, räkna med ungefär 5 till 15 minuter. Större modeller tar proportionellt längre tid.
+Kompileringstid och minnesanvändning beror på maskinvaran, modellen och versionen av model builder.
 
-När kommandot är klart ska du se en katalog `models/qwen3` som innehåller de kompilerade modellfilerna. Verifiera utdata:
+När kommandot har slutförts bör du se en `models/qwen3` katalog som innehåller de kompilerade modellfilerna. Verifiera utdata:
 
 ```bash
 ls models/qwen3
 ```
 
-Du bör se filer inklusive:
-- `model.onnx` och `model.onnx.data` — de kompilerade modellvikterna
-- `genai_config.json` — ONNX Runtime GenAI-konfiguration
-- `chat_template.jinja` — modellens chattmall (automatgenererad)
-- `tokenizer.json`, `tokenizer_config.json` — tokeniserfiler
-- Andra vokabulär- och konfigurationsfiler
+Kontrollera om det finns `genai_config.json`, ONNX-modellresurser och tokenizerkonfiguration. Namn och stödfiler kan variera mellan modeller och versioner av model builder.
 
 ---
 
 ### Övning 3: Kompilera för GPU (Valfritt)
 
-Om du har ett NVIDIA GPU med CUDA-stöd kan du kompilera en GPU-optimerad variant för snabbare inferens:
+Om du har en NVIDIA-GPU med CUDA-stöd kan du kompilera en GPU-optimerad variant för snabbare inferens:
 
 ```bash
 python -m onnxruntime_genai.models.builder \
@@ -191,123 +190,86 @@ python -m onnxruntime_genai.models.builder \
     --extra_options hf_token=false
 ```
 
-> **Notera:** GPU-kompilering kräver `onnxruntime-gpu` och en fungerande CUDA-installation. Om detta inte finns kommer model builder att rapportera ett fel. Du kan hoppa över denna övning och fortsätta med CPU-varianten.
+> **Obs:** GPU-kompilering kräver `onnxruntime-gpu` och en fungerande CUDA-installation. Om dessa saknas rapporterar model builder ett fel. Du kan hoppa över den här övningen och fortsätta med CPU-varianten.
 
-#### Hårdvaruspecifik kompilering referens
+#### Referens för maskinvaruspecifik kompilering
 
-| Mål | Exekveringsleverantör (`-e`) | Rekommenderad precision (`-p`) |
+| Mål | Körningsleverantör (`-e`) | Rekommenderad precision (`-p`) |
 |--------|---------------------------|------------------------------|
 | CPU | `cpu` | `int4` |
-| NVIDIA GPU | `cuda` | `fp16` eller `int4` |
-| DirectML (Windows GPU) | `dml` | `fp16` eller `int4` |
+| NVIDIA-GPU | `cuda` | `fp16` eller `int4` |
+| DirectML (Windows-GPU) | `dml` | `fp16` eller `int4` |
 | NVIDIA TensorRT RTX | `NvTensorRtRtx` | `fp16` |
 | WebGPU | `webgpu` | `int4` |
 
-#### Precisionens kompromisser
+#### Avvägningar för precision
 
-| Precision | Storlek | Hastighet | Kvalitet |
-|-----------|------|-------|---------|
-| `fp32` | Störst | Långsammaste | Högst noggrannhet |
-| `fp16` | Stor | Snabb (GPU) | Mycket bra noggrannhet |
-| `int8` | Liten | Snabb | Lätt noggrannhetsförlust |
-| `int4` | Minst | Snabbast | Måttlig noggrannhetsförlust |
+| Precision | Storlek | Att tänka på |
+|-----------|------|----------------|
+| `fp32` | Större | Utgångspunkt; jämför på din maskinvara |
+| `fp16` | Mindre än fp32 | Passar ofta för GPU-maskinvara som stöds |
+| `int8` | Mindre vikter | Mät kvalitet och hastighet för din modell |
+| `int4` | Mindre vikter | Mät kvalitet och hastighet för din modell |
 
-För de flesta lokala utvecklingsfall ger `int4` på CPU den bästa balansen mellan hastighet och resursanvändning. För produktionskvalitet rekommenderas `fp16` på en CUDA-GPU.
+Kvantiserings påverkan på kvalitet och prestanda kan variera mellan modeller och enheter. Jämför alternativen som stöds av din modell och körningsleverantör.
+
+För konfigurationer med CUDA-stöd exponerar model builder också `--extra_options use_cuda_bf16=true` för BF16-indata- och utdatatyp. Se [referensen för model builder](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md) för begränsningar för modeller och versioner; BF16 är inte en universell ersättning för `-p` värdena ovan.
 
 ---
 
-### Övning 4: Skapa konfiguration för chattmall
+### Övning 4: Granska modellkonfigurationen
 
-Model builder genererar automatiskt en fil `chat_template.jinja` och en `genai_config.json` i utmatningskatalogen. Men Foundry Local behöver även en fil `inference_model.json` för att förstå hur man formaterar promptar för din modell. Denna fil definierar modellnamnet och promptmallen som omsluter användarmeddelanden i korrekta specialtokens.
+Den kompilerade katalogen bör innehålla `genai_config.json` samt modellens tokenizer- och chattmallfiler. De exakta filerna och mallformatet beror på modellen och konverteringsverktyget. Kontrollera den [aktuella kompileringsguiden](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) om utdata skiljer sig åt.
 
-#### Steg 1: Inspektera den kompilerade utmatningen
+#### Steg 1: Granska kompilerade utdata
 
-Lista innehållet i den kompilerade modellkatalogen:
+Lista innehållet i katalogen för den kompilerade modellen:
 
 ```bash
 ls models/qwen3
 ```
 
-Du bör se filer såsom:
-- `model.onnx` och `model.onnx.data` — de kompilerade modellvikterna
-- `genai_config.json` — ONNX Runtime GenAI-konfiguration (automatgenererad)
-- `chat_template.jinja` — modellens chattmall (automatgenererad)
-- `tokenizer.json`, `tokenizer_config.json` — tokeniserfiler
-- Flera andra konfigurations- och vokabulärfiler
+Kontrollera om det finns genererade ONNX-resurser, `genai_config.json`och tokenizerfiler. En separat fil för chattmallen kanske inte finns.
 
-#### Steg 2: Generera filen inference_model.json
+#### Steg 2: Skapa metadata för identifiering i SDK-cachen
 
-Filen `inference_model.json` talar om för Foundry Local hur den ska formatera promptar. Skapa ett Python-skript som heter `generate_chat_template.py` **i rotkatalogen av ditt repo** (samma katalog som innehåller din `models/`-mapp):
+Den aktuella kompileringsguiden använder en `inference_model.json` fil för att namnge en kompilerad modell så att den kan identifieras i SDK-cachen. Skapa ett Python-skript med namnet `generate_model_metadata.py` **i lagringsplatsens rotkatalog**:
 
 ```python
-"""Generate an inference_model.json chat template for Foundry Local."""
-
 import json
-from transformers import AutoTokenizer
+from pathlib import Path
 
-MODEL_PATH = "models/qwen3"
-
-tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
-
-# Skapa en minimal konversation för att extrahera chattmallen
-messages = [
-    {"role": "system", "content": "{Content}"},
-    {"role": "user", "content": "{Content}"},
-]
-
-prompt_template = tokenizer.apply_chat_template(
-    messages,
-    tokenize=False,
-    add_generation_prompt=True,
-    enable_thinking=False,
+metadata_path = Path("models/qwen3/inference_model.json")
+metadata_path.write_text(
+    json.dumps({"Name": "qwen3-workshop:1"}, indent=2),
+    encoding="utf-8",
 )
-
-# Skapa strukturen för inference_model.json
-inference_model = {
-    "Name": "qwen3-0.6b",
-    "PromptTemplate": {
-        "assistant": "{Content}",
-        "prompt": prompt_template,
-    },
-}
-
-output_path = f"{MODEL_PATH}/inference_model.json"
-with open(output_path, "w", encoding="utf-8") as f:
-    json.dump(inference_model, f, indent=2, ensure_ascii=False)
-
-print(f"Chat template written to {output_path}")
-print(json.dumps(inference_model, indent=2))
+print(f"Model metadata written to {metadata_path}")
 ```
 
-Kör skriptet från rotkatalogen:
+Kör skriptet från lagringsplatsens rotkatalog:
 
 ```bash
-python generate_chat_template.py
+python generate_model_metadata.py
 ```
 
-> **Notera:** Paketet `transformers` var redan installerat som beroende till `onnxruntime-genai`. Om du ser ett `ImportError`, installera det först med `pip install transformers`.
-
-Skriptet producerar en fil `inference_model.json` inuti katalogen `models/qwen3`. Den filen berättar för Foundry Local hur användarindata ska omslutas med rätt specialtokens för Qwen3.
-
-> **Viktigt:** Fältet `"Name"` i `inference_model.json` (satt till `qwen3-0.6b` i skriptet) är **modellaliaset** du kommer använda i alla efterföljande kommandon och API-anrop. Om du ändrar detta namn, uppdatera modellnamnet i Övningar 6–10 därefter.
+Filen `Name` identifierar den kompilerade modellen i SDK-cacheexemplet. CLI-registreringen i övning 6 använder också detta unika namn för att undvika att förväxla den med modellen i katalogen `qwen3-0.6b` .
 
 #### Steg 3: Verifiera konfigurationen
 
-Öppna `models/qwen3/inference_model.json` och bekräfta att den innehåller ett `Name`-fält och ett `PromptTemplate`-objekt med `assistant` och `prompt`-nycklar. Promptmallen bör inkludera specialtokens såsom `<|im_start|>` och `<|im_end|>` (exakta tokens beror på modellens chattmall).
-
-> **Manuellt alternativ:** Om du föredrar att inte köra skriptet kan du skapa filen manuellt. Det viktiga är att `prompt`-fältet innehåller modellens fullständiga chattmall med `{Content}` som platshållare för användarens meddelande.
+Öppna `models/qwen3/inference_model.json` och bekräfta att den innehåller fältet `Name` . Modellens tokenizer- och chattmallfiler är separata från dessa metadata.
 
 ---
 
-### Övning 5: Verifiera modellens katalogstruktur
+### Övning 5: Verifiera modellkatalogens struktur
 
-Modellbyggaren placerar alla kompilerade filer direkt i den utmatningskatalog du angav. Kontrollera att den slutgiltiga strukturen ser korrekt ut:
+Model Builder placerar alla kompilerade filer direkt i den utdatakatalog du angav. Kontrollera att den slutliga strukturen ser korrekt ut:
 
 ```bash
 ls models/qwen3
 ```
 
-Katalogen bör innehålla följande filer:
+Katalogen kan innehålla filer som dessa; namn och stödtillgångar beror på model builder och modellen:
 
 ```
 models/
@@ -317,45 +279,40 @@ models/
     tokenizer.json
     tokenizer_config.json
     genai_config.json
-    chat_template.jinja
-    inference_model.json      (created in Exercise 4)
-    vocab.json
-    merges.txt
-    special_tokens_map.json
-    added_tokens.json
+    inference_model.json      (metadata created in Exercise 4)
 ```
 
-> **Notera:** Till skillnad från vissa andra kompilationsverktyg skapar inte modellbyggaren inbäddade undermappar. Alla filer ligger direkt i utmatningsmappen, vilket är precis vad Foundry Local förväntar sig.
+CLI:n kräver en kompatibel katalog som innehåller `genai_config.json` och dess modellresurser.
 
 ---
 
-### Övning 6: Lägg till modellen i Foundry Local Cache
+### Övning 6: Registrera modellen med CLI:n
 
-Berätta för Foundry Local var den ska hitta din kompilerade modell genom att lägga till katalogen i dess cache:
-
-```bash
-foundry cache cd models/qwen3
-```
-
-Verifiera att modellen visas i cachen:
+Registrera den kompilerade mappen med ett unikt modell-ID. Registreringen hänvisar till de befintliga filerna; den kopierar dem inte till cachen:
 
 ```bash
-foundry cache ls
+foundry model register models/qwen3 qwen3-workshop:1 --task chat-completion --device cpu
 ```
 
-Du bör se din anpassade modell listad tillsammans med tidigare cachade modeller (såsom `phi-3.5-mini` eller `phi-4-mini`).
+Granska den registrerade modellen:
+
+```bash
+foundry model info qwen3-workshop:1
+```
+
+Låt den kompilerade katalogen ligga kvar medan registreringen används. `foundry cache cd` ändrar cachekatalogen; det registrerar inte en modell.
 
 ---
 
-### Övning 7: Kör den anpassade modellen med CLI
+### Övning 7: Kör den anpassade modellen med CLI:n
 
-Starta en interaktiv chatt-session med din nykompilerade modell (aliaset `qwen3-0.6b` kommer från fältet `Name` som du satte i `inference_model.json`):
+Starta en interaktiv chattsession med det modell-ID som du registrerade:
 
 ```bash
-foundry model run qwen3-0.6b --verbose
+foundry run qwen3-workshop:1 --verbose
 ```
 
-Flaggan `--verbose` visar ytterligare diagnostisk information, vilket är hjälpsamt när du testar en anpassad modell för första gången. Om modellen laddas framgångsrikt kommer du att se en interaktiv prompt. Prova några meddelanden:
+Flaggan `--verbose` visar ytterligare diagnostikinformation, vilket är användbart när du testar en anpassad modell för första gången. Om modellen läses in utan problem visas en interaktiv prompt. Prova att skicka några meddelanden:
 
 ```
 You: What is the capital of France?
@@ -365,45 +322,45 @@ You: Explain quantum computing in simple terms.
 
 Skriv `exit` eller tryck på `Ctrl+C` för att avsluta sessionen.
 
-> **Felsökning:** Om modellen inte laddas, kontrollera följande:
-> - Filen `genai_config.json` genererades av modellbyggaren.
-> - Filen `inference_model.json` finns och är giltig JSON.
-> - ONNX-modellfilerna är i korrekt katalog.
-> - Du har tillräckligt med tillgängligt RAM (Qwen3-0.6B int4 behöver ungefär 1 GB).
-> - Qwen3 är en resonemangsmodell som producerar `<think>` taggar. Om du ser `<think>...</think>` före svar är detta normalt. Promptsatsen i `inference_model.json` kan justeras för att undertrycka tänkande-utdata.
+> **Felsökning:** Om modellen inte läses in kontrollerar du följande:
+> - `genai_config.json` filen har skapats av modellbyggaren.
+> - Den kompilerade mappen finns fortfarande på sökvägen som skickades till `foundry model register`.
+> - ONNX-modellfilerna finns i rätt katalog.
+> - Du har tillräckligt med tillgängligt RAM-minne för modellen, körningen och den valda körningsprovidern.
+> - Om modellen genererar `<think>...</think>` taggar kontrollerar du modellspecifik dokumentation och chattmallen för inställningar för resonemang som stöds.
 
 ---
 
-### Övning 8: Anropa den anpassade modellen via REST API
+### Övning 8: Skicka en fråga till den anpassade modellen via REST API
 
-Om du avslutade den interaktiva sessionen i Övning 7 kan modellen vara avlastad. Starta Foundry Local-tjänsten och ladda modellen först:
-
-```bash
-foundry service start
-foundry model load qwen3-0.6b
-```
-
-Kontrollera på vilken port tjänsten körs:
+Om du avslutade den interaktiva sessionen i övning 7 kanske modellen inte längre är inläst. Starta Foundry Local-tjänsten och läs först in modellen:
 
 ```bash
-foundry service status
+foundry server start
+foundry model load qwen3-workshop:1
 ```
 
-Skicka sedan en förfrågan (ersätt `5273` med din faktiska port om den skiljer sig):
+Kontrollera vilken port tjänsten körs på:
+
+```bash
+foundry server status
+```
+
+Skicka sedan en begäran (ersätt `5273` med den faktiska porten om den skiljer sig):
 
 ```bash
 curl -X POST http://localhost:5273/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -d '{"model": "qwen3-0.6b", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
+  -d '{"model": "qwen3-workshop:1", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
 ```
 
-> **Windows-notis:** `curl`-kommandot ovan använder bash-syntax. På Windows använd istället PowerShell-kommandot `Invoke-RestMethod` nedan.
+> **Obs! Windows:** Kommandot `curl` ovan använder bash-syntax. I Windows använder du PowerShell-cmdleten `Invoke-RestMethod` nedan i stället.
 
 **PowerShell:**
 
 ```powershell
 $body = @{
-    model = "qwen3-0.6b"
+    model = "qwen3-workshop:1"
     messages = @(
         @{ role = "user"; content = "What are three interesting facts about honeybees?" }
     )
@@ -421,7 +378,9 @@ Invoke-RestMethod -Uri "http://localhost:5273/v1/chat/completions" `
 
 ### Övning 9: Använd den anpassade modellen med OpenAI SDK
 
-Du kan ansluta till din anpassade modell med exakt samma OpenAI SDK-kod som du använde för de inbyggda modellerna (se [Del 3](part3-sdk-and-apis.md)). Den enda skillnaden är modellnamnet.
+Du kan ansluta till din anpassade modell med exakt samma OpenAI SDK-kod som du använde för de inbyggda modellerna (se [del 3](part3-sdk-and-apis.md)). Den enda skillnaden är modellnamnet.
+
+Ersätt `5273` i varje exempel med porten som rapporterades av `foundry server status` i övning 8. Låt tjänsten vara igång och håll den registrerade modellen inläst medan du skickar begäran.
 
 <details>
 <summary><b>Python</b></summary>
@@ -433,11 +392,11 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="http://localhost:5273/v1",
-    api_key="foundry-local",  # Foundry Local validerar inte API-nycklar
+    api_key="foundry-local",  # Foundry Local does not validate API keys
 )
 
 response = client.chat.completions.create(
-    model="qwen3-0.6b",
+    model="qwen3-workshop:1",
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "Explain how bees make honey, in three sentences."},
@@ -459,11 +418,11 @@ import OpenAI from "openai";
 
 const client = new OpenAI({
   baseURL: "http://localhost:5273/v1",
-  apiKey: "foundry-local", // Foundry Local validerar inte API-nycklar
+  apiKey: "foundry-local", // Foundry Local does not validate API keys
 });
 
 const response = await client.chat.completions.create({
-  model: "qwen3-0.6b",
+  model: "qwen3-workshop:1",
   messages: [
     { role: "system", content: "You are a helpful assistant." },
     { role: "user", content: "Explain how bees make honey, in three sentences." },
@@ -483,15 +442,17 @@ console.log(response.choices[0].message.content);
 ```csharp
 using OpenAI;
 using OpenAI.Chat;
+using System.ClientModel;
 
-var client = new ChatClient(
-    model: "qwen3-0.6b",
+var client = new OpenAIClient(
+    new ApiKeyCredential("foundry-local"),
     new OpenAIClientOptions
     {
         Endpoint = new Uri("http://localhost:5273/v1"),
     });
+var chatClient = client.GetChatClient("qwen3-workshop:1");
 
-var response = await client.CompleteChatAsync(
+var response = await chatClient.CompleteChatAsync(
     new ChatMessage[]
     {
         new SystemChatMessage("You are a helpful assistant."),
@@ -508,295 +469,100 @@ Console.WriteLine(response.Value.Content[0].Text);
 
 </details>
 
-> **Viktigt:** Eftersom Foundry Local exponerar en OpenAI-kompatibel API fungerar all kod som fungerar med de inbyggda modellerna även med dina anpassade modeller. Du behöver bara ändra `model` parametern.
+> **Viktig punkt:** Kompatibla registrerade modeller använder samma lokala API. Olika modeller kan ha stöd för olika funktioner och parametrar i begäranden.
 
 ---
 
 ### Övning 10: Testa den anpassade modellen med Foundry Local SDK
 
-I tidigare labbar använde du Foundry Local SDK för att starta tjänsten, upptäcka endpoint och hantera modeller automatiskt. Du kan följa exakt samma mönster med din egenkompilerade modell. SDK hanterar tjänstestart och endpointupptäckt, så din kod behöver inte hårdkoda `localhost:5273`.
+Registrering via CLI och en SDK-hanterad modellkatalog är två separata sätt att hitta en anpassad modell. Om du vill utforska SDK-hanterad inferens använder du exemplen för Python, JavaScript eller C# i den [aktuella kompileringsguiden](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models#run-the-compiled-model).
 
-> **Notera:** Säkerställ att Foundry Local SDK är installerat innan du kör dessa exempel:
-> - **Python:** `pip install foundry-local openai`
-> - **JavaScript:** `npm install foundry-local-sdk openai`
-> - **C#:** Lägg till NuGet-paketen `Microsoft.AI.Foundry.Local` och `OpenAI`
->
-> Spara varje skriptfil **i roten av repot** (samma katalog som din `models/`-mapp).
-
-<details>
-<summary><b>Python</b></summary>
-
-```python
-"""Test a custom-compiled model using the Foundry Local SDK."""
-
-import sys
-from foundry_local import FoundryLocalManager
-from openai import OpenAI
-
-model_alias = "qwen3-0.6b"
-
-# Steg 1: Starta Foundry Local-tjänsten och ladda den anpassade modellen
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Steg 2: Kontrollera cachen för den anpassade modellen
-cached = manager.list_cached_models()
-print(f"Cached models: {[m.id for m in cached]}")
-
-# Steg 3: Ladda modellen i minnet
-print(f"Loading model: {model_alias}...")
-manager.load_model(model_alias)
-
-# Steg 4: Skapa en OpenAI-klient med SDK-upptäckt slutpunkt
-client = OpenAI(
-    base_url=manager.endpoint,
-    api_key=manager.api_key,
-)
-
-# Steg 5: Skicka en strömmande chattkompletteringsförfrågan
-print("\n--- Model Response ---")
-stream = client.chat.completions.create(
-    model=model_alias,
-    messages=[
-        {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": "Explain how bees make honey, in three sentences."},
-    ],
-    temperature=0.7,
-    max_tokens=200,
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-Kör det:
-
-```bash
-python foundry_sdk_custom_model.py
-```
-
-</details>
-
-<details>
-<summary><b>JavaScript</b></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const modelAlias = "qwen3-0.6b";
-
-// Steg 1: Starta Foundry Local-tjänsten
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "CustomModelDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Steg 2: Hämta den anpassade modellen från katalogen
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-console.log(`Model: ${model.alias} (cached: ${model.isCached})`);
-
-// Steg 3: Ladda modellen i minnet
-console.log(`Loading model: ${modelAlias}...`);
-await model.load();
-console.log("Loaded model:", model.id);
-
-// Steg 4: Skapa en OpenAI-klient med hjälp av den av SDK upptäckta slutpunkten
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-// Steg 5: Skicka en streaming chattfullföljandeförfrågan
-console.log("\n--- Model Response ---");
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [
-    { role: "system", content: "You are a helpful assistant." },
-    { role: "user", content: "Explain how bees make honey, in three sentences." },
-  ],
-  temperature: 0.7,
-  max_tokens: 200,
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-Kör det:
-
-```bash
-node foundry_sdk_custom_model.mjs
-```
-
-</details>
-
-<details>
-<summary><b>C#</b></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
-
-var modelAlias = "qwen3-0.6b";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "CustomModelDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the custom model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(modelAlias, default);
-
-// Step 3: Download if needed and load the model into memory
-Console.WriteLine($"Loading model: {modelAlias}...");
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-
-// Step 4: Create an OpenAI client
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls.First()),
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Step 5: Stream a chat completion response
-Console.WriteLine("\n--- Model Response ---");
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a helpful assistant."),
-        new UserChatMessage("Explain how bees make honey, in three sentences."),
-    },
-    new ChatCompletionOptions
-    {
-        Temperature = 0.7f,
-        MaxOutputTokenCount = 200,
-    });
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-</details>
-
-> **Viktigt:** Foundry Local SDK upptäcker endpoint dynamiskt, så du hårdkodar aldrig portnummer. Detta är den rekommenderade metoden för produktionsapplikationer. Din egenkompilerade modell fungerar identiskt med inbyggda katalogmodeller genom SDK.
+Ange SDK:ns katalog för modellcache till den **överordnade** katalogen för din kompilerade modell, välj `qwen3-workshop:1` bland de cachade modellerna och läs ur modellen när du är klar. Exemplen i guiden använder ett annat modellnamn och en annan sökväg, så anpassa båda för den här övningen. Cacheupptäckt via SDK:n och konverteringen av Qwen3 har inte validerats på nytt från början till slut för den här workshopen.
 
 ---
 
-## Val av modell att kompilera
+## Välja en modell att kompilera
 
-Qwen3-0.6B används som referensexempel i denna labb eftersom den är liten, snabb att kompilera och fritt tillgänglig under Apache 2.0-licensen. Men du kan kompilera många andra modeller. Här är några förslag:
+Qwen3-0.6B används som referensexempel i den här labben eftersom modellen är liten, snabb att kompilera och fritt tillgänglig under Apache 2.0-licensen. Du kan dock kompilera många andra modeller. Här är några förslag:
 
-| Modell | Hugging Face ID | Parametrar | Licens | Noter |
-|--------|-----------------|------------|--------|-------|
+| Modell | Hugging Face-ID | Parametrar | Licens | Kommentarer |
+|-------|-----------------|------------|---------|-------|
 | Qwen3-0.6B | `Qwen/Qwen3-0.6B` | 0.6B | Apache 2.0 | Mycket liten, snabb kompilering, bra för testning |
-| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1.7B | Apache 2.0 | Bättre kvalitet, fortfarande snabb kompilering |
-| Qwen3-4B | `Qwen/Qwen3-4B` | 4B | Apache 2.0 | Stark kvalitet, kräver mer RAM |
-| Llama 3.2 1B Instruct | `meta-llama/Llama-3.2-1B-Instruct` | 1B | Llama 3.2 | Kräver licensacceptans på Hugging Face |
+| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1.7B | Apache 2.0 | Bättre kvalitet, fortfarande snabb att kompilera |
+| Qwen3-4B | `Qwen/Qwen3-4B` | 4B | Apache 2.0 | Hög kvalitet, kräver mer RAM-minne |
+| Llama 3.2 1B Instruct | `meta-llama/Llama-3.2-1B-Instruct` | 1B | Llama 3.2 | Du måste godkänna licensen på Hugging Face |
 | Mistral 7B Instruct | `mistralai/Mistral-7B-Instruct-v0.3` | 7B | Apache 2.0 | Hög kvalitet, större nedladdning och längre kompilering |
-| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3.8B | MIT | Redan i Foundry Local-katalogen (användbar för jämförelse) |
+| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3.8B | MIT | Finns redan i Foundry Local-katalogen (användbar för jämförelse) |
 
-> **Licenspåminnelse:** Kontrollera alltid modellens licens på Hugging Face innan användning. Vissa modeller (som Llama) kräver att du accepterar en licensavtal och autentiserar med `huggingface-cli login` innan nedladdning.
+> **Påminnelse om licenser:** Kontrollera alltid modellens licens på Hugging Face innan du använder den. Vissa modeller (som Llama) kräver att du godkänner ett licensavtal och autentiserar dig med `huggingface-cli login` innan de laddas ned.
 
 ---
 
-## Begrepp: När man ska använda anpassade modeller
+## Begrepp: När ska anpassade modeller användas?
 
-| Scenario | Varför kompilera egen modell? |
-|----------|-------------------------------|
-| **En modell du behöver finns inte i katalogen** | Foundry Local-katalogen är selektiv. Om modellen du vill ha inte finns med, kompilera den själv. |
-| **Finjusterade modeller** | Om du har finjusterat en modell på domänspecifika data behöver du kompilera egna vikter. |
-| **Specifika kvantiseringskrav** | Du kanske vill ha en precision eller kvantiseringsstrategi som skiljer sig från katalogens standard. |
-| **Nyare modellutgåvor** | När en ny modell släpps på Hugging Face kan den ännu inte finnas i Foundry Local-katalogen. Genom att själv kompilera får du omedelbar tillgång. |
-| **Forskning och experimenterande** | Prova olika modellarkitekturer, storlekar eller konfigurationer lokalt innan du beslutar dig för produktion. |
+| Scenario | Varför kompilera en egen modell? |
+|----------|----------------------|
+| **En modell du behöver finns inte i katalogen** | Foundry Local-katalogen är noggrant utvald. Om modellen du vill ha inte finns med kan du kompilera den själv. |
+| **Finjusterade modeller** | Om du har finjusterat en modell med domänspecifika data behöver du kompilera dina egna vikter. |
+| **Särskilda krav på kvantisering** | Du kanske vill använda en precision eller kvantiseringsstrategi som skiljer sig från standardalternativet i katalogen. |
+| **Nyare modellversioner** | När en ny modell släpps på Hugging Face kanske den ännu inte finns i Foundry Local-katalogen. Om du kompilerar den själv får du omedelbar tillgång till den. |
+| **Forskning och experiment** | Prova olika modellarkitekturer, storlekar eller konfigurationer lokalt innan du bestämmer dig för ett produktionsalternativ. |
 
 ---
 
 ## Sammanfattning
 
-I denna labb lärde du dig att:
+I den här labben har du lärt dig att:
 
 | Steg | Vad du gjorde |
-|-------|--------------|
-| 1 | Installerade ONNX Runtime GenAI modellbyggare |
+|------|-------------|
+| 1 | Installerade ONNX Runtime GenAI model builder |
 | 2 | Kompilerade `Qwen/Qwen3-0.6B` från Hugging Face till en optimerad ONNX-modell |
-| 3 | Skapade en konfigurationsfil för chattmall `inference_model.json` |
-| 4 | Lade till den kompilerade modellen i Foundry Local-cache |
+| 3 | Skapade modellmetadata för upptäckt i SDK-cachen |
+| 4 | Registrerade den kompilerade modellen med CLI |
 | 5 | Körde interaktiv chatt med den anpassade modellen via CLI |
-| 6 | Anropade modellen via OpenAI-kompatibelt REST API |
+| 6 | Skickade frågor till modellen via det OpenAI-kompatibla REST API:et |
 | 7 | Anslöt från Python, JavaScript och C# med OpenAI SDK |
-| 8 | Testade den anpassade modellen end-to-end med Foundry Local SDK |
+| 8 | Utforskade de aktuella SDK-exemplen för anpassade modeller |
 
-Det viktiga är att **vilken transformerbaserad modell som helst kan köras via Foundry Local** när den har kompilerats till ONNX-format. Den OpenAI-kompatibla API:n innebär att all befintlig applikationskod fungerar utan ändringar; du behöver bara byta modellnamn.
+Kompatibla modeller kräver en arkitektur som stöds, ONNX Runtime GenAI-resurser och lämplig konfiguration. Det OpenAI-kompatibla API:et gör det möjligt för klienter att använda en registrerad modell via den lokala tjänsten.
 
 ---
 
-## Viktiga insikter
+## Viktiga lärdomar
 
 | Begrepp | Detalj |
 |---------|--------|
-| ONNX Runtime GenAI Modellbyggare | Omvandlar Hugging Face-modeller till ONNX-format med kvantisering i ett enda kommando |
+| ONNX Runtime GenAI Model Builder | Konverterar Hugging Face-modeller till ONNX-format med kvantisering i ett enda kommando |
 | ONNX-format | Foundry Local kräver ONNX-modeller med ONNX Runtime GenAI-konfiguration |
-| Chattmallar | Filen `inference_model.json` talar om för Foundry Local hur prompts ska formateras för en viss modell |
-| Hårdvarumål | Kompilera för CPU, NVIDIA GPU (CUDA), DirectML (Windows GPU) eller WebGPU beroende på din hårdvara |
-| Kvantisering | Lägre precision (int4) minskar storlek och ökar hastighet på bekostnad av viss noggrannhet; fp16 bibehåller hög kvalitet på GPU |
+| Chattmallar | Modellens tokenizer och mall beskriver hur promptar ska formateras |
+| Hårdvarumål | Kompilera för CPU, NVIDIA GPU (CUDA), DirectML (Windows GPU)eller WebGPU, beroende på din hårdvara |
+| Kvantisering | Lägre precision (int4) minskar storleken och förbättrar hastigheten på bekostnad av viss noggrannhet; fp16 behåller hög kvalitet på GPU:er |
 | API-kompatibilitet | Anpassade modeller använder samma OpenAI-kompatibla API som inbyggda modeller |
-| Foundry Local SDK | SDK hanterar tjänstestart, endpointupptäckt och modellhantering automatiskt för både katalog- och egna modeller |
+| Foundry Local SDK | Konfigurera SDK:ns cache eller lokala katalog för att hitta en anpassad modell |
 
 ---
 
 ## Vidare läsning
 
 | Resurs | Länk |
-|--------|------|
+|----------|------|
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
-| Foundry Local anpassad modell-guide | [Compile Models for Foundry Local](https://github.com/microsoft/Foundry-Local/blob/main/docs/how-to/compile-models-for-foundry-local.md) |
-| Qwen3 modelfamilj | [huggingface.co/Qwen](https://huggingface.co/Qwen) |
-| Olive dokumentation | [microsoft.github.io/Olive](https://microsoft.github.io/Olive) |
+| Guide för anpassade modeller i Foundry Local | [Kompilera modeller för Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) |
+| Modellfamiljen Qwen3 | [huggingface.co/Qwen](https://huggingface.co/Qwen) |
+| Dokumentation för Olive | [microsoft.github.io/Olive](https://microsoft.github.io/Olive) |
 
 ---
 
 ## Nästa steg
 
-Fortsätt till [Del 11: Tool Calling med lokala modeller](part11-tool-calling.md) för att lära dig hur du aktiverar dina lokala modeller att anropa externa funktioner.
+Fortsätt till [Del 11: Verktygsanrop med lokala modeller](part11-tool-calling.md) om du vill lära dig hur du aktiverar anrop till externa funktioner från dina lokala modeller.
 
-[← Del 9: Whisper rösttranskription](part9-whisper-voice-transcription.md) | [Del 11: Tool Calling →](part11-tool-calling.md)
+[← Del 9: Rösttranskribering med Whisper](part9-whisper-voice-transcription.md) | [Del 11: Verktygsanrop →](part11-tool-calling.md)
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Ansvarsfriskrivning**:  
-Detta dokument har översatts med hjälp av AI-översättningstjänsten [Co-op Translator](https://github.com/Azure/co-op-translator). Även om vi strävar efter noggrannhet, var vänlig observera att automatiska översättningar kan innehålla fel eller brister. Det ursprungliga dokumentet på dess modersmål bör betraktas som den auktoritativa källan. För kritisk information rekommenderas professionell mänsklig översättning. Vi ansvarar inte för några missförstånd eller feltolkningar som uppstår vid användning av denna översättning.
+**Ansvarsfriskrivning**:
+Detta dokument har översatts med hjälp av AI-översättningstjänsten [Co-op Translator](https://github.com/Azure/co-op-translator). Även om vi strävar efter noggrannhet, var vänlig notera att automatiska översättningar kan innehålla fel eller brister. Det ursprungliga dokumentet på dess modersmål bör betraktas som den auktoritativa källan. För kritisk information rekommenderas professionell mänsklig översättning. Vi ansvarar inte för några missförstånd eller feltolkningar som uppstår till följd av användningen av denna översättning.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

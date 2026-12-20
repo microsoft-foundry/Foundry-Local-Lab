@@ -2,855 +2,365 @@
 
 # Del 9: Rösttranskribering med Whisper och Foundry Local
 
-> **Mål:** Använd OpenAI Whisper-modellen som körs lokalt via Foundry Local för att transkribera ljudfiler – helt på enheten, ingen molnanslutning krävs.
+> **Mål:** Använd en lokal Whisper-modell för att omvandla en ljudinspelning till text och jämför sedan transkriberingen med det som sades.
 
 ## Översikt
 
-Foundry Local är inte bara för textgenerering; det stöder även **tal-till-text**-modeller. I denna labb kommer du att använda **OpenAI Whisper Medium**-modellen för att transkribera ljudfiler helt på din maskin. Detta är idealiskt för scenarier som att transkribera Zavas kundtjänstsamtal, produktrecensionsinspelningar eller planeringsmöten för workshops där ljuddata aldrig får lämna din enhet.
+I de tidigare laborationerna skickade du text till en chattmodell. Här använder du i stället en tal-till-text-modell: den tar en inspelning och returnerar de ord den känner igen.
+
+Python-, JavaScript- och C# exemplen läser in `whisper-medium` via Foundry Local och transkriberar filer på din enhet. Första körningen kan kräva en internetanslutning för att ladda ned SDK-beroenden och modellen.
 
 ---
 
-## Läromål
+## Lärandemål
 
-I slutet av denna labb ska du kunna:
+När du har slutfört den här laborationen kan du:
 
-- Förstå Whisper tal-till-text-modellen och dess kapabiliteter
-- Ladda ner och köra Whisper-modellen med Foundry Local
-- Transkribera ljudfiler med Foundry Local SDK i Python, JavaScript och C#
-- Bygga en enkel transkriberingstjänst som körs helt på enheten
-- Förstå skillnaderna mellan chatt-/textmodeller och ljudmodeller i Foundry Local
+- Förklara skillnaden mellan chattgenerering och tal-till-text.
+- Förbereda en ljudmodell och köra ett transkriberingsexempel på det språk du väljer.
+- Jämföra en transkribering med källan och identifiera igenkänningsfel.
+- Beskriva de olika metoder för långt ljud som exemplen använder.
 
 ---
 
 ## Förkunskaper
 
-| Krav | Detaljer |
-|-------------|---------|
-| **Foundry Local CLI** | Version **0.8.101 eller senare** (Whisper-modeller finns från v0.8.101 och framåt) |
-| **Operativsystem** | Windows 10/11 (x64 eller ARM64) |
-| **Språkruntimer** | **Python 3.9+** och/eller **Node.js 18+** och/eller **.NET 9 SDK** ([Ladda ner .NET](https://dotnet.microsoft.com/download/dotnet/9.0)) |
-| **Avklarade** | [Del 1: Komma igång](part1-getting-started.md), [Del 2: Foundry Local SDK Genomgång](part2-foundry-local-sdk.md), och [Del 3: SDKs och API:er](part3-sdk-and-apis.md) |
+Slutför [Del 2: Fördjupning i Foundry Local SDK](part2-foundry-local-sdk.md) och [Del 3: SDK:er och API:er](part3-sdk-and-apis.md). Välj ett språkspår och kontrollera att enheten har tillräckligt med diskutrymme för modellen.
 
-> **Notera:** Whisper-modeller måste laddas ner via **SDK** (inte CLI). CLI stödjer inte ljudtranskriberingsendpunkten. Kontrollera din version med:
-> ```bash
-> foundry --version
-> ```
+| Spår | Körmiljö | Exempel |
+|-------|---------|--------|
+| Python | Python 3.11–3.14 enligt workshopens krav | `python/foundry-local-whisper.py` |
+| JavaScript | Node.js 22 eller senare | `javascript/foundry-local-whisper.mjs` |
+| C# | .NET 10 SDK | `csharp/WhisperTranscription.cs` |
+
+> **Obs!:** Modelltillgänglighet, nedladdningsstorlek och kompatibel maskinvara kan variera. Exemplen begär `whisper-medium` aliaset; SDK:n väljer en tillgänglig variant. C# -exemplet identifierar också körningsleverantörer och registrerar dem vid behov.
 
 ---
 
-## Koncept: Hur Whisper fungerar med Foundry Local
+## Så fungerar transkribering
 
-OpenAI Whisper-modellen är en allmän taligenkänningsmodell tränad på en stor dataset med varierande ljud. När den körs via Foundry Local:
+Tänk på modellen som en lyssnare som antecknar. En inspelning skickas till talmodellen, som skapar en texttranskribering. Till skillnad från chattexemplen börjar den här uppgiften inte med ett användarmeddelande till en konversationsmodell.
 
-- Modellen körs **helt på din CPU** – ingen GPU krävs
-- Ljud lämnar aldrig din enhet – **fullständig sekretess**
-- Foundry Local SDK hanterar modellnedladdning och cachehantering
-- **JavaScript och C#** erbjuder en inbyggd `AudioClient` i SDK som hanterar hela transkriberingsprocessen – ingen manuell ONNX-konfiguration krävs
-- **Python** använder SDK för modellhantering och ONNX Runtime för direkt inferens mot encoder-/decoder-ONNX-modellerna
+```text
+WAV file → prepare local Whisper model → transcribe → compare the text
+```
 
-### Hur pipelinen fungerar (JavaScript och C#) — SDK AudioClient
+Exemplen skapar ett ljudobjekt från filsökvägen och skickar det till en inbyggd `AudioSession`. Alla tre begär transkribering på engelska. C# bearbetar talsegment i en ström internt och skriver sedan ut den färdiga transkriberingen för varje fil eller segment.
 
-1. **Foundry Local SDK** laddar ner och cachar Whisper-modellen
-2. `model.createAudioClient()` (JS) eller `model.GetAudioClientAsync()` (C#) skapar en `AudioClient`
-3. `audioClient.transcribe(path)` (JS) eller `audioClient.TranscribeAudioAsync(path)` (C#) hanterar hela processen internt – ljudförbehandling, encoder, decoder och avkodning av tokens
-4. `AudioClient` exponerar en `settings.language`-egenskap (sätt till `"en"` för engelska) för exakt transkribering
+| Steg | Python-exempel | JavaScript-exempel | C# -exempel |
+|------|---------------|-------------------|-----------|
+| Välj en modell | `manager.catalog.get_model()` | `catalog.getModel()` | `catalog.GetModelAsync()` |
+| Förbered den | `model.download()` och `model.load()` | `model.download()` och `model.load()` | `model.DownloadAsync()` och `model.LoadAsync()` |
+| Transkribera | `AudioSession.process_request()` | `session.processRequest()` | `AudioSession.ProcessStreamingRequestAsync()` |
+| Läs text | `transcription_text(response)` hämtar text från svarselement | Hitta `speechResult` -elementet och läs `result.text` | Exemplet sammanfogar `SpeechSegmentItem.Text` värden |
 
-### Hur pipelinen fungerar (Python) — ONNX Runtime
-
-1. **Foundry Local SDK** laddar ner och cachar Whisper ONNX-modellfilerna
-2. **Ljudförbehandling** konverterar WAV-ljud till en mel-spektrogram (80 mel-bin x 3000 ramar)
-3. **Encoder** bearbetar mel-spektrogrammet och producerar dolda tillstånd och cross-attention nyckel-/värdetensorer
-4. **Decoder** kör autoregressivt, genererar en token i taget tills ett end-of-text-token produceras
-5. **Tokeniserare** avkodar output token-IDs tillbaka till läsbar text
-
-### Whisper Modellvarianter
-
-| Alias | Modell-ID | Enhet | Storlek | Beskrivning |
-|-------|-----------|-------|---------|-------------|
-| `whisper-medium` | `openai-whisper-medium-cuda-gpu:1` | GPU | 1.53 GB | GPU-acceleration (CUDA) |
-| `whisper-medium` | `openai-whisper-medium-generic-cpu:1` | CPU | 3.05 GB | CPU-optimerad (rekommenderas för de flesta enheter) |
-
-> **Notera:** Till skillnad från chattmodeller som listas som standard, kategoriseras Whisper-modeller under `automatic-speech-recognition`-uppgiften. Använd `foundry model info whisper-medium` för detaljer.
+> **Obs!:** [Microsoft Learn-vägledning för ljud](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-transcribe-audio) visar inbyggda ljudsessioner och ljudobjekt. Python-exemplet hanterar även text inuti `MessageItem` svar.
 
 ---
 
-## Labövningar
+## Övning 1 – Förbered ljud
 
-### Övning 0 - Hämta Exempelljudfiler
+Du kan använda en kort WAV-inspelning du gjort själv eller generera workshopens sex Zava-inspelningar. Generatorn använder `pyttsx3` och en installerad systemröst för text-till-tal; den dokumenterade konfigurationen för Windows använder SAPI5. Den genererade rösten och ljudegenskaperna beror på datorn.
 
-Denna labb inkluderar förbyggda WAV-filer baserade på Zavas DIY-produkt-scenarier. Generera dem med det inkluderade skriptet:
+Skapa en Python-miljö och generera filerna från lagringsplatsens rotkatalog. Om du redan har en lämplig WAV-fil kan du hoppa över det här steget.
 
-```bash
-# Från rotmappen i repot - skapa och aktivera först en .venv
+**Windows PowerShell:**
+```powershell
 python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install pyttsx3
+python samples\audio\generate_samples.py
+```
 
-# Windows (PowerShell):
-.venv\Scripts\Activate.ps1
-# macOS:
+**macOS/Linux:**
+```bash
+python -m venv .venv
 source .venv/bin/activate
-
-pip install openai
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
-Detta skapar sex WAV-filer i `samples/audio/`:
+> **Felsökning:** Det krävs en fungerande systembaserad talmotor och röst. Om genereringen misslyckas kan du i stället använda en egen kort PCM WAV-fil. Befintliga exempel-filer som inte är tomma hoppas över av generatorn.
+
+Filerna skrivs till `samples/audio/`:
 
 | Fil | Scenario |
 |------|----------|
-| `zava-customer-inquiry.wav` | Kund som frågar om **Zava ProGrip Sladdlös Borrmaskin** |
-| `zava-product-review.wav` | Kund som recenserar **Zava UltraSmooth Inomhusfärg** |
-| `zava-support-call.wav` | Support-samtal om **Zava TitanLock Verktygslåda** |
-| `zava-project-planning.wav` | DIY-entusiast planerar en altan med **Zava EcoBoard Komposittrall** |
-| `zava-workshop-setup.wav` | Genomgång av en verkstad med **alla fem Zava-produkterna** |
-| `zava-full-project-walkthrough.wav` | Utökad genomgång av garage-renovering med **alla Zava-produkter** (~4 min, för test av långt ljud) |
+| `zava-customer-inquiry.wav` | En fråga om en batteridriven borrmaskin |
+| `zava-product-review.wav` | En recension av väggfärg för inomhusbruk |
+| `zava-support-call.wav` | En supportförfrågan om en verktygslåda |
+| `zava-project-planning.wav` | Planering av ett altanprojekt |
+| `zava-workshop-setup.wav` | Beskrivning av en verkstad |
+| `zava-full-project-walkthrough.wav` | En längre genomgång av en renovering |
 
-> **Tips:** Du kan också använda dina egna WAV/MP3/M4A-filer, eller spela in själv med Windows Voice Recorder.
+De förväntade orden finns i `samples/audio/generate_samples.py`. Ha dem nära till hands så att du kan kontrollera vad modellen uppfattade.
+
+### Förstå WAV-filen
+
+En WAV-fil är en behållare för ljud. **PCM** är ett sätt att lagra okomprimerat ljud i den. **Samplingsfrekvensen** är antalet ljudmätningar per sekund: 16 kHz betyder 16 000 mätningar varje sekund. **Mono** betyder en ljudkanal.
+
+Som första inspelning kan du prova en kort, tydligt talad PCM WAV-fil med 16 kHz, mono och 16 bitar. Det här är ett praktiskt testindataformat, inte en garanti för kompatibilitet eller noggrannhet. Exemplen samplar inte om indata uttryckligen. Python läser PCM WAV-filer med standardmodulen `wave` . JavaScript och C# läser WAV-filens RIFF-block för att hitta formatet och ljuddata, även när det finns extra block.
+
+Du kan granska egenskaperna hos en PCM WAV-fil med Pythons standardmodul `wave` . Ersätt exempelsökvägen med sökvägen till din fil om det behövs och kör kommandot från lagringsplatsens rotkatalog:
+
+```bash
+python -c "import wave; w = wave.open('samples/audio/zava-customer-inquiry.wav', 'rb'); print('channels:', w.getnchannels(), 'rate:', w.getframerate(), 'Hz; sample width:', w.getsampwidth(), 'bytes; duration:', round(w.getnframes() / w.getframerate(), 1), 'seconds'); w.close()"
+```
+
+Samma kommando fungerar i PowerShell; behåll snedstrecken i Python-strängen. Ett 16-bitars samplingsvärde är två byte brett. Den här kontrollen visar grundläggande egenskaper, men garanterar inte att modellen godtar eller transkriberar ljudet korrekt. Om `wave` inte kan öppna inspelningen exporterar du den som en kompatibel PCM WAV-fil och försöker igen.
 
 ---
 
-### Övning 1 - Ladda ner Whisper-modellen med SDK
+## Övning 2 – Kör ett exempel
 
-På grund av inkompatibiliteter i CLI för Whisper-modeller i nyare Foundry Local-versioner, använd **SDK** för att ladda ner och ladda modellen. Välj ditt språk:
+Varje exempel tar emot en filsökväg. Om ingen sökväg anges söker det efter alla `zava-*.wav` filer i `samples/audio/`. Börja med en kort inspelning så att du kan kontrollera resultatet innan du provar en längre.
 
-<details>
-<summary><b>🐍 Python</b></summary>
+### Python
 
-**Installera SDK:**
+Installera kraven i den Python-miljö du valt och kör sedan exemplet från lagringsplatsens rotkatalog:
+
 ```bash
-pip install foundry-local-sdk
+python -m pip install -r python/requirements.txt
+python python/foundry-local-whisper.py samples/audio/zava-customer-inquiry.wav
 ```
 
-```python
-from foundry_local import FoundryLocalManager
+I PowerShell använder motsvarande sökvägar omvänt snedstreck:
 
+```powershell
+python -m pip install -r python\requirements.txt
+python python\foundry-local-whisper.py samples\audio\zava-customer-inquiry.wav
+```
+
+Programmet laddar ned modellen om den inte redan finns i cachen, läser in den, skriver ut den igenkända texten och stänger ljudsessionen. För filer som är längre än 30 sekunder skapar det tillfälliga PCM WAV-segment och sammanfogar deras transkriberingar. Det rensar den tillfälliga katalogen när segmentkontexten avslutas och avläser modellen samt stänger hanteraren i ett `finally` -block.
+
+### JavaScript
+
+Installera beroendena från JavaScript-katalogen och kör sedan exemplet från lagringsplatsens rotkatalog:
+
+```bash
+cd javascript
+npm install
+cd ..
+node javascript/foundry-local-whisper.mjs samples/audio/zava-customer-inquiry.wav
+```
+
+Använd samma kommandon i PowerShell, men med `javascript\foundry-local-whisper.mjs` och `samples\audio\zava-customer-inquiry.wav` i det sista kommandot.
+
+Exemplet skapar en `AudioSession`, ställer in begärt språk till `"en"`och skriver ut texten från `speechResult` -elementet. Det frigör sessionen och hanteraren och avläser modellen i `finally`; det startar ingen webbtjänst.
+
+### C#
+
+Kör det befintliga projektet från lagringsplatsens rotkatalog. `whisper` väljer den här övningen via projektets kommandorouter:
+
+```bash
+dotnet run --project csharp -- whisper samples/audio/zava-customer-inquiry.wav
+```
+
+Motsvarande sökväg i PowerShell är:
+
+```powershell
+dotnet run --project csharp -- whisper samples\audio\zava-customer-inquiry.wav
+```
+
+Exemplet skapar en inbyggd `AudioSession`, anger språket till `"en"` via `RequestOptions`och aktiverar strömning. Det samlar in `SpeechSegmentItem` text innan transkriberingen skrivs ut. Sessionen frigörs och modellen avläses efter en lyckad bearbetning.
+
+> **Felsökning:** Om modellen saknas i katalogen eller inte går att läsa in kontrollerar du enheten, körmiljön, diskutrymmet och Foundry Local-installationen. Den första nedladdningen av modellen kan ta flera minuter.
+
+---
+
+## Övning 3 – Följ koden
+
+Följ nu inspelningen från modellval till transkribering. Kodavsnitten nedan är utdrag ur de befintliga exemplen, inte fristående program; kör filerna i övning 2 för att få med konfiguration och städning.
+
+### Börja med en modell
+
+I Python är aliaset det lättbegripliga namn som används för att hitta modellen i katalogen:
+
+```python
 alias = "whisper-medium"
-
-# Starta tjänsten
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Kontrollera kataloginformation
-info = manager.get_model_info(alias)
-print(f"Model: {info.id}")
-print(f"Task:  {info.task}")
-
-# Kontrollera om redan cachad
-cached = manager.list_cached_models()
-is_cached = any(m.id == info.id for m in cached) if info else False
-
-if is_cached:
-    print("Whisper model already downloaded.")
-else:
-    print("Downloading Whisper model (this may take several minutes)...")
-    manager.download_model(alias)
-    print("Download complete.")
-
-# Ladda modellen till minnet
-manager.load_model(alias)
-print(f"Whisper model loaded. Endpoint: {manager.endpoint}")
+model = manager.catalog.get_model(alias)
 ```
 
-Spara som `download_whisper.py` och kör:
-```bash
-python download_whisper.py
-```
+Det fullständiga exemplet kontrollerar om modellen saknas, laddar ned den vid behov och läser in den. Förberedelsen gör modellen tillgänglig för en ljudsession.
 
-</details>
+### Lägg till en begäran
 
-<details>
-<summary><b>📘 JavaScript</b></summary>
-
-**Installera SDK:**
-```bash
-npm install foundry-local-sdk
-```
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "whisper-medium";
-
-// Skapa manager och starta tjänsten
-FoundryLocalManager.create({ appName: "WhisperDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Hämta modell från katalogen
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.id}`);
-
-if (model.isCached) {
-  console.log("Whisper model already downloaded.");
-} else {
-  console.log("Downloading Whisper model (this may take several minutes)...");
-  await model.download();
-  console.log("Download complete.");
-}
-
-// Ladda modellen i minnet
-await model.load();
-console.log(`Whisper model loaded. Service URL: ${manager.urls[0]}`);
-```
-
-Spara som `download-whisper.mjs` och kör:
-```bash
-node download-whisper.mjs
-```
-
-</details>
-
-<details>
-<summary><b>💜 C#</b></summary>
-
-**Installera SDK:**
-```bash
-dotnet add package Microsoft.AI.Foundry.Local
-```
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "whisper-medium";
-
-// Start the service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-Console.WriteLine($"Model: {model.Id}");
-
-// Check if already cached
-var isCached = await model.IsCachedAsync(default);
-
-if (isCached)
-{
-    Console.WriteLine("Whisper model already downloaded.");
-}
-else
-{
-    Console.WriteLine("Downloading Whisper model (this may take several minutes)...");
-    await model.DownloadAsync(null, default);
-    Console.WriteLine("Download complete.");
-}
-
-// Load the model into memory
-await model.LoadAsync(default);
-Console.WriteLine($"Whisper model loaded: {model.Id}");
-```
-
-</details>
-
-> **Varför SDK istället för CLI?** Foundry Local CLI stödjer inte nedladdning eller servering av Whisper-modeller direkt. SDK ger en pålitlig väg att ladda ner och hantera ljudmodeller programmässigt. JavaScript- och C#-SDK:erna inkluderar en inbyggd `AudioClient` som hanterar hela transkriberingsprocessen. Python använder ONNX Runtime för direkt inferens mot cachade modelfiler.
-
----
-
-### Övning 2 - Förstå Whisper SDK
-
-Whisper-transkribering använder olika tillvägagångssätt beroende på språk. **JavaScript och C#** erbjuder en inbyggd `AudioClient` i Foundry Local SDK som hanterar hela pipelinen (ljudförbehandling, encoder, decoder, tokenavkodning) i ett enda metodanrop. **Python** använder Foundry Local SDK för modellhantering och ONNX Runtime för direkt inferens mot encoder-/decoder-ONNX-modellerna.
-
-| Komponent | Python | JavaScript | C# |
-|-----------|--------|------------|----|
-| **SDK-paket** | `foundry-local-sdk`, `onnxruntime`, `transformers`, `librosa` | `foundry-local-sdk` | `Microsoft.AI.Foundry.Local` |
-| **Modellhantering** | `FoundryLocalManager(alias)` | `FoundryLocalManager.create()` + `catalog.getModel()` | `FoundryLocalManager.CreateAsync()` + katalog |
-| **Funktionsutvinning** | `WhisperFeatureExtractor` + `librosa` | Hanteras av SDK:s `AudioClient` | Hanteras av SDK:s `AudioClient` |
-| **Inferens** | `ort.InferenceSession` (encoder + decoder) | `audioClient.transcribe()` | `audioClient.TranscribeAudioAsync()` |
-| **Tokenavkodning** | `WhisperTokenizer` | Hanteras av SDK:s `AudioClient` | Hanteras av SDK:s `AudioClient` |
-| **Språkinställning** | Sätts via `forced_ids` i decoder-tokens | `audioClient.settings.language = "en"` | `audioClient.Settings.Language = "en"` |
-| **Input** | WAV-filspår | WAV-filspår | WAV-filspår |
-| **Output** | Avkodad textsträng | `result.text` | `result.Text` |
-
-> **Viktigt:** Ställ alltid in språket på `AudioClient` (t.ex. `"en"` för engelska). Utan explicit språkinställning kan modellen producera osammanhängande output när den försöker automatiskt identifiera språket.
-
-> **SDK-mönster:** Python använder `FoundryLocalManager(alias)` för att starta, sedan `get_cache_location()` för att hitta ONNX-modelfilerna. JavaScript och C# använder SDK:s inbyggda `AudioClient` – erhållen via `model.createAudioClient()` (JS) eller `model.GetAudioClientAsync()` (C#) – som hanterar hela transkriberingsprocessen. Se [Del 2: Foundry Local SDK Genomgång](part2-foundry-local-sdk.md) för fullständiga detaljer.
-
----
-
-### Övning 3 - Bygg en Enkel Transkriberingsapp
-
-Välj din språkspårning och bygg en minimal applikation som transkriberar en ljudfil.
-
-> **Stödda audioformat:** WAV, MP3, M4A. För bästa resultat, använd WAV-filer med 16kHz samplingsfrekvens.
-
-<details>
-<summary><h3>Python-spår</h3></summary>
-
-#### Installationssteg
-
-```bash
-cd python
-python -m venv venv
-
-# Aktivera den virtuella miljön:
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install foundry-local-sdk onnxruntime transformers librosa
-```
-
-#### Transkriberingskod
-
-Skapa en fil `foundry-local-whisper.py`:
+Python-exemplet representerar en inspelning eller ett segment som ett ljudobjekt. Det här utdraget använder ett valt `audio_path`:
 
 ```python
-import sys
-import os
-import numpy as np
-import onnxruntime as ort
-import librosa
-from transformers import WhisperFeatureExtractor, WhisperTokenizer
-from foundry_local import FoundryLocalManager
-
-model_alias = "whisper-medium"
-audio_file = sys.argv[1] if len(sys.argv) > 1 else "sample.wav"
-
-if not os.path.exists(audio_file):
-    print(f"Audio file not found: {audio_file}")
-    sys.exit(1)
-
-# Steg 1: Bootstrap - startar tjänsten, laddar ner och laddar modellen
-print(f"Initialising Foundry Local with model: {model_alias}...")
-manager = FoundryLocalManager(model_alias)
-model_info = manager.get_model_info(model_alias)
-cache_location = manager.get_cache_location()
-
-# Bygg sökväg till de cachelagrade ONNX-modellfilerna
-model_dir = os.path.join(
-    cache_location, "Microsoft",
-    model_info.id.replace(":", "-"), "cpu-fp32"
-)
-
-# Steg 2: Ladda ONNX-sessioner och funktionsutdragare
-encoder = ort.InferenceSession(
-    os.path.join(model_dir, "whisper-medium_encoder_fp32.onnx"),
-    providers=["CPUExecutionProvider"]
-)
-decoder = ort.InferenceSession(
-    os.path.join(model_dir, "whisper-medium_decoder_fp32.onnx"),
-    providers=["CPUExecutionProvider"]
-)
-fe = WhisperFeatureExtractor.from_pretrained(model_dir)
-tokenizer = WhisperTokenizer.from_pretrained(model_dir)
-
-# Steg 3: Extrahera mel-spektrogramfunktioner
-audio, _ = librosa.load(audio_file, sr=16000)
-features = fe(audio, sampling_rate=16000, return_tensors="np")
-input_features = features.input_features.astype(np.float32)
-
-# Steg 4: Kör kodaren
-enc_out = encoder.run(None, {"audio_features": input_features})
-# Första utgången är dolda tillstånd; resterande är korsuppmärksamhets KV-par
-cross_kv = {
-    f"past_key_cross_{i}": enc_out[1 + 2 * i]
-    for i in range(24)
-}
-cross_kv.update({
-    f"past_value_cross_{i}": enc_out[2 + 2 * i]
-    for i in range(24)
-})
-
-# Steg 5: Autoregressiv avkodning
-initial_tokens = [50258, 50259, 50359, 50363]  # sot, en, transkribera, inga tidsstämplar
-input_ids = np.array([initial_tokens], dtype=np.int32)
-
-# Tom cache för självuppmärksamhets KV
-self_kv = {}
-for i in range(24):
-    self_kv[f"past_key_self_{i}"] = np.zeros((1, 16, 0, 64), dtype=np.float32)
-    self_kv[f"past_value_self_{i}"] = np.zeros((1, 16, 0, 64), dtype=np.float32)
-
-generated = []
-for _ in range(448):
-    feeds = {"input_ids": input_ids, **cross_kv, **self_kv}
-    outputs = decoder.run(None, feeds)
-    logits = outputs[0]
-    next_token = int(np.argmax(logits[0, -1, :]))
-
-    if next_token == 50257:  # slut på text
-        break
-    generated.append(next_token)
-
-    # Uppdatera cache för självuppmärksamhets KV
-    for i in range(24):
-        self_kv[f"past_key_self_{i}"] = outputs[1 + 2 * i]
-        self_kv[f"past_value_self_{i}"] = outputs[2 + 2 * i]
-    input_ids = np.array([[next_token]], dtype=np.int32)
-
-print(tokenizer.decode(generated, skip_special_tokens=True))
+audio_item = AudioItem.from_uri(os.path.abspath(audio_path))
+with Request().add_item(audio_item) as request:
+    # Process the request as shown below.
+    pass
 ```
 
-#### Kör den
+`AudioItem.from_uri()` anger filen som ska transkriberas. Det fullständiga exemplet skapar och stänger begäran i en kontexthanterare, vilket visas härnäst.
 
-```bash
-# Transkribera ett Zava-produktscenario
-python foundry-local-whisper.py ../samples/audio/zava-customer-inquiry.wav
+### Bearbeta begäran
 
-# Eller prova andra:
-python foundry-local-whisper.py ../samples/audio/zava-product-review.wav
-python foundry-local-whisper.py ../samples/audio/zava-workshop-setup.wav
-```
-
-#### Viktiga punkter för Python
-
-| Metod | Syfte |
-|--------|---------|
-| `FoundryLocalManager(alias)` | Bootstrap: starta tjänst, ladda ner och ladda modellen |
-| `manager.get_cache_location()` | Hämta sökväg till cachade ONNX-modelfiler |
-| `WhisperFeatureExtractor.from_pretrained()` | Ladda mel-spektrogram-extraheraren |
-| `ort.InferenceSession()` | Skapa ONNX Runtime-sessioner för encoder och decoder |
-| `tokenizer.decode()` | Konvertera output-token IDs tillbaka till text |
-
-</details>
-
-<details>
-<summary><h3>JavaScript-spår</h3></summary>
-
-#### Installationssteg
-
-```bash
-cd javascript
-npm install foundry-local-sdk onnxruntime-node
-```
-
-#### Transkriberingskod
-
-Skapa en fil `foundry-local-whisper.mjs`:
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-import fs from "node:fs";
-
-const modelAlias = "whisper-medium";
-const audioFile = process.argv[2] || "sample.wav";
-
-if (!fs.existsSync(audioFile)) {
-  console.error(`Audio file not found: ${audioFile}`);
-  process.exit(1);
-}
-
-// Steg 1: Bootstrap - skapa manager, starta tjänst och ladda modellen
-console.log(`Initialising Foundry Local with model: ${modelAlias}...`);
-FoundryLocalManager.create({ appName: "WhisperDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-
-if (!model.isCached) {
-  console.log("Downloading Whisper model...");
-  await model.download();
-}
-await model.load();
-
-// Steg 2: Skapa en ljudklient och transkribera
-const audioClient = model.createAudioClient();
-audioClient.settings.language = "en";
-
-console.log(`Transcribing: ${audioFile}`);
-const result = await audioClient.transcribe(audioFile);
-
-console.log("\n--- Transcription ---");
-console.log(result.text);
-console.log("---------------------");
-
-// Rensa upp
-await model.unload();
-```
-
-> **Notera:** Foundry Local SDK tillhandahåller en inbyggd `AudioClient` via `model.createAudioClient()` som hanterar hela ONNX-inferenspipelinen internt – ingen import av `onnxruntime-node` behövs. Ställ alltid in `audioClient.settings.language = "en"` för korrekt engelsk transkribering.
-
-#### Kör den
-
-```bash
-# Transkribera ett Zava-produktscenario
-node foundry-local-whisper.mjs ../samples/audio/zava-customer-inquiry.wav
-
-# Eller prova andra:
-node foundry-local-whisper.mjs ../samples/audio/zava-support-call.wav
-node foundry-local-whisper.mjs ../samples/audio/zava-project-planning.wav
-```
-
-#### Viktiga punkter för JavaScript
-
-| Metod | Syfte |
-|--------|---------|
-| `FoundryLocalManager.create({ appName })` | Skapa manager-instans |
-| `await catalog.getModel(alias)` | Hämta modell från katalogen |
-| `model.download()` / `model.load()` | Ladda ner och ladda Whisper-modellen |
-| `model.createAudioClient()` | Skapa en audio client för transkribering |
-| `audioClient.settings.language = "en"` | Ställ in språk för transkribering (krävs för korrekt output) |
-| `audioClient.transcribe(path)` | Transkribera en ljudfil, returnerar `{ text, duration }` |
-
-</details>
-
-<details>
-<summary><h3>C#-spår</h3></summary>
-
-#### Installationssteg
-
-```bash
-mkdir whisper-demo
-cd whisper-demo
-dotnet new console --framework net9.0
-dotnet add package Microsoft.AI.Foundry.Local
-```
-
-> **Notera:** C#-spåret använder `Microsoft.AI.Foundry.Local`-paketet som tillhandahåller en inbyggd `AudioClient` via `model.GetAudioClientAsync()`. Detta hanterar hela transkriberingspipen internt – ingen separat ONNX Runtime-uppsättning behövs.
-
-#### Transkriberingskod
-
-Byt ut innehållet i `Program.cs`:
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// --- Configuration ---
-var modelAlias = "whisper-medium";
-var audioFile = args.Length > 0 ? args[0] : "sample.wav";
-
-if (!File.Exists(audioFile))
-{
-    Console.WriteLine($"Audio file not found: {audioFile}");
-    Console.WriteLine("Usage: dotnet run <path-to-audio-file>");
-    return;
-}
-
-// --- Step 1: Initialize Foundry Local ---
-Console.WriteLine("Initializing Foundry Local...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "WhisperDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// --- Step 2: Load the Whisper model ---
-Console.WriteLine($"Loading model: {modelAlias}...");
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(modelAlias, default);
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading model...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load model into memory
-Console.WriteLine("Loading model into memory...");
-await model.LoadAsync(default);
-
-// --- Step 3: Transcribe audio ---
-Console.WriteLine($"Transcribing: {audioFile}");
-
-var audioClient = await model.GetAudioClientAsync();
-audioClient.Settings.Language = "en";
-
-var result = await audioClient.TranscribeAudioAsync(audioFile);
-
-Console.WriteLine("\n--- Transcription ---");
-Console.WriteLine(result.Text);
-Console.WriteLine("---------------------");
-```
-
-#### Kör den
-
-```bash
-# Transkribera ett Zava-produktscenario
-dotnet run -- ..\samples\audio\zava-customer-inquiry.wav
-
-# Eller prova andra:
-dotnet run -- ..\samples\audio\zava-product-review.wav
-dotnet run -- ..\samples\audio\zava-workshop-setup.wav
-```
-
-#### Viktiga punkter för C#
-
-| Metod | Syfte |
-|--------|---------|
-| `FoundryLocalManager.CreateAsync(config)` | Initiera Foundry Local med konfiguration |
-| `catalog.GetModelAsync(alias)` | Hämta modell från katalog |
-| `model.DownloadAsync()` | Ladda ner Whisper-modellen |
-| `model.GetAudioClientAsync()` | Hämta AudioClient (inte ChatClient!) |
-| `audioClient.Settings.Language = "en"` | Ställ in transkriberingsspråk (krävs för korrekt output) |
-| `audioClient.TranscribeAudioAsync(path)` | Transkribera en ljudfil |
-| `result.Text` | Den transkriberade texten |
-> **C# vs Python/JS:** C# SDK erbjuder en inbyggd `AudioClient` för in-process transkribering via `model.GetAudioClientAsync()`, liknande JavaScript SDK. Python använder ONNX Runtime direkt för inferens mot de cachade encoder-/decoder-modellerna.
-
-</details>
-
----
-
-### Övning 4 - Batch-transkribera alla Zava-exempel
-
-Nu när du har en fungerande transkriptionsapp, transkribera alla fem Zava-exempelfiler och jämför resultaten.
-
-<details>
-<summary><h3>Python-spår</h3></summary>
-
-Det fullständiga exemplet `python/foundry-local-whisper.py` stödjer redan batch-transkribering. När det körs utan argument transkriberar det alla `zava-*.wav`-filer i `samples/audio/`:
-
-```bash
-cd python
-python foundry-local-whisper.py
-```
-
-Exemplet använder `FoundryLocalManager(alias)` för att starta upp, och kör sedan encoder- och decoder-ONNX-sessionerna för varje fil.
-
-</details>
-
-<details>
-<summary><h3>JavaScript-spår</h3></summary>
-
-Det fullständiga exemplet `javascript/foundry-local-whisper.mjs` stödjer redan batch-transkribering. När det körs utan argument transkriberar det alla `zava-*.wav`-filer i `samples/audio/`:
-
-```bash
-cd javascript
-node foundry-local-whisper.mjs
-```
-
-Exemplet använder `FoundryLocalManager.create()` och `catalog.getModel(alias)` för att initiera SDK:n, och använder sedan `AudioClient` (med `settings.language = "en"`) för att transkribera varje fil.
-
-</details>
-
-<details>
-<summary><h3>C#-spår</h3></summary>
-
-Det fullständiga exemplet `csharp/WhisperTranscription.cs` stödjer redan batch-transkribering. När det körs utan ett specifikt filargument, transkriberar det alla `zava-*.wav`-filer i `samples/audio/`:
-
-```bash
-cd csharp
-dotnet run whisper
-```
-
-Exemplet använder `FoundryLocalManager.CreateAsync()` och SDK:ns `AudioClient` (med `Settings.Language = "en"`) för in-process transkribering.
-
-</details>
-
-**Vad du bör titta efter:** Jämför transkriptionsutdata mot originaltexten i `samples/audio/generate_samples.py`. Hur exakt fångar Whisper produktnamn som "Zava ProGrip" och tekniska termer som "brushless motor" eller "composite decking"?
-
----
-
-### Övning 5 - Förstå de viktigaste kodmönstren
-
-Studera hur Whisper-transkribering skiljer sig från chat-kompletteringar i alla tre språken:
-
-<details>
-<summary><b>Python - Viktiga skillnader från chat</b></summary>
+Sessionen hanterar transkriberingsåtgärden. Kontexthanteraren `audio_chunks()` returnerar den ursprungliga sökvägen för en kort fil eller sökvägar till tillfälliga segment för en längre fil; kontexthanterarna för begäran och svar frigör resurserna när de har använts:
 
 ```python
-# Chattkomplettering (Delar 2-6):
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-stream = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "Hello"}],
-    stream=True,
-)
-
-# Ljudtranskription (Denna del):
-# Använder ONNX Runtime direkt istället för OpenAI-klienten
-encoder = ort.InferenceSession(encoder_path, providers=["CPUExecutionProvider"])
-decoder = ort.InferenceSession(decoder_path, providers=["CPUExecutionProvider"])
-
-audio, _ = librosa.load("audio.wav", sr=16000)
-features = feature_extractor(audio, sampling_rate=16000, return_tensors="np")
-enc_out = encoder.run(None, {"audio_features": features.input_features})
-# ... autoregressiv avkodarlop...
-print(tokenizer.decode(generated_tokens))
+with AudioSession(model) as session:
+    session.set_options(RequestOptions(additional_options={"language": "en"}))
+    parts = []
+    with audio_chunks(audio_path) as chunks:
+        for chunk in chunks:
+            with (
+                Request().add_item(AudioItem.from_uri(os.path.abspath(chunk))) as request,
+                session.process_request(request) as response,
+            ):
+                parts.append(transcription_text(response))
+    text = " ".join(part.strip() for part in parts if part.strip())
+print(text)
 ```
 
-**Viktig insikt:** Chatmodeller använder den OpenAI-kompatibla API:n via `manager.endpoint`. Whisper använder SDK:n för att hitta de cachade ONNX-modellfilerna och kör sedan inferens direkt med ONNX Runtime.
+Sessionsalternativen begär transkribering på engelska. Hjälpfunktionen läser WAV-ramar med `wave` och rensar den tillfälliga katalogen när kontexten avslutas, även om ett undantag uppstår. Exemplet sammanfogar text från `transcription_text()` och `SpeechResultItem` svar samt `TextItem` delar inuti ett `TextItem` -objekt. `MessageItem`Det genererar ett fel om inga transkriberingstexter returneras.
 
-</details>
+### Jämför JavaScript-sessionen
 
-<details>
-<summary><b>JavaScript - Viktiga skillnader från chat</b></summary>
+JavaScript-exemplet använder också en inbyggd session. Det här utdraget förutsätter att `AudioSession`, `Request`och `Item` har importerats och att modellen redan har lästs in:
 
 ```javascript
-// Chattkomplettering (Del 2-6):
-const client = new OpenAI({ baseURL: manager.urls[0] + "/v1", apiKey: "foundry-local" });
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "Hello" }],
-  stream: true,
-});
-
-// Ljudtranskribering (Denna del):
-// Använder SDK:ns inbyggda AudioClient
-const audioClient = model.createAudioClient();
-audioClient.settings.language = "en"; // Sätt alltid språk för bästa resultat
-const result = await audioClient.transcribe("audio.wav");
-console.log(result.text);
+const session = new AudioSession(model);
+try {
+  const request = new Request()
+    .addItem(Item.audioFromUri(audioPath))
+    .setOptions({ additionalOptions: { language: "en" } });
+  const response = await session.processRequest(request);
+  const result = response.output.find(item => item.type === "speechResult");
+  if (!result) throw new Error("Audio session returned no transcription.");
+  console.log(result.text);
+} finally {
+  session.dispose();
+}
 ```
 
-**Viktig insikt:** Chatmodeller använder den OpenAI-kompatibla API:n via `manager.urls[0] + "/v1"`. Whisper-transkribering använder SDK:ns `AudioClient`, som hämtas från `model.createAudioClient()`. Sätt `settings.language` för att undvika förvrängd output från automatisk igenkänning.
+Den `audioPath` pekar på den ursprungliga korta WAV-filen eller på ett av de tillfälliga segmenten för en längre inspelning. Det fullständiga exemplet skapar en session och återanvänder den för varje fil eller segment.
 
-</details>
+### Jämför C# -sessionen
 
-<details>
-<summary><b>C# - Viktiga skillnader från chat</b></summary>
-
-C#-metoden använder SDK:ns inbyggda `AudioClient` för in-process transkribering:
-
-**Modelinitialisering:**
+C# -exemplet använder också en inbyggd session, men begär strömmade resultat. Hjälpfunktionen samlar varje segment i en transkribering i stället för att skriva ut segmenten allteftersom de anländer. Det här utdraget förutsätter att sessionen redan har skapats och att strömning har aktiverats:
 
 ```csharp
-// 1. Create the manager with configuration
-await FoundryLocalManager.CreateAsync(
-    new Configuration
+using var request = new Request();
+request.AddItem(new AudioItem(audioPath));
+await using var response = audioSession.ProcessStreamingRequestAsync(request);
+var transcript = new System.Text.StringBuilder();
+await foreach (var item in response)
+{
+    using (item)
     {
-        AppName = "WhisperDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// 2. Get model from catalog, download, and load
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("whisper-medium", default);
-await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
+        if (item is SpeechSegmentItem segment)
+            transcript.Append(segment.Text);
+    }
+}
+using var finalResponse = await response.FinalResponse;
 ```
 
-**Transkribering:**
+Den fullständiga hjälpfunktionen returnerar `transcript.ToString()`. När svarselementen, det slutliga svaret och sessionen frigörs släpps deras resurser.
 
-```csharp
-// Get the audio client (not a chat client!)
-var audioClient = await model.GetAudioClientAsync();
-audioClient.Settings.Language = "en"; // Always set language for best results
+---
 
-// Transcribe - returns an object with a .Text property
-var response = await audioClient.TranscribeAudioAsync(filePath);
-Console.WriteLine(response.Text);
+## Övning 4 – Jämför korta och långa inspelningar
+
+Jämför först den korta transkriberingen med texten i generatorn. Var särskilt uppmärksam på produktnamn, siffror och tekniska termer. Modellens utdata kan variera, så en rimlig transkribering är inte nödvändigtvis korrekt.
+
+Vid ett Windows x64-test med JavaScript SDK 2.5.0 gav en kort inspelning text, men produktnamnen kändes igen fel; ingen ljudlängd returnerades. Exemplet skriver ut bearbetningstiden, inte inspelningens längd.
+
+Prova sedan en längre inspelning och notera skillnaderna mellan implementationerna:
+
+| Spår | Metod för långt ljud i lagringsplatsen |
+|-------|---------------------------------------|
+| Python | Använder `wave` för att läsa PCM WAV-ramar, skriver tillfälliga segment för filer som är längre än 30 sekunder och sammanfogar deras transkriberingar. |
+| JavaScript | Hittar format- och datablock i en PCM WAV-fil, skriver tillfälliga segment för filer som är längre än 30 sekunder och sammanfogar deras transkriberingar. |
+| C# | Hittar format- och datablock i en PCM WAV-fil och använder tillfälliga segment på 30 sekunder innan resultaten sammanfogas. |
+
+> **Viktigt:** Segmentering garanterar inte en fullständig transkribering. I ett Windows x64-test nådde Python- och JavaScript `whisper-medium` exemplen slutet av den långa inspelningen, men utelämnade omfattande avsnitt däremellan. En jämförelse med segment på 15 sekunder återgav mer av den inspelningen, men missade fler ord i två andra. Granska hela transkriberingen mot källan, inte bara början och slutet. Resultaten kan variera beroende på modell och enhet.
+
+JavaScript- och C# -segmenterarna stöder okomprimerade PCM WAV-filer med 8-, 16-, 24- eller 32-bitars samplingsvärden; felaktiga eller format som inte stöds avvisas. Det är inte fastställt att dessa exempel från lagringsplatsen stöder komprimerat ljud, MP3 eller M4A. Alla tre exempel rensar bort tillfälliga segmentfiler efter bearbetning, även om transkriberingen misslyckas. Använd endast inspelningar som du har behörighet att bearbeta.
+
+### Prova batch-exemplen
+
+När en kort fil fungerar kör du exemplet för det valda spåret **utan ett filargument** från lagringsplatsens rotkatalog. Det hittar alla `zava-*.wav` filer, inklusive den längre genomgången om den finns:
+
+```bash
+# Choose one track:
+python python/foundry-local-whisper.py
+node javascript/foundry-local-whisper.mjs
+dotnet run --project csharp -- whisper
 ```
 
-**Viktig insikt:** C# använder `FoundryLocalManager.CreateAsync()` och får en `AudioClient` direkt — ingen ONNX Runtime-inställning behövs. Sätt `Settings.Language` för att undvika förvrängd output från automatisk igenkänning.
+Använd `python python\foundry-local-whisper.py` eller `node javascript\foundry-local-whisper.mjs`i PowerShell; C# -kommandot är detsamma. Dessa kommandon kan ta avsevärd tid: kör endast det spår du vill utforska.
 
-</details>
+### Jämför med det du hörde
 
-> **Sammanfattning:** Python använder Foundry Local SDK för modellhantering och ONNX Runtime för direkt inferens mot encoder-/decodermodeller. JavaScript och C# använder båda SDK:ns inbyggda `AudioClient` för effektiv transkribering — skapa klienten, sätt språket och kalla `transcribe()` / `TranscribeAudioAsync()`. Sätt alltid språkegenskapen på AudioClient för korrekta resultat.
+1. Välj ett kort exempel och leta upp dess `text` i `samples/audio/generate_samples.py`. Läs originalet medan du lyssnar på inspelningen.
+2. Jämför transkriptionen med den texten. Lägg märke till ett produktnamn, ett nummer eller en teknisk term som modellen kände igen korrekt och en som den missade. Om det inte finns några misstag kan du prova en annan inspelning.
+3. Om du har ett annat språkspår konfigurerat kör du **samma WAV-fil** med det och jämför utelämningar och ordval. Skillnader kan bero på anropsvägen eller modellvarianten; det här är en observationsövning, inte ett likvärdighetstest.
+4. Transkribera eventuellt `zava-full-project-walkthrough.wav` uttryckligen. Håll utkik efter segmentmeddelanden i det spår du valt och jämför sedan början, en synlig gräns och slutet med originalet. Avbryt och undersök saken om bearbetningen misslyckas; ett lyckat resultat bevisar inte att allt ljud har täckts.
 
----
+> **Tips:** Ett segment är en kort del av en inspelning. Alla tre exemplen delar upp långt ljud vid fasta 30-sekundersgränser, inte vid meningsgränser, så ord eller sammanhang nära en delning kan gå förlorade eller förändras.
 
-### Övning 6 - Experimentera
+### Frågor att fundera över
 
-Testa dessa ändringar för att fördjupa din förståelse:
-
-1. **Testa olika ljudfiler** - spela in dig själv med Windows Voice Recorder, spara som WAV, och transkribera filen
-
-2. **Jämför modellvarianter** - om du har ett NVIDIA GPU, testa CUDA-varianten:
-   ```bash
-   foundry model download whisper-medium --device GPU
-   ```
-   Jämför transkriptionshastigheten mot CPU-varianten.
-
-3. **Lägg till utdataformattering** - JSON-svaret kan inkludera:
-   ```json
-   {
-     "text": "Welcome to Zava Home Improvement. I'd like to learn more about the ProGrip Cordless Drill.",
-     "language": "en",
-     "duration": 10.5
-   }
-   ```
-
-4. **Bygg ett REST API** - kapsla in din transkriptionskod i en webbserver:
-
-   | Språk | Ramverk | Exempel |
-   |----------|-----------|--------|
-   | Python | FastAPI | `@app.post("/v1/audio/transcriptions")` med `UploadFile` |
-   | JavaScript | Express.js | `app.post("/v1/audio/transcriptions")` med `multer` |
-   | C# | ASP.NET Minimal API | `app.MapPost("/v1/audio/transcriptions")` med `IFormFile` |
-
-5. **Flervarvsdialog med transkribering** - kombinera Whisper med en chatbot från Del 4: transkribera ljud först, och skicka sedan texten till en agent för analys eller sammanfattning.
+1. Vilka ord hörde modellen fel, och hur skulle du kunna kontrollera dem?
+2. Vilken information kan gå förlorad när en mening korsar en segmentgräns?
+3. Varför kan en transkription behöva granskas av en människa innan den delas?
 
 ---
 
-## SDK:s Audio API Referens
+## Övning 5 – Experimentera och felsök
 
-> **JavaScript AudioClient:**
-> - `model.createAudioClient()` — skapar en `AudioClient`-instans
-> - `audioClient.settings.language` — sätt transkriptionsspråk (t.ex. `"en"`)
-> - `audioClient.settings.temperature` — styr slumpmässighet (valfritt)
-> - `audioClient.transcribe(filePath)` — transkriberar en fil, returnerar `{ text, duration }`
-> - `audioClient.transcribeStreaming(filePath, callback)` — strömmar transkriptionsdelar via callback
->
-> **C# AudioClient:**
-> - `await model.GetAudioClientAsync()` — skapar en `OpenAIAudioClient`-instans
-> - `audioClient.Settings.Language` — sätt transkriptionsspråk (t.ex. `"en"`)
-> - `audioClient.Settings.Temperature` — styr slumpmässighet (valfritt)
-> - `await audioClient.TranscribeAudioAsync(filePath)` — transkriberar en fil, returnerar objekt med `.Text`
-> - `audioClient.TranscribeAudioStreamingAsync(filePath)` — returnerar `IAsyncEnumerable` av transkriptionsdelar
+Gör en liten ändring i indata och observera resultatet. Ett tyst rum, tydligt tal och en kort inspelning gör det enklare att avgöra om datapipelinen fungerar.
 
-> **Tips:** Sätt alltid språkegenskapen innan transkribering. Utan den försöker Whisper-modellen autoavkänna, vilket kan ge förvrängd output (en enda ersättningskaraktär istället för text).
+1. **Spela in en kort mening:** Spara en PCM WAV-fil med det inspelningsverktyg du brukar använda, granska dess egenskaper som i övning 1 och skicka dess sökväg till ett av exemplen. Jämför transkriptionen med din mening.
+2. **Byt ämne:** Prova ett annat Zava-exempel eller en egen inspelning som du har behörighet att använda. Kontrollera om namn och nummer känns igen tillförlitligt.
+3. **Använd texten i en chattuppgift:** När du har granskat transkriptionen och rättat eventuella fel klistrar du in en kort del i ett chattexempel från del 3 och ber om en sammanfattning. Jämför sammanfattningen med transkriptionen; sammanfattningen kan innehålla ytterligare misstag.
 
----
+Om resultatet inte motsvarar dina förväntningar kan du använda symtomet för att ringa in nästa steg:
 
-## Jämförelse: Chatmodeller vs Whisper
-
-| Aspekt | Chatmodeller (Delar 3-7) | Whisper - Python | Whisper - JS / C# |
-|--------|------------------------|--------------------|--------------------|
-| **Uppgiftstyp** | `chat` | `automatic-speech-recognition` | `automatic-speech-recognition` |
-| **Inmatning** | Textmeddelanden (JSON) | Ljudfiler (WAV/MP3/M4A) | Ljudfiler (WAV/MP3/M4A) |
-| **Utmatning** | Genererad text (strömmande) | Transkriberad text (komplett) | Transkriberad text (komplett) |
-| **SDK-paket** | `openai` + `foundry-local-sdk` | `foundry-local-sdk` + `onnxruntime` | `foundry-local-sdk` (JS) / `Microsoft.AI.Foundry.Local` (C#) |
-| **API-metod** | `client.chat.completions.create()` | ONNX Runtime direkt | `audioClient.transcribe()` (JS) / `audioClient.TranscribeAudioAsync()` (C#) |
-| **Språkinställning** | Ej tillämpligt | Decoder prompt tokens | `audioClient.settings.language` (JS) / `audioClient.Settings.Language` (C#) |
-| **Streaming** | Ja | Nej | `transcribeStreaming()` (JS) / `TranscribeAudioStreamingAsync()` (C#) |
-| **Integritetsfördel** | Kod/data stannar lokalt | Ljuddata stannar lokalt | Ljuddata stannar lokalt |
+| Symtom | Vad du ska kontrollera |
+|---------|---------------|
+| Filen hittas inte eller inga exempel finns | Kör från lagringsplatsens rotkatalog, kontrollera sökvägen och filändelsen eller skapa exempel-WAV-filerna i övning 1. |
+| Nedladdning eller inläsning av modellen misslyckas | Kontrollera anslutningen vid den första nedladdningen, tillgängligt diskutrymme, körningsversionen och enhetsstödet. C# -utdata rapporterar också status för konfigurationen av körningsleverantören. |
+| Det går inte att läsa eller dela upp WAV-filen i segment | Kontrollera formatet och längden; exportera en okomprimerad PCM WAV-fil och försök igen. |
+| Tom eller felaktig transkription | Prova en kort och tydlig inspelning på engelska, kontrollera språkinställningen och jämför med originalet. Python rapporterar ett fel om svaret inte innehåller några transkriptionstextobjekt. |
+| Lång utdata verkar ofullständig | Jämför hela transkriptionen med källan. Prova kortare inspelningar eller manuellt förberedda kortare segment och granska även de resultaten; kortare segment är inte garanterat fullständiga. |
 
 ---
 
-## Viktiga insikter
+## Viktiga slutsatser
 
-| Koncept | Vad du lärde dig |
-|---------|-----------------|
-| **Whisper lokalt på enheten** | Tal-till-text körs helt lokalt, perfekt för att transkribera Zava-kundsamtal och produktrecensioner på enheten |
-| **SDK AudioClient** | JavaScript- och C#-SDK:er erbjuder en inbyggd `AudioClient` som hanterar hela transkriptionsflödet i ett enda anrop |
-| **Språkinställning** | Sätt alltid AudioClient-språket (t.ex. `"en"`) — utan det kan automatisk igenkänning ge förvrängd output |
-| **Python** | Använder `foundry-local-sdk` för modellhantering + `onnxruntime` + `transformers` + `librosa` för direkt ONNX-inferens |
-| **JavaScript** | Använder `foundry-local-sdk` med `model.createAudioClient()` — sätt `settings.language`, och anropa sedan `transcribe()` |
-| **C#** | Använder `Microsoft.AI.Foundry.Local` med `model.GetAudioClientAsync()` — sätt `Settings.Language`, och anropa sedan `TranscribeAudioAsync()` |
-| **Streamingstöd** | JS och C# SDK:er erbjuder också `transcribeStreaming()` / `TranscribeAudioStreamingAsync()` för delvis output |
-| **CPU-optimerad** | CPU-varianten (3.05 GB) fungerar på vilken Windows-enhet som helst utan GPU |
-| **Integritetsfokus** | Perfekt för att hålla Zava-kundinteraktioner och proprietär produktdata på enheten |
+Du har gått från en textprompt till ljudindata och samtidigt behållit inferensen lokalt. Katalogen hjälper fortfarande till att hitta och läsa in en modell, men transkribering använder ljudspecifika API:er.
+
+Exemplen i lagringsplatsen använder olika anropsvägar för ljud och olika hantering av långa filer. Jämför resultaten i stället för att anta att noggrannhet eller täckning är likvärdig.
+
+| Begrepp | Att komma ihåg |
+|---------|------------------|
+| Modellförberedelser | Välj, ladda ned vid behov och läs in `whisper-medium`. |
+| Språk | Alla tre exemplen begär engelska. Granska alltid resultatet. |
+| Ljudhantering | Alla tre delar upp längre PCM WAV-filer i segment; Python använder `wave`, medan JavaScript och C# hittar RIFF-formatet och datasegmenten. |
+| Verifiering | Likvärdighet för långt ljud och transkriberingsnoggrannhet har inte fastställts. |
 
 ---
 
 ## Resurser
 
-| Resurs | Länk |
-|----------|------|
-| Foundry Local-dokumentation | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Foundry Local SDK-referens | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| OpenAI Whisper-modell | [github.com/openai/whisper](https://github.com/openai/whisper) |
-| Foundry Local webbplats | [foundrylocal.ai](https://foundrylocal.ai) |
+- [Microsoft Learn: Transkribera ljudfiler med Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-transcribe-audio)
+- [Microsoft Learn: Integrera med inferens-SDK:er](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Foundry Local Python SDK](https://github.com/microsoft/Foundry-Local/tree/main/sdk/python)
+- [OpenAI Whisper](https://github.com/openai/whisper)
 
 ---
 
 ## Nästa steg
 
-Fortsätt till [Del 10: Använda egna eller Hugging Face-modeller](part10-custom-models.md) för att kompilera egna modeller från Hugging Face och köra dem via Foundry Local.
+Fortsätt till [Del 10: Använda anpassade modeller eller modeller från Hugging Face](part10-custom-models.md) för att utforska hur du tar in en annan modell i Foundry Local.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Ansvarsfriskrivning**:  
-Detta dokument har översatts med hjälp av AI-översättningstjänsten [Co-op Translator](https://github.com/Azure/co-op-translator). Även om vi strävar efter noggrannhet, var vänlig observera att automatiska översättningar kan innehålla fel eller felaktigheter. Det ursprungliga dokumentet på dess ursprungliga språk ska betraktas som den auktoritativa källan. För kritisk information rekommenderas professionell mänsklig översättning. Vi ansvarar inte för några missförstånd eller feltolkningar som uppstår från användningen av denna översättning.
+**Ansvarsfriskrivning**:
+Detta dokument har översatts med hjälp av AI-översättningstjänsten [Co-op Translator](https://github.com/Azure/co-op-translator). Även om vi strävar efter noggrannhet, var vänlig notera att automatiska översättningar kan innehålla fel eller brister. Det ursprungliga dokumentet på dess modersmål bör betraktas som den auktoritativa källan. För kritisk information rekommenderas professionell mänsklig översättning. Vi ansvarar inte för några missförstånd eller feltolkningar som uppstår till följd av användningen av denna översättning.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->
