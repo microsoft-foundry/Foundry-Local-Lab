@@ -1,77 +1,83 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# パート12: Zava Creative WriterのWeb UI構築
+# パート12：Zava Creative WriterのWeb UIを構築する
 
-> **目標:** Zava Creative Writerにブラウザベースのフロントエンドを追加し、マルチエージェントパイプラインの実行状況をリアルタイムで確認できるようにします。エージェントのステータスバッジと記事テキストのストリーミングがライブで表示され、すべてが単一のローカルWebサーバーから提供されます。
+> **目標:** Zava Creative Writerにブラウザベースのフロントエンドを追加し、ライブのエージェントステータスバッジとストリーミングされる記事テキストでマルチエージェントのパイプラインをリアルタイムに確認できるようにします。すべてを単一のローカルWebサーバーから配信します。
 
-[パート7](part7-zava-creative-writer.md)では、Zava Creative Writerを<strong>CLIアプリケーション</strong>（JavaScript、C#）および<strong>ヘッドレスAPI</strong>（Python）として探索しました。このラボでは、共有の<strong>バニラHTML/CSS/JavaScript</strong>フロントエンドをそれぞれのバックエンドに接続し、ユーザーがターミナルではなくブラウザを介してパイプラインと対話できるようにします。
+パート [パート7](part7-zava-creative-writer.md) では、Zava Creative Writerを **CLIアプリケーション** (JavaScript、C#) および **ヘッドレスAPI** (Python)として試しました。このラボでは、共通の **バニラHTML/CSS/JavaScript** フロントエンドを各バックエンドに接続し、ユーザーがターミナルではなくブラウザからパイプラインを操作できるようにします。
 
 ---
 
-## 学ぶこと
+## 学習内容
 
-| 目的 | 説明 |
+| 目標 | 説明 |
 |-----------|-------------|
-| バックエンドから静的ファイルを提供する | APIルートと並行してHTML/CSS/JSディレクトリをマウント |
-| ブラウザでストリーミングNDJSONを消費する | Fetch APIと`ReadableStream`を使って改行区切りJSONを読み取る |
-| 統一されたストリーミングプロトコル | Python、JavaScript、C#バックエンドが同一のメッセージ形式を出力することを保証 |
-| プログレッシブUI更新 | エージェントのステータスバッジを更新し、記事テキストをトークン単位でストリーム表示 |
-| CLIアプリにHTTPレイヤーを追加 | 既存のオーケストレーションロジックをExpressスタイルのサーバー（JS）またはASP.NET CoreミニマルAPI（C#）でラップ |
+| バックエンドから静的ファイルを配信する | APIルートと同じ階層にHTML/CSS/JSディレクトリをマウントする |
+| ブラウザでストリーミングNDJSONを読み取る | Fetch APIと `ReadableStream` を使用して、改行区切りJSONを読み取る |
+| ストリーミングメッセージ | バックエンドの進捗メッセージと既知の違いを比較する |
+| 段階的なUI更新 | エージェントのステータスバッジを更新し、記事テキストをトークンごとにストリーミングする |
+| CLIアプリにHTTP層を追加する | 既存のオーケストレーターのロジックをExpress風サーバーでラップする (JS) またはASP.NET Coreの最小API (C#) |
 
 ---
 
 ## アーキテクチャ
 
-UIは単一の静的ファイルセット（`index.html`、`style.css`、`app.js`）で、3つのバックエンドすべてで共有されます。各バックエンドは同じ二つのルートを公開します：
+UIは1組の静的ファイルで構成され、 (`index.html`, `style.css`, `app.js`) 3つすべてのバックエンドで共有されます。各バックエンドは同じ2つのルートを公開します。
 
-![Zava UIアーキテクチャ — 共通フロントエンドと3つのバックエンド](../../../images/part12-architecture.svg)
+![Zava UIのアーキテクチャ — 3つのバックエンドで共有するフロントエンド](../../../images/part12-architecture.svg)
 
-| ルート | メソッド | 目的 |
+| ルート | メソッド | 用途 |
 |-------|--------|---------|
-| `/` | GET | 静的UIを提供 |
-| `/api/article` | POST | マルチエージェントパイプラインを実行しNDJSONをストリーミング |
+| `/` | GET | 静的UIを配信する |
+| `/api/article` | POST | マルチエージェントのパイプラインを実行し、進捗メッセージをストリーミングする |
 
-フロントエンドはJSONボディを送り、改行区切りJSONのストリームとしてレスポンスを読み取ります。各メッセージには`type`フィールドがあり、UIはそれに基づいて正しいパネルを更新します：
+フロントエンドはJSON本文を送信し、レスポンスを改行区切りJSON (NDJSON)として読み取ります。オブジェクトの各行を処理し、 `type` フィールドを使って適切なパネルを更新し、その他のJSON行は無視します。
 
-| メッセージタイプ | 意味 |
+リクエスト本文には `research`, `products`と `assignment` の文字列フィールドが含まれます。バックエンドはレスポンスのメディアタイプを `text/event-stream`に設定しますが、Server-Sent Events形式は使用しません。 (`data:` 行と空行の区切り).
+
+Pythonバックエンドは、各進捗メッセージと最終評価の配列を、それぞれ独立したJSON行として出力します。3つのバックエンドが同じ動作をすることは確認されていません。
+
+| メッセージの種類 | 意味 |
 |-------------|---------|
-| `message` | 状態更新（例："Starting researcher agent task..."） |
-| `researcher` | リサーチ結果が準備完了 |
-| `marketing` | 商品検索結果が準備完了 |
-| `writer` | ライター開始または完了（`{ start: true }`または`{ complete: true }`を含む） |
-| `partial` | ライターからの単一ストリームトークン（`{ text: "..." }`を含む） |
-| `editor` | エディタの判定結果が準備完了 |
-| `error` | エラー発生 |
+| `message` | ステータス更新 (例：「リサーチャーエージェントのタスクを開始しています...」) |
+| `researcher` | 調査結果の準備完了 |
+| `marketing` | 製品検索結果の準備完了 |
+| `writer` | Writerの開始または終了 (次を含む `{ start: true }` または `{ complete: true }`) |
+| `partial` | Writerからストリーミングされた単一のトークン (次を含む `{ text: "..." }`) |
+| `editor` | Editorの判定準備完了 |
+| `error` | 問題が発生しました |
 
-![ブラウザ内のメッセージタイプルーティング](../../../images/part12-message-types.svg)
+![ブラウザーでのメッセージ種別の振り分け](../../../images/part12-message-types.svg)
 
-![ストリーミングシーケンス — ブラウザからバックエンドへの通信](../../../images/part12-streaming-sequence.svg)
+![ストリーミングの流れ — ブラウザーとバックエンド間の通信](../../../images/part12-streaming-sequence.svg)
 
 ---
 
 ## 前提条件
 
-- [パート7: Zava Creative Writer](part7-zava-creative-writer.md)を完了していること
-- Foundry Local CLIがインストールされ、`phi-3.5-mini`モデルがダウンロード済み
-- 最新のWebブラウザ（Chrome, Edge, Firefox, Safari）
+- 完了していること [パート7：Zava Creative Writer](part7-zava-creative-writer.md)
+- サポート対象のFoundry Localプラットフォーム：Windows 11、バージョン24H2 (ビルド26100) 以降、またはmacOS/サポート対象アーキテクチャのLinux。プラットフォームの詳細は、 [Foundry Local SDKのリファレンス](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) を参照してください。
+- 実行する予定のバックエンドのランタイム： **Python 3.11～3.14**, **Node.js 22以降**, または **..NET 10 SDK**.
+- インターネット接続と初回実行に十分なディスク容量。各バックエンドはSDKを使って `phi-3.5-mini` がまだキャッシュされていない場合にダウンロードします。Foundry Local CLIのインストールや、モデルの事前ダウンロードは不要です。
+- 最新のWebブラウザー (Chrome、Edge、Firefox、Safari)
 
 ---
 
-## 共有されるUI
+## 共有UI
 
-バックエンドのコードに触れる前に、3つの言語トラックすべてで使用されるフロントエンドを確認しましょう。ファイルは`zava-creative-writer-local/ui/`にあります：
+バックエンドのコードに手を加える前に、3つの言語トラックすべてで使用するフロントエンドを少し見てみましょう。ファイルは `zava-creative-writer-local/ui/`:
 
-| ファイル | 目的 |
+| ファイル | 用途 |
 |------|---------|
-| `index.html` | ページレイアウト：入力フォーム、エージェントステータスバッジ、記事出力領域、折り畳み可能な詳細パネル |
-| `style.css` | 最小限のスタイリング。ステータスバッジの色状態（待機中、実行中、完了、エラー） |
-| `app.js` | Fetch呼び出し、`ReadableStream`によるラインリーダー、DOM更新ロジック |
+| `index.html` | ページレイアウト：入力フォーム、エージェントステータスバッジ、記事の出力領域、折りたたみ可能な詳細パネル |
+| `style.css` | ステータスバッジの色分けを含む最小限のスタイル (待機中、実行中、完了、エラー) |
+| `app.js` | Fetch呼び出し、 `ReadableStream` 行リーダー、DOM更新ロジック |
 
-> **ヒント:** ブラウザで直接`index.html`を開きレイアウトを確認できます。バックエンドが無いためまだ機能しませんが構造は見えます。
+> **ヒント:** を `index.html` ブラウザーで直接開くと、レイアウトをプレビューできます。バックエンドがまだないため何も動作しませんが、構成を確認できます。
 
 ### ストリームリーダーの仕組み
 
-`app.js`の重要な関数はレスポンスの本文をチャンクごとに読み、新しい行区切りで分割します：
+以下は、 `app.js` から抜粋したもので、レスポンス本文をチャンクごとに読み取り、改行境界で分割します。
 
 ```javascript
 async function readStream(response) {
@@ -84,32 +90,40 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // 不完全な末尾の行を保持する
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-解析された各メッセージは`handleMessage()`に渡され、`msg.type`に基づいて該当するDOM要素が更新されます。
+解析された各メッセージは `handleMessage()`にディスパッチされます。ここでは `msg.type`に基づいて、該当するDOM要素を更新します。 `app.js` ストリーム終了後に残ったバッファをどのように処理するかは、関数全体を確認してください。
 
 ---
 
 ## 演習
 
-### 演習1：PythonバックエンドをUIで実行する
+### 演習1：UIを使ってPythonバックエンドを実行する
 
-Python（FastAPI）バージョンにはすでにストリーミングAPIエンドポイントがあります。変更点は`ui/`フォルダーを静的ファイルとしてマウントすることだけです。
+Pythonの (FastAPI) 版には、すでにストリーミングAPIエンドポイントがあります。変更点は、 `ui/` フォルダーを静的ファイルとしてマウントすることだけです。
 
-**1.1** Python APIディレクトリに移動し依存関係をインストール：
+**1.1** Python APIディレクトリに移動し、依存関係をインストールします。
 
 ```bash
 cd zava-creative-writer-local/src/api
@@ -121,7 +135,7 @@ cd zava-creative-writer-local\src\api
 pip install -r requirements.txt
 ```
 
-**1.2** サーバーを起動：
+**1.2** サーバーを起動します。
 
 ```bash
 uvicorn main:app --reload --port 8000
@@ -131,27 +145,29 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** ブラウザで`http://localhost:8000`を開くと、3つのテキストフィールドと「Generate Article」ボタンのあるZava Creative Writer UIが表示されます。
+**1.3** ブラウザーで `http://localhost:8000`を開きます。3つのテキストフィールドと「記事を生成」ボタンがあるZava Creative WriterのUIが表示されます。
 
-**1.4** デフォルト値のまま「Generate Article」をクリックします。各エージェントの作業完了に応じてステータスバッジは「Waiting」から「Running」、さらに「Done」へ変わり、記事テキストがトークンごとに出力パネルにストリーム表示されます。
+**1.4** をクリックして、 <strong>記事を生成</strong> 既定値を使います。エージェントのステータス変化と、出力パネルに表示される記事テキストを確認します。Editorが修正を要求した場合は、WriterとEditorが再度実行されます。
 
-> **トラブルシューティング:** ページがUIでなくJSONレスポンスを表示する場合は、静的ファイルマウントを追加した最新の`main.py`を実行しているか確認してください。`/api/article`エンドポイントは元のパスで動作し続け、静的ファイルマウントはそれ以外のルートでUIを提供します。
+Editorが無効なJSONや認識できない判断を返した場合、バックエンドは記事が承認されたとみなさず、エラーを送信します。
 
-**動作原理:** 更新された`main.py`はファイル末尾に1行追加されています：
+> **トラブルシューティング:** UIではなくJSONレスポンスが表示される場合は、静的ファイルをマウントする更新済みの `main.py` を実行していることを確認してください。 `/api/article` エンドポイントは元のパスで引き続き動作します。それ以外のすべてのルートでは、静的ファイルマウントがUIを配信します。
+
+**仕組み:** 更新された `main.py` の末尾に1行追加します。
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-これにより`zava-creative-writer-local/ui/`のすべてのファイルを静的資産として提供し、`index.html`をデフォルトドキュメントとして使用します。`/api/article`のPOSTルートは静的マウントより先に登録されているため優先されます。
+これにより、 `zava-creative-writer-local/ui/` のすべてのファイルが静的アセットとして配信され、 `index.html` が既定のドキュメントになります。 `/api/article` POSTルートは静的マウントより先に登録されるため、こちらが優先されます。
 
 ---
 
-### 演習2：JavaScriptバージョンにWebサーバーを追加する
+### 演習2：JavaScript版にWebサーバーを追加する
 
-JavaScriptバージョンは現在CLIアプリケーション（`main.mjs`）です。新しいファイル`server.mjs`は同じエージェントモジュールをHTTPサーバーの背後にラップし、共有UIを提供します。
+JavaScript版は現在、CLIアプリケーションです。 (`main.mjs`)新しいファイル `server.mjs`は、同じエージェントモジュールをHTTPサーバーの背後でラップし、共有UIを配信します。
 
-**2.1** JavaScriptディレクトリに移動し依存関係をインストール：
+**2.1** JavaScriptディレクトリに移動し、依存関係をインストールします。
 
 ```bash
 cd zava-creative-writer-local/src/javascript
@@ -163,7 +179,7 @@ cd zava-creative-writer-local\src\javascript
 npm install
 ```
 
-**2.2** Webサーバーを起動：
+**2.2** Webサーバーを起動します。
 
 ```bash
 node server.mjs
@@ -173,7 +189,7 @@ node server.mjs
 node server.mjs
 ```
 
-以下が表示されます：
+次のように表示されるはずです。
 
 ```
 Starting Foundry Local service...
@@ -184,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** ブラウザで`http://localhost:3000`を開き「Generate Article」をクリック。JavaScriptバックエンドに対して同様にUIが動作します。
+**2.3** をブラウザーで開き、 `http://localhost:3000` をクリックして <strong>記事を生成</strong>. JavaScriptバックエンドも同じUIを配信します。ステータスメッセージをPythonバックエンドと比較してください。
 
-**コードを確認:** `server.mjs`を開き主要なパターンを確認しましょう：
+**コードを確認する:** を開き、次の主要なパターンを確認します。 `server.mjs` ：
 
-- <strong>静的ファイル提供</strong>はNode.js組み込みの`http`、`fs`、`path`モジュールを使い、外部フレームワークは不要
-- <strong>パストラバーサル保護</strong>で要求されたパスを正規化し`ui/`ディレクトリ外に出ないことを検証
-- <strong>NDJSONストリーミング</strong>はオブジェクトをシリアライズし内部改行除去、行末に改行を追加する`sendLine()`ヘルパーを使用
-- <strong>エージェントオーケストレーション</strong>は既存の`researcher.mjs`、`product.mjs`、`writer.mjs`、`editor.mjs`モジュールを変更せずに再利用
+- <strong>静的ファイルの配信</strong> ではNode.js組み込みの `http`, `fs`と `path` モジュールを使用するため、外部フレームワークは必要ありません。
+- <strong>パストラバーサル対策</strong> リクエストされたパスを正規化し、 `ui/` ディレクトリ内に収まっていることを確認します。
+- **NDJSONストリーミング** は、オブジェクトをシリアライズして内部の改行を取り除き、末尾に改行を追加する `sendLine()` ヘルパーを使用します。
+- <strong>エージェントのオーケストレーション</strong> 既存の `researcher.mjs`, `product.mjs`, `writer.mjs`、 `editor.mjs` モジュールを変更せずに再利用します。
 
 <details>
-<summary>server.mjsの主要抜粋</summary>
+<summary>server.mjsの主要部分</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// 研究者
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// 作家（ストリーミング）
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -216,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### 演習3：C#版にミニマルAPIを追加する
+### 演習3：C# 版に最小APIを追加する
 
-C#バージョンは現在コンソールアプリケーションです。新規プロジェクト`csharp-web`はASP.NET CoreミニマルAPIを用いて同じパイプラインをWebサービスとして公開します。
+C# 版は現在、コンソールアプリケーションです。新しいプロジェクト `csharp-web`は、ASP.NET Coreの最小APIを使って同じパイプラインをWebサービスとして公開します。
 
-**3.1** C# Webプロジェクトに移動しパッケージを復元：
+**3.1** C# のWebプロジェクトに移動し、パッケージを復元します。
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -232,7 +248,7 @@ cd zava-creative-writer-local\src\csharp-web
 dotnet restore
 ```
 
-**3.2** Webサーバーを起動：
+**3.2** Webサーバーを実行します。
 
 ```bash
 dotnet run
@@ -242,7 +258,7 @@ dotnet run
 dotnet run
 ```
 
-以下が表示されます：
+次のように表示されるはずです。
 
 ```
 Starting Foundry Local service...
@@ -253,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**3.3** ブラウザで`http://localhost:5000`を開き「Generate Article」をクリック。
+**3.3** をブラウザーで開き、 `http://localhost:5000` をクリックして <strong>記事を生成</strong>.
 
-**コードを確認:** `csharp-web`ディレクトリの`Program.cs`を開き次を確認：
+**コードを確認する:** を開き、 `Program.cs` ディレクトリ内で次の点を確認します。 `csharp-web` ：
 
-- プロジェクトファイルは`Microsoft.NET.Sdk.Web`を使用し、ASP.NET Coreサポートを追加
-- `UseDefaultFiles`と`UseStaticFiles`で共有`ui/`ディレクトリから静的ファイルを提供
-- `/api/article`エンドポイントは`HttpContext.Response`に直接NDJSON行を書き込み、行ごとにフラッシュしてリアルタイムストリーミング
-- エージェントロジック全般（`RunResearcher`、`RunProductSearch`、`RunEditor`、`BuildWriterMessages`）はコンソール版と同じ
+- プロジェクトファイルでは、 `Microsoft.NET.Sdk.Web` の代わりに `Microsoft.NET.Sdk`を使用しており、これによりASP.NET Coreのサポートが追加されます。
+- 静的ファイルは `UseDefaultFiles` 経由で配信され、 `UseStaticFiles` は共有の `ui/` ディレクトリを指しています。
+- の `/api/article` エンドポイントは、NDJSON行を直接 `HttpContext.Response` に書き込み、リアルタイムストリーミングのために各行の後でフラッシュします。
+- すべてのエージェントロジック (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) はコンソール版と同じです。
 
 <details>
-<summary>csharp-web/Program.csの主要抜粋</summary>
+<summary>csharp-webの主要部分/Program.cs</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -298,33 +314,33 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ---
 
-### 演習4：エージェントステータスバッジを調べる
+### 演習4：エージェントのステータスバッジを確認する
 
-UIが動作したら、フロントエンドがステータスバッジをどのように更新しているかを見てみましょう。
+UIを確認したところで、フロントエンドがステータスバッジをどのように更新するか見てみましょう。実際の進捗表示は、バックエンドとモデルが正常に動作し、ストリームが正常に完了するかどうかに左右されます。
 
-**4.1** エディターで`zava-creative-writer-local/ui/app.js`を開く。
+**4.1** をエディターで開きます。 `zava-creative-writer-local/ui/app.js` 。
 
-**4.2** `handleMessage()`関数を探します。メッセージタイプをどのようにDOM更新にマッピングしているかに注目：
+**4.2** 関数を見つけます。メッセージ種別がDOM更新にどのように対応しているか確認してください。 `handleMessage()` ：
 
-| メッセージタイプ | UI動作 |
+| メッセージの種類 | UIの動作 |
 |-------------|-----------|
-| `message`で"researcher"を含む | Researcherバッジを「Running」に設定 |
-| `researcher` | Researcherバッジを「Done」に設定しリサーチ結果パネルを更新 |
-| `marketing` | Product Searchバッジを「Done」に設定し商品マッチパネルを更新 |
-| `writer`で`data.start`あり | Writerバッジを「Running」に設定し記事出力をクリア |
-| `partial` | 記事出力にトークンテキストを追加 |
-| `writer`で`data.complete`あり | Writerバッジを「Done」に設定 |
-| `editor` | Editorバッジを「Done」に設定し編集者フィードバックパネルを更新 |
+| `message` 「researcher」を含む | Researcherバッジを「実行中」に設定する |
+| `researcher` | Researcherバッジを「完了」に設定し、Research Resultsパネルに内容を表示する |
+| `marketing` | Product Searchバッジを「完了」に設定し、Product Matchesパネルに内容を表示する |
+| `writer` を含む `data.start` | Writerバッジを「実行中」に設定し、記事の出力をクリアする |
+| `partial` | トークンのテキストを記事の出力に追加する |
+| `writer` を含む `data.complete` | Writerバッジを「完了」に設定する |
+| `editor` | Editorバッジを「完了」に設定し、Editor Feedbackパネルに内容を表示する |
 
-**4.3** 記事下部の折り畳み可能な「Research Results」「Product Matches」「Editor Feedback」パネルを開き、各エージェントが生成した生のJSONを確認。
+**4.3** 記事の下にある折りたたみ可能な「Research Results」、「Product Matches」、「Editor Feedback」パネルを開き、各エージェントが生成した生のJSONを確認します。
 
 ---
 
-### 演習5：UIのカスタマイズ（発展）
+### 演習5：UIをカスタマイズする (発展課題)
 
-次のいずれか、または複数の拡張を試してください：
+次の拡張機能を1つ以上試してみましょう。
 
-**5.1 単語数カウントを追加。** ライター終了後、出力パネルの下に記事の単語数を表示。`handleMessage`内で`type === "writer"`かつ`data.complete`がtrueのときに計算：
+**5.1 単語数を追加する.** Writerの処理完了後、出力パネルの下に記事の単語数を表示します。 `handleMessage` の中で、 `type === "writer"` と `data.complete` がtrueの場合に計算できます。
 
 ```javascript
 case "writer":
@@ -336,54 +352,55 @@ case "writer":
   break;
 ```
 
-**5.2 再試行指標の追加。** エディタからの修正要求時にパイプラインが再実行される。ステータスパネルに「Revision 1」や「Revision 2」バナーを表示。`message`タイプで"Revision"を含むメッセージを監視し、新しいDOM要素を更新。
+**5.2 再試行インジケーターを追加する.** Editorが修正を要求すると、パイプラインが再実行されます。ステータスパネルに「Revision 1」や「Revision 2」のバナーを表示します。 `message` 「Revision」を含む種別を監視し、新しいDOM要素を更新します。
 
-**5.3 ダークモード。** トグルボタンと`<body>`に`.dark`クラスを追加。`style.css`の`body.dark`セレクターで背景色、文字色、パネル色を上書き。
+**5.3 ダークモード.** 切り替えボタンと、 `.dark` クラスを `<body>`に追加します。 `style.css` 内で背景色、テキスト色、パネル色を `body.dark` セレクターを使って上書きします。
 
 ---
 
 ## まとめ
 
-| 実施内容 | 方法 |
+| 実施したこと | 方法 |
 |-------------|-----|
-| PythonバックエンドからUIを提供 | FastAPIの`StaticFiles`で`ui/`フォルダーをマウント |
-| JavaScript版にHTTPサーバー追加 | Node.js組み込み`http`モジュールで`server.mjs`を作成 |
-| C#版にWeb API追加 | ASP.NET CoreミニマルAPIで新プロジェクト`csharp-web`を作成 |
-| ブラウザでストリーミングNDJSONを消費 | `fetch()`と`ReadableStream`で行単位のJSON解析を使用 |
-| リアルタイムにUIを更新 | メッセージタイプに応じたDOM更新（バッジ、テキスト、折り畳みパネル） |
+| PythonバックエンドからUIを配信した | FastAPIで `ui/` フォルダーを `StaticFiles` とともにマウントした |
+| JavaScript版にHTTPサーバーを追加した | Node.js組み込みの `server.mjs` モジュールを使って `http` を作成した |
+| C# バリアントにWeb APIを追加 | 新しい `csharp-web` ASP.NET CoreのミニマルAPIを使用したプロジェクトを作成 |
+| ブラウザーでストリーミングNDJSONを利用 | 使用 `fetch()` と `ReadableStream` 1行ごとのJSON解析 |
+| UIをリアルタイムで更新 | メッセージタイプをDOMの更新に対応付け (バッジ、テキスト、折りたたみパネル) |
 
 ---
 
-## 重要ポイント
+## 主なポイント
 
-1. <strong>共有の静的フロントエンド</strong>は同一のストリーミングプロトコル対応バックエンドであればどれでも機能し、OpenAI互換APIパターンの価値を裏付ける。
-2. <strong>改行区切りJSON（NDJSON）</strong>はブラウザの`ReadableStream` APIにネイティブ対応するシンプルなストリーミング形式。
-3. <strong>Python版</strong>はFastAPIエンドポイントが既にあるため変更最小限。JavaScriptとC#は軽量HTTPラッパーが必要。
-4. UIを<strong>バニラHTML/CSS/JSに保つ</strong>ことでビルドツールやフレームワークの依存を避け、ワークショップ参加者の負担を軽減。
-5. エージェントモジュール（Researcher、Product、Writer、Editor）は内容を変えずに再利用。変更は輸送層のみ。
+1. 同じストリーミングプロトコルに対応したバックエンドであれば、 <strong>共通の静的フロントエンド</strong> 利用でき、OpenAI互換APIパターンの価値が改めて示されます。
+2. **改行区切りJSON (NDJSON)** は、ブラウザーの `ReadableStream` APIでネイティブに利用できる、シンプルなストリーミング形式です。
+3. この **Python版** はすでにFastAPIエンドポイントがあったため、最小限の変更で済みました。JavaScript版とC# 版には薄いHTTPラッパーが必要でした。
+4. UIを **バニラHTML、/CSS、/JS** で構成することで、ワークショップの参加者にとって、ビルドツールやフレームワークへの依存、追加の複雑さを避けられます。
+5. 同じエージェントモジュール（ (Researcher、Product、Writer、Editor) ）を変更せずに再利用し、変更するのはトランスポート層だけです。
 
 ---
 
-## 参考資料
+## 関連資料
 
 | リソース | リンク |
 |----------|------|
-| MDN: Readable Streamsの使用法 | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
-| FastAPIでの静的ファイル | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
-| ASP.NET Core静的ファイル | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
+| MDN：Readable Streamsの使用 | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
+| FastAPIの静的ファイル | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
+| ASP.NET Coreの静的ファイル | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
 | NDJSON仕様 | [ndjson.org](https://ndjson.org) |
 | Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 
 ---
 
-続いて[パート13: ワークショップ完了](part13-workshop-complete.md)でこのワークショップ全体のまとめを確認してください。
+次に進む： [パート13：ワークショップの完了](part13-workshop-complete.md) このワークショップで作成した内容をすべて振り返ります。
 
 ---
-[← パート11：ツール呼び出し](part11-tool-calling.md) | [パート13：ワークショップ完了 →](part13-workshop-complete.md)
+
+[← パート11：ツール呼び出し](part11-tool-calling.md) | [パート13：ワークショップの完了 →](part13-workshop-complete.md)
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**免責事項**:  
-本書類は AI 翻訳サービス [Co-op Translator](https://github.com/Azure/co-op-translator) を使用して翻訳されています。正確性を期していますが、自動翻訳には誤りや不正確な点が含まれる可能性があることをご了承ください。原文はその言語における正式な文書として扱われるべきです。重要な情報については専門の人間翻訳をお勧めします。本翻訳の利用による誤解や誤訳については一切責任を負いかねます。
+**免責事項**：
+本書類は AI 翻訳サービス [Co-op Translator](https://github.com/Azure/co-op-translator) を使用して翻訳されています。正確性を期していますが、自動翻訳には誤りや不正確な部分が含まれる可能性があることをご承知おきください。原文の原語版が正式な情報源とみなされるべきです。重要な情報については、専門の人間による翻訳を推奨します。本翻訳の利用により生じたいかなる誤解や解釈違いについても、当方は責任を負いかねます。
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

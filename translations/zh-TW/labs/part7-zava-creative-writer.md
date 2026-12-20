@@ -1,91 +1,99 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 第7部分：Zava 創意作家 - 壓軸應用
+# 第 7 部分：Zava 創意寫作工具－整合應用程式
 
-> **目標：** 探索一個生產級的多代理應用，其中四個專業代理協同合作，為 Zava Retail DIY 製作雜誌品質的文章—完全在您的裝置上運行並使用 Foundry Local。
+> **目標:** 探索一個多代理程式應用程式，其中四個專業代理程式協作，使用本機模型為 Zava Retail DIY 撰寫文章。
 
-這是本工作坊的 <strong>壓軸實驗</strong>。它將您學到的一切結合起來——SDK 整合（第3部分）、本地資料檢索（第4部分）、代理角色扮演（第5部分）、多代理協作（第6部分）——打造出一個完整的應用，提供 **Python**、**JavaScript** 和 **C#** 三種語言版本。
+這是 <strong>工作坊的整合實驗</strong> 。它整合了你學到的所有內容－SDK 整合 (第 3 部分)、從本機資料擷取內容 (第 4 部分)、代理程式角色設定 (第 5 部分)以及多代理程式協調 (第 6 部分) －成為一個完整的應用程式，提供 **Python**, **JavaScript**, 和 **C#**.
 
 ---
 
-## 您將探索的內容
+## 你將探索的內容
 
 | 概念 | 在 Zava Writer 中的位置 |
 |---------|----------------------------|
-| 4步模型載入 | 共享配置模組啟動 Foundry Local |
-| RAG風格檢索 | 產品代理搜尋本地目錄 |
-| 代理專業化 | 4個代理擁有不同的系統提示 |
-| 串流輸出 | Writer 實時輸出 token |
-| 結構化交接 | 研究員 → JSON，編輯 → JSON 決策 |
-| 反饋迴路 | 編輯可觸發重執行（最多2次重試） |
+| 模型準備 | 共用組態會選取、下載並載入本機模型 |
+| RAG 式擷取 | 產品代理程式會搜尋本機型錄 |
+| 代理程式專業化 | 4 個具有不同系統提示的代理程式 |
+| 串流輸出 | Writer 即時輸出詞元 |
+| 結構化交接 | Researcher → JSON、Editor → JSON 判定 |
+| 回饋迴圈 | Editor 最多可要求兩次修訂 |
 
 ---
 
 ## 架構
 
-Zava 創意作家採用 <strong>由評估者驅動反饋的順序流程</strong>。三種程式語言的實作皆遵循相同架構：
+Zava Creative Writer 使用 <strong>由評估器驅動回饋的循序管線</strong>. 三種語言的實作都遵循相同架構：
 
-![Zava Creative Writer Architecture](../../../translated_images/zh-TW/part7-zava-architecture.6abd0d700b667bf6.webp)
+![Zava Creative Writer 架構](../../../translated_images/zh-TW/part7-zava-architecture.6abd0d700b667bf6.webp)
 
-### 四個代理
+### 四個代理程式
 
-| 代理 | 輸入 | 輸出 | 目的 |
+| 代理程式 | 輸入 | 輸出 | 用途 |
 |-------|-------|--------|---------|
-| <strong>研究員</strong> | 主題 + 選填反饋 | `{"web": [{url, name, description}, ...]}` | 透過 LLM 進行背景研究 |
-| <strong>產品搜尋</strong> | 產品情境字串 | 符合的產品清單 | LLM 產生查詢 + 關鍵字搜尋本地目錄 |
-| <strong>作者</strong> | 研究 + 產品 + 任務 + 反饋 | 以串流形式產出的文章文字（以 `---` 分隔） | 實時草擬雜誌品質文章 |
-| <strong>編輯</strong> | 文章 + 作者自我反饋 | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | 審核品質，必要時觸發重試 |
+| **Researcher** | 主題 + 選擇性回饋 | `{"web": [{url, name, description}, ...]}` | 透過 LLM 蒐集背景研究資料 |
+| **Product Search** | 產品情境字串 | 符合條件的產品清單 | LLM 產生的查詢 + 對本機型錄進行關鍵字搜尋 |
+| **Writer** | 研究資料 + 產品 + 指派內容 + 回饋 | 串流文章文字 (分割於 `---`) | 即時撰寫出雜誌品質的文章 |
+| **Editor** | 文章 + Writer 的自我回饋 | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | 檢查品質，必要時觸發重試 |
 
-### 流程
+### 管線流程
 
-1. <strong>研究員</strong> 收到主題並產生結構化的研究筆記（JSON）
-2. <strong>產品搜尋</strong> 使用 LLM 產生的搜尋詞查詢本地產品目錄
-3. <strong>作者</strong> 結合研究、產品、任務，串流產出文章，自我反饋附於 `---` 分隔符之後
-4. <strong>編輯</strong> 審閱文章並返回 JSON 判決：
-   - `"accept"` → 流程完成
-   - `"revise"` → 反饋送回研究員與作者（最多2次重試）
+1. **Researcher** 接收主題並產生結構化研究筆記 (JSON)
+2. **Product Search** 使用 LLM 產生的搜尋詞查詢本機產品型錄
+3. **Writer** 結合研究資料 + 產品 + 指派內容，串流輸出文章，並在 `---` 分隔符
+4. **後附上自我回饋。** Editor
+   - `"accept"` 檢查文章並傳回 JSON 判定：
+   - `"revise"` → 管線完成 (→ 將回饋傳回 Researcher 和 Writer)
 
----
+> **最多重試 2 次:** 重要
 
-## 前置條件
-
-- 完成[第6部分：多代理工作流程](part6-multi-agent-workflows.md)
-- 已安裝 Foundry Local CLI 且下載 `phi-3.5-mini` 模型
+研究人員會使用模型產生筆記；它不會搜尋網路或驗證來源。使用文章前，請檢查所有事實和引文。Editor 的判定同樣由模型產生，並不保證品質。
 
 ---
 
-## 練習
+## 如果 Editor 傳回無效 JSON 或無法辨識的判定，管線會回報錯誤，而不會將文章視為已接受。
 
-### 練習1 - 執行 Zava 創意作家
+- 必要條件 [完成](part6-multi-agent-workflows.md)
+- 第 6 部分：多代理程式工作流程 `phi-3.5-mini` 支援的裝置，以及足夠的磁碟空間來存放
+- 模型；若有需要，範例會下載模型#
 
-選擇您的程式語言，執行應用程式：
+---
+
+## Python 服務需要 Python 3.11–3.14；JavaScript 需要 Node.js 22 或更新版本；C# 則需要 .NET 10 SDK
+
+### 練習
+
+練習 1－執行 Zava Creative Writer
 
 <details>
-<summary><strong>🐍 Python - FastAPI 網路服務</strong></summary>
+<summary><strong>選擇你的語言並執行應用程式：</strong></summary>
 
-Python 版本以 <strong>網路服務</strong> 方式執行，提供 REST API，示範如何構建生產後端。
+🐍 Python－FastAPI Web 服務 **Python 版本會以本機** Web 服務
 
-**設定：**
+**的形式執行，並提供 REST API。這是工作坊範例，並非經過正式環境安全強化的後端。 (設定/macOS):**
 ```bash
 cd zava-creative-writer-local/src/api
 python -m venv venv
-
-# Windows（PowerShell）：
-venv\Scripts\Activate.ps1
-# macOS：
 source venv/bin/activate
-
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-**執行：**
+**Linux (設定):**
+```powershell
+cd zava-creative-writer-local\src\api
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+**Windows PowerShell:**
 ```bash
 uvicorn main:app --reload
 ```
 
-**測試：**
+**執行 (從另一個終端機進行測試):**
 ```bash
-curl -X POST http://localhost:8000/api/article \
+curl --no-buffer -X POST http://localhost:8000/api/article \
   -H "Content-Type: application/json" \
   -d '{
     "research": "DIY home improvement trends",
@@ -94,140 +102,143 @@ curl -X POST http://localhost:8000/api/article \
   }'
 ```
 
-回應會以換行分隔的 JSON 訊息串流返回，顯示每個代理的進度。
+**bash (從另一個終端機進行測試):**
+```powershell
+$body = @{
+    research = "DIY home improvement trends"
+    products = "power tools and paints"
+    assignment = "Write an article about weekend renovation projects for DIY enthusiasts"
+} | ConvertTo-Json
+Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/article -ContentType "application/json" -Body $body
+```
+
+PowerShell `text/event-stream` 端點宣告使用
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - Node.js CLI</strong></summary>
+<summary><strong>但實際輸出的是以換行分隔的 JSON，而非 Server-Sent Events。PowerShell 可能會緩衝回應。Editor 的修訂和最終評估記錄都會各自出現在獨立的 JSON 行中。</strong></summary>
 
-JavaScript 版本作為 **CLI 應用** 執行，將代理進度及文章直接印出於主控台。
+📦 JavaScript－Node.js CLI **JavaScript 版本會以**, CLI 應用程式
 
-**設定：**
+**的形式執行，並直接在主控台列印代理程式進度和文章。:**
 ```bash
 cd zava-creative-writer-local/src/javascript
 npm install
 ```
 
-**執行：**
+**設定:**
 ```bash
 node main.mjs
 ```
 
-您將看到：
-1. Foundry Local 模型載入（下載時顯示進度條）
-2. 代理依序執行並顯示狀態訊息
-3. 文章實時串流至主控台
-4. 編輯的接受/修改決策
+執行
+1. 你會看到：
+2. Foundry Local 模型下載和載入狀態
+3. 每個代理程式依序執行並顯示狀態訊息
+4. 文章即時串流至主控台/Editor 的接受
 
 </details>
 
 <details>
-<summary><strong>💜 C# - .NET 主控台程式</strong></summary>
+<summary><strong>或修訂判定# 💜 C#</strong></summary>
 
-C# 版本以 **.NET 主控台應用** 執行，具有相同的流程與串流輸出。
+－.NET 主控台應用程式# C# **.版本會以** .NET 主控台應用程式
 
-**設定：**
+**的形式執行，並具有相同的管線和串流輸出。:**
 ```bash
 cd zava-creative-writer-local/src/csharp
 dotnet restore
 ```
 
-**執行：**
+**設定:**
 ```bash
 dotnet run
 ```
 
-輸出模式與 JavaScript 相同—代理狀態訊息、串流文章、及編輯判決。
+執行
 
 </details>
 
 ---
 
-### 練習2 - 研究程式架構
+### 輸出模式與 JavaScript 版本相同－代理程式狀態訊息、串流文章和 Editor 判定。
 
-每個語言實作皆擁有相同邏輯元件。比較結構：
+練習 2－了解程式碼結構
 
-**Python** (`src/api/`)：
-| 檔案 | 目的 |
+**每種語言的實作都包含相同的邏輯元件。比較其結構：** (`src/api/`):
+| Python | 檔案 |
 |------|---------|
-| `foundry_config.py` | 共享 Foundry Local 管理器、模型與客戶端（4步初始化） |
-| `orchestrator.py` | 流程協調及反饋迴路 |
-| `main.py` | FastAPI 端點 (`POST /api/article`) |
-| `agents/researcher/researcher.py` | 基於 LLM 的研究，輸出 JSON |
-| `agents/product/product.py` | LLM 生成查詢 + 關鍵字搜尋 |
-| `agents/writer/writer.py` | 串流產出文章 |
-| `agents/editor/editor.py` | JSON 格式的接受/修改決策 |
+| `foundry_config.py` | 用途 |
+| `orchestrator.py` | 共用的 Foundry Local 管理器、模型和用戶端 |
+| `main.py` | 具有回饋迴圈的管線協調 (`POST /api/article`) |
+| `agents/researcher/researcher.py` | FastAPI 端點 |
+| `agents/product/product.py` | 以 LLM 進行研究並輸出 JSON |
+| `agents/writer/writer.py` | LLM 產生的查詢 + 關鍵字搜尋 |
+| `agents/editor/editor.py` | 串流文章生成/以 JSON 表示的接受 |
 
-**JavaScript** (`src/javascript/`)：
-| 檔案 | 目的 |
+<strong>或修訂判定</strong> (`src/javascript/`):
+| JavaScript | 檔案 |
 |------|---------|
-| `foundryConfig.mjs` | 共享 Foundry Local 配置（4步初始化含進度條） |
-| `main.mjs` | 流程協調與 CLI 入口點 |
-| `researcher.mjs` | 基於 LLM 的研究代理 |
-| `product.mjs` | 生成查詢與關鍵字搜尋 |
-| `writer.mjs` | 串流文章生成（非同步生成器） |
-| `editor.mjs` | JSON 格式接受/修改決策 |
-| `products.mjs` | 產品目錄資料 |
+| `foundryConfig.mjs` | 用途 |
+| `main.mjs` | 共用的 Foundry Local 組態和下載狀態 |
+| `researcher.mjs` | 協調器 + CLI 進入點 |
+| `product.mjs` | 以 LLM 為基礎的研究代理程式 |
+| `writer.mjs` | LLM 查詢生成 + 關鍵字搜尋 (串流文章生成) |
+| `editor.mjs` | 非同步產生器/JSON 接受 |
+| `products.mjs` | 或修訂判定 |
 
-**C#** (`src/csharp/`)：
-| 檔案 | 目的 |
+**產品型錄資料#** (`src/csharp/`):
+| C# | 檔案 |
 |------|---------|
-| `Program.cs` | 完整流程：模型載入、代理、協調者、反饋迴路 |
-| `ZavaCreativeWriter.csproj` | .NET 9 專案，包含 Foundry Local 和 OpenAI 套件 |
+| `Program.cs` | 用途 |
+| `ZavaCreativeWriter.csproj` | 完整管線：模型載入、代理程式、協調器、回饋迴圈 |
 
-> **設計說明：** Python 將每個代理拆分成獨立檔案/目錄（適合大型團隊）；JavaScript 每個代理一個模組（適合中型專案）；C# 則全部寫在單一檔案，利用區域方法（適合自含範例）。生產環境中，請根據團隊慣例選擇最佳模式。
+> **包含 Foundry Local 和 OpenAI 套件的 .NET 10 專案:** 設計說明/Python 將每個代理程式分別放在自己的檔案 (目錄中)適合較大型團隊 (。JavaScript 每個代理程式使用一個模組)適合中型專案# 。C# (將所有內容和區域函式放在單一檔案中)適合自足式範例
 
 ---
 
-### 練習3 - 追蹤共享配置
+### 。在正式環境中，請選擇符合團隊慣例的模式。
 
-流程中所有代理共用一個 Foundry Local 模型客戶端。研究各語言的設置方式：
+練習 3－追蹤共用組態
 
 <details>
-<summary><strong>🐍 Python - foundry_config.py</strong></summary>
+<summary><strong>管線中的每個代理程式都共用單一 Foundry Local 模型用戶端。了解各語言如何設定： foundry_config🐍 Python－</strong></summary>
 
 ```python
-from foundry_local import FoundryLocalManager
+import openai
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 MODEL_ALIAS = "phi-3.5-mini"
-
-# 第一步：建立管理員並啟動 Foundry Local 服務
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 第二步：檢查模型是否已下載
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(MODEL_ALIAS)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if not is_cached:
-    manager.download_model(MODEL_ALIAS)
-
-# 第三步：將模型載入記憶體
-manager.load_model(MODEL_ALIAS)
-model_id = manager.get_model_info(MODEL_ALIAS).id
-
-# 共用 OpenAI 用戶端
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
+FoundryLocalManager.initialize(Configuration(app_name="zava-creative-writer"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model(MODEL_ALIAS)
+if model is None:
+    raise RuntimeError(f"Model not found in catalog: {MODEL_ALIAS}")
+if not model.is_cached:
+    model.download()
+model.load()
+manager.start_web_service()
+model_id = model.id
+client = openai.OpenAI(base_url=f"{manager.urls[0]}/v1", api_key="not-required")
 ```
 
-所有代理皆從 `foundry_config` 匯入 `client` 和 `model_id`。
+.py `client` 此程式碼片段會示範別名如何轉換為已載入的模型和本機 HTTP 用戶端。所有代理程式都會匯入 `model_id`和
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - foundryConfig.mjs</strong></summary>
+<summary><strong>；完整檔案也會處理設定失敗的情況，並在關閉時關閉用戶端、服務、模型和管理器。</strong></summary>
 
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 import { OpenAI } from "openai";
 
-FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const MODEL_ALIAS = "phi-3.5-mini";
+const manager = FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
+manager.startWebService();
 
-// 檢查快取 → 下載 → 載入（新的 SDK 模式）
+// Check cache → download → load (new SDK pattern)
 const catalog = manager.catalog;
 const model = await catalog.getModel(MODEL_ALIAS);
 if (!model.isCached) {
@@ -241,12 +252,12 @@ const modelId = model.id;
 export { client, modelId };
 ```
 
-所有代理皆匯入 `{ client, modelId }` 從 `"./foundryConfig.mjs"`。
+📦 JavaScript－foundryConfig.mjs `{ client, modelId } from "./foundryConfig.mjs"`.
 
 </details>
 
 <details>
-<summary><strong>💜 C# - Program.cs 頂部</strong></summary>
+<summary><strong>此程式碼片段會啟動服務，並在建立用戶端前準備模型。所有代理程式都會匯入# 💜 C#</strong></summary>
 
 ```csharp
 await FoundryLocalManager.CreateAsync(
@@ -256,6 +267,7 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+// The full sample discovers and, if needed, registers execution providers here.
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);
@@ -272,19 +284,19 @@ var chatClient = new OpenAIClient(key, new OpenAIClientOptions
 }).GetChatClient(catalogModel.Id);
 ```
 
-隨後 `chatClient` 會傳入同檔案中的所有代理函式。
+－Program.cs 開頭 `chatClient` 代理程式函式會在同一個檔案中使用共用的
 
 </details>
 
-> **關鍵模式：** 模型載入流程（啟動服務→檢查快取→下載→載入）確保用戶能看到清楚的進度，且模型只會下載一次。這是任何 Foundry Local 應用的最佳實踐。
+> **。完整範例也會探索執行提供者；這些是可啟用硬體加速的執行階段元件。:** 重要模式# 選取模型，必要時下載，並在傳送要求前載入模型。Python 範例會在載入模型後啟動 Web 服務；JavaScript 和 C#
 
 ---
 
-### 練習4 - 理解反饋迴路
+### 範例則會先啟動服務。每個範例都會使用動態指派的服務 URL。
 
-反饋迴路使該流程變得「智慧」—編輯能將工作退回修改。追蹤流程邏輯：
+練習 4－了解回饋迴圈
 
-```
+```text
 Orchestrator:
   1. researcher.research(topic, "No Feedback")    ← first pass
   2. product.findProducts(productContext)
@@ -299,78 +311,84 @@ Orchestrator:
     9. retryCount++
 ```
 
-**考慮問題：**
-- 為何重試限制設為2？增加會發生什麼？
-- 為何研究員獲得 `researchFeedback`，而作者獲得 `editorFeedback`？
-- 若編輯始終要求「修改」會怎樣？
+**回饋迴圈讓這條管線變得「聰明」－Editor 可以將工作退回要求修訂。追蹤其邏輯：:**
+- 思考問題
+- 為什麼重試上限設為 2？如果提高上限會怎樣？ `researchFeedback` 為什麼研究人員會收到 `editorFeedback`?
+- ，但 Writer 卻會收到
 
 ---
 
-### 練習5 - 修改代理
+### ？
 
-嘗試改變某個代理的行為，觀察其對流程的影響：
+如果 Editor 總是回覆「修訂」，會發生什麼事？
 
-| 變更 | 修改內容 |
+| 練習 5－修改代理程式 | 嘗試變更其中一個代理程式的行為，並觀察它對管線的影響： |
 |-------------|----------------|
-| <strong>嚴格編輯</strong> | 修改編輯的系統提示，讓其一定要要求至少一次修改 |
-| <strong>更長文章</strong> | 將作者系統提示中的「800-1000 字」改成「1500-2000 字」 |
-| <strong>不同產品</strong> | 新增或修改產品目錄中的產品 |
-| <strong>新研究主題</strong> | 將預設的 `researchContext` 改成不同主題 |
-| **只回傳JSON的研究員** | 讓研究員回傳10則資料，而非3-5則 |
+| <strong>修改項目</strong> | 變更內容 |
+| **更嚴格的 Editor** | 修改 Editor 的系統提示，使其至少要求一次修訂 |
+| <strong>更長的文章</strong> | 將 Writer 的提示從「800-1000 字」改為「1500-2000 字」 |
+| <strong>不同的產品</strong> | 在產品型錄中新增或修改產品 `researchContext` 新的研究主題 |
+| <strong>將預設的</strong> | 改成不同主題 |
 
-> **提示：** 三種語言都實作相同架構，您可選擇最熟悉的語言修改。
+> **僅輸出 JSON 的研究人員:** 讓研究人員回傳 10 個項目，而非 3-5 個
 
 ---
 
-### 練習6 - 新增第五個代理
+### 提示
 
-擴展流程，加入新代理。範例想法：
+由於三種語言都實作了相同的架構，你可以使用自己最熟悉的語言進行相同的修改。
 
-| 代理 | 流程位置 | 目的 |
+| 練習 6－新增第五個代理程式 | 在管線中新增代理程式。以下是一些構想： | 代理程式 |
 |-------|-------------------|---------|
-| <strong>事實核查</strong> | Writer 後、Editor 前 | 根據研究資料核實聲明正確性 |
-| **SEO優化** | Editor 接受後 | 加入描述、關鍵字、URL 片段 |
-| <strong>插畫師</strong> | Editor 接受後 | 產生文章插圖提示 |
-| <strong>翻譯者</strong> | Editor 接受後 | 將文章翻譯成其他語言 |
+| <strong>在管線中的位置</strong> | 用途 | 事實查核員 |
+| **在 Writer 之後、Editor 之前** | 根據研究資料驗證主張 | SEO 最佳化工具 |
+| **Editor 接受後** | 新增中繼描述、關鍵字和網址代稱 | 插畫家 |
+| **Editor 接受後** | 為文章產生圖片提示 | 翻譯員 |
 
-**步驟：**
-1. 撰寫代理系統提示
-2. 建立代理函式（符合您語言的現有模式）
-3. 在協調者中合適位置插入代理
-4. 更新輸出/日誌，顯示新代理貢獻
+**Editor 接受後:**
+1. 將文章翻譯成另一種語言
+2. 步驟 (撰寫代理程式的系統提示)
+3. 建立代理程式函式
+4. 依照你使用的語言中現有的模式/將其插入協調器中的適當位置
 
 ---
 
-## Foundry Local 與代理框架如何協同運作
+## 更新輸出
 
-本應用展示了使用 Foundry Local 架構多代理系統的推薦模式：
+記錄內容，以顯示新代理程式的貢獻
 
-| 層級 | 元件 | 角色 |
+| Foundry Local 與代理程式如何協同運作 | 此應用程式使用一般的聊天呼叫和精簡提示來建立專業代理程式。協調流程是寫在應用程式中，而非由代理程式架構提供： | 層級 |
 |-------|-----------|------|
-| <strong>執行時</strong> | Foundry Local | 本地下載、管理與提供模型服務 |
-| <strong>客戶端</strong> | OpenAI SDK | 向本地端點傳送聊天補全請求 |
-| <strong>代理</strong> | 系統提示 + 聊天調用 | 以特定指令實現專業行為 |
-| <strong>協調者</strong> | 流程協調員 | 管理資料流、序列與反饋迴路 |
-| <strong>框架</strong> | Microsoft Agent Framework | 提供 `ChatAgent` 抽象與模式 |
+| <strong>元件</strong> | 角色 | 執行階段 |
+| **Foundry Local** | 在本機下載、管理並提供模型服務 | 用戶端 |
+| **OpenAI SDK** | 將聊天完成要求傳送至本機端點 | 代理程式 |
+| **系統提示 + 聊天呼叫** | 透過精簡指示實現專業化行為 | 協調器 |
 
-關鍵洞察：**Foundry Local 取代的是雲端後端，而非應用架構。** 同樣的代理模式、協調策略及結構化交接，無論是雲端模型還是本地模型，皆能使用—只需將用戶端指向本地端點，而非 Azure 端點。
+管線協調器 [管理資料流程、執行順序和回饋迴圈](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 ---
 
-## 重要收穫
+## 關鍵要點是：相同的廣泛協調概念也能用於本機端點。模型功能、輸出品質和支援的 API 可能與雲端服務不同。若要了解以架構為基礎的另一種做法，請參閱
 
-| 概念 | 所學內容 |
+| Foundry Local 與 Microsoft Agent Framework | 重點整理 |
 |---------|-----------------|
-| 生產架構 | 如何構建帶共享配置與分離代理的多代理應用 |
-| 4步模型載入 | 讓用戶可見進度的 Foundry Local 初始化最佳實踐 |
-| 代理專業化 | 4個代理各有專注指令與特定輸出格式 |
-| 串流生成 | Writer 實時產出 token，支援互動式 UI |
-| 反饋迴路 | 編輯驅動重試增進輸出品質，免人力干預 |
-| 跨語言模式 | 同一架構在 Python、JavaScript 和 C# 都適用 |
-| 本地即生產 | Foundry Local 提供與雲端相容的 OpenAI API |
+| 概念 | 你學到的內容 |
+| 應用程式架構 | 如何使用共用組態和獨立代理程式建構多代理程式範例 |
+| 模型準備 | 如何選取、快取、載入模型並連線至模型 |
+| 代理程式專業化 | 4 個代理程式各自具有精簡指示和特定輸出格式 |
+| 串流生成 | Writer 即時輸出詞元，讓 UI 能即時回應 |
+| 回饋迴圈 | 由 Editor 驅動的重試可要求修訂，但仍需檢查輸出# |
+| 跨語言模式 | 相同架構適用於 Python、JavaScript 和 C# |
 
 ---
 
-## 下一步
+## 本機 API
 
-請繼續到[第8部分：以評估為導向的開發](part8-evaluation-led-development.md)，為您的代理建立系統性的評估框架，運用黃金資料集、基於規則的檢查以及 LLM 作為裁判的評分機制。
+Foundry Local 提供與 OpenAI 相容的本機推論端點 [下一步](part8-evaluation-led-development.md) 繼續前往
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**免責聲明**：
+此文件已使用 AI 翻譯服務 [Co-op Translator](https://github.com/Azure/co-op-translator) 進行翻譯。雖然我們努力追求準確性，但請注意自動翻譯可能包含錯誤或不準確之處。原始文件的母語版本應視為權威來源。對於關鍵資訊，建議採用專業人工翻譯。我們不對因使用此翻譯所產生的任何誤解或誤譯承擔責任。
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

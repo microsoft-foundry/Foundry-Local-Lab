@@ -1,56 +1,61 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# パート7: Zavaクリエイティブライター - 総仕上げアプリケーション
+# 第7部：Zava Creative Writer - 最終課題アプリケーション
 
-> **ゴール:** 4つの専門エージェントが連携してZava Retail DIY向けに雑誌品質の文章を生成する、Foundry Localで完全にデバイス上で動作するプロダクションスタイルのマルチエージェントアプリケーションを体験します。
+> **目標:** 4つの専門エージェントが連携し、ローカルモデルを使ってZava Retail DIYの記事を作成するマルチエージェントアプリケーションを体験します。
 
-これはワークショップの<strong>総仕上げラボ</strong>です。ここまでに学んだ内容—SDK統合（パート3）、ローカルデータからの検索（パート4）、エージェントのペルソナ設定（パート5）、マルチエージェントのオーケストレーション（パート6）—を結集し、**Python**、**JavaScript**、<strong>C#</strong>で利用可能な完全なアプリケーションにします。
+これはワークショップの <strong>最終課題ラボ</strong> です。これまでに学んだすべての内容を統合します。SDKの統合 (第3部)、ローカルデータからの検索 (第4部)、エージェントのペルソナ (第5部)、マルチエージェントのオーケストレーション (第6部) を、次の言語で利用できる完全なアプリケーションにまとめます： **Python**, **JavaScript**, および **C#**.
 
 ---
 
 ## 体験する内容
 
-| コンセプト | Zavaライター内の位置 |
+| 概念 | Zava Writerでの実装箇所 |
 |---------|----------------------------|
-| 4ステップのモデル読み込み | 共有設定モジュールがFoundry Localをブートストラップ |
-| RAGスタイルの検索 | 商品エージェントがローカルカタログを検索 |
-| エージェントの専門化 | 4つのエージェントが異なるシステムプロンプトを持つ |
-| ストリーミング出力 | ライターがリアルタイムでトークンを生成 |
-| 構造化ハンドオフ | リサーチャー → JSON、エディター → JSON決定 |
-| フィードバックループ | エディターが再実行をトリガー（最大2回リトライ） |
+| モデルの準備 | 共有設定でローカルモデルを選択、ダウンロード、読み込み |
+| RAG形式の検索 | Product agentがローカルカタログを検索 |
+| エージェントの専門化 | それぞれ異なるシステムプロンプトを持つ4つのエージェント |
+| ストリーミング出力 | Writerがトークンをリアルタイムで出力 |
+| 構造化された引き継ぎ | Researcher → JSON、Editor → JSON判定 |
+| フィードバックループ | Editorは最大2回の修正を要求可能 |
 
 ---
 
 ## アーキテクチャ
 
-Zava Creative Writerは<strong>評価者駆動のフィードバックを含むシーケンシャルパイプライン</strong>を使用しています。3言語の実装はすべて同じアーキテクチャです：
+Zava Creative Writerは、 <strong>評価結果に基づくフィードバックを伴う逐次パイプライン</strong>. を使用します。3つの言語実装はいずれも同じアーキテクチャに従います：
 
-![Zava Creative Writer Architecture](../../../translated_images/ja/part7-zava-architecture.6abd0d700b667bf6.webp)
+![Zava Creative Writerのアーキテクチャ](../../../translated_images/ja/part7-zava-architecture.6abd0d700b667bf6.webp)
 
 ### 4つのエージェント
 
 | エージェント | 入力 | 出力 | 目的 |
 |-------|-------|--------|---------|
-| **Researcher（リサーチャー）** | トピック＋任意のフィードバック | `{"web": [{url, name, description}, ...]}` | LLMで背景調査を収集 |
-| **Product Search（商品検索）** | 商品コンテキスト文字列 | 一致する商品リスト | LLM生成クエリ＋ローカルカタログのキーワード検索 |
-| **Writer（ライター）** | 調査＋商品＋割り当て＋フィードバック | ストリーミング記事テキスト（`---`区切りで分割） | 雑誌品質の記事をリアルタイムで執筆 |
-| **Editor（エディター）** | 記事＋ライターの自己フィードバック | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | 品質をレビューし必要なら再実行をトリガー |
+| **Researcher** | トピック + 任意のフィードバック | `{"web": [{url, name, description}, ...]}` | LLMを使って背景情報を調査 |
+| **Product Search** | 製品コンテキスト文字列 | 一致する製品のリスト | LLMが生成したクエリ + ローカルカタログに対するキーワード検索 |
+| **Writer** | 調査結果 + 製品 + 課題 + フィードバック | ストリーミングされる記事テキスト (で分割 `---`) | 雑誌品質の記事をリアルタイムで執筆 |
+| **Editor** | 記事 + Writerの自己フィードバック | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | 品質を確認し、必要に応じて再試行を開始 |
 
 ### パイプラインの流れ
 
-1. <strong>Researcher</strong>がトピックを受け取り、構造化された調査ノート（JSON）を生成
-2. <strong>Product Search</strong>がLLM生成の検索語句を使ってローカル商品カタログを検索
-3. <strong>Writer</strong>が調査＋商品＋割り当てをまとめストリーミング記事へ、`---`区切り後に自己フィードバックを付加
-4. <strong>Editor</strong>が記事をレビューしJSONで判断を返す：
+1. **Researcher** がトピックを受け取り、構造化された調査メモを作成 (JSON)
+2. **Product Search** がLLM生成の検索語を使ってローカル製品カタログを検索
+3. **Writer** が調査結果 + 製品 + 課題を組み合わせて記事をストリーミングし、次の `---` 区切り文字
+4. <strong>の後に自己フィードバックを追加</strong> が記事を確認し、次のJSON判定を返す：
    - `"accept"` → パイプライン完了
-   - `"revise"` → フィードバックがResearcherとWriterに戻される（最大2回リトライ）
+   - `"revise"` → フィードバックをResearcherとWriterに返す (最大2回再試行)
+
+> **重要:** Researcherはモデルを使ってメモを生成しますが、ウェブ検索や情報源の検証は行いません。記事を使用する前に、事実関係と引用をすべて確認してください。Editorの判定もモデルが生成するもので、品質を保証するものではありません。
+
+Editorが無効なJSONまたは認識できない判定を返した場合、記事を受け入れたものとして扱わず、パイプラインはエラーを報告します。
 
 ---
 
 ## 前提条件
 
-- [パート6: マルチエージェントワークフロー](part6-multi-agent-workflows.md) 完了
-- Foundry Local CLIがインストール済み、`phi-3.5-mini`モデルがダウンロード済み
+- 次を完了していること [第6部：マルチエージェントのワークフロー](part6-multi-agent-workflows.md)
+- サポート対象のデバイスと、次のための十分なディスク容量 `phi-3.5-mini` 必要に応じてサンプルがダウンロードするモデル
+- PythonサービスにはPython 3.11～3.14、JavaScriptにはNode.js 22以降、またはCには.NET 10 SDK#
 
 ---
 
@@ -58,24 +63,27 @@ Zava Creative Writerは<strong>評価者駆動のフィードバックを含む�
 
 ### 演習1 - Zava Creative Writerを実行する
 
-使用する言語を選んでアプリケーションを実行してください：
+使用する言語を選び、アプリケーションを実行します：
 
 <details>
 <summary><strong>🐍 Python - FastAPI Webサービス</strong></summary>
 
-Python版は<strong>REST APIを持つWebサービス</strong>として動作し、プロダクション向けバックエンドの構築を示します。
+Python版はローカルの **Webサービス** として動作し、REST APIを提供します。これはワークショップ用の例であり、本番運用向けに堅牢化されたバックエンドではありません。
 
-**セットアップ:**
+**セットアップ (macOS/Linux):**
 ```bash
 cd zava-creative-writer-local/src/api
 python -m venv venv
-
-# Windows（PowerShell）:
-venv\Scripts\Activate.ps1
-# macOS:
 source venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-pip install -r requirements.txt
+**セットアップ (Windows PowerShell):**
+```powershell
+cd zava-creative-writer-local\src\api
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 **実行:**
@@ -83,9 +91,9 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-**テスト:**
+**別のターミナルからテストする (bash):**
 ```bash
-curl -X POST http://localhost:8000/api/article \
+curl --no-buffer -X POST http://localhost:8000/api/article \
   -H "Content-Type: application/json" \
   -d '{
     "research": "DIY home improvement trends",
@@ -94,14 +102,24 @@ curl -X POST http://localhost:8000/api/article \
   }'
 ```
 
-レスポンスは各エージェントの進行状況を示す改行区切りJSONメッセージとしてストリームされます。
+**別のターミナルからテストする (PowerShell):**
+```powershell
+$body = @{
+    research = "DIY home improvement trends"
+    products = "power tools and paints"
+    assignment = "Write an article about weekend renovation projects for DIY enthusiasts"
+} | ConvertTo-Json
+Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/article -ContentType "application/json" -Body $body
+```
+
+このエンドポイントは `text/event-stream` を宣言しますが、Server-Sent Eventsではなく、改行区切りのJSONを出力します。PowerShellでは応答がバッファリングされることがあります。Editorの修正と最終評価の記録は、それぞれ個別のJSON行として表示されます。
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript - Node.js CLI</strong></summary>
 
-JavaScript版は<strong>CLIアプリケーション</strong>として動作し、コンソールにエージェントの進行状況や記事が直接出力されます。
+JavaScript版は **CLIアプリケーション**, として動作し、エージェントの進行状況と記事をコンソールに直接出力します。
 
 **セットアップ:**
 ```bash
@@ -114,18 +132,18 @@ npm install
 node main.mjs
 ```
 
-表示される内容：
-1. Foundry Localモデルの読み込み（ダウンロード中は進捗バー付き）
-2. 各エージェントの順次実行とステータスメッセージ
-3. 記事がリアルタイムにコンソールにストリーミング
-4. エディターの承認/修正の判断
+次の内容が表示されます：
+1. Foundry Localモデルのダウンロードと読み込み状況
+2. 各エージェントがステータスメッセージとともに順番に実行される
+3. 記事がリアルタイムでコンソールにストリーミングされる
+4. Editorによる受け入れ/または修正の判定
 
 </details>
 
 <details>
-<summary><strong>💜 C# - .NET コンソールアプリ</strong></summary>
+<summary><strong>💜 C# - .NETコンソールアプリ</strong></summary>
 
-C#版は<strong>.NETコンソールアプリ</strong>として実行され、同じパイプラインとストリーミング出力を持ちます。
+C# 版は、同じパイプラインとストリーミング出力を備えた **.NETコンソールアプリケーション** として動作します。
 
 **セットアップ:**
 ```bash
@@ -138,81 +156,74 @@ dotnet restore
 dotnet run
 ```
 
-出力パターンはJavaScript版と同様です—エージェントステータスメッセージ、ストリーミング記事、エディターの判定。
+JavaScript版と同じ形式で出力されます。エージェントのステータスメッセージ、ストリーミングされる記事、Editorの判定が表示されます。
 
 </details>
 
 ---
 
-### 演習2 - コード構造を学ぶ
+### 演習2 - コード構成を調べる
 
-各言語実装は同じ論理コンポーネントで構成されています。構造を比較しましょう：
+各言語の実装には、同じ論理コンポーネントがあります。構成を比較してください：
 
 **Python** (`src/api/`):
 | ファイル | 目的 |
 |------|---------|
-| `foundry_config.py` | 共有Foundry Localマネージャ、モデル、クライアント（4ステップ初期化） |
-| `orchestrator.py` | フィードバックループを含むパイプライン調整 |
-| `main.py` | FastAPIエンドポイント（`POST /api/article`） |
-| `agents/researcher/researcher.py` | JSON出力のLLMベース調査 |
-| `agents/product/product.py` | LLM生成クエリ＋キーワード検索 |
-| `agents/writer/writer.py` | ストリーミング記事生成 |
-| `agents/editor/editor.py` | JSONベースの承認/修正判断 |
+| `foundry_config.py` | Foundry Localの共有マネージャー、モデル、クライアント |
+| `orchestrator.py` | フィードバックループを伴うパイプラインの調整 |
+| `main.py` | FastAPIエンドポイント (`POST /api/article`) |
+| `agents/researcher/researcher.py` | JSON出力を伴うLLMベースの調査 |
+| `agents/product/product.py` | LLM生成のクエリ + キーワード検索 |
+| `agents/writer/writer.py` | 記事のストリーミング生成 |
+| `agents/editor/editor.py` | JSON形式の受け入れ/または修正の判定 |
 
 **JavaScript** (`src/javascript/`):
 | ファイル | 目的 |
 |------|---------|
-| `foundryConfig.mjs` | 共有Foundry Local設定（進捗バー付き4ステップ初期化） |
-| `main.mjs` | オーケストレーター＋CLIエントリーポイント |
-| `researcher.mjs` | LLMによる調査エージェント |
-| `product.mjs` | LLMクエリ生成＋キーワード検索 |
-| `writer.mjs` | ストリーミング記事生成（非同期ジェネレーター） |
-| `editor.mjs` | JSON承認/修正判断 |
-| `products.mjs` | 商品カタログデータ |
+| `foundryConfig.mjs` | Foundry Localの共有設定とダウンロード状況 |
+| `main.mjs` | オーケストレーター + CLIエントリーポイント |
+| `researcher.mjs` | LLMベースの調査エージェント |
+| `product.mjs` | LLMによるクエリ生成 + キーワード検索 |
+| `writer.mjs` | 記事のストリーミング生成 (非同期ジェネレーター) |
+| `editor.mjs` | JSON形式の受け入れ/または修正の判定 |
+| `products.mjs` | 製品カタログデータ |
 
 **C#** (`src/csharp/`):
 | ファイル | 目的 |
 |------|---------|
-| `Program.cs` | モデル読み込み、エージェント、オーケストレーター、フィードバックループの完全パイプライン |
-| `ZavaCreativeWriter.csproj` | Foundry Local＋OpenAIパッケージを含む.NET 9プロジェクト |
+| `Program.cs` | モデルの読み込み、エージェント、オーケストレーター、フィードバックループを含む完全なパイプライン |
+| `ZavaCreativeWriter.csproj` | Foundry LocalとOpenAIパッケージを使用する.NET 10プロジェクト |
 
-> **設計ノート:** Pythonは各エージェントをそれぞれのファイル/ディレクトリに分けており（大規模チーム向け）、JavaScriptはエージェントごとにモジュールを分けている（中規模向け）、C#はすべてを1ファイル内にまとめてローカル関数を使う（自己完結型の例に良い）。本番ではチームの慣習に合ったパターンを選んでください。
+> **設計上の注意点:** Pythonでは各エージェントをそれぞれ独自のファイルに分けます/ディレクトリ (大規模なチームに適しています)。JavaScriptではエージェントごとに1つのモジュールを使用します (中規模のプロジェクトに適しています)。C# ではすべてを1つのファイル内のローカル関数にまとめます (自己完結型の例に適しています)。本番環境では、チームの慣習に合ったパターンを選んでください。
 
 ---
 
-### 演習3 - 共有設定を追う
+### 演習3 - 共有設定をたどる
 
-パイプライン内のすべてのエージェントは単一のFoundry Localモデルクライアントを共有します。各言語での設定方法を調べましょう：
+パイプライン内のすべてのエージェントは、1つのFoundry Localモデルクライアントを共有します。各言語での設定方法を確認してください：
 
 <details>
 <summary><strong>🐍 Python - foundry_config.py</strong></summary>
 
 ```python
-from foundry_local import FoundryLocalManager
+import openai
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 MODEL_ALIAS = "phi-3.5-mini"
-
-# ステップ1: マネージャーを作成し、Foundry Localサービスを開始する
-manager = FoundryLocalManager()
-manager.start_service()
-
-# ステップ2: モデルがすでにダウンロードされているか確認する
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(MODEL_ALIAS)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if not is_cached:
-    manager.download_model(MODEL_ALIAS)
-
-# ステップ3: モデルをメモリに読み込む
-manager.load_model(MODEL_ALIAS)
-model_id = manager.get_model_info(MODEL_ALIAS).id
-
-# 共有のOpenAIクライアント
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
+FoundryLocalManager.initialize(Configuration(app_name="zava-creative-writer"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model(MODEL_ALIAS)
+if model is None:
+    raise RuntimeError(f"Model not found in catalog: {MODEL_ALIAS}")
+if not model.is_cached:
+    model.download()
+model.load()
+manager.start_web_service()
+model_id = model.id
+client = openai.OpenAI(base_url=f"{manager.urls[0]}/v1", api_key="not-required")
 ```
 
-すべてのエージェントは `from foundry_config import client, model_id` をインポートします。
+この抜粋では、エイリアスから読み込み済みモデルとローカルHTTPクライアントを作成する方法を示します。すべてのエージェントが `client` と `model_id`をインポートします。完全なファイルでは、セットアップ失敗時の処理や、シャットダウン時にクライアント、サービス、モデル、マネージャーを終了する処理も行います。
 
 </details>
 
@@ -223,11 +234,11 @@ client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
 import { FoundryLocalManager } from "foundry-local-sdk";
 import { OpenAI } from "openai";
 
-FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const MODEL_ALIAS = "phi-3.5-mini";
+const manager = FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
+manager.startWebService();
 
-// キャッシュを確認 → ダウンロード → ロード（新しいSDKパターン）
+// Check cache → download → load (new SDK pattern)
 const catalog = manager.catalog;
 const model = await catalog.getModel(MODEL_ALIAS);
 if (!model.isCached) {
@@ -241,7 +252,7 @@ const modelId = model.id;
 export { client, modelId };
 ```
 
-すべてのエージェントは `import { client, modelId } from "./foundryConfig.mjs"` とします。
+この抜粋では、サービスを開始し、クライアントの構築前にモデルを準備します。すべてのエージェントが `{ client, modelId } from "./foundryConfig.mjs"`.
 
 </details>
 
@@ -256,6 +267,7 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+// The full sample discovers and, if needed, registers execution providers here.
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);
@@ -272,19 +284,19 @@ var chatClient = new OpenAIClient(key, new OpenAIClientOptions
 }).GetChatClient(catalogModel.Id);
 ```
 
-`chatClient` は同一ファイル内のすべてのエージェント関数に渡されます。
+エージェント関数は共有の `chatClient` を同じファイル内で使用します。完全なサンプルでは、実行プロバイダーも検出します。これはハードウェアアクセラレーションを有効にできるランタイムコンポーネントです。
 
 </details>
 
-> **キーパターン:** モデル読み込みパターン（サービス開始→キャッシュ確認→ダウンロード→ロード）は、ユーザーに明確な進捗を示し、モデルを一度だけダウンロードするため、Foundry Localアプリ全般のベストプラクティスです。
+> **重要なパターン:** モデルを選択し、必要に応じてダウンロードしてから、リクエストを送信する前に読み込みます。Pythonのサンプルでは読み込み後にWebサービスを開始しますが、JavaScriptとC# のサンプルでは先にサービスを開始します。どちらも動的に割り当てられるサービスURLを使用します。
 
 ---
 
-### 演習4 - フィードバックループの理解
+### 演習4 - フィードバックループを理解する
 
-フィードバックループがこのパイプラインを「賢く」しています—エディターが修正を要求して作業を戻します。ロジックを追いましょう：
+フィードバックループによって、このパイプラインは「スマート」になります。Editorは作業を差し戻して修正させることができます。ロジックをたどってみましょう：
 
-```
+```text
 Orchestrator:
   1. researcher.research(topic, "No Feedback")    ← first pass
   2. product.findProducts(productContext)
@@ -299,85 +311,84 @@ Orchestrator:
     9. retryCount++
 ```
 
-**考慮すべき質問:**
-- なぜリトライ上限は2に設定している？増やすとどうなる？
-- なぜリサーチャーは`researchFeedback`を受け取り、ライターは`editorFeedback`を受け取る？
-- エディターが常に「修正」を返したらどうなる？
+**考えてみましょう:**
+- 再試行回数の上限が2に設定されているのはなぜですか？回数を増やすとどうなりますか？
+- Researcherには `researchFeedback` が渡されるのに対し、Writerには `editorFeedback`?
+- が渡されるのはなぜですか？
 
 ---
 
 ### 演習5 - エージェントを変更する
 
-エージェントの挙動を1つ変更し、パイプラインに与える影響を観察してみましょう：
+エージェントの動作を変更し、パイプラインにどのような影響があるかを確認してみましょう：
 
-| 変更内容 | 何を変えるか |
+| 変更内容 | 変更する内容 |
 |-------------|----------------|
-| <strong>より厳しいエディター</strong> | エディターのシステムプロンプトを「必ず最低1回は修正を要求する」に変更 |
-| <strong>より長い記事</strong> | ライターのプロンプトを「800-1000語」から「1500-2000語」に変更 |
-| <strong>異なる商品</strong> | 商品カタログに商品を追加または変更 |
-| <strong>新しい調査テーマ</strong> | デフォルトの`researchContext`を別の主題に変更 |
-| **JSONのみのリサーチャー** | リサーチャーが3-5項目ではなく10項目を返すようにする |
+| **より厳格なEditor** | 少なくとも1回は必ず修正を要求するように、Editorのシステムプロンプトを変更する |
+| <strong>より長い記事</strong> | Writerのプロンプトの「800-1000語」を「1500-2000語」に変更する |
+| <strong>別の製品</strong> | 製品カタログの製品を追加または変更する |
+| <strong>新しい調査トピック</strong> | デフォルトの `researchContext` を別の題材に変更する |
+| **JSONのみを返すResearcher** | Researcherが3～5項目ではなく10項目を返すようにする |
 
-> **ヒント:** 3言語とも同じアーキテクチャなので、慣れている言語で同じ変更を行えます。
+> **ヒント:** 3つの言語はいずれも同じアーキテクチャを実装しているため、最も慣れている言語で同じ変更を加えることができます。
 
 ---
 
-### 演習6 - 5番目のエージェントを追加する
+### 演習6 - 5つ目のエージェントを追加する
 
-新しいエージェントをパイプラインに追加してみましょう。以下は例です：
+新しいエージェントを追加してパイプラインを拡張しましょう。例：
 
 | エージェント | パイプライン内の位置 | 目的 |
 |-------|-------------------|---------|
-| **Fact-Checker（ファクトチェッカー）** | ライターの後、エディターの前 | 調査データと照合して主張を検証 |
-| **SEO Optimiser（SEO最適化）** | エディター承認後 | メタ記述、キーワード、スラッグを追加 |
-| **Illustrator（イラストレーター）** | エディター承認後 | 記事用の画像プロンプトを生成 |
-| **Translator（翻訳者）** | エディター承認後 | 記事を別言語に翻訳 |
+| <strong>ファクトチェッカー</strong> | Writerの後、Editorの前 | 調査データと照合して主張を検証する |
+| **SEO最適化エージェント** | Editorが受け入れた後 | メタディスクリプション、キーワード、スラッグを追加する |
+| <strong>イラストレーター</strong> | Editorが受け入れた後 | 記事用の画像プロンプトを生成する |
+| <strong>翻訳エージェント</strong> | Editorが受け入れた後 | 記事を別の言語に翻訳する |
 
 **手順:**
-1. エージェントのシステムプロンプトを作成
-2. 既存パターンに合わせたエージェント関数を作成（使用言語で）
-3. 適切な地点にオーケストレーターで挿入
-4. 出力やログに新エージェントの貢献を反映
+1. エージェントのシステムプロンプトを作成する
+2. エージェント関数を作成する (使用する言語の既存パターンに合わせる)
+3. 適切な位置でオーケストレーターに組み込む
+4. 出力の/ログを更新し、新しいエージェントの貢献を表示する
 
 ---
 
-## Foundry LocalとAgent Frameworkの連携
+## Foundry Localとエージェントの連携
 
-このアプリケーションはFoundry Localでマルチエージェントシステムを構築する推奨パターンを示します：
+このアプリケーションでは、通常のチャット呼び出しと目的を絞ったプロンプトを使って、専門エージェントを作成します。オーケストレーションはアプリケーション内に記述されており、エージェントフレームワークが提供するものではありません：
 
 | レイヤー | コンポーネント | 役割 |
 |-------|-----------|------|
-| <strong>ランタイム</strong> | Foundry Local | モデルのローカルダウンロード、管理、提供 |
-| <strong>クライアント</strong> | OpenAI SDK | ローカルエンドポイントへチャット補完を送信 |
-| <strong>エージェント</strong> | システムプロンプト＋チャット呼び出し | 特化した動作を焦点化された指示で実現 |
-| <strong>オーケストレーター</strong> | パイプライン調整 | データフロー、シーケンス、フィードバックループを管理 |
-| <strong>フレームワーク</strong> | Microsoft Agent Framework | `ChatAgent`抽象化やパターンを提供 |
+| <strong>ランタイム</strong> | Foundry Local | モデルをローカルにダウンロード、管理、提供する |
+| <strong>クライアント</strong> | OpenAI SDK | ローカルエンドポイントにチャット補完リクエストを送信する |
+| <strong>エージェント</strong> | システムプロンプト + チャット呼び出し | 目的を絞った指示によって特化した動作を実現する |
+| <strong>オーケストレーター</strong> | パイプラインコーディネーター | データフロー、実行順序、フィードバックループを管理する |
 
-重要な洞察：**Foundry Localはクラウドバックエンドを置き換えるものであって、アプリケーションのアーキテクチャではない。** クラウドホスティングモデルで動作するのと同じエージェントパターン、オーケストレーション戦略、構造化ハンドオフがローカルモデルでも同様に機能します—クライアントの接続先をAzureエンドポイントからローカルエンドポイントに変えるだけです。
+重要なポイント：同じ基本的なオーケストレーションの考え方を、ローカルエンドポイントでも利用できます。モデルの機能、出力品質、サポートされるAPIは、クラウドサービスとは異なる場合があります。フレームワークを使った別の方法については、次を参照してください： [Foundry LocalとMicrosoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 ---
 
 ## 重要なポイント
 
-| コンセプト | 学べたこと |
+| 概念 | 学んだ内容 |
 |---------|-----------------|
-| プロダクションアーキテクチャ | 共有設定と分離エージェントを持つマルチエージェントアプリの構造 |
-| 4ステップのモデル読み込み | ユーザーに見える進捗を持ったFoundry Localの初期化ベストプラクティス |
-| エージェントの専門化 | 4つのエージェントそれぞれに焦点を絞った指示と特定の出力形式 |
-| ストリーミング生成 | ライターがリアルタイムでトークンを生成しレスポンスの良いUIを実現 |
-| フィードバックループ | エディター主導のリトライで人手なしで品質向上 |
-| 多言語パターン | Python、JavaScript、C#で同じアーキテクチャが機能 |
-| ローカル＝プロダクション対応 | Foundry Localはクラウド展開で使うOpenAI互換APIを提供 |
+| アプリケーションのアーキテクチャ | 共有設定と個別のエージェントを使ったマルチエージェントの例の構成方法 |
+| モデルの準備 | モデルの選択、キャッシュ、読み込み、接続方法 |
+| エージェントの専門化 | 4つのエージェントそれぞれが、目的に特化した指示と固有の出力形式を持つ |
+| ストリーミング生成 | Writerがトークンをリアルタイムで出力し、応答性の高いUIを実現する |
+| フィードバックループ | Editorによる再試行で修正を要求できるが、出力には引き続き確認が必要 |
+| 複数言語に共通するパターン | 同じアーキテクチャがPython、JavaScript、Cで動作する# |
+| ローカルAPI | Foundry Localはローカル推論用にOpenAI互換のエンドポイントを提供する |
 
 ---
 
 ## 次のステップ
 
-[パート8: 評価主導開発](part8-evaluation-led-development.md) に進み、エージェント評価のための体系的なフレームワークを、ゴールデンデータセット、ルールベース検証、LLMを審査員とするスコアリングで構築しましょう。
+続けて [第8部：評価主導の開発](part8-evaluation-led-development.md) に進み、ゴールデンデータセット、ルールベースのチェック、LLM-as-judgeによるスコアリングを使って、エージェントの体系的な評価フレームワークを構築します。
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**免責事項**:  
-本書類は AI 翻訳サービス [Co-op Translator](https://github.com/Azure/co-op-translator) を使用して翻訳されています。正確性を期していますが、自動翻訳には誤りや不正確な点が含まれる可能性があることをご了承ください。原文はその言語における正式な文書として扱われるべきです。重要な情報については専門の人間翻訳をお勧めします。本翻訳の利用による誤解や誤訳については一切責任を負いかねます。
+**免責事項**：
+本書類は AI 翻訳サービス [Co-op Translator](https://github.com/Azure/co-op-translator) を使用して翻訳されています。正確性を期していますが、自動翻訳には誤りや不正確な部分が含まれる可能性があることをご承知おきください。原文の原語版が正式な情報源とみなされるべきです。重要な情報については、専門の人間による翻訳を推奨します。本翻訳の利用により生じたいかなる誤解や解釈違いについても、当方は責任を負いかねます。
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->
