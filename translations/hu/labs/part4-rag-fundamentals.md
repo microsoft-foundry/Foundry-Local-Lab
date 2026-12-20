@@ -1,60 +1,60 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 4. rész: RAG alkalmazás építése Foundry Local-lal
+# 4. rész: RAG-alkalmazás készítése a Foundry Local használatával
 
 ## Áttekintés
 
-A Nagy Nyelvi Modellek hatékonyak, de csak azt tudják, ami a tanító adataikban volt. A **Retrieval-Augmented Generation (RAG)** ezt oldja meg azzal, hogy lekérdezéskor releváns kontextust ad a modellnek – a saját dokumentumaidból, adatbázisaidból vagy tudásbázisaidból kivéve.
+A nagy nyelvi modellek nagy teljesítményűek, de csak azt tudják, ami szerepelt a tanítóadataikban. **A visszakereséssel kiegészített generálás (RAG)** ezt úgy oldja meg, hogy a modell a lekérdezés pillanatában releváns kontextust kap – a saját dokumentumaidból, adatbázisaidból vagy tudásbázisaidból.
 
-Ebben a laborban egy teljes RAG folyamatot építesz, amely **teljes egészében a saját eszközödön fut** a Foundry Local segítségével. Nincs felhőszolgáltatás, nincs vektoralapú adatbázis, nincs beágyazás API – csak helyi lekérdezés és helyi modell.
+Ebben a laborban egy teljes RAG-folyamatot építesz, amely **teljes egészében az eszközödön** fut a Foundry Local használatával. Nincs szükség felhőszolgáltatásokra, vektoradatbázisokra vagy beágyazási API-ra – csak helyi keresésre és helyi modellre.
 
 ## Tanulási célok
 
 A labor végére képes leszel:
 
-- Elmagyarázni, mi az a RAG és miért fontos az MI alkalmazások számára
-- Helyi tudásbázist építeni szöveges dokumentumokból
-- Egyszerű lekérdezési funkciót megvalósítani a releváns kontextus megtalálására
-- Rendszerpromptot összeállítani, amely a modellt a lekért tényekre alapozza
-- Lefuttatni a teljes Lekérés → Kibővítés → Generálás folyamatot az eszközön
-- Megérteni az egyszerű kulcsszó alapú lekérés és a vektoros keresés közti kompromisszumokat
+- elmagyarázni, mi a RAG, és miért fontos a MI-alkalmazásokban
+- helyi tudásbázist készíteni szöveges dokumentumokból
+- egyszerű keresőfüggvényt megvalósítani a releváns kontextus megtalálásához
+- olyan rendszerpromptot összeállítani, amely a modellt a visszakeresett tényekhez köti
+- eszközön futtatni a teljes Visszakeresés → Kiegészítés → Generálás folyamatot
+- megérteni az egyszerű kulcsszavas keresés és a vektorkeresés közötti kompromisszumokat
 
 ---
 
 ## Előfeltételek
 
-- Teljesítsd a [3. részt: Foundry Local SDK használata OpenAI-ral](part3-sdk-and-apis.md)
-- Telepített Foundry Local CLI és letöltött `phi-3.5-mini` modell
+- Végezd el [3. rész: A Foundry Local SDK használata az OpenAI-jal](part3-sdk-and-apis.md)
+- A Foundry Local CLI telepítve van, és a `phi-3.5-mini` modell le van töltve
 
 ---
 
-## Fogalom: Mi az a RAG?
+## Fogalom: Mi a RAG?
 
-RAG nélkül egy LLM csak a tanító adatból tud válaszolni – ami elavult, hiányos, vagy nem tartalmazza a te privát adataidat:
+RAG nélkül az LLM csak a tanítóadatai alapján tud válaszolni – ezek elavultak, hiányosak lehetnek, vagy nem tartalmazhatják a személyes adataidat:
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
-  
-RAG-val először **lekéred** a releváns dokumentumokat, majd azokat a promptba **beilleszted** a válasz **generálása** előtt:
 
-![RAG Pipeline](../../../translated_images/hu/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+A RAG segítségével először **visszakeresed** a releváns dokumentumokat, majd **kiegészíted** a promptot ezzel a kontextussal, mielőtt **létrehoznád** a választ:
 
-A kulcs: **a modellnek nem kell „tudnia” a választ; csak el kell olvasnia a helyes dokumentumokat.**
+![RAG-folyamat](../../../translated_images/hu/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+
+A lényeg: **a modellnek nem kell „ismernie” a választ; csak a megfelelő dokumentumokat kell elolvasnia.**
 
 ---
 
 ## Laborfeladatok
 
-### 1. feladat: Ismerd meg a tudásbázist
+### 1. feladat: Ismerkedés a tudásbázissal
 
-Nyisd meg a RAG példát a saját nyelveden és vizsgáld meg a tudásbázist:
+Nyisd meg a RAG-példát a választott nyelven, és vizsgáld meg a tudásbázist:
 
 <details>
 <summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
 
-A tudásbázis egyszerű szótárak listája, `title` és `content` mezőkkel:
+A tudásbázis egyszerű szótárlistaként tárolódik, amely `title` és `content` mezőket tartalmaz:
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,18 +73,18 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... több bejegyzés
+    # ... more entries
 ]
 ```
-  
-Minden bejegyzés egy "darab" tudást reprezentál – egy adott témára fókuszált információt.
+
+Minden bejegyzés egy tudásegységet, azaz egy adott témáról szóló, körülhatárolt információt képvisel.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript: <code>javascript/foundry-local-rag.mjs</code></b></summary>
 
-A tudásbázis ugyanilyen szerkezetű objektumok tömbje:
+A tudásbázis ugyanazt a struktúrát használja, mint az objektumok tömbje:
 
 ```javascript
 const KNOWLEDGE_BASE = [
@@ -100,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... több bejegyzés
+  // ... more entries
 ];
 ```
 
@@ -109,7 +109,7 @@ const KNOWLEDGE_BASE = [
 <details>
 <summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
 
-A tudásbázis egy névvel ellátott tuple listaként szerepel:
+A tudásbázis elnevezett tuple-ök listáját használja:
 
 ```csharp
 private static readonly List<(string Title, string Content)> KnowledgeBase =
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **Egy valódi alkalmazásban** a tudásbázis fájlokból, adatbázisból, keresési indexből vagy API-ból származna. Ebben a laborban egyszerűség kedvéért memóriabeli lista.
+> **Egy valós alkalmazásban**, a tudásbázis származhatna a lemezen lévő fájlokból, adatbázisból, keresési indexből vagy API-ból. Ebben a laborban a dolgok egyszerűsítése érdekében memóriában tárolt listát használunk.
 
 ---
 
-### 2. feladat: Ismerd meg a lekérdezési funkciót
+### 2. feladat: Ismerkedés a visszakeresési függvénnyel
 
-A lekérdezési lépés megtalálja a felhasználó kérdésére legrelevánsabb darabokat. Ez a példa **kulcsszó átfedésen** alapul – megszámolja, hány szó a lekérdezésből szerepel az egyes darabokban:
+A visszakeresési lépés megkeresi a felhasználó kérdéséhez leginkább kapcsolódó egységeket. Ez a példa a **kulcsszavak átfedését** használja – megszámolja, hogy a lekérdezésben szereplő szavak közül hány található meg az egyes egységekben:
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -201,19 +201,19 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 
 </details>
 
-**Működés:**
-1. Felbontja a lekérdezést egyedi szavakra
-2. Minden tudásdarabban megszámolja, hány lekérdezett szó szerepel
-3. Átfedési pontszám szerint sorba rendezi (legmagasabb elöl)
-4. Visszaadja a legjobb k releváns darabot
+**Működése:**
+1. A lekérdezést egyedi szavakra bontja
+2. Minden tudásegységnél megszámolja, hogy a lekérdezés szavai közül hány szerepel az adott egységben
+3. Az átfedési pontszám szerint rendezi az egységeket (a legmagasabbal kezdve)
+4. Visszaadja a legrelevánsabb k egységet
 
-> **Kompromisszum:** A kulcsszó átfedés egyszerű, de korlátozott; nem kezeli a szinonimákat vagy a jelentést. A termelési szintű RAG rendszerek általában **beágyazási vektorokat** és **vektor adatbázist** használnak szemantikus kereséshez. Viszont a kulcsszó átfedés jó kiindulópont extra függőségek nélkül.
+> **Kompromisszum:** A kulcsszavak átfedése egyszerű, de korlátozott; nem érti a szinonimákat vagy a jelentést. Az éles RAG-rendszerek általában **beágyazási vektorokat** és **vektoradatbázist** használnak szemantikus kereséshez. A kulcsszavak átfedése azonban kiváló kiindulópont, és nem igényel további függőségeket.
 
 ---
 
-### 3. feladat: Értsd meg a bővített promptot
+### 3. feladat: A kiegészített prompt megértése
 
-A lekért kontextust a **rendszer promptba** illesztjük be, mielőtt a modellhez küldenénk:
+A visszakeresett kontextus bekerül a **rendszerpromptba** mielőtt elküldenénk a modellnek:
 
 ```python
 system_prompt = (
@@ -223,42 +223,42 @@ system_prompt = (
     f"Context:\n{context_text}"
 )
 ```
-  
-Fontos tervezési döntések:  
-- **"CSAK az adott információ"** – megakadályozza, hogy a modell nem valós tényeket generáljon  
-- **"Ha nincs elég információ, mondja, hogy nem tudja"** – bátorítja az őszinte "nem tudom" válaszokat  
-- A kontextus a rendszerüzenetben van, így az összes választ alakítja
+
+Fontos tervezési döntések:
+- **"CSAK a megadott információkat"** – megakadályozza, hogy a modell a kontextusban nem szereplő tényeket hallucináljon
+- **"Ha a kontextus nem tartalmaz elegendő információt, jelezze ezt"** – őszinte „nem tudom” válaszokra ösztönöz
+- A kontextus a rendszerszintű üzenetbe kerül, így minden választ befolyásol
 
 ---
 
-### 4. feladat: Futtasd a RAG folyamatot
+### 4. feladat: A RAG-folyamat futtatása
 
 Futtasd a teljes példát:
 
-**Python:**  
+**Python:**
 ```bash
 cd python
 python foundry-local-rag.py
 ```
-  
-**JavaScript:**  
+
+**JavaScript:**
 ```bash
 cd javascript
 node foundry-local-rag.mjs
 ```
-  
-**C#:**  
+
+**C#:**
 ```bash
 cd csharp
 dotnet run rag
 ```
-  
-Három dolgot kell látnod:  
-1. **A feltett kérdés**  
-2. **A lekért kontextus** – a kiválasztott darabok a tudásbázisból  
-3. **A válasz** – a modell által generált, csak az adott kontextus alapján
 
-Példa kimenet:  
+Három dolgot kell látnod kiírva:
+1. **A feltett** kérdés
+2. **A visszakeresett kontextus** – a tudásbázisból kiválasztott egységek
+3. **A válasz** – amelyet a modell kizárólag e kontextus felhasználásával hozott létre
+
+Példakimenet:
 ```
 Question: How do I install Foundry Local and what hardware does it support?
 
@@ -274,66 +274,66 @@ Answer: To install Foundry Local, you can use the following methods depending
 on your operating system: On Windows, run `winget install Microsoft.FoundryLocal`.
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
-  
-Figyeld meg, hogy a modell válasza **a lekért kontextusra épül** – csak a tudásbázis dokumentumaiból származó tényeket említi.
+
+Figyeld meg, hogy a modell válasza **a visszakeresett kontextuson alapul** – csak a tudásbázis dokumentumaiban szereplő tényeket említi.
 
 ---
 
-### 5. feladat: Kísérletezz és bővíts
+### 5. feladat: Kísérletezés és bővítés
 
-Próbáld ki ezeket, hogy mélyebben megértsd:
+Próbáld ki az alábbi módosításokat, hogy elmélyítsd a tudásodat:
 
-1. **Változtasd meg a kérdést** – kérdezz olyat, ami VAN a tudásbázisban, illetve olyat, ami NINCS:  
+1. **Módosítsd a kérdést** – kérdezz rá olyasmire, ami BENNE VAN a tudásbázisban, majd olyasmire, ami NINCS BENNE:
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← Kontextusban
-   question = "How much does Foundry Local cost?"                       # ← Nem a kontextusban
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Megfelelően válaszol-e a modell "Nem tudom", ha nincs válasz a kontextusban?
+   A modell helyesen azt mondja, hogy „nem tudom”, ha a válasz nem szerepel a kontextusban?
 
-2. **Adj hozzá új tudásdarabot** – told hozzá új bejegyzést a `KNOWLEDGE_BASE`-hez:  
+2. **Adj hozzá egy új tudásegységet** – fűzz hozzá egy új bejegyzést a `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Most tedd fel újra az árkérdést.
+   Ezután tedd fel újra az árakra vonatkozó kérdést.
 
-3. **Változtasd meg a `top_k` értékét** – kérj vissza több vagy kevesebb darabot:  
+3. **Módosítsd a `top_k`** – kérj vissza több vagy kevesebb egységet:
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Több kontextus
-   context_chunks = retrieve(question, top_k=1)  # Kevesebb kontextus
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
    Hogyan befolyásolja a kontextus mennyisége a válasz minőségét?
 
-4. **Távolítsd el a „grounding” utasítást** – változtasd a rendszer promptot csak "Segítőkész asszisztens vagy" szövegre, és nézd meg, kezd-e a modell tényeket kitalálni.
+4. **Távolítsd el a megalapozásra vonatkozó utasítást** – módosítsd a rendszerpromptot erre: „Te egy segítőkész asszisztens vagy.”, és figyeld meg, hogy a modell elkezd-e tényeket hallucinálni.
 
 ---
 
-## Mélyebb betekintés: RAG optimalizálása eszközön futtatáshoz
+## Részletesebben: a RAG optimalizálása eszközön történő futtatáshoz
 
-Az eszközön futó RAG-korlátozásokkal jár, amik a felhőben nem jelentkeznek: korlátozott RAM, nincs dedikált GPU (CPU/NPU futtatás), és kicsi modell kontextusablak. Az alábbi tervezési döntések kifejezetten ezekre reflektálnak, és a Foundry Local-al épített termelési stílusú helyi RAG alkalmazások mintáin alapulnak.
+Az eszközön futtatott RAG olyan korlátozásokkal jár, amelyekkel a felhőben nem kell számolnod: kevés RAM, dedikált GPU hiánya (CPU-s/NPU-s végrehajtás), valamint kis kontextusablakú modell. Az alábbi tervezési döntések közvetlenül kezelik ezeket a korlátokat, és a Foundry Local használatával készített, éles környezethez hasonló helyi RAG-alkalmazások bevált mintáin alapulnak.
 
-### Darabolási stratégia: rögzített méretű csúszó ablak
+### Darabolási stratégia: rögzített méretű, átfedő ablak
 
-A darabolás – hogyan bontod darabokra a dokumentumokat – az egyik legfontosabb döntés RAG rendszerekben. Eszközön futtatásnál a **rögzített méretű, átfedő csúszó ablak** a javasolt kiindulópont:
+A darabolás – vagyis a dokumentumok kisebb részekre bontása – az egyik legnagyobb hatású döntés bármely RAG-rendszerben. Eszközön történő futtatás esetén a **rögzített méretű, átfedő ablak** ajánlott kiindulópont:
 
-| Paraméter | Ajánlott érték | Miért |
-|-----------|----------------|-------|
-| **Darab mérete** | ~200 token | Kompakt kontextust tart fent, hagyva helyet Phi-3.5 Mini kontextus ablaknak a rendszer prompt, beszélgetési előzmények és generált válasz számára |
-| **Átfedés** | ~25 token (12,5%) | Megakadályozza az információvesztést a darabhatárokon – fontos eljárásokhoz és lépésenkénti útmutatókhoz |
-| **Tokenizálás** | Fehér szóköz szerinti bontás | Zero függőség, nincs szükség tokenizáló könyvtárra. Az összes erőforrás a LLM-hez marad.
+| Paraméter | Ajánlott érték | Indoklás |
+|-----------|------------------|-----|
+| **Darab mérete** | ~200 token | A visszakeresett kontextust tömören tartja, így marad hely a Phi-3.5 Mini kontextusablakában a rendszerpromptnak, a beszélgetési előzményeknek és a generált kimenetnek |
+| **Átfedés** | ~25 token (12.5%) | Megakadályozza az információvesztést a darabhatárokon – ez különösen fontos eljárások és lépésről lépésre követhető utasítások esetén |
+| **Tokenizálás** | Szóközök menti felosztás | Nincsenek függőségek, nincs szükség tokenizáló könyvtárra. A teljes számítási keret az LLM rendelkezésére áll |
 
-Az átfedés úgy működik, mint egy csúszó ablak: minden új darab 25 tokennel korábban kezdődik, mint az előző véget ért, így a határokon átívelő mondatok mindkét darabban megjelennek.
+Az átfedés egy csúszóablakhoz hasonlóan működik: minden új darab 25 tokennel az előző darab vége előtt kezdődik, így a darabhatáron átnyúló mondatok mindkét darabban megjelennek.
 
-> **Miért ne más stratégiát?**  
-> - **Mondat alapú bontás** kiszámíthatatlan darabméreteket ad; egyes biztonsági eljárások egyetlen hosszú mondatból állnak, amit rosszul lehetne így bontani  
-> - **Szakasz alapú bontás** (## fejezetek szerint) nagyon eltérő darabméreteket hoz létre – néhány túl pici, más túl nagy a modell kontextusablakához  
-> - **Szemantikus darabolás** (beágyazás alapú témaészlelés) adja a legjobb lekérdezési minőséget, de egy másik modell futtatását igényli Phi-3.5 Mini mellett – kockázatos 8-16 GB megosztott memóriás gépeken
+> **Miért nem más stratégiák??**
+> - **Mondatalapú felosztás** kiszámíthatatlan méretű darabokat eredményez; egyes biztonsági eljárások egyetlen hosszú mondatból állnak, amelyeket nehéz megfelelően felbontani
+> - **Szakaszokhoz igazodó felosztás** (a `##` címek) rendkívül eltérő méretű darabokat eredményez – egyesek túl kicsik, mások túl nagyok a modell kontextusablakához
+> - **Szemantikus darabolás** (beágyazásalapú témadetektálás) biztosítja a legjobb keresési minőséget, de a Phi-3.5 Mini mellett egy második modell memóriában tartását igényli – ez kockázatos a 8–16 GB megosztott memóriával rendelkező eszközökön
 
-### Komfortosabb lekérés: TF-IDF vektorok
+### Továbblépés a keresésben: TF-IDF-vektorok
 
-A kulcsszó átfedésű megközelítés működik, de ha jobb lekérést szeretnél beágyazási modell nélkül, a **TF-IDF (Term Frequency-Inverse Document Frequency)** remek középút:
+A laborban használt kulcsszó-átfedési módszer működik, de ha jobb keresést szeretnél beágyazási modell hozzáadása nélkül, a **TF-IDF (a kifejezésgyakoriság és az inverz dokumentumgyakoriság)** kiváló köztes megoldás:
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -342,106 +342,113 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   No dependencies  still no ML model       requires embedding model
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
-  
-A TF-IDF minden darabot numerikus vektorrá alakít át annak alapján, milyen fontos egy-egy szó abban a darabban *a többi darabhoz képest*. Lekérdezéskor a kérdés ugyanígy vektorizálva van, majd koszinusz hasonlósággal kerül összehasonlításra. SQLite-val, tiszta JavaScript/Python kóddal megvalósítható – nincs szükség vektoradatbázisra vagy embedding API-ra.
 
-> **Teljesítmény:** TF-IDF koszinusz hasonlóság fix méretű darabokon általában **~1 ms lekérést ad**, szemben az embedding modellel, ahol a lekérdezési kódolás 100-500 ms. Több mint 20 dokumentum darabolása és indexelése kevesebb mint 1 másodperc alatt kész.
+A TF-IDF minden darabot numerikus vektorrá alakít aszerint, hogy az egyes szavak mennyire fontosak az adott darabon belül *az összes darabhoz viszonyítva*. A lekérdezés idején a kérdés ugyanígy vektorizálódik, majd koszinuszhasonlósággal vetjük össze. Ez SQLite-tal és tiszta JavaScripttel/vagy Pythonnal is megvalósítható – vektoradatbázis és beágyazási API nélkül.
 
-### Edge/Compact mód korlátozott eszközökre
+> **Teljesítmény:** A rögzített méretű darabokon végzett TF-IDF-koszinuszhasonlóság általában **~1 ms-os keresést**, biztosít, szemben a ~100–500 ms-mal, amikor egy beágyazási modell kódolja az egyes lekérdezéseket. Mind a több mint 20 dokumentum feldarabolható és indexelhető egy másodperc alatt.
 
-Nagyon korlátozott hardveren (régi laptopok, tabletek, terepi eszközök) az erőforrás-használat csökkenthető három kapcsoló szűkítésével:
+### Edge/Kompakt mód korlátozott erőforrású eszközökhöz
 
-| Beállítás | Standard mód | Edge/Compact mód |
-|-----------|--------------|------------------|
-| **Rendszer prompt** | ~300 token | ~80 token |
-| **Max kimenet token** | 1024 | 512 |
-| **Lekért darabok (top-k)** | 5 | 3 |
+Nagyon korlátozott hardveren történő futtatáskor (régebbi laptopokon, táblagépeken és terepi eszközökön)három beállítás csökkentésével mérsékelheted az erőforrás-használatot:
 
-Kevesebb lekért darab kisebb kontextust jelent a modellnek, csökkentve késleltetést és memóriahasználatot. Rövidebb rendszerprompt több helyet ad a válasznak a kontextusablakban. Ez a kompromisszum megéri azokat az eszközöket, ahol minden token számít.
+| Beállítás | Normál mód | Edge/Kompakt mód |
+|---------|--------------|-------------------|
+| **Rendszerprompt** | ~300 token | ~80 token |
+| **Maximális kimeneti tokenszám** | 1024 | 512 |
+| **Visszakeresett darabok (top-k)** | 5 | 3 |
 
-### Egyetlen modell memóriahasználatban
+A kevesebb visszakeresett darab kevesebb feldolgozandó kontextust jelent a modell számára, ami csökkenti a késleltetést és a memóriaigényt. A rövidebb rendszerprompt több helyet szabadít fel a kontextusablakban a tényleges válasz számára. Ez a kompromisszum megéri olyan eszközökön, ahol a kontextusablak minden tokenje számít.
 
-Az egyik legfontosabb elv eszközön futó RAG esetén: **csak egy modellt tarts beöltve**. Ha embedding modellt használsz lekéréshez és nyelvi modellt generáláshoz, két modell közt osztod meg az erőforrásokat. A könnyű lekérés (kulcsszó átfedés, TF-IDF) ezt teljesen elkerüli:
+### Egyetlen modell a memóriában
 
-- Nincs embedding modell, ami memóriát vonna el az LLM-től  
-- Gyors hidegindítás – csak egy modell töltődik be  
-- Előrelátható memóriahasználat – az összes erőforrást a LLM kapja  
-- Működik 8 GB RAM-mal, CPU-n, GPU nélkül is
+Az eszközön futó RAG egyik legfontosabb alapelve: **csak egy modellt tarts betöltve**. Ha egy beágyazási modellt használsz a kereséshez *és* egy nyelvi modellt a generáláshoz, akkor a korlátozott NPU- és/RAM-erőforrásokat két modell között osztod meg. A könnyű keresés (kulcsszó-átfedéssel vagy TF-IDF-fel) ezt teljes egészében elkerüli:
 
-### SQLite mint helyi vektor tároló
+- Nem verseng beágyazási modell az LLM-mel a memóriáért
+- Gyorsabb hidegindítás – csak egy modellt kell betölteni
+- Kiszámítható memóriahasználat – az LLM megkapja az összes rendelkezésre álló erőforrást
+- Akár 8 GB RAM-mal rendelkező gépeken is működik
 
-Kis-közepes dokumentumgyűjteményekhez (százaktól ezer számig darabokban) a **SQLite elég gyors**, hogy brute-force koszinusz hasonlóságot kiszolgáljon, ráadásul nem kell semmilyen extra infrastruktúrát telepíteni:
+### SQLite helyi vektortárolóként
 
-- Egyetlen `.db` fájl a lemezen – nincs szerver vagy konfiguráció  
-- Minden főbb nyelvi környezet tartalmazza (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)  
-- Egy táblában tárolja a tudásdarabokat és a TF-IDF vektoraikat  
-- Nem kell Pinecone, Qdrant, Chroma vagy FAISS ehhez a mérethez
+Kis és közepes méretű dokumentumgyűjtemények esetén (néhány száztól néhány ezerig terjedő darabszámnál), **az SQLite elég gyors** a teljes körű koszinuszhasonlósági kereséshez, és semmilyen infrastruktúrát nem igényel:
 
-### Teljesítmény összegzés
+- Egyetlen `.db` lemezen tárolt fájl – nincs kiszolgálófolyamat és konfiguráció
+- Minden fontosabb nyelvi futtatókörnyezet része (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
+- A dokumentumdarabokat és a TF-IDF-vektoraikat egyetlen táblában tárolja
+- Ekkora léptékben nincs szükség Pinecone-ra, Qdrant-ra, Chroma-ra vagy FAISS-re
 
-Ezek a tervezési döntések együtt gyorsan reagáló RAG rendszert eredményeznek fogyasztói hardveren:
+### Teljesítmény-összefoglaló
 
-| Mutató | Eszközön futó teljesítmény |
-|--------|----------------------------|
-| **Lekérdezés késleltetés** | ~1 ms (TF-IDF) - ~5 ms (kulcsszavas átfedés) |
-| **Feldolgozási sebesség** | 20 dokumentum darabolva és indexelve kevesebb mint 1 mp |
-| **Memóriában lévő modellek** | 1 (csak LLM - nincs embedding modell) |
-| **Tárolóhely attrópia** | < 1 MB darab + vektor SQLite táblában |
-| **Hidegindítás** | Egy modell betöltése, nincs embedding modul indítás |
-| **Minimum hardver** | 8 GB RAM, csak CPU (GPU nem kötelező) |
+Ezek a tervezési döntések együttesen gyors reagálású RAG-ot tesznek lehetővé fogyasztói hardveren:
 
-> **Mikor válts:** Ha százszámra hosszú, vegyes tartalmú (táblázat, kód, szöveg) dokumentumokkal kell dolgoznod, vagy szemantikus megértésre van szükséged, érdemes embedding modellt és vektoros keresést alkalmazni. A legtöbb eszközön futó, fókuszált dokumentumszettekhez a TF-IDF + SQLite kiváló, minimális erőforrás mellett.
+| Mérőszám | Eszközön nyújtott teljesítmény |
+|--------|----------------------|
+| **Keresési késleltetés** | ~1 ms (TF-IDF esetén) és ~5 ms (kulcsszó-átfedés esetén) |
+| **Betöltési sebesség** | 20 dokumentum feldarabolása és indexelése < 1 másodperc alatt |
+| **Memóriában lévő modellek** | 1 (Csak az LLM – beágyazási modell nélkül) |
+| **Tárhelyigény** | < 1 MB a darabok és vektorok SQLite-ban való tárolásához |
+| **Hidegindítás** | Egyetlen modell betöltése, nincs beágyazási futtatókörnyezet-indítás |
+| **Minimális hardverigény** | 8 GB RAM, csak CPU (nincs szükség GPU-ra) |
+
+> **Mikor érdemes továbblépni?:** Ha több száz hosszú dokumentumra, vegyes tartalomtípusokra (táblázatokra, kódra, prózai szövegre)van szükséged, vagy a lekérdezések szemantikai megértése fontos, érdemes beágyazási modellt hozzáadni, és vektorhasonlósági keresésre váltani. A legtöbb, célzott dokumentumkészletekkel végzett, eszközön futó felhasználási esetben a TF-IDF + SQLite kiváló eredményt nyújt minimális erőforrás-használattal.
 
 ---
 
-## Kulcsfogalmak
+## Főbb fogalmak
 
 | Fogalom | Leírás |
-|---------|--------|
-| **Lekérés** | A felhasználói lekérdezés alapján releváns dokumentumok megtalálása a tudásbázisból |
-| **Bővítés** | Lekért dokumentumok beillesztése a promptba kontextusként |
-| **Generálás** | Az LLM a megadott kontextus alapján válaszként generál |
-| **Darabolás** | Nagy dokumentumok kisebb, fókuszált darabokra bontása |
-| **Grounding** | A modell csak a megadott kontextust használhatja (csökkenti a „hallucinációt”) |
-| **Top-k** | A lekért legrelevánsabb darabok száma |
+|---------|-------------|
+| **Visszakeresés** | A felhasználói lekérdezés alapján releváns dokumentumok keresése a tudásbázisból |
+| **Kiegészítés** | A visszakeresett dokumentumok beillesztése a promptba kontextusként |
+| **Generálás** | Az LLM a megadott kontextuson alapuló választ állít elő |
+| **Darabolás** | Nagy dokumentumok felbontása kisebb, célzott részekre |
+| **Megalapozás** | A modell arra korlátozása, hogy csak a megadott kontextust használja (csökkenti a hallucinációt) |
+| **Top-k** | A visszakeresendő legrelevánsabb darabok száma |
 
 ---
 
-## RAG termelésben vs. ez a labor
+## RAG éles környezetben és ebben a laborban
 
-| Szempont | Ez a labor | Eszközön optimalizált | Felhő alapú termelés |
-|----------|------------|----------------------|---------------------|
-| **Tudásbázis** | Memóriabeli lista | Fájlok lemezen, SQLite | Adatbázis, keresési index |
-| **Lekérés** | Kulcsszó átfedés | TF-IDF + koszinusz hasonlóság | Vektor beágyazások + vektoros keresés |
-| **Beágyazások** | Nincs szükség | Nincs – TF-IDF vektorok | Embedding modell (helyi vagy felhő) |
-| **Vektor tároló** | Nincs | SQLite (egy `.db` fájl) | FAISS, Chroma, Azure AI Search, stb. |
-| **Darabolás** | Manuális | Fix méretű csúszó ablak (~200 token, 25 token átfedéssel) | Szemantikus vagy rekurzív darabolás |
-| **Memóriában lévő modellek** | 1 (LLM) | 1 (LLM) | 2+ (embedding + LLM) |
-| **Visszakeresési késleltetés** | ~5ms | ~1ms | ~100-500ms |
-| **Méretarány** | 5 dokumentum | Több száz dokumentum | Millió dokumentum |
+| Szempont | Ez a labor | Eszközön optimalizált | Felhős éles környezet |
+|--------|----------|--------------------|-----------------|
+| **Tudásbázis** | Memóriában tárolt lista | Lemezen tárolt fájlok, SQLite | Adatbázis, keresési index |
+| **Visszakeresés** | Kulcsszavak átfedése | TF-IDF + koszinuszhasonlóság | Vektorbeágyazások + hasonlósági keresés |
+| **Beágyazások** | Nem szükséges | Nem szükséges – TF-IDF-vektorok | Beágyazási modell (helyi vagy felhős) |
+| **Vektortároló** | Nem szükséges | SQLite (egyetlen `.db` fájl) | FAISS, Chroma, Azure AI Search stb. |
+| **Darabolás** | Manuális | Rögzített méretű, átfedő ablak (~200 token, 25 tokenes átfedés) | Szemantikus vagy rekurzív darabolás |
+| **Memóriában lévő modellek** | 1 (LLM) | 1 (LLM) | 2+ (beágyazási modell + LLM) |
+| **Lekérdezési késleltetés** | ~5 ms | ~1 ms | ~100–500 ms |
+| **Skálázás** | 5 dokumentum | Több száz dokumentum | Több millió dokumentum |
 
-Az itt tanult minták (visszakeresés, kiegészítés, generálás) bármilyen méretnél ugyanazok. A visszakeresési módszer javul, de az összarchitektúra változatlan marad. A középső oszlop azt mutatja, hogy mi érhető el helyileg könnyű technikákkal, gyakran az a helyi alkalmazások ideális megoldása, ahol a felhőméretű skálázást adatvédelemért, offline használhatóságért és külső szolgáltatásokhoz való nullás késleltetésért cserébe felváltják.
+Az itt elsajátított minták (lekérdezés, kiegészítés, generálás) bármilyen léptékben ugyanazok. A lekérdezési módszer fejlődik, de az általános architektúra változatlan marad. A középső oszlop azt mutatja be, hogy könnyű technikákkal mi valósítható meg az eszközön; ez gyakran az ideális megoldás a helyi alkalmazásokhoz, ahol a felhőméretű kapacitásért cserébe nagyobb adatvédelmet, offline működést és a külső szolgáltatások eléréséből adódó késleltetés teljes kiküszöbölését kapjuk.
 
 ---
 
-## Főbb tanulságok
+## Legfontosabb tanulságok
 
 | Fogalom | Amit megtanultál |
 |---------|------------------|
-| RAG minta | Visszakeresés + Kiegészítés + Generálás: add meg a modellnek a megfelelő kontextust, és az képes válaszolni az adatokról szóló kérdésekre |
-| Helyi eszközön | Minden helyileg fut, felhő API-k vagy vektor adatbázis előfizetés nélkül |
-| Alapozási utasítások | A rendszerprompt korlátai kritikusak a hamis válaszok megakadályozásához |
-| Kulcsszó átfedés | Egyszerű, de hatékony kiindulópont a visszakereséshez |
-| TF-IDF + SQLite | Könnyű fejlesztési útvonal, amely 1ms alatt tartja a visszakeresést beágyazási modell nélkül |
-| Egy modell a memóriában | Kerüld az embedding modell betöltését az LLM mellett korlátozott hardveren |
-| Darabméret | Körülbelül 200 token átfedéssel kiegyensúlyozza a visszakeresés pontosságát és a kontextusablak hatékonyságát |
-| Edge/kompakt mód | Kevesebb darabot és rövidebb promptokat használj nagyon korlátozott eszközöknél |
-| Univerzális minta | Ugyanaz a RAG architektúra bármilyen adatforrás esetén működik: dokumentumok, adatbázisok, API-k vagy wikik |
+| RAG-minta | Lekérdezés + kiegészítés + generálás: add meg a modellnek a megfelelő kontextust, és válaszolni tud az adataiddal kapcsolatos kérdésekre |
+| Eszközön futtatás | Minden helyben fut, felhőalapú API-k és vektoradatbázis-előfizetések nélkül |
+| Alapozó utasítások | A hallucinációk megelőzéséhez elengedhetetlenek a rendszerprompt korlátozásai |
+| Kulcsszavak átfedése | Egyszerű, de hatékony kiindulópont a lekérdezéshez |
+| TF-IDF + SQLite | Könnyűsúlyú továbblépési lehetőség, amellyel a lekérdezés késleltetése 1 ms alatt tartható beágyazási modell nélkül |
+| Egyetlen modell a memóriában | Korlátozott erőforrású hardveren ne tölts be beágyazási modellt az LLM mellé |
+| Darabméret | A körülbelül 200 tokenes, átfedéseket tartalmazó darabméret egyensúlyt teremt a lekérdezés pontossága és a kontextusablak hatékony kihasználása között |
+| Edge/kompakt mód | Nagyon korlátozott erőforrású eszközökön használj kevesebb darabot és rövidebb promptokat |
+| Univerzális minta | Ugyanaz a RAG-architektúra bármilyen adatforrással működik: dokumentumokkal, adatbázisokkal, API-kkal vagy wikikkel |
 
-> **Szeretnél látni egy teljes helyi RAG alkalmazást?** Nézd meg a [Gas Field Local RAG](https://github.com/leestott/local-rag) projektet, egy gyártási stílusú offline RAG ügynököt, amely a Foundry Local és Phi-3.5 Mini használatával mutatja be ezeket az optimalizálási mintákat egy valós dokumentumkészlettel.
+> **Szeretnél megnézni egy teljes, eszközön futó RAG-alkalmazást?** Nézd meg [Gas Field Local RAG](https://github.com/leestott/local-rag), egy éles használatra tervezett, offline RAG-ügynököt, amely a Foundry Local és a Phi-3.5 Mini használatával készült, és valós dokumentumkészleten mutatja be ezeket az optimalizálási mintákat.
 
 ---
 
 ## Következő lépések
 
-Folytasd a [5. rész: AI ügynökök építése](part5-single-agents.md) tanulmányozását, hogy megtanuld, hogyan építhetsz intelligens ügynököket személyiségekkel, utasításokkal és többszörös fordulós beszélgetésekkel a Microsoft Agent Framework használatával.
+Folytasd a következővel: [5. rész: AI-ügynökök építése](part5-single-agents.md) ahol megtanulhatod, hogyan építhetsz személyiségekkel, utasításokkal és többfordulós beszélgetésekkel rendelkező intelligens ügynököket a Microsoft Agent Framework használatával.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Jogi nyilatkozat**:
+Ez a dokumentum az AI fordítási szolgáltatás, a [Co-op Translator](https://github.com/Azure/co-op-translator) segítségével készült. Bár az pontosságra törekszünk, kérjük, vegye figyelembe, hogy az automatikus fordítások hibákat vagy pontatlanságokat tartalmazhatnak. Az eredeti dokumentum az anyanyelvén tekintendő hiteles forrásnak. Fontos információk esetén professzionális emberi fordítást javasolunk. Nem vállalunk felelősséget semmilyen félreértésért vagy téves értelmezésért, amely ebből a fordításból ered.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

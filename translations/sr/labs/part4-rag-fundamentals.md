@@ -1,60 +1,60 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Deo 4: Kreiranje RAG aplikacije sa Foundry Local
+# Четврти део: Израда RAG апликације помоћу Foundry Local
 
-## Pregled
+## Преглед
 
-Veliki jezički modeli su moćni, ali poznaju samo ono što je bilo u njihovim podacima za obuku. **Generisanje uz podršku pretraživanja (RAG)** rešava ovaj problem tako što modelu daje relevantan kontekst u trenutku upita – preuzet iz vaših sopstvenih dokumenata, baza podataka ili baza znanja.
+Велики језички модели су моћни, али знају само оно што је било у подацима на којима су обучени. **Генерисање уз проширење проналажењем информација (RAG)** то решава тако што моделу у тренутку упита пружа релевантан контекст — преузет из ваших докумената, база података или база знања.
 
-U ovoj radionici ćete napraviti kompletan RAG proces koji se izvršava **potpuno na vašem uređaju** koristeći Foundry Local. Nema servisa u oblaku, nema vektorskih baza podataka, nema embedding API-ja – samo lokalno pretraživanje i lokalni model.
+У овој вежби направићете комплетан RAG цевовод који ради **у потпуности на вашем уређају** помоћу Foundry Local-а. Без услуга у облаку, векторских база података или API-ја за угнежђивање — само локално проналажење и локални модел.
 
-## Ciljevi učenja
+## Циљеви учења
 
-Na kraju ove radionice bićete u stanju da:
+До краја ове вежбе моћи ћете да:
 
-- Objasnite šta je RAG i zašto je važan za AI aplikacije
-- Napravite lokalnu bazu znanja od tekstualnih dokumenata
-- Implementirate jednostavnu funkciju pretraživanja za pronalaženje relevantnog konteksta
-- Sastavite sistemski prompt koji osniva model na pronađenim činjenicama
-- Pokrenete ceo lanac Pretraži → Dopuni → Generiši na uređaju
-- Razumete kompromis između jednostavnog pretraživanja ključnih reči i vektorskog pretraživanja
-
----
-
-## Preduslovi
-
-- Završite [Deo 3: Korišćenje Foundry Local SDK sa OpenAI](part3-sdk-and-apis.md)
-- Instaliran Foundry Local CLI i preuzet model `phi-3.5-mini`
+- Објасните шта је RAG и зашто је важан за примене вештачке интелигенције
+- Направите локалну базу знања од текстуалних докумената
+- Направите једноставну функцију за проналажење релевантног контекста
+- Саставите системски упит који утемељује модел у пронађеним чињеницама
+- Покренете цео цевовод Проналажење → Проширење → Генерисање на уређају
+- Разумете компромисе између једноставног проналажења по кључним речима и векторске претраге
 
 ---
 
-## Koncept: Šta je RAG?
+## Предуслови
 
-Bez RAG, LLM može odgovarati samo na osnovu podataka za obuku – koji mogu biti zastareli, nepotpuni ili bez vaših privatnih informacija:
+- Завршите [Трећи део: Коришћење Foundry Local SDK-а са OpenAI-јем](part3-sdk-and-apis.md)
+- Инсталиран Foundry Local CLI и `phi-3.5-mini` преузет модел
+
+---
+
+## Појам: Шта је RAG?
+
+Без RAG-а, LLM може да одговара само на основу података за обуку — који могу бити застарели, непотпуни или не садржати ваше приватне информације:
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-Sa RAG, prvo **pretražujete** relevantne dokumente, zatim **dopunjavate** prompt tim kontekstom pre nego što **generišete** odgovor:
+Уз RAG, прво **проналазите** релевантне документе, а затим **проширите** упит тим контекстом пре него што **генеришете** одговор:
 
-![RAG Pipeline](../../../translated_images/sr/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![RAG цевовод](../../../translated_images/sr/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-Ključni uvid: **model ne mora „znati“ odgovor; samo treba da pročita odgovarajuće dokumente.**
+Кључна идеја: **модел не мора да „зна“ одговор; треба само да прочита праве документе.**
 
 ---
 
-## Vežbe u radionici
+## Вежбе
 
-### Vežba 1: Razumevanje baze znanja
+### Вежба 1: Упознавање са базом знања
 
-Otvorite RAG primer za vaš jezik i pregledajte bazu znanja:
+Отворите RAG пример за свој програмски језик и прегледајте базу знања:
 
 <details>
 <summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
 
-Baza znanja je jednostavna lista rečnika sa poljima `title` i `content`:
+База знања је једноставна листа речника са пољима `title` и `content` :
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,18 +73,18 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... још уноса
+    # ... more entries
 ]
 ```
 
-Svaki unos predstavlja „deo“ znanja – fokusiran komad informacije o jednoj temi.
+Сваки унос представља један „исечак“ знања — конкретан део информација о једној теми.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript: <code>javascript/foundry-local-rag.mjs</code></b></summary>
 
-Baza znanja koristi istu strukturu kao niz objekata:
+База знања користи исту структуру као низ објеката:
 
 ```javascript
 const KNOWLEDGE_BASE = [
@@ -100,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... још уноса
+  // ... more entries
 ];
 ```
 
@@ -109,7 +109,7 @@ const KNOWLEDGE_BASE = [
 <details>
 <summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
 
-Baza znanja koristi listu imenovanih torki:
+База знања користи листу именованих торки:
 
 ```csharp
 private static readonly List<(string Title, string Content)> KnowledgeBase =
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **U stvarnoj aplikaciji**, baza znanja bi dolazila iz fajlova na disku, baze podataka, indeksa pretrage ili API-ja. Za ovu radionicu koristimo listu u memoriji radi jednostavnosti.
+> **У стварној апликацији**, база знања би потицала из датотека на диску, базе података, индекса претраге или API-ја. У овој вежби користимо листу у меморији да бисмо ствари поједноставили.
 
 ---
 
-### Vežba 2: Razumevanje funkcije pretraživanja
+### Вежба 2: Упознавање са функцијом за проналажење
 
-Korak pretraživanja pronalazi najrelevantnije delove znanja za korisničko pitanje. Ovaj primer koristi **preklapanje ključnih reči** – broji koliko reči iz upita se pojavljuje u svakom delu:
+Корак проналажења налази најрелевантније исечке за питање корисника. Овај пример користи **поклапање кључних речи** — броји колико се речи из упита појављује у сваком исечку:
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -201,19 +201,19 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 
 </details>
 
-**Kako funkcioniše:**
-1. Podelite upit na pojedinačne reči
-2. Za svaki deo znanja, prebrojite koliko reči iz upita se pojavljuje u tom delu
-3. Sortirajte po rezultatu preklapanja (najveći prvo)
-4. Vratite top-k najrelevantnijih delova
+**Како функционише:**
+1. Поделите упит на појединачне речи
+2. За сваки исечак знања пребројте колико се речи из упита појављује у њему
+3. Сортирајте према оцени поклапања (од највише ка најнижој)
+4. Вратите k најрелевантнијих исечака
 
-> **Kompromis:** Preklapanje ključnih reči je jednostavno ali ograničeno; ne razume sinonime niti značenje. Sistem RAG u produkciji obično koristi **embedding vektore** i **vektorsku bazu podataka** za semantičku pretragu. Ipak, preklapanje ključnih reči je odlična polazna tačka i ne zahteva dodatne zavisnosti.
+> **Компромис:** Поклапање кључних речи је једноставно, али ограничено; не разуме синониме ни значење. RAG системи у продукцији обично користе **векторе угнежђивања** и **векторску базу података** за семантичку претрагу. Ипак, поклапање кључних речи је одлична почетна тачка и не захтева додатне зависности.
 
 ---
 
-### Vežba 3: Razumevanje dopunjenog prompta
+### Вежба 3: Упознавање са проширеним упитом
 
-Pronađeni kontekst se ubacuje u **sistemski prompt** pre slanja modelu:
+Преузети контекст се убацује у **системски упит** пре слања моделу:
 
 ```python
 system_prompt = (
@@ -224,16 +224,16 @@ system_prompt = (
 )
 ```
 
-Ključne dizajnerske odluke:
-- **„SAMO informacije iz konteksta“** – sprečava model da halucinira činjenice koje nisu u kontekstu
-- **„Ako kontekst nema dovoljno informacija, reci to“** – podstiče iskrene odgovore „Ne znam“
-- Kontekst se stavlja u sistemsku poruku kako bi oblikovao sve odgovore
+Кључне одлуке у дизајну:
+- **"САМО информације које су наведене"** — спречава модел да халуцинира чињенице које нису у контексту
+- **"Ако контекст не садржи довољно информација, реците то"** — подстиче искрене одговоре „Не знам“
+- Контекст се смешта у системску поруку како би обликовао све одговоре
 
 ---
 
-### Vežba 4: Pokretanje RAG lanaca
+### Вежба 4: Покретање RAG цевовода
 
-Pokrenite kompletan primer:
+Покрените комплетан пример:
 
 **Python:**
 ```bash
@@ -253,12 +253,12 @@ cd csharp
 dotnet run rag
 ```
 
-Treba da vidite tri stvari odštampane:
-1. **Pitanje** koje se postavlja
-2. **Pronađeni kontekst** – delovi iz baze znanja koji su odabrani
-3. **Odgovor** – generisan od strane modela koristeći samo taj kontekst
+Требало би да видите исписане три ствари:
+1. **Питање** које се поставља
+2. **Преузети контекст** — исечке изабране из базе знања
+3. **Одговор** — модел га је генерисао користећи само тај контекст
 
-Primer izlaza:
+Пример излаза:
 ```
 Question: How do I install Foundry Local and what hardware does it support?
 
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-Primetite kako je odgovor modela **zasnovan** na pronađenom kontekstu – pominje samo činjenice iz dokumenata baze znanja.
+Обратите пажњу на то како је одговор модела **утемељен** у преузетом контексту — помиње само чињенице из докумената у бази знања.
 
 ---
 
-### Vežba 5: Eksperimentišite i proširite
+### Вежба 5: Експериментисање и проширивање
 
-Isprobajte ove izmene da biste produbili razumevanje:
+Испробајте ове измене да бисте продубили разумевање:
 
-1. **Promenite pitanje** – pitajte nešto što JESTE u bazi znanja i nešto što NIJE:
+1. **Промените питање** — питајте нешто што ЈЕСТЕ у бази знања, а затим нешто што НИЈЕ:
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← У контексту
-   question = "How much does Foundry Local cost?"                       # ← Није у контексту
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Da li model pravilno kaže „Ne znam“ kada odgovor nije u kontekstu?
+   Да ли модел исправно каже „Не знам“ када одговор није у контексту?
 
-2. **Dodajte novi deo znanja** – dodajte novi unos u `KNOWLEDGE_BASE`:
+2. **Додајте нови исечак знања** — додајте нови унос у `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Sada opet pitajte pitanje o ceni.
+   Сада поново поставите питање о ценама.
 
-3. **Promenite `top_k`** – preuzmite više ili manje delova:
+3. **Промените `top_k`** — преузмите више или мање исечака:
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Више контекста
-   context_chunks = retrieve(question, top_k=1)  # Мање контекста
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
-   Kako količina konteksta utiče na kvalitet odgovora?
+   Како количина контекста утиче на квалитет одговора?
 
-4. **Uklonite instrukciju osnivanja** – promenite sistemski prompt u „Ti si koristan asistent.“ pa vidite da li model počinje da halucinira činjenice.
+4. **Уклоните упутство за утемељење** — промените системски упит у само „Ти си користан асистент.“ и проверите да ли модел почиње да халуцинира чињенице.
 
 ---
 
-## Dubinska analiza: Optimizacija RAG za rad na uređaju
+## Детаљније: Оптимизација RAG-а за рад на уређају
 
-Pokretanje RAG na uređaju unosi ograničenja koja nemate u oblaku: ograničen RAM, nema posvećen GPU (CPU/NPU izvršavanje) i mali prozor konteksta modela. Donete odluke slede direktno ta ograničenja i bazirane su na obrascima iz proizvodnih lokalnih RAG aplikacija napravljenih sa Foundry Local.
+Покретање RAG-а на уређају доноси ограничења којих у облаку нема: ограничена RAM меморија, без наменског GPU-а (CPU/извршавање на NPU-у), као и мали контекстни прозор модела. Одлуке о дизајну у наставку непосредно се баве овим ограничењима и засноване су на обрасцима из локалних RAG апликација налик продукционим, направљених помоћу Foundry Local-а.
 
-### Strategija deljenja na delove: Fiksna veličina sa preklapanjem
+### Стратегија дељења на исечке: клизни прозор фиксне величине
 
-Deljenje – kako delite dokumente na komade – jedna je od najvažnijih odluka u bilo kom RAG sistemu. Za scenarije na uređaju, preporučuje se **fiksna veličina sa kliznim prozorom i preklapanjem**:
+Дељење на исечке — начин на који делите документе на делове — једна је од одлука са највећим утицајем у сваком RAG систему. За сценарије рада на уређају препоручује се да почнете са **клизним прозором фиксне величине са преклапањем** :
 
-| Parametar | Preporučena vrednost | Zašto |
-|-----------|----------------------|-------|
-| **Veličina dela** | ~200 tokena | Održava kontekst kompaktnim, ostavljajući mesta u prozoru konteksta Phi-3.5 Mini modela za sistemski prompt, istoriju razgovora i generisani ishod |
-| **Preklapanje** | ~25 tokena (12.5%) | Sprečava gubitak informacija na granicama delova – važno za procedure i uputstva korak-po-korak |
-| **Tokenizacija** | Razdvajanje po razmacima | Nema zavisnosti, nije potrebna biblioteka za tokenizaciju. Ceo budžet računanja ide modelu |
+| Параметар | Препоручена вредност | Зашто |
+|-----------|------------------|-----|
+| **Величина исечка** | ~200 токена | Одржава преузети контекст компактним, остављајући у контекстном прозору Phi-3.5 Mini места за системски упит, историју разговора и генерисани излаз |
+| **Преклапање** | ~25 токена (12.5%) | Спречава губитак информација на границама исечака — важно за поступке и упутства корак по корак |
+| **Токенизација** | Подела по размацима | Нема зависности и није потребна библиотека за токенизацију. Сав рачунарски буџет остаје доступан LLM-у |
 
-Preklapanje funkcioniše kao klizni prozor: svaki novi deo počinje 25 tokena pre kraja prethodnog, tako da rečenice koje prelaze granice delova izlaze u oba dela.
+Преклапање функционише као клизни прозор: сваки нови исечак почиње 25 токена пре места на ком се претходни завршио, па се реченице које прелазе границе исечака појављују у оба исечка.
 
-> **Zašto ne druge strategije?**
-> - **Deljenje po rečenicama** daje nepredvidive veličine delova; neke sigurnosne procedure su duge rečenice koje se teško dele
-> - **Deljenje svesno o sekcijama** (na `##` naslove) stvara vrlo različite veličine delova – neki su premali, drugi preveliki za modelov kontekst-prozor
-> - **Semantičko deljenje** (otkrivanje tema na osnovu embeddovanja) daje najbolji kvalitet pretraživanja, ali zahteva drugi model u memoriji pored Phi-3.5 Mini – rizično na hardveru sa 8-16 GB zajedničke memorije
+> **Зашто не друге стратегије?**
+> - **Дељење по реченицама** даје непредвидљиве величине исечака; неки безбедносни поступци су једна дугачка реченица која се не би добро поделила
+> - **Дељење према одељцима** (по `##` насловима) ствара исечке веома различитих величина — неки су премали, а други превелики за контекстни прозор модела
+> - **Семантичко дељење на исечке** (препознавање тема на основу угнежђивања) пружа најбољи квалитет проналажења, али захтева други модел у меморији поред Phi-3.5 Mini — што је ризично на хардверу са 8–16 GB дељене меморије
 
-### Nadograđivanje pretraživanja: TF-IDF vektori
+### Напредније проналажење: TF-IDF вектори
 
-Pristup sa preklapanjem ključnih reči u ovoj radionici radi, ali ako želite bolje pretraživanje bez dodavanja embedding modela, **TF-IDF (prisutnost termina-inverzna frekvencija u dokumentu)** je odličan srednji put:
+Приступ поклапања кључних речи у овој вежби функционише, али ако желите боље проналажење без додавања модела за угнежђивање, **TF-IDF (учесталост термина — обрнута учесталост докумената)** је одлично средње решење:
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,105 +343,112 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-TF-IDF pretvara svaki deo u numerički vektor baziran na važnosti svake reči u tom delu *u odnosu na sve delove*. U trenutku upita, pitanje se pretvara na isti način i poredi koristeći kosinusnu sličnost. Ovo možete implementirati sa SQLite i čistim JavaScript/Python-om – bez vektorske baze i embedding API-ja.
+TF-IDF претвара сваки исечак у нумерички вектор на основу важности сваке речи у том исечку *у односу на све исечке*. У тренутку упита, питање се векторизује на исти начин и пореди помоћу косинусне сличности. Ово можете да примените помоћу SQLite-а и чистог JavaScript-а/и Python-а — без векторске базе података и API-ја за угнежђивање.
 
-> **Performanse:** TF-IDF kosinusna sličnost preko fiksnih delova obično postiže **~1 ms pretraživanja**, u poređenju sa ~100-500 ms kada embedding model kodira svaki upit. Svi 20+ dokumenata mogu biti isečeni i indeksirani za manje od sekunde.
+> **Перформансе:** Косинусна сличност TF-IDF-а над исечцима фиксне величине обично омогућава **~проналажење за 1 ms**, у поређењу са ~100–500 ms када модел за угнежђивање кодира сваки упит. Свих 20 и више докумената може да се подели на исечке и индексира за мање од једне секунде.
 
-### Edge/Compact režim za ograničene uređaje
+### Edge/Компактни режим за ограничене уређаје
 
-Kada pokrećete na jako ograničenom hardveru (stari laptopovi, tableti, terenski uređaji), možete smanjiti resurse smanjenjem tri parametra:
+Када радите на веома ограниченом хардверу (старији лаптопови, таблети, теренски уређаји), можете да смањите потрошњу ресурса подешавањем три параметра:
 
-| Podešavanje | Standardni režim | Edge/Compact režim |
-|-------------|------------------|--------------------|
-| **Sistemski prompt** | ~300 tokena | ~80 tokena |
-| **Maksimalan broj tokena izlaza** | 1024 | 512 |
-| **Broj preuzetih delova (top-k)** | 5 | 3 |
+| Поставка | Стандардни режим | Edge/Компактни режим |
+|---------|--------------|-------------------|
+| **Системски упит** | ~300 токена | ~80 токена |
+| **Највећи број излазних токена** | 1024 | 512 |
+| **Преузети исечци (најбољих k)** | 5 | 3 |
 
-Manje preuzetih delova znači manje konteksta za model da procesuira, što smanjuje latenciju i opterećenje memorije. Kraći sistemski prompt oslobađa veći deo prozora za pravi odgovor. Ovaj kompromis je vredan na uređajima gde svaki token prozora konteksta znači.
+Мањи број преузетих исечака значи мање контекста за обраду модела, што смањује кашњење и оптерећење меморије. Краћи системски упит ослобађа већи део контекстног прозора за сам одговор. Овај компромис се исплати на уређајима где је сваки токен контекстног прозора важан.
 
-### Jedan model u memoriji
+### Само један модел у меморији
 
-Jedno od najvažnijih pravila za RAG na uređaju: **držite samo jedan model učitan**. Ako koristite embedding model za pretraživanje *i* jezički model za generisanje, delite ograničene NPU/RAM resurse između dva modela. Lagan pristup pretraživanju (preklapanje ključnih reči, TF-IDF) ovo u potpunosti izbegava:
+Једно од најважнијих начела RAG-а на уређају је: **држите учитан само један модел**. Ако за проналажење користите модел за угнежђивање *а* језички модел за генерисање, ограничене ресурсе NPU-а и/RAM меморије делите између два модела. Лагани приступи проналажењу (поклапање кључних речи, TF-IDF) у потпуности избегавају тај проблем:
 
-- Nema embedding modela koji se takmiči sa LLM-om za memoriju
-- Brže hladno pokretanje – samo jedan model za učitati
-- Predvidivo korišćenje memorije – LLM dobija sve dostupne resurse
-- Radi na mašinama sa samo 8 GB RAM-a
+- Нема модела за угнежђивање који се надмеће са LLM-ом за меморију
+- Брже хладно покретање — потребно је учитати само један модел
+- Предвидљива потрошња меморије — LLM добија све доступне ресурсе
+- Ради на рачунарима са само 8 GB RAM меморије
 
-### SQLite kao lokalna vektorska skladišta
+### SQLite као локално складиште вектора
 
-Za male i srednje kolekcije dokumenata (stotine do nekoliko hiljada delova), **SQLite je dovoljno brz** za brutalno pretraživanje kosinusne sličnosti i ne zahteva infrastrukturu:
+За мале и средње колекције докумената (од неколико стотина до неколико хиљада исечака), **SQLite је довољно брз** за претрагу косинусне сличности методом грубе силе и не захтева никакву инфраструктуру:
 
-- Pojedinačni `.db` fajl na disku – nema server procesa, nema konfiguracije
-- Dolazi uz svaki glavni jezički runtime (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
-- Čuva delove dokumenata zajedno sa njihovim TF-IDF vektorima u jednoj tabeli
-- Nema potrebe za Pinecone, Qdrant, Chroma ili FAISS na ovom nivou
+- Једна `.db` датотека на диску — без серверског процеса и конфигурације
+- Долази уз сва главна језичка окружења (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
+- Чува исечке докумената и њихове TF-IDF векторе у једној табели
+- За ову величину нема потребе за Pinecone-ом, Qdrant-ом, Chroma-ом или FAISS-ом
 
-### Sažetak performansi
+### Преглед перформанси
 
-Ove dizajnerske odluke kombinuju se da bi pružile responzivan RAG na potrošačkom hardveru:
+Ове одлуке о дизајну омогућавају брз и одзиван RAG на потрошачком хардверу:
 
-| Metrička vrednost | Performanse na uređaju |
-|-------------------|-----------------------|
-| **Latencija pretraživanja** | ~1 ms (TF-IDF) do ~5 ms (preklapanje ključnih reči) |
-| **Brzina unošenja podataka** | 20 dokumenata isečeno i indeksirano za manje od 1 sekunde |
-| **Modeli u memoriji** | 1 (samo LLM - bez embedding modela) |
-| **Zauzeće prostora** | < 1 MB za delove + vektore u SQLite |
-| **Hladno pokretanje** | Jedan model se učitava, nema pokretanja embedding runtime-a |
-| **Min. hardver** | 8 GB RAM, samo CPU (nije potreban GPU) |
+| Метрика | Перформансе на уређају |
+|--------|----------------------|
+| **Кашњење при проналажењу** | ~1 ms (TF-IDF) до ~5 ms (поклапање кључних речи) |
+| **Брзина уноса** | 20 докумената подељених на исечке и индексираних за < 1 секунду |
+| **Модели у меморији** | 1 (само LLM — без модела за угнежђивање) |
+| **Додатни простор за складиштење** | < 1 MB за исечке и векторе у SQLite-у |
+| **Хладно покретање** | Учитава се само један модел, без покретања окружења за угнежђивање |
+| **Минимални захтеви за хардвер** | 8 GB RAM меморије, само CPU (није потребан GPU) |
 
-> **Kada nadograditi:** Ako skalirate na stotine dugih dokumenata, mešovite tipove sadržaja (tabele, kod, proza) ili vam treba semantičko razumevanje upita, razmotrite dodavanje embedding modela i prebacivanje na pretraživanje po sličnosti vektora. Za većinu slučajeva korišćenja na uređaju sa fokusiranim skupovima dokumenata, TF-IDF + SQLite daju odlične rezultate sa minimalnom potrošnjom resursa.
-
----
-
-## Ključni koncepti
-
-| Koncept | Opis |
-|---------|-------|
-| **Pretraga** | Pronalaženje relevantnih dokumenata iz baze znanja na osnovu korisničkog upita |
-| **Dopuna** | Ubacivanje pronađenih dokumenata u prompt kao kontekst |
-| **Generisanje** | LLM proizvodi odgovor zasnovan na datom kontekstu |
-| **Deljenje na delove** | Razbijanje velikih dokumenata u manje, fokusirane segmente |
-| **Osnivanje (Grounding)** | Ograničavanje modela da koristi samo pruženi kontekst (smanjuje halucinacije) |
-| **Top-k** | Broj najrelevantnijih delova za preuzimanje |
+> **Када надоградити:** Ако повећате колекцију на стотине дугачких докумената, документе са мешовитим типовима садржаја (табеле, код, прозу), или вам је потребно семантичко разумевање упита, размислите о додавању модела за угнежђивање и преласку на претрагу помоћу векторске сличности. За већину случајева рада на уређају са фокусираним скуповима докумената, TF-IDF и SQLite пружају одличне резултате уз минималну потрошњу ресурса.
 
 ---
 
-## RAG u produkciji vs. Ova radionica
+## Кључни појмови
 
-| Aspekt | Ova radionica | Optimized on-device | Produkcija u oblaku |
-|--------|---------------|---------------------|---------------------|
-| **Baza znanja** | Lista u memoriji | Fajlovi na disku, SQLite | Baza podataka, indeks pretrage |
-| **Pretraga** | Preklapanje ključnih reči | TF-IDF + kosinusna sličnost | Vektorski embedding + pretraga po sličnosti |
-| **Embedding** | Nije potreban | Nije potreban – TF-IDF vektori | Embedding model (lokalni ili oblak) |
-| **Vektorska skladišta** | Nije potrebno | SQLite (jedan `.db` fajl) | FAISS, Chroma, Azure AI Search, itd. |
-| **Deljenje na delove** | Ručno | Fiksna veličina sa kliznim prozorom (~200 tokena, 25 tokena preklapanje) | Semantičko ili rekurzivno deljenje |
-| **Modeli u memoriji** | 1 (LLM) | 1 (LLM) | 2+ (embedding + LLM) |
-| **Време преузимања** | ~5ms | ~1ms | ~100-500ms |
-| **Обим** | 5 докумената | Стотине докумената | Милioni документа |
-
-Обрасци које овде учите (преузимање, допуна, генерисање) су исти на свакој скали. Метода преузимања се побољшава, али укупна архитектура остаје идентична. Средња колона показује шта је постижно на уређају са лаганим техникама, често идеално решење за локалне апликације где тргујете облачном скалом за приватност, офлајн могућност и нулту латенцију према спољним услугама.
+| Појам | Опис |
+|---------|-------------|
+| **Проналажење** | Проналажење релевантних докумената у бази знања на основу упита корисника |
+| **Проширење** | Уметање пронађених докумената у упит као контекста |
+| **Генерисање** | LLM генерише одговор утемељен у датом контексту |
+| **Дељење на исечке** | Подела великих докумената на мање, тематски усмерене делове |
+| **Утемељење** | Ограничавање модела на коришћење само датог контекста (смањује халуцинације) |
+| **Најбољих k** | Број најрелевантнијих исечака које треба пронаћи |
 
 ---
 
-## Кључне поенте
+## RAG у продукцији у односу на ову вежбу
 
-| Концепт | Шта сте научили |
+| Аспект | Ова вежба | Оптимизовано за рад на уређају | Продукција у облаку |
+|--------|----------|--------------------|-----------------|
+| **База знања** | Листа у меморији | Датотеке на диску, SQLite | База података, индекс претраге |
+| **Проналажење** | Поклапање кључних речи | TF-IDF + косинусна сличност | Векторска угнежђивања + претрага сличности |
+| **Угнежђивања** | Нису потребна | Нису потребна — TF-IDF вектори | Модел за угнежђивање (локални или у облаку) |
+| **Векторско складиште** | Није потребно | SQLite (једна `.db` датотека) | FAISS, Chroma, Azure AI Search итд. |
+| **Дељење на исечке** | Ручно | Клизни прозор фиксне величине (~200 токена, преклапање од 25 токена) | Семантичко или рекурзивно дељење на исечке |
+| **Модели у меморији** | 1 (LLM) | 1 (LLM) | 2+ (модел за угнежђивање + LLM) |
+| **Кашњење при преузимању** | ~5 ms | ~1 ms | ~100–500 ms |
+| **Обим** | 5 докумената | Стотине докумената | Милиони докумената |
+
+Обрасци које овде учите (преузми, обогати, генериши) исти су без обзира на обим. Метод преузимања се побољшава, али укупна архитектура остаје иста. Средња колона приказује шта се може постићи на уређају помоћу лаких техника — често најбољи избор за локалне апликације у којима заменом размера облака добијате приватност, могућност рада ван мреже и нулто кашњење до спољних услуга.
+
+---
+
+## Кључне поуке
+
+| Појам | Шта сте научили |
 |---------|------------------|
-| РАГ образац | Преузми + Допуни + Генериши: дајте моделу прави контекст и он може одговарати на питања о вашим подацима |
-| На уређају | Све ради локално без облачних API-ја или претплата на векторске базе података |
-| Упутства за темељење | Ограничења системског упита су критична за спречавање халуцинација |
-| Преклапање кључних речи | Једноставна али ефикасна почетна тачка за преузимање |
-| TF-IDF + SQLite | Лаган пут за надоградњу који држи преузимање испод 1ms без модела уграђивања |
-| Један модел у меморији | Избегавајте учитавање модела уграђивања заједно са LLM-ом на ограниченом хардверу |
-| Величина дела | Око 200 токена са преклапањем балансира прецизност преузимања и ефикасност контекстног прозора |
-| Edge/компактни режим | Користите мање делова и краће упите за веома ограничене уређаје |
-| Универзални образац | Иста РАГ архитектура функционише за сваки извор података: документе, базе података, API-је или викије |
+| RAG образац | Преузми + обогати + генериши: дајте моделу одговарајући контекст и он може да одговара на питања о вашим подацима |
+| На уређају | Све се извршава локално, без API-ја у облаку и претплата на векторске базе података |
+| Упутства за утемељење | Ограничења у системском упиту су кључна за спречавање халуцинација |
+| Поклапање кључних речи | Једноставан, али делотворан почетни приступ преузимању |
+| TF-IDF + SQLite | Лагана надоградња која одржава преузимање испод 1 ms без модела за уграђивање |
+| Један модел у меморији | Избегавајте учитавање модела за уграђивање уз LLM на уређајима са ограниченим ресурсима |
+| Величина сегмента | Око 200 токена уз преклапање представља добар баланс између прецизности преузимања и ефикасног коришћења контекстног прозора |
+| Периферни/компактни режим | Користите мање сегмената и краће упите за уређаје са веома ограниченим ресурсима |
+| Универзални образац | Иста RAG архитектура функционише са било којим извором података: документима, базама података, API-јима или викијима |
 
-> **Желите да видите пуну РАГ апликацију на уређају?** Погледајте [Gas Field Local RAG](https://github.com/leestott/local-rag), офлајн РАГ агента стилa за производњу изграђен са Foundry Local и Phi-3.5 Mini који демонстрира ове образце оптимизације са стварним сетом докумената.
+> **Желите ли да видите потпуну RAG апликацију која ради на уређају?** Погледајте [Gas Field Local RAG](https://github.com/leestott/local-rag), офлајн RAG агент направљен по узору на продукционо решење, помоћу алата Foundry Local и Phi-3.5 Mini, који приказује ове обрасце оптимизације на скупу докумената из стварног света.
 
 ---
 
 ## Следећи кораци
 
-Наставите на [Део 5: Изградња AI агената](part5-single-agents.md) да бисте научили како да правите интелигентне агенте са личностима, упутствима и вишекратним разговорима користећи Microsoft Agent Framework.
+Наставите на [Део 5: Израда AI агената](part5-single-agents.md) да бисте сазнали како да правите интелигентне агенте са персонама, упутствима и вишекорачним разговорима помоћу Microsoft Agent Framework-а.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Изјава о одрицању одговорности**:
+Овај документ је преведен коришћењем услуге за аутоматски превод [Co-op Translator](https://github.com/Azure/co-op-translator). Иако тежимо тачности, имајте у виду да аутоматски преводи могу садржати грешке или нетачности. Оригинални документ на његовом изворном језику треба сматрати ауторитативним извором. За критичне информације препоручује се професионални људски превод. Нисмо одговорни за било каква неспоразума или погрешна тумачења која произилазе из коришћења овог превода.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,91 +1,99 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Deo 7: Zava kreativni pisac - završna aplikacija
+# Део 7: Завршна апликација Zava Creative Writer
 
-> **Cilj:** Istražite produkcijski stil višestruke agentske aplikacije gde četiri specijalizovana agenta sarađuju da proizvedu članke kvaliteta časopisa za Zava Retail DIY - radeći u potpunosti na vašem uređaju sa Foundry Local.
+> **Циљ:** Истражите апликацију са више агената у којој четири специјализована агента сарађују на писању чланака за Zava Retail DIY користећи локални модел.
 
-Ovo je **završna laboratorijska vežba** radionice. Objedinjuje sve što ste naučili - SDK integraciju (Deo 3), preuzimanje sa lokalnih podataka (Deo 4), ličnosti agenata (Deo 5) i orkestraciju višestrukih agenata (Deo 6) - u kompletnu aplikaciju dostupnu u **Python-u**, **JavaScript-u** i **C#-u**.
-
----
-
-## Šta ćete istražiti
-
-| Koncept | Gde u Zava Writer-u |
-|---------|---------------------|
-| 4-koračno učitavanje modela | Zajednički konfiguracioni modul pokreće Foundry Local |
-| Preuzimanje u RAG stilu | Agent za proizvod pretražuje lokalni katalog |
-| Specijalizacija agenata | 4 agenta sa različitim sistemskim uputstvima |
-| Streaming izlaz | Pisac isporučuje tokene u realnom vremenu |
-| Struktuirane predaje | Istraživač → JSON, Urednik → JSON odluka |
-| Povratne petlje | Urednik može pokrenuti ponovni pokušaj (maks 2 pokušaja) |
+Ово је **завршна лабораторијска вежба** радионице. Обједињује све што сте научили — интеграцију SDK-а (Део 3), преузимање података са локалних извора (Део 4), персоне агената (Део 5), и оркестрацију више агената (Део 6) — у комплетну апликацију доступну у **Python-у**, **JavaScript-у**, и **C#-у#**.
 
 ---
 
-## Arhitektura
+## Шта ћете истражити
 
-Zava kreativni pisac koristi **sekvencijalnu liniju sa povratnom spregom pokrenutom od strane evalutora**. Sve tri jezičke implementacije slede istu arhitekturu:
-
-![Arhitektura Zava kreativnog pisca](../../../translated_images/sr/part7-zava-architecture.6abd0d700b667bf6.webp)
-
-### Četiri agenta
-
-| Agent | Ulaz | Izlaz | Svrha |
-|-------|------|-------|-------|
-| **Istraživač** | Tema + opcioni feedback | `{"web": [{url, name, description}, ...]}` | Prikuplja osnovna istraživanja putem LLM |
-| **Pretraga proizvoda** | Kontekst proizvoda kao string | Lista odgovarajućih proizvoda | Upiti generisani LLM + pretraga ključnih reči u lokalnom katalogu |
-| **Pisac** | Istraživanje + proizvodi + zadatak + feedback | Strimovani tekst članka (deljeno na `---`) | Izrađuje nacrt članka kvaliteta časopisa u realnom vremenu |
-| **Urednik** | Članak + pisčev samo-feedback | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Pregled kvaliteta, pokreće ponovni pokušaj po potrebi |
-
-### Tok linije
-
-1. **Istraživač** prima temu i proizvodi strukturisane beleške istraživanja (JSON)
-2. **Pretraga proizvoda** pretražuje lokalni katalog proizvoda koristeći LLM generisane termine pretrage
-3. **Pisac** kombinuje istraživanje + proizvode + zadatak u tok članka, dodajući samo-feedback nakon separacije `---`
-4. **Urednik** pregledava članak i vraća JSON presudu:
-   - `"accept"` → linija se završava
-   - `"revise"` → feedback se šalje nazad Istraživaču i Piscu (maks 2 pokušaja)
+| Концепт | Где се користи у Zava Writer-у |
+|---------|----------------------------|
+| Припрема модела | Заједничка конфигурација бира, преузима и учитава локални модел |
+| Преузимање у стилу RAG-а | Агент за производе претражује локални каталог |
+| Специјализација агената | 4 агента са различитим системским упутствима |
+| Стримовање излаза | Писац емитује токене у реалном времену |
+| Структуриране предаје | Истраживач → JSON, уредник → JSON одлука |
+| Петље повратних информација | Уредник може да затражи до две ревизије |
 
 ---
 
-## Preduslovi
+## Архитектура
 
-- Završiti [Deo 6: Višestruki agentski tokovi rada](part6-multi-agent-workflows.md)
-- Instaliran Foundry Local CLI i preuzet model `phi-3.5-mini`
+Zava Creative Writer користи **секвенцијални процес са повратним информацијама које покреће евалуатор**. Све три језичке имплементације прате исту архитектуру:
+
+![Архитектура Zava Creative Writer-а](../../../translated_images/sr/part7-zava-architecture.6abd0d700b667bf6.webp)
+
+### Четири агента
+
+| Агент | Улаз | Излаз | Намена |
+|-------|-------|--------|---------|
+| **Истраживач** | Тема + опционалне повратне информације | `{"web": [{url, name, description}, ...]}` | Прикупља основне информације помоћу LLM-а |
+| **Претрага производа** | Низ са контекстом о производима | Листа одговарајућих производа | Упити које генерише LLM + претрага по кључним речима у локалном каталогу |
+| **Писац** | Истраживање + производи + задатак + повратне информације | Текст чланка који се стримује (подељен на месту `---`) | У реалном времену пише чланак квалитета часописног |
+| **Уредник** | Чланак + писчеве повратне информације о сопственом раду | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Оцењује квалитет и покреће поновни покушај ако је потребно |
+
+### Ток процеса
+
+1. **Истраживач** прима тему и припрема структуриране истраживачке белешке у формату (JSON)
+2. **Претрага производа** претражује локални каталог производа помоћу појмова за претрагу које генерише LLM
+3. **Писац** обједињује истраживање + производе + задатак у чланак који се стримује, а затим додаје повратне информације о сопственом раду после `---` разделника
+4. **Уредник** прегледа чланак и враћа JSON оцену:
+   - `"accept"` → процес је завршен
+   - `"revise"` → повратне информације се шаљу назад Истраживачу и Писцу (највише 2 поновна покушаја)
+
+> **Важно:** Истраживач генерише белешке помоћу модела; не претражује веб нити проверава изворе. Проверите све чињенице и цитате пре употребе чланка. И оцена уредника је генерисана моделом и не гарантује квалитет.
+
+Ако уредник врати неважећи JSON или непознату одлуку, процес пријављује грешку уместо да чланак сматра прихваћеним.
 
 ---
 
-## Vežbe
+## Предуслови
 
-### Vežba 1 - Pokrenite Zava kreativni pisac
+- Завршите [Део 6: Токови рада са више агената](part6-multi-agent-workflows.md)
+- Подржан уређај и довољно простора на диску за `phi-3.5-mini` модел, који примери преузимају ако је потребно
+- Python 3.11–3.14 за Python сервис; Node.js 22 или новији за JavaScript; или .NET 10 SDK за C##
 
-Izaberite svoj jezik i pokrenite aplikaciju:
+---
+
+## Вежбе
+
+### Вежба 1 — Покретање Zava Creative Writer-а
+
+Изаберите језик и покрените апликацију:
 
 <details>
-<summary><strong>🐍 Python - FastAPI web servis</strong></summary>
+<summary><strong>🐍 Python — FastAPI веб-сервис</strong></summary>
 
-Python verzija radi kao **web servis** sa REST API-jem, demonstrirajući kako se pravi produkcijski backend.
+Python верзија ради као локални **веб-сервис** са REST API-јем. Ово је пример за радионицу, а не бекенд ојачан за продукциону употребу.
 
-**Podešavanje:**
+**Подешавање (macOS/Linux):**
 ```bash
 cd zava-creative-writer-local/src/api
 python -m venv venv
-
-# Виндоус (ПоверШел):
-venv\Scripts\Activate.ps1
-# макОС:
 source venv/bin/activate
-
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-**Pokretanje:**
+**Подешавање (Windows PowerShell):**
+```powershell
+cd zava-creative-writer-local\src\api
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+**Покретање:**
 ```bash
 uvicorn main:app --reload
 ```
 
-**Testiranje:**
+**Тестирајте из другог терминала (bash):**
 ```bash
-curl -X POST http://localhost:8000/api/article \
+curl --no-buffer -X POST http://localhost:8000/api/article \
   -H "Content-Type: application/json" \
   -d '{
     "research": "DIY home improvement trends",
@@ -94,140 +102,143 @@ curl -X POST http://localhost:8000/api/article \
   }'
 ```
 
-Odgovor se vraća u vidu strimovanih JSON poruka razdvojenih novim redom koje prikazuju napredak svakog agenta.
+**Тестирајте из другог терминала (PowerShell):**
+```powershell
+$body = @{
+    research = "DIY home improvement trends"
+    products = "power tools and paints"
+    assignment = "Write an article about weekend renovation projects for DIY enthusiasts"
+} | ConvertTo-Json
+Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/article -ContentType "application/json" -Body $body
+```
+
+Крајња тачка декларише `text/event-stream` али емитује JSON раздвојен новим редовима, а не Server-Sent Events. PowerShell може да баферује одговор. Ревизије уредника и коначни записи евалуације појављују се сваки у засебном JSON реду.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - Node.js CLI</strong></summary>
+<summary><strong>📦 JavaScript — Node.js CLI</strong></summary>
 
-JavaScript verzija radi kao **CLI aplikacija**, prikazujući napredak agenata i članak direktno u konzoli.
+JavaScript верзија ради као **CLI апликација**, и исписује напредак агената и чланак директно у конзолу.
 
-**Podešavanje:**
+**Подешавање:**
 ```bash
 cd zava-creative-writer-local/src/javascript
 npm install
 ```
 
-**Pokretanje:**
+**Покретање:**
 ```bash
 node main.mjs
 ```
 
-Videćete:
-1. Učitavanje Foundry Local modela (sa progres trakom ako se preuzima)
-2. Izvršavanje svakog agenta redom sa status porukama
-3. Članak se strimuje na konzolu u realnom vremenu
-4. Odluka urednika prihvatanja/revizije
+Видећете:
+1. Статус преузимања и учитавања модела Foundry Local
+2. Сваки агент се извршава редом, уз статусне поруке
+3. Чланак се стримује у конзолу у реалном времену
+4. Одлуку уредника — прихватити/или ревидирати
 
 </details>
 
 <details>
-<summary><strong>💜 C# - .NET konzolna aplikacija</strong></summary>
+<summary><strong>💜 C# — .NET конзолна апликација</strong></summary>
 
-C# verzija radi kao **.NET konzolna aplikacija** sa istim pipelinom i streaming izlazom.
+Верзија C# ради као **.NET конзолна апликација** са истим процесом и стримованим излазом.
 
-**Podešavanje:**
+**Подешавање:**
 ```bash
 cd zava-creative-writer-local/src/csharp
 dotnet restore
 ```
 
-**Pokretanje:**
+**Покретање:**
 ```bash
 dotnet run
 ```
 
-Isti obrazac izlaza kao i JavaScript verzija - status poruke agentata, strimovani članak i presuda urednika.
+Исти образац излаза као у JavaScript верзији — статусне поруке агената, чланак који се стримује и оцена уредника.
 
 </details>
 
 ---
 
-### Vežba 2 - Proučite strukturu koda
+### Вежба 2 — Проучите структуру кода
 
-Svaka jezička implementacija sadrži iste logičke komponente. Uporedite strukture:
+Имплементације на свим језицима имају исте логичке компоненте. Упоредите њихову структуру:
 
 **Python** (`src/api/`):
-| Fajl | Svrha |
-|-------|-------|
-| `foundry_config.py` | Zajednički Foundry Local menadžer, model i klijent (4-koračno inicijalizovanje) |
-| `orchestrator.py` | Koordinacija pipeline-a sa povratnom spregom |
-| `main.py` | FastAPI krajnje tačke (`POST /api/article`) |
-| `agents/researcher/researcher.py` | Istraživanje zasnovano na LLM sa JSON izlazom |
-| `agents/product/product.py` | LLM generisani upiti + pretraga ključnih reči |
-| `agents/writer/writer.py` | Generisanje članka u realnom vremenu |
-| `agents/editor/editor.py` | Odluka o prihvatanju/reviziji u JSON formatu |
+| Датотека | Намена |
+|------|---------|
+| `foundry_config.py` | Заједнички менаџер Foundry Local-а, модел и клијент |
+| `orchestrator.py` | Координација процеса са петљом повратних информација |
+| `main.py` | FastAPI крајње тачке (`POST /api/article`) |
+| `agents/researcher/researcher.py` | Истраживање засновано на LLM-у са JSON излазом |
+| `agents/product/product.py` | Упити које генерише LLM + претрага по кључним речима |
+| `agents/writer/writer.py` | Генерисање чланка у току |
+| `agents/editor/editor.py` | JSON одлука о прихватању/или ревизији |
 
 **JavaScript** (`src/javascript/`):
-| Fajl | Svrha |
-|-------|-------|
-| `foundryConfig.mjs` | Zajednička Foundry Local konfiguracija (4-koračno inicijalizovanje sa progres trakom) |
-| `main.mjs` | Orkestrator + ulazna tačka CLI-a |
-| `researcher.mjs` | Agent istraživanja zasnovan na LLM-u |
-| `product.mjs` | Generisanje upita LLM + pretraga ključnih reči |
-| `writer.mjs` | Generisanje članka u realnom vremenu (async generator) |
-| `editor.mjs` | Prihvatanje/revizija u JSON formatu |
-| `products.mjs` | Podaci iz kataloga proizvoda |
+| Датотека | Намена |
+|------|---------|
+| `foundryConfig.mjs` | Заједничка конфигурација Foundry Local-а и статус преузимања |
+| `main.mjs` | Оркестратор + улазна тачка CLI-ја |
+| `researcher.mjs` | Истраживачки агент заснован на LLM-у |
+| `product.mjs` | Генерисање упита помоћу LLM-а + претрага по кључним речима |
+| `writer.mjs` | Генерисање чланка у току (асинхрони генератор) |
+| `editor.mjs` | JSON одлука о прихватању/или ревизији |
+| `products.mjs` | Подаци каталога производа |
 
 **C#** (`src/csharp/`):
-| Fajl | Svrha |
-|-------|-------|
-| `Program.cs` | Kompletn pipeline: učitavanje modela, agenti, orkestrator, povratna sprega |
-| `ZavaCreativeWriter.csproj` | .NET 9 projekat sa Foundry Local i OpenAI paketima |
+| Датотека | Намена |
+|------|---------|
+| `Program.cs` | Комплетан процес: учитавање модела, агенти, оркестратор, петља повратних информација |
+| `ZavaCreativeWriter.csproj` | .NET 10 пројекат са пакетима Foundry Local и OpenAI |
 
-> **Dizajnerska napomena:** Python odvaja svakog agenta u sopstveni fajl/direktorijum (dobro za veće timove). JavaScript koristi jedan modul po agentu (dobro za srednje projekte). C# drži sve u jednom fajlu sa lokalnim funkcijama (dobro za samostalne primere). U produkciji izaberite šablon koji odgovara konvencijama vašeg tima.
+> **Напомена о дизајну:** Python смешта сваког агента у засебну датотеку/директоријуму (погодно за веће тимове). JavaScript користи по један модул за сваког агента (погодно за пројекте средње величине). C# смешта све у једну датотеку са локалним функцијама (погодно за самосталне примере). У продукцији изаберите образац који одговара конвенцијама вашег тима.
 
 ---
 
-### Vežba 3 - Pratite deljenu konfiguraciju
+### Вежба 3 — Пратите заједничку конфигурацију
 
-Svaki agent u pipeline-u deli isti Foundry Local model klijent. Proučite kako je to postavljeno u svakom jeziku:
+Сви агенти у процесу деле један клијент модела Foundry Local. Проучите како се он подешава у сваком језику:
 
 <details>
-<summary><strong>🐍 Python - foundry_config.py</strong></summary>
+<summary><strong>🐍 Python — foundry_config.py</strong></summary>
 
 ```python
-from foundry_local import FoundryLocalManager
+import openai
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 MODEL_ALIAS = "phi-3.5-mini"
-
-# Корак 1: Креирајте менаџера и покрените Foundry Local услугу
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Корак 2: Проверите да ли је модел већ преузет
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(MODEL_ALIAS)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if not is_cached:
-    manager.download_model(MODEL_ALIAS)
-
-# Корак 3: Учитајте модел у меморију
-manager.load_model(MODEL_ALIAS)
-model_id = manager.get_model_info(MODEL_ALIAS).id
-
-# Заједнички OpenAI клијент
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
+FoundryLocalManager.initialize(Configuration(app_name="zava-creative-writer"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model(MODEL_ALIAS)
+if model is None:
+    raise RuntimeError(f"Model not found in catalog: {MODEL_ALIAS}")
+if not model.is_cached:
+    model.download()
+model.load()
+manager.start_web_service()
+model_id = model.id
+client = openai.OpenAI(base_url=f"{manager.urls[0]}/v1", api_key="not-required")
 ```
 
-Svi agenti importuju `from foundry_config import client, model_id`.
+Овај исечак показује како се псеудоним претвара у учитани модел и локални HTTP клијент. Сви агенти увозе `client` и `model_id`; цела датотека обухвата и обраду неуспешног подешавања, а приликом гашења затвара клијента, сервис, модел и менаџер.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - foundryConfig.mjs</strong></summary>
+<summary><strong>📦 JavaScript — foundryConfig.mjs</strong></summary>
 
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 import { OpenAI } from "openai";
 
-FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const MODEL_ALIAS = "phi-3.5-mini";
+const manager = FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
+manager.startWebService();
 
-// Проверите кеш → преузмите → учитајте (нова шема SDK-а)
+// Check cache → download → load (new SDK pattern)
 const catalog = manager.catalog;
 const model = await catalog.getModel(MODEL_ALIAS);
 if (!model.isCached) {
@@ -241,12 +252,12 @@ const modelId = model.id;
 export { client, modelId };
 ```
 
-Svi agenti importuju `{ client, modelId } from "./foundryConfig.mjs"`.
+Овај исечак покреће сервис и припрема модел пре креирања клијента. Сви агенти увозе `{ client, modelId } from "./foundryConfig.mjs"`.
 
 </details>
 
 <details>
-<summary><strong>💜 C# - vrh fajla Program.cs</strong></summary>
+<summary><strong>💜 C# — почетак датотеке Program.cs</strong></summary>
 
 ```csharp
 await FoundryLocalManager.CreateAsync(
@@ -256,6 +267,7 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+// The full sample discovers and, if needed, registers execution providers here.
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);
@@ -272,19 +284,19 @@ var chatClient = new OpenAIClient(key, new OpenAIClientOptions
 }).GetChatClient(catalogModel.Id);
 ```
 
-`chatClient` se zatim prosleđuje svim agent funkcijama u istom fajlu.
+Функције агената користе заједнички `chatClient` у истој датотеци. Комплетан пример открива и добављаче извршавања, односно компоненте током рада које могу да омогуће хардверско убрзање.
 
 </details>
 
-> **Ključni obrazac:** Šablon učitavanja modela (pokretanje servisa → provera keša → preuzimanje → učitavanje) obezbeđuje korisniku vidljiv napredak i da se model preuzme samo jednom. Ovo je dobra praksa za bilo koju Foundry Local aplikaciju.
+> **Кључни образац:** Изаберите модел, преузмите га ако је потребно и учитајте га пре слања захтева. Python пример покреће веб-сервис након учитавања; JavaScript и C# примери га прво покрећу. Сваки користи URL сервиса додељен динамички.
 
 ---
 
-### Vežba 4 - Razumite povratnu petlju
+### Вежба 4 — Разумите петљу повратних информација
 
-Povratna petlja je ono što čini ovaj pipeline "pametnim" - Urednik može poslati rad nazad na reviziju. Pratite logiku:
+Петља повратних информација чини овај процес „паметним“ — уредник може да врати задатак на ревизију. Пратите логику:
 
-```
+```text
 Orchestrator:
   1. researcher.research(topic, "No Feedback")    ← first pass
   2. product.findProducts(productContext)
@@ -299,78 +311,84 @@ Orchestrator:
     9. retryCount++
 ```
 
-**Pitanja za razmišljanje:**
-- Zašto je limit pokušaja postavljen na 2? Šta se dešava ako ga povećate?
-- Zašto istraživač dobija `researchFeedback`, a pisac `editorFeedback`?
-- Šta bi se desilo ako bi urednik uvek rekao „revizija“?
+**Питања за разматрање:**
+- Зашто је ограничење броја поновних покушаја постављено на 2? Шта се дешава ако га повећате?
+- Зашто Истраживач добија `researchFeedback` а Писац добија `editorFeedback`?
+- Шта би се десило ако би уредник увек рекао „ревидирај“?
 
 ---
 
-### Vežba 5 - Izmenite ponašanje jednog agenta
+### Вежба 5 — Измените агента
 
-Probajte da promenite ponašanje jednog agenta i posmatrajte kako to utiče na pipeline:
+Покушајте да промените понашање једног агента и посматрајте утицај на процес:
 
-| Izmena | Šta treba promeniti |
-|--------|---------------------|
-| **Stroži urednik** | Izmenite sistemsko uputstvo urednika da uvek zahteva bar jednu reviziju |
-| **Duži članci** | Promenite pisčevu instrukciju sa „800-1000 reči“ na „1500-2000 reči“ |
-| **Drugačiji proizvodi** | Dodajte ili izmenite proizvode u katalogu proizvoda |
-| **Nova tema istraživanja** | Promenite podrazumevani `researchContext` na drugu temu |
-| **Istraživač samo JSON** | Neka istraživač vrati 10 stavki umesto 3-5 |
+| Измена | Шта променити |
+|-------------|----------------|
+| **Строжи уредник** | Измените системско упутство уредника тако да увек затражи бар једну ревизију |
+| **Дужи чланци** | Промените упутство писцу са „800–1000 речи“ на „1500–2000 речи“ |
+| **Други производи** | Додајте или измените производе у каталогу производа |
+| **Нова тема истраживања** | Промените подразумевану `researchContext` у другу тему |
+| **Истраживач који враћа само JSON** | Подесите Истраживача да враћа 10 ставки уместо 3–5 |
 
-> **Savet:** Pošto sve tri jezicke implementacije slede istu arhitekturu, možete napraviti istu izmenu u jeziku u kojem vam je najudobnije.
-
----
-
-### Vežba 6 - Dodajte petog agenta
-
-Proširite pipeline novim agentom. Neki predlozi:
-
-| Agent | Gde u pipeline-u | Svrha |
-|-------|------------------|--------|
-| **Proveravalac činjenica** | Posle Pisca, pre Urednika | Proverava tvrdnje prema istraživačkim podacima |
-| **SEO optimizator** | Posle prihvatanja od strane Urednika | Dodaje meta opis, ključne reči, slug |
-| **Ilustrator** | Posle prihvatanja od strane Urednika | Generiše slike na osnovu tekstualnih zahteva za članak |
-| **Prevodilac** | Posle prihvatanja od strane Urednika | Prevodi članak na drugi jezik |
-
-**Koraci:**
-1. Napišite sistemsko uputstvo agenta
-2. Kreirajte funkciju agenta (u skladu sa postojećim obrascem u vašem jeziku)
-3. Ubacite ga u orkestrator na odgovarajuću poziciju
-4. Ažurirajte izlaz/logovanje da pokažete doprinos novog agenta
+> **Савет:** Пошто све три имплементације користе исту архитектуру, исту измену можете направити у језику који вам највише одговара.
 
 ---
 
-## Kako Foundry Local i Agent Framework rade zajedno
+### Вежба 6 — Додајте петог агента
 
-Ova aplikacija demonstrira preporučeni obrazac za izgradnju višestrukih agentskih sistema sa Foundry Local:
+Проширите процес новим агентом. Неколико идеја:
 
-| Nivo | Komponenta | Uloga |
-|-------|------------|-------|
-| **Runtime** | Foundry Local | Preuzima, upravlja i servisira model lokalno |
-| **Klijent** | OpenAI SDK | Šalje chat completion zahteve lokalnoj tački pristupa |
-| **Agent** | Sistemsko uputstvo + chat poziv | Specijalizovano ponašanje kroz fokusirane instrukcije |
-| **Orkestrator** | Koordinator pipeline-a | Upravljanje protokom podataka, redosledom i povratnim petljama |
-| **Framework** | Microsoft Agent Framework | Pruža `ChatAgent` apstrakciju i obrasce |
+| Агент | Место у процесу | Намена |
+|-------|-------------------|---------|
+| **Провера чињеница** | После Писца, пре Уредника | Проверава тврдње на основу истраживачких података |
+| **SEO оптимизатор** | Након што Уредник прихвати чланак | Додаје метаопис, кључне речи и slug |
+| **Илустратор** | Након што Уредник прихвати чланак | Генерише упутства за слике у чланку |
+| **Преводилац** | Након што Уредник прихвати чланак | Преводи чланак на други језик |
 
-Ključni uvid: **Foundry Local zamenjuje cloud backend, a ne arhitekturu aplikacije.** Isti agentski obrasci, orkestracione strategije i struktuirane predaje koje rade sa cloud modelima rade identično i sa lokalnim modelima — samo klijent usmerite na lokalnu tačku pristupa umesto na Azure krajnju tačku.
+**Кораци:**
+1. Напишите системско упутство агента
+2. Направите функцију агента (пратећи постојећи образац у свом језику)
+3. Уметните га у оркестратор на одговарајућем месту
+4. Ажурирајте евидентирање/излаза тако да приказује допринос новог агента
 
 ---
 
-## Ključni zaključci
+## Како Foundry Local и агенти раде заједно
 
-| Koncept | Šta ste naučili |
+Ова апликација користи уобичајене позиве за ћаскање и циљана упутства за креирање специјализованих агената. Оркестрација је написана у самој апликацији, а не обезбеђује је оквир за агенте:
+
+| Слој | Компонента | Улога |
+|-------|-----------|------|
+| **Окружење за извршавање** | Foundry Local | Преузима, управља и локално опслужује модел |
+| **Клијент** | OpenAI SDK | Шаље довршавања ћаскања локалној крајњој тачки |
+| **Агент** | Системско упутство + позив за ћаскање | специјализовано понашање кроз циљана упутства |
+| **Оркестратор** | Координатор процеса | Управља протоком података, редоследом и петљама повратних информација |
+
+Кључни увид: исте опште идеје оркестрације могу се користити са локалном крајњом тачком. Могућности модела, квалитет излаза и подржани API-ји могу се разликовати од услуге у облаку. За посебан приступ заснован на оквиру погледајте [Foundry Local са Microsoft Agent Framework-ом](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
+
+---
+
+## Кључне поуке
+
+| Концепт | Шта сте научили |
 |---------|-----------------|
-| Produkcijska arhitektura | Kako strukturirati višestruku agentsku aplikaciju sa deljenom konfiguracijom i odvojenim agentima |
-| 4-koračno učitavanje modela | Najbolja praksa za inicijalizaciju Foundry Local sa vidljivim napretkom korisniku |
-| Specijalizacija agenata | Svaki od 4 agenta ima fokusirane instrukcije i specifičan format izlaza |
-| Streaming generisanje | Pisac isporučuje tokene u realnom vremenu, omogućavajući responzivne UI-e |
-| Povratne petlje | Retry koji pokreće urednik poboljšava kvalitet izlaza bez ljudske intervencije |
-| Obrasci u više jezika | Ista arhitektura radi u Python-u, JavaScript-u i C#-u |
-| Lokalno = produkcijski spremno | Foundry Local servira isti OpenAI kompatibilni API koji se koristi u cloud implementacijama |
+| Архитектура апликације | Како да структурирате пример са више агената, заједничком конфигурацијом и засебним агентима |
+| Припрема модела | Како да изаберете, кеширате и учитате модел и повежете се са њим |
+| Специјализација агената | Сваки од 4 агента има циљана упутства и одређени формат излаза |
+| Генерисање у току | Писац емитује токене у реалном времену, што омогућава брзе корисничке интерфејсе |
+| Петље повратних информација | Поновни покушај на захтев Уредника може да затражи ревизије, али излаз и даље треба прегледати |
+| Обрасци за више језика | Иста архитектура функционише у Python-у, JavaScript-у и C# |
+| Локални API | Foundry Local обезбеђује крајњу тачку компатибилну са OpenAI-јем за локално закључивање |
 
 ---
 
-## Sledeći korak
+## Следећи корак
 
-Nastavite na [Deo 8: Razvoj vođen evaluacijom](part8-evaluation-led-development.md) da izgradite sistematski okvir za evaluaciju vaših agenata, koristeći zlatne skupove podataka, provere bazirane na pravilima i procenu LLM kao sudije.
+Наставите на [Део 8: Развој вођен евалуацијом](part8-evaluation-led-development.md) да бисте изградили систематски оквир за евалуацију агената користећи златне скупове података, провере засноване на правилима и оцењивање помоћу LLM-а као судије.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Изјава о одрицању одговорности**:
+Овај документ је преведен коришћењем услуге за аутоматски превод [Co-op Translator](https://github.com/Azure/co-op-translator). Иако тежимо тачности, имајте у виду да аутоматски преводи могу садржати грешке или нетачности. Оригинални документ на његовом изворном језику треба сматрати ауторитативним извором. За критичне информације препоручује се професионални људски превод. Нисмо одговорни за било каква неспоразума или погрешна тумачења која произилазе из коришћења овог превода.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

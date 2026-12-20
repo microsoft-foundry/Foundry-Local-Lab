@@ -1,149 +1,150 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 第 8 部分：使用 Foundry Local 的評價主導開發
+# 第 8 部分：以評估為先的 Foundry Local 開發
 
-> **目標：** 建立一個評價框架，系統地測試和評分你的 AI 代理，使用相同的本地模型作為受測代理和評審，讓你在發佈前能自信地迭代提示詞。
+> **目標:** 建立評估框架，以系統化方式測試及評分 AI 代理，並以同一個本機模型分別作為受測代理及評審，讓你能在正式推出前放心地反覆調整提示。
 
-## 為什麼要採用評價主導開發？
+## 為甚麼要以評估為先進行開發？
 
-在建構 AI 代理時，「看起來差不多」是不夠的。<strong>評價主導開發</strong>將代理的輸出視同程式碼：先寫測試、量度質量，只有當分數達標才發佈。
+建立 AI 代理時，單憑「看起來還不錯」並不足夠。 <strong>以評估為先的開發</strong> 會像對待程式碼一樣對待代理輸出：先編寫測試、衡量質素，只有分數達到門檻才會推出。
 
-在 Zava 創意寫手（第 7 部分）中，<strong>編輯代理</strong>已經作為輕量評審；決定接受或修改。本實驗室將此模式正式化為可重複應用於任何代理或流程的評價框架。
+在 Zava Creative Writer (第 7 部分)中， **Editor 代理** 已經扮演輕量評估器的角色，決定接受或修訂。這個實驗室會將此模式正式化為可重複使用的評估框架，供你套用到任何代理或流程。
 
 | 問題 | 解決方案 |
 |---------|----------|
-| 提示詞更改悄悄破壞質量 | <strong>黃金數據集</strong> 捕捉退化 |
-| 「只在一個例子有效」偏誤 | <strong>多個測試案例</strong> 揭露邊緣情況 |
-| 主觀質量評估 | **規則基與 LLM 擔任評審** 提供數據 |
-| 無法比較提示詞版本 | <strong>並排評價對比執行</strong> 及綜合打分 |
+| 提示變更會在不知不覺間損害質素 | <strong>黃金資料集</strong> 可偵測退步 |
+| 「在一個範例中可行」的偏差 | <strong>多個測試案例</strong> 可揭示邊界情況 |
+| 主觀的質素評估 | **以規則為本及 LLM 作評審的評分** 可提供數值 |
+| 無法比較不同提示版本 | <strong>並排執行評估</strong> 並彙總分數 |
 
 ---
 
-## 主要概念
+## 核心概念
 
-### 1. 黃金數據集
+### 1. 黃金資料集
 
-<strong>黃金數據集</strong>是經精心策劃且帶有已知預期輸出的測試案例集合。每個測試案例包括：
+黃金資料集 <strong>黃金資料集</strong> 是經整理的測試案例集合，每個案例都有已知的預期輸出。每個測試案例包括：
 
-- <strong>輸入</strong>：發送給代理的提示或問題
-- <strong>預期輸出</strong>：正確或高質量回覆應包含的內容（關鍵字、結構、事實）
-- <strong>分類</strong>：用於報告的分組（例如「事實準確性」、「語氣」、「完整性」）
+- <strong>輸入</strong>: 要傳送給代理的提示或問題
+- <strong>預期輸出</strong>: 正確或高質素的回應應包含的內容 (關鍵字、結構、事實)
+- <strong>類別</strong>: 用於報告的分組 (例如「事實準確度」、「語氣」、「完整性」)
 
-### 2. 規則基檢查
+### 2. 以規則為本的檢查
 
-快速且確定性的檢查，不依賴 LLM：
+快速、確定性且毋須 LLM 的檢查：
 
 | 檢查項目 | 測試內容 |
 |-------|--------------|
-| <strong>長度範圍</strong> | 回覆不過短（懶散）或過長（囉嗦） |
-| <strong>必須出現關鍵字</strong> | 回覆提及預期詞彙或實體 |
-| <strong>格式驗證</strong> | JSON 可解析、Markdown 有標題 |
-| <strong>禁用內容</strong> | 禁止虛構品牌名、禁提競爭對手 |
+| <strong>長度範圍</strong> | 回應不會太短 (敷衍) 或太長 (冗長離題) |
+| <strong>必要關鍵字</strong> | 回應提及預期的詞語或實體 |
+| <strong>格式驗證</strong> | JSON 可解析，且有 Markdown 標題 |
+| <strong>禁止內容</strong> | 不得捏造品牌名稱或提及競爭對手 |
 
-### 3. LLM 作為評審
+### 3. LLM 作評審
 
-使用<strong>相同本地模型</strong>對自己的輸出（或不同提示詞版本的輸出）進行評分。評審會收到：
+使用 <strong>同一個本機模型</strong> 為其自身輸出評分 (或為不同提示版本的輸出評分)。評審會收到：
 
 - 原始問題
-- 代理回覆
-- 評分標準
+- 代理的回應
+- 評分準則
 
-回傳結構化分數。此模式與第 7 部分的編輯代理相似，但系統性套用於整個測試套件。
+然後回傳結構化分數。這與第 7 部分的 Editor 模式相似，但會有系統地套用到整套測試。
 
-### 4. 評價驅動迭代循環
+### 4. 以評估為導向的迭代循環
 
-![Eval-driven iteration loop](../../../images/eval-loop-flowchart.svg)
+![以評估為導向的迭代循環](../../../images/eval-loop-flowchart.svg)
 
 ---
 
-## 前置條件
+## 先決條件
 
-| 要求 | 詳細資訊 |
+| 要求 | 詳情 |
 |-------------|---------|
-| **Foundry Local CLI** | 已安裝且已下載模型 |
-| <strong>語言執行環境</strong> | **Python 3.9+** 和/或 **Node.js 18+** 和/或 **.NET 9+ SDK** |
-| <strong>完成項目</strong> | [第 5 部分：單一代理](part5-single-agents.md) 與 [第 6 部分：多代理工作流](part6-multi-agent-workflows.md) |
+| **Foundry Local SDK** | 範例會直接使用 SDK；安裝 Foundry Local CLI 並非必要。如模型尚未快取，範例會下載 `phi-3.5-mini` 模型，因此首次執行時請確保可連接互聯網並有足夠磁碟空間。 |
+| <strong>支援的平台</strong> | Windows 11 24H2 版本 (組建 26100) 或更新版本；SDK 亦支援架構相容的 macOS 及 Linux。平台詳情請參閱 [Foundry Local SDK 參考資料](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) 。 |
+| <strong>語言執行環境</strong> | 請使用所選學習路徑的執行環境： **Python 3.11–3.14**, **Node.js 22 或更新版本**, 或 **.NET 10 SDK**. |
+| <strong>已完成</strong> | [第 5 部分：單一代理](part5-single-agents.md) 及 [第 6 部分：多代理工作流程](part6-multi-agent-workflows.md) |
 
 ---
 
-## 實驗練習
+## 實驗室練習
 
-### 練習 1 - 執行評價框架
+### 練習 1 - 執行評估框架
 
-本工作坊包含完整評價範例，測試 Foundry Local 代理對 Zava DIY 相關問題的黃金數據集。
+工作坊包含完整的評估範例，會以 Zava DIY 相關問題的黃金資料集測試 Foundry Local 代理。
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**設定：**
+**設定:**
 ```bash
 cd python
 python -m venv venv
 
-# Windows（PowerShell）：
+# Windows (PowerShell):
 venv\Scripts\Activate.ps1
-# macOS：
+# macOS:
 source venv/bin/activate
 
 pip install -r requirements.txt
 ```
 
-**執行：**
+**執行:**
 ```bash
 python foundry-local-eval.py
 ```
 
-**過程：**
-1. 連接至 Foundry Local 並載入模型
-2. 定義包含 5 個測試案例（Zava 產品問題）的黃金數據集
-3. 對每個測試案例執行兩個提示詞版本
-4. 使用<strong>規則基檢查</strong>評分回覆（長度、關鍵字、格式）
-5. 使用<strong>LLM 作為評審</strong>評分回覆（同一模型以 1-5 分評質量）
-6. 印出比較兩個提示詞版本的成績單
+**執行內容:**
+1. 連接 Foundry Local 並載入模型
+2. 定義包含 5 個測試案例的黃金資料集 (Zava 產品問題)
+3. 以兩個提示版本測試每個案例
+4. 使用以下方式為每個回應評分： <strong>以規則為本的檢查</strong> (長度、關鍵字、格式)
+5. 使用以下方式為每個回應評分： **LLM 作評審** (同一模型為質素評分，範圍為 1 至 5)
+6. 列印比較兩個提示版本的評分表
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**設定：**
+**設定:**
 ```bash
 cd javascript
 npm install
 ```
 
-**執行：**
+**執行:**
 ```bash
 node foundry-local-eval.mjs
 ```
 
-**相同評價流程：** 黃金數據集、雙提示詞測試、規則基 + LLM 評分、成績單。
+**相同的評估流程:** 黃金資料集、雙提示執行、以規則為本及 LLM 評分、評分表。
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**設定：**
+**設定:**
 ```bash
 cd csharp
 dotnet restore
 ```
 
-**執行：**
+**執行:**
 ```bash
 dotnet run eval
 ```
 
-**相同評價流程：** 黃金數據集、雙提示詞測試、規則基 + LLM 評分、成績單。
+**相同的評估流程:** 黃金資料集、雙提示執行、以規則為本及 LLM 評分、評分表。
 
 </details>
 
 ---
 
-### 練習 2 - 理解黃金數據集
+### 練習 2 - 了解黃金資料集
 
-檢視評價範例中定義的測試案例。每個案例包含：
+檢視評估範例中定義的測試案例。每個測試案例都有：
 
 ```
 {
@@ -153,18 +154,18 @@ dotnet run eval
 }
 ```
 
-**思考問題：**
-1. 為何預期值是<strong>關鍵字</strong>而非完整句子？
-2. 需要多少案例來達成可靠評價？
-3. 你會為自己的應用加入什麼分類？
+**思考問題:**
+1. 為甚麼預期值是 <strong>關鍵字</strong> 而不是完整句子？
+2. 要有多少個測試案例，評估才可靠？
+3. 你會為自己的應用程式加入哪些類別？
 
 ---
 
-### 練習 3 - 理解規則基與 LLM 作為評審的評分
+### 練習 3 - 了解以規則為本的評分與 LLM 作評審的評分
 
-評價框架使用<strong>兩層評分</strong>：
+評估框架使用 <strong>兩個評分層</strong>:
 
-#### 規則基檢查（快速且確定性）
+#### 以規則為本的檢查 (快速、確定性)
 
 ```
 ✓ Length: 50-500 words       → 1 point
@@ -174,9 +175,9 @@ dotnet run eval
 Rule score: 0.58 / 1.0
 ```
 
-#### LLM 作為評審（細緻且具質感）
+#### LLM 作評審 (細緻、定性)
 
-同一本地模型以結構化標準作評審：
+同一個本機模型會根據結構化評分準則擔任評審：
 
 ```
 Rate this response on a scale of 1-5:
@@ -191,23 +192,23 @@ Reasoning: The response correctly identifies all necessary tools
 and provides practical advice, but could include safety equipment.
 ```
 
-**思考問題：**
-1. 何時會更信任規則基檢查勝過 LLM 評審？
-2. 模型能否可靠自評輸出？限制在哪？
-3. 與第7部分的編輯代理模式比較，差異為何？
+**思考問題:**
+1. 甚麼情況下，你會較信任以規則為本的檢查，而非 LLM 作評審？
+2. 模型能否可靠地評判自身輸出？有甚麼限制？
+3. 這與第 7 部分的 Editor 代理模式有何比較？
 
 ---
 
-### 練習 4 - 比較提示詞版本
+### 練習 4 - 比較提示版本
 
-範例以<strong>兩個提示詞版本</strong>測試相同案例：
+範例會以 <strong>兩個提示版本</strong> 測試相同的案例：
 
 | 版本 | 系統提示風格 |
 |---------|-------------------|
-| <strong>基線</strong> | 通用：「你是一名樂於助人的助理」 |
-| <strong>專業</strong> | 詳盡：「你是 Zava DIY 專家，推薦指定產品並提供分步指導」 |
+| <strong>基準</strong> | 通用：「你是一個樂於助人的助手」 |
+| <strong>專門化</strong> | 詳細：「你是一位 Zava DIY 專家，會推薦具體產品並提供逐步指引」 |
 
-執行後會看到類似的成績單：
+執行後，你會看到類似以下的評分表：
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
@@ -220,67 +221,76 @@ and provides practical advice, but could include safety equipment.
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
-**練習：**
-1. 執行評價，記錄每個版本得分
-2. 修改專業提示詞更加具體，分數是否提升？
-3. 增加第三個提示詞版本，比較三者結果
-4. 嘗試更換模型別名（如 `phi-4-mini` 與 `phi-3.5-mini`）並比較結果
+以下數值僅作示例，並非預期結果。如果評審回傳 1 至 5 的 JSON 數字，而非所要求的物件，範例會記錄分數而不附上推理。若回應不是 JSON，但包含一個有標籤的分數，或在首行提供分數，範例亦會作出標記。其他無效回應會令評估停止，而不會捏造分數。一次成功完成的執行，不代表之後的執行必定能完成或得出相同分數。分數並不能證明事實準確性，因此請檢查回應，並與可信的參考資料比較。
+
+**練習:**
+1. 執行評估並記下每個版本的分數
+2. 修改專門化提示，令其更具體。分數有改善嗎？
+3. 加入第三個提示版本，並比較三個版本。
+4. 嘗試更改模型別名 (例如 `phi-4-mini` 與 `phi-3.5-mini`) 並比較結果。
 
 ---
 
-### 練習 5 - 將評價應用於自有代理
+### 練習 5 - 將評估套用到自己的代理
 
-以評價框架作為模板，應用到你自己的代理：
+將評估框架作為範本，套用到自己的代理：
 
-1. <strong>定義黃金數據集</strong>：撰寫 5 至 10 個含預期關鍵字的測試案例。
-2. <strong>編寫系統提示詞</strong>：設定你要測試的代理指令。
-3. <strong>執行評價</strong>：取得基線分數。
-4. <strong>迭代</strong>：調整提示詞，重跑並比較。
-5. <strong>設定門檻</strong>：如「綜合分低於 0.75 不得發佈」。
+1. <strong>定義黃金資料集</strong>: 撰寫 5 至 10 個包含預期關鍵字的測試案例。
+2. <strong>撰寫系統提示</strong>: 即你想測試的代理指示。
+3. <strong>執行評估</strong>: 取得基準分數。
+4. <strong>反覆改進</strong>: 微調提示、重新執行並比較。
+5. <strong>設定門檻</strong>: 例如「綜合分數低於 0.75 就不予推出」。
 
 ---
 
-### 練習 6 - 與 Zava 編輯者模式的連結
+### 練習 6 - 聯繫 Zava Editor 模式
 
-回頭看 Zava 創意寫手的編輯代理（`zava-creative-writer-local/src/api/agents/editor/editor.py`）：
+回顧 Zava Creative Writer 的 Editor 代理 (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
 
 ```python
-# 編輯器是在生產環境中作為大型語言模型評審者的角色：
+# The editor is an LLM-as-judge in production:
 {"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}
 ```
 
-這與第 8 部分的 LLM 作為評審<strong>同一概念</strong>，但嵌入生產流程而非離線測試套件。兩者模式皆：
+這與第 8 部分中 LLM 作評審的方式是 <strong>相同概念</strong> 但它嵌入正式運作流程，而非離線測試套件。兩種模式都會：
 
 - 使用模型的結構化 JSON 輸出。
-- 按系統提示定義質量標準。
-- 做出通過/不通過決定。
+- 套用系統提示中定義的質素準則。
+- 作出通過/／不通過的判斷。
 
-**差異：** 編輯者在生產中執行（每個請求），評價框架於開發期間執行（發佈前）。
+**兩者的分別:** 編輯器在正式環境中執行 (並處理每個請求)。評估框架則在開發期間執行， (在推出前).
 
 ---
 
-## 重要結論
+## 重要摘要
 
-| 概念 | 重點 |
+| 概念 | 要點 |
 |---------|----------|
-| <strong>黃金數據集</strong> | 早期策劃測試案例；它們是 AI 回歸測試的依據 |
-| <strong>規則基檢查</strong> | 快速、確定且能捕捉明顯失誤（長度、關鍵字、格式） |
-| **LLM 作為評審** | 利用相同本地模型進行細緻質量評分 |
-| <strong>提示詞比較</strong> | 對相同測試套執行多版本，挑選最佳方案 |
-| <strong>本地優勢</strong> | 全部評價皆本地執行：無 API 費用、無限速、資料不外洩 |
-| <strong>發佈前評價</strong> | 設定質量門檻，以評分控管發佈 |
+| <strong>黃金資料集</strong> | 及早整理測試案例；它們就是 AI 的迴歸測試 |
+| <strong>以規則為本的檢查</strong> | 快速、確定性，並能捕捉明顯錯誤 (長度、關鍵字、格式) |
+| **LLM 作評審** | 使用同一個本機模型進行細緻的質素評分 |
+| <strong>提示比較</strong> | 以同一套測試比較多個版本，選出最佳版本 |
+| <strong>裝置端優勢</strong> | 所有評估都在本機執行：無 API 費用、無速率限制，資料不會離開你的電腦 |
+| <strong>推出前先評估</strong> | 設定質素門檻，並以評估分數作為發布條件 |
 
 ---
 
-## 後續步驟
+## 下一步
 
-- <strong>擴大規模</strong>：新增更多測試案例與分類至黃金數據集。
-- <strong>自動化</strong>：將評價整合進 CI/CD 流程。
-- <strong>高階評審</strong>：測試較小模型輸出時，使用更大模型擔任評審。
-- <strong>長期追蹤</strong>：保存評價結果以比較提示詞與模型版本演進。
+- <strong>擴大規模</strong>: 為黃金資料集加入更多測試案例及類別。
+- <strong>自動化</strong>: 將評估整合到 CI/／CD 流程中。
+- <strong>進階評審</strong>: 測試較小模型的輸出時，使用較大的模型作評審。
+- <strong>持續追蹤</strong>: 儲存評估結果，以便比較不同提示及模型版本。
 
 ---
 
-## 下一堂實驗室
+## 下一個實驗室
 
-繼續前往 [第 9 部分：使用 Whisper 進行語音轉錄](part9-whisper-voice-transcription.md)，探索使用 Foundry Local SDK 於裝置端進行語音轉文字。
+繼續前往 [第 9 部分：使用 Whisper 進行語音轉錄](part9-whisper-voice-transcription.md) ，探索如何使用 Foundry Local SDK 在裝置端進行語音轉文字。
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**免責聲明**：
+本文件使用 AI 翻譯服務 [Co-op Translator](https://github.com/Azure/co-op-translator) 進行翻譯。雖然我們力求準確，但請注意，自動翻譯可能包含錯誤或不準確之處。原始文件的母語版本應被視為權威來源。對於重要資訊，建議尋求專業人工翻譯。我們不對因使用本翻譯而引起的任何誤解或曲解承擔責任。
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

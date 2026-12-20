@@ -1,10 +1,10 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Bölüm 12: Zava Creative Writer için Web UI Oluşturma
+# Bölüm 12: Zava Creative Writer için Web Kullanıcı Arayüzü Oluşturma
 
-> **Hedef:** Çoklu ajan boru hattının gerçek zamanlı çalışmasını izleyebilmek için, canlı ajan durum rozetleri ve akış halinde makale metni ile tek bir yerel web sunucusundan servis edilen tarayıcı tabanlı bir ön yüz eklemek.
+> **Amaç:** Zava Creative Writer'a tarayıcı tabanlı bir ön uç ekleyerek çok aracılı işlem hattının gerçek zamanlı çalışmasını izleyin; canlı aracı durum rozetleri ve akış hâlinde gelen makale metni tek bir yerel web sunucusundan sunulsun.
 
-[7. Bölüm](part7-zava-creative-writer.md) da Zava Creative Writer'ı **CLI uygulaması** (JavaScript, C#) ve **headless API** (Python) olarak incelediniz. Bu laboratuvarda, kullanıcıların terminal yerine tarayıcı üzerinden boru hattıyla etkileşime girebilmesi için paylaşılan bir **vanilla HTML/CSS/JavaScript** ön yüzü her arka uç ile bağlayacaksınız.
+Bölüm [7'de](part7-zava-creative-writer.md) Zava Creative Writer'ı bir **CLI uygulaması** (JavaScript, C#) ve bir **başsız API** (Python)olarak incelediniz. Bu laboratuvarda, kullanıcıların işlem hattıyla terminal yerine tarayıcı üzerinden etkileşim kurabilmesi için her arka uca ortak bir **yalın HTML/CSS/JavaScript** ön ucu bağlayacaksınız.
 
 ---
 
@@ -12,66 +12,72 @@
 
 | Amaç | Açıklama |
 |-----------|-------------|
-| Arka uçtan statik dosyaları servis etmek | API rotanızın yanına bir HTML/CSS/JS dizini bağlama |
-| Tarayıcıda akış halinde NDJSON tüketmek | Yeni satırlarla ayrılmış JSON'u okumak için Fetch API ve `ReadableStream` kullanma |
-| Birleştirilmiş akış protokolü | Python, JavaScript ve C# arka uçlarının aynı mesaj formatını üretmesini sağlama |
-| İlerleyici UI güncellemeleri | Ajan durum rozetlerini güncelleme ve makale metnini token token akıtma |
-| CLI uygulamasına HTTP katmanı eklemek | Mevcut düzenleyici mantığını Express tarzı sunucu (JS) veya ASP.NET Core minimal API (C#) ile sarmak |
+| Bir arka uçtan statik dosyalar sunma | API yolunun yanına bir HTML/CSS/JS dizini bağlama |
+| Tarayıcıda akış hâlindeki NDJSON'u tüketme | Satırla ayrılmış JSON'u okumak için `ReadableStream` Fetch API'yi kullanma |
+| Akış mesajları | Arka uçların ilerleme mesajlarını ve bilinen farklılıklarını karşılaştırma |
+| Aşamalı kullanıcı arayüzü güncellemeleri | Aracı durum rozetlerini güncelleme ve makale metnini belirteç belirteç akıtma |
+| Bir CLI uygulamasına HTTP katmanı ekleme | Mevcut düzenleyici mantığını Express tarzı bir sunucuya sarma (JS) veya ASP.NET Core minimal API (C#) |
 
 ---
 
 ## Mimari
 
-UI, üç arka uç tarafından paylaşılan tek bir statik dosya setidir (`index.html`, `style.css`, `app.js`). Her arka uç aynı iki rotayı sunar:
+Kullanıcı arayüzü, tüm (`index.html`, `style.css`, `app.js`) üç arka ucun paylaştığı tek bir statik dosya kümesidir. Her arka uç aynı iki yolu sunar:
 
-![Zava UI mimarisi — üç arka uç ile paylaşılan ön yüz](../../../images/part12-architecture.svg)
+![Zava kullanıcı arayüzü mimarisi — üç arka ucun paylaştığı ön uç](../../../images/part12-architecture.svg)
 
-| Rota | Metot | Amaç |
+| Yol | Yöntem | Amaç |
 |-------|--------|---------|
-| `/` | GET | Statik UI'yı servis eder |
-| `/api/article` | POST | Çoklu ajan boru hattını çalıştırır ve NDJSON akışı yapar |
+| `/` | GET | Statik kullanıcı arayüzünü sunar |
+| `/api/article` | POST | Çok aracılı işlem hattını çalıştırır ve ilerleme mesajlarını akıtır |
 
-Ön yüz bir JSON gövde gönderir ve yanıtı yeni satırlarla ayrılmış JSON mesajları akışı olarak okur. Her mesajda UI'ın doğru paneli güncellemek için kullandığı bir `type` alanı vardır:
+Ön uç bir JSON gövdesi gönderir ve yanıtı satırla ayrılmış JSON (NDJSON)olarak okur. Nesne satırlarını bir `type` alanıyla işler, böylece doğru paneli günceller ve diğer JSON satırlarını yok sayar:
 
-| Mesaj tipi | Anlamı |
+İstek gövdesi `research`, `products`ve `assignment` dize alanlarını içerir. Arka uçlar yanıtın medya türünü `text/event-stream`olarak ayarlasa da Sunucu Tarafından Gönderilen Olaylar çerçevelemesini kullanmazlar (`data:` satırlarını ve boş satır sınırlayıcılarını).
+
+Python arka ucu her ilerleme mesajını ve son değerlendirme dizisini kendi JSON satırında gönderir. Üç arka ucun aynı şekilde davrandığı doğrulanmamıştır.
+
+| Mesaj türü | Anlamı |
 |-------------|---------|
-| `message` | Durum güncellemesi (örn. "Araştırmacı ajan görevi başlatılıyor...") |
+| `message` | Durum güncellemesi (ör. "Araştırmacı aracının görevi başlatılıyor...") |
 | `researcher` | Araştırma sonuçları hazır |
 | `marketing` | Ürün arama sonuçları hazır |
-| `writer` | Yazar başladı veya tamamladı (`{ start: true }` veya `{ complete: true }` içerir) |
-| `partial` | Yazardan tek bir akış halinde token ( `{ text: "..." }` içerir) |
+| `writer` | Yazar başladı veya tamamlandı (şunu içerir `{ start: true }` veya `{ complete: true }`) |
+| `partial` | Yazar'dan akıtılan tek bir belirteç (şunu içerir `{ text: "..." }`) |
 | `editor` | Editör kararı hazır |
-| `error` | Bir sorun oluştu |
+| `error` | Bir şeyler ters gitti |
 
-![Mesaj tiplerine göre tarayıcıda yönlendirme](../../../images/part12-message-types.svg)
+![Tarayıcıda mesaj türü yönlendirme](../../../images/part12-message-types.svg)
 
-![Akış sırası — Tarayıcıdan Arka Uca iletişim](../../../images/part12-streaming-sequence.svg)
+![Akış sırası — Tarayıcı ile Arka Uç arasındaki iletişim](../../../images/part12-streaming-sequence.svg)
 
 ---
 
-## Önkoşullar
+## Ön koşullar
 
-- [7. Bölüm: Zava Creative Writer](part7-zava-creative-writer.md) tamamlandı
-- Foundry Local CLI yüklü ve `phi-3.5-mini` modeli indirildi
+- Tamamlayın [Bölüm 7: Zava Creative Writer](part7-zava-creative-writer.md)
+- Desteklenen bir Foundry Local platformu: Windows 11, sürüm 24H2 (derleme 26100) veya üzeri ya da macOS/desteklenen bir mimaride Linux. Platform ayrıntıları için [Foundry Local SDK başvuru belgesine](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) bakın.
+- Çalıştırmayı planladığınız arka ucun çalışma zamanı: **Python 3.11–3.14**, **Node.js 22 veya üzeri**, ya da **..NET 10 SDK**.
+- İnternet erişimi ve ilk çalıştırma için yeterli disk alanı. Her arka uç, `phi-3.5-mini` henüz önbelleğe alınmamışsa modeli indirmek için SDK'yı kullanır; Foundry Local CLI'yi yüklemek veya modeli önceden indirmek gerekmez.
 - Modern bir web tarayıcısı (Chrome, Edge, Firefox veya Safari)
 
 ---
 
-## Paylaşılan UI
+## Paylaşılan Kullanıcı Arayüzü
 
-Herhangi bir arka uç koduna dokunmadan önce, üç dil yolunun da kullanacağı ön yüzü keşfetmek için bir an ayırın. Dosyalar `zava-creative-writer-local/ui/` dizinindedir:
+Herhangi bir arka uç koduna dokunmadan önce, üç dil yolunun da kullanacağı ön ucu incelemek için biraz zaman ayırın. Dosyalar şurada bulunur: `zava-creative-writer-local/ui/`:
 
 | Dosya | Amaç |
 |------|---------|
-| `index.html` | Sayfa düzeni: giriş formu, ajan durum rozetleri, makale çıktı alanı, açılıp kapanabilen detay panelleri |
-| `style.css` | Durum rozet renk durumları (beklemede, çalışıyor, tamamlandı, hata) için minimal stil |
+| `index.html` | Sayfa düzeni: giriş formu, aracı durum rozetleri, makale çıktı alanı, daraltılabilir ayrıntı panelleri |
+| `style.css` | Durum rozeti renk durumlarıyla asgari düzeyde biçimlendirme (bekliyor, çalışıyor, tamamlandı, hata) |
 | `app.js` | Fetch çağrısı, `ReadableStream` satır okuyucu ve DOM güncelleme mantığı |
 
-> **İpucu:** `index.html` dosyasını doğrudan tarayıcınızda açarak düzeni önizleyin. Henüz çalışacak bir arka uç olmadığından fonksiyonel olmayacaktır ama yapıyı görebilirsiniz.
+> **İpucu:** Düzeni önizlemek için `index.html` dosyasını doğrudan tarayıcınızda açın. Henüz bir arka uç olmadığı için hiçbir şey çalışmayacak, ancak yapıyı görebilirsiniz.
 
 ### Akış Okuyucu Nasıl Çalışır
 
-`app.js` içindeki temel fonksiyon, gelen yanıt gövdesini parça parça okur ve satır sonlarında ayrımlar yapar:
+Şu dosyadaki aşağıdaki alıntı `app.js` yanıt gövdesini parça parça okur ve satır sonlarında böler:
 
 ```javascript
 async function readStream(response) {
@@ -84,30 +90,38 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // eksik kalan son satırı koru
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-Her ayrıştırılan mesaj `handleMessage()` fonksiyonuna iletilir ve `msg.type` temelinde ilgili DOM öğesi güncellenir.
+Ayrıştırılan her mesaj `handleMessage()`öğesine gönderilir; bu öğe, ilgili DOM öğesini `msg.type`temelinde günceller. Kalan arabellek akış sona erdikten sonra nasıl işleniyor görmek için `app.js` dosyasındaki işlevin tamamını okuyun.
 
 ---
 
 ## Alıştırmalar
 
-### Alıştırma 1: Python Arka Ucunu UI ile Çalıştırma
+### Alıştırma 1: Python Arka Ucunu Kullanıcı Arayüzüyle Çalıştırma
 
-Python (FastAPI) çeşidi zaten bir akış API uç noktası sağlıyor. Tek değişiklik `ui/` klasörünü statik dosya olarak bağlamak.
+Python (FastAPI) sürümünde zaten akış API uç noktası bulunur. Tek değişiklik, `ui/` klasörünü statik dosyalar olarak bağlamaktır.
 
 **1.1** Python API dizinine gidin ve bağımlılıkları yükleyin:
 
@@ -131,25 +145,27 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** Tarayıcınızda `http://localhost:8000` adresini açın. Üç metin alanı ve "Generate Article" düğmesi içeren Zava Creative Writer UI'yı görmelisiniz.
+**1.3** Tarayıcınızda `http://localhost:8000`adresini açın. Üç metin alanı ve "Makale Oluştur" düğmesi bulunan Zava Creative Writer kullanıcı arayüzünü görmelisiniz.
 
-**1.4** Varsayılan değerlerle **Generate Article** düğmesine tıklayın. Her ajan işini tamamladıkça durum rozetlerinin "Waiting"den "Running"e ve ardından "Done"a değişimini izleyin ve makale metninin çıktı paneline token token aktığını görün.
+**1.4** Varsayılan değerleri kullanarak **Makale Oluştur'a** tıklayın. Çıktı panelinde aracı durum değişikliklerini ve makale metnini izleyin. Editör düzeltme isterse yazar ve editör yeniden çalışır.
 
-> **Sorun Giderme:** Sayfa UI yerine JSON yanıtı gösteriyorsa, statik dosyaları bağlayan güncellenmiş `main.py`'yi çalıştırdığınızdan emin olun. `/api/article` uç noktası hala kendi orijinal yolunda çalışıyor; statik dosya mount ise diğer tüm rotalarda UI'yı servis ediyor.
+Editör geçersiz JSON veya tanınmayan bir karar döndürürse arka uç, makalenin onaylandığını varsaymak yerine bir hata gönderir.
 
-**Nasıl çalışır:** Güncellenmiş `main.py` dosyasının sonunda tek satır eklenir:
+> **Sorun giderme:** Sayfada kullanıcı arayüzü yerine bir JSON yanıtı görünüyorsa statik dosyaları bağlayan güncellenmiş `main.py` dosyasını çalıştırdığınızdan emin olun. Bu `/api/article` uç noktası özgün yolunda çalışmaya devam eder; statik dosya bağlaması diğer tüm yollarda kullanıcı arayüzünü sunar.
+
+**Nasıl çalışır:** Güncellenmiş `main.py` dosyasının en altına tek bir satır ekler:
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-Bu, `zava-creative-writer-local/ui/` içindeki her dosyayı statik varlık olarak sunar ve `index.html` varsayılan belge olur. `/api/article` POST rotası statik mount'tan önce kayıt edilir, bu yüzden önceliğe sahiptir.
+Bu, `zava-creative-writer-local/ui/` konumundaki her dosyayı statik varlık olarak sunar; varsayılan belge `index.html` olur. POST `/api/article` yolu statik bağlamadan önce kaydedildiğinden önceliklidir.
 
 ---
 
-### Alıştırma 2: JavaScript Çeşidine Web Sunucu Ekleme
+### Alıştırma 2: JavaScript Sürümüne Web Sunucusu Ekleme
 
-JavaScript çeşidi şu anda bir CLI uygulamasıdır (`main.mjs`). Yeni bir dosya, `server.mjs`, aynı ajan modüllerini HTTP sunucusu arkasına sarar ve paylaşılan UI'yı servis eder.
+JavaScript sürümü şu anda bir CLI uygulamasıdır (`main.mjs`). Yeni bir dosya olan `server.mjs`, aynı aracı modüllerini bir HTTP sunucusunun arkasına sarar ve paylaşılan kullanıcı arayüzünü sunar.
 
 **2.1** JavaScript dizinine gidin ve bağımlılıkları yükleyin:
 
@@ -173,7 +189,7 @@ node server.mjs
 node server.mjs
 ```
 
-Aşağıdakini görmelisiniz:
+Şunu görmelisiniz:
 
 ```
 Starting Foundry Local service...
@@ -184,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** Tarayıcınızda `http://localhost:3000` adresini açın ve **Generate Article** düğmesine tıklayın. Aynı UI, JavaScript arka ucu ile sorunsuz çalışır.
+**2.3** Tarayıcınızda `http://localhost:3000` adresini açın ve **Makale Oluştur'a tıklayın**. JavaScript arka ucu aynı kullanıcı arayüzünü sunar; durum mesajlarını Python arka ucuyla karşılaştırın.
 
-**Kodu inceleyin:** `server.mjs` dosyasını açın ve ana desenlere dikkat edin:
+**Kodu inceleyin:** dosyasını açın `server.mjs` ve temel kalıplara dikkat edin:
 
-- **Statik dosya servisi için** Node.js dahili `http`, `fs` ve `path` modülleri kullanılır, harici çerçeve gerekmez.
-- **Yol geçişi koruması** istenilen yol normalize edilir ve `ui/` dizini içinde kaldığı doğrulanır.
-- **NDJSON akışı** her nesneyi serileştiren, iç satır sonlarını kaldıran ve sonuna satır sonu ekleyen `sendLine()` yardımcısını kullanır.
-- **Ajan düzenlemesi** mevcut `researcher.mjs`, `product.mjs`, `writer.mjs` ve `editor.mjs` modüllerini değiştirmeden yeniden kullanır.
+- **Statik dosya sunumu** Node.js'in yerleşik `http`, `fs`ve `path` modüllerini kullanır; harici bir çerçeve gerekmez.
+- **Yol geçişi koruması** istenen yolu normalleştirir ve yolun `ui/` dizininin içinde kaldığını doğrular.
+- **NDJSON akışı** her nesneyi serileştiren, iç satır sonlarını kaldıran ve sonuna yeni satır ekleyen bir `sendLine()` yardımcısı kullanır.
+- **Aracı düzenleme** mevcut `researcher.mjs`, `product.mjs`, `writer.mjs`, ve `editor.mjs` modüllerini değiştirmeden yeniden kullanır.
 
 <details>
-<summary>server.mjs'den önemli kesit</summary>
+<summary>server.mjs dosyasından önemli bir alıntı</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// Araştırmacı
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// Yazar (yayın yapıyor)
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -216,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### Alıştırma 3: C# Çeşidine Minimal API Ekleme
+### Alıştırma 3: C# Sürümüne Minimal API Ekleme
 
-C# çeşidi şu anda konsol uygulamasıdır. Yeni bir proje, `csharp-web`, aynı boru hattını web servisi olarak sunmak için ASP.NET Core minimal API'leri kullanır.
+C# sürümü şu anda bir konsol uygulamasıdır. Yeni bir proje olan `csharp-web`, aynı işlem hattını bir web hizmeti olarak sunmak için ASP.NET Core minimal API'lerini kullanır.
 
-**3.1** C# web projesine gidin ve paketleri geri yükleyin:
+**3.1** C# web projesi dizinine gidin ve paketleri geri yükleyin:
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -232,7 +248,7 @@ cd zava-creative-writer-local\src\csharp-web
 dotnet restore
 ```
 
-**3.2** Web sunucusunu başlatın:
+**3.2** Web sunucusunu çalıştırın:
 
 ```bash
 dotnet run
@@ -242,7 +258,7 @@ dotnet run
 dotnet run
 ```
 
-Aşağıdakini görmelisiniz:
+Şunu görmelisiniz:
 
 ```
 Starting Foundry Local service...
@@ -253,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**3.3** Tarayıcınızda `http://localhost:5000` adresini açın ve **Generate Article** düğmesine tıklayın.
+**3.3** Tarayıcınızda `http://localhost:5000` adresini açın ve **Makale Oluştur'a tıklayın**.
 
-**Kodu inceleyin:** `csharp-web` dizininde `Program.cs` dosyasını açın ve aşağıdakilere dikkat edin:
+**Kodu inceleyin:** dosyasını açın `Program.cs` dizininin içindeki `csharp-web` ve şunlara dikkat edin:
 
-- Proje dosyası `Microsoft.NET.Sdk.Web` kullanıyor, `Microsoft.NET.Sdk` değil; bu ASP.NET Core desteği ekler.
-- Statik dosyalar `UseDefaultFiles` ve `UseStaticFiles` ile paylaşılan `ui/` dizinine yönlendirilir.
-- `/api/article` uç noktası NDJSON satırlarını doğrudan `HttpContext.Response`'a yazar ve gerçek zamanlı akış için her satırdan sonra boşaltır.
-- Tüm ajan mantığı (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) konsol sürümüyle aynıdır.
+- Proje dosyası `Microsoft.NET.Sdk.Web` yerine `Microsoft.NET.Sdk`kullanır; bu ASP.NET Core desteği ekler.
+- Statik dosyalar `UseDefaultFiles` aracılığıyla sunulur ve `UseStaticFiles` paylaşılan `ui/` dizinine yönlendirilir.
+- uç noktası NDJSON satırlarını doğrudan `/api/article` konumuna yazar `HttpContext.Response` ve gerçek zamanlı akış için her satırdan sonra temizleme yapar.
+- Tüm aracı mantığı (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) konsol sürümüyle aynıdır.
 
 <details>
-<summary>csharp-web/Program.cs'den önemli kesit</summary>
+<summary>csharp-web dosyasından önemli bir alıntı/Program.cs</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -298,33 +314,33 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ---
 
-### Alıştırma 4: Ajan Durum Rozetlerini İnceleyin
+### Alıştırma 4: Aracı Durum Rozetlerini İnceleme
 
-Çalışan bir UI olduğuna göre, ön yüzün durum rozetlerini nasıl güncellediğine bakın.
+Kullanıcı arayüzünü incelediğinize göre, ön ucun durum rozetlerini nasıl güncellediğine bakın. Gerçek ilerleme arka uca, modele ve akışın başarıyla tamamlanmasına bağlıdır.
 
-**4.1** Editörünüzde `zava-creative-writer-local/ui/app.js` dosyasını açın.
+**4.1** Düzenleyicinizde `zava-creative-writer-local/ui/app.js` dosyasını açın.
 
-**4.2** `handleMessage()` fonksiyonunu bulun. Mesaj tiplerini DOM güncellemelerine nasıl eşlediğini fark edin:
+**4.2** işlevini `handleMessage()` bulun. Mesaj türlerini DOM güncellemelerine nasıl eşlediğine dikkat edin:
 
-| Mesaj tipi | UI aksiyonu |
+| Mesaj türü | Kullanıcı arayüzü eylemi |
 |-------------|-----------|
-| `"researcher"` içeren `message` | Araştırmacı rozeti "Running" olur |
-| `researcher` | Araştırmacı rozeti "Done" olur, Araştırma Sonuçları paneli doldurulur |
-| `marketing` | Ürün Arama rozeti "Done" olur, Ürün Eşleşmeleri paneli doldurulur |
-| `data.start` içeren `writer` | Yazarlık rozeti "Running" olur ve makale çıktısı temizlenir |
-| `partial` | Token metni makale çıktısına eklenir |
-| `data.complete` içeren `writer` | Yazarlık rozeti "Done" olur |
-| `editor` | Editör rozeti "Done" olur ve Editör Geri Bildirim paneli doldurulur |
+| `message` "researcher" içeren | Araştırmacı rozetini "Çalışıyor" olarak ayarlar |
+| `researcher` | Araştırmacı rozetini "Tamamlandı" olarak ayarlar ve Araştırma Sonuçları panelini doldurur |
+| `marketing` | Ürün Arama rozetini "Tamamlandı" olarak ayarlar ve Ürün Eşleşmeleri panelini doldurur |
+| `writer` ile `data.start` | Yazar rozetini "Çalışıyor" olarak ayarlar ve makale çıktısını temizler |
+| `partial` | Belirteç metnini makale çıktısına ekler |
+| `writer` ile `data.complete` | Yazar rozetini "Tamamlandı" olarak ayarlar |
+| `editor` | Editör rozetini "Tamamlandı" olarak ayarlar ve Editör Geri Bildirimi panelini doldurur |
 
-**4.3** Makalenin altındaki açılıp kapanabilen "Araştırma Sonuçları", "Ürün Eşleşmeleri" ve "Editör Geri Bildirim" panellerini açarak her ajanın ürettiği ham JSON'u inceleyin.
+**4.3** Her aracının ürettiği ham JSON'u incelemek için makalenin altındaki daraltılabilir "Araştırma Sonuçları", "Ürün Eşleşmeleri" ve "Editör Geri Bildirimi" panellerini açın.
 
 ---
 
-### Alıştırma 5: UI'ı Özelleştirin (Geliştirme)
+### Alıştırma 5: Kullanıcı Arayüzünü Özelleştirme (İleri seviye)
 
-Aşağıdaki geliştirmelerden birini veya birkaçını deneyin:
+Bu geliştirmelerden birini veya birkaçını deneyin:
 
-**5.1 Kelime sayısı ekleyin.** Yazar tamamlandıktan sonra, çıktı panelinin altında makaledeki kelime sayısını gösterin. Bunu `handleMessage` içinde `type === "writer"` ve `data.complete` true iken hesaplayabilirsiniz:
+**5.1 Sözcük sayısı ekleme.** Yazar işi bitirdikten sonra makale sözcük sayısını çıktı panelinin altında gösterin. Bunu `handleMessage` içinde `type === "writer"` ve `data.complete` doğru olduğunda hesaplayabilirsiniz:
 
 ```javascript
 case "writer":
@@ -336,39 +352,39 @@ case "writer":
   break;
 ```
 
-**5.2 Yeniden deneme göstergesi ekleyin.** Editör revizyon istediğinde boru hattı tekrar çalışır. Durum paneline "Revision 1" veya "Revision 2" başlığı gösterin. "Revision" içeren `message` tipini dinleyip yeni bir DOM öğesi güncelleyin.
+**5.2 Yeniden deneme göstergesi ekleme.** Editör düzeltme istediğinde işlem hattı yeniden çalışır. Durum panelinde "Düzeltme 1" veya "Düzeltme 2" başlığı gösterin. "Düzeltme" içeren bir `message` türünü dinleyin ve yeni bir DOM öğesini güncelleyin.
 
-**5.3 Karanlık mod.** Bir geçiş düğmesi ve `<body>`'ye `.dark` sınıfı ekleyin. `style.css` içinde arka plan, metin ve panel renklerini `body.dark` seçicisiyle geçersiz kılın.
+**5.3 Koyu mod.** Bir geçiş düğmesi ve `.dark` sınıfını `<body>`öğesine ekleyin. Arka planı, metni ve panel renklerini `style.css` dosyasında bir `body.dark` seçicisiyle değiştirin.
 
 ---
 
 ## Özet
 
-| Ne Yaptınız | Nasıl |
+| Yaptıklarınız | Nasıl |
 |-------------|-----|
-| UI'ı Python arka uçtan servis ettiniz | FastAPI'de `StaticFiles` ile `ui/` klasörünü mount ettiniz |
-| JavaScript çeşidine HTTP sunucu eklediniz | Dahili Node.js `http` modülü kullanarak `server.mjs` oluşturdunuz |
-| C# çeşidine web API eklediniz | ASP.NET Core minimal API'lerle `csharp-web` projesi oluşturdunuz |
-| Tarayıcıda akış halinde NDJSON tükettiniz | `fetch()` ile `ReadableStream` ve satır satır JSON ayrıştırma yaptınız |
-| UI'ı gerçek zamanlı güncellediniz | Mesaj tiplerini DOM güncellemelerine eşlediniz (rozetler, metin, paneller) |
+| Kullanıcı arayüzünü Python arka ucundan sundunuz | FastAPI'de `ui/` klasörünü `StaticFiles` ile bağladınız |
+| JavaScript sürümüne bir HTTP sunucusu eklediniz | Yerleşik Node.js `server.mjs` modülünü kullanarak `http` oluşturdunuz |
+| C# varyantına web API eklendi | Yeni bir `csharp-web` ASP.NET Core minimal API'leriyle proje |
+| Tarayıcıda akış hâlindeki NDJSON tüketildi | Kullanıldı `fetch()` ile `ReadableStream` ve satır satır JSON ayrıştırma |
+| Kullanıcı arayüzü gerçek zamanlı olarak güncellendi | İleti türleri DOM güncellemelerine eşlendi (rozetler, metin ve daraltılabilir paneller) |
 
 ---
 
-## Önemli Noktalar
+## Önemli Çıkarımlar
 
-1. **Paylaşılan statik ön yüz**, aynı akış protokolünü kullanan herhangi bir arka uçla çalışabilir; bu da OpenAI uyumlu API deseninin değerini pekiştirir.
-2. **Yeni satırlarla ayrılmış JSON (NDJSON)**, tarayıcıdaki `ReadableStream` API ile doğal olarak çalışan basit bir akış formatıdır.
-3. **Python çeşidi** en az değişiklik gerektirdi çünkü zaten FastAPI uç noktası vardı; JavaScript ve C# çeşidi ise ince bir HTTP sarmalayıcıya ihtiyaç duydu.
-4. UI'ın **vanilla HTML/CSS/JS** olarak kalması, yapı araçlarından, çatı bağımlılıklarından ve ek karmaşıklıktan kaçınarak atölye katılımcıları için kolaylık sağlar.
-5. Aynı ajan modülleri (Researcher, Product, Writer, Editor) değişmeden yeniden kullanılır; sadece taşıma katmanı değişir.
+1. Bir **paylaşılan statik ön uç** aynı akış protokolünü kullanan her türlü arka uçla çalışabilir; bu da OpenAI uyumlu API modelinin değerini pekiştirir.
+2. **Satır sonuyla ayrılmış JSON (NDJSON)** tarayıcıda doğal olarak çalışan basit bir akış biçimidir `ReadableStream` API'si.
+3. Python **varyantı** en az değişiklik gerektirdi; çünkü zaten bir FastAPI uç noktası vardı. JavaScript ve C# varyantları ince bir HTTP sarmalayıcısına ihtiyaç duydu.
+4. Arayüzü **yalın HTML/CSS/JS** olarak tutmak, derleme araçlarına, çerçeve bağımlılıklarına ve atölye katılımcıları için ek karmaşıklığa duyulan ihtiyacı ortadan kaldırır.
+5. Aynı aracı modülleri (Araştırmacı, Ürün, Yazar, Editör) değiştirilmeden yeniden kullanılır; yalnızca aktarım katmanı değişir.
 
 ---
 
-## Daha Fazla Okuma
+## Ek Okumalar
 
 | Kaynak | Bağlantı |
 |----------|------|
-| MDN: Readable Streams Kullanımı | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
+| MDN: Readable Streams'i Kullanma | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
 | FastAPI Statik Dosyalar | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
 | ASP.NET Core Statik Dosyalar | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
 | NDJSON Spesifikasyonu | [ndjson.org](https://ndjson.org) |
@@ -376,7 +392,15 @@ case "writer":
 
 ---
 
-Atölye boyunca inşa ettiklerinizin özetini görmek için [13. Bölüme: Atölye Tamamlandı](part13-workshop-complete.md) devam edin.
+Şuradan devam edin: [Bölüm 13: Atölye Tamamlandı](part13-workshop-complete.md) bu atölye boyunca oluşturduğunuz her şeyin özetini görmek için.
 
 ---
+
 [← Bölüm 11: Araç Çağırma](part11-tool-calling.md) | [Bölüm 13: Atölye Tamamlandı →](part13-workshop-complete.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Feragatname**:
+Bu belge, AI çeviri hizmeti [Co-op Translator](https://github.com/Azure/co-op-translator) kullanılarak çevrilmiştir. Doğruluk için çaba sarf etsek de, otomatik çevirilerin hata veya yanlışlık içerebileceğini lütfen unutmayınız. Orijinal belge, kendi dilinde yetkili kaynak olarak kabul edilmelidir. Kritik bilgiler için profesyonel insan çevirisi önerilir. Bu çevirinin kullanımı sonucu ortaya çıkabilecek yanlış anlamalardan veya yanlış yorumlamalardan sorumlu değiliz.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

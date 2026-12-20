@@ -1,51 +1,51 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Část 10: Použití vlastních nebo Hugging Face modelů s Foundry Local
+# Část 10: Používání vlastních modelů nebo modelů Hugging Face s Foundry Local
 
-> **Cíl:** Zkompilovat model Hugging Face do optimalizovaného formátu ONNX, který Foundry Local vyžaduje, nakonfigurovat jej pomocí chatové šablony, přidat jej do lokální cache a provést inference pomocí CLI, REST API a OpenAI SDK.
+> **Cíl:** Prozkoumejte, jak zkompilovat kompatibilní model Hugging Face do formátu ONNX, zaregistrovat jej ve Foundry Local a používat CLI a API kompatibilní s OpenAI.
 
 ## Přehled
 
-Foundry Local obsahuje kurátorovaný katalog předkompilovaných modelů, ale nejste omezeni pouze na tento seznam. Jakýkoliv jazykový model založený na transformerech dostupný na [Hugging Face](https://huggingface.co/) (nebo uložený lokálně v PyTorch / Safetensors formátu) lze zkompilovat do optimalizovaného ONNX modelu a obsluhovat přes Foundry Local.
+Foundry Local se dodává s katalogem předkompilovaných modelů, ale nejste omezeni pouze na tento seznam. Některé jazykové modely dostupné na [Hugging Face](https://huggingface.co/) nebo lokálně uložené ve formátu PyTorch / Safetensors lze převést na kompatibilní model ONNX Runtime GenAI. Podpora závisí na architektuře modelu, nástrojích pro konverzi a cílovém hardwaru.
 
-Kompilační pipeline využívá **ONNX Runtime GenAI Model Builder**, nástroj příkazové řádky zahrnutý v balíčku `onnxruntime-genai`. Tento model builder obstarává veškerou náročnou práci: stahuje zdrojové váhy, převádí je do formátu ONNX, aplikuje kvantizaci (int4, fp16, bf16) a vytváří konfigurační soubory (včetně chatové šablony a tokenizéru), které Foundry Local očekává.
+Následující cvičení se věnují nástroji **ONNX Runtime GenAI Model Builder**. Microsoft také dokumentuje [nástroj Olive pro kompilaci modelů](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) a doporučuje ověřit aktuální recepty pro konkrétní modely. Příkazy pro konverzi a podporované architektury se mohou mezi jednotlivými vydáními lišit.
 
-V tomto labu zkompilujete **Qwen/Qwen3-0.6B** z Hugging Face, zaregistrujete jej v Foundry Local a budete s ním konverzovat zcela na svém zařízení.
-
----
-
-## Naučíte se
-
-Na konci tohoto labu budete schopni:
-
-- Vysvětlit, proč je užitečné kompilovat vlastní model a kdy je to potřeba
-- Nainstalovat ONNX Runtime GenAI model builder
-- Zkompilovat model Hugging Face do optimalizovaného formátu ONNX jedním příkazem
-- Rozumět klíčovým parametrům kompilace (výkonový provider, přesnost)
-- Vytvořit konfigurační soubor `inference_model.json` s chat šablonou
-- Přidat zkompilovaný model do cache Foundry Local
-- Provést inference nad vlastním modelem pomocí CLI, REST API a OpenAI SDK
+Tato praktická lekce používá jako příklad model **Qwen/Qwen3-0.6B** z Hugging Face. Příklad vyžaduje stažení modelu a nebyl znovu ověřen se všemi aktuálními verzemi nástroje Model Builder. Pokud se konverze nezdaří, přečtěte si aktuální [průvodce kompilací pro Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) a recept pro daný model, než budete pokračovat.
 
 ---
 
-## Požadavky
+## Cíle výuky
+
+Na konci této praktické lekce budete umět:
+
+- Vysvětlit, proč je kompilace vlastních modelů užitečná a kdy ji můžete potřebovat
+- Nainstalovat nástroj ONNX Runtime GenAI Model Builder
+- Zkompilovat model Hugging Face do optimalizovaného formátu ONNX jediným příkazem
+- Porozumět hlavním parametrům kompilace (poskytovatel provádění, přesnost)
+- Vytvořit metadata pro vyhledávání v mezipaměti SDK
+- Zaregistrovat kompatibilní zkompilovaný model pomocí CLI Foundry Local
+- Spouštět odvozování s vlastním modelem pomocí CLI, REST API a OpenAI SDK
+
+---
+
+## Předpoklady
 
 | Požadavek | Podrobnosti |
 |-------------|---------|
-| **Foundry Local CLI** | Nainstalován a dostupný v `PATH` ([Část 1](part1-getting-started.md)) |
-| **Python 3.10+** | Vyžadováno ONNX Runtime GenAI model builderem |
-| **pip** | Správce balíčků pro Python |
-| **Diskový prostor** | Minimálně 5 GB volného místa pro zdrojové a zkompilované modely |
-| **Účet na Hugging Face** | Některé modely vyžadují souhlas s licencí před stažením. Qwen3-0.6B používá licenci Apache 2.0 a je volně dostupný. |
+| **CLI Foundry Local** | Nainstalováno podle pokynů v části `PATH` ([Část 1](part1-getting-started.md)) |
+| **Python 3.11–3.14** | Rozsah verzí Pythonu podporovaný workshopem; samotný nástroj Builder má také vlastní požadavky na verzi |
+| **pip** | Správce balíčků Pythonu |
+| **Místo na disku** | Alespoň 5 GB volného místa pro zdrojové soubory a soubory zkompilovaného modelu |
+| **Účet Hugging Face** | U některých modelů je před stažením nutné přijmout licenční podmínky. Qwen3-0.6B používá licenci Apache 2.0 a je volně dostupný. |
 
 ---
 
 ## Nastavení prostředí
 
-Kompilace modelu vyžaduje několik velkých Python balíčků (PyTorch, ONNX Runtime GenAI, Transformers). Vytvořte si dedikované virtuální prostředí, aby tyto balíčky nezasahovaly do systému Pythonu nebo jiných projektů.
+Kompilace modelu vyžaduje několik rozsáhlých balíčků Pythonu (PyTorch, ONNX Runtime GenAI, Transformers). Vytvořte vyhrazené virtuální prostředí, aby tyto balíčky neovlivňovaly systémový Python ani jiné projekty.
 
 ```bash
-# Ze kořene repozitáře
+# From the repository root
 python -m venv .venv
 ```
 
@@ -61,75 +61,79 @@ Aktivujte prostředí:
 source .venv/bin/activate
 ```
 
-Aktualizujte pip, abyste se vyhnuli problémům s řešením závislostí:
+Aktualizujte pip, abyste předešli problémům s řešením závislostí:
 
 ```bash
 python -m pip install --upgrade pip
 ```
 
-> **Tip:** Pokud již máte `.venv` z předchozích labů, můžete jej znovu použít. Jen se ujistěte, že je aktivováno před pokračováním.
+> **Tip:** Pokud už máte prostředí `.venv` z předchozích praktických lekcí, můžete ho znovu použít. Před pokračováním se jen ujistěte, že je aktivované.
 
 ---
 
-## Koncept: Pipeline kompilace
+## Koncept: proces kompilace
 
-Foundry Local vyžaduje modely v ONNX formátu s konfigurací ONNX Runtime GenAI. Většina open-source modelů na Hugging Face je distribuována jako PyTorch nebo Safetensors váhy, proto je potřeba převodový krok.
+Foundry Local vyžaduje modely ve formátu ONNX s konfigurací ONNX Runtime GenAI. Většina open source modelů na Hugging Face se distribuuje jako váhy PyTorch nebo Safetensors, a proto je nutné provést konverzi.
 
-![Schéma pipeline kompilace vlastního modelu](../../../images/custom-model-pipeline.svg)
+![Proces kompilace vlastního modelu](../../../images/custom-model-pipeline.svg)
 
-### Co model builder dělá?
+### Co nástroj Model Builder dělá?
 
-1. **Stáhne** zdrojový model z Hugging Face (nebo jej načte z lokální cesty).
-2. **Převede** PyTorch / Safetensors váhy do ONNX formátu.
-3. **Kvantizuje** model do menší přesnosti (např. int4) pro snížení paměťové náročnosti a zrychlení průtoku.
-4. **Vygeneruje** konfiguraci ONNX Runtime GenAI (`genai_config.json`), chatovou šablonu (`chat_template.jinja`) a všechny tokenizéry, aby Foundry Local mohl model načíst a obsluhovat.
+1. **Stáhne** zdrojový model z Hugging Face (nebo jej načte z místní cesty).
+2. **Převede** váhy PyTorch / nebo Safetensors do formátu ONNX.
+3. **Kvantizuje** model na nižší přesnost (například int4,) aby snížil využití paměti a zvýšil propustnost.
+4. **Vygeneruje** konfiguraci ONNX Runtime GenAI (`genai_config.json`), šablonu chatu (`chat_template.jinja`)a všechny soubory tokenizéru, aby Foundry Local mohl model načíst a obsluhovat.
 
-### ONNX Runtime GenAI Model Builder vs Microsoft Olive
+### ONNX Runtime GenAI Model Builder versus Microsoft Olive
 
-Můžete narazit na zmínky o **Microsoft Olive** jako alternativním nástroji pro optimalizaci modelů. Oba nástroje umí vytvořit ONNX modely, ale slouží jiným účelům a mají rozdílné kompromisy:
+Můžete narazit na zmínky o nástroji **Microsoft Olive** jako alternativním nástroji pro optimalizaci modelů. Oba nástroje mohou vytvářet modely ONNX, ale slouží k různým účelům a mají odlišné kompromisy:
 
 | | **ONNX Runtime GenAI Model Builder** | **Microsoft Olive** |
 |---|---|---|
 | **Balíček** | `onnxruntime-genai` | `olive-ai` |
-| **Hlavní účel** | Převod a kvantizace generativních AI modelů pro ONNX Runtime GenAI inference | Kompletní framework pro optimalizaci modelů podporující mnoho backendů a hardwarových cílů |
-| **Jednoduchost použití** | Jediný příkaz – konverze a kvantizace v jednom kroku | Workflow založený – konfigurovatelné vícestupňové pipeline s YAML/JSON |
-| **Výstupní formát** | ONNX Runtime GenAI formát (připravený pro Foundry Local) | Obecný ONNX, ONNX Runtime GenAI, nebo jiné formáty podle workflow |
-| **Podporovaný hardware** | CPU, CUDA, DirectML, TensorRT RTX, WebGPU | CPU, CUDA, DirectML, TensorRT, Qualcomm QNN a další |
-| **Možnosti kvantizace** | int4, int8, fp16, fp32 | int4 (AWQ, GPTQ, RTN), int8, fp16, plus optimalizace grafu, ladění vrstev |
-| **Zaměření modelů** | Generativní AI modely (LLM, SLM) | Jakýkoliv ONNX-konvertovatelný model (vision, NLP, audio, multimodální) |
-| **Nejvhodnější pro** | Rychlou kompilaci jednoho modelu pro lokální inference | Produkční pipelines vyžadující pokročilou optimalizaci |
-| **Závislosti** | Střední (PyTorch, Transformers, ONNX Runtime) | Větší (přidává Olive framework, volitelné extras dle workflow) |
-| **Integrace s Foundry Local** | Přímá – výstup je ihned kompatibilní | Vyžaduje příznak `--use_ort_genai` a další konfiguraci |
+| **Hlavní účel** | Převod a kvantizace generativních modelů AI pro odvozování pomocí ONNX Runtime GenAI | Komplexní framework pro optimalizaci modelů podporující mnoho backendů a hardwarových cílů |
+| **Snadnost použití** | Jediný příkaz — převod a kvantizace v jednom kroku | Pracovní postup založený na konfigurovatelných vícekrokových sekvencích s YAML/JSON |
+| **Výstupní formát** | Formát ONNX Runtime GenAI | Obecný formát ONNX, ONNX Runtime GenAI nebo jiné formáty podle pracovního postupu |
+| **Hardwarové cíle** | CPU, CUDA, DirectML, TensorRT RTX, WebGPU | CPU, CUDA, DirectML, TensorRT, Qualcomm QNN a další |
+| **Možnosti kvantizace** | int4, int8, fp16, fp32 | int4 (AWQ, GPTQ, RTN), int8, fp16 a také optimalizace grafu a ladění po vrstvách |
+| **Rozsah modelů** | Modely generativní AI (LLM, SLM) | Libovolný model, který lze převést do ONNX (počítačové vidění, NLP, zvuk, multimodalita) |
+| **Nejvhodnější pro** | Rychlou kompilaci jednoho modelu pro lokální odvozování | Produkční pracovní postupy vyžadující podrobnou kontrolu optimalizace |
+| **Rozsah závislostí** | Střední (PyTorch, Transformers, ONNX Runtime) | Větší (zahrnuje framework Olive a volitelné doplňky podle pracovního postupu) |
+| **Integrace s Foundry Local** | Vyžaduje kompatibilní prostředky a registraci | Závisí na vybraném receptu a výstupním formátu |
 
-> **Proč tento lab používá Model Builder:** Pro úkol kompilace jednoho modelu Hugging Face a jeho registraci v Foundry Local je Model Builder nejjednodušší a nejspolehlivější cesta. Vygeneruje přesně takový formát, který Foundry Local očekává, a to jedním příkazem. Pokud později budete potřebovat pokročilé funkce optimalizace — jako přesnostně orientovanou kvantizaci, editaci grafu, nebo ladění ve vícestupňových průchodech — Olive je velmi silná možnost k prozkoumání. Viz [dokumentace Microsoft Olive](https://microsoft.github.io/Olive/) pro více informací.
+> **Poznámka:** Výstup nástroje Model Builder a podpora hardwaru se liší podle verze a modelu. Aktuální [průvodce kompilací pro Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) používá Olive; podívejte se do něj i do [dokumentace k Olive](https://microsoft.github.io/Olive/) kde najdete aktuální postup konverze. Úložiště s recepty odkazované v průvodci kompilací nebylo při kontrole dostupné.
+
+> **Poznámka:** Převod modelu Qwen3 a jeho následná registrace v této praktické lekci nebyly znovu ověřeny od začátku do konce s aktuálními nástroji. Pokud selžou, použijte aktuálního průvodce kompilací pro Foundry Local a jím podporovaný recept.
 
 ---
 
-## Cvičení v labu
+## Praktická cvičení
 
-### Cvičení 1: Instalace ONNX Runtime GenAI Model Builderu
+### Cvičení 1: Instalace nástroje ONNX Runtime GenAI Model Builder
 
-Nainstalujte balíček ONNX Runtime GenAI, který obsahuje model builder nástroj:
+Nainstalujte balíček ONNX Runtime GenAI, který obsahuje nástroj Model Builder:
 
 ```bash
 pip install onnxruntime-genai
 ```
 
-Ověřte instalaci tím, že zkontrolujete dostupnost model builderu:
+Ověřte instalaci kontrolou, zda je nástroj Model Builder dostupný:
 
 ```bash
 python -m onnxruntime_genai.models.builder --help
 ```
 
-Měli byste vidět nápovědu s parametry jako `-m` (název modelu), `-o` (výstupní cesta), `-p` (přesnost) a `-e` (výkonový provider).
+Měl by se zobrazit výstup nápovědy se seznamem parametrů, jako jsou `-m` (název modelu), `-o` (výstupní cesta), `-p` (přesnost)a `-e` (poskytovatel provádění).
 
-> **Poznámka:** Model builder závisí na PyTorch, Transformers a dalších balíčcích. Instalace může trvat několik minut.
+> **Poznámka:** Nástroj Model Builder závisí na PyTorch, Transformers, ONNX IR a dalších balíčcích. Samotný balíček `onnxruntime-genai` nemusí tyto závislosti nástroje Builder nainstalovat. Pokud příkaz nápovědy oznámí chybějící modul, nainstalujte požadované závislosti z vámi schváleného zdroje balíčků a zkuste to znovu.
+
+Modely stahujte pouze z důvěryhodných zdrojů a ověřte si jejich licence. Volba nástroje Builder `hf_remote=true` umožňuje spouštět kód dodaný modelem; ponechte ji vypnutou, pokud jste tento kód nezkontrolovali a nedůvěřujete mu. Viz [dokumentace k nástroji Builder](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md).
 
 ---
 
-### Cvičení 2: Kompilace Qwen3-0.6B pro CPU
+### Cvičení 2: Kompilace modelu Qwen3-0.6B pro CPU
 
-Spusťte následující příkaz, který stáhne model Qwen3-0.6B z Hugging Face a zkompiluje jej pro CPU inference s kvantizací int4:
+Spuštěním následujícího příkazu stáhněte model Qwen3-0.6B z Hugging Face a zkompilujte jej pro odvozování na CPU s kvantizací int4:
 
 **macOS / Linux:**
 ```bash
@@ -151,36 +155,31 @@ python -m onnxruntime_genai.models.builder `
     --extra_options hf_token=false
 ```
 
-#### Co každý parametr znamená
+#### Význam jednotlivých parametrů
 
 | Parametr | Účel | Použitá hodnota |
 |-----------|---------|------------|
-| `-m` | ID modelu na Hugging Face nebo lokální adresář | `Qwen/Qwen3-0.6B` |
-| `-o` | Adresář pro uložení zkompilovaného ONNX modelu | `models/qwen3` |
+| `-m` | ID modelu Hugging Face nebo cesta k místnímu adresáři | `Qwen/Qwen3-0.6B` |
+| `-o` | Adresář, do kterého se uloží zkompilovaný model ONNX | `models/qwen3` |
 | `-p` | Přesnost kvantizace použitá při kompilaci | `int4` |
-| `-e` | Výkonový provider ONNX Runtime (cílový hardware) | `cpu` |
-| `--extra_options hf_token=false` | Vynechává ověření na Hugging Face (vhodné pro veřejné modely) | `hf_token=false` |
+| `-e` | Poskytovatel provádění ONNX Runtime (cílový hardware) | `cpu` |
+| `--extra_options hf_token=false` | Přeskočí ověřování Hugging Face (vhodné pro veřejné modely) | `hf_token=false` |
 
-> **Jak dlouho to trvá?** Doba kompilace závisí na vašem hardwaru a velikosti modelu. Pro Qwen3-0.6B s kvantizací int4 na moderním CPU očekávejte zhruba 5 až 15 minut. Větší modely trvají úměrně déle.
+Doba kompilace a využití paměti závisí na hardwaru, modelu a verzi nástroje Builder.
 
-Po dokončení by se měl vytvořit adresář `models/qwen3` s modelovými soubory. Ověřte obsah:
+Po dokončení příkazu by se měl zobrazit adresář `models/qwen3` obsahující soubory zkompilovaného modelu. Ověřte výstup:
 
 ```bash
 ls models/qwen3
 ```
 
-Měly by zde být soubory:
-- `model.onnx` a `model.onnx.data` — zkompilované váhy modelu
-- `genai_config.json` — konfigurace ONNX Runtime GenAI
-- `chat_template.jinja` — chatová šablona modelu (automaticky generovaná)
-- `tokenizer.json`, `tokenizer_config.json` — soubory tokenizéru
-- Další slovníkové a konfigurační soubory
+Zkontrolujte, zda obsahuje `genai_config.json`, prostředky modelu ONNX a konfiguraci tokenizéru. Názvy i doprovodné soubory se mohou lišit podle modelu a verze nástroje Builder.
 
 ---
 
-### Cvičení 3: Kompilace pro GPU (volitelné)
+### Cvičení 3: Kompilace pro GPU (Volitelné)
 
-Pokud máte NVIDIA GPU s podporou CUDA, můžete zkompilovat GPU-optimalizovanou variantu pro rychlejší inference:
+Pokud máte GPU NVIDIA s podporou CUDA, můžete zkompilovat variantu optimalizovanou pro GPU, která umožní rychlejší odvozování:
 
 ```bash
 python -m onnxruntime_genai.models.builder \
@@ -191,122 +190,86 @@ python -m onnxruntime_genai.models.builder \
     --extra_options hf_token=false
 ```
 
-> **Poznámka:** Kompilace pro GPU vyžaduje `onnxruntime-gpu` a funkční instalaci CUDA. Pokud tyto nejsou přítomny, model builder nahlásí chybu. Můžete toto cvičení přeskočit a pokračovat s CPU variantou.
+> **Poznámka:** Kompilace pro GPU vyžaduje `onnxruntime-gpu` a funkční instalaci CUDA. Pokud nejsou k dispozici, nástroj Model Builder ohlásí chybu. Toto cvičení můžete přeskočit a pokračovat s variantou pro CPU.
 
-#### Srovnání hardware-specifické kompilace
+#### Přehled kompilace pro konkrétní hardware
 
-| Cíl | Výkonový provider (`-e`) | Doporučená přesnost (`-p`) |
+| Cíl | Poskytovatel provádění (`-e`) | Doporučená přesnost (`-p`) |
 |--------|---------------------------|------------------------------|
 | CPU | `cpu` | `int4` |
-| NVIDIA GPU | `cuda` | `fp16` nebo `int4` |
-| DirectML (Windows GPU) | `dml` | `fp16` nebo `int4` |
+| GPU NVIDIA | `cuda` | `fp16` nebo `int4` |
+| DirectML (GPU Windows) | `dml` | `fp16` nebo `int4` |
 | NVIDIA TensorRT RTX | `NvTensorRtRtx` | `fp16` |
 | WebGPU | `webgpu` | `int4` |
 
-#### Kompromisy přesnosti
+#### Kompromisy při volbě přesnosti
 
-| Přesnost | Velikost | Rychlost | Kvalita |
-|-----------|------|-------|---------|
-| `fp32` | Největší | Nejpomalejší | Nejvyšší přesnost |
-| `fp16` | Velká | Rychlá (GPU) | Velmi dobrá přesnost |
-| `int8` | Malá | Rychlá | Mírná ztráta přesnosti |
-| `int4` | Nejmenší | Nejrychlejší | Střední ztráta přesnosti |
+| Přesnost | Velikost | Poznámky |
+|-----------|------|----------------|
+| `fp32` | Větší | Referenční hodnota; porovnejte na svém hardwaru |
+| `fp16` | Menší než fp32 | Často vhodné pro podporovaný hardware GPU |
+| `int8` | Menší váhy | Změřte kvalitu a rychlost svého modelu |
+| `int4` | Menší váhy | Změřte kvalitu a rychlost svého modelu |
 
-Pro většinu lokálního vývoje je nejlepší poměr rychlosti a využití zdrojů `int4` na CPU. Pro produkční kvalitu se doporučuje `fp16` na CUDA GPU.
+Kvantizace může u různých modelů a zařízení ovlivnit kvalitu a výkon odlišně. Otestujte možnosti podporované vaším modelem a poskytovatelem provádění.
+
+Pro podporované konfigurace CUDA nástroj Builder zpřístupňuje také možnost `--extra_options use_cuda_bf16=true` pro vstupní a výstupní typy BF16. Omezení týkající se modelů a verzí najdete v [referenční příručce nástroje Builder](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md) ; BF16 není univerzální náhradou za hodnoty `-p` uvedené výše.
 
 ---
 
-### Cvičení 4: Vytvoření chatové šablony konfigurace
+### Cvičení 4: Kontrola konfigurace modelu
 
-Model builder automaticky vytvoří soubory `chat_template.jinja` a `genai_config.json` ve výstupním adresáři. Foundry Local však také potřebuje soubor `inference_model.json`, aby věděl, jak formátovat výzvy pro váš model. Tento soubor definuje jméno modelu a šablonu promptu, která správně zabalí uživatelské zprávy do speciálních tokenů.
+Zkompilovaný adresář by měl obsahovat `genai_config.json` a soubory tokenizéru a šablony chatu daného modelu. Přesné soubory a formát šablony závisí na modelu a nástroji pro konverzi. Pokud se výstup liší, podívejte se do [aktuálního průvodce kompilací](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) .
 
-#### Krok 1: Prohlédněte obsah zkompilovaného výstupu
+#### Krok 1: Kontrola zkompilovaného výstupu
 
-Vylistujte obsah adresáře se zkompilovaným modelem:
+Vypište obsah adresáře se zkompilovaným modelem:
 
 ```bash
 ls models/qwen3
 ```
 
-Měly by tam být soubory jako:
-- `model.onnx` a `model.onnx.data` — zkompilované váhy modelu
-- `genai_config.json` — konfigurace ONNX Runtime GenAI (automaticky vygenerovaná)
-- `chat_template.jinja` — chatová šablona modelu (automaticky vygenerovaná)
-- `tokenizer.json`, `tokenizer_config.json` — soubory tokenizéru
-- Různé další konfigurace a slovníkové soubory
+Zkontrolujte vygenerované prostředky ONNX, `genai_config.json`a soubory tokenizéru. Samostatný soubor šablony chatu nemusí být k dispozici.
 
-#### Krok 2: Vygenerujte soubor inference_model.json
+#### Krok 2: Vytvoření metadat pro vyhledávání v mezipaměti SDK
 
-Soubor `inference_model.json` říká Foundry Local, jak formátovat prompt. Vytvořte Python skript s názvem `generate_chat_template.py` **v kořenovém adresáři repozitáře** (ve stejném adresáři, kde máte složku `models/`):
+Aktuální průvodce kompilací používá soubor `inference_model.json` k pojmenování zkompilovaného modelu pro vyhledávání v mezipaměti SDK. Vytvořte v kořenovém adresáři úložiště skript Pythonu s názvem `generate_model_metadata.py` **v kořenovém adresáři úložiště**:
 
 ```python
-"""Generate an inference_model.json chat template for Foundry Local."""
-
 import json
-from transformers import AutoTokenizer
+from pathlib import Path
 
-MODEL_PATH = "models/qwen3"
-
-tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
-
-# Vytvořte minimální konverzaci pro extrakci šablony chatu
-messages = [
-    {"role": "system", "content": "{Content}"},
-    {"role": "user", "content": "{Content}"},
-]
-
-prompt_template = tokenizer.apply_chat_template(
-    messages,
-    tokenize=False,
-    add_generation_prompt=True,
-    enable_thinking=False,
+metadata_path = Path("models/qwen3/inference_model.json")
+metadata_path.write_text(
+    json.dumps({"Name": "qwen3-workshop:1"}, indent=2),
+    encoding="utf-8",
 )
-
-# Vytvořte strukturu inference_model.json
-inference_model = {
-    "Name": "qwen3-0.6b",
-    "PromptTemplate": {
-        "assistant": "{Content}",
-        "prompt": prompt_template,
-    },
-}
-
-output_path = f"{MODEL_PATH}/inference_model.json"
-with open(output_path, "w", encoding="utf-8") as f:
-    json.dump(inference_model, f, indent=2, ensure_ascii=False)
-
-print(f"Chat template written to {output_path}")
-print(json.dumps(inference_model, indent=2))
+print(f"Model metadata written to {metadata_path}")
 ```
 
-Spusťte skript z kořenového adresáře repozitáře:
+Spusťte skript z kořenového adresáře úložiště:
 
 ```bash
-python generate_chat_template.py
+python generate_model_metadata.py
 ```
 
-> **Poznámka:** Balíček `transformers` byl už nainstalován jako závislost `onnxruntime-genai`. Pokud dostanete chybu `ImportError`, nejprve spusťte `pip install transformers`.
+Hodnota `Name` identifikuje zkompilovaný model v příkladu mezipaměti SDK. Registrace v CLI v cvičení 6 také používá tento jedinečný název, aby nedošlo k záměně s modelem `qwen3-0.6b` z katalogu.
 
-Skript vytvoří soubor `inference_model.json` v adresáři `models/qwen3`. Tento soubor říká Foundry Local, jak správně zabalit uživatelův vstup do speciálních tokenů pro model Qwen3.
+#### Krok 3: Ověření konfigurace
 
-> **Důležité:** Hodnota `"Name"` v `inference_model.json` (nastavená na `qwen3-0.6b` v tomto skriptu) je **alias modelu**, který budete používat ve všech následujících příkazech a API voláních. Pokud tento název změníte, upravte název v cvičeních 6–10 odpovídajícím způsobem.
-
-#### Krok 3: Ověřte konfiguraci
-
-Otevřete `models/qwen3/inference_model.json` a ujistěte se, že obsahuje pole `Name` a objekt `PromptTemplate` s klíči `assistant` a `prompt`. Šablona promptu by měla zahrnovat speciální tokeny jako `<|im_start|>` a `<|im_end|>` (konkrétní tokeny závisí na chatové šabloně modelu).
-
-> **Manuální alternativa:** Pokud nechcete spouštět skript, můžete soubor vytvořit ručně. Klíčové je, aby pole `prompt` obsahovalo kompletní chatovou šablonu modelu s `{Content}` jako zástupcem uživatelovy zprávy.
+Otevřete soubor `models/qwen3/inference_model.json` a ověřte, že obsahuje pole `Name` . Soubory tokenizéru a šablony chatu modelu jsou od těchto metadat oddělené.
 
 ---
 
 ### Cvičení 5: Ověření struktury adresáře modelu
-Model builder umístí všechny zkompilované soubory přímo do vámi určeného výstupního adresáře. Ověřte, zda konečná struktura vypadá správně:
+
+Nástroj Model Builder umístí všechny zkompilované soubory přímo do zadaného výstupního adresáře. Ověřte, zda výsledná struktura vypadá správně:
 
 ```bash
 ls models/qwen3
 ```
 
-Adresář by měl obsahovat následující soubory:
+Adresář může obsahovat například následující soubory; jejich názvy a doprovodné prostředky závisejí na nástroji Builder a modelu:
 
 ```
 models/
@@ -316,45 +279,40 @@ models/
     tokenizer.json
     tokenizer_config.json
     genai_config.json
-    chat_template.jinja
-    inference_model.json      (created in Exercise 4)
-    vocab.json
-    merges.txt
-    special_tokens_map.json
-    added_tokens.json
+    inference_model.json      (metadata created in Exercise 4)
 ```
 
-> **Poznámka:** Na rozdíl od některých jiných nástrojů pro kompilaci modelů model builder nevytváří vnořené podsložky. Všechny soubory jsou umístěny přímo ve výstupní složce, což je přesně to, co Foundry Local očekává.
+CLI vyžaduje kompatibilní adresář obsahující `genai_config.json` a související prostředky modelu.
 
 ---
 
-### Cvičení 6: Přidání modelu do mezipaměti Foundry Local
+### Cvičení 6: Registrace modelu v CLI
 
-Řekněte Foundry Local, kde najde váš zkompilovaný model, přidáním adresáře do jeho mezipaměti:
-
-```bash
-foundry cache cd models/qwen3
-```
-
-Ověřte, že se model objeví v mezipaměti:
+Zaregistrujte zkompilovanou složku pod jedinečným ID modelu. Registrace odkazuje na existující soubory; nekopíruje je do mezipaměti:
 
 ```bash
-foundry cache ls
+foundry model register models/qwen3 qwen3-workshop:1 --task chat-completion --device cpu
 ```
 
-Měli byste vidět svůj vlastní model mezi již uloženými modely v mezipaměti (například `phi-3.5-mini` nebo `phi-4-mini`).
+Prohlédněte si zaregistrovaný model:
+
+```bash
+foundry model info qwen3-workshop:1
+```
+
+Během používání registrace ponechte zkompilovaný adresář na místě. `foundry cache cd` mění adresář mezipaměti; neregistruje model.
 
 ---
 
 ### Cvičení 7: Spuštění vlastního modelu pomocí CLI
 
-Spusťte interaktivní chatovací relaci s vaším nově zkompilovaným modelem (alias `qwen3-0.6b` pochází z pole `Name`, které jste nastavili v `inference_model.json`):
+Spusťte interaktivní chatovací relaci s ID zaregistrovaného modelu:
 
 ```bash
-foundry model run qwen3-0.6b --verbose
+foundry run qwen3-workshop:1 --verbose
 ```
 
-Přepínač `--verbose` zobrazí další diagnostické informace, což je užitečné při prvním testování vlastního modelu. Pokud se model načte úspěšně, uvidíte interaktivní výzvu. Vyzkoušejte několik zpráv:
+Příznak `--verbose` zobrazuje další diagnostické informace, které jsou užitečné při prvním testování vlastního modelu. Pokud se model úspěšně načte, zobrazí se interaktivní výzva. Zkuste odeslat několik zpráv:
 
 ```
 You: What is the capital of France?
@@ -362,47 +320,47 @@ You: Write a short poem about the ocean.
 You: Explain quantum computing in simple terms.
 ```
 
-Napište `exit` nebo stiskněte `Ctrl+C` pro ukončení relace.
+Zadejte `exit` nebo stisknutím `Ctrl+C` ukončíte relaci.
 
-> **Řešení problémů:** Pokud se model nepodaří načíst, zkontrolujte následující:
-> - Soubor `genai_config.json` byl vygenerován modelem builderem.
-> - Soubor `inference_model.json` existuje a je platný JSON.
-> - ONNX modelové soubory jsou ve správném adresáři.
-> - Máte dostatek dostupné paměti RAM (Qwen3-0.6B int4 potřebuje přibližně 1 GB).
-> - Qwen3 je model pro rozumování, který produkuje značky `<think>`. Pokud vidíte odpovědi začínající `<think>...</think>`, je to normální chování. Šablona promptu v `inference_model.json` může být upravena pro potlačení výstupu myšlení.
+> **Řešení problémů:** Pokud se model nenačte, zkontrolujte následující:
+> - Soubor `genai_config.json` vygeneroval nástroj pro sestavení modelu.
+> - Zkompilovaná složka se stále nachází v cestě předané nástroji `foundry model register`.
+> - Soubory modelu ONNX jsou ve správném adresáři.
+> - Máte dostatek dostupné paměti RAM pro model, běhové prostředí a vybraného poskytovatele provádění.
+> - Pokud model generuje `<think>...</think>` značky, zkontrolujte v dokumentaci ke konkrétnímu modelu a šabloně chatu, jaká nastavení přemýšlení podporuje.
 
 ---
 
-### Cvičení 8: Dotazování vlastního modelu přes REST API
+### Cvičení 8: Dotazování vlastního modelu prostřednictvím rozhraní REST API
 
-Pokud jste v cvičení 7 ukončili interaktivní relaci, model už nemusí být načten. Nejprve spusťte službu Foundry Local a načtěte model:
-
-```bash
-foundry service start
-foundry model load qwen3-0.6b
-```
-
-Zjistěte, na jakém portu služba běží:
+Pokud jste v cvičení 7 ukončili interaktivní relaci, model už nemusí být načtený. Nejdříve spusťte službu Foundry Local a načtěte model:
 
 ```bash
-foundry service status
+foundry server start
+foundry model load qwen3-workshop:1
 ```
 
-Následně odešlete požadavek (nahraďte `5273` skutečným portem, pokud se liší):
+Zjistěte, na kterém portu služba běží:
+
+```bash
+foundry server status
+```
+
+Poté odešlete požadavek ((nahraďte `5273` skutečným číslem portu, pokud se liší)):
 
 ```bash
 curl -X POST http://localhost:5273/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -d '{"model": "qwen3-0.6b", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
+  -d '{"model": "qwen3-workshop:1", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
 ```
 
-> **Poznámka pro Windows:** Příkaz `curl` výše používá syntaxi bash. Na Windows použijte místo toho PowerShell cmdlet `Invoke-RestMethod` níže.
+> **Poznámka pro Windows:** Výše uvedený příkaz `curl` používá syntaxi bash. Ve Windows místo něj použijte rutinu PowerShellu `Invoke-RestMethod` uvedenou níže.
 
 **PowerShell:**
 
 ```powershell
 $body = @{
-    model = "qwen3-0.6b"
+    model = "qwen3-workshop:1"
     messages = @(
         @{ role = "user"; content = "What are three interesting facts about honeybees?" }
     )
@@ -420,7 +378,9 @@ Invoke-RestMethod -Uri "http://localhost:5273/v1/chat/completions" `
 
 ### Cvičení 9: Použití vlastního modelu s OpenAI SDK
 
-K vlastnímu modelu se můžete připojit pomocí stejného kódu OpenAI SDK, který jste používali pro vestavěné modely (viz [Část 3](part3-sdk-and-apis.md)). Jediný rozdíl je v názvu modelu.
+K vlastnímu modelu se můžete připojit přesně stejným kódem OpenAI SDK, jaký jste použili pro vestavěné modely (viz [část 3](part3-sdk-and-apis.md)). Jediným rozdílem je název modelu.
+
+V každém příkladu nahraďte `5273` portem uvedeným příkazem `foundry server status` v cvičení 8. Během odesílání požadavku nechte službu spuštěnou a zaregistrovaný model načtený.
 
 <details>
 <summary><b>Python</b></summary>
@@ -432,11 +392,11 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="http://localhost:5273/v1",
-    api_key="foundry-local",  # Foundry Local neověřuje API klíče
+    api_key="foundry-local",  # Foundry Local does not validate API keys
 )
 
 response = client.chat.completions.create(
-    model="qwen3-0.6b",
+    model="qwen3-workshop:1",
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "Explain how bees make honey, in three sentences."},
@@ -458,11 +418,11 @@ import OpenAI from "openai";
 
 const client = new OpenAI({
   baseURL: "http://localhost:5273/v1",
-  apiKey: "foundry-local", // Foundry Local neověřuje API klíče
+  apiKey: "foundry-local", // Foundry Local does not validate API keys
 });
 
 const response = await client.chat.completions.create({
-  model: "qwen3-0.6b",
+  model: "qwen3-workshop:1",
   messages: [
     { role: "system", content: "You are a helpful assistant." },
     { role: "user", content: "Explain how bees make honey, in three sentences." },
@@ -482,15 +442,17 @@ console.log(response.choices[0].message.content);
 ```csharp
 using OpenAI;
 using OpenAI.Chat;
+using System.ClientModel;
 
-var client = new ChatClient(
-    model: "qwen3-0.6b",
+var client = new OpenAIClient(
+    new ApiKeyCredential("foundry-local"),
     new OpenAIClientOptions
     {
         Endpoint = new Uri("http://localhost:5273/v1"),
     });
+var chatClient = client.GetChatClient("qwen3-workshop:1");
 
-var response = await client.CompleteChatAsync(
+var response = await chatClient.CompleteChatAsync(
     new ChatMessage[]
     {
         new SystemChatMessage("You are a helpful assistant."),
@@ -507,281 +469,86 @@ Console.WriteLine(response.Value.Content[0].Text);
 
 </details>
 
-> **Klíčové:** Protože Foundry Local vystavuje API kompatibilní s OpenAI, jakýkoliv kód pracující s vestavěnými modely funguje také s vašimi vlastními modely. Stačí změnit parametr `model`.
+> **Důležité:** Kompatibilní zaregistrované modely používají stejné místní API. Jednotlivé modely mohou podporovat různé funkce a parametry požadavků.
 
 ---
 
-### Cvičení 10: Testování vlastního modelu s Foundry Local SDK
+### Cvičení 10: Testování vlastního modelu pomocí Foundry Local SDK
 
-V předchozích laborkách jste používali Foundry Local SDK k spuštění služby, nalezení koncového bodu a automatické správě modelů. Stejný postup můžete následovat i s vaším vlastně zkompilovaným modelem. SDK spravuje spuštění služby a objevování koncových bodů, takže ve vašem kódu nemusíte zadávat `localhost:5273` pevně.
+Registrace prostřednictvím CLI a katalog modelů spravovaný sadou SDK představují dva odlišné způsoby vyhledání vlastního modelu. Chcete-li prozkoumat odvozování spravované sadou SDK, použijte příklady pro Python, JavaScript nebo C# v [aktuální příručce ke kompilaci](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models#run-the-compiled-model).
 
-> **Poznámka:** Ujistěte se, že máte nainstalovaný Foundry Local SDK před spuštěním těchto příkladů:
-> - **Python:** `pip install foundry-local openai`
-> - **JavaScript:** `npm install foundry-local-sdk openai`
-> - **C#:** Přidejte NuGet balíčky `Microsoft.AI.Foundry.Local` a `OpenAI`
->
-> Uložte každý skript **do kořenového adresáře úložiště** (stejný adresář jako složka `models/`).
-
-<details>
-<summary><b>Python</b></summary>
-
-```python
-"""Test a custom-compiled model using the Foundry Local SDK."""
-
-import sys
-from foundry_local import FoundryLocalManager
-from openai import OpenAI
-
-model_alias = "qwen3-0.6b"
-
-# Krok 1: Spusťte službu Foundry Local a načtěte vlastní model
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Krok 2: Zkontrolujte cache pro vlastní model
-cached = manager.list_cached_models()
-print(f"Cached models: {[m.id for m in cached]}")
-
-# Krok 3: Načtěte model do paměti
-print(f"Loading model: {model_alias}...")
-manager.load_model(model_alias)
-
-# Krok 4: Vytvořte klienta OpenAI pomocí SDK objeveného koncového bodu
-client = OpenAI(
-    base_url=manager.endpoint,
-    api_key=manager.api_key,
-)
-
-# Krok 5: Odešlete požadavek na streamované dokončení chatu
-print("\n--- Model Response ---")
-stream = client.chat.completions.create(
-    model=model_alias,
-    messages=[
-        {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": "Explain how bees make honey, in three sentences."},
-    ],
-    temperature=0.7,
-    max_tokens=200,
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-Spusťte:
-
-```bash
-python foundry_sdk_custom_model.py
-```
-
-</details>
-
-<details>
-<summary><b>JavaScript</b></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const modelAlias = "qwen3-0.6b";
-
-// Krok 1: Spusťte službu Foundry Local
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "CustomModelDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Krok 2: Získejte vlastní model z katalogu
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-console.log(`Model: ${model.alias} (cached: ${model.isCached})`);
-
-// Krok 3: Načtěte model do paměti
-console.log(`Loading model: ${modelAlias}...`);
-await model.load();
-console.log("Loaded model:", model.id);
-
-// Krok 4: Vytvořte klienta OpenAI pomocí SDK zjištěného koncového bodu
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-// Krok 5: Odeslat žádost o dokončení chatu streamováním
-console.log("\n--- Model Response ---");
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [
-    { role: "system", content: "You are a helpful assistant." },
-    { role: "user", content: "Explain how bees make honey, in three sentences." },
-  ],
-  temperature: 0.7,
-  max_tokens: 200,
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-Spusťte:
-
-```bash
-node foundry_sdk_custom_model.mjs
-```
-
-</details>
-
-<details>
-<summary><b>C#</b></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
-
-var modelAlias = "qwen3-0.6b";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "CustomModelDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the custom model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(modelAlias, default);
-
-// Step 3: Download if needed and load the model into memory
-Console.WriteLine($"Loading model: {modelAlias}...");
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-
-// Step 4: Create an OpenAI client
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls.First()),
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Step 5: Stream a chat completion response
-Console.WriteLine("\n--- Model Response ---");
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a helpful assistant."),
-        new UserChatMessage("Explain how bees make honey, in three sentences."),
-    },
-    new ChatCompletionOptions
-    {
-        Temperature = 0.7f,
-        MaxOutputTokenCount = 200,
-    });
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-</details>
-
-> **Klíčové:** Foundry Local SDK dynamicky objevuje koncový bod, takže nikde nemusíte zadávat číslo portu napevno. Toto je doporučený způsob pro produkční použití. Váš vlastní zkompilovaný model funguje stejně jako vestavěné modely z katalogu přes SDK.
+Nastavte adresář mezipaměti modelů sady SDK na **nadřazený adresář** adresáře se zkompilovaným modelem, vyberte model `qwen3-workshop:1` z modelů v mezipaměti a po použití jej uvolněte. Příklady v příručce používají jiný název a cestu k modelu, proto je v tomto cvičení upravte. Vyhledávání v mezipaměti sady SDK a konverze Qwen3 nebyly pro tento workshop znovu ověřeny od začátku do konce.
 
 ---
 
 ## Výběr modelu ke kompilaci
 
-Qwen3-0.6B je v tomto cvičení použito jako referenční příklad, protože je malý, rychle se kompiluje a je volně dostupný pod licencí Apache 2.0. Nicméně můžete zkompilovat mnoho dalších modelů. Zde jsou některé tipy:
+Model Qwen3-0.6B slouží v tomto praktickém cvičení jako referenční příklad, protože je malý, rychle se kompiluje a je volně dostupný pod licencí Apache 2.0. Zkompilovat ale můžete i mnoho dalších modelů. Zde je několik návrhů:
 
-| Model | ID Hugging Face | Parametry | Licence | Poznámky |
-|-------|-----------------|-----------|---------|----------|
-| Qwen3-0.6B | `Qwen/Qwen3-0.6B` | 0.6B | Apache 2.0 | Velmi malý, rychlá kompilace, vhodný k testování |
-| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1.7B | Apache 2.0 | Lepší kvalita, stále rychlá kompilace |
-| Qwen3-4B | `Qwen/Qwen3-4B` | 4B | Apache 2.0 | Silná kvalita, vyžaduje více RAM |
-| Llama 3.2 1B Instruct | `meta-llama/Llama-3.2-1B-Instruct` | 1B | Llama 3.2 | Vyžaduje přijetí licence na Hugging Face |
+| Model | ID na Hugging Face | Počet parametrů | Licence | Poznámky |
+|-------|-----------------|------------|---------|-------|
+| Qwen3-0.6B | `Qwen/Qwen3-0.6B` | 0,6B | Apache 2.0 | Velmi malý model, rychlá kompilace, vhodný k testování |
+| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1,7B | Apache 2.0 | Vyšší kvalita, stále rychlá kompilace |
+| Qwen3-4B | `Qwen/Qwen3-4B` | 4B | Apache 2.0 | Vysoká kvalita, vyžaduje více paměti RAM |
+| Llama 3.2 1B Instruct | `meta-llama/Llama-3.2-1B-Instruct` | 1B | Llama 3.2 | Na Hugging Face je nutné přijmout licenční podmínky |
 | Mistral 7B Instruct | `mistralai/Mistral-7B-Instruct-v0.3` | 7B | Apache 2.0 | Vysoká kvalita, větší stahování a delší kompilace |
-| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3.8B | MIT | Již v katalogu Foundry Local (užitečné pro srovnání) |
+| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3,8B | MIT | Již je v katalogu Foundry Local (užitečný pro srovnání) |
 
-> **Připomenutí licence:** Vždy si před použitím zkontrolujte licenci modelu na Hugging Face. Některé modely (například Llama) vyžadují přijetí licenční smlouvy a autentizaci pomocí `huggingface-cli login` před stažením.
+> **Připomenutí ohledně licence:** Před použitím modelu si vždy ověřte jeho licenci na Hugging Face. U některých modelů (například Llama) musíte přijmout licenční smlouvu a ověřit se pomocí `huggingface-cli login` ještě před stažením.
 
 ---
 
 ## Koncepty: Kdy používat vlastní modely
 
-| Situace | Proč si model zkompilovat? |
-|---------|----------------------------|
-| **Model, který potřebujete, není v katalogu** | Katalog Foundry Local je řízený. Pokud požadovaný model není uveden, zkompilujte si ho sami. |
-| **Modely s doladěním na konkrétní doménu** | Pokud jste model doladili na specifická data, musíte si zkompilovat vlastní váhy. |
-| **Specifické požadavky na kvantizaci** | Možná chcete přesnost nebo strategii kvantizace odlišnou od výchozí v katalogu. |
-| **Novější verze modelů** | Když je nový model zveřejněn na Hugging Face, možná ještě není v katalogu Foundry Local. Kompilace vám zajistí okamžitý přístup. |
-| **Výzkum a experimentování** | Vyzkoušet různé architektury, velikosti nebo konfigurace modelů lokálně před nasazením do produkce. |
+| Scénář | Proč kompilovat vlastní model? |
+|----------|----------------------|
+| **Potřebný model není v katalogu** | Katalog Foundry Local je sestavován výběrově. Pokud požadovaný model není uvedený, zkompilujte si ho sami. |
+| **Doladěné modely** | Pokud jste model doladili na datech specifických pro danou oblast, musíte zkompilovat vlastní váhy. |
+| **Specifické požadavky na kvantizaci** | Možná budete chtít použít přesnost nebo strategii kvantizace, která se liší od výchozího nastavení katalogu. |
+| **Novější verze modelů** | Když je na Hugging Face vydán nový model, nemusí být ještě v katalogu Foundry Local. Vlastní kompilace vám k němu zajistí okamžitý přístup. |
+| **Výzkum a experimentování** | Místní zkoušení různých architektur, velikostí nebo konfigurací modelů před rozhodnutím o jejich nasazení v produkci. |
 
 ---
 
 ## Shrnutí
 
-V tomto cvičení jste se naučili:
+V tomto praktickém cvičení jste se naučili:
 
-| Krok | Co jste udělali |
-|-------|----------------|
-| 1 | Nainstalovali ONNX Runtime GenAI model builder |
-| 2 | Zkompilovali `Qwen/Qwen3-0.6B` z Hugging Face do optimalizovaného ONNX modelu |
-| 3 | Vytvořili konfigurační soubor šablony chatu `inference_model.json` |
-| 4 | Přidali zkompilovaný model do mezipaměti Foundry Local |
-| 5 | Spustili interaktivní chat s vlastním modelem přes CLI |
-| 6 | Dotazovali model přes REST API kompatibilní s OpenAI |
-| 7 | Připojili se z Pythonu, JavaScriptu a C# pomocí OpenAI SDK |
-| 8 | Testovali vlastní model end-to-end s Foundry Local SDK |
+| Krok | Provedená činnost |
+|------|-------------|
+| 1 | Nainstalovali jste nástroj ONNX Runtime GenAI model builder |
+| 2 | Zkompilovali jste `Qwen/Qwen3-0.6B` z Hugging Face do optimalizovaného modelu ONNX |
+| 3 | Vytvořili jste metadata modelu pro vyhledávání v mezipaměti sady SDK |
+| 4 | Zaregistrovali jste zkompilovaný model pomocí CLI |
+| 5 | Spustili jste interaktivní chat s vlastním modelem prostřednictvím CLI |
+| 6 | Dotazovali jste se modelu prostřednictvím rozhraní REST API kompatibilního s OpenAI |
+| 7 | Připojili jste se z prostředí Python, JavaScript a C# pomocí OpenAI SDK |
+| 8 | Prozkoumali jste aktuální příklady sady SDK pro vlastní modely |
 
-Hlavní myšlenkou je, že **jakýkoliv model založený na transformerech může běžet přes Foundry Local**, jakmile je zkompilován do formátu ONNX. API kompatibilní s OpenAI znamená, že veškerý váš stávající aplikační kód pracuje bez změn; stačí jen vyměnit název modelu.
+Kompatibilní modely vyžadují podporovanou architekturu, prostředky ONNX Runtime GenAI a vhodnou konfiguraci. Rozhraní API kompatibilní s OpenAI umožňuje klientům používat zaregistrovaný model prostřednictvím místní služby.
 
 ---
 
 ## Klíčové poznatky
 
 | Koncept | Podrobnosti |
-|---------|-------------|
-| ONNX Runtime GenAI Model Builder | Převádí modely z Hugging Face do formátu ONNX s kvantizací v jediném příkazu |
-| ONNX formát | Foundry Local vyžaduje ONNX modely s konfigurací ONNX Runtime GenAI |
-| Šablony chatu | Soubor `inference_model.json` říká Foundry Local, jak formátovat prompt pro daný model |
-| Cílové hardware | Kompilace pro CPU, NVIDIA GPU (CUDA), DirectML (Windows GPU) nebo WebGPU dle vašeho hardwaru |
-| Kvantizace | Nižší přesnost (int4) snižuje velikost a zvyšuje rychlost na úkor přesnosti; fp16 zachovává vysokou kvalitu na GPU |
-| Kompatibilita API | Vlastní modely používají stejné API kompatibilní s OpenAI jako vestavěné modely |
-| Foundry Local SDK | SDK automaticky zvládá spuštění služby, objevování koncového bodu a načítání modelů, ať už z katalogu nebo vlastní |
+|---------|--------|
+| ONNX Runtime GenAI Model Builder | Převádí modely Hugging Face do formátu ONNX s kvantizací jediným příkazem |
+| Formát ONNX | Foundry Local vyžaduje modely ONNX s konfigurací ONNX Runtime GenAI |
+| Šablony chatu | Tokenizer a šablona modelu určují, jak formátovat výzvy |
+| Cílový hardware | Kompilujte pro procesor, grafický procesor NVIDIA (CUDA), DirectML (grafický procesor Windows)nebo WebGPU podle vašeho hardwaru |
+| Kvantizace | Nižší přesnost (int4) zmenšuje velikost a zvyšuje rychlost za cenu určité přesnosti; fp16 zachovává vysokou kvalitu na grafických procesorech |
+| Kompatibilita API | Vlastní modely používají stejné rozhraní API kompatibilní s OpenAI jako vestavěné modely |
+| Foundry Local SDK | Nakonfigurujte mezipaměť nebo místní katalog sady SDK, aby bylo možné vyhledat vlastní model |
 
 ---
 
-## Další zdroje
+## Další informace
 
 | Zdroj | Odkaz |
-|-------|-------|
+|----------|------|
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
-| Foundry Local průvodce vlastními modely | [Compile Models for Foundry Local](https://github.com/microsoft/Foundry-Local/blob/main/docs/how-to/compile-models-for-foundry-local.md) |
+| Průvodce vlastními modely Foundry Local | [Kompilace modelů pro Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) |
 | Rodina modelů Qwen3 | [huggingface.co/Qwen](https://huggingface.co/Qwen) |
 | Dokumentace Olive | [microsoft.github.io/Olive](https://microsoft.github.io/Olive) |
 
@@ -789,6 +556,13 @@ Hlavní myšlenkou je, že **jakýkoliv model založený na transformerech můž
 
 ## Další kroky
 
-Pokračujte na [Část 11: Volání nástrojů s lokálními modely](part11-tool-calling.md), kde se naučíte, jak povolit vašim lokálním modelům volat externí funkce.
+Pokračujte na [část 11: Volání nástrojů pomocí místních modelů](part11-tool-calling.md) a zjistěte, jak místním modelům umožnit volat externí funkce.
 
 [← Část 9: Přepis hlasu pomocí Whisper](part9-whisper-voice-transcription.md) | [Část 11: Volání nástrojů →](part11-tool-calling.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Prohlášení o omezení odpovědnosti**:
+Tento dokument byl přeložen pomocí AI překladatelské služby [Co-op Translator](https://github.com/Azure/co-op-translator). Přestože usilujeme o co největší přesnost, mějte prosím na paměti, že automatizované překlady mohou obsahovat chyby nebo nepřesnosti. Originální dokument v jeho mateřském jazyce by měl být považován za autoritativní zdroj. Pro kritické informace se doporučuje profesionální lidský překlad. Nejsme odpovědní za jakékoli nedorozumění nebo nesprávné interpretace vzniklé použitím tohoto překladu.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

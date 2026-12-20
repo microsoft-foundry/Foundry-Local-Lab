@@ -1,80 +1,72 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Del 11: Klicanje orodij z lokalnimi modeli
+# 11. del: Klicanje orodij z lokalnimi modeli
 
-> **Cilj:** Omogočiti vašemu lokalnemu modelu klicanje zunanjih funkcij (orodij), da lahko pridobi podatke v realnem času, izvede izračune ali komunicira z API-ji — vse to varno na vaši napravi.
+> **Cilj:** Omogočite lokalnemu modelu klicanje zunanjih funkcij (orodij) da lahko pridobiva podatke v realnem času, izvaja izračune ali komunicira z API-ji — vse to zasebno v vaši napravi.
 
 ## Kaj je klicanje orodij?
 
-Klicanje orodij (imenovano tudi **klicanje funkcij**) omogoča jezikovnemu modelu, da zahteva izvajanje funkcij, ki jih definirate. Namesto da bi model ugibal odgovor, prepozna, kdaj bi orodje pomagalo, in vrne strukturirano zahtevo, da vaša koda izvede funkcijo. Vaša aplikacija izvrši funkcijo, pošlje rezultat nazaj, model pa to informacijo vključi v končni odgovor.
+Klicanje orodij (znano tudi kot **klicanje funkcij**) omogoča jezikovnemu modelu, da zahteva izvedbo funkcij, ki jih določite. Namesto da ugiba odgovor, model prepozna, kdaj bi mu orodje koristilo, in vrne strukturirano zahtevo, ki jo izvede vaša koda. Aplikacija zažene funkcijo, pošlje rezultat nazaj, model pa te informacije upošteva v končnem odgovoru.
 
-![Tool-calling flow](../../../images/tool-calling-flow.svg)
+![Potek klicanja orodij](../../../images/tool-calling-flow.svg)
 
-Ta vzorec je ključen za gradnjo agentov, ki lahko:
+Ta vzorec je bistven za izdelavo agentov, ki lahko:
 
-- **Preiskujejo žive podatke** (vreme, cene delnic, poizvedbe v bazi)
-- **Izvedejo natančne izračune** (matematika, pretvorba enot)
-- **Izvedejo dejanja** (pošiljanje elektronskih sporočil, ustvarjanje zahtevkov, posodabljanje zapisov)
+- **Pridobivajo aktualne podatke** (vreme, cene delnic, poizvedbe v podatkovnih zbirkah)
+- **Izvajajo natančne izračune** (matematika, pretvarjanje enot)
+- **Izvajajo dejanja** (pošiljajo e-pošto, ustvarjajo zahtevke, posodabljajo zapise)
 - **Dostopajo do zasebnih sistemov** (notranji API-ji, datotečni sistemi)
 
 ---
 
 ## Kako deluje klicanje orodij
 
-Proces klicanja orodij ima štiri faze:
+Potek klicanja orodij ima štiri faze:
 
 | Faza | Kaj se zgodi |
-|------|--------------|
-| **1. Določanje orodij** | Opisujete razpoložljive funkcije z uporabo JSON Sheme — ime, opis in parametri |
-| **2. Odločitev modela** | Model prejme vaše sporočilo in definicije orodij. Če orodje pomaga, vrne odgovor `tool_calls` namesto besedilnega odgovora |
-| **3. Izvajanje lokalno** | Vaša koda pregleda klic orodja, izvede funkcijo in zbere rezultat |
-| **4. Končni odgovor** | Pošljete rezultat orodja nazaj modelu, ki ustvari svoj končni odgovor |
+|-------|-------------|
+| **1. Določite orodja** | Razpoložljive funkcije opišete z uporabo JSON Schema — ime, opis in parametri |
+| **2. Model se odloči** | Model prejme vaše sporočilo in definicije orodij. Če bi mu orodje koristilo, vrne `tool_calls` odziv namesto besedilnega odgovora |
+| **3. Izvedite lokalno** | Vaša koda razčleni klic orodja, zažene funkcijo in zbere rezultat |
+| **4. Končni odgovor** | Rezultat orodja pošljete nazaj modelu, ki oblikuje končni odgovor |
 
-> **Ključna točka:** Model nikoli ne izvrši kode. Samo *zahteva*, da se orodje pokliče. Vaša aplikacija odloča, ali bo zahtevo izpolnila — s tem imate poln nadzor.
+> **Ključna točka:** Model nikoli ne izvede kode. Samo *zahteva* klic orodja. Vaša aplikacija se odloči, ali bo zahtevo upoštevala — tako ohranite popoln nadzor.
 
 ---
 
 ## Kateri modeli podpirajo klicanje orodij?
 
-Ne podpira vsak model klicanja orodij. V trenutnem katalogu Foundry Local imajo naslednji modeli možnost klicanja orodij:
+Vsi modeli ne podpirajo klicanja orodij. Katalog vključuje modele, kot sta `qwen2.5-0.5b`, `qwen3-0.6b` in `phi-4-mini` ki oglašujeta to zmožnost. Razpoložljivost, zmožnosti in velikosti prenosov se lahko razlikujejo glede na različico in se spreminjajo ob posodobitvah kataloga.
 
-| Model | Velikost | Klicanje orodij |
-|-------|----------|:---------------:|
-| qwen2.5-0.5b | 822 MB | ✅ |
-| qwen2.5-1.5b | 1.8 GB | ✅ |
-| qwen2.5-7b | 6.3 GB | ✅ |
-| qwen2.5-14b | 11.3 GB | ✅ |
-| qwen2.5-coder-0.5b | 822 MB | ✅ |
-| qwen2.5-coder-1.5b | 1.8 GB | ✅ |
-| qwen2.5-coder-7b | 6.3 GB | ✅ |
-| qwen2.5-coder-14b | 11.3 GB | ✅ |
-| phi-4-mini | 4.6 GB | ✅ |
-| phi-3.5-mini | 2.6 GB | ❌ |
-| phi-4 | 10.4 GB | ❌ |
+Preverite model, ki ga nameravate uporabiti:
 
-> **Namig:** Za ta laboratorij uporabljamo **qwen2.5-0.5b** — je majhen (822 MB prenos), hiter in ima zanesljivo podporo klicanja orodij.
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+Poiščite `supportsToolCalling` in pred zagonom primera preverite izbrano različico. V tej laboratorijski vaji uporabljamo `qwen2.5-0.5b`; tudi podprt model lahko sproži nepričakovan klic orodja ali pa se odloči, da ga ne bo uporabil.
 
 ---
 
 ## Cilji učenja
 
-Do konca tega laboratorija boste znali:
+Ob koncu te vaje boste znali:
 
-- Razložiti vzorec klicanja orodij in zakaj je pomemben za AI agente
-- Določiti sheme orodij z uporabo OpenAI formata klicanja funkcij
-- Obvladovati večkratni tok pogovora pri klicanju orodij
-- Izvajati klice orodij lokalno in vračati rezultate modelu
-- Izbrati pravilen model za scenarije klicanja orodij
+- Razložiti vzorec klicanja orodij in njegov pomen za agente umetne inteligence
+- Določiti sheme orodij v obliki za klicanje funkcij OpenAI
+- Upravljati večkrožni potek pogovora s klicanjem orodij
+- Lokalno izvesti klice orodij in vrniti rezultate modelu
+- Izbrati ustrezen model za primere uporabe klicanja orodij
 
 ---
 
-## Zahteve
+## Predpogoji
 
 | Zahteva | Podrobnosti |
-|---------|-------------|
-| **Foundry Local CLI** | Nameščen in na vaši `PATH` ([Del 1](part1-getting-started.md)) |
-| **Foundry Local SDK** | Python, JavaScript ali C# SDK nameščen ([Del 2](part2-foundry-local-sdk.md)) |
-| **Model, ki podpira klicanje orodij** | qwen2.5-0.5b (samodejno se bo prenesel) |
+|-------------|---------|
+| **CLI Foundry Local** | Nameščen in v vašem `PATH` ([1. del](part1-getting-started.md)) |
+| **SDK Foundry Local** | Python, JavaScript ali C# nameščen SDK ([2. del](part2-foundry-local-sdk.md)) |
+| **Model za klicanje orodij** | qwen2.5-0.5b (bo samodejno prenesen) |
 
 ---
 
@@ -82,30 +74,30 @@ Do konca tega laboratorija boste znali:
 
 ### Vaja 1 — Razumevanje poteka klicanja orodij
 
-Pred pisanjem kode si oglejte diagram zaporedja:
+Preden napišete kodo, preučite ta diagram zaporedja:
 
-![Tool-calling sequence diagram](../../../images/tool-calling-sequence.svg)
+![Diagram zaporedja klicanja orodij](../../../images/tool-calling-sequence.svg)
 
-**Ključne opazke:**
+**Ključna opažanja:**
 
-1. Orodja vnaprej definirate kot JSON Schema objekte
+1. Orodja vnaprej določite kot objekte JSON Schema
 2. Odgovor modela vsebuje `tool_calls` namesto običajne vsebine
-3. Vsak klic orodja ima edinstven `id`, na katerega se morate sklicevati pri vračanju rezultatov
-4. Model vidi vsa prejšnja sporočila *plus* rezultate orodij pri generiranju končnega odgovora
-5. Več klicev orodij se lahko zgodi v enem samem odgovoru
+3. Vsak klic orodja ima enoličen `id` na katerega se morate sklicevati pri vračanju rezultatov
+4. Model vidi vsa prejšnja sporočila *ter* rezultate orodij pri ustvarjanju končnega odgovora
+5. V enem odgovoru se lahko pojavi več klicev orodij
 
-> **Diskusija:** Zakaj model vrača klice orodij namesto neposrednega izvajanja funkcij? Katere varnostne prednosti to prinaša?
+> **Razprava:** Zakaj model vrne klice orodij, namesto da bi funkcije izvedel neposredno? Katere varnostne prednosti to prinaša?
 
 ---
 
 ### Vaja 2 — Določanje shem orodij
 
-Orodja definiramo z uporabo standardnega OpenAI formata za klicanje funkcij. Vsako orodje zahteva:
+Orodja so določena v standardni obliki za klicanje funkcij OpenAI. Vsako orodje potrebuje:
 
 - **`type`**: Vedno `"function"`
 - **`function.name`**: Opisno ime funkcije (npr. `get_weather`)
-- **`function.description`**: Jasna razlaga — model to uporablja za odločitev, kdaj poklicati orodje
-- **`function.parameters`**: JSON Schema objekt, ki opisuje pričakovane argumente
+- **`function.description`**: Jasen opis — model ga uporabi pri odločitvi, kdaj naj pokliče orodje
+- **`function.parameters`**: Objekt JSON Schema, ki opisuje pričakovane argumente
 
 ```json
 {
@@ -127,21 +119,23 @@ Orodja definiramo z uporabo standardnega OpenAI formata za klicanje funkcij. Vsa
 }
 ```
 
-> **Dobri nasveti za opise orodij:**
-> - Bodite specifični: "Pridobi trenutno vreme za določen kraj" je boljše kot "Pridobi vreme"
-> - Jasno opišite parametre: model prebere te opise za pravilen vnos vrednosti
-> - Oznaka obveznih in neobveznih parametrov — pomaga modelu odločiti, kaj vprašati
+> **Dobre prakse za opise orodij:**
+> - Bodite natančni: »Pridobi trenutno vreme za določeno mesto« je bolje kot »Pridobi vreme«
+> - Jasno opišite parametre: model na podlagi teh opisov izbere ustrezne vrednosti
+> - Označite obvezne in neobvezne parametre — to modelu pomaga pri odločitvi, kaj naj vpraša
 
 ---
 
-### Vaja 3 — Zaženite primere klicanja orodij
+### Vaja 3 — Zagon primerov klicanja orodij
 
-Vsak vzorec v jeziku definira dve orodji (`get_weather` in `get_population`), pošlje vprašanje, ki sproži uporabo orodja, to lokalno izvede in rezultat pošlje nazaj za končni odgovor.
+Vsak jezikovni primer določa dve orodji (`get_weather` in `get_population`), pošlje vprašanje, ki lahko sproži uporabo orodja, lokalno izvede vsa zahtevana orodja in pošlje rezultat nazaj za končni odgovor.
+
+Vzorčna orodja vrnejo **simulirane podatke**: vreme je določeno v kodi, vrednosti prebivalstva pa prihajajo iz majhne iskalne tabele. Primeri se ne povežejo z vremensko storitvijo in ne pridobivajo aktualnih informacij. Model se lahko tudi odloči, da orodja ne bo uporabil, vrne prazen odgovor ali poda netočen končni odgovor, zato njegov odgovor primerjajte s prikazanim rezultatom orodja. Zahteva za funkcijo, izpisana kot običajno besedilo, ni strukturiran klic orodja in je primeri ne izvedejo.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Zahteve:**
+**Predpogoji:**
 ```bash
 cd python
 python -m venv venv
@@ -154,27 +148,30 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**Zaženi:**
+**Zagon:**
 ```bash
 python foundry-local-tool-calling.py
 ```
 
+> **Odpravljanje težav:** V sistemu Windows, če preusmerjeni izhod sproži napako `UnicodeEncodeError`, zaženite `$env:PYTHONIOENCODING = "utf-8"` v PowerShellu, preden zaženete primer.
+
 **Pričakovani izhod:**
 ```
-Starting Foundry Local service...
+Initializing Foundry Local...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({'city': 'London'})
+  Tool result: {"city": "London", "temperature": "18\u00b0C", "condition": "Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Pregled kode** (`python/foundry-local-tool-calling.py`):
+**Razlaga kode** (`python/foundry-local-tool-calling.py`):
 
 ```python
-# Orodja definirajte kot seznam shem funkcij
+# Define tools as a list of function schemas
 tools = [
     {
         "type": "function",
@@ -192,7 +189,7 @@ tools = [
     }
 ]
 
-# Pošljite z orodji — model lahko namesto vsebine vrne klice orodij
+# Send with tools — the model may return tool_calls instead of content
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -200,9 +197,9 @@ response = client.chat.completions.create(
     tool_choice="auto",
 )
 
-# Preverite, ali model želi poklicati orodje
+# Check if the model wants to call a tool
 if response.choices[0].message.tool_calls:
-    # Izvedite orodje in pošljite rezultat nazaj
+    # Execute the tool and send the result back
     ...
 ```
 
@@ -211,13 +208,13 @@ if response.choices[0].message.tool_calls:
 <details>
 <summary><strong>🟨 JavaScript (Node.js)</strong></summary>
 
-**Zahteve:**
+**Predpogoji:**
 ```bash
 cd javascript
 npm install
 ```
 
-**Zaženi:**
+**Zagon:**
 ```bash
 node foundry-local-tool-calling.mjs
 ```
@@ -229,42 +226,39 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Pregled kode** (`javascript/foundry-local-tool-calling.mjs`):
+**Razlaga kode** (`javascript/foundry-local-tool-calling.mjs`):
 
-Ta primer uporablja nativni Foundry Local SDK `ChatClient` namesto OpenAI SDK, kar prikazuje priročnost metode `createChatClient()`:
+SDK Foundry Local naloži model in zažene lokalno storitev. Primer posreduje `model.id` kot `modelId` pomožni funkciji, ki uporabi SDK OpenAI za pošiljanje sporočil in definicij orodij:
 
 ```javascript
-// Pridobite ChatClient neposredno iz modela objekta
-const chatClient = model.createChatClient();
-
-// Pošljite z orodji — ChatClient obravnava format združljiv z OpenAI
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// Preverite klice orodij
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // Izvedite orodja in pošljite rezultate nazaj
-    ...
-}
 ```
+
+Preostanek primera preveri `assistantMessage.tool_calls`, zažene vsako zahtevano lokalno funkcijo in pošlje rezultate nazaj modelu. Izhod se razlikuje glede na model in zagon; končni odgovor preverite glede na rezultat orodja.
 
 </details>
 
 <details>
 <summary><strong>🟦 C# (.NET)</strong></summary>
 
-**Zahteve:**
+**Predpogoji:**
 ```bash
 cd csharp
 dotnet restore
 ```
 
-**Zaženi:**
+**Zagon:**
 ```bash
 dotnet run toolcall
 ```
@@ -277,14 +271,15 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18\u00B0C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Pregled kode** (`csharp/ToolCalling.cs`):
+**Razlaga kode** (`csharp/ToolCalling.cs`):
 
-C# uporablja pomočnika `ChatTool.CreateFunctionTool` za definicijo orodij:
+C# uporablja pomožno funkcijo `ChatTool.CreateFunctionTool` za določanje orodij:
 
 ```csharp
 ChatTool getWeatherTool = ChatTool.CreateFunctionTool(
@@ -315,11 +310,11 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 
 ---
 
-### Vaja 4 — Potek pogovora pri klicanju orodij
+### Vaja 4 — Potek pogovora s klicanjem orodij
 
-Razumevanje strukture sporočil je ključno. Tukaj je celoten potek, ki prikazuje polje `messages` v vsaki fazi:
+Razumevanje strukture sporočil je ključnega pomena. Tukaj je celoten potek, ki prikazuje polje `messages` na vsaki stopnji:
 
-**Faza 1 — Začetna zahteva:**
+**1. stopnja — Začetna zahteva:**
 ```json
 [
   {"role": "system", "content": "You are a helpful assistant. Use the provided tools."},
@@ -327,7 +322,7 @@ Razumevanje strukture sporočil je ključno. Tukaj je celoten potek, ki prikazuj
 ]
 ```
 
-**Faza 2 — Model odgovori z `tool_calls` (namesto vsebine):**
+**2. stopnja — Model odgovori s tool_calls (ne z vsebino):**
 ```json
 {
   "role": "assistant",
@@ -344,7 +339,7 @@ Razumevanje strukture sporočil je ključno. Tukaj je celoten potek, ki prikazuj
 }
 ```
 
-**Faza 3 — Dodate sporočilo asistenta IN rezultat orodja:**
+**3. stopnja — Dodate sporočilo pomočnika IN rezultat orodja:**
 ```json
 [
   {"role": "system", "content": "..."},
@@ -358,18 +353,18 @@ Razumevanje strukture sporočil je ključno. Tukaj je celoten potek, ki prikazuj
 ]
 ```
 
-**Faza 4 — Model ustvari končni odgovor z uporabo rezultata orodja.**
+**4. stopnja — Model na podlagi rezultata orodja oblikuje končni odgovor.**
 
-> **Pomembno:** `tool_call_id` v sporočilu orodja mora ustrezati `id` iz klica orodja. Tako model povezuje rezultate z zahtevami.
+> **Pomembno:** Vrednost `tool_call_id` v sporočilu orodja se mora ujemati z vrednostjo `id` iz klica orodja. Tako model poveže rezultate z zahtevami.
 
 ---
 
 ### Vaja 5 — Več klicev orodij
 
-Model lahko v enem odgovoru zahteva več klicev orodij. Poskusite spremeniti uporabnikovo sporočilo, da sprožite več klicev:
+Model lahko v enem odgovoru zahteva več klicev orodij. Poskusite spremeniti uporabniško sporočilo tako, da sproži več klicev:
 
 ```python
-# V Pythonu — spremeni uporabniško sporočilo:
+# In Python — change the user message:
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Use the provided tools to answer questions."},
     {"role": "user", "content": "What is the weather and population of London?"},
@@ -377,22 +372,22 @@ messages = [
 ```
 
 ```javascript
-// V JavaScript-u — spremenite uporabniško sporočilo:
+// In JavaScript — change the user message:
 const messages = [
   { role: "system", content: "You are a helpful assistant. Use the provided tools to answer questions." },
   { role: "user", content: "What is the weather and population of London?" },
 ];
 ```
 
-Model naj vrne dva `tool_calls` — enega za `get_weather` in enega za `get_population`. Vaša koda to že podpira, ker prehaja skozi vse klice orodij.
+Model lahko vrne dva `tool_calls` — enega za `get_weather` in enega za `get_population`. Primer obravnava več klicev tako, da jih obdela v zanki, vendar se model lahko odloči za manj klicev ali odgovori neposredno.
 
-> **Preizkusite:** Spremenite uporabnikovo sporočilo in znova zaženite vzorec. Ali model kliče obe orodji?
+> **Poskusite:** Spremenite uporabniško sporočilo in znova zaženite primer. Ali model pokliče obe orodji?
 
 ---
 
 ### Vaja 6 — Dodajte svoje orodje
 
-Razširite enega od vzorcev z novim orodjem. Na primer dodajte orodje `get_time`:
+Razširite enega od primerov z novim orodjem. Dodajte na primer orodje za `get_time` orodje:
 
 1. Določite shemo orodja:
 ```json
@@ -415,67 +410,46 @@ Razširite enega od vzorcev z novim orodjem. Na primer dodajte orodje `get_time`
 }
 ```
 
-2. Dodajte izvršilno logiko:
+2. Dodajte logiko za izvedbo:
 ```python
 # Python
 def execute_tool(name, arguments):
     if name == "get_time":
         city = arguments.get("city", "Unknown")
-        # V pravi aplikaciji uporabite knjižnico za časovni pas
+        # In a real app, use a timezone library
         return json.dumps({"city": city, "time": "14:30 GMT"})
-    # ... obstoječa orodja ...
+    # ... existing tools ...
 ```
 
-3. Dodajte orodje v polje `tools` in testirajte z vprašanjem: "Koliko je ura v Tokiu?"
+3. Dodajte orodje v polje `tools` in preizkusite z vprašanjem: »Koliko je ura v Tokiu?«
 
-> **Izziv:** Dodajte orodje, ki izvede izračun, na primer `convert_temperature`, ki pretvarja med Celzijem in Fahrenheiti. Preizkusite z vprašanjem: "Pretvori 100°F v Celzija."
+> **Izziv:** Dodajte orodje za izračun, na primer orodje `convert_temperature` za pretvarjanje med Celzijevo in Fahrenheitovo lestvico. Preizkusite ga z vprašanjem: »Pretvori 100 °F v Celzijeve stopinje.«
 
 ---
 
-### Vaja 7 — Klicanje orodij z SDK ChatClient (JavaScript)
+### Vaja 7 — Primerjava lokalnih odjemalcev za klicanje orodij
 
-JavaScript primer že uporablja nativni SDK `ChatClient` namesto OpenAI SDK. Gre za priročno funkcijo, ki odstrani potrebo po ročni konstrukciji OpenAI klienta:
+Primeri za Python in JavaScript uporabljajo SDK OpenAI z lokalno končno točko REST v Foundry Local. SDK Foundry Local ponuja tudi izvorni API za seje, ki ne zahteva odjemalca HTTP.
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// ChatClient je ustvarjen neposredno iz modelnega objekta
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// completeChat kot drugi parameter sprejme orodja
-const response = await chatClient.completeChat(messages, tools);
-```
-
-Primerjajte s pristopom v Pythonu, ki eksplicitno uporablja OpenAI SDK:
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-Oba vzorca sta pravilna. `ChatClient` je bolj priročen; OpenAI SDK omogoča dostop do celotnega nabora OpenAI parametrov.
-
-> **Preizkusite:** Spremenite JavaScript primer, da uporablja OpenAI SDK namesto `ChatClient`. Potrebovali boste `import OpenAI from "openai"` in konstrukcijo klienta z endpointom iz `manager.urls[0]`.
+Primerjajte zanko za zahteve in rezultate orodij v vzorcu z zgledom za JavaScript v razdelku [Uporaba klicanja orodij s Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local). V obeh pristopih vaša aplikacija obdela zahtevano funkcijo in vrne njen rezultat modelu.
 
 ---
 
-### Vaja 8 — Razumevanje `tool_choice`
+### Vaja 8 — Razumevanje tool_choice
 
-Parameter `tool_choice` nadzira, ali model *mora* uporabiti orodje ali ima prosto izbiro:
+Parameter `tool_choice` določa, kako naj model uporablja orodja:
 
-| Vrednost | Vedenje |
-|----------|---------|
-| `"auto"` | Model sam odloči, ali bo poklical orodje (privzeto) |
+| Vrednost | Delovanje |
+|-------|-----------|
+| `"auto"` | Model se odloči, ali bo poklical orodje (privzeto) |
 | `"none"` | Model ne bo poklical nobenega orodja, tudi če so na voljo |
-| `"required"` | Model mora poklicati vsaj eno orodje |
-| `{"type": "function", "function": {"name": "get_weather"}}` | Model mora poklicati določeno orodje |
+| `"required"` | Zahtevaj vsaj en klic orodja (po najboljših močeh) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | Zahtevaj klic imenovanega orodja (po najboljših močeh) |
 
-Preizkusite vsako možnost v Python vzorcu:
+Preizkusite vsako možnost v primeru za Python:
 
 ```python
-# Prisilite model, da pokliče get_weather
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -484,42 +458,42 @@ response = client.chat.completions.create(
 )
 ```
 
-> **Opomba:** Vse možnosti `tool_choice` morda niso podprte pri vsakem modelu. Če model ne podpira `"required"`, lahko nastavitve ignorira in se vede kot `"auto"`.
+> **Opomba:** Podpora se razlikuje glede na model. Možnosti `"required"` in imenovane funkcije se izvajata po najboljših močeh, zato pred obdelavo vedno preverite, ali odgovor vsebuje klice orodij.
 
 ---
 
-## Pogoste pasti
+## Pogoste težave
 
 | Težava | Rešitev |
-|---------|---------|
-| Model nikoli ne kliče orodij | Preverite, da uporabljate model, ki podpira klicanje orodij (npr. qwen2.5-0.5b). Oglejte si tabelo zgoraj. |
-| Neskladje `tool_call_id` | Vedno uporabite `id` iz odgovora klica orodja, ne trdo kodirane vrednosti |
-| Model vrne neveljaven JSON v `arguments` | Manjši modeli občasno proizvedejo neveljaven JSON. Zavijte `JSON.parse()` v try/catch blok |
-| Model kliče orodje, ki ne obstaja | Dodajte privzeti upravljalnik v vašo funkcijo `execute_tool` |
-| Neskončna zanka klicanja orodij | Nastavite maksimalno število krogov (npr. 5), da preprečite zanke brez konca |
+|---------|----------|
+| Model nikoli ne pokliče orodij | Preverite, ali model podpira klicanje orodij, in poskusite poziv, ki zahteva eno od določenih orodij. |
+| `tool_call_id` neujemanje | Vedno uporabite vrednost `id` iz odgovora s klicem orodja, ne pa vnaprej določene vrednosti |
+| Model vrne nepravilno oblikovan JSON v `arguments` | Manjši modeli občasno ustvarijo neveljaven JSON. Zaščitite `JSON.parse()` v bloku try//catch |
+| Model pokliče neobstoječe orodje | V funkcijo `execute_tool` dodajte privzeti obravnavalnik |
+| Neskončna zanka klicanja orodij | Nastavite največje število krogov (npr. 5) da preprečite neskončno izvajanje |
 
 ---
 
 ## Ključne ugotovitve
 
-1. **Klicanje orodij** omogoča modelom, da zahtevajo izvajanje funkcij namesto ugibanja odgovorov  
-2. Model **nikoli ne izvrši kode**; vaša aplikacija odloča, kaj se izvaja  
-3. Orodja so definirana kot **JSON Schema** objekti, ki sledijo OpenAI formatu klicanja funkcij  
-4. Pogovor uporablja **večkratni vzorec**: uporabnik, nato asistent (tool_calls), potem orodje (rezultati), nato asistent (končni odgovor)  
-5. Vedno uporabljajte **model, ki podpira klicanje orodij** (Qwen 2.5, Phi-4-mini)  
-6. SDK funkcija `createChatClient()` ponuja priročen način za klice orodij brez gradnje lastnega OpenAI klienta
+1. **Klicanje orodij** omogoča modelom, da zahtevajo izvedbo funkcij, namesto da bi ugibali odgovore
+2. Model **nikoli ne izvede kode**; vaša aplikacija se odloči, kaj se bo izvedlo
+3. Orodja so določena kot objekti **JSON Schema** v skladu z obliko za klicanje funkcij OpenAI
+4. Pogovor sledi **večkrožnemu vzorcu**: uporabnik, nato pomočnik (tool_calls), nato orodje (rezultati), nato končni odgovor (pomočnika)
+5. Vedno preverite, ali izbrani **model in različica podpirata klicanje orodij**.
+6. Za pošiljanje zahtev za klicanje orodij uporabite lokalno končno točko, združljivo z OpenAI, ali izvorni API za seje v SDK-ju
 
 ---
 
-Nadaljujte na [Del 12: Gradnja spletnega vmesnika za Zava Creative Writer](part12-zava-ui.md) in dodajte brskalniški vmesnik večagentnemu procesu z realnočasnim pretakanjem.
+Nadaljujte na [12. del: Izdelava spletnega uporabniškega vmesnika za Zava Creative Writer](part12-zava-ui.md) in dodajte spletnemu večagentskemu cevovodu uporabniški vmesnik z neposrednim pretakanjem.
 
 ---
 
-[← Del 10: Lastni modeli](part10-custom-models.md) | [Del 12: Zava Writer UI →](part12-zava-ui.md)
+[← 10. del: Modeli po meri](part10-custom-models.md) | [12. del: Uporabniški vmesnik Zava Writer →](part12-zava-ui.md)
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
 **Omejitev odgovornosti**:
-Ta dokument je bil preveden z uporabo AI prevajalske storitve [Co-op Translator](https://github.com/Azure/co-op-translator). Čeprav si prizadevamo za natančnost, vas prosimo, da upoštevate, da avtomatski prevodi lahko vsebujejo napake ali netočnosti. Izvirni dokument v maternem jeziku velja za avtoritativni vir. Za kritične informacije priporočamo strokovni človeški prevod. Za morebitna nesporazume ali napačne razlage, ki izhajajo iz uporabe tega prevoda, ne odgovarjamo.
+Ta dokument je bil preveden z uporabo AI prevajalske storitve [Co-op Translator](https://github.com/Azure/co-op-translator). Čeprav si prizadevamo za natančnost, vas prosimo, da upoštevate, da avtomatizirani prevodi lahko vsebujejo napake ali netočnosti. Izvirni dokument v njegovem izvirnem jeziku je treba obravnavati kot avtoritativni vir. Za kritične informacije je priporočljiv strokovni človeški prevod. Ne odgovarjamo za morebitna nesporazume ali napačne interpretacije, ki izhajajo iz uporabe tega prevoda.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

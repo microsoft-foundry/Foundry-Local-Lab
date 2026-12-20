@@ -1,58 +1,58 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Del 8: Evalueringstyrt utvikling med Foundry Local
+# Del 8: Evalueringsstyrt utvikling med Foundry Local
 
-> **Mål:** Bygg et evalueringsrammeverk som systematisk tester og gir poeng til AI-agentene dine, ved å bruke samme lokale modell som både agenten under test og dommeren, slik at du kan iterere på promptene med selvtillit før levering.
+> **Mål:** Bygg et evalueringsrammeverk som systematisk tester og poengsetter KI-agentene dine, ved å bruke den samme lokale modellen både som agenten som testes, og som dommer. Da kan du iterere på instruksjoner med trygghet før lansering.
 
-## Hvorfor evalueringstyrt utvikling?
+## Hvorfor evalueringsstyrt utvikling?
 
-Når du bygger AI-agenter, er "det ser omtrent riktig ut" ikke godt nok. **Evalueringstyrt utvikling** behandler agentutdata som kode: du skriver tester først, måler kvalitet, og sender kun ut når poengene når en terskel.
+Når du bygger KI-agenter, er «det ser omtrent riktig ut» ikke godt nok. **evalueringsstyrt utvikling** behandler agentresultater som kode: Du skriver tester først, måler kvaliteten og sender bare ut når resultatene når en terskel.
 
-I Zava Creative Writer (Del 7) fungerer **Editor-agenten** allerede som en lettvekts evaluator; den bestemmer AKSEPTER eller REVIDER. Dette laboratoriet formaliserer det mønsteret til et repeterbart evalueringsrammeverk du kan bruke på enhver agent eller pipeline.
+I Zava Creative Writer (del 7), **Editor-agenten** fungerer allerede som en enkel evaluator; den avgjør ACCEPT eller REVISE. Denne laben formaliserer mønsteret til et repeterbart evalueringsrammeverk som du kan bruke på enhver agent eller pipeline.
 
 | Problem | Løsning |
 |---------|----------|
-| Prompt-endringer bryter kvalitet stille | **Golden dataset** fanger regresjoner |
-| "Fungerer på ett eksempel"-skjevhet | **Flere testtilfeller** avslører grensetilfeller |
-| Subjektiv kvalitetsvurdering | **Regelbasert + LLM-som-dommer-poeng** gir tall |
-| Ingen måte å sammenligne promptvarianter | **Eval-kjøringer side om side** med aggregerte poeng |
+| Endringer i instruksjoner svekker kvaliteten i det stille | **Et fasitdatasett** avdekker tilbakefall |
+| «Fungerer på ett eksempel»-skjevhet | **Flere testtilfeller** avdekker randtilfeller |
+| Subjektiv kvalitetsvurdering | **Regelbasert poengsetting + LLM som dommer** gir tallfestede resultater |
+| Ingen måte å sammenligne instruksjonsvarianter på | **Sammenlignende evalueringskjøringer** med samlede poengsummer |
 
 ---
 
-## Nøkkelkonsepter
+## Nøkkelbegreper
 
-### 1. Golden Datasets
+### 1. Fasitdatasett
 
-Et **golden dataset** er et kuratert sett av testtilfeller med kjente forventede utdata. Hvert testtilfelle inneholder:
+Et **fasitdatasett** er et kuratert sett med testtilfeller og kjente forventede resultater. Hvert testtilfelle inneholder:
 
-- **Input**: Prompten eller spørsmålet du sender til agenten
-- **Forventet utdata**: Hva et korrekt eller høy-kvalitets svar bør inneholde (nøkkelord, struktur, fakta)
-- **Kategori**: Gruppert for rapportering (f.eks. "faktuell nøyaktighet", "tone", "fullstendighet")
+- **Inndata**: Instruksjonen eller spørsmålet som skal sendes til agenten
+- **Forventet resultat**: Hva et korrekt svar eller svar av høy kvalitet bør inneholde (nøkkelord, struktur, fakta)
+- **Kategori**: Gruppering for rapportering (f.eks. «faktisk nøyaktighet», «tone», «fullstendighet»)
 
-### 2. Regelbaserte sjekker
+### 2. Regelbaserte kontroller
 
-Raske, deterministiske sjekker som ikke krever en LLM:
+Raske, deterministiske kontroller som ikke krever en LLM:
 
-| Sjekk | Hva den tester |
+| Kontroll | Hva den tester |
 |-------|--------------|
-| **Lengdegrenser** | Svar er ikke for kort (lat) eller for langt (slentrende) |
-| **Nødvendige nøkkelord** | Svar nevner forventede termer eller enheter |
-| **Formatvalidering** | JSON kan parses, Markdown-overskrifter er tilstede |
-| **Forbudt innhold** | Ingen hallusinerte merkenavn, ingen konkurrentreferanser |
+| **Lengdegrenser** | Svaret er ikke for kort (overfladisk) eller for langt (omstendelig) |
+| **Påkrevde nøkkelord** | Svaret nevner forventede termer eller entiteter |
+| **Formatvalidering** | JSON kan analyseres, Markdown-overskrifter er til stede |
+| **Forbudt innhold** | Ingen hallusinerte merkenavn, ingen omtale av konkurrenter |
 
-### 3. LLM-som-dommer
+### 3. LLM som dommer
 
-Bruk **samme lokale modell** til å vurdere sine egne utdata (eller utdata fra en annen promptvariant). Dommeren mottar:
+Bruk den **samme lokale modellen** til å vurdere sine egne resultater (eller resultater fra en annen instruksjonsvariant). Dommeren får følgende:
 
 - Det opprinnelige spørsmålet
 - Agentens svar
 - Vurderingskriterier
 
-Og returnerer en strukturert poengsum. Dette speiler Editor-mønsteret fra Del 7, men brukes systematisk på tvers av et testsett.
+Og returnerer en strukturert poengsum. Dette gjenspeiler Editor-mønsteret fra del 7, men anvendt systematisk på en hel testpakke.
 
-### 4. Evalueringsdrevet iterasjonsløkke
+### 4. Evalueringsdrevet itereringssløyfe
 
-![Eval-driven iteration loop](../../../images/eval-loop-flowchart.svg)
+![Evalueringsdrevet itereringssløyfe](../../../images/eval-loop-flowchart.svg)
 
 ---
 
@@ -60,17 +60,18 @@ Og returnerer en strukturert poengsum. Dette speiler Editor-mønsteret fra Del 7
 
 | Krav | Detaljer |
 |-------------|---------|
-| **Foundry Local CLI** | Installert med modell lastet ned |
-| **Språkruntime** | **Python 3.9+** og/eller **Node.js 18+** og/eller **.NET 9+ SDK** |
-| **Fullført** | [Del 5: Enkeltagenter](part5-single-agents.md) og [Del 6: Multi-Agent Workflows](part6-multi-agent-workflows.md) |
+| **Foundry Local SDK** | Eksemplene bruker SDK-et direkte; det er valgfritt å installere Foundry Local CLI. De laster ned modellen `phi-3.5-mini` hvis den ikke allerede er hurtigbufret, så sørg for internettilgang og nok diskplass første gang du kjører dem. |
+| **Plattformstøtte** | Windows 11, versjon 24H2 (bygg 26100) eller nyere; SDK-et støtter også macOS og Linux på støttede arkitekturer. Se [referansen for Foundry Local SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) for plattformdetaljer. |
+| **Språkkjøretid** | Bruk kjøretiden for sporet du har valgt: **Python 3.11–3.14**, **Node.js 22 eller nyere**, eller **.NET 10 SDK**. |
+| **Fullført** | [Del 5: Enkeltagenter](part5-single-agents.md) og [Del 6: Arbeidsflyter med flere agenter](part6-multi-agent-workflows.md) |
 
 ---
 
-## Laboratorieøvelser
+## Labøvelser
 
-### Øvelse 1 - Kjør evalueringsrammeverket
+### Øvelse 1 – Kjør evalueringsrammeverket
 
-Workshopen inkluderer et komplett evaluerings-eksempel som tester en Foundry Local-agent mot et golden dataset med Zava DIY-relaterte spørsmål.
+Workshopen inneholder et komplett evalueringseksempel som tester en Foundry Local-agent mot et fasitdatasett med spørsmål om Zava DIY.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
@@ -94,12 +95,12 @@ python foundry-local-eval.py
 ```
 
 **Hva skjer:**
-1. Kobler til Foundry Local og laster modellen
-2. Definerer et golden dataset med 5 testtilfeller (Zava produktspørsmål)
-3. Kjører to promptvarianter mot hvert testtilfelle
-4. Gir poeng for hvert svar med **regelbaserte sjekker** (lengde, nøkkelord, format)
-5. Gir poeng for hvert svar med **LLM-som-dommer** (samme modell vurderer kvalitet 1-5)
-6. Skriver ut et scorekort som sammenligner begge promptvariantene
+1. Kobler til Foundry Local og laster inn modellen
+2. Definerer et fasitdatasett med 5 testtilfeller (spørsmål om Zava-produkter)
+3. Kjører to instruksjonsvarianter mot hvert testtilfelle
+4. Poengsetter hvert svar med **regelbaserte kontroller** (lengde, nøkkelord, format)
+5. Poengsetter hvert svar med **LLM som dommer** (den samme modellen vurderer kvaliteten fra 1 til 5)
+6. Skriver ut en poengoversikt som sammenligner de to instruksjonsvariantene
 
 </details>
 
@@ -117,7 +118,7 @@ npm install
 node foundry-local-eval.mjs
 ```
 
-**Samme evalueringspipeline:** golden dataset, doble promptkjøringer, regelbasert + LLM-poeng, scorekort.
+**Samme evalueringspipeline:** fasitdatasett, to instruksjonskjøringer, regelbasert poengsetting + LLM-poengsetting, poengoversikt.
 
 </details>
 
@@ -135,15 +136,15 @@ dotnet restore
 dotnet run eval
 ```
 
-**Samme evalueringspipeline:** golden dataset, doble promptkjøringer, regelbasert + LLM-poeng, scorekort.
+**Samme evalueringspipeline:** fasitdatasett, to instruksjonskjøringer, regelbasert poengsetting + LLM-poengsetting, poengoversikt.
 
 </details>
 
 ---
 
-### Øvelse 2 - Forstå golden dataset
+### Øvelse 2 – Forstå fasitdatasettet
 
-Undersøk testtilfellene definert i evaluerings-eksempelet. Hvert testtilfelle har:
+Undersøk testtilfellene som er definert i evalueringseksempelet. Hvert testtilfelle har:
 
 ```
 {
@@ -153,18 +154,18 @@ Undersøk testtilfellene definert i evaluerings-eksempelet. Hvert testtilfelle h
 }
 ```
 
-**Spørsmål å vurdere:**
-1. Hvorfor er de forventede verdiene **nøkkelord** fremfor fullstendige setninger?
+**Spørsmål til refleksjon:**
+1. Hvorfor er de forventede verdiene **nøkkelord** i stedet for hele setninger?
 2. Hvor mange testtilfeller trenger du for en pålitelig evaluering?
 3. Hvilke kategorier ville du lagt til for din egen applikasjon?
 
 ---
 
-### Øvelse 3 - Forstå regelbasert vs LLM-som-dommer-poengsetting
+### Øvelse 3 – Forstå regelbasert poengsetting kontra LLM som dommer
 
 Evalueringsrammeverket bruker **to poengsettingslag**:
 
-#### Regelbaserte sjekker (raske, deterministiske)
+#### Regelbaserte kontroller (raske, deterministiske)
 
 ```
 ✓ Length: 50-500 words       → 1 point
@@ -174,9 +175,9 @@ Evalueringsrammeverket bruker **to poengsettingslag**:
 Rule score: 0.58 / 1.0
 ```
 
-#### LLM-som-dommer (nyansert, kvalitativ)
+#### LLM som dommer (nyanserte, kvalitative)
 
-Samme lokale modell fungerer som dommer med en strukturert rubrikk:
+Den samme lokale modellen fungerer som dommer med en strukturert vurderingsrubrikk:
 
 ```
 Rate this response on a scale of 1-5:
@@ -191,23 +192,23 @@ Reasoning: The response correctly identifies all necessary tools
 and provides practical advice, but could include safety equipment.
 ```
 
-**Spørsmål å vurdere:**
-1. Når ville du stole på regelbaserte sjekker fremfor LLM-som-dommer?
-2. Kan en modell pålitelig vurdere sitt eget utdata? Hva er begrensningene?
-3. Hvordan sammenlignes dette med Editor-agent-mønsteret fra Del 7?
+**Spørsmål til refleksjon:**
+1. Når ville du stolt mer på regelbaserte kontroller enn på LLM som dommer?
+2. Kan en modell pålitelig vurdere sitt eget resultat? Hva er begrensningene?
+3. Hvordan sammenlignes dette med Editor-agentmønsteret fra del 7?
 
 ---
 
-### Øvelse 4 - Sammenlign promptvarianter
+### Øvelse 4 – Sammenlign instruksjonsvarianter
 
-Eksempelet kjører **to promptvarianter** mot de samme testtilfellene:
+Eksempelet kjører **to instruksjonsvarianter** mot de samme testtilfellene:
 
-| Variant | System-Prompt-stil |
+| Variant | Stil på systeminstruksjonen |
 |---------|-------------------|
-| **Baseline** | Generisk: "Du er en hjelpsom assistent" |
-| **Spesialisert** | Detaljert: "Du er en Zava DIY-ekspert som anbefaler spesifikke produkter og gir trinnvis veiledning" |
+| **Grunnlinje** | Generisk: «Du er en hjelpsom assistent» |
+| **Spesialisert** | Detaljert: «Du er en Zava DIY-ekspert som anbefaler bestemte produkter og gir veiledning trinn for trinn» |
 
-Etter kjøring vil du se et scorekort som:
+Etter kjøringen ser du en poengoversikt som denne:
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
@@ -220,67 +221,76 @@ Etter kjøring vil du se et scorekort som:
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
+Disse tallene er kun illustrative og er ikke forventede resultater. Hvis dommeren returnerer et JSON-tall fra 1 til 5 i stedet for det forespurte objektet, registrerer eksemplene poengsummen uten begrunnelse. De flagger også et svar som ikke er JSON, men som inneholder én merket poengsum eller en poengsum på første linje. Andre ugyldige svar avbryter evalueringen i stedet for at det diktes opp en poengsum. En fullført kjøring garanterer ikke at en senere kjøring fullføres eller gir de samme poengsummene. Poengsummer er ikke bevis på faktisk nøyaktighet, så undersøk svarene og sammenlign dem med pålitelige kilder.
+
 **Øvelser:**
-1. Kjør evalueringen og noter poengene for hver variant
-2. Endre den spesialiserte prompten til å være enda mer spesifikk. Forbedres poengsummen?
-3. Legg til en tredje promptvariant og sammenlign alle tre.
-4. Prøv å endre modellalias (f.eks. `phi-4-mini` vs `phi-3.5-mini`) og sammenlign resultatene.
+1. Kjør evalueringen og noter poengsummene for hver variant
+2. Gjør den spesialiserte instruksjonen enda mer spesifikk. Blir poengsummen bedre?
+3. Legg til en tredje instruksjonsvariant og sammenlign alle tre.
+4. Prøv å endre modellaliaset (f.eks. `phi-4-mini` mot `phi-3.5-mini`) og sammenlign resultatene.
 
 ---
 
-### Øvelse 5 - Bruk evaluering på din egen agent
+### Øvelse 5 – Bruk evaluering på din egen agent
 
-Bruk evalueringsrammeverket som en mal for dine egne agenter:
+Bruk evalueringsrammeverket som mal for dine egne agenter:
 
-1. **Definer ditt golden dataset**: skriv 5 til 10 testtilfeller med forventede nøkkelord.
-2. **Skriv din systemprompt**: agentinstruksjonene du ønsker å teste.
-3. **Kjør evalueringen**: få baseline-poeng.
-4. **Iterer**: juster prompten, kjør på nytt, og sammenlign.
-5. **Sett en terskel**: f.eks. "ikke lever under 0.75 kombinert poeng".
+1. **Definer fasitdatasettet ditt**: skriv 5 til 10 testtilfeller med forventede nøkkelord.
+2. **Skriv systeminstruksjonen din**: agentinstruksjonene du vil teste.
+3. **Kjør evalueringen**: og få grunnlinjepoengsummer.
+4. **Iterer**: juster instruksjonen, kjør på nytt og sammenlign.
+5. **Sett en terskel**: f.eks. «ikke lanser hvis den samlede poengsummen er under 0,75».
 
 ---
 
-### Øvelse 6 - Kobling til Zava Editor-mønsteret
+### Øvelse 6 – Kobling til Zava Editor-mønsteret
 
-Se tilbake på Zava Creative Writer sin Editor-agent (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
+Se tilbake på Editor-agenten i Zava Creative Writer (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
 
 ```python
-# Redaktøren er en LLM-som-dommer i produksjon:
+# The editor is an LLM-as-judge in production:
 {"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}
 ```
 
-Dette er det **samme konseptet** som Del 8’s LLM-som-dommer, men innebygd i produksjonspipeline i stedet for i en offline testpakke. Begge mønstrene:
+Dette er **det samme konseptet** som LLM som dommer i del 8, men integrert i produksjonspipelinen i stedet for i en frakoblet testpakke. Begge mønstrene:
 
 - Bruker strukturert JSON-utdata fra modellen.
-- Benytter kvalitetskriterier definert i systemprompten.
-- Tar en godkjent/ikke godkjent beslutning.
+- Anvender kvalitetskriterier definert i systeminstruksjonen.
+- Tar en beslutning om/bestått eller ikke bestått.
 
-**Forskjellen:** Editor kjører i produksjon (på hver forespørsel). Evalueringsrammeverket kjører i utvikling (før levering).
+**Forskjellen:** Editor kjører i produksjon (på hver forespørsel). Evalueringsrammeverket kjører under utvikling (før lansering).
 
 ---
 
-## Viktige konklusjoner
+## Viktig lærdom
 
-| Konsept | Hovedpoeng |
+| Konsept | Viktig lærdom |
 |---------|----------|
-| **Golden datasets** | Kurater testtilfeller tidlig; de er regresjonstestene dine for AI |
-| **Regelbaserte sjekker** | Raske, deterministiske, og fanger åpenbare feil (lengde, nøkkelord, format) |
-| **LLM-som-dommer** | Nyansert kvalitetspoengsetting med samme lokale modell |
-| **Prompt-sammenligning** | Kjør flere varianter mot samme testsuite for å velge den beste |
-| **Fordel på enheten** | All evaluering kjøres lokalt: ingen API-kostnader, ingen takbegrensninger, ingen data ut av maskinen |
-| **Evaluer-før-levering** | Sett kvalitetsgrenser og styr utgivelser basert på evalueringspoeng |
+| **Fasitdatasett** | Kurer testtilfeller tidlig; de er regresjonstestene dine for KI |
+| **Regelbaserte kontroller** | Raske, deterministiske og fanger opp åpenbare feil (lengde, nøkkelord, format) |
+| **LLM som dommer** | Nyansert kvalitetspoengsetting med den samme lokale modellen |
+| **Sammenligning av instruksjoner** | Kjør flere varianter mot den samme testpakken for å velge den beste |
+| **Fordeler med lokal kjøring** | All evaluering kjøres lokalt: ingen API-kostnader, ingen hastighetsbegrensninger, ingen data forlater maskinen din |
+| **Evaluer før lansering** | Sett kvalitetsterskler og la evalueringspoengsummene avgjøre om utgivelser godkjennes |
 
 ---
 
 ## Neste steg
 
-- **Skaler opp**: Legg til flere testtilfeller og kategorier i ditt golden dataset.
-- **Automatiser**: Integrer evaluering i din CI/CD-pipeline.
-- **Avanserte dommere**: Bruk en større modell som dommer mens du tester utdata fra en mindre modell.
-- **Spor over tid**: Lagre evalueringsresultater for å sammenligne over prompt- og modellversjoner.
+- **Skaler opp**: Legg til flere testtilfeller og kategorier i fasitdatasettet ditt.
+- **Automatiser**: Integrer evaluering i CI-/og CD-pipelinen.
+- **Avanserte dommere**: Bruk en større modell som dommer mens du tester resultatene fra en mindre modell.
+- **Følg utviklingen over tid**: Lagre evalueringsresultater for å sammenligne ulike versjoner av instruksjoner og modeller.
 
 ---
 
 ## Neste lab
 
-Fortsett til [Del 9: Tale-til-tekst med Whisper](part9-whisper-voice-transcription.md) for å utforske tale-til-tekst lokalt ved bruk av Foundry Local SDK.
+Fortsett til [Del 9: Transkribering av tale med Whisper](part9-whisper-voice-transcription.md) for å utforske tale-til-tekst på enheten med Foundry Local SDK.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Ansvarsfraskrivelse**:
+Dette dokumentet er oversatt ved hjelp av AI-oversettelsestjenesten [Co-op Translator](https://github.com/Azure/co-op-translator). Selv om vi streber etter nøyaktighet, vær oppmerksom på at automatiske oversettelser kan inneholde feil eller unøyaktigheter. Det opprinnelige dokumentet på originalspråket skal betraktes som den autoritative kilden. For kritisk informasjon anbefales profesjonell menneskelig oversettelse. Vi er ikke ansvarlige for eventuelle misforståelser eller feiltolkninger som oppstår ved bruk av denne oversettelsen.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,80 +1,72 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Part 11: Tool Calling with Local Models
+# Part 11: Tool Calling wit Local Models
 
-> **Goal:** Make your local model fit to call outside functions (tools) so e fit find real-time data, do calculations, or interact with APIs — all dey run privately for your device.
+> **Goal:** Make your local model fit call external functions (tools) so e fit get real-time data, do calculations, or interact wit APIs — all dey run privately for your device.
 
 ## Wetin Be Tool Calling?
 
-Tool calling (wey dem dey call **function calling** too) na im dey allow language model request say make e run functions wey you define. No be to dey guess answer, the model dey sabi when tool go help and e go return structured request for your code make e execute. Your app go run the function, send result back, and model go use that info take finalize answer.
+Tool calling (wey dem dey also call **function calling**) dey allow language model request make dem run functions wey you define. Instead make e guess answer, the model dey recognise when tool go help and return structured request make your code run am. Your application go run the function, send the result back, and the model go use that information for im final response.
 
 ![Tool-calling flow](../../../images/tool-calling-flow.svg)
 
-Dis kind pattern na important for to build agents wey fit:
+This pattern na important part of building agents wey fit:
 
 - **Find live data** (weather, stock prices, database queries)
 - **Do correct calculations** (maths, unit conversions)
-- **Make actions** (send emails, create tickets, update records)
-- **Enter private systems** (internal APIs, file systems)
+- **Take action** (send emails, create tickets, update records)
+- **Access private systems** (internal APIs, file systems)
 
 ---
 
 ## How Tool Calling Dey Work
 
-The tool-calling flow get four steps:
+Tool-calling flow get four stages:
 
 | Stage | Wetin Dey Happen |
-|-------|-----------------|
-| **1. Define tools** | You go explain available functions dey use JSON Schema — name, description, and parameters |
-| **2. Model decides** | The model go receive your message plus the tool definitions. If tool fit help, e go return `tool_calls` response instead of text answer |
-| **3. Execute locally** | Your code go read the tool call, run the function, and gather the result |
-| **4. Final answer** | You send the tool result back to the model, wey go give final answer |
+|-------|-------------|
+| **1. Define tools** | You go describe available functions wit JSON Schema — name, description, and parameters |
+| **2. Model decide** | The model go receive your message plus the tool definitions. If tool go help, e go return `tool_calls` response instead of text answer |
+| **3. Run am locally** | Your code go parse the tool call, run the function, and collect the result |
+| **4. Final answer** | You go send the tool result back to the model, wey go produce im final response |
 
-> **Important point:** The model no dey run code. E just dey *request* make tool call happen. Your app na im dey decide if e go do am — dis one dey give you full control.
-
----
-
-## Which Models Fit Tool Calling?
-
-No be all model dey support tool calling. For current Foundry Local catalogue, these models get tool-calling power:
-
-| Model | Size | Tool Calling |
-|-------|------|:------------:|
-| qwen2.5-0.5b | 822 MB | ✅ |
-| qwen2.5-1.5b | 1.8 GB | ✅ |
-| qwen2.5-7b | 6.3 GB | ✅ |
-| qwen2.5-14b | 11.3 GB | ✅ |
-| qwen2.5-coder-0.5b | 822 MB | ✅ |
-| qwen2.5-coder-1.5b | 1.8 GB | ✅ |
-| qwen2.5-coder-7b | 6.3 GB | ✅ |
-| qwen2.5-coder-14b | 11.3 GB | ✅ |
-| phi-4-mini | 4.6 GB | ✅ |
-| phi-3.5-mini | 2.6 GB | ❌ |
-| phi-4 | 10.4 GB | ❌ |
-
-> **Tip:** For dis lab we go use **qwen2.5-0.5b** — e small (822 MB to download), sharp sharp, and e get better tool-calling support.
+> **Important point:** The model no dey run code. E only dey *request* make dem call tool. Na your application go decide whether to follow that request — this one make you get full control.
 
 ---
 
-## Wetin You Go Learn
+## Which Models Fit Use Tool Calling?
 
-After you finish dis lab, you go fit:
+No be every model dey support tool calling. The catalogue get models like `qwen2.5-0.5b`, `qwen3-0.6b` and `phi-4-mini` wey show say dem support this ability. Availability, capabilities and download sizes fit change by variant, and fit change as dem update the catalogue.
+
+Check the model wey you plan to use:
+
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+Look for `supportsToolCalling` and check the variant wey you select before you run example. This lab dey use `qwen2.5-0.5b`; even supported model fit make unexpected tool call or choose not to call any one.
+
+---
+
+## Wetín You Go Learn
+
+By the time you finish this lab, you go fit:
 
 - Explain tool-calling pattern and why e matter for AI agents
-- Define tool schemas dey use OpenAI function-calling format
-- Handle multi-turn tool-calling conversation flow
-- Run tool calls locally and send results back to the model
-- Choose correct model for tool-calling cases
+- Define tool schemas wit OpenAI function-calling format
+- Handle the multi-turn tool-calling conversation flow
+- Run tool calls locally and return results to the model
+- Choose the correct model for tool-calling situations
 
 ---
 
-## Wetin You Need Before You Start
+## Wetin You Need First
 
 | Requirement | Details |
 |-------------|---------|
-| **Foundry Local CLI** | Installed and dey your `PATH` ([Part 1](part1-getting-started.md)) |
-| **Foundry Local SDK** | Python, JavaScript, or C# SDK installed ([Part 2](part2-foundry-local-sdk.md)) |
-| **One tool-calling model** | qwen2.5-0.5b (e go download automatically) |
+| **Foundry Local CLI** | Don install am and e dey for your `PATH` ([Part 1](part1-getting-started.md)) |
+| **Foundry Local SDK** | Python, JavaScript, or C# SDK don install ([Part 2](part2-foundry-local-sdk.md)) |
+| **Tool-calling model** | qwen2.5-0.5b (go download am automatically) |
 
 ---
 
@@ -82,30 +74,30 @@ After you finish dis lab, you go fit:
 
 ### Exercise 1 — Understand Tool-Calling Flow
 
-Before you start write code, check this sequence diagram:
+Before you write code, study this sequence diagram:
 
 ![Tool-calling sequence diagram](../../../images/tool-calling-sequence.svg)
 
-**Main things to note:**
+**Important things to notice:**
 
-1. You define tools before as JSON Schema objects
-2. The model response get `tool_calls` instead of normal content
-3. Each tool call get unique `id` wey you go use reference when you return results
+1. You go define the tools from the beginning as JSON Schema objects
+2. The model response go contain `tool_calls` instead of normal content
+3. Each tool call get unique `id` wey you must refer to when you dey return results
 4. The model go see all previous messages *plus* the tool results when e dey generate final answer
-5. E fit call many tools for one response
+5. Several tool calls fit happen for one response
 
-> **Discussion:** Why model dey return tool calls instead of to run functions one time? Wetin be security advantages wey e get?
+> **Discussion:** Why the model dey return tool calls instead make e run functions directly? Wetin security benefits this one get?
 
 ---
 
 ### Exercise 2 — Define Tool Schemas
 
-Tools dey defined by using the usual OpenAI function-calling format. Each tool need:
+Dem dey define tools wit the standard OpenAI function-calling format. Each tool need:
 
 - **`type`**: Always `"function"`
-- **`function.name`**: One descriptive function name (like `get_weather`)
-- **`function.description`**: Clear description — model go use am decide when to call tool
-- **`function.parameters`**: JSON Schema object wey describe expected arguments
+- **`function.name`**: Function name wey clear (for example `get_weather`)
+- **`function.description`**: Clear description — the model dey use am decide when e go call the tool
+- **`function.parameters`**: JSON Schema object wey dey describe the arguments wey dem expect
 
 ```json
 {
@@ -128,20 +120,22 @@ Tools dey defined by using the usual OpenAI function-calling format. Each tool n
 ```
 
 > **Best practices for tool descriptions:**
-> - Make e specific: "Get di current weather for given city" better pass "Get weather"
-> - Describe parameters clear clear: model dey read dis one to know correct values to enter
-> - Mark wetin mandatory and wetin optional — dis one dey help model decide wetin to ask
+> - Be specific: "Get the current weather for a given city" better pass "Get weather"
+> - Describe parameters clearly: the model dey read these descriptions to fill the correct values
+> - Mark required and optional parameters — this one dey help the model decide wetin e go ask for
 
 ---
 
 ### Exercise 3 — Run Tool-Calling Examples
 
-Each language example get two tools (`get_weather` and `get_population`), e send question wey trigger tool use, run tool locally, and send result back for final answer.
+Each language sample dey define two tools (`get_weather` and `get_population`), send question wey fit make dem use tool, run any tool wey dem request locally, and send the result back for final answer.
+
+The sample tools dey return **simulated data**: dem don hard-code the weather and population values come from small lookup table. Dem no dey contact weather service or get live information. Model fit also decide not to use tool, return empty response, or give wrong final answer, so compare im answer wit the tool result wey dem show. Function request wey dem print as normal text no be structured tool call, and the samples no dey run am.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Wetin you need:**
+**Wetin You Need First:**
 ```bash
 cd python
 python -m venv venv
@@ -159,19 +153,22 @@ pip install -r requirements.txt
 python foundry-local-tool-calling.py
 ```
 
-**Wetin you go see:**
+> **Troubleshooting:** For Windows, if redirected output raise `UnicodeEncodeError`, run `$env:PYTHONIOENCODING = "utf-8"` for PowerShell before you start the sample.
+
+**Wetin You Go Expect:**
 ```
-Starting Foundry Local service...
+Initializing Foundry Local...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({'city': 'London'})
+  Tool result: {"city": "London", "temperature": "18\u00b0C", "condition": "Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Code explanation** (`python/foundry-local-tool-calling.py`):
+**Code walkthrough** (`python/foundry-local-tool-calling.py`):
 
 ```python
 # Define tools as a list of function schemas
@@ -192,7 +189,7 @@ tools = [
     }
 ]
 
-# Send wit tools — di model fit return tool_calls instead of content
+# Send with tools — the model may return tool_calls instead of content
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -200,9 +197,9 @@ response = client.chat.completions.create(
     tool_choice="auto",
 )
 
-# Check if di model want call tool
+# Check if the model wants to call a tool
 if response.choices[0].message.tool_calls:
-    # Run di tool and send di result back
+    # Execute the tool and send the result back
     ...
 ```
 
@@ -211,7 +208,7 @@ if response.choices[0].message.tool_calls:
 <details>
 <summary><strong>🟨 JavaScript (Node.js)</strong></summary>
 
-**Wetin you need:**
+**Wetin You Need First:**
 ```bash
 cd javascript
 npm install
@@ -222,43 +219,40 @@ npm install
 node foundry-local-tool-calling.mjs
 ```
 
-**Wetin you go see:**
+**Wetin You Go Expect:**
 ```
 Starting Foundry Local service...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Code explanation** (`javascript/foundry-local-tool-calling.mjs`):
+**Code walkthrough** (`javascript/foundry-local-tool-calling.mjs`):
 
-Dis example dey use native Foundry Local SDK `ChatClient` instead of OpenAI SDK, dey show how `createChatClient()` method dey easy:
+The Foundry Local SDK dey load the model and start the local service. The sample dey pass `model.id` as `modelId` give helper, wey dey use OpenAI SDK send the messages and tool definitions:
 
 ```javascript
-// Comot ChatClient direct from di model object
-const chatClient = model.createChatClient();
-
-// Send wit tools — ChatClient dey handle di OpenAI-compatible format
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// Check for tool calls
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // Run tools and send back di results
-    ...
-}
 ```
+
+The rest of the sample dey check `assistantMessage.tool_calls`, run each local function wey dem request, and send the results back to the model. Output fit change by model and each run; check final answer against tool result.
 
 </details>
 
 <details>
 <summary><strong>🟦 C# (.NET)</strong></summary>
 
-**Wetin you need:**
+**Wetin You Need First:**
 ```bash
 cd csharp
 dotnet restore
@@ -269,7 +263,7 @@ dotnet restore
 dotnet run toolcall
 ```
 
-**Wetin you go see:**
+**Wetin You Go Expect:**
 ```
 Starting Foundry Local service...
 Loading model: qwen2.5-0.5b...
@@ -277,14 +271,15 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18\u00B0C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Code explanation** (`csharp/ToolCalling.cs`):
+**Code walkthrough** (`csharp/ToolCalling.cs`):
 
-C# dey use `ChatTool.CreateFunctionTool` helper to define tools:
+C# dey use the `ChatTool.CreateFunctionTool` helper to define tools:
 
 ```csharp
 ChatTool getWeatherTool = ChatTool.CreateFunctionTool(
@@ -317,9 +312,9 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 
 ### Exercise 4 — Tool-Calling Conversation Flow
 
-To sabi message structure na important. Here be full flow, wey show `messages` array for each step:
+E important make you understand the message structure. Na the complete flow be this, wey dey show the `messages` array for each stage:
 
-**Stage 1 — Initial request:**
+**Stage 1 — First request:**
 ```json
 [
   {"role": "system", "content": "You are a helpful assistant. Use the provided tools."},
@@ -327,7 +322,7 @@ To sabi message structure na important. Here be full flow, wey show `messages` a
 ]
 ```
 
-**Stage 2 — Model answer with tool_calls (no content):**
+**Stage 2 — Model respond wit tool_calls (no be content):**
 ```json
 {
   "role": "assistant",
@@ -344,7 +339,7 @@ To sabi message structure na important. Here be full flow, wey show `messages` a
 }
 ```
 
-**Stage 3 — You add assistant message PLUS tool result:**
+**Stage 3 — You add the assistant message AND tool result:**
 ```json
 [
   {"role": "system", "content": "..."},
@@ -358,18 +353,18 @@ To sabi message structure na important. Here be full flow, wey show `messages` a
 ]
 ```
 
-**Stage 4 — Model produce final answer from tool result.**
+**Stage 4 — Model produce final answer wit the tool result.**
 
-> **Important:** The `tool_call_id` for tool message must match `id` from tool call. Dis na how model connect results with requests.
+> **Important:** The `tool_call_id` wey dey inside the tool message must match the `id` from the tool call. Na so the model dey connect results wit requests.
 
 ---
 
-### Exercise 5 — Many Tool Calls
+### Exercise 5 — Several Tool Calls
 
-Model fit ask for many tool calls for one response. Try change user message to trigger many calls:
+Model fit request several tool calls for one response. Try change the user message to make several calls happen:
 
 ```python
-# For Python — change di user message:
+# In Python — change the user message:
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Use the provided tools to answer questions."},
     {"role": "user", "content": "What is the weather and population of London?"},
@@ -377,24 +372,24 @@ messages = [
 ```
 
 ```javascript
-// For JavaScript — change di user message:
+// In JavaScript — change the user message:
 const messages = [
   { role: "system", content: "You are a helpful assistant. Use the provided tools to answer questions." },
   { role: "user", content: "What is the weather and population of London?" },
 ];
 ```
 
-Model go return two `tool_calls` — one for `get_weather` and one for `get_population`. Your code don support dis one because e dey loop for all tool calls.
+The model fit return two `tool_calls` — one for `get_weather` and one for `get_population`. The sample dey handle several calls by looping through dem, but model fit choose fewer calls or answer straight.
 
-> **Try am:** Change user message and run the sample again. Model go call both tools?
+> **Try am:** Change the user message and run the sample again. Model call both tools?
 
 ---
 
 ### Exercise 6 — Add Your Own Tool
 
-Make sample get new tool. For example, add `get_time` tool:
+Add new tool to one of the samples. For example, add `get_time` tool:
 
-1. Define tool schema:
+1. Define the tool schema:
 ```json
 {
   "type": "function",
@@ -415,67 +410,46 @@ Make sample get new tool. For example, add `get_time` tool:
 }
 ```
 
-2. Add code wey go run am:
+2. Add the execution logic:
 ```python
 # Python
 def execute_tool(name, arguments):
     if name == "get_time":
         city = arguments.get("city", "Unknown")
-        # For real app, make you use timezone library
+        # In a real app, use a timezone library
         return json.dumps({"city": city, "time": "14:30 GMT"})
-    # ... tools wey dey already ...
+    # ... existing tools ...
 ```
 
-3. Add tool to `tools` array and test with: "What time is it in Tokyo?"
+3. Add the tool to the `tools` array and test wit: "What time is it in Tokyo?"
 
-> **Challenge:** Add tool wey do calculation like `convert_temperature` wey fit change Celsius to Fahrenheit or the other way. Test am with: "Convert 100°F to Celsius."
+> **Challenge:** Add tool wey dey do calculation, like `convert_temperature` wey dey convert Celsius to Fahrenheit and Fahrenheit to Celsius. Test am wit: "Convert 100°F to Celsius."
 
 ---
 
-### Exercise 7 — Tool Calling with SDK's ChatClient (JavaScript)
+### Exercise 7 — Compare local tool-calling clients
 
-The JavaScript example already dey use SDK native `ChatClient` instead OpenAI SDK. Na easier way wey no need you construct OpenAI client yourself:
+The Python and JavaScript samples dey use OpenAI SDK wit Foundry Local local REST endpoint. Foundry Local SDK get native session API too, wey no need HTTP client.
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// ChatClient dem create am straight from di model object
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// completeChat dey accept tools as di second parameter
-const response = await chatClient.completeChat(messages, tools);
-```
-
-Compare am with Python way wey use OpenAI SDK directly:
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-Both ways correct. `ChatClient` better for ease; OpenAI SDK dey give full access to all OpenAI parameters.
-
-> **Try am:** Change JavaScript sample to use OpenAI SDK, no `ChatClient`. You go need `import OpenAI from "openai"` and build client from `manager.urls[0]`.
+Compare the sample request and tool-result loop wit the JavaScript example for [Use tool calling wit Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local). For both methods, na your application dey handle the function wey dem request and return im result to the model.
 
 ---
 
-### Exercise 8 — Understand `tool_choice`
+### Exercise 8 — Understand tool_choice
 
-The `tool_choice` parameter dey control whether model *must* use tool or fit choose freely:
+The `tool_choice` parameter dey request how the model suppose use tools:
 
-| Value | How e Dey Work |
-|-------|----------------|
-| `"auto"` | Model go decide if e call tool (na default) |
-| `"none"` | Model no go call any tools, even if you provide am |
-| `"required"` | Model must call at least one tool |
-| `{"type": "function", "function": {"name": "get_weather"}}` | Model must call that particular tool |
+| Value | Wetin E Dey Do |
+|-------|-----------|
+| `"auto"` | Model go decide whether to call tool (default) |
+| `"none"` | Model no go call any tools, even if you provide dem |
+| `"required"` | Request at least one tool call (best effort) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | Request the tool wey dem name (best effort) |
 
-Try all options for Python sample:
+Try each option for the Python sample:
 
 ```python
-# Make di model call get_weather for sure
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -484,35 +458,42 @@ response = client.chat.completions.create(
 )
 ```
 
-> **Note:** No be all model go support every `tool_choice` option. If model no support `"required"`, e fit just ignore am and behave like `"auto"`.
+> **Note:** Support fit change by model. The `"required"` and named-function options na best effort, so always check response for tool calls before you process dem.
 
 ---
 
-## Common Wahala
+## Common Problems
 
-| Problem | How to Solve |
-|---------|--------------|
-| Model no dey call tools | Make sure you dey use tool-calling model (example qwen2.5-0.5b). See table above. |
-| `tool_call_id` no match | Always use `id` from tool call response, no hardcode am |
-| Model dey return broken JSON for `arguments` | Small models fit produce bad JSON sometimes. Use `JSON.parse()` inside try/catch |
-| Model call tool wey no exist | Put default handler for your `execute_tool` function |
-| Tool calling dey run forever | Set max number of rounds (like 5) to stop endless loop |
+| Problem | Solution |
+|---------|----------|
+| Model no dey call tools | Check whether the model fit use tool calling, and try prompt wey need one of the tools wey you define. |
+| `tool_call_id` mismatch | Always use the `id` from the tool call response, no be value wey you hard-code |
+| Model return JSON wey no correct for `arguments` | Smaller models sometimes dey produce invalid JSON. Wrap `JSON.parse()` inside try/catch |
+| Model call tool wey no dey exist | Add default handler for your `execute_tool` function |
+| Tool-calling loop wey no dey end | Set maximum number of rounds (for example 5) to prevent loop wey no get end |
 
 ---
 
 ## Main Points
 
-1. **Tool calling** dey allow models request function runs instead of to guess answer
-2. Model **no dey run code**; your app dey decide wetin to run
-3. Tools defined as **JSON Schema** objects following OpenAI function-calling format
-4. Conversation get **multi-turn pattern**: user, then assistant (tool_calls), then tool (results), then assistant (final answer)
-5. Always use **model wey support tool calling** (Qwen 2.5, Phi-4-mini)
-6. SDK's `createChatClient()` na easier way to make tool-calling requests without building OpenAI client
+1. **Tool calling** dey let models request make dem run functions instead of guessing answers
+2. The model **no dey ever run code**; na your application dey decide wetin to run
+3. Dem dey define tools as **JSON Schema** objects wey follow OpenAI function-calling format
+4. The conversation dey use **multi-turn pattern**: user, then assistant (tool_calls), then tool (results), then assistant (final answer)
+5. Always check say the **model and variant wey you choose dey support tool calling**.
+6. Use OpenAI-compatible local endpoint or the SDK native session API to send tool-calling requests
 
 ---
 
-Continue go [Part 12: Building a Web UI for the Zava Creative Writer](part12-zava-ui.md) to add browser-based frontend to the multi-agent pipeline with real-time streaming.
+Continue go [Part 12: Build Web UI for Zava Creative Writer](part12-zava-ui.md) to add browser-based front end to the multi-agent pipeline wit real-time streaming.
 
 ---
 
 [← Part 10: Custom Models](part10-custom-models.md) | [Part 12: Zava Writer UI →](part12-zava-ui.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Disclaimer**:
+Dis document don translate wit AI translation service [Co-op Translator](https://github.com/Azure/co-op-translator). Even tho we dey try make am correct, abeg make you know say automated translation fit get errors or mistakes. Di original document for dia own language na im be di correct source. For important info, make person wey sabi human translation do am. We no go responsible for any misunderstanding or wrong understanding wey fit happen because of dis translation.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

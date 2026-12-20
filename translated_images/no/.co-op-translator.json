@@ -1,68 +1,79 @@
 {
   "part1-architecture.f6887b84d23f9e1d.webp": {
-    "original_hash": "8d4030f5f0c34c1ce1bda9ebc969b020",
-    "translation_date": "2026-04-20T20:34:23+00:00",
+    "original_hash": "b42d61e7dc3d9e690764e7421418da384bccad665e02b9689c6f1d4e6e67f606",
+    "translation_date": "2026-12-20T08:25:04+00:00",
     "source_file": "images/part1-architecture.png",
-    "language_code": "no"
+    "language_code": "no",
+    "status": "succeeded"
   },
   "part3-sdk-architecture.9925e51f20a277e5.webp": {
-    "original_hash": "26c830a7350cc60e956b85dc8c437bbb",
-    "translation_date": "2026-04-20T20:34:37+00:00",
+    "original_hash": "624fd7e1d7f356cdd00d9b327a5e145e19f30c780eddf78918bb3238960308b2",
+    "translation_date": "2026-12-20T08:25:15+00:00",
     "source_file": "images/part3-sdk-architecture.png",
-    "language_code": "no"
+    "language_code": "no",
+    "status": "succeeded"
   },
   "part4-rag-pipeline.74ac3b5ea63d8b92.webp": {
-    "original_hash": "0fc4aa423c5bd441da5cc454d61dcb85",
-    "translation_date": "2026-04-20T20:34:29+00:00",
+    "original_hash": "9d0a51e2c64ce3d83d31d26f4b8ea0c95257f74b63e479b9b4c710a490fe9f9f",
+    "translation_date": "2026-12-20T08:25:34+00:00",
     "source_file": "images/part4-rag-pipeline.png",
-    "language_code": "no"
+    "language_code": "no",
+    "status": "succeeded"
   },
   "part5-agent-pattern.36289d1421169525.webp": {
-    "original_hash": "5bba87268850fdc2170e9753d41cd199",
-    "translation_date": "2026-04-20T20:33:47+00:00",
+    "original_hash": "c1f5994c5c7fe726ca896dc766f690e47ac15e7332eefcbdbe0db549de65e43f",
+    "translation_date": "2026-12-20T08:24:14+00:00",
     "source_file": "images/part5-agent-pattern.png",
-    "language_code": "no"
+    "language_code": "no",
+    "status": "succeeded"
   },
   "part6-feedback-loop.40f9ce0aa4b8ae78.webp": {
-    "original_hash": "486d0db3509105287b7ac3718bc4250e",
-    "translation_date": "2026-04-20T20:34:33+00:00",
+    "original_hash": "ade1591115104959a794bf359b69f9e8f460bb8f5c3e39edb6bc2f75570317ba",
+    "translation_date": "2026-12-20T08:24:40+00:00",
     "source_file": "images/part6-feedback-loop.png",
-    "language_code": "no"
+    "language_code": "no",
+    "status": "succeeded"
   },
   "part6-multi-agent-flow.8814fb729ce55c93.webp": {
-    "original_hash": "b5a7643219e5453e04252c7042d80e86",
-    "translation_date": "2026-04-20T20:34:18+00:00",
+    "original_hash": "db2b743a0f8fb9f8bc5d14e2aaecafd1943ad3abcc2252642956a2f11d55bf48",
+    "translation_date": "2026-12-20T08:25:47+00:00",
     "source_file": "images/part6-multi-agent-flow.png",
-    "language_code": "no"
+    "language_code": "no",
+    "status": "succeeded"
   },
   "part6-sequential-pipeline.1c0bf50e3da3fe47.webp": {
-    "original_hash": "624e4fb5e3ed820be6dd58b2c959ea57",
-    "translation_date": "2026-04-20T20:34:13+00:00",
+    "original_hash": "566fe4616f95e6ca37f7052c39efe9c153de7be6a9a6d7f9ef09e3ac46e13651",
+    "translation_date": "2026-12-20T08:25:25+00:00",
     "source_file": "images/part6-sequential-pipeline.png",
-    "language_code": "no"
+    "language_code": "no",
+    "status": "succeeded"
   },
   "part6-shared-context.63704188ab4995e4.webp": {
-    "original_hash": "e676794e9952b28adb8bf0bf1c7667ef",
-    "translation_date": "2026-04-20T20:33:51+00:00",
+    "original_hash": "2e45ec511af330e2c419cb8008cc7a1e7dd4a844434d02a90931f33c2da2e2ac",
+    "translation_date": "2026-12-20T08:25:57+00:00",
     "source_file": "images/part6-shared-context.png",
-    "language_code": "no"
+    "language_code": "no",
+    "status": "succeeded"
   },
   "part7-fastapi-architecture.4ab90a3efaeb75ea.webp": {
-    "original_hash": "46505b1dff380217aac0c5ee732cf7fa",
-    "translation_date": "2026-04-20T20:33:56+00:00",
+    "original_hash": "50017d9c33f3b5ed8374cadbd80d2a68eb7377ed61479b80552eca58ece2e9d6",
+    "translation_date": "2026-12-20T08:24:51+00:00",
     "source_file": "images/part7-fastapi-architecture.png",
-    "language_code": "no"
+    "language_code": "no",
+    "status": "succeeded"
   },
   "part7-zava-architecture.6abd0d700b667bf6.webp": {
-    "original_hash": "5923a513c7279878fa99074de599fd85",
-    "translation_date": "2026-04-20T20:34:03+00:00",
+    "original_hash": "f2dff59b8eac8fdded314c603e2346f7e800caefb9c82094f02c650888c7c107",
+    "translation_date": "2026-12-20T08:24:27+00:00",
     "source_file": "images/part7-zava-architecture.png",
-    "language_code": "no"
+    "language_code": "no",
+    "status": "succeeded"
   },
   "part9-whisper-architecture.d729e8c9b9709027.webp": {
-    "original_hash": "a49e15f7177aac4143b541695fe2f4fc",
-    "translation_date": "2026-04-20T20:34:10+00:00",
+    "original_hash": "b4a5e4d160aaa4443c13b053663cb9ec9cf07a372ecfd2539cfd33d4c7c5344b",
+    "translation_date": "2026-12-20T08:24:04+00:00",
     "source_file": "images/part9-whisper-architecture.png",
-    "language_code": "no"
+    "language_code": "no",
+    "status": "succeeded"
   }
 }

@@ -1,91 +1,99 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Deel 7: Zava Creative Writer - Capstone Toepassing
+# Deel 7: Zava Creative Writer - afsluitende toepassing
 
-> **Doel:** Verken een productie-achtige multi-agent toepassing waarin vier gespecialiseerde agenten samenwerken om artikelen van magazinekwaliteit te produceren voor Zava Retail DIY - volledig draaiend op jouw apparaat met Foundry Local.
+> **Doel:** Verken een toepassing met meerdere agents waarin vier gespecialiseerde agents samenwerken aan artikelen voor Zava Retail DIY met een lokaal model.
 
-Dit is het **capstone-lab** van de workshop. Het brengt alles samen wat je hebt geleerd - SDK-integratie (Deel 3), ophalen uit lokale data (Deel 4), agent-persona’s (Deel 5) en multi-agent orkestratie (Deel 6) - in een complete toepassing beschikbaar in **Python**, **JavaScript** en **C#**.
+Dit is het **afsluitende practicum** van de workshop. Het brengt alles samen wat je hebt geleerd: SDK-integratie (Deel 3), ophalen van lokale gegevens (Deel 4), agentpersona's (Deel 5), en orkestratie van meerdere agents (Deel 6) - in een complete toepassing die beschikbaar is in **Python**, **JavaScript**, en **C#**.
 
 ---
 
-## Wat Je Zal Verkennen
+## Wat je gaat verkennen
 
-| Concept | Waar in de Zava Writer |
-|---------|------------------------|
-| 4-stappen model laden | Gedeelde config module start Foundry Local op |
-| RAG-stijl ophalen | Product agent zoekt in een lokale catalogus |
-| Agent specialisatie | 4 agenten met verschillende systeem prompts |
-| Streaming output | Schrijver levert tokens in real-time |
-| Gestructureerde overdrachten | Researcher → JSON, Editor → JSON besluit |
-| Feedback loops | Editor kan heruitvoering triggeren (max 2 pogingen) |
+| Concept | Waar in Zava Writer |
+|---------|----------------------------|
+| Modelvoorbereiding | Een gedeelde configuratie selecteert, downloadt en laadt een lokaal model |
+| Ophalen in RAG-stijl | De productagent doorzoekt een lokale catalogus |
+| Specialisatie van agents | 4 agents met verschillende systeemprompts |
+| Streaminguitvoer | De Writer levert tokens in realtime |
+| Gestructureerde overdrachten | Researcher → JSON, Editor → JSON-beslissing |
+| Feedbacklussen | De Editor kan maximaal twee revisies aanvragen |
 
 ---
 
 ## Architectuur
 
-De Zava Creative Writer gebruikt een **sequentiële pijplijn met evaluator-gestuurde feedback**. Alle drie taalimplementaties volgen dezelfde architectuur:
+De Zava Creative Writer gebruikt een **sequentiële pijplijn met feedback op basis van evaluatie**. Alle drie taalimplementaties volgen dezelfde architectuur:
 
-![Zava Creative Writer Architectuur](../../../translated_images/nl/part7-zava-architecture.6abd0d700b667bf6.webp)
+![Architectuur van Zava Creative Writer](../../../translated_images/nl/part7-zava-architecture.6abd0d700b667bf6.webp)
 
-### De Vier Agenten
+### De vier agents
 
-| Agent | Input | Output | Doel |
-|-------|-------|--------|-------|
-| **Researcher** | Onderwerp + optionele feedback | `{"web": [{url, naam, beschrijving}, ...]}` | Verzamelt achtergrondonderzoek via LLM |
-| **Product Search** | Product context string | Lijst met overeenkomende producten | LLM-gegeneerde queries + zoekwoorden zoeken in lokale catalogus |
-| **Writer** | Onderzoek + producten + opdracht + feedback | Gestreamde artikeltekst (gesplitst bij `---`) | Schetst een artikel van magazinekwaliteit in realtime |
-| **Editor** | Artikel + zelf-feedback van schrijver | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Beoordeelt kwaliteit, triggert retry indien nodig |
+| Agent | Invoer | Uitvoer | Doel |
+|-------|-------|--------|---------|
+| **Researcher** | Onderwerp + optionele feedback | `{"web": [{url, name, description}, ...]}` | Verzamelt achtergrondinformatie via de LLM |
+| **Product Search** | Productcontextstring | Lijst met overeenkomende producten | Door de LLM gegenereerde zoekopdrachten + zoeken op trefwoorden in de lokale catalogus |
+| **Writer** | Onderzoek + producten + opdracht + feedback | Gestreamde artikeltekst (gesplitst bij `---`) | Schrijft in realtime een artikel van tijdschriftkwaliteit |
+| **Editor** | Artikel + zelfevaluatie van de Writer | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Beoordeelt de kwaliteit en start zo nodig een nieuwe poging |
 
-### Pijplijn Stroom
+### Pijplijnstroom
 
-1. **Researcher** ontvangt het onderwerp en produceert gestructureerde onderzoeksnotities (JSON)
-2. **Product Search** doorzoekt de lokale productcatalogus met LLM-gegenereerde zoekwoorden
-3. **Writer** combineert onderzoek + producten + opdracht tot een streamerend artikel, voegt zelf-feedback toe na een `---` scheiding
-4. **Editor** beoordeelt het artikel en geeft een JSON oordeel terug:
-   - `"accept"` → pijplijn voltooit
-   - `"revise"` → feedback gaat terug naar Researcher en Writer (max 2 pogingen)
+1. **Researcher** ontvangt het onderwerp en maakt gestructureerde onderzoeksnotities (JSON)
+2. **Product Search** doorzoekt de lokale productcatalogus met door de LLM gegenereerde zoektermen
+3. **Writer** combineert onderzoek + producten + opdracht tot een gestreamd artikel en voegt zelfevaluatie toe na een `---` scheidingsteken
+4. **Editor** beoordeelt het artikel en geeft een JSON-oordeel terug:
+   - `"accept"` → pijplijn voltooid
+   - `"revise"` → feedback wordt teruggestuurd naar de Researcher en Writer (maximaal 2 nieuwe pogingen)
+
+> **Belangrijk:** De Researcher genereert notities met het model; hij doorzoekt het web niet en verifieert geen bronnen. Controleer alle feiten en citaten voordat je een artikel gebruikt. Ook het oordeel van de Editor wordt door het model gegenereerd en garandeert geen kwaliteit.
+
+Als de Editor ongeldige JSON of een niet-herkende beslissing teruggeeft, meldt de pijplijn een fout in plaats van het artikel als geaccepteerd te behandelen.
 
 ---
 
 ## Vereisten
 
-- Voltooi [Deel 6: Multi-Agent Workflows](part6-multi-agent-workflows.md)
-- Foundry Local CLI geïnstalleerd en `phi-3.5-mini` model gedownload
+- Voltooi [Deel 6: workflows met meerdere agents](part6-multi-agent-workflows.md)
+- Een ondersteund apparaat en voldoende schijfruimte voor het `phi-3.5-mini` model, dat de voorbeelden zo nodig downloaden
+- Python 3.11–3.14 voor de Python-service; Node.js 22 of hoger voor JavaScript; of de .NET 10 SDK voor C#
 
 ---
 
 ## Oefeningen
 
-### Oefening 1 - Start de Zava Creative Writer
+### Oefening 1 - De Zava Creative Writer uitvoeren
 
-Kies je taal en draai de applicatie:
+Kies je taal en voer de toepassing uit:
 
 <details>
-<summary><strong>🐍 Python - FastAPI Web Service</strong></summary>
+<summary><strong>🐍 Python - FastAPI-webservice</strong></summary>
 
-De Python versie draait als een **webservice** met een REST API, ter demonstratie van hoe je een productie-backend bouwt.
+De Python-versie draait als een lokale **webservice** met een REST API. Het is een workshopvoorbeeld, geen backend die is gehard voor productiegebruik.
 
-**Installatie:**
+**Installatie (macOS/Linux):**
 ```bash
 cd zava-creative-writer-local/src/api
 python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
 source venv/bin/activate
-
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-**Start:**
+**Installatie (Windows PowerShell):**
+```powershell
+cd zava-creative-writer-local\src\api
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+**Uitvoeren:**
 ```bash
 uvicorn main:app --reload
 ```
 
-**Test het:**
+**Test vanuit een andere terminal (bash):**
 ```bash
-curl -X POST http://localhost:8000/api/article \
+curl --no-buffer -X POST http://localhost:8000/api/article \
   -H "Content-Type: application/json" \
   -d '{
     "research": "DIY home improvement trends",
@@ -94,14 +102,24 @@ curl -X POST http://localhost:8000/api/article \
   }'
 ```
 
-De respons wordt gestreamd terug als newline-gealfabetiseerde JSON-berichten die de voortgang van elke agent tonen.
+**Test vanuit een andere terminal (PowerShell):**
+```powershell
+$body = @{
+    research = "DIY home improvement trends"
+    products = "power tools and paints"
+    assignment = "Write an article about weekend renovation projects for DIY enthusiasts"
+} | ConvertTo-Json
+Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/article -ContentType "application/json" -Body $body
+```
+
+Het endpoint declareert `text/event-stream` maar geeft JSON met één regel per item uit in plaats van Server-Sent Events. PowerShell kan de respons bufferen. Revisies van de Editor en het uiteindelijke evaluatierecord verschijnen elk op een eigen JSON-regel.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript - Node.js CLI</strong></summary>
 
-De JavaScript versie draait als een **CLI applicatie**, print agent voortgang en het artikel direct naar de console.
+De JavaScript-versie draait als een **CLI-toepassing**, die de voortgang van agents en het artikel rechtstreeks naar de console afdrukt.
 
 **Installatie:**
 ```bash
@@ -109,23 +127,23 @@ cd zava-creative-writer-local/src/javascript
 npm install
 ```
 
-**Start:**
+**Uitvoeren:**
 ```bash
 node main.mjs
 ```
 
-Je zal zien:
-1. Foundry Local model laden (met voortgangsbalk bij download)
-2. Elke agent voert sequentieel uit met statusmeldingen
+Je ziet het volgende:
+1. De download- en laadstatus van het Foundry Local-model
+2. Elke agent wordt achtereenvolgens uitgevoerd met statusberichten
 3. Het artikel wordt in realtime naar de console gestreamd
-4. De acceptatie/herziening beslissing van de editor
+4. De acceptatie-/of revisiebeslissing van de Editor
 
 </details>
 
 <details>
-<summary><strong>💜 C# - .NET Console App</strong></summary>
+<summary><strong>💜 C# - .NET-consoletoepassing</strong></summary>
 
-De C# versie draait als een **.NET console-applicatie** met dezelfde pijplijn en streaming output.
+De C# -versie draait als een **..NET-consoletoepassing** met dezelfde pijplijn en gestreamde uitvoer.
 
 **Installatie:**
 ```bash
@@ -133,86 +151,79 @@ cd zava-creative-writer-local/src/csharp
 dotnet restore
 ```
 
-**Start:**
+**Uitvoeren:**
 ```bash
 dotnet run
 ```
 
-Zelfde uitvoerpatroon als JavaScript versie - agent statusberichten, gestreamd artikel en editor verdict.
+Hetzelfde uitvoerpatroon als in de JavaScript-versie: statusberichten van agents, een gestreamd artikel en het oordeel van de Editor.
 
 </details>
 
 ---
 
-### Oefening 2 - Bestudeer de Code Structuur
+### Oefening 2 - De codestructuur bestuderen
 
-Elke taalimplementatie heeft dezelfde logische componenten. Vergelijk de structuren:
+Elke taalimplementatie heeft dezelfde logische onderdelen. Vergelijk de structuren:
 
 **Python** (`src/api/`):
 | Bestand | Doel |
-|---------|------|
-| `foundry_config.py` | Gedeelde Foundry Local manager, model en client (4-stappen init) |
-| `orchestrator.py` | Pijplijn coördinatie met feedback loop |
-| `main.py` | FastAPI endpoints (`POST /api/article`) |
-| `agents/researcher/researcher.py` | LLM-gebaseerd onderzoek met JSON-output |
-| `agents/product/product.py` | LLM-gegenereerde queries + zoekwoorden zoeken |
-| `agents/writer/writer.py` | Streaming artikel generatie |
-| `agents/editor/editor.py` | JSON-gebaseerde acceptatie/herziening beslissing |
+|------|---------|
+| `foundry_config.py` | Gedeelde Foundry Local-manager, model en client |
+| `orchestrator.py` | Pijplijncoördinatie met feedbacklus |
+| `main.py` | FastAPI-endpoints (`POST /api/article`) |
+| `agents/researcher/researcher.py` | LLM-gebaseerd onderzoek met JSON-uitvoer |
+| `agents/product/product.py` | Door de LLM gegenereerde zoekopdrachten + zoeken op trefwoorden |
+| `agents/writer/writer.py` | Gestreamde artikelformulering |
+| `agents/editor/editor.py` | JSON-gebaseerde acceptatie-/of revisiebeslissing |
 
 **JavaScript** (`src/javascript/`):
 | Bestand | Doel |
-|---------|------|
-| `foundryConfig.mjs` | Gedeelde Foundry Local configuratie (4-stappen init met voortgangsbalk) |
-| `main.mjs` | Orchestrator + CLI entry point |
+|------|---------|
+| `foundryConfig.mjs` | Gedeelde Foundry Local-configuratie en downloadstatus |
+| `main.mjs` | Orchestrator + CLI-startpunt |
 | `researcher.mjs` | LLM-gebaseerde onderzoeksagent |
-| `product.mjs` | LLM query generatie + zoekwoorden zoeken |
-| `writer.mjs` | Streaming artikel generatie (async generator) |
-| `editor.mjs` | JSON acceptatie/herziening beslissing |
-| `products.mjs` | Productcatalogus data |
+| `product.mjs` | LLM-zoekopdrachten genereren + zoeken op trefwoorden |
+| `writer.mjs` | Gestreamde artikelformulering (asynchrone generator) |
+| `editor.mjs` | JSON-acceptatie-/of revisiebeslissing |
+| `products.mjs` | Productcatalogusgegevens |
 
 **C#** (`src/csharp/`):
 | Bestand | Doel |
-|---------|------|
-| `Program.cs` | Complete pijplijn: model laden, agenten, orchestrator, feedback loop |
-| `ZavaCreativeWriter.csproj` | .NET 9 project met Foundry Local + OpenAI pakketten |
+|------|---------|
+| `Program.cs` | Complete pijplijn: modellen laden, agents, orchestrator, feedbacklus |
+| `ZavaCreativeWriter.csproj` | .NET 10-project met Foundry Local- en OpenAI-pakketten |
 
-> **Ontwerpopmerking:** Python scheidt elke agent in eigen bestand/directory (goed voor grotere teams). JavaScript gebruikt één module per agent (goed voor middelgrote projecten). C# houdt alles in één bestand met lokale functies (goed voor zelf-contained voorbeelden). In productie kies je de patroon die past bij de conventies van je team.
+> **Ontwerpnotitie:** Python zet elke agent in een eigen bestand/map (geschikt voor grotere teams). JavaScript gebruikt één module per agent (geschikt voor middelgrote projecten). C# houdt alles in één bestand met lokale functies (geschikt voor zelfstandige voorbeelden). Kies in productie het patroon dat bij de conventies van je team past.
 
 ---
 
-### Oefening 3 - Volg de Gedeelde Configuratie
+### Oefening 3 - De gedeelde configuratie volgen
 
-Elke agent in de pijplijn deelt een enkele Foundry Local model client. Bestudeer hoe dit in elke taal is opgezet:
+Elke agent in de pijplijn deelt één Foundry Local-modelclient. Bestudeer hoe dit in elke taal is ingesteld:
 
 <details>
 <summary><strong>🐍 Python - foundry_config.py</strong></summary>
 
 ```python
-from foundry_local import FoundryLocalManager
+import openai
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 MODEL_ALIAS = "phi-3.5-mini"
-
-# Stap 1: Maak de manager aan en start de Foundry Local-service
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Stap 2: Controleer of het model al is gedownload
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(MODEL_ALIAS)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if not is_cached:
-    manager.download_model(MODEL_ALIAS)
-
-# Stap 3: Laad het model in het geheugen
-manager.load_model(MODEL_ALIAS)
-model_id = manager.get_model_info(MODEL_ALIAS).id
-
-# Gedeelde OpenAI-client
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
+FoundryLocalManager.initialize(Configuration(app_name="zava-creative-writer"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model(MODEL_ALIAS)
+if model is None:
+    raise RuntimeError(f"Model not found in catalog: {MODEL_ALIAS}")
+if not model.is_cached:
+    model.download()
+model.load()
+manager.start_web_service()
+model_id = model.id
+client = openai.OpenAI(base_url=f"{manager.urls[0]}/v1", api_key="not-required")
 ```
 
-Alle agenten importeren `from foundry_config import client, model_id`.
+Dit fragment laat zien hoe de alias wordt omgezet in een geladen model en een lokale HTTP-client. Alle agents importeren `client` en `model_id`; het volledige bestand verwerkt ook mislukte configuraties en sluit de client, service, het model en de manager af bij het afsluiten.
 
 </details>
 
@@ -223,11 +234,11 @@ Alle agenten importeren `from foundry_config import client, model_id`.
 import { FoundryLocalManager } from "foundry-local-sdk";
 import { OpenAI } from "openai";
 
-FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const MODEL_ALIAS = "phi-3.5-mini";
+const manager = FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
+manager.startWebService();
 
-// Controleer cache → downloaden → laden (nieuw SDK-patroon)
+// Check cache → download → load (new SDK pattern)
 const catalog = manager.catalog;
 const model = await catalog.getModel(MODEL_ALIAS);
 if (!model.isCached) {
@@ -241,12 +252,12 @@ const modelId = model.id;
 export { client, modelId };
 ```
 
-Alle agenten importeren `{ client, modelId } from "./foundryConfig.mjs"`.
+Dit fragment start de service en bereidt een model voor voordat de client wordt gemaakt. Alle agents importeren `{ client, modelId } from "./foundryConfig.mjs"`.
 
 </details>
 
 <details>
-<summary><strong>💜 C# - bovenin Program.cs</strong></summary>
+<summary><strong>💜 C# - begin van Program.cs</strong></summary>
 
 ```csharp
 await FoundryLocalManager.CreateAsync(
@@ -256,6 +267,7 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+// The full sample discovers and, if needed, registers execution providers here.
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);
@@ -272,19 +284,19 @@ var chatClient = new OpenAIClient(key, new OpenAIClientOptions
 }).GetChatClient(catalogModel.Id);
 ```
 
-De `chatClient` wordt daarna doorgegeven aan alle agent-functies in hetzelfde bestand.
+De agentfuncties gebruiken de gedeelde `chatClient` in hetzelfde bestand. Het volledige voorbeeld zoekt ook uitvoeringsproviders op; dit zijn runtimecomponenten die hardwareversnelling kunnen inschakelen.
 
 </details>
 
-> **Belangrijk patroon:** Het model laadpatroon (start service → check cache → download → laden) zorgt dat de gebruiker duidelijke voortgang ziet en het model maar één keer wordt gedownload. Dit is een best practice voor elke Foundry Local applicatie.
+> **Belangrijk patroon:** Selecteer een model, download het indien nodig en laad het voordat je verzoeken verstuurt. Het Python-voorbeeld start de webservice nadat het model is geladen; de JavaScript- en C# -voorbeelden starten de service eerst. Elk voorbeeld gebruikt de dynamisch toegewezen service-URL.
 
 ---
 
-### Oefening 4 - Begrijp de Feedback Loop
+### Oefening 4 - De feedbacklus begrijpen
 
-De feedback loop is wat deze pijplijn "slim" maakt - de Editor kan werk terugsturen voor revisie. Volg de logica:
+De feedbacklus maakt deze pijplijn 'slim': de Editor kan werk terugsturen voor revisie. Volg de logica:
 
-```
+```text
 Orchestrator:
   1. researcher.research(topic, "No Feedback")    ← first pass
   2. product.findProducts(productContext)
@@ -299,78 +311,84 @@ Orchestrator:
     9. retryCount++
 ```
 
-**Vragen om te overwegen:**
-- Waarom is de retry limiet ingesteld op 2? Wat gebeurt er als je deze verhoogt?
-- Waarom krijgt de researcher `researchFeedback` maar de schrijver `editorFeedback`?
-- Wat zou er gebeuren als de editor altijd "revise" zegt?
+**Vragen om over na te denken:**
+- Waarom is de limiet voor nieuwe pogingen ingesteld op 2? Wat gebeurt er als je deze verhoogt?
+- Waarom krijgt de Researcher `researchFeedback` maar krijgt de Writer `editorFeedback`?
+- Wat zou er gebeuren als de Editor altijd 'reviseren' zegt?
 
 ---
 
-### Oefening 5 - Pas een Agent Aan
+### Oefening 5 - Een agent aanpassen
 
-Probeer het gedrag van één agent te veranderen en observeer hoe dit de pijplijn beïnvloedt:
+Probeer het gedrag van één agent te wijzigen en bekijk hoe dit de pijplijn beïnvloedt:
 
-| Wijziging | Wat te veranderen |
-|-----------|-------------------|
-| **Strengere editor** | Verander de systeem prompt van de editor om altijd minstens één revisie te vragen |
-| **Langere artikelen** | Verander de prompt van de schrijver van "800-1000 woorden" naar "1500-2000 woorden" |
-| **Andere producten** | Voeg producten toe of wijzig producten in de productcatalogus |
-| **Nieuw onderzoeks onderwerp** | Verander de standaard `researchContext` naar een ander onderwerp |
-| **Alleen JSON researcher** | Laat de researcher 10 items teruggeven in plaats van 3-5 |
+| Wijziging | Wat je moet veranderen |
+|-------------|----------------|
+| **Strengere Editor** | Wijzig de systeemprompt van de Editor zodat deze altijd minstens één revisie aanvraagt |
+| **Langere artikelen** | Wijzig de prompt van de Writer van '800-1000 woorden' in '1500-2000 woorden' |
+| **Andere producten** | Voeg producten toe aan de productcatalogus of wijzig ze |
+| **Nieuw onderzoeksonderwerp** | Wijzig de standaardwaarde `researchContext` in een ander onderwerp |
+| **Researcher met alleen JSON** | Laat de Researcher 10 items retourneren in plaats van 3-5 |
 
-> **Tip:** Omdat alle drie talen dezelfde architectuur implementeren, kun je dezelfde wijziging maken in de taal waarin je het meest vertrouwd bent.
+> **Tip:** Omdat alle drie talen dezelfde architectuur implementeren, kun je dezelfde wijziging doorvoeren in de taal waarmee je het meest vertrouwd bent.
 
 ---
 
-### Oefening 6 - Voeg een Vijfde Agent toe
+### Oefening 6 - Een vijfde agent toevoegen
 
 Breid de pijplijn uit met een nieuwe agent. Enkele ideeën:
 
 | Agent | Waar in de pijplijn | Doel |
-|-------|---------------------|-------|
-| **Fact-Checker** | Na Writer, voor Editor | Controleer claims tegen de onderzoeksdata |
-| **SEO Optimizer** | Na Editor accepteert | Voeg meta beschrijving, trefwoorden, slug toe |
-| **Illustrator** | Na Editor accepteert | Genereer afbeeldingsprompten voor het artikel |
-| **Vertaler** | Na Editor accepteert | Vertaal het artikel naar een andere taal |
+|-------|-------------------|---------|
+| **Factchecker** | Na de Writer, vóór de Editor | Controleert beweringen aan de hand van de onderzoeksgegevens |
+| **SEO-optimalisator** | Nadat de Editor het artikel accepteert | Voegt een metabeschrijving, trefwoorden en slug toe |
+| **Illustrator** | Nadat de Editor het artikel accepteert | Genereert afbeeldingsprompts voor het artikel |
+| **Vertaler** | Nadat de Editor het artikel accepteert | Vertaalt het artikel naar een andere taal |
 
 **Stappen:**
-1. Schrijf de systeem prompt voor de agent
-2. Maak de agent functie (volgend het bestaande patroon in jouw taal)
-3. Plaats deze op de juiste plek in de orchestrator
-4. Update output/logging om de bijdrage van de nieuwe agent te tonen
+1. Schrijf de systeemprompt van de agent
+2. Maak de agentfunctie (volgens het bestaande patroon in je taal)
+3. Voeg de agent op de juiste plek in de orchestrator in
+4. Werk de uitvoer/logging bij zodat de bijdrage van de nieuwe agent zichtbaar is
 
 ---
 
-## Hoe Foundry Local en het Agent Framework Samenwerken
+## Hoe Foundry Local en de agents samenwerken
 
-Deze applicatie demonstreert het aanbevolen patroon voor het bouwen van multi-agent systemen met Foundry Local:
+Deze toepassing gebruikt gewone chatverzoeken en gerichte prompts om gespecialiseerde agents te maken. De orkestratie is in de toepassing geschreven en wordt niet geleverd door een agentframework:
 
 | Laag | Component | Rol |
-|-------|-----------|-----|
+|-------|-----------|------|
 | **Runtime** | Foundry Local | Downloadt, beheert en serveert het model lokaal |
-| **Client** | OpenAI SDK | Stuurt chat completion calls naar de lokale endpoint |
-| **Agent** | Systeem prompt + chat call | gespecialiseerd gedrag via gerichte instructies |
-| **Orchestrator** | Pijplijn coördinator | Beheert dataflow, sequencing en feedback loops |
-| **Framework** | Microsoft Agent Framework | Biedt `ChatAgent` abstractie en patronen |
+| **Client** | OpenAI SDK | Verstuurt chatvoltooiingen naar het lokale endpoint |
+| **Agent** | Systeemprompt + chatverzoek | gespecialiseerd gedrag via gerichte instructies |
+| **Orchestrator** | Pijplijncoördinator | Beheert gegevensstromen, volgorde en feedbacklussen |
 
-De kerninzicht: **Foundry Local vervangt de cloud backend, niet de applicatie architectuur.** Dezelfde agent patronen, orkestratiestrategieën en gestructureerde overdrachten die werken met cloud-gehoste modellen werken identiek met lokale modellen — je wijst alleen de client naar de lokale endpoint in plaats van een Azure endpoint.
-
----
-
-## Belangrijkste Leerpunten
-
-| Concept | Wat Je Leerde |
-|---------|---------------|
-| Productie architectuur | Hoe je een multi-agent app structureert met gedeelde config en losse agenten |
-| 4-stappen model laden | Best practice voor Foundry Local initialisatie met voor de gebruiker zichtbare voortgang |
-| Agent specialisatie | Elke van de 4 agenten heeft gerichte instructies en specifieke output vormen |
-| Streaming generatie | Schrijver levert tokens in realtime, voor responsieve UI's |
-| Feedback loops | Editor-gestuurde retry verbetert kwaliteit zonder menselijk ingrijpen |
-| Taalonafhankelijke patronen | Zelfde architectuur werkt in Python, JavaScript en C# |
-| Lokaal = productie klaar | Foundry Local serveert dezelfde OpenAI-compatibele API als in cloud deployments |
+Het belangrijkste inzicht: dezelfde algemene ideeën voor orkestratie kunnen worden gebruikt met een lokaal endpoint. De mogelijkheden van het model, de uitvoerkwaliteit en de ondersteunde API's kunnen verschillen van die van een cloudservice. Zie voor een afzonderlijke aanpak op basis van een framework [Foundry Local met Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 ---
 
-## Volgende Stap
+## Belangrijkste inzichten
 
-Ga verder naar [Deel 8: Evaluation-Led Development](part8-evaluation-led-development.md) om een systematisch evaluatiekader te bouwen voor je agenten, met gouden datasets, regelgebaseerde controles en LLM-als-rechter scores.
+| Concept | Wat je hebt geleerd |
+|---------|-----------------|
+| Toepassingsarchitectuur | Hoe je een voorbeeld met meerdere agents structureert met een gedeelde configuratie en afzonderlijke agents |
+| Modelvoorbereiding | Hoe je een model selecteert, in de cache opslaat, laadt en ermee verbinding maakt |
+| Specialisatie van agents | Elk van de 4 agents heeft gerichte instructies en een specifieke uitvoerindeling |
+| Streaminggeneratie | De Writer levert tokens in realtime, waardoor responsieve gebruikersinterfaces mogelijk zijn |
+| Feedbacklussen | Een door de Editor gestarte nieuwe poging kan revisies aanvragen, maar de uitvoer moet nog steeds worden beoordeeld |
+| Patronen voor meerdere talen | Dezelfde architectuur werkt in Python, JavaScript en C# |
+| Lokale API | Foundry Local biedt een OpenAI-compatibel endpoint voor lokale inferentie |
+
+---
+
+## Volgende stap
+
+Ga verder naar [Deel 8: ontwikkeling op basis van evaluatie](part8-evaluation-led-development.md) om een systematisch evaluatieframework voor je agents te bouwen met gouden datasets, op regels gebaseerde controles en beoordeling door een LLM.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Disclaimer**:
+Dit document is vertaald met behulp van de AI vertaaldienst [Co-op Translator](https://github.com/Azure/co-op-translator). Hoewel we streven naar nauwkeurigheid, dient u er rekening mee te houden dat geautomatiseerde vertalingen fouten of onnauwkeurigheden kunnen bevatten. Het originele document in de oorspronkelijke taal moet worden beschouwd als de gezaghebbende bron. Voor kritieke informatie wordt professionele menselijke vertaling aanbevolen. Wij zijn niet aansprakelijk voor eventuele misverstanden of verkeerde interpretaties die voortvloeien uit het gebruik van deze vertaling.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

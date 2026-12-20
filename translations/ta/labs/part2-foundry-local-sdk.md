@@ -1,72 +1,80 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# பகுதி 2: Foundry Local SDK ஆழமான பகுப்பாய்வு
+# பகுதி 2: Foundry Local SDK ஆழமான பார்வை
 
-> **நோக்கம்:** Foundry Local SDK ஐ நிரலைக் கொண்டு மாதிரிகள், சேவைகள் மற்றும் கேச்சை நிர்வகிப்பதில் திறமை பெறுதல் - மற்றும் செயலிகளை உருவாக்க CLIஐவிட SDKஐ பரிந்துரைக்கும் காரணத்தை புரிந்து கொள்வது.
+> **நோக்கம்:** உள்ளூர் மாதிரிகளைக் கண்டறிந்து நிர்வகிக்க Foundry Local SDK-ஐப் பயன்படுத்தவும், உள்ளூர் வலைச் சேவையை எப்போது பயன்படுத்துவது என்பதையும் புரிந்துகொள்ளவும்.
 
-## கண்ணோட்டம்
+## மேலோட்டம்
 
-பகுதி 1ல் நீங்கள் **Foundry Local CLI**யை பயன்படுத்தி மாதிரிகளை பதிவிறக்கம் செய்து தொடர்பாடிய முறையில் இயங்க வைத்தீர்கள். CLI ஆராய்ச்சிக்கு சிறந்தது, ஆனால் நீங்கள் உண்மையான செயலிகளை உருவாக்கும்போது ** நிரலைக் கொண்டு இயக்குதல்** தேவை. Foundry Local SDK இதை வழங்குகிறது - இது **கட்டுப்பாட்டு தளம்** (சேவை துவக்கம், மாதிரிகள் கண்டுபிடித்தல், பதிவிறக்கம், ஏற்றல்) நிர்வகிக்கிறது, உங்கள் செயலி குறியீடு **தரவு தளத்தில்** (கோரிக்கைகள் அனுப்புதல், முடிவுகள் பெறுதல்) கவனம் செலுத்தலாம்.
+பகுதி 1-இல், மாதிரிகளை ஆராய Foundry Local கட்டளைவரி இடைமுகத்தைப் பயன்படுத்தினீர்கள் (CLI) இப்போது மென்பொருள் மேம்பாட்டுக் கருவித்தொகுப்பைப் பயன்படுத்தி ஒரு பயன்பாட்டிலிருந்து அதே பணிகளைச் செய்யலாம் (SDK). உங்கள் பயன்பாட்டின் மாதிரியைத் தயாரிக்கும் பகுதியாக SDK-ஐக் கருதுங்கள்; பின்னர் உங்கள் அரட்டை குறியீடு அதைப் பயன்படுத்தி கேள்விகளுக்குப் பதிலளிக்கலாம்.
 
-இந்த பயிற்சி Python, JavaScript மற்றும் C#ல் முழு SDK API பரப்பை கற்பிக்கிறது. கடைசியில் நீங்கள் அனைத்து முறைகளையும் புரிந்து கொண்டு எப்போது எதனை பயன்படுத்துவது என்பதை அறிந்துகொள்வீர்கள்.
+Python, JavaScript அல்லது C-இல் மாதிரி வாழ்க்கைச்சுழற்சியை ஆராய்வீர்கள்#. ஒரு மொழியைத் தேர்ந்தெடுத்து, உங்கள் சொந்த வேகத்தில் பயிற்சிகளைச் செய்யுங்கள். முழுமையான API-க்கான அதிகாரப்பூர்வ ஆதாரமாக [தற்போதைய SDK குறிப்பு](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) இருக்கிறது.
 
 ## கற்றல் நோக்கங்கள்
 
-இந்த பயிற்சியின் இறுதியில் நீங்கள் செய்யக்கூடியவை:
+இந்தப் பயிற்சியின் முடிவில், உங்களால் பின்வருவனவற்றைச் செய்ய முடியும்:
 
-- SDK இதை CLIவுக்கு மேலாக செயலி மேம்பாட்டில் ஏன் முன்னுரிமை அளிக்கப்படுகிறது என்று விளக்கம்
-- Python, JavaScript அல்லது C#க்கு Foundry Local SDK நிறுவுதல்
-- சேவை துவக்க, மாதிரிகளை நிர்வகிக்கும் மற்றும் தொகுப்பை விசாரிப்பதில் `FoundryLocalManager` ஐப் பயன்படுத்துதல்
-- நிரலைக் கொண்டு மாதிரிகளை பட்டியலிடுதல், பதிவிறக்கம் செய்தல், ஏற்றுதல் மற்றும் வெளியேற்றுதல்
-- `FoundryModelInfo` பயன் படுத்தி மாதிரி மெட்டாடேட்டாவை ஆய்வு செய்தல்
-- தொகுப்பு, கேசு, ஏற்றப்பட்ட மாதிரிகளுக்கு இடையேயான வேறுபாடுகளை புரிதல்
-- கட்டமைப்பாளர்.bootstrap (Python) மற்றும் `create()` + தொகுப்பு வடிவத்தை (JavaScript) பயன்படுத்துதல்
-- C# SDK மறுநகர்ந்து அதன் பொருள் சார்ந்த APIஐ புரிந்து கொள்வது
+- CLI-க்கும் SDK-க்கும் இடையிலான வேறுபாட்டை விளக்குதல்.
+- மேலாளரைத் தொடங்கி, அதன் பட்டியலில் மாதிரிகளைக் கண்டறிதல்.
+- ஒரு மாதிரியைப் பதிவிறக்குதல், ஏற்றுதல், இறக்குதல் ஆகியவற்றுக்கு இடையிலான வேறுபாட்டை விவரித்தல்.
+- மாற்றுப்பெயர்கள், வன்பொருள் மாறுபாடுகள், செயலாக்க வழங்குநர்கள் ஆகியவற்றை விளக்குதல்.
+- நேட்டிவ் ஊகத்திற்கும் விருப்ப உள்ளூர் வலைச் சேவைக்கும் இடையே தேர்வு செய்தல்.
 
 ---
 
-## தேவைகள்
+## முன்தேவைகள்
 
-| தேவையானது | விவரங்கள் |
-|-------------|---------|
-| **Foundry Local CLI** | நிறுவப்பட்டு உங்கள் `PATH`இல் இருக்க வேண்டும் ([பகுதி 1](part1-getting-started.md)) |
-| **மொழி ரன்டைம்** | **Python 3.9+** மற்றும்/அல்லது **Node.js 18+** மற்றும்/அல்லது **.NET 9.0+** |
+முடிக்கவும் [பகுதி 1](part1-getting-started.md). பயிற்சிப் பட்டறை எடுத்துக்காட்டுகளுக்கு, Python 3.11–3.14, Node.js 22 அல்லது அதற்குப் பிந்தைய பதிப்பு, அல்லது .NET 10 SDK-ஐப் பயன்படுத்தவும். பின்னர் வரும் பயிற்சிகளில் பயன்படுத்தப்படும் Agent Framework சார்பையும் கருத்தில் கொண்டே Python பதிப்பு வரம்பு நிர்ணயிக்கப்பட்டுள்ளது.
 
----
+பட்டியலை ஆராய CLI பயனுள்ளதாக இருக்கும்; ஆனால் தற்போதைய SDK-க்கு பயன்பாட்டின் இறுதிப் பயனரின் சாதனத்தில் CLI தேவையில்லை. தொடக்கத்தில் தொகுப்புகள், மாதிரிகள், மேலும் செயலாக்க வழங்குநர்களைப் பதிவிறக்க இணைய அணுகல் தேவை.
 
-## கருத்து: SDK vs CLI - SDKஐ ஏன் பயன்படுத்த வேண்டும்?
-
-| அம்சம் | CLI (`foundry` கமாண்ட்) | SDK (`foundry-local-sdk`) |
-|--------|------------------------|--------------------------|
-| **பயன்பாடு** | ஆராய்ச்சி, கையேடு சோதனை | செயலி ஒருங்கிணைப்பு |
-| **சேவை நிர்வகம்** | கையேடு: `foundry service start` | தானாக: `manager.start_service()` (Python) / `manager.startWebService()` (JS/C#) |
-| **போர்ட் கண்டுபிடிப்பு** | CLI வெளியீட்டில் இருந்து வாசித்தல் | `manager.endpoint` (Python) / `manager.urls[0]` (JS/C#) |
-| **மாதிரி பதிவிறக்கம்** | `foundry model download alias` | `manager.download_model(alias)` (Python) / `model.download()` (JS/C#) |
-| **பிழை கையாளல்** | வெளியேற்றிய குறியீடுகள், stderr | விதிகள், வகைப்படுத்தப்பட்ட பிழைகள் |
-| **தானாக இயங்குதல்** | ஷெல் ஸ்கிரிப்டுகள் | இயல்புமொழி ஒருங்கிணைப்பு |
-| **பதிப்பு** | இறுதி பயனர் இயந்திரத்தில் CLI தேவை | C# SDK சுயாதீனம் (CLI தேவையில்லை) |
-
-> **முக்கிய கண்ணோட்டம்:** SDK சேவையை துவக்குதல், கேசைக் சரிபார்த்தல், காணாமல் போன மாதிரிகளை பதிவிறக்கம் செய்தல், ஏற்றுதல் மற்றும் உடன் சேவை முகவரியை கண்டுபிடித்தல் போன்ற முழு வாழ்க்கைச்சுழற்சியையும் சில வரி குறியீடு கொண்டு கையாள்கிறது. உங்கள் செயலி CLI வெளியீடுகளை பகுப்பாய்வு செய்யவோ சாதகமாக subprocess களை நிர்வகிக்கவோ தேவையில்லை.
+> **குறிப்பு:** பயிற்சிப் பட்டறையின் C# திட்டம், நீண்டகால ஆதரவுள்ள வெளியீடான .NET 10-ஐ இலக்காகக் கொண்டுள்ளது. .NET 9-க்கான ஆதரவு 2026 நவம்பர் 10 அன்று முடிவடைந்தது; பார்க்கவும் [.NET வாழ்க்கைச்சுழற்சி](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
 
 ---
 
-## பயிற்சி பயிற்சிகள்
+## கருத்து: SDK மற்றும் CLI
 
-### பயிற்சி 1: SDK நிறுவுதல்
+இரு கருவிகளும் உள்ளூர் மாதிரிகளை நிர்வகிக்கின்றன; ஆனால் அவை வெவ்வேறு தேவைகளுக்காகப் பயன்படுகின்றன. ஊடாடும் வகையில் CLI-ஐப் பயன்படுத்துங்கள்; உங்கள் நிரல் மாதிரிகளைத் தானாக நிர்வகிக்க வேண்டுமெனில் SDK-ஐப் பயன்படுத்துங்கள்.
+
+| பணி | CLI | SDK |
+|------|-----|-----|
+| மாதிரிகளைக் கண்டறிதல் | `foundry model list` | மேலாளரின் பட்டியலை உலாவுதல் |
+| ஒரு மாதிரியைப் பதிவிறக்குதல் | `foundry model download <alias>` | மாதிரி பொருளின் வழியாகப் பதிவிறக்குதல் |
+| சேவையகத்தை ஆய்வு செய்தல் | `foundry server status` | விருப்ப வலைச் சேவையைத் தொடங்கி, அதன் URL-களைப் படித்தல் |
+| ஊகத்தை இயக்குதல் | CLI கட்டளைகள் | செயல்முறைக்குள் நேட்டிவ் ஊகம் அல்லது OpenAI-க்கு இணக்கமான உள்ளூர் முனையம் |
+
+இது **கட்டுப்பாட்டுத் தளம்** மாதிரியைத் தயாரிக்கிறது: அது கண்டறிந்து, பதிவிறக்கி, ஏற்றி, இறக்குகிறது. **தரவு தளம்** ஊகத்தைக் கையாள்கிறது: ஒரு உள்ளீட்டை அனுப்பி, உருவாக்கப்பட்ட பதிலைப் பெறுகிறது. நேட்டிவ் ஊகத்துக்கு HTTP சேவையகம் தேவையில்லை; வெளிப்புற ஊக SDK விருப்ப உள்ளூர் வலைச் சேவையைப் பயன்படுத்துகிறது.
+
+---
+
+## பயிற்சிப் பயிற்சிகள்
+
+### பயிற்சி 1: SDK-ஐ நிறுவுதல்
+
+வெவ்வேறு SDK தலைமுறைகளின் குறியீடுகளை ஒன்றாகக் கலப்பதற்குப் பதிலாக, பயிற்சிப் பட்டறைத் திட்டத்தின் சார்பு கோப்பைப் பயன்படுத்துங்கள். உண்மையில் நிறுவப்பட்டுள்ள பதிப்புகளை அறிய, உங்கள் checkout-இல் உள்ள கோப்புகளைச் சரிபார்க்கவும்.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
-```bash
-pip install foundry-local-sdk
-```
-  
-நிறுவலை சரிபார்க்கவும்:
+களஞ்சியத்தின் மூலக் கோப்புறையிலிருந்து, ஒரு மெய்நிகர் சூழலை உருவாக்கி அதைச் செயல்படுத்தவும்:
 
-```python
-from foundry_local import FoundryLocalManager
-print("SDK installed successfully")
+```powershell
+cd python
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
+
+macOS அல்லது Linux-இல், இதைப் பயன்படுத்தவும்:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+தற்போதைய தொகுப்பு `foundry-local-sdk`என இறக்குமதி செய்யப்படுகிறது `foundry_local_sdk`. பழைய `foundry_local` இறக்குமதி மற்றும் constructor தொடக்கநிலை அமைப்பு, பழைய SDK-ஐச் சேர்ந்தவை; பார்க்கவும் [இடம்பெயர்வு வழிகாட்டி](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -74,1160 +82,270 @@ print("SDK installed successfully")
 <summary><h3>📘 JavaScript</h3></summary>
 
 ```bash
-npm install foundry-local-sdk
+cd javascript
+npm install
 ```
-  
-நிறுவலை சரிபார்க்கவும்:
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-console.log("SDK installed successfully");
-```
+பயிற்சிப் பட்டறையின் `package.json` நிலைப்படுத்துவது `foundry-local-sdk` 2.5.0. v2 JavaScript மூலக் குறியீடு இதில் உள்ளது [`sdk_v2/js`](https://github.com/microsoft/Foundry-Local/tree/v2.5.0/sdk_v2/js); பழைய `sdk/js` கோப்பகம் பழைய செயலாக்கத்தை விவரிக்கிறது. வெவ்வேறு முக்கியப் பதிப்புகளின் எடுத்துக்காட்டுகளைக் கலக்க வேண்டாம்.
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-இரு NuGet தொகுதிகள் உள்ளன:
-
-| தொகுதி | தளம் | விளக்கம் |
-|---------|----------|-------------|
-| `Microsoft.AI.Foundry.Local` | பன்முக தளம் | Windows, Linux, macOSக்கு வேலை செய்கிறது |
-| `Microsoft.AI.Foundry.Local.WinML` | Windows மட்டும் | WinML இயந்திர வேகமைப்பை சேர்க்கிறது; இணைப்புக் செயலிகளையும் பதிவிறக்குகிறது (உதா: Qualcomm NPUக்கு QNN) |
-
-**Windows அமைப்பு:**
-
 ```bash
-dotnet new console -n foundry-sdk-demo
-cd foundry-sdk-demo
-```
-  
-`.csproj` கோப்பை திருத்தவும்:
-
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <!-- Windows: windows-specific TFM so WinML (QNN EP plugin) can load -->
-    <TargetFramework Condition="$([MSBuild]::IsOSPlatform('Windows'))">net9.0-windows10.0.26100</TargetFramework>
-    <!-- Non-Windows: plain TFM (WinML is not available) -->
-    <TargetFramework Condition="!$([MSBuild]::IsOSPlatform('Windows'))">net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-  <!-- WinML requires these properties on Windows -->
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
-    <WindowsPackageType>None</WindowsPackageType>
-    <EnableCoreMrtTooling>false</EnableCoreMrtTooling>
-  </PropertyGroup>
-
-  <!-- Windows: WinML is a superset (base SDK + QNN EP plugin) -->
-  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local.WinML" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <!-- Non-Windows: base SDK only -->
-  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.10" />
-  </ItemGroup>
-</Project>
-```
-  
-> **க் கவனிப்பு:** Windows இல், WinML தொகுதி SDK அடிப்படையை கூட எடுத்துக் கொண்டுள்ளது மற்றும் QNN செயலி வழங்குனரை கொண்டுள்ளது. Linux/macOS இல் அடிப்படை SDK பயன்படுத்தப்படுகிறது. பகுப்பாய்வு TFM மற்றும் தொகுதி குறிப்பு திட்டத்தை பன்முக தளமாக வைத்திருக்க உதவும்.
-
-திட்ட மூலத்தில் `nuget.config` உருவாக்கவும்:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<configuration>
-  <packageSources>
-    <clear />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-    <add key="ORT" value="https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/ORT/nuget/v3/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="nuget.org">
-      <package pattern="*" />
-    </packageSource>
-    <packageSource key="ORT">
-      <package pattern="*Foundry*" />
-    </packageSource>
-  </packageSourceMapping>
-</configuration>
-```
-  
-தொகுதிகளை மீட்டெடுக்கவும்:
-
-```bash
+cd csharp
 dotnet restore
+dotnet build
 ```
+
+புதிய திட்டத்திற்கு, [தற்போதைய SDK குறிப்பு](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) பயன்படுத்துவது `Microsoft.AI.Foundry.Local`. அதன் தளத்திற்கேற்ப அமைக்கப்பட்ட திட்ட அமைப்புகள், runtime identifier, மற்றும் விருப்ப Linux GPU சார்புகள் ஆகியவை முக்கியம்: அந்தக் குறிப்பையும் [அதிகாரப்பூர்வ வலைச் சேவைத் திட்டத்தையும்](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server)பின்பற்றுங்கள்; பழைய WinML தொகுப்புப் பதிப்பு வரம்பை நகலெடுக்க வேண்டாம். [NuGet தொகுப்புப் பக்கம்](https://www.nuget.org/packages/Microsoft.AI.Foundry.Local) வெளியிடப்பட்ட பதிப்புகளைப் பட்டியலிடுகிறது.
+
+> **குறிப்பு:** அதிகாரப்பூர்வ எடுத்துக்காட்டின் திட்ட அமைப்பு .NET 9-ஐ இலக்காகக் கொண்டிருக்கலாம். புதிய திட்டமாகப் பயன்படுத்துவதற்கு முன், அதன் இலக்கு கட்டமைப்பைச் சரிபார்த்து, ஆதரிக்கப்படும் கட்டமைப்புக்கு மாற்றியமைக்கவும்; உங்கள் தளத்தில் முடிவைச் சரிபார்க்கவும்.
 
 </details>
 
----
+### பயிற்சி 2: பட்டியலை ஆராய்தல்
 
-### பயிற்சி 2: சேவை துவக்கம் மற்றும் தொகுப்பு பட்டியல்
+ஒரு **பட்டியல்** SDK-க்குக் கிடைக்கும் மாதிரிகளைப் பட்டியலிடுகிறது; இதனால் ஒவ்வொரு மாதிரியும் பதிவிறக்கப்பட்டுவிட்டது என்று பொருளல்ல. உங்கள் மொழிக்கான சுருக்கமான விரைவுத் தொடக்கத்தை இதில் தொடங்குங்கள் [தற்போதைய SDK குறிப்பு](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current#quickstart). அது ஒரு மேலாளரை உருவாக்கி, எந்த மாதிரியையும் ஏற்றாமல் மாதிரிகளைப் பட்டியலிடுகிறது.
 
-ஒவ்வொரு செயலியும் முதலில் Foundry Local சேவையை துவக்கி எத்தனை மாதிரிகள் உள்ளன என்பதை கண்டுபிடிக்கிறது.
+| மொழி | தொடக்கநிலையும் பட்டியலும் |
+|----------|------------------------------|
+| Python | `FoundryLocalManager.initialize(Configuration(app_name="app-name"))`பிறகு `FoundryLocalManager.instance.catalog.list_models()` |
+| JavaScript | `const manager = FoundryLocalManager.create({ appName: "app-name" })`பிறகு `await manager.catalog.getModels()` |
+| C# | `CreateAsync(config, logger)`பிறகு `FoundryLocalManager.Instance.GetCatalogAsync()` மற்றும் `ListModelsAsync()` |
+
+Python singleton அணுகல், தற்போதைய Python API-இன் ஒரு பகுதியாகும். JavaScript 2.5.0-இல், இதிலிருந்து கிடைக்கும் மேலாளரைப் பயன்படுத்தவும் `create()` முடித்ததும் அதை விடுவிக்கவும்.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+இந்த எடுத்துக்காட்டை இவ்வாறு சேமிக்கவும் `inspect_catalog.py` இதில் `python`பிறகு இயக்கவும் `python inspect_catalog.py` அந்தக் கோப்பகத்திலிருந்து:
+
 ```python
-from foundry_local import FoundryLocalManager
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
-# ஒரு மேலாளரை உருவாக்கி சேவையை ஆரம்பிக்கவும்
-manager = FoundryLocalManager()
-manager.start_service()
-
-# காட்சியகத்தில் உள்ள அனைத்து மாடல்களையும் பட்டியலிடவும்
-catalog = manager.list_catalog_models()
-print(f"Models available in catalog: {len(catalog)}")
-
-for model in catalog:
-    print(f"  - {model.alias} ({model.id})")
-    print(f"    Task: {model.task}, Size: {model.file_size_mb} MB")
-    print(f"    Device: {model.device_type}, Provider: {model.publisher}")
+FoundryLocalManager.initialize(Configuration(app_name="CatalogExercise"))
+manager = FoundryLocalManager.instance
+try:
+    models = manager.catalog.list_models()
+    print(f"Available aliases: {len(models)}")
+    for model in models[:10]:
+        print(model.alias)
+finally:
+    manager.close()
 ```
-  
-#### Python SDK - சேவை நிர்வாக முறைகள்
 
-| முறை | கையொப்பம் | விளக்கம் |
-|--------|-----------|-------------|
-| `is_service_running()` | `() -> bool` | சேவை இயங்கி வருகிறதா என்பதைச் சரிபார்க்கவும் |
-| `start_service()` | `() -> None` | Foundry Local சேவையை துவங்கு |
-| `service_uri` | `@property -> str` | அடிப்படை சேவை URI |
-| `endpoint` | `@property -> str` | API முகவரி (சேவை URI + `/v1`) |
-| `api_key` | `@property -> str` | API விசை (சூழல்variablesஎல்லாம் இருந்து அல்லது இயல்புநிலை) |
-
-#### Python SDK - தொகுப்பு நிர்வாக முறைகள்
-
-| முறை | கையொப்பம் | விளக்கம் |
-|--------|-----------|-------------|
-| `list_catalog_models()` | `() -> list[FoundryModelInfo]` | தொகுப்பில் உள்ள அனைத்து மாதிரிகளையும் பட்டியலிடுக |
-| `refresh_catalog()` | `() -> None` | சேவையிலிருந்து தொகுப்பை புதுப்பிக்கவும் |
-| `get_model_info()` | `(alias_or_model_id: str, raise_on_not_found=False) -> FoundryModelInfo \| None` | குறிப்பிட்ட மாதிரியின் தகவலைப் பெறுக |
+**எதிர்பார்க்கப்படும் முடிவு:** எண்ணிக்கையும் அதிகபட்சம் பத்து மாற்றுப்பெயர்களும் தோன்றும். இந்தப் பட்டியலிடுதலின்போது எந்த மாதிரியும் பதிவிறக்கப்படாது. பட்டியலிடுதல் தோல்வியடைந்தாலும் மேலாளர் மூடப்படும்.
 
 </details>
 
 <details>
 <summary><h3>📘 JavaScript</h3></summary>
 
+பயிற்சிப் பட்டறைச் சார்புகளை நிறுவிய பிறகு, இந்த முழுமையான JavaScript 2.5.0 எடுத்துக்காட்டை முயற்சிக்கவும். இதை இவ்வாறு சேமிக்கவும் `inspect-catalog.mjs` இதில் `javascript`பிறகு இயக்கவும் `node inspect-catalog.mjs`:
+
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 
-// ஒரு மேலாளரை உருவாக்கி சேவையை துவங்கவும்
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const manager = FoundryLocalManager.create({ appName: "CatalogExercise" });
+try {
+  const catalog = manager.catalog;
+  const models = await catalog.getModels();
+  console.log(`Available aliases: ${models.length}`);
 
-// பட்டியலை உலாவவும்
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Model alias: ${model.alias}`);
-console.log(`Model ID:    ${model.id}`);
-console.log(`Cached:      ${model.isCached}`);
+  const model = await catalog.getModel("phi-3.5-mini");
+  console.log(`Alias: ${model.alias}; selected ID: ${model.id}`);
+  for (const variant of model.variants) {
+    const info = variant.info;
+    console.log(`${variant.id}: ${info.runtime?.deviceType ?? "unknown device"}`);
+    console.log(`  Provider: ${info.runtime?.executionProvider ?? "unknown"}`);
+    console.log(`  Size (MB): ${info.fileSizeMb ?? "unknown"}; licence: ${info.license ?? "unknown"}`);
+  }
+} finally {
+  manager.dispose();
+}
 ```
-  
-#### JavaScript SDK - மேலாளர் முறைகள்
 
-| முறை | கையொப்பம் | விளக்கம் |
-|--------|-----------|-------------|
-| `FoundryLocalManager.create()` | `(options: { appName: string }) => void` | SDK ஒற்றை உருப்படியை துவக்கவும் |
-| `FoundryLocalManager.instance` | `FoundryLocalManager` | ஒற்றை உருப்படியை அணுகவும் |
-| `manager.startWebService()` | `() => Promise<void>` | Foundry Local வலை சேவையை துவங்கவும் |
-| `manager.urls` | `string[]` | சேவை அடிப்படை URLகளின் வரிசை |
-
-#### JavaScript SDK - தொகுப்பு மற்றும் மாதிரி முறைகள்
-
-| முறை | கையொப்பம் | விளக்கம் |
-|--------|-----------|-------------|
-| `manager.catalog` | `Catalog` | மாதிரி தொகுப்பை அணுகவும் |
-| `catalog.getModel()` | `(alias: string) => Promise<Model>` | குறிப்பிட்ட அ்லைஸ் மூலம் மாதிரியைப் பெறுக |
+**எதிர்பார்க்கப்படும் முடிவு:** மாற்றுப்பெயர்களின் எண்ணிக்கை, தேர்ந்தெடுக்கப்பட்ட ID, மேலும் அந்த மாற்றுப்பெயரின் மாறுபாடுகளுக்கான ID-களும் கிடைக்கும் மெட்டாடேட்டாவும் தோன்றும். எண்ணிக்கையும் புலங்களும் சாதனத்தையும் பட்டியலையும் பொறுத்து மாறுபடும். அந்த மாற்றுப்பெயர் இல்லையெனில், இதிலிருந்து ஒன்றைத் தேர்ந்தெடுக்கவும் `foundry model list`. பட்டியலை ஆய்வு செய்வது மாதிரியைப் பதிவிறக்காது. இந்த எடுத்துக்காட்டு [பதிப்பு குறிப்பிடப்பட்ட JavaScript மாதிரி API](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/imodel.ts) மற்றும் [மெட்டாடேட்டா வகைகளைப் பின்பற்றுகிறது](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/types.ts).
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-C# SDK பதிப்பு 0.8.0+ `Configuration`, `Catalog`, மற்றும் `Model` பொருட்களைப் பயன்படுத்தி பொருள் மையமான கட்டமைப்பைப் பயன்படுத்துகிறது:
+இதில் [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs)பின்வருவதை உடனடியாகச் சேர்க்கவும் `var catalog = await manager.GetCatalogAsync(default);`:
 
 ```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// Step 1: Configure
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-// Step 2: Create the manager
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 3: Browse the catalog
-var catalog = await manager.GetCatalogAsync(default);
 var models = await catalog.ListModelsAsync(default);
-
-Console.WriteLine($"Models available in catalog: {models.Count()}");
-
-foreach (var model in models)
-{
-    Console.WriteLine($"  - {model.Alias} ({model.ModelId})");
-}
+Console.WriteLine($"Available aliases: {models.Count}");
+foreach (var entry in models.Take(10))
+    Console.WriteLine(entry.Alias);
 ```
-  
-#### C# SDK - முக்கிய வகுப்புகள்
 
-| வகுப்பு | நோக்கம் |
-|-------|---------|
-| `Configuration` | செயலி பெயர், பதிவு நிலை, கேச் அடைவை, வலை சேவை URLகளை அமைக்கவும் |
-| `FoundryLocalManager` | முக்கிய நுழைவு - `CreateAsync()` மூலம் உருவாக்கம், `.Instance` மூலம் அணுகல் |
-| `Catalog` | தொகுப்பில் இருந்து மாதிரிகளை உலாவல், தேடல் மற்றும் பெறுதல் |
-| `Model` | குறிப்பிட்ட மாதிரியை பிரதிநிதித்துவம் செய்கிறது - பதிவிறக்கம், ஏற்றுதல், கிளையண்டுகளைப் பெறுதல் |
-
-#### C# SDK - மேலாளரும் தொகுப்பும் முறைகள்
-
-| முறை | விளக்கம் |
-|--------|-------------|
-| `FoundryLocalManager.CreateAsync(config, logger)` | மேலாளரை தொடங்குக |
-| `FoundryLocalManager.Instance` | ஒற்றை மேலாளரை அணுகுக |
-| `manager.GetCatalogAsync()` | மாதிரி தொகுப்பைப் பெறுக |
-| `catalog.ListModelsAsync()` | அனைத்து கிடைக்கும் மாதிரிகளையும் பட்டியலிடுக |
-| `catalog.GetModelAsync(alias: "alias")` | குறிப்பிட்ட அலைஸ்டின் மூலம் மாதிரியைப் பெறுக |
-| `catalog.GetCachedModelsAsync()` | பதிவிறக்கம் செய்யப்பட்ட மாதிரிகளின் பட்டியல் |
-| `catalog.GetLoadedModelsAsync()` | தற்போது ஏற்றப்பட்ட மாதிரிகளின் பட்டியல் |
-
-> **C# கட்டமைப்பு குறிப்பு:** C# SDK பதிப்பு 0.8.0+ செயலியை **சுயமேற்பணியாளராக** மாற்றுகிறது; இறுதி பயனர் இயந்திரத்தில் Foundry Local CLI தேவை இல்லை. SDK மாதிரி நிர்வகிப்பு மற்றும் முன்னறிவிப்பை இயல்பாகக் கையாள்கிறது.
+இயக்கவும் `dotnet run chat` இலிருந்து `csharp`. **எதிர்பார்க்கப்படும் முடிவு:** தேர்ந்தெடுத்த மாதிரியைப் பதிவிறக்கி ஏற்றுவதற்கு முன் எண்ணிக்கையும் அதிகபட்சம் பத்து மாற்றுப்பெயர்களும் தோன்றும். இந்தக் குறியீட்டுத் துணுக்கு, ஏற்கெனவே உள்ள முறையில் சேர்க்க வேண்டியது; தனித்த நிரல் அல்ல.
 
 </details>
 
----
+பல்வேறு தடங்களின் மெட்டாடேட்டாவை ஆய்வு செய்ய, இதைப் பயன்படுத்தவும் `foundry model info phi-3.5-mini` மற்றும் `foundry model list --variants` பழையவற்றின் புலங்களைச் சார்ந்திருக்காமல் `FoundryModelInfo` API.
 
-### பயிற்சி 3: மாதிரியை பதிவிறக்கம் செய்து ஏற்றுதல்
+### பயிற்சி 3: பதிவிறக்குதல், ஏற்றுதல், இறக்குதல்
 
-SDK, பதிவிறக்கம் செய்தல் (வட்டிவடிவில்) மற்றும் ஏற்றுதல் (நினைவகத்தில்) ஆகியவற்றை பிரிக்கிறது. இதனால் நீங்கள் முன்பே மாதிரிகளை setup நேரத்தில் பதிவிறக்கம் செய்து தேவையான சமயத்தில் ஏற்ற முடியும்.
+இப்போது மாதிரியின் பயணத்தைப் பின்தொடருங்கள். ஒரு **தற்காலிகச் சேமிப்பு** என்பது வட்டில் உள்ள சேமிப்பிடம்; தேர்ந்தெடுத்த மாதிரியை ஏற்றுவது, ஊகத்திற்காக அதை இயக்கநேரத்திற்குக் கொண்டுசெல்கிறது. இறக்குவது அதை நினைவகத்திலிருந்து விடுவிக்கும்; ஆனால் தற்காலிகமாகச் சேமிக்கப்பட்ட பதிவிறக்கத்தை நீக்காது.
 
-<details>
-<summary><h3>🐍 Python</h3></summary>
+1. இதிலிருந்து ஒரு மாற்றுப்பெயரைத் தேர்ந்தெடுக்கவும் `foundry model list` அல்லது SDK பட்டியல். ஒரு **மாற்றுப்பெயர்** என்பது இதுபோன்ற சுருக்கமான பெயர் `phi-4-mini`, `phi-3.5-mini`, அல்லது `qwen2.5-0.5b`.
+2. இதன் மூலம் மாதிரி பொருளைப் பெறவும் `manager.catalog.get_model(alias)` Python-இல், `await manager.catalog.getModel(alias)` JavaScript-இல், அல்லது `await catalog.GetModelAsync(alias)` C-இல்#.
+3. தேடல் வெற்றியடைந்ததா எனச் சரிபார்க்கவும். தேவைப்பட்டால் பதிவிறக்கி, பின்னர் ஏற்றவும். பயன்படுத்திய பிறகு, அதை இறக்கி வளங்களைச் சுத்தம் செய்யவும்.
 
-```python
-from foundry_local import FoundryLocalManager
+முழுமையான அரட்டை எடுத்துக்காட்டுக்கு, பொருந்தும் பயிற்சிப் பட்டறை மாதிரியைப் படிக்கவும்: [`python/foundry-local.py`](../../../python/foundry-local.py), [`javascript/foundry-local.mjs`](../../../javascript/foundry-local.mjs), அல்லது [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs). அதை இயக்குவது குறித்து பகுதி 3 வழிகாட்டுகிறது. Python மற்றும் JavaScript மாதிரிகள் சுத்தம் செய்வதற்கு `finally` பயன்படுத்துகின்றன; C# மாதிரி இயல்பான பாதையில் இறக்குகிறது. அதை மாற்றியமைக்கும்போது, பிழைகளையும் கையாளும் வகையிலான சுத்தம் செய்வதைச் சேர்க்கவும்.
 
-alias = "phi-3.5-mini"
+| படி | Python | JavaScript | C# |
+|------|--------|------------|----|
+| பதிவிறக்கு | `model.download()` | `await model.download()` | `await model.DownloadAsync()` |
+| ஏற்று | `model.load()` | `await model.load()` | `await model.LoadAsync()` |
+| இறக்கு | `model.unload()` | `await model.unload()` | `await model.UnloadAsync()` |
 
-# விருப்பம் A: கைமுறை படி படியாக
-manager = FoundryLocalManager()
-manager.start_service()
+இவை, படி 2-இல் பெற்ற மாதிரியில் செய்யப்படும் தனித்தனி செயல்பாடுகள்; தனித்த நிரல்கள் அல்ல. இறக்கிய பிறகும் பதிவிறக்கப்பட்ட நகல் தற்காலிகச் சேமிப்பில் இருக்கும்; எனவே பின்னர் இயக்கும்போது அதை மீண்டும் பயன்படுத்தலாம்.
 
-# முதலில் கேச் சரிபார்க்கவும்
-cached = manager.list_cached_models()
-model_info = manager.get_model_info(alias)
-is_cached = any(m.id == model_info.id for m in cached) if model_info else False
+முதலில் CLI-ஐப் பயன்படுத்தி முழு வாழ்க்கைச்சுழற்சியையும் முயற்சிக்கவும்; கிடைக்கவில்லையெனில் மாற்றுப்பெயரை மாற்றவும்:
 
-if not is_cached:
-    print(f"Downloading {alias}...")
-    manager.download_model(alias)
-
-print(f"Loading {alias}...")
-loaded = manager.load_model(alias)
-print(f"Loaded: {loaded.id}")
-print(f"Endpoint: {manager.endpoint}")
-
-# விருப்பம் B: ஒரே வரி புட்டூஸ்ட் (பரிந்துரைக்கப்பட்டது)
-# ஆலியாஸ்-ஐ கட்டியமைப்பாளருக்கு வழங்கவும் - இது சேவையை தொடங்கி, தரவிறக்கம் செய்து, தானாக ஏற்றுகிறது
-manager = FoundryLocalManager(alias)
-print(f"Ready! Endpoint: {manager.endpoint}")
+```bash
+foundry model download phi-3.5-mini
+foundry cache list
+foundry model load phi-3.5-mini
+foundry model list --loaded
+foundry model unload phi-3.5-mini
+foundry cache list
 ```
-  
-#### Python - மாதிரி நிர்வாக முறைகள்
 
-| முறை | கையொப்பம் | விளக்கம் |
-|--------|-----------|-------------|
-| `download_model()` | `(alias_or_model_id, token=None, force=False) -> FoundryModelInfo` | ஒரு மாதிரியை உள்ளக கேசுக்கு பதிவிறக்கம் செய்தல் |
-| `load_model()` | `(alias_or_model_id, ttl=600) -> FoundryModelInfo` | மாதிரியை கணிப்பு சேவையகத்தில் ஏற்றுதல் |
-| `unload_model()` | `(alias_or_model_id, force=False) -> None` | சேவையிடத்தில் இருந்து மாதிரியை வெளியேற்றல் |
-| `list_loaded_models()` | `() -> list[FoundryModelInfo]` | தற்போது ஏற்றப்பட்ட மாதிரிகளைக் பட்டியலிடுக |
+**எதிர்பார்க்கப்படும் முடிவு:** மாதிரி இறக்கப்பட்ட பிறகும், தற்காலிகச் சேமிப்பில் உள்ளதாகப் பட்டியலிடப்படும். முதல் பதிவிறக்கத்திற்குச் சிறிது நேரம் ஆகலாம். இந்தக் கட்டளைகள் CLI-இன் டீமனை நிர்வகிக்கின்றன; SDK பயன்பாடுகள் தங்களது செயல்முறைக்குள் உள்ள இயக்கநேரத்தை நிர்வகிப்பதோடு, வேறுபட்ட அமைப்பு அல்லது தற்காலிகச் சேமிப்பு இடங்களைக் கொண்டிருக்கலாம். டீமனின் ஏற்றப்பட்ட மாதிரிப் பட்டியலே SDK பயன்பாட்டின் ஏற்றப்பட்ட பட்டியல் என்று கருத வேண்டாம். பார்க்கவும் [CLI குறிப்பு](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli).
 
-#### Python - கேச் நிர்வாக முறைகள்
+அதே வாழ்க்கைச்சுழற்சியை SDK வழியாகப் பார்க்க, கீழே உள்ள பயிற்சி 5-இன் முழுமையான JavaScript எடுத்துக்காட்டைப் பயன்படுத்தவும். செயல்பாட்டுக்கு முன்னும் பின்னும், அதன் சொந்த மேலாளர் வழியாகத் தற்காலிகச் சேமிப்பில் உள்ள மற்றும் ஏற்றப்பட்ட மாதிரிகளை அது சரிபார்க்கிறது.
 
-| முறை | கையொப்பம் | விளக்கம் |
-|--------|-----------|-------------|
-| `get_cache_location()` | `() -> str` | கேச் அடைவு பாதையைப் பெறுக |
-| `list_cached_models()` | `() -> list[FoundryModelInfo]` | அனைத்து பதிவிறக்கம் செய்யப்பட்ட மாதிரிகளைக் பட்டியலிடுக |
+> **உதவிக்குறிப்பு:** முதல் பதிவிறக்கத்திற்குப் பல நிமிடங்களும் கணிசமான வட்டிடமும் தேவைப்படலாம். கிடைக்கும் தன்மை, மாதிரி அளவு, இணக்கமான வன்பொருள் ஆகியவை மாறக்கூடும்; எனவே நிலையான பட்டியலை நம்பாமல், தற்போதைய பட்டியலைச் சரிபார்க்கவும். [மேல்நிலைத் திட்டம்](https://github.com/microsoft/Foundry-Local) GPT-OSS, Qwen, DeepSeek, Mistral, Phi உள்ளிட்ட மாதிரிக் குடும்பங்களை விவரிக்கிறது; எல்லா சாதனங்களிலும் ஒவ்வொரு மாதிரியும் மாறுபாடும் கிடைப்பதில்லை.
 
-</details>
+### பயிற்சி 4: மாறுபாடுகளையும் வன்பொருளையும் புரிந்துகொள்ளுதல்
 
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
+ஒரு **மாறுபாடு** என்பது குறிப்பிட்ட இயக்கநேரம் அல்லது சாதனத்திற்காகத் தயாரிக்கப்பட்ட மாதிரி. ஒரு **செயலாக்க வழங்குநர்** (EP) என்பது CPU, GPU அல்லது NPU போன்ற வன்பொருளுடன் ஊகத்தை இணைக்கிறது. பொருத்தமான கிடைக்கக்கூடிய மாறுபாட்டைத் தேர்ந்தெடுக்க SDK-க்கு மாற்றுப்பெயர் உதவுகிறது; ஆனால் அது ஒரு குறிப்பிட்ட சாதனத்தை அல்லது ஒவ்வொரு அமைப்பிலும் சிறந்த செயல்திறனை உறுதிசெய்யாது.
+
+இயக்கவும் `foundry model list --variants` மற்றும் `foundry model info <alias>` கிடைக்கக்கூடிய தேர்வுகளை ஆய்வு செய்ய. SDK சார்ந்த மெட்டாடேட்டா மற்றும் தேர்வு முறைகளுக்கு, நிறுவப்பட்ட பதிப்புக்கான குறிப்பைப் பார்க்கவும்.
+
+பதிவிறக்குவதற்கு முன் மாதிரியின் பணி, அளவு, உரிமம், கிடைக்கக்கூடிய மாறுபாடுகள் ஆகியவற்றை ஒப்பிட மெட்டாடேட்டா உதவும். தற்போதைய பட்டியலில் இந்த விவரங்களைச் சரிபார்க்கவும்; அரட்டைக்கு ஏற்ற மாதிரி, பேச்சு உரைமாற்றம் அல்லது கருவி அழைப்புக்கு அவசியம் ஏற்றதாக இருக்காது.
+
+தற்போதைய [ஊக ஒருங்கிணைப்பு வழிகாட்டி](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) எடுத்துக்காட்டுகளில் செயலாக்க வழங்குநர் பதிவுசெய்தலைக் கொண்டுள்ளது. வன்பொருள் ஆதரவும் அமைப்பும் தளம் மற்றும் தொகுப்புப் பதிப்புக்கு ஏற்ப வேறுபடும். தனியான WinML தொகுப்பு தேவைப்படும் என்றோ, குறிப்பிட்ட NPU வழங்குநர் இருக்கும் என்றோ கருத வேண்டாம்: அதிகாரப்பூர்வ திட்ட அமைப்பையும் உங்கள் சாதனத்தில் கிடைக்கும் வழங்குநர்களையும் சரிபார்க்கவும்.
+
+### பயிற்சி 5: நேட்டிவ் ஊகமா, உள்ளூர் HTTP-ஆ?
+
+நேட்டிவ் ஊகம் பயன்பாட்டுச் செயல்முறைக்குள் இயங்குகிறது. அந்தப் பயன்பாட்டிற்கு மட்டுமே மாதிரி தேவைப்படும்போது, தொடங்குவதற்கு இது பயனுள்ளதாக இருக்கும். [நேட்டிவ் அரட்டை வழிகாட்டி](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) ஒவ்வொரு மொழிக்குமான முழுமையான, தற்போதைய எடுத்துக்காட்டுகளை வழங்குகிறது.
+
+உள்ளூர் வலைச் சேவை, OpenAI-க்கு இணக்கமான REST முனையத்தை வெளிப்படுத்துகிறது. OpenAI SDK அல்லது மற்றொரு HTTP கிளையண்ட் மாதிரியை அழைக்க வேண்டுமெனில் இதைப் பயன்படுத்தவும். ஒதுக்கப்பட்ட URL-ஐப் படிப்பதற்கு முன் சேவையைத் தொடங்கி, பகுதி 3-இல் காட்டியபடி OpenAI கிளையண்டுக்காக இதைச் சேர்க்கவும் `/v1` . தானாக ஒதுக்கப்படும் போர்ட், நிலையான போர்ட் ஏற்கெனவே பயன்பாட்டில் இல்லை எனக் கருதுவதைத் தவிர்க்கிறது.
+
+> **குறிப்பு:** JavaScript SDK 2.5.0, கீழே உள்ள நேட்டிவ் எடுத்துக்காட்டுக்கு `ChatSession` பயன்படுத்துகிறது. அதன் பழைய நேரடி `ChatClient` நீக்கப்படவுள்ளது; மேலும் வேறுபட்ட பதில் வடிவத்தைக் கொண்டுள்ளது. பார்க்கவும் [நேட்டிவ் அரட்டை வழிகாட்டி](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions).
+
+நேட்டிவ் ஸ்ட்ரீமிங்கையும் SDK வாழ்க்கைச்சுழற்சி ஆய்வையும் ஒன்றாக முயற்சிக்கவும். இந்த முழுமையான JavaScript 2.5.0 எடுத்துக்காட்டை இவ்வாறு சேமிக்கவும் `native-lifecycle.mjs` இதில் `javascript` மற்றும் இயக்கவும் `node native-lifecycle.mjs`:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-// படி படியாக அணுகுமுறை
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (!model.isCached) {
-  console.log(`Downloading ${alias}...`);
-  await model.download();
-}
-
-console.log(`Loading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-```
-  
-#### JavaScript - மாதிரி முறைகள்
-
-| முறை | கையொப்பம் | விளக்கம் |
-|--------|-----------|-------------|
-| `model.isCached` | `boolean` | மாதிரி ஏற்கனவே பதிவிறக்கம் செய்யப்பட்டதா |
-| `model.download()` | `() => Promise<void>` | மாதிரியை உள்ளக கேஷ் க்கு பதிவிறக்கம் செய்தல் |
-| `model.load()` | `() => Promise<void>` | கணிப்பு சேவையகத்தில் ஏற்றுதல் |
-| `model.unload()` | `() => Promise<void>` | கணிப்பு சேவையகத்தில் இருந்து வெளியேற்றல் |
-| `model.id` | `string` | மாதிரியின் தனித்துவ அடையாளம் |
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "phi-3.5-mini";
-
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// View available variants
-Console.WriteLine($"Model: {model.Alias}");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  Variant: {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load into memory
-Console.WriteLine("Loading...");
-await model.LoadAsync(default);
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-  
-#### C# - மாதிரி முறைகள்
-
-| முறை | விளக்கம் |
-|--------|-------------|
-| `model.DownloadAsync(progress?)` | தேர்ந்தெடுக்கப்பட்ட மாறுபாட்டைப் பதிவிறக்கம் செய்க |
-| `model.LoadAsync()` | மாதிரியை நினைவகத்தில் ஏற்றுக |
-| `model.UnloadAsync()` | மாதிரியை வெளியேறு |
-| `model.SelectVariant(variant)` | குறிப்பிட்ட மாறுபாட்டை தேர்ந்தெடு (CPU/GPU/NPU) |
-| `model.SelectedVariant` | தற்போதைய தேர்ந்தெடுக்கப்பட்ட மாறுபாடு |
-| `model.Variants` | இந்த மாதிரிக்கான அனைத்து கிடைக்கும் மாறுபாடுகள் |
-| `model.GetPathAsync()` | உள்ளக கோப்பு பாதையைப் பெறுக |
-| `model.GetChatClientAsync()` | இயல்பு உரையாடல் கிளையண்டை பெறுக (OpenAI SDK தேவையில்லை) |
-| `model.GetAudioClientAsync()` | பேச்சு மாற்றுமுறை கிளையண்டை பெறுக |
-
-</details>
-
----
-
-### பயிற்சி 4: மாதிரி மெட்டாடேட்டாவைப் பார்வையிடுக
-
-`FoundryModelInfo` பொருள் ஒவ்வொரு மாதிரிக்கும் விரிவான மெட்டாடேட்டாவைக் கொண்டுள்ளது. இந்த புலங்களைப் புரிந்துகொள்வது உங்கள் செயலிக்கு சரியான மாதிரியை தேர்வு செய்ய உதவும்.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# ஒரு குறிப்பிட்ட மாதிரி பற்றி விரிவான தகவலைப் பெறுக
-info = manager.get_model_info("phi-3.5-mini")
-if info:
-    print(f"Alias:              {info.alias}")
-    print(f"Model ID:           {info.id}")
-    print(f"Version:            {info.version}")
-    print(f"Task:               {info.task}")
-    print(f"Device Type:        {info.device_type}")
-    print(f"Execution Provider: {info.execution_provider}")
-    print(f"File Size (MB):     {info.file_size_mb}")
-    print(f"Publisher:          {info.publisher}")
-    print(f"License:            {info.license}")
-    print(f"Tool Calling:       {info.supports_tool_calling}")
-```
-  
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Alias:              ${model.alias}`);
-console.log(`Model ID:           ${model.id}`);
-console.log(`Cached:             ${model.isCached}`);
-```
-  
-</details>
-
-#### FoundryModelInfo புலங்கள்
-
-| புலம் | வகை | விளக்கம் |
-|-------|------|-------------|
-| `alias` | string | குறுகிய பெயர் (உதா: `phi-3.5-mini`) |
-| `id` | string | தனிச்சிறப்பு மாதிரி அடையாளம் |
-| `version` | string | மாதிரி பதிப்பு |
-| `task` | string | `chat-completions` அல்லது `automatic-speech-recognition` |
-| `device_type` | DeviceType | CPU, GPU, அல்லது NPU |
-| `execution_provider` | string | இயக்கம் பின்னணி (CUDA, CPU, QNN, WebGPU, மேலும்) |
-| `file_size_mb` | int | கோப்பு அளவு தொகுதியில் (MB) |
-| `supports_tool_calling` | bool | செயலி/கருவி அழைப்பை ஆதரிப்பதா? |
-| `publisher` | string | மாதிரி வெளியிட்டவர் |
-| `license` | string | உரிமம் பெயர் |
-| `uri` | string | மாதிரி URI |
-| `prompt_template` | dict/null | ஏதேனும் இருந்தால், கோட்டு கைதரம் |
-
----
-
-### பயிற்சி 5: மாதிரி வாழ்க்கைச்சுழற்சியை நிர்வகிக்கவும்
-
-முழு வாழ்க்கைச்சுழற்சியைப் பயிற்சி செய்யவும்: பட்டியலிடு → பதிவிறக்கு → ஏற்று → பயன்படுத்த → வெளியேறு.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-alias = "qwen2.5-0.5b"  # விரைவு சோதனக்காக சிறிய மாதிரி
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 1. பட்டியலில் என்ன உள்ளது கண்டறியவும்
-catalog = manager.list_catalog_models()
-print(f"Catalog: {len(catalog)} models")
-
-# 2. ஏற்கனவே பதிவிறக்கம் செய்யப்பட்டதை சோதிக்கவும்
-cached = manager.list_cached_models()
-print(f"Cached: {len(cached)} models")
-for m in cached:
-    print(f"  - {m.alias} ({m.file_size_mb} MB)")
-
-# 3. ஒரு மாதிரியை பதிவிறக்கம் செய்யவும்
-print(f"\nDownloading {alias}...")
-manager.download_model(alias)
-print("Download complete")
-
-# 4. அது இப்போது காட்சேவில் உள்ளதா என உறுதிப்படுத்தவும்
-cached = manager.list_cached_models()
-print(f"Cached after download: {len(cached)} models")
-
-# 5. அதைப் படையுங்கள்
-print(f"\nLoading {alias}...")
-loaded_info = manager.load_model(alias)
-print(f"Loaded: {loaded_info.id}")
-
-# 6. ஏற்றப்பட்டதை சோதிக்கவும்
-loaded = manager.list_loaded_models()
-print(f"\nLoaded models: {len(loaded)}")
-for m in loaded:
-    print(f"  - {m.alias} ({m.id})")
-
-# 7. அதை அகற்றவும்
-print(f"\nUnloading {alias}...")
-manager.unload_model(alias)
-loaded = manager.list_loaded_models()
-print(f"Loaded models after unload: {len(loaded)}")
-```
-  
-</details>
-
-<details>
-<summary><h3>📘 ஜாவாஸ்கிரிப்ட்</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "qwen2.5-0.5b"; // வேகமான சோதனைக்கான சிறியது மாதிரி
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// 1. பட்டியலிலிருந்து மாதிரியை பெறு
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.alias} (${model.id})`);
-console.log(`Cached: ${model.isCached}`);
-
-// 2. தேவைப்பட்டால் பதிவிறக்கு
-if (!model.isCached) {
-  console.log(`\nDownloading ${alias}...`);
-  await model.download();
-  console.log("Download complete");
-}
-
-// 3. அதை ஏற்று
-console.log(`\nLoading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-
-// 4. அதனை இறக்க
-console.log(`\nUnloading ${alias}...`);
-await model.unload();
-console.log("Unloaded");
-```
-
-</details>
-
----
-
-### பயிற்சி 6: விரைவான தொடக்கம் முறைமைகள்
-
-ஒவ்வொரு மொழியும் ஒரு அழைப்பில் சேவையை ஆரம்பித்து ஒரு மாதிரியை ஏற்ற ஒரு குறுகிய பாதையை வழங்குகிறது. இவை பெரும்பான்மையான பயன்பாடுகளுக்கு **பரிந்துரைக்கப்பட்ட முறைமைகள்** ஆகும்.
-
-<details>
-<summary><h3>🐍 பைதான் - கட்டமைப்பாளர் பூட்ஸ்ட்ராப்</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-# கட்டமைப்பாளருக்கு ஒரு மாறுபெயரை அளிக்கவும் - இது அனைத்தையும் கையாள்கிறது:
-# 1. சேவை இயக்கப்படவில்லை என்றால் துவங்குகிறது
-# 2. காட்சிப்படுத்தப்படவில்லை என்றால் மாதிரியை பதிவிறக்கம் செய்க
-# 3. மாதிரியை முடிவெடும் சேவையகத்தில் ஏற்றுகிறது
-manager = FoundryLocalManager("phi-3.5-mini")
-
-# உடனடியாக பயன்படுத்த தயாராக உள்ளது
-print(f"Endpoint: {manager.endpoint}")
-print(f"Model ID: {manager.get_model_info('phi-3.5-mini').id}")
-```
-
-`bootstrap` அளவுரு (இயல்புநிலை `True`) இந்த நடத்தையை கட்டுப்படுத்துகிறது. கைமுறை கட்டுப்பாட்டை விரும்பினால் `bootstrap=False` என அமைக்கவும்:
-
-```python
-# கைமுறை முறையில் - எதுவும் தானாக நடைபெறாது
-manager = FoundryLocalManager(bootstrap=False)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 ஜாவாஸ்கிரிப்ட் - `create()` + பட்டியல்</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// create() + startWebService() + catalog.getModel() எல்லாவற்றையும் கையாள்கிறது:
-// 1. சேவையைத் தொடங்குகிறது
-// 2. அடுக்குமுறையிலிருந்து மாதிரியை பெறுகிறது
-// 3. தேவையாயின் பதிவிறக்கம் செய்து மாதிரியை ஏற்றுகிறது
-FoundryLocalManager.create({ appName: "QuickStart" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// உடனடியாக பயன்படுத்த தயாராக உள்ளது
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-console.log(`Model ID: ${model.id}`);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - `CreateAsync()` + பட்டியல்</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var config = new Configuration
-{
-    AppName = "QuickStart",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-> **C# குறிப்பு:** C# SDK பயன்பாட்டின் பெயர், பதிவு, கேஷ் கோப்புறைகள் மற்றும் குறிப்பிட்ட வெப் சர்வர் போர்ட்டை பின்சுட்டுவதற்காக `Configuration` ஐப் பலவகைகளிலும் கட்டுப்படுத்த பயன்படுத்துகிறது. இது மூன்று SDK-களில் மிகவும் அமைப்பிைமானதாகும்.
-
-</details>
-
----
-
-### பயிற்சி 7: சொந்த ChatClient (OpenAI SDK தேவையில்லை)
-
-ஜாவாஸ்கிரிப்ட் மற்றும் C# SDKகள் ஒரு பொதுவான சொந்தச் சொடுகருத்துக் கிளையண்டை அளிக்கும் `createChatClient()` வசதியை வழங்குகின்றன — OpenAI SDK தனியே நிறுவலோ அல்லது அமைப்போ தேவையில்லை.
-
-<details>
-<summary><h3>📘 ஜாவாஸ்கிரிப்ட் - <code>model.createChatClient()</code></h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// மாடலில் இருந்து நேரடியாக ChatClient உருவாக்கவும் — OpenAI இறக்குமதி தேவையில்லை
-const chatClient = model.createChatClient();
-
-// completeChat ஒரு OpenAI-போன்ற பதில் பொருளை வழங்குகிறது
-const response = await chatClient.completeChat([
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// ஸ்ட்ரீமிங் கால்‌بேக் முறையை பயன்படுத்துகிறது
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "Explain quantum computing briefly." }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
+import { ChatSession, FoundryLocalManager, Item, Request } from "foundry-local-sdk";
+
+const manager = FoundryLocalManager.create({ appName: "NativeLifecycle" });
+let model;
+let session;
+let loaded = false;
+try {
+  const catalog = manager.catalog;
+  model = await catalog.getModel("phi-3.5-mini");
+  console.log("Cached before:", (await catalog.getCachedModels()).map(m => m.id));
+  if (!model.isCached) await model.download();
+  await model.load();
+  loaded = true;
+  console.log("Loaded:", (await catalog.getLoadedModels()).map(m => m.id));
+  session = new ChatSession(model);
+  const request = new Request().addItem(Item.userMessage("What is the golden ratio?"));
+  const stream = session.processStreamingRequest(request);
+  for await (const item of stream) {
+    if (item.type === "text" && item.textType === "default") process.stdout.write(item.text);
+  }
+  await stream.response;
+  console.log();
+  session.dispose();
+  session = undefined;
+  await model.unload();
+  loaded = false;
+  console.log("Loaded after unload:", (await catalog.getLoadedModels()).map(m => m.id));
+  console.log("Cached after unload:", (await catalog.getCachedModels()).map(m => m.id));
+} finally {
+  try {
+    session?.dispose();
+  } finally {
+    try {
+      if (loaded) await model.unload();
+    } finally {
+      manager.dispose();
     }
   }
-);
-```
-
-`ChatClient` கூடுதலாக கருவிகளைக் கூற்று ஆதரிக்கிறது — இரண்டாவது அளவுருவாக கருவிகளை அனுப்பவும்:
-
-```javascript
-const response = await chatClient.completeChat(messages, tools);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - <code>model.GetChatClientAsync()</code></h3></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// Get a native chat client — no OpenAI NuGet package needed
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it exactly like the OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **எப்போது எந்த முறைமையைப் பயன்படுத்த வேண்டும்:**
-> - **`createChatClient()`** — விரைவு மாதிரிப் பரிசோதனை, குறைந்த சார்பு, எளிய குறியீடு
-> - **OpenAI SDK** — அளவுருக்கள் (வெப்பநிலை, top_p, நிறுத்தக் குறிகள், போன்றவை) முழுமையான கட்டுப்பாடு, தயாரிப்பு பயன்பாடுகளுக்கு சிறந்தவை
-
----
-
-### பயிற்சி 8: மாதிரி வகைகள் மற்றும் ஹார்ட்வேயர் தேர்வு
-
-மாதிரிகள் பல **வகைகள்** கொண்டிருக்கும், அவை வெவ்வேறு ஹார்ட்வேருக்கு சிறப்பாக மையமாக்கப்பட்டவை. SDK தானாக சிறந்த வகையைத் தேர்வு செய்கிறது, மேலும் நீங்கள் நேர்மறையாகப் பார்க்கவும் தேர்வு செய்யவும் முடியும்.
-
-<details>
-<summary><h3>📘 ஜாவாஸ்கிரிப்ட்</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "VariantDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-
-// அனைத்து கிடைக்கும் வகைகளையும் பட்டியலிடு
-console.log(`Model: ${model.alias}`);
-console.log(`Variants: ${model.variants.length}`);
-for (const variant of model.variants) {
-  console.log(`  - ${variant.modelId}`);
-  console.log(`    Device: ${variant.deviceType}, Provider: ${variant.executionProvider}`);
-}
-
-// உங்கள் ஹார்ட்வேர்‌க்கு ஏற்ற சிறந்த வகையை SDK தானாக தேர்வு செய்கிறது
-// மாற்ற விரும்பினால், selectVariant() பயன்படுத்தவும்:
-// model.selectVariant(model.variants[0]);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-Console.WriteLine($"Model: {model.Alias}");
-Console.WriteLine($"Selected variant: {model.SelectedVariant?.Info.ModelId}");
-Console.WriteLine($"All variants:");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  - {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// To select a specific variant:
-// model.SelectVariant(model.Variants.First());
-```
-
-</details>
-
-<details>
-<summary><h3>🐍 பைதான்</h3></summary>
-
-பைதானில், SDK ஹார்ட்வேரின் அடிப்படையில் தானாக சிறந்த வகையைத் தேர்வு செய்கிறது. `get_model_info()` பயன்படுத்தி தேர்ந்தெடுக்கப்பட்டதைப் பார்க்கவும்:
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected model: {info.id}")
-print(f"Device: {info.device_type}")
-print(f"Provider: {info.execution_provider}")
-```
-
-</details>
-
-#### NPU வகைகள் கொண்ட மாதிரிகள்
-
-சில மாதிரிகள் Neural Processing Units (Qualcomm Snapdragon, Intel Core Ultra) கொண்ட சாதனங்களுக்கு NPU-அமைப்பான வகைகளை கொண்டுள்ளன:
-
-| மாதிரி | NPU வகை உள்ளது |
-|-------|:---:|
-| phi-3.5-mini | ✅ |
-| phi-3-mini-128k | ✅ |
-| phi-3-mini-4k | ✅ |
-| deepseek-r1-14b | ✅ |
-| deepseek-r1-7b | ✅ |
-| qwen2.5-1.5b | ✅ |
-| qwen2.5-7b | ✅ |
-
-> **அறிவுரை:** NPU-சாதனத்தில் SDK தானாகவே NPU வகையை தேர்வு செய்யும். நீங்கள் உங்கள் குறியீடுகளை மாற்ற தேவையில்லை. Windows இல் C# திட்டங்களுக்கு, QNN செயல்பாட்டு வழங்குநரை இயக்கு `Microsoft.AI.Foundry.Local.WinML` NuGet பாக்கேஜ் சேர்க்கவும் — QNN WinML வழியாக ஒரு சிறப்பி EP ஆக வழங்கப்படுகின்றது.
-
----
-
-### பயிற்சி 9: மாதிரி மேம்படுத்தல்கள் மற்றும் பட்டியல் புதுப்பிப்பு
-
-மாதிரி பட்டியல் காலத்திற்கு மேற்படி புதுப்பிக்கப்படும். புதுப்பிப்புகளை சரிபார்க்கவும் மற்றும் நடைமுறைப்படுத்தவும் இந்த வழிமுறைகளைப் பயன்படுத்தவும்.
-
-<details>
-<summary><h3>🐍 பைதான்</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-alias = "phi-3.5-mini"
-
-# சமீபத்திய மாதிரி பட்டியலைப் பெற அடைகையைக் புதுப்பிக்கவும்
-manager.refresh_catalog()
-
-# சேமிக்கப்பட்ட மாதிரியில் புதிய பதிப்பு கிடைக்குமா என்று சரிபார்க்கவும்
-if manager.is_model_upgradeable(alias):
-    print(f"{alias} has a newer version available!")
-    manager.upgrade_model(alias)
-    print("Upgrade complete")
-else:
-    print(f"{alias} is up to date")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 ஜாவாஸ்கிரிப்ட்</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "UpgradeDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// சமீபத்திய மாதிரி பட்டியலை பெறக் காட்சிப்படுத்தவும்
-await manager.catalog.updateModels();
-console.log("Catalog refreshed");
-
-// புதுப்பிக்கப்பட்ட பிறகு அனைத்து கிடைக்கும் மாதிரிகளையும் பட்டியலிடவும்
-const models = await manager.catalog.getModels();
-console.log(`${models.length} models available`);
-```
-
-</details>
-
----
-
-### பயிற்சி 10: காரணம் மாதிரிகளுடன் வேலை செய்வது
-
-**phi-4-mini-reasoning** மாதிரி சங்கிலித் தந்தை காரணத் திறன் கொண்டது. அதன் உட்புற சிந்தனையை `<think>...</think>` குறிச்சொற்களில் சுற்றி இறுதி பதிலை வழங்குகிறது. இது பல படி காரணித்திறன், கணக்கு அல்லது பிரச்சனை தீர்க்கும் பணிகளுக்கு பயனுள்ளதாகும்.
-
-<details>
-<summary><h3>🐍 பைதான்</h3></summary>
-
-```python
-import openai
-from foundry_local import FoundryLocalManager
-
-# phi-4-mini-reasoning என்பது சுமார் 4.6 GB ஆகும்
-manager = FoundryLocalManager("phi-4-mini-reasoning")
-
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-model_id = manager.get_model_info("phi-4-mini-reasoning").id
-
-response = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "What is 17 × 23?"}],
-)
-
-content = response.choices[0].message.content
-
-# மாதிரி அதன் சிந்தனையை <think>...</think> குறிச்சொற்களில் இடுக்கிறது
-if "<think>" in content and "</think>" in content:
-    think_start = content.index("<think>") + len("<think>")
-    think_end = content.index("</think>")
-    thinking = content[think_start:think_end].strip()
-    answer = content[think_end + len("</think>"):].strip()
-    print(f"Thinking: {thinking}")
-    print(f"Answer: {answer}")
-else:
-    print(content)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 ஜாவாஸ்கிரிப்ட்</h3></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ReasoningDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-4-mini-reasoning");
-if (!model.isCached) await model.download();
-await model.load();
-
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-const response = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is 17 × 23?" }],
-});
-
-const content = response.choices[0].message.content;
-
-// கோர்டு-சிந்தனை சிந்தனையை பகுப்பாய்வு செய்க
-const thinkMatch = content.match(/<think>([\s\S]*?)<\/think>/);
-if (thinkMatch) {
-  console.log(`Thinking: ${thinkMatch[1].trim()}`);
-  console.log(`Answer: ${content.replace(/<think>[\s\S]*?<\/think>/, "").trim()}`);
-} else {
-  console.log(content);
 }
 ```
 
-</details>
+**எதிர்பார்க்கப்படும் முடிவு:** உரைத் துண்டுகளாக வந்து சேரும். இறக்கிய பிறகு, இந்த மேலாளரால் ஏற்றப்பட்டதாக மாதிரி இனி தோன்றாது; ஆனால் தற்காலிகச் சேமிப்பில் இருக்கும். பட்டியல்களில் பிற மாதிரிகளும் தோன்றலாம். இந்த எடுத்துக்காட்டு வலைச் சேவையைத் தொடங்காது. உங்கள் சாதனத்திற்கு கூடுதல் செயலாக்க வழங்குநர் அமைப்பு தேவைப்பட்டால், இதைப் பார்க்கவும் [அதிகாரப்பூர்வ ஒருங்கிணைப்பு வழிகாட்டி](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
 
-> **எப்போது காரணித் திறனுடைய மாதிரிகளைப் பயன்படுத்துவது:**
-> - கணித மற்றும் தர்க்கப் பிரச்சனைகள்
-> - பல படி திட்டமிடல் பணிகள்
-> - சிக்கலான குறியீடு உருவாக்கல்
-> - பணியின் விளக்கத்தால் கூர்மையான பயிற்சி மேம்படுத்தப்படுகிறது
->
-> **தள்ளுபடி:** காரணித் திறன் மாதிரிகள் அதிகமான குறியீடுகளை (குறிப்பாக `<think>` பகுதி) உருவாக்குகின்றன மற்றும் மெதுவாக இருக்கின்றன. எளிய கேள்வி-பதில் செயலுக்கு phi-3.5-mini மாதிரி விரைவாக இருக்கும்.
+> **சிக்கல்களைத் தீர்த்தல்:** மாதிரியின் சூழல் தற்காலிகச் சேமிப்புக்கு நேட்டிவ் உருவாக்கத்தில் கணிசமான நினைவகம் தேவைப்படலாம். ஒதுக்கீடு தோல்வியடைந்தால், நினைவகத்தை அதிகம் பயன்படுத்தும் பிற பயன்பாடுகளை மூடவும் அல்லது இதுபோன்ற சிறிய மாதிரியை முயற்சிக்கவும் `qwen2.5-0.5b`; மாற்றுப்பெயரை மாற்றுவதன் மூலம் இதைச் செய்யலாம். முடிவுகளும் நினைவகத் தேவைகளும் மாதிரி மற்றும் சாதனத்தைப் பொறுத்து மாறுபடும்.
 
----
+Python மற்றும் C# கற்றுக்கொள்பவர்கள் முழுமையான எடுத்துக்காட்டுகளைப் பின்பற்றி [நேட்டிவ் அரட்டை வழிகாட்டி](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)பின்னர், முடிவுகளை பகுதி 3-இல் உள்ள HTTP மாதிரியுடன் ஒப்பிடலாம்.
 
-### பயிற்சி 11: பெயர்ப்பெயரையும் ஹார்ட்வேரும் தேர்வு செய்வது
+### பயிற்சி 6: மாதிரி பதிப்புகள் மற்றும் பட்டியல் புதுப்பிப்புகளைச் சரிபார்த்தல்
 
-நீங்கள் முழு மாதிரி ஐடியின் பதிலாக **பெயர்ப்பெயர்** (எ.கா., `phi-3.5-mini`) வழங்கும் போது SDK தானாக உங்கள் ஹார்ட்வேருக்கேற்ற சிறந்த வகையைத் தேர்வு செய்கிறது:
-
-| ஹார்ட்வேர் | தேர்ந்தெடுக்கப்பட்ட செயல்படுத்தும் வழங்குநர் |
-|----------|---------------------------|
-| NVIDIA GPU (CUDA) | `CUDAExecutionProvider` |
-| Qualcomm NPU | `QNNExecutionProvider` (WinML சிறப்பி வழியாக) |
-| Intel NPU | `OpenVINOExecutionProvider` |
-| AMD GPU | `VitisAIExecutionProvider` |
-| NVIDIA RTX | `NvTensorRTRTXExecutionProvider` |
-| எந்த சாதனம் (இயக்கு வழி) | `CPUExecutionProvider` அல்லது `WebGpuExecutionProvider` |
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# அந்த அலைஸ் உங்களுடைய ஹார்டுவேருக்கான சிறந்த வகையை தீர்க்கிறது
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected variant: {info.id}")
-print(f"Execution provider: {info.execution_provider}")
-print(f"Device type: {info.device_type}")
-```
-
-> **அறிவுரை:** உங்கள் பயன்பாட்டுக் குறியீட்டில் எப்போதும் பெயர்ப்பெயர்களைப் பயன்படுத்தவும். பயனரின் கணினியில் செயல்படுத்தும் போது, SDK இயங்கு நேரத்தில் சிறந்த வகையைத் தேர்வு செய்கிறது - NVIDIA இல் CUDA, Qualcomm இல் QNN, மற்றவை CPU.
-
----
-
-### பயிற்சி 12: C# அமைப்பு விருப்பங்கள்
-
-C# SDK இன் `Configuration` வகுப்பு இயக்க நேரத்தில் மெல்லிய கட்டுப்பாட்டை வழங்குகிறது:
-
-```csharp
-var config = new Configuration
-{
-    AppName = "MyApp",
-    LogLevel = Microsoft.AI.Foundry.Local.LogLevel.Information,
-
-    // Pin a specific port (useful for debugging)
-    Web = new Configuration.WebService
-    {
-        Urls = "http://127.0.0.1:55588"
-    },
-
-    // Custom directories
-    AppDataDir = "./foundry_local_data",
-    ModelCacheDir = "{AppDataDir}/model_cache",
-    LogsDir = "{AppDataDir}/logs"
-};
-```
-
-| சொத்து | இயல்புநிலை | விளக்கம் |
-|----------|---------|-------------|
-| `AppName` | (தேவையானது) | உங்கள் பயன்பாட்டின் பெயர் |
-| `LogLevel` | `Information` | பதிவு விவரக்குறிப்பு |
-| `Web.Urls` | (மாறுமானது) | வெப் சர்வருக்காக குறிப்பிட்ட போர்ட்டை பின்சுட்டவும் |
-| `AppDataDir` | OS இயல்புநிலை | பயன்பாட்டு தரவு அடிப்படை கோப்புறை |
-| `ModelCacheDir` | `{AppDataDir}/model_cache` | மாதிரிகள் சேமிக்கப்படும் இடம் |
-| `LogsDir` | `{AppDataDir}/logs` | பதிவுகள் எழுதப்படும் இடம் |
-
----
-
-### பயிற்சி 13: உலாவி பயன்பாடு (ஜாவாஸ்கிரிப்ட் மட்டும்)
-
-ஜாவாஸ்கிரிப்ட் SDK உலாவிக்கான பொருத்தமான பதிப்பையும் உள்ளடக்கியது. உலாவியில், நீங்கள் கைமுறை CLI வழியாக சேவையை துவங்கி ஹோஸ்ட் URL ஐ குறிப்பிட வேண்டும்:
+கிடைக்கும் மாதிரிகளின் பட்டியல் காலப்போக்கில் மாறுகிறது. JavaScript 2.5.0 பட்டியல் பயிற்சியில், இதைப் பெற்ற பிறகு பின்வருவனவற்றைச் சேர்க்கவும் `model` தேர்ந்தெடுத்த மாறுபாட்டை பட்டியலில் தற்போது பொருந்தும் சமீபத்திய பதிப்புடன் ஒப்பிட:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk/browser";
-
-// முதலில் சேவையை கையேடாக துவங்கவும்:
-//   foundry சேவை துவக்கு
-// பின்னர் CLI வெளியீடிலிருந்து URL ஐ பயன்படுத்தவும்
-FoundryLocalManager.create({ appName: "BrowserDemo" });
-const manager = FoundryLocalManager.instance;
-
-// காடலை உலாவவும்
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-
-if (!model.isCached) {
-  await model.download();
-}
-await model.load();
+const latest = await catalog.getLatestVersion(model);
+console.log(`Selected: ${model.id}; latest matching version: ${latest.id}`);
 ```
 
-> **உலாவி கட்டுப்பாடுகள்:** உலாவி பதிப்பு `startWebService()` ஐ ஆதரிக்கவில்லை. உலாவியில் SDK ஐப் பயன்படுத்தும் முன் Foundry Local சேவை ஏற்கனவே இயங்கிவிருக்க வேண்டும்.
+**எதிர்பார்க்கப்படும் முடிவு:** ID-கள் பொருந்தலாம் அல்லது வேறுபடலாம். இது SDK-யின் பட்டியல் மெட்டாடேட்டாவைச் சரிபார்க்கிறது; புதுப்பிப்பை வலுக்கட்டாயமாகச் செய்வதோ, மாதிரியைப் பதிவிறக்குவதோ, ஏற்றுவதோ அல்லது மேம்படுத்துவதோ இல்லை. வேறு பதிப்பைத் தேர்ந்தெடுப்பதற்கு முன், மாறுபாடு, அளவு, உரிமம் மற்றும் வன்பொருள் இணக்கத்தன்மையை மதிப்பாய்வு செய்யவும். இந்த முறை ஆவணப்படுத்தப்பட்டுள்ள இடம் [பதிப்பிடப்பட்ட பட்டியல் மூலக் குறியீடு](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/catalog.ts).
+
+பழைய Python `refresh_catalog()`, `is_model_upgradeable()`மற்றும் `upgrade_model()` எடுத்துக்காட்டுகள் பழைய API-க்குரியவை. வெளிப்படையான புதுப்பிப்பு அல்லது மேம்படுத்தலை முயற்சிக்கும் முன், நிறுவியுள்ள பதிப்பின் [தற்போதைய குறிப்புக் கையேடு](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) மற்றும் இடம்பெயர்வு வழிகாட்டியைப் பார்க்கவும்; சரிபார்க்கப்பட்ட API இல்லாமல் இதற்கு இணையான பொது செயல்பாடு இருப்பதாக இந்தப் பயிற்சி கூறவில்லை.
+
+### பயிற்சி 7: பகுத்தறிவு மாதிரியை ஒப்பிடுதல்
+
+உங்கள் சாதனத்தில் கிடைக்கும் இரண்டாவது அரட்டை மாதிரியின் மாற்றுப்பெயரை முயற்சிக்கவும். பட்டியலில் `phi-4-mini-reasoning` உங்கள் வன்பொருளுக்கானது இருந்தால், அதனை மற்றொரு கிடைக்கும் அரட்டை மாதிரியுடன் ஒரே கணிதக் கேள்வியைப் பயன்படுத்தி ஒப்பிடவும். Microsoft-இன் [மாதிரி அட்டை](https://huggingface.co/microsoft/Phi-4-mini-reasoning) கணிதப் பகுத்தறிவில் அதன் கவனத்தை விவரிக்கிறது.
+
+எடுத்துக்காட்டாக, இல் உள்ள மாற்றுப்பெயர்களைச் சரிபார்த்த பிறகு `foundry model list`பின்வருவனவற்றைத் தனித்தனியாக இயக்கவும்:
+
+```bash
+foundry complete phi-3.5-mini "What is 17 times 23?"
+foundry complete phi-4-mini-reasoning "What is 17 times 23?"
+```
+
+**எதிர்பார்க்கப்படும் முடிவு:** பதில்களை 391 உடன் ஒப்பிட்டு, பதிலளிக்கும் நேரத்தையும் வெளியீட்டின் நீளத்தையும் கவனிக்கவும். மாதிரிகள் வெவ்வேறு அல்லது தவறான பதில்களை வழங்கலாம். பகுத்தறிவு மாதிரியில் அந்த மாதிரிக்கே உரிய குறியீடுகள் இருக்கலாம்; எல்லா மாதிரிகளும் பகுத்தறிவை வெளிப்படுத்தும் அல்லது ஒரே குறிச்சொற்களைப் பயன்படுத்தும் என்று கருத வேண்டாம். பகுத்தறிவு மாற்றுப்பெயர் கிடைக்காவிட்டால், கிடைக்கும் இரண்டு அரட்டை மாதிரிகளை ஒப்பிடவும்.
+
+ஒரு மாதிரி கிடைக்கவில்லை அல்லது ஏற்றப்படவில்லை என்றால், பட்டியலை மீண்டும் காட்டி இணக்கமான மாறுபாட்டை முயற்சிக்கவும். மாற்றுவதற்கு முன் [CLI குறிப்புக் கையேட்டையும்](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) நிறுவியுள்ள பதிப்புக்கான SDK குறிப்புக் கையேட்டையும் பார்த்து, வன்பொருள் அமைப்புகளை மாற்றவும்.
 
 ---
 
-## முழுமையான API குறிப்பு
+## முக்கிய குறிப்புகள்
 
-### பைதான்
-
-| வகை | முறை | விளக்கம் |
-|----------|--------|-------------|
-| **துவக்கம்** | `FoundryLocalManager(alias?, bootstrap=True)` | மேலாளரை உருவாக்கவும்; விருப்பமாய் மாதிரிக்கு பூட்ஸ்ட்ராப் செய்யவும் |
-| **சேவை** | `is_service_running()` | சேவை இயங்குகிறதா என சரிபார்க்கவும் |
-| **சேவை** | `start_service()` | சேவையை துவங்கவும் |
-| **சேவை** | `endpoint` | API முடிவு URL |
-| **சேவை** | `api_key` | API விசை |
-| **பட்டியல்** | `list_catalog_models()` | உள்ள அனைத்து மாதிரிகளையும் பட்டியலிடவும் |
-| **பட்டியல்** | `refresh_catalog()` | பட்டியலை புதுப்பிக்கவும் |
-| **பட்டியல்** | `get_model_info(alias_or_model_id)` | மாதிரி தகவல்களைப் பெறவும் |
-| **கேஷ்** | `get_cache_location()` | கேஷ் கோப்புறை பாதை |
-| **கேஷ்** | `list_cached_models()` | பதிவிறக்கம் செய்யப்பட்ட மாதிரிகள் பட்டியல் |
-| **மாதிரி** | `download_model(alias_or_model_id)` | மாதிரியை பதிவிறக்கம் செய்க |
-| **மாதிரி** | `load_model(alias_or_model_id, ttl=600)` | மாதிரியை ஏற்றவும் |
-| **மாதிரி** | `unload_model(alias_or_model_id)` | மாதிரியை ஏற்றலை எழுப்பவும் |
-| **மாதிரி** | `list_loaded_models()` | ஏற்றப்பட்ட மாதிரிகள் பட்டியல் |
-| **மாதிரி** | `is_model_upgradeable(alias_or_model_id)` | புதிய பதிப்பு உள்ளதா என சரி பார்க |
-| **மாதிரி** | `upgrade_model(alias_or_model_id)` | மாதிரியை புதிய பதிப்பிற்குக் மேம்படுத்து |
-| **சேவை** | `httpx_client` | நேரடி API அழைக்க முன்னமைக்கப்பட்ட HTTPX கிளையண்ட் |
-
-### ஜாவாஸ்கிரிப்ட்
-
-| வகை | முறை | விளக்கம் |
-|----------|--------|-------------|
-| **துவக்கம்** | `FoundryLocalManager.create(options)` | SDK ஒற்றை நகலை ஆரம்பிக்கவு |
-| **துவக்கம்** | `FoundryLocalManager.instance` | ஒற்றை நகலை அணுகுக |
-| **சேவை** | `manager.startWebService()` | வெப் சேவையை துவங்கவும் |
-| **சேவை** | `manager.urls` | சேவைக்கான அடிப்படை URL-களின் பட்டியல் |
-| **பட்டியல்** | `manager.catalog` | மாதிரி பட்டியலை அணுகவும் |
-| **பட்டியல்** | `catalog.getModel(alias)` | பெயர்பெயரின் மூலம் மாதிரி பொருளைப் பெறவும் (வாக்குறுதி திருப்பும்) |
-| **மாதிரி** | `model.isCached` | மாதிரி பதிவிறக்கம் செய்யப்பட்டதா என்பதை |
-| **மாதிரி** | `model.download()` | மாதிரி பதிவிறக்கம் செய்யவும் |
-| **மாதிரி** | `model.load()` | மாதிரியை ஏற்கவும் |
-| **மாதிரி** | `model.unload()` | மாதிரியை ஏற்றலை செய்து விடவும் |
-| **மாதிரி** | `model.id` | மாதிரியின் தனித்துவ அடையாளம் |
-| **மாதிரி** | `model.alias` | மாதிரியின் பெயர்பெயர் |
-| **மாதிரி** | `model.createChatClient()` | சொந்தச் சொடுகருத்துக் கிளையண்டைப் பெற (OpenAI SDK தேவையில்லை) |
-| **மாதிரி** | `model.createAudioClient()` | ஒலி உருமாற்றக் கிளையண்டைப் பெறவும் |
-| **மாதிரி** | `model.removeFromCache()` | மாதிரியை உள்ளக கேஷ் இலிருந்து அகற்று |
-| **மாதிரி** | `model.selectVariant(variant)` | குறிப்பிட்ட ஹார்ட்வேர்க் வகையைத் தேர்வு செய்க |
-| **மாதிரி** | `model.variants` | இந்த மாதிரிக்கான கிடைக்கும் வகைகளின் வரிசை |
-| **மாதிரி** | `model.isLoaded()` | மாதிரி தற்போது ஏற்றப்பட்டதா என சரிபார்க்கவும் |
-| **பட்டியல்** | `catalog.getModels()` | உள்ள அனைத்து மாதிரிகளையும் பட்டியலிடவும் |
-| **பட்டியல்** | `catalog.getCachedModels()` | பதிவிறக்கம் செய்யப்பட்ட மாதிரிகள் பட்டியல் |
-| **பட்டியல்** | `catalog.getLoadedModels()` | தற்போது ஏற்றப்பட்ட மாதிரிகள் பட்டியல் |
-| **பட்டியல்** | `catalog.updateModels()` | சேவையிலிருந்து பட்டியலை புதுப்பி் |
-| **சேவை** | `manager.stopWebService()` | Foundry Local வெப் சேவையை நிறுத்தவும் |
-
-### C# (v0.8.0+)
-
-| வகை | முறை | விளக்கம் |
-|----------|--------|-------------|
-| **துவக்கம்** | `FoundryLocalManager.CreateAsync(config, logger)` | மேலாளரை ஆரம்பிக்கவும் |
-| **துவக்கம்** | `FoundryLocalManager.Instance` | ஒற்றை நகலை அணுகவும் |
-| **பட்டியல்** | `manager.GetCatalogAsync()` | பட்டியலைப் பெறு |
-| **பட்டியல்** | `catalog.ListModelsAsync()` | அனைத்து மாதிரிகளையும் பட்டியலிடவும் |
-| **பட்டியல்** | `catalog.GetModelAsync(alias)` | குறிப்பிட்ட மாதிரியைப் பெறவும் |
-| **பட்டியல்** | `catalog.GetCachedModelsAsync()` | கேஷ் செய்யப்பட்ட மாதிரிகள் பட்டியல் |
-| **பட்டியல்** | `catalog.GetLoadedModelsAsync()` | ஏற்றப்பட்ட மாதிரிகள் பட்டியல் |
-| **மாதிரி** | `model.DownloadAsync(progress?)` | மாதிரியை பதிவிறக்கம் செய்யவும் |
-| **மாதிரி** | `model.LoadAsync()` | மாதிரியை ஏற்றவும் |
-| **மாதிரி** | `model.UnloadAsync()` | மாதிரியை ஏற்றலை செய்யவும் |
-| **மாதிரி** | `model.SelectVariant(variant)` | ஹார்ட்வேர் வகையைத் தேர்வு செய்க |
-| **மாதிரி** | `model.GetChatClientAsync()` | சொந்தச் சொடுகருத்துக் கிளையண்டைப் பெறவும் |
-| **மாதிரி** | `model.GetAudioClientAsync()` | ஒலி உருமாற்ற கிளையண்டைப் பெறவும் |
-| **மாதிரி** | `model.GetPathAsync()` | உள்ளக கோப்புறை பாதையைப் பெறவும் |
-| **பட்டியல்** | `catalog.GetModelVariantAsync(alias, variant)` | குறிப்பிட்ட ஹார்ட்வேயர் வகையைப் பெறவும் |
-| **பட்டியல்** | `catalog.UpdateModelsAsync()` | பட்டியலை புதுப்பிக்கவும் |
-| **சேவை** | `manager.StartWebServerAsync()` | REST வெப் சர்வரை துவங்கவும் |
-| **சேவை** | `manager.StopWebServerAsync()` | REST வெப் சர்வரை நிறுத்தவும் |
-| **அமைப்பு** | `config.ModelCacheDir` | கேஷ் கோப்புறை |
-
----
-
-## முக்கிய எடுத்துக்கொள்கைகள்
-
-| கருத்து | நீங்கள் கற்றுக்கொண்டது |
-|---------|-----------------|
-| **SDK மற்றும் CLI** | SDK திட்டமிட்ட கட்டுப்பாட்டை வழங்குகிறது – பயன்பாடுகளுக்கு அவசியம் |
-| **கட்டுப்பாட்டு விமானம்** | SDK சேவைகள், மாதிரிகள், மற்றும் கேஷிங்கை நிர்வகிக்கிறது |
-| **சீரற்ற போர்ட்டுகள்** | எப்போதும் `manager.endpoint` (பைதான்) அல்லது `manager.urls[0]` (JS/C#) பயன்படுத்தவும் - போர்ட்டை கடுமையாக நிர்ணயிக்க வேண்டாம் |
-| **பெயர்ப்பெயர்கள்** | தானாக ஹார்ட்வேருக்கு உகந்த மாதிரியை தேர்ந்தெடுக்க பெயர்ப்பெயர்களைப் பயன்படுத்தவும் |
-| **விரைவு ஸ்டார்ட்** | Python: `FoundryLocalManager(alias)`, JS: `FoundryLocalManager.create()` + `await catalog.getModel(alias)` |
-| **C# மறுசீரமைப்பு** | v0.8.0+ தன்னிலை உடையது - பயனர் இயந்திரங்களில் CLI தேவையில்லை |
-| **மாதிரி வாழ்க்கைச்சுழற்சி** | படிவியல் → பதிவிறக்கு → ஏற்றுகொள் → பயன்படுத்து → இறக்கு |
-| **FoundryModelInfo** | செழுமையான மெட்டா தரவு: வேலை, சாதனம், அளவு, உரிமம், கருவி அழைப்பு ஆதாரம் |
-| **ChatClient** | OpenAI-இலவச பயன்பாட்டிற்கு `createChatClient()` (JS) / `GetChatClientAsync()` (C#) |
-| **வகைகள்** | மாதிரிகளுக்கு இயந்திர விசேஷமான வகைகள் உள்ளன (CPU, GPU, NPU); தானாக தேர்வு செய்யப்படும் |
-| **மேம்பாடுகள்** | Python: தற்போதைய மாதிரிகளை பராமரிக்க `is_model_upgradeable()` + `upgrade_model()` |
-| **படிவியல் புதுப்பிப்பு** | புதிய மாதிரிகள் கண்டுபிடிக்க `refresh_catalog()` (Python) / `updateModels()` (JS) |
-
----
+| கருத்து | நீங்கள் கற்றவை |
+|---------|------------------|
+| பட்டியல் மற்றும் தற்காலிகச் சேமிப்பு | கிடைக்கும் மாதிரிகளும் பதிவிறக்கம் செய்யப்பட்ட மாதிரிகளும் வெவ்வேறு பட்டியல்கள். |
+| வாழ்க்கைச் சுழற்சி | கண்டறிதல் → பதிவிறக்கம் → ஏற்றுதல் → பயன்படுத்துதல் → இறக்குதல். |
+| மாற்றுப்பெயர்கள் | சுருக்கமான பெயர்கள் பொருத்தமான, கிடைக்கும் வன்பொருள் மாறுபாட்டைத் தேர்ந்தெடுக்க உதவுகின்றன. |
+| நேட்டிவ் மற்றும் REST | செயல்முறைக்குள் நிகழும் ஊகத்திற்கு வலைச் சேவை தேவையில்லை; OpenAI-உடன் இணக்கமான கிளையன்டுகள் விருப்பத்தேர்வான உள்ளூர் முனையத்தைப் பயன்படுத்துகின்றன. |
+| பதிப்புகள் | SDK தலைமுறைகளில் API-கள் வேறுபடும்; நிறுவியுள்ள தொகுப்புக்குப் பொருந்தும் எடுத்துக்காட்டுகளைப் பயன்படுத்தவும். |
 
 ## வளங்கள்
 
-| வளம் | இணைப்பு |
-|----------|------|
-| SDK குறிப்ப reference (அனைத்து மொழிகளும்) | [Microsoft Learn - Foundry Local SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| inference SDK-களுடன் ஒருங்கிணைப்பு | [Microsoft Learn - Inference SDK Integration](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) |
-| C# SDK API குறிப்ப reference | [Foundry Local C# API Reference](https://aka.ms/fl-csharp-api-ref) |
-| C# SDK மாதிரிகள் | [GitHub - Foundry Local SDK Samples](https://aka.ms/foundrylocalSDK) |
-| Foundry Local இணையத்தளம் | [foundrylocal.ai](https://foundrylocal.ai) |
-
----
+- [தற்போதைய SDK குறிப்புக் கையேடு](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [SDK இடம்பெயர்வு வழிகாட்டி](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [ஊக SDK ஒருங்கிணைப்பு](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [நேட்டிவ் அரட்டை நிறைவுகள்](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
 
 ## அடுத்த படிகள்
 
-SDK-ஐ OpenAI மூலக்கூறுடன் இணைத்து உங்கள் முதல் உரையாடல் முடிப்பு பயன்பாட்டை உருவாக்க [பகுதி 3: OpenAI உடன் SDK பயன்படுத்தல்](part3-sdk-and-apis.md) தொடரவும்.
+தொடரவும்: [பகுதி 3: OpenAI உடன் SDK-ஐப் பயன்படுத்துதல்](part3-sdk-and-apis.md) OpenAI கிளையன்டை உள்ளூர் மாதிரியுடன் இணைக்க.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**உறுதிப்பத்திரம்**:
-இந்த ஆவணம் AI மொழிபெயர்ப்பு சேவையான [Co-op Translator](https://github.com/Azure/co-op-translator) மூலம் மொழிபெயர்க்கப்பட்டுள்ளது. நாங்கள் துல்லியத்திற்காக முயற்சி செய்கிறோம் என்றாலும், தானாக செய்யப்பட்ட மொழிபெயர்ப்புகளில் பிழைகள் அல்லது தவறுகள் இருக்கக்கூடும் என்பதை கவனிக்கவும். இதன் தாய்மொழியில் உள்ள அசல் ஆவணம் அதிகாரபூர்வமான மூலமாக கருதப்பட வேண்டும். முக்கியமான தகவல்களுக்கு, தொழில்முறை மனித மொழிபெயர்ப்பு பரிந்துரைக்கப்படுகிறது. இந்த மொழிபெயர்ப்பின் பயன்பாட்டால் ஏற்படும் எந்த误解ங்களுக்கும் அல்லது தவறான விளக்கங்களுக்கும் நாங்கள் பொறுப்பேற்கமுடியாது.
+**மறுப்பு**:
+இந்த ஆவணம் AI மொழிபெயர்ப்பு சேவை [Co-op Translator](https://github.com/Azure/co-op-translator) பயன்படுத்தி மொழிபெயர்க்கப்பட்டுள்ளது. நாங்கள் துல்லியத்திற்காக முயற்சி செய்துள்ளோம், ஆனால் தானாக செய்யப்படும் மொழிபெயர்ப்புகளில் பிழைகள் அல்லது தவறுகள் இருக்கலாம் என்பதை கவனத்தில் கொள்ளவும். அசல் ஆவணம் அதன் தாய்மொழியில் அதிகாரப்பூர்வ ஆதாரமாக கருதப்பட வேண்டும். முக்கியமான தகவல்களுக்கு, தொழில்நுட்பமான மனித மொழிபெயர்ப்பு பரிந்துரைக்கப்படுகிறது. இந்த மொழிபெயர்ப்பைப் பயன்படுத்துவதால் ஏற்படும் எந்த தவறான புரிதல்கள் அல்லது தவறான விளக்கத்திற்கும் நாங்கள் பொறுப்பில்வில்லை.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

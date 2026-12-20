@@ -1,304 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# חלק 6: זרימות עבודה מרובות-סוכנים
+# חלק 6: תהליכי עבודה מרובי סוכנים
 
-> **מטרה:** לשלב סוכנים מקצועיים מרובים לצינורות מתואמים שמחלקים משימות מורכבות בין סוכנים משתפי פעולה - הכל מתבצע באופן מקומי עם Foundry Local.
+> **מטרה:** לחבר סוכנים ייעודיים לתהליך עבודה מקומי ורציף, ולהבין כיצד מידע עובר ביניהם.
 
-## למה מרובי סוכנים?
+## למה ריבוי סוכנים?
 
-סוכן יחיד יכול להתמודד עם משימות רבות, אך זרימות עבודה מורכבות נהנות מ-**התמקצעות**. במקום שסוכן אחד ינסה לחקור, לכתוב ולערוך בו זמנית, מפצלים את העבודה לתפקידים ממוקדים:
+בחלק 5 נתתם לסוכן אחד תפקיד. תהליך עבודה מרובה סוכנים מחלק משימה גדולה יותר לתפקידים קטנים יותר: למשל, סוכן אחד מציע הערות, אחר כותב טיוטה, ושלישי עורך ביקורת.
 
-![זרימת עבודה מרובת סוכנים](../../../translated_images/he/part6-multi-agent-flow.8814fb729ce55c93.webp)
+ההפרדה הזו מקלה על בדיקת כל שלב, אך אינה הופכת את התוצאות לאמינות באופן אוטומטי. כל סוכן עלול לחזור על שגיאות או להוסיף שגיאות, לכן יש לאמת טענות חשובות מול מקורות אמינים.
+
+![תהליך עבודה מרובה סוכנים](../../../translated_images/he/part6-multi-agent-flow.8814fb729ce55c93.webp)
 
 | תבנית | תיאור |
 |---------|-------------|
-| **רציף** | פלט של סוכן A מוזן לסוכן B → סוכן C |
-| **לולאת משוב** | סוכן מעריך יכול לשלוח עבודה בחזרה לתיקון |
-| **הקשר משותף** | כל הסוכנים משתמשים באותו מודל/נקודה סופית, אך עם הוראות שונות |
-| **פלט מסוגנן** | הסוכנים מייצרים תוצאות מובנות (JSON) להעברות אמינות |
+| רציף | הפלט של שלב אחד הופך לקלט של השלב הבא. |
+| לולאת משוב | משוב של מעריך מוביל לתיקון, בכפוף לכלל עצירה. |
+| מודל משותף | הסוכנים משתמשים באותו מודל מקומי או באותה נקודת קצה, אך בהנחיות שונות. אין פירוש הדבר שהיסטוריית השיחות שלהם משותפת באופן אוטומטי. |
+| העברה מובנית | מבנה שעבר אימות, כגון אובייקט JSON, יכול להקל על עיבוד הפלטים. |
 
 ---
 
 ## תרגילים
 
-### תרגיל 1 - הרץ את צינור מרובה-סוכנים
+### תרגיל 1 - הרצת צינור העיבוד מרובה הסוכנים
 
-הסדנה כוללת זרימת עבודה מלאה של חוקר → כותב → עורך.
+הדוגמאות משתמשות ברצף חוקר → כותב → עורך. בחרו שפה והריצו את הדוגמה המלאה מתיקיית השורש של המאגר. הורדות ראשוניות של המודל וספק ההרצה עשויות להימשך זמן.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**הגדרה:**
-```bash
+עם Python 3.11–3.14, הגדירו את סביבת הסדנה:
+
+```powershell
 cd python
-python -m venv venv
-
-# ווינדוס (PowerShell):
-venv\Scripts\Activate.ps1
-# מק או אס:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**הרצה:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**מה קורה:**
-1. **החוקר** מקבל נושא ומחזיר נקודות מידע
-2. **הכותב** לוקח את המחקר ומנסח פוסט בלוג (3-4 פסקאות)
-3. **העורך** בוחן את המאמר לאיכות ומחזיר אישור או תיקון
+ב-macOS או ב-Linux:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+קראו את [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py). הוא יוצר שלושה אובייקטים של Agent Framework `Agent` באמצעות `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**הגדרה:**
 ```bash
 cd javascript
 npm install
-```
-
-**הרצה:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**אותו צינור בשלושה שלבים** - חוקר → כותב → עורך.
+קראו את [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs). הוא משתמש בשלושה מופעים של `ChatAgent`, שנכתבו ידנית כחלק מהדוגמה, ולא ב-Microsoft Agent Framework. המופעים חולקים לקוח OpenAI שמצביע לשירות המקומי; מעטפת מרובת סוכנים זו אינה שומרת היסטוריית שיחות.
+
+השתמשו ב-Node.js 22 ואילך, כפי שמצוין ב- `package.json`.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**הגדרה:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**הרצה:**
-```bash
 dotnet run multi
 ```
 
-**אותו צינור בשלושה שלבים** - חוקר → כותב → עורך.
+קראו את [`MultiAgent.cs`](../../../csharp/MultiAgent.cs). הוא משתמש ב- `AsAIAgent()` כדי ליצור שלושה סוכני Agent Framework מלקוח OpenAI מקומי אחד לצ'אט. הפרויקט מיועד ל-.NET 10.
 
 </details>
 
----
+**תוצאה צפויה:** התוכנית מדפיסה הערות מחקר, טיוטה ופסק דין עריכתי. דוגמת Python משתמשת ב- `phi-4-mini`; דוגמאות JavaScript ו-C# משתמשות ב- `phi-3.5-mini`. הפלט וזמינות המודלים משתנים. בחרו כינוי צ'אט זמין אחר במידת הצורך.
 
-### תרגיל 2 - אנטומיית הצינור
+### תרגיל 2 - מעקב אחר העברת הנתונים
 
-למד כיצד הסוכנים מוגדרים ומחוברים:
+מצאו את שלוש הקריאות האלה בדוגמה שלכם ועקבו אחר הנתונים:
 
-**1. לקוח מודל משותף**
+1. ה- **חוקר** מקבל את הנושא ומפיק הערות.
+2. ה- **כותב** מקבל את ההערות האלה וכותב טיוטת מאמר.
+3. ה- **עורך** מקבל הן את ההערות והן את הטיוטה, ומפיק פסק דין.
 
-כל הסוכנים משתמשים באותו מודל Foundry Local:
+ב-Python וב-JavaScript, העברת הנתונים משתמשת בתוצאה של השלב הקודם, ב- `.text`; ב-C# משלב את אובייקטי התגובה שהוחזרו בהנחיה הבאה. הקוד קורא לכל סוכן במפורש לפי הסדר. אף ש-Python ו-C# משתמשים בסוכני Agent Framework **סוכנים**, אף אחת משלוש הדוגמאות האלה אינה בונה תהליך עבודה של Agent Framework: הרצף ממומש בקוד היישום שנכתב ידנית.
 
-```python
-# Python - FoundryLocalClient מטפל בכל ההיבטים
-from agent_framework_foundry_local import FoundryLocalClient
+**תוצאה צפויה:** אתם יכולים לזהות בדיוק איזה טקסט כל סוכן מקבל. לסוכן החוקר אין בדוגמאות האלה כלי לחיפוש באינטרנט: ה״מחקר״ שלו נוצר מתוך הידע הקיים של המודל ואינו ראיות מאומתות. העורך יכול להשוות בין הטיוטה להערות, אך אינו יכול לקבוע באופן עצמאי שההערות נכונות.
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
+> **טיפ:** פסק דין מסוג `ACCEPT` או `REVISE` הוא רק טקסט שנוצר כאן. הדוגמאות מדפיסות אותו; הן אינן מנתחות אותו, מנסות שוב או אוכפות כללי פרסום.
 
-```javascript
-// JavaScript - ערכת פיתוח OpenAI המכוונת ל-Foundry Local
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
+### תרגיל 3 - הוספת סוכן רביעי
 
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
+הרחיבו עותק של הדוגמה שבחרתם באמצעות הוספת כותב כותרות אחרי הקריאה לעורך. הנחו אותו להציע שלוש כותרות שונות והעבירו לו את הטיוטה. השתמשו בדפוס הבנייה של הסוכנים הקיימים: ב-Python `Agent(client=client, ...)`, ב-JavaScript `new ChatAgent({ client, modelId: model.id, ... })`, או ב-C# `chatClient.AsAIAgent(...)`.
 
-**2. הוראות מתמחות**
-
-לכל סוכן יש אישיות מובחנת:
-
-| סוכן | הוראות (תקציר) |
-|-------|----------------------|
-| חוקר | "ספק עובדות מרכזיות, נתונים וסקירה כללית. ארגן כנקודות בולטות." |
-| כותב | "כתוב פוסט בלוג מרתק (3-4 פסקאות) מתוך הערות המחקר. אל תמציא עובדות." |
-| עורך | "בחן בהירות, דקדוק ועקביות עובדתית. פסק דין: אישור או תיקון." |
-
-**3. זרימות נתונים בין סוכנים**
-
-```python
-# שלב 1 - הפלט מהחוקר הופך לקלט עבור הכותב
-research_result = await researcher.run(f"Research: {topic}")
-
-# שלב 2 - הפלט מהכותב הופך לקלט עבור העורך
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# שלב 3 - העורך בוחן גם את המחקר וגם את המאמר
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **תובנה מרכזית:** כל סוכן מקבל את ההקשר המצטבר מהסוכנים הקודמים. העורך רואה גם את המחקר המקורי וגם את הטיוטה - מה שמאפשר לו לבדוק עקביות עובדתית.
-
----
-
-### תרגיל 3 - הוסף סוכן רביעי
-
-הרחב את הצינור עם סוכן נוסף. בחר אחד:
-
-| סוכן | מטרה | הוראות |
-|-------|---------|-------------|
-| **בודק עובדות** | אמת טענות במאמר | `"אתה מאמת טענות עובדתיות. עבור כל טענה, ציין האם היא נתמכת על ידי הערות המחקר. החזר JSON עם פריטים מאומתים/לא מאומתים."` |
-| **כותב כותרות** | יצירת כותרות מושכות | `"צור 5 אפשרויות כותרת למאמר. גוון בסגנונות: אינפורמטיבי, פיתיון קליקים, שאלה, רשימה, רגשי."` |
-| **רשתות חברתיות** | יצירת פוסטים לקידום | `"צור 3 פוסטים לרשתות חברתיות לקידום המאמר: אחד לטוויטר (280 תווים), אחד ללינקדאין (טון מקצועי), אחד לאינסטגרם (קז׳ואל עם הצעות אימוג׳י)."` |
+הכניסו את הדוגמה המתאימה אחרי הדפסת פסק הדין של העורך, אך לפני הניקוי. קטעי הקוד האלה משתמשים במשתנים שכבר נוצרו בדוגמאות; הם אינם תוכניות עצמאיות.
 
 <details>
-<summary><strong>🐍 Python - הוספת כותב כותרות</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# לאחר שהעורך מאשר, ליצור כותרות
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+השאירו את קטע הקוד בתוך בלוק ה- `try` הקיים, כדי שהלקוח יישאר פתוח.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - הוספת כותב כותרות</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# - הוספת כותב כותרות</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
+**תוצאה צפויה:** השלב החדש מדפיס הצעות לכותרות המבוססות על הטיוטה. ברצף הקיים, השלב הזה מופעל ללא קשר לפסק הדין של העורך. אם תרצו להפעיל אותו רק לאחר אישור, ממשו את ההחלטה הזו במפורש ואמתו אותה, במקום להניח שאפשר לסמוך על פסק דין טקסטואלי.
+
+במקום זאת, תוכלו להוסיף ״בודק עובדות״ שישווה טענות להערות שסופקו. תארו אותו כ- **בודק עקביות** אלא אם יש לו גישה למקורות עצמאיים ואמינים.
+
+### תרגיל 4 - תכנון תהליך עבודה
+
+בחרו תחום ותארו את הקלטים והפלטים של כל תפקיד לפני כתיבת קוד:
+
+| תחום | רצף לדוגמה |
+|--------|------------------|
+| סקירת קוד | מנתח → מבקר → מסכם |
+| תמיכת לקוחות | מסווג → משיב → בודק איכות |
+| חינוך | יוצר חידונים → משיב → בודק |
+| ניתוח נתונים | מפרש → מנתח → מדווח |
+
+1. הגדירו שלושה תפקידים ואת ההנחיות שלהם.
+2. החליטו איזה מידע מועבר לכל שלב ומה קורה אם חסרה תשובה.
+3. ממשו גרסה רציפה באמצעות הדוגמה לשפה שלכם.
+4. אפשר להוסיף לולאת תיקון עם מספר ניסיונות מרבי ותוצאה ברורה במקרה שמגיעים למגבלה.
+
+**תוצאה צפויה:** אתם יכולים להסביר את סדר הקריאות, את ההקשר שמקבל כל תפקיד ואת הנקודה שבה תהליך העבודה נעצר. הוספת לולאת משוב היא הרחבה, ולא תכונה שכבר קיימת בדוגמה.
+
 ---
 
-### תרגיל 4 - עצב את זרימת העבודה שלך
+## דפוסי תזמור
 
-עצב צינור מרובה-סוכנים לתחום שונה. הנה כמה רעיונות:
+### צינור עיבוד רציף
 
-| תחום | סוכנים | זרימה |
-|--------|--------|------|
-| **סקירת קוד** | מנתח → בוחן → מסכּם | ניתוח מבנה קוד → סקירת בעיות → הפקת דוח סיכום |
-| **תמיכת לקוחות** | מסווג → מגיב → בקרת איכות | סיווג כרטיס → ניסוח תגובה → בדיקת איכות |
-| **חינוך** | יוצר מבחנים → מדמה תלמיד → מדרג | יצירת מבחן → סימולציה של תשובות → דירוג והסבר |
-| **ניתוח נתונים** | מפרש → מנתח → מדווח | פרש בקשת נתונים → ניתוח דפוסים → כתיבת דוח |
+![צינור עיבוד רציף](../../../translated_images/he/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-**שלבים:**
-1. הגדר 3+ סוכנים עם `הוראות` מובחנות
-2. החליט על זרימת הנתונים - מה כל סוכן מקבל ומפיק?
-3. מימש את הצינור לפי התבניות מתרגילים 1-3
-4. הוסף לולאת משוב אם סוכן אחד צריך להעריך עבודה של אחר
-
----
-
-## תבניות תזמור
-
-הנה תבניות תזמור החלות על כל מערכת מרובת סוכנים (מפורט ב-[חלק 7](part7-zava-creative-writer.md)):
-
-### צינור רציף
-
-![צינור רציף](../../../translated_images/he/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
-
-כל סוכן מעבד את הפלט של קודמו. פשוט וניבא.
+בצינור עיבוד רציף כל שלב מופעל אחרי השלב הקודם. קל לנפות בו שגיאות, כי אפשר לבדוק כל העברת נתונים.
 
 ### לולאת משוב
 
 ![לולאת משוב](../../../translated_images/he/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-סוכן מעריך יכול להפעיל ביצוע מחודש של שלבים מוקדמים. זבה רייטר משתמש בזה: העורך יכול לשלוח משוב חזרה לחוקר ולקטב.
+מבקר יכול לבקש ניסיון נוסף. ממשו החלטה מפורשת, הגבלת ניסיונות וטיפול בשגיאות; פסק הדין של המודל לבדו אינו מנגנון בקרה אמין.
 
 ### הקשר משותף
 
 ![הקשר משותף](../../../translated_images/he/part6-shared-context.63704188ab4995e4.webp)
 
-כל הסוכנים משתמשים באותו `foundry_config` ולכן באותו מודל ונקודה סופית.
+לקוח או מודל משותף חוסכים בהגדרה, אך אינם משתפים כשלעצמם את היסטוריית השיחות. הדוגמאות מעבירות את ההערות והטיוטה במפורש בהנחיות. בצינורות עיבוד גדולים יותר, [תזמור רציף של Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) מספק בוני תהליכי עבודה; העברות השיחות בו שונות מההנחיות שנכתבו ידנית כאן, לכן עיינו במדריך במקום להניח שההתנהגות זהה.
 
 ---
 
-## נקודות מפתח
+## נקודות עיקריות
 
-| מושג | מה למדת |
+| מושג | מה למדתם |
 |---------|-----------------|
-| התמקצעות סוכן | כל סוכן עושה דבר אחד היטב עם הוראות ממוקדות |
-| העברות נתונים | פלט מסוכן אחד הופך לקלט של הבא |
-| לולאות משוב | מעריך יכול להפעיל נסיונות חוזרים לאיכות גבוהה יותר |
-| פלט מובנה | תגובות מעוצבות JSON מאפשרות תקשורת אמינה בין סוכנים |
-| תזמור | מתאם מנהל את רצף הצינור וטיפול בשגיאות |
-| תבניות הפקה | מיושמות ב-[חלק 7: זבה רייטר קריאייטיב](part7-zava-creative-writer.md) |
+| התמחות | ההנחיות מעניקות לכל סוכן תפקיד ייחודי. |
+| העברת נתונים | קוד היישום מעביר פלטים נבחרים לשלבים הבאים. |
+| תזמור | הדוגמאות קוראות לסוכנים ברצף; הן אינן משתמשות בבונה תהליכי עבודה של מסגרת. |
+| אימות | מחקר שנוצר ופסקי דין עריכתיים מחייבים בדיקה עצמאית. |
+| משוב | יש לממש ניסיונות חוזרים ותנאי עצירה במפורש. |
 
----
+## משאבים
+
+- [שילוב Foundry Local עם Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [שילוב OpenAI עם Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [תזמור רציף](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
 
 ## השלבים הבאים
 
-המשך ל[חלק 7: זבה רייטר קריאייטיב - יישום פרויקט גמר](part7-zava-creative-writer.md) כדי לחקור אפליקציית מרובי-סוכנים בסגנון הפקה עם 4 סוכנים מתמחים, פלט זורם, חיפוש מוצר ולולאות משוב - זמינים בפייתון, ג'אווהסקריפט ו-C#.
+המשיכו אל [חלק 7: הכותב היצירתי Zava](part7-zava-creative-writer.md) כדי להכיר יישום מרובה סוכנים גדול יותר.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**כתב ויתור**:
+מסמך זה תורגם באמצעות שירות תרגום אוטומטי [Co-op Translator](https://github.com/Azure/co-op-translator). למרות שאנו שואפים לדיוק, יש לקחת בחשבון שתרגומים אוטומטיים עלולים להכיל שגיאות או אי-דיוקים. יש להחשיב את המסמך המקורי בשפתו הטבעית כמקור הסמכות. למידע קריטי מומלץ להשתמש בתרגום מקצועי על ידי מתרגם אדם. אנו לא אחראים לכל אי-הבנה או פירוש שגוי הנובע מהשימוש בתרגום זה.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,18 +1,18 @@
-# Maelekezo ya Wakala wa Kupanua Msimbo
+# Maelekezo kwa Mawakala wa Usimbaji
 
-Faili hii inatoa muktadha kwa maajenti wa AI wa kupanua msimbo (GitHub Copilot, Copilot Workspace, Codex, n.k.) wanaofanya kazi katika hifadhidata hii.
+Faili hii hutoa muktadha kwa mawakala wa usimbaji wa AI (GitHub Copilot, Copilot Workspace, Codex, n.k.) wanaofanya kazi katika hazina hii.
 
 ## Muhtasari wa Mradi
 
-Huu ni **mafunzo ya vitendo** ya kujenga programu za AI kwa kutumia [Foundry Local](https://foundrylocal.ai) — wakati mdogo huchukua, kusimamia, na kuhudumia mifano ya lugha kabisa kwenye kifaa kupitia API inayolingana na OpenAI. Warsha hii ina mwongozo wa maabara hatua kwa hatua na mifano ya msimbo inayoweza kuendeshwa katika Python, JavaScript, na C#.
+Huu ni **warsha ya vitendo** ya kujenga programu za AI kwa kutumia [Foundry Local](https://foundrylocal.ai) — mazingira mepesi ya utekelezaji yanayopakua, kusimamia na kutoa modeli za lugha kwenye kifaa pekee kupitia API inayooana na OpenAI. Warsha hii inajumuisha miongozo ya maabara ya hatua kwa hatua na sampuli za msimbo zinazoweza kuendeshwa katika Python, JavaScript na C#.
 
-## Muundo wa Hifadhidata
+## Muundo wa Hazina
 
 ```
 ├── labs/                              # Markdown lab guides (Parts 1–13)
 ├── python/                            # Python code samples (Parts 2–6, 8–9, 11)
 ├── javascript/                        # JavaScript/Node.js code samples (Parts 2–6, 8–9, 11)
-├── csharp/                            # C# / .NET 9 code samples (Parts 2–6, 8–9, 11)
+├── csharp/                            # C# / .NET 10 code samples (Parts 2–6, 8–9, 11)
 ├── zava-creative-writer-local/        # Part 7 capstone app + Part 12 UI (Python/JS/C#)
 │   ├── ui/                            # Shared browser UI (vanilla HTML/CSS/JS)
 │   └── src/
@@ -32,129 +32,129 @@ Huu ni **mafunzo ya vitendo** ya kujenga programu za AI kwa kutumia [Foundry Loc
 
 ### Python
 - **Mahali:** `python/`, `zava-creative-writer-local/src/api/`
-- **Tegemezi:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
-- **Vipakuzi muhimu:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
-- **Toleo la chini:** Python 3.9+
+- **Vitegemezi:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
+- **Vifurushi muhimu:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
+- **Matoleo ya Python yanayotumika katika warsha:** Python 3.11–3.14 (Sharti la kiunganishi cha Agent Framework)
 - **Endesha:** `cd python && pip install -r requirements.txt && python foundry-local.py`
 
 ### JavaScript
 - **Mahali:** `javascript/`, `zava-creative-writer-local/src/javascript/`
-- **Tegemezi:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
-- **Vipakuzi muhimu:** `foundry-local-sdk`, `openai`
-- **Mfumo wa moduli:** Moduli za ES (`.mjs` files, `"type": "module"`)
-- **Toleo la chini:** Node.js 18+
+- **Vitegemezi:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
+- **Vifurushi muhimu:** `foundry-local-sdk`, `openai`
+- **SDK ya Foundry Local:** Faili zote mbili za usanidi wa JavaScript zimebana toleo kuwa `foundry-local-sdk` 2.5.0.
+- **Mfumo wa moduli:** Moduli za ES (`.mjs` faili, `"type": "module"`)
+- **Toleo la chini kabisa:** Node.js 22+
 - **Endesha:** `cd javascript && npm install && node foundry-local.mjs`
 
 ### C#
 - **Mahali:** `csharp/`, `zava-creative-writer-local/src/csharp/`
-- **Faili za Mradi:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
-- **Vipakuzi muhimu:** `Microsoft.AI.Foundry.Local` (siyo-Windows), `Microsoft.AI.Foundry.Local.WinML` (Windows — superset yenye QNN EP), `OpenAI`, `Microsoft.Agents.AI.OpenAI`
-- **Lengo:** .NET 9.0 (TFM sharti: `net9.0-windows10.0.26100` kwa Windows, `net9.0` mahali pengine)
+- **Faili za mradi:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
+- **Vifurushi muhimu:** `Microsoft.AI.Foundry.Local`, `OpenAI`, `Microsoft.Agents.AI.OpenAI`
+- **Lengo:** .NET 10.0 (TFM ya masharti: `net10.0-windows10.0.26100` kwenye Windows, `net10.0` mahali pengine)
 - **Endesha:** `cd csharp && dotnet run [chat|rag|agent|multi]`
 
-## Mazoea ya Uandishi wa Msimbo
+## Kanuni za Uandishi wa Msimbo
 
 ### Kwa Jumla
-- Mifano yote ya msimbo ni **mifano ya faili moja yenye kujitegemea** — hakuna maktaba za matumizi ya pamoja au uliyapo.
-- Kila mfano unaendesha kivyake baada ya kusakinisha tegemezi zake.
-- Funguo za API huwekwa daima kuwa `"foundry-local"` — Foundry Local hutumia hii kama kielekezi.
-- URL msingi hutumia `http://localhost:<port>/v1` — lango ni zuri na hutambuliwa wakati wa utekelezaji kupitia SDK (`manager.urls[0]` kwa JS, `manager.endpoint` kwa Python).
-- SDK ya Foundry Local huduathiri kuanzishwa kwa huduma na kugundua lango; tumia mifumo ya SDK badala ya kutumia lango lililowekwa moja kwa moja.
+- Sampuli zote za msimbo ni **mifano kamili iliyo katika faili moja** — hakuna maktaba za matumizi za pamoja wala dhahania.
+- Kila sampuli huendeshwa kivyake baada ya kusakinisha vitegemezi vyake.
+- Vifunguo vya API ni viwakilishi vya kubuni vilivyo wazi, kama vile `"foundry-local"` au `"not-required"`.
+- Gundua URL ya huduma ya ndani inayobadilika wakati wa utekelezaji (`manager.urls[0]` katika Python na JavaScript), kisha ongeza `/v1` kwa mteja wa OpenAI.
+- SDK ya Foundry Local hushughulikia kuwasha huduma na kugundua anwani ya mwisho; pendelea mifumo ya SDK badala ya milango iliyowekwa moja kwa moja kwenye msimbo.
 
 ### Python
-- Tumia SDK ya `openai` kwa `OpenAI(base_url=..., api_key="not-required")`.
-- Tumia `FoundryLocalManager()` kutoka `foundry_local` kwa usimamizi wa mzunguko wa huduma kupitia SDK.
-- Upitishaji wa mfululizo: pitia kitu cha `stream` kwa `for chunk in stream:`.
-- Hakuna maelezo ya aina katika faili za mfano (wahi mifano fupi kwa watunzi wa warsha).
+- Tumia `openai` SDK pamoja na `OpenAI(base_url=..., api_key="not-required")`.
+- Anzisha `FoundryLocalManager` kwa kutumia `Configuration` kutoka `foundry_local_sdk`, kisha tumia `FoundryLocalManager.instance` kwa mzunguko wa maisha unaosimamiwa na SDK.
+- Utiririshaji: pitia `stream` kipengee kwa kutumia `for chunk in stream:`.
+- Hakuna vidokezo vya aina katika faili za sampuli (ili sampuli ziwe fupi kwa washiriki wa warsha).
 
 ### JavaScript
-- Msamiati wa moduli za ES: `import ... from "..."`.
-- Tumia `OpenAI` kutoka `"openai"` na `FoundryLocalManager` kutoka `"foundry-local-sdk"`.
-- Mfumo wa kuanzisha SDK: `FoundryLocalManager.create({ appName })` → `FoundryLocalManager.instance` → `manager.startWebService()` → `await catalog.getModel(alias)`.
-- Upitishaji wa mfululizo: `for await (const chunk of stream)`.
-- `await` ya ngazi ya juu hutumika kila mahali.
+- Sintaksia ya moduli za ES: `import ... from "..."`.
+- Unda meneja kwa kutumia `FoundryLocalManager.create({ appName })`, kisha pata na upakie modeli kupitia `manager.catalog`.
+- Kwa mazungumzo asilia, tumia `ChatSession`, `Request` na `Item`; tumia `processStreamingRequest()` pamoja na `for await` na uondoe kipindi na meneja.
+- Sampuli ya Whisper hutumia `AudioSession` na `Item.audioFromUri()`; kagua `speechResult` maandishi yaliyorudishwa.
+- Kwa sampuli za HTTP zinazooana na OpenAI, anzisha huduma ya wavuti na utumie `OpenAI` kutoka `"openai"` pamoja na URL iliyogunduliwa.
+- Ya kiwango cha juu `await` hutumika kote.
 
 ### C#
-- Nullable imewezeshwa, usajili wa viendeshaji vya implisit, .NET 9.
-- Tumia `FoundryLocalManager.StartServiceAsync()` kwa usimamizi wa mzunguko kupitia SDK.
-- Upitishaji wa mfululizo: `CompleteChatStreaming()` kwa `foreach (var update in completionUpdates)`.
-- Faili kuu `csharp/Program.cs` ni ratiba ya CLI inayochukua na kuwasilisha kwa njia za statiki `RunAsync()`.
+- Nullable imewezeshwa, usings zinaingizwa kiotomatiki, .NET 10.
+- Tumia `FoundryLocalManager.CreateAsync()` na `manager.StartWebServiceAsync()` kwa mzunguko wa maisha unaosimamiwa na SDK.
+- Utiririshaji: `CompleteChatStreaming()` pamoja na `foreach (var update in completionUpdates)`.
+- Njia kuu ya `csharp/Program.cs` ni kipanga njia cha CLI kinachoelekeza kwenye mbinu tuli za `RunAsync()` .
 
-### Kufanya Kuitwa kwa Zana
-- Mifano fulani tu inaunga mkono kuitwa kwa zana: familia ya **Qwen 2.5** (`qwen2.5-*`) na **Phi-4-mini** (`phi-4-mini`).
-- Mipangilio ya zana inafuata muundo wa OpenAI wa JSON ya kuitwa kwa kazi (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
-- Mazungumzo hutumia mpangilio wa mizunguko mingi: mtumiaji → msaidizi (itoo_kwa_zana) → zana (matokeo) → msaidizi (jibu la mwisho).
-- `tool_call_id` katika ujumbe wa matokeo ya zana lazima lingane na `id` kutoka kwa kuitwa kwa zana ya mfano.
-- Python hutumia moja kwa moja SDK ya OpenAI; JavaScript hutumia kwa asili SDK ya `ChatClient` (`model.createChatClient()`); C# hutumia SDK ya OpenAI na `ChatTool.CreateFunctionTool()`.
+### Kuitisha Zana
+- Usaidizi wa kuitisha zana hutofautiana kulingana na modeli na lahaja; kagua metadata ya katalogi ya sasa.
+- Miundo ya zana hufuata umbizo la JSON la kuitisha vitendaji la OpenAI (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
+- Mazungumzo hufuata muundo wa zamu nyingi: mtumiaji → msaidizi (tool_calls) → zana (matokeo) → msaidizi (jibu la mwisho).
+- Sehemu ya `tool_call_id` katika jumbe za matokeo ya zana lazima ilingane na `id` kutoka kwa mwito wa zana wa modeli.
+- Sampuli hutumia wateja wanaooana na OpenAI; C# hufafanua zana kwa kutumia `ChatTool.CreateFunctionTool()`.
 
-### ChatClient (Mteja wa SDK Asili)
-- JavaScript: `model.createChatClient()` hurejesha `ChatClient` yenye `completeChat(messages, tools?)` na `completeStreamingChat(messages, callback)`.
-- C#: `model.GetChatClientAsync()` hurejesha `ChatClient` wa kawaida unaotumika bila kuingiza kifurushi cha OpenAI NuGet.
-- Python haina ChatClient asilia — tumia SDK ya OpenAI na `manager.endpoint` na `manager.api_key`.
-- **Muhimu:** JavaScript `completeStreamingChat` hutumia **mfumo wa callback**, si iteresheni ya async.
+### Wateja wa SDK Asilia
+- SDK ya JavaScript 2.5.0 inasaidia asilia `ChatSession` na `AudioSession`. Njia zake za zamani za moja kwa moja `ChatClient` na `AudioClient` hazitumiki tena; `completeStreamingChat()` hurejesha iterable ya async.
+- Sampuli ya kuitisha zana ya JavaScript hutumia HTTP inayooana na OpenAI kwa sababu `ChatClient` uthibitishaji wa ujumbe hukataa miito ya zana ya msaidizi yenye maudhui yasiyo na thamani.
+- API asilia hutofautiana kulingana na toleo la SDK; tumia mifano kutoka [marejeleo ya sasa ya SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) kwa kifurushi kilichosakinishwa.
 
-### Mifano ya Fikira
-- `phi-4-mini-reasoning` huzingira mawazo yake na lebo `<think>...</think>` kabla ya jibu la mwisho.
-- Changanua lebo hizo ili kutenganisha fikira na jibu inapohitajika.
+### Modeli za Kufikiri
+- Alama za kufikiri hutegemea modeli. Kagua nyaraka za modeli iliyochaguliwa kabla ya kuzichanganua.
 
-## Mwongozo wa Maabara
+## Miongozo ya Maabara
 
 Faili za maabara ziko katika `labs/` kama Markdown. Zinafuata muundo thabiti:
-- Picha ya kichwa cha nembo
-- Kichwa na malengo ya wito
-- Muhtasari, Malengo ya Kujifunza, Mipango ya awali
+- Picha ya nembo kwenye kichwa
+- Wito wa kichwa na lengo
+- Muhtasari, Malengo ya Kujifunza, Mahitaji ya Awali
 - Sehemu za maelezo ya dhana zenye michoro
-- Mazoea yaliyo nambari na sehemu za msimbo na matokeo yanayotarajiwa
-- Jedwali la muhtasari, Matokeo Muhimu, Usomaji Zaidi
-- Kiungo cha urambazaji kwa sehemu inayofuata
+- Mazoezi yenye nambari, vizuizi vya msimbo na matokeo yanayotarajiwa
+- Jedwali la muhtasari, Mambo Muhimu ya Kukumbuka, Usomaji Zaidi
+- Kiungo cha kwenda sehemu inayofuata
 
-Unapobadilisha yaliyomo maabara:
-- Hifadhi mtindo wa muundo wa Markdown uliopo na mfuatano wa sehemu.
-- Sehemu za msimbo lazima zielezee lugha (`python`, `javascript`, `csharp`, `bash`, `powershell`).
-- Toa toleo la bash na PowerShell kwa amri za shell zinapoathiriwa na OS.
-- Tumia mitindo ya maelekezo `> **Note:**`, `> **Tip:**`, na `> **Troubleshooting:**`.
-- Jedwali litumie muundo wa mabano `| Header | Header |`.
+Unapohariri maudhui ya maabara:
+- Dumisha mtindo uliopo wa uumbizaji wa Markdown na mpangilio wa sehemu.
+- Vizuizi vya msimbo lazima vibainishe lugha (`python`, `javascript`, `csharp`, `bash`, `powershell`).
+- Toa matoleo ya bash na PowerShell kwa amri za ganda pale ambapo mfumo wa uendeshaji una umuhimu.
+- Tumia `> **Note:**`, `> **Tip:**`, na `> **Troubleshooting:**` mitindo ya visanduku vya taarifa.
+- Majedwali hutumia umbizo la `| Header | Header |` mabomba.
 
-## Amri za Kujenga na Kupima
+## Amri za Kujenga na Kujaribu
 
 | Kitendo | Amri |
 |--------|---------|
-| **Mifano ya Python** | `cd python && pip install -r requirements.txt && python <script>.py` |
-| **Mifano ya JS** | `cd javascript && npm install && node <script>.mjs` |
-| **Mifano ya C#** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
-| **Zava Python** | `cd zava-creative-writer-local/src/api && pip install -r requirements.txt && uvicorn main:app` |
-| **Zava JS** | `cd zava-creative-writer-local/src/javascript && npm install && node main.mjs` |
-| **Zava JS (mtandao)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
-| **Zava C#** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
-| **Zava C# (mtandao)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
-| **Foundry Local CLI** | `foundry model list`, `foundry model run <model>`, `foundry service status` |
+| **Sampuli za Python** | `cd python && pip install -r requirements.txt && python <script>.py` |
+| **Sampuli za JS** | `cd javascript && npm install && node <script>.mjs` |
+| **Sampuli za# C** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
+| **Python ya Zava** | `cd zava-creative-writer-local/src/api && pip install -r requirements.txt && uvicorn main:app` |
+| **JS ya Zava** | `cd zava-creative-writer-local/src/javascript && npm install && node main.mjs` |
+| **JS ya Zava (wavuti)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
+| **C ya Zava#** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
+| **C ya Zava# (wavuti)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
+| **CLI ya Foundry Local** | `foundry model list`, `foundry run <model>`, `foundry server status` |
 | **Tengeneza michoro** | `npx mmdc -i <input>.mmd -o <output>.svg` (inahitaji root `npm install`) |
 
-## Tegemezi za Nje
+## Vitegemezi vya Nje
 
-- **Foundry Local CLI** lazima isakinishwe kwenye kompyuta ya msanidi programu (`winget install Microsoft.FoundryLocal` au `brew install foundrylocal`).
-- **Huduma ya Foundry Local** inaendeshwa mahali na hutoa API ya REST inayolingana na OpenAI kwenye lango zuri.
-- Hakuna huduma za wingu, funguo za API, au usajili wa Azure unahitajika kuendesha mfano wowote.
-- Sehemu ya 10 (mifano maalum) inahitaji pia `onnxruntime-genai` na huchukua uzito wa mfano kutoka Hugging Face.
+- **CLI ya Foundry Local** hutumika kwa mazoezi ya CLI (`winget install Microsoft.FoundryLocal` au `brew tap microsoft/foundrylocal && brew install foundrylocal`).
+- Huduma ya hiari ya SDK ya **wavuti ya Foundry Local** hutoa API ya REST inayooana na OpenAI kwenye mlango unaobadilika.
+- Hakuna huduma za wingu, funguo za API, wala usajili wa Azure unaohitajika ili kuendesha sampuli yoyote.
+- Sehemu ya 10 (modeli maalum) inahitajika pia `onnxruntime-genai` na hupakua uzani wa modeli kutoka Hugging Face.
 
-## Faili Ambazo Hazipaswi Kuwekwa Rejistarini
+## Faili Ambazo Hazipaswi Kukabidhiwa
 
-`.gitignore` inapaswa kuzuia (na inazuia kwa sehemu kubwa):
+Faili ya `.gitignore` inapaswa kuondoa (na hufanya hivyo kwa nyingi):
 - `.venv/` — mazingira pepe ya Python
-- `node_modules/` — tegemezi za npm
-- `models/` — matokeo ya kificho cha mfano wa ONNX (faili kubwa za binary, zilizozalishwa na Sehemu ya 10)
-- `cache_dir/` — kache ya kupakua mfano wa Hugging Face
+- `node_modules/` — vitegemezi vya npm
+- `models/` — matokeo ya modeli ya ONNX yaliyokusanywa (faili kubwa za jozi zinazozalishwa na Sehemu ya 10)
+- `cache_dir/` — akiba ya vipakuliwa vya modeli za Hugging Face
 - `.olive-cache/` — saraka ya kazi ya Microsoft Olive
-- `samples/audio/*.wav` — mifano ya sauti iliyozalishwa (huundwa tena kwa `python samples/audio/generate_samples.py`)
-- Vifungo vya kawaida vya kijengwa vya Python (`__pycache__/`, `*.egg-info/`, `dist/`, n.k.)
+- `samples/audio/*.wav` — sampuli za sauti zilizozalishwa (zinazozalishwa upya kupitia `python samples/audio/generate_samples.py`)
+- Mabaki ya kawaida ya ujenzi wa Python (`__pycache__/`, `*.egg-info/`, `dist/`, n.k.)
 
 ## Leseni
 
-MIT — ona `LICENSE`.
+MIT — tazama `LICENSE`.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Tangazo la Kutokuzwa**:  
-Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kuhakikisha usahihi, tafadhali fahamu kwamba tafsiri za kiotomatiki zinaweza kuwa na makosa au upungufu wa usahihi. Hati ya asili katika lugha yake ya asili inapaswa kuchukuliwa kama chanzo halali. Kwa taarifa muhimu, tafsiri ya kitaalamu ya binadamu inapendekezwa. Hatuna wajibu wa makosa yoyote ya kuelewana au makosa yanayotokana na matumizi ya tafsiri hii.
+**Kionyozo**:
+Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kupata usahihi, tafadhali fahamu kwamba tafsiri za kiotomatiki zinaweza kuwa na makosa au upungufu wa usahihi. Hati ya asili katika lugha yake halisi inapaswa kuchukuliwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu inayofanywa na binadamu inapendekezwa. Hatutojibu kwa kuelewa vibaya au tafsiri potofu zinazotokea kutokana na matumizi ya tafsiri hii.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

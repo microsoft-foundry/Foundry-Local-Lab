@@ -1,98 +1,100 @@
-# Problemi Conosciuti — Foundry Local Workshop
+# Problemi noti — Workshop Foundry Local
 
-Problemi riscontrati durante la creazione e il test di questo workshop su un dispositivo **Snapdragon X Elite (ARM64)** con Windows, utilizzando Foundry Local SDK v0.9.0, CLI v0.8.117 e .NET SDK 10.0.
+Problemi riscontrati durante la creazione e il test di questo workshop su un **Snapdragon X Elite (ARM64)** con Windows, usando Foundry Local SDK v0.9.0, CLI v0.8.117 e .NET SDK 10.0.
 
-> **Ultima convalida:** 2026-03-11
+> **Ultima convalida hardware:** 2026-03-11. Questi resoconti descrivono le versioni elencate di seguito, che potrebbero non corrispondere all'SDK attuale. Non sono ancora stati riconvalidati su hardware Snapdragon dopo la migrazione dell'SDK. Gli esempi JavaScript attuali usano SDK 2.5.0.
+
+Su Windows, esegui `.\validate-npu-workaround.ps1` dalla radice del repository per compilare ed eseguire i test degli esempi C# I campioni potrebbero scaricare modelli. Lo script registra eventuali indicatori nei log relativi alla NPU, ma da soli non dimostrano quale hardware abbia eseguito l'inferenza.
 
 ---
 
-## 1. CPU Snapdragon X Elite Non Riconosciuta da ONNX Runtime
+## 1. La CPU Snapdragon X Elite non viene riconosciuta da ONNX Runtime
 
-**Stato:** Aperto  
-**Gravità:** Avviso (non bloccante)  
-**Componente:** ONNX Runtime / cpuinfo  
-**Riproduzione:** Ogni avvio del servizio Foundry Local su hardware Snapdragon X Elite
+**Stato:** Segnalazione storica upstream [microsoft/Foundry-Local#492](https://github.com/microsoft/Foundry-Local/issues/492) è stata chiusa; il comportamento attuale non è stato riconvalidato
+**Gravità:** Avviso (non bloccante)
+**Componente:** ONNX Runtime / cpuinfo
+**Riproduzione storica:** A ogni avvio del servizio Foundry Local sul dispositivo Snapdragon X Elite testato
 
-Ogni volta che il servizio Foundry Local viene avviato, vengono emessi due avvisi:
+Con l'SDK precedente, a ogni avvio del servizio Foundry Local venivano emessi due avvisi:
 
 ```
 Error in cpuinfo: Unknown chip model name 'Snapdragon(R) X Elite - X1E78100 - Qualcomm(R) Oryon(TM) CPU'.
 Please add new Windows on Arm SoC/chip support to arm/windows/init.c!
 onnxruntime cpuid_info warning: Unknown CPU vendor. cpuinfo_vendor value: 0
 ```
-  
-**Impatto:** Gli avvisi sono cosmetici — l'inferenza funziona correttamente. Tuttavia, compaiono ad ogni esecuzione e possono confondere i partecipanti al workshop. La libreria ONNX Runtime cpuinfo necessita di un aggiornamento per riconoscere i core CPU Qualcomm Oryon.
 
-**Aspettativa:** Snapdragon X Elite dovrebbe essere riconosciuto come CPU ARM64 supportata senza emettere messaggi di errore a livello di errore.
+**Impatto storico:** L'inferenza funzionava nonostante gli avvisi. La combinazione attuale di SDK e dispositivo non è stata verificata.
+
+**Comportamento previsto:** Snapdragon X Elite dovrebbe essere riconosciuto come CPU ARM64 supportata, senza generare messaggi di livello errore.
 
 ---
 
-## 2. SingleAgent NullReferenceException al Primo Avvio
+## 2. Eccezione NullReferenceException di SingleAgent alla prima esecuzione
 
-**Stato:** Aperto (intermittente)  
-**Gravità:** Critico (crash)  
-**Componente:** Foundry Local C# SDK + Microsoft Agent Framework  
-**Riproduzione:** Eseguire `dotnet run agent` — crash immediato dopo il caricamento del modello
+**Stato:** Segnalazione storica upstream [microsoft/Foundry-Local#496](https://github.com/microsoft/Foundry-Local/issues/496) è stata chiusa; il comportamento attuale non è stato riconvalidato
+**Gravità:** Critica (arresto anomalo)
+**Componente:** Foundry Local C# SDK + Microsoft Agent Framework
+**Riproduzione storica:** Con le versioni elencate di seguito, `dotnet run agent` si arrestava in modo anomalo immediatamente dopo il caricamento del modello.
 
 ```
 System.NullReferenceException: Object reference not set to an instance of an object.
    at Examples.SingleAgent.RunAsync() in SingleAgent.cs:line 37
 ```
-  
-**Contesto:** La riga 37 chiama `model.IsCachedAsync(default)`. Il crash si è verificato al primo avvio dell'agente dopo un `foundry service stop` recente. Le esecuzioni successive con lo stesso codice sono riuscite.
 
-**Impatto:** Intermittente — suggerisce una condizione di race nell'inizializzazione del servizio SDK o nella query del catalogo. La chiamata `GetModelAsync()` potrebbe restituire prima che il servizio sia completamente pronto.
+**Contesto:** Nella versione storica, la riga 37 chiamava `model.IsCachedAsync(default)`. L'arresto anomalo si verificava alla prima esecuzione dopo l'arresto del servizio. Le esecuzioni successive con lo stesso codice riuscivano. Da allora, l'esempio e i comandi CLI sono cambiati; la versione attuale deve ancora essere convalidata su hardware.
 
-**Aspettativa:** `GetModelAsync()` dovrebbe bloccare l'esecuzione fino a quando il servizio non è pronto o restituire un messaggio di errore chiaro se il servizio non ha completato l'inizializzazione.
+**Impatto:** Intermittente — suggerisce una race condition nell'inizializzazione del servizio o nella query del catalogo dell'SDK. La chiamata `GetModelAsync()` potrebbe restituire un risultato prima che il servizio sia completamente pronto.
+
+**Comportamento previsto:** `GetModelAsync()` dovrebbe attendere che il servizio sia pronto oppure restituire un messaggio di errore chiaro se il servizio non ha terminato l'inizializzazione.
 
 ---
 
-## 3. C# SDK Richiede esplicitamente RuntimeIdentifier
+## 3. C# L'SDK richiede un RuntimeIdentifier esplicito
 
-**Stato:** Aperto — tracciato in [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497)  
-**Gravità:** Mancanza nella documentazione  
-**Componente:** Pacchetto NuGet `Microsoft.AI.Foundry.Local`  
-**Riproduzione:** Creare un progetto .NET 8+ senza `<RuntimeIdentifier>` nel `.csproj`
+**Stato:** Segnalazione storica upstream [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497) è stata chiusa. Su Windows x64, una copia d'esempio che usa SDK 2.5.0 è stata compilata e ha eseguito una chat con un modello memorizzato nella cache senza un RID esplicito. ARM64 e macOS restano non verificati.
+**Gravità:** Lacuna nella documentazione
+**Componente:** `Microsoft.AI.Foundry.Local` pacchetto NuGet
+**Riproduzione storica:** Crea un progetto .NET 8+ senza `<RuntimeIdentifier>` nella `.csproj`
 
-La build fallisce con:
+La compilazione non riesce e restituisce:
 
 ```
 NETSDK1047: Assets file doesn't have a target for 'net8.0/win-arm64'.
 ```
-  
-**Causa principale:** La necessità del RID è prevedibile — l'SDK include binari nativi (P/Invoke in `Microsoft.AI.Foundry.Local.Core` e ONNX Runtime), quindi .NET deve sapere quale libreria specifica della piattaforma risolvere.
 
-Questo è documentato su MS Learn ([Come usare le chat native](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp)), dove nelle istruzioni di esecuzione è mostrato:
+**Contesto storico:** L'SDK precedente includeva binari nativi e richiedeva la risoluzione di risorse specifiche per la piattaforma. La verifica su Windows x64 riportata sopra non dimostra se la stessa soluzione alternativa sia necessaria su altre piattaforme o con altre versioni dell'SDK.
+
+Questo è documentato in MS Learn ([Come usare i completamenti chat nativi](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp)), dove le istruzioni di esecuzione mostrano:
 
 ```bash
 dotnet run -r:win-x64
 dotnet run -r:win-arm64
 ```
-  
-Tuttavia, gli utenti devono ricordarsi il flag `-r` ogni volta, cosa facile da dimenticare.
 
-**Soluzione temporanea:** Aggiungere un fallback di auto-rilevamento al vostro `.csproj` in modo che `dotnet run` funzioni senza flag:
+Tuttavia, gli utenti devono ricordarsi di specificare il flag `-r` ogni volta, ed è facile dimenticarsene.
+
+**Soluzione alternativa:** Aggiungi un fallback con rilevamento automatico al tuo `.csproj` in modo che `dotnet run` funzioni senza alcun flag:
 
 ```xml
 <PropertyGroup Condition="'$(RuntimeIdentifier)'==''">
   <RuntimeIdentifier>$(NETCoreSdkRuntimeIdentifier)</RuntimeIdentifier>
 </PropertyGroup>
 ```
-  
-`$(NETCoreSdkRuntimeIdentifier)` è una proprietà MSBuild incorporata che risolve automaticamente il RID della macchina host. I progetti di test dell'SDK stessa usano già questo pattern. I flag espliciti `-r` sono ancora rispettati se forniti.
 
-> **Nota:** Il `.csproj` del workshop include questo fallback per far funzionare `dotnet run` immediatamente su qualsiasi piattaforma.
+`$(NETCoreSdkRuntimeIdentifier)` è una proprietà MSBuild integrata che risolve automaticamente il RID del computer host. I progetti di test dell'SDK stesso usano già questo schema. I flag `-r` espliciti vengono comunque rispettati, se specificati.
 
-**Aspettativa:** Il template `.csproj` nei documenti MS Learn dovrebbe includere questo pattern di auto-rilevamento, così gli utenti non devono ricordarsi il flag `-r`.
+> **Nota:** Il workshop `.csproj` include questo fallback, così `dotnet run` funziona subito su qualsiasi piattaforma.
+
+**Comportamento previsto:** Il `.csproj` modello nella documentazione di MS Learn dovrebbe includere questo schema di rilevamento automatico, così gli utenti non devono ricordarsi il flag `-r` .
 
 ---
 
-## 4. JavaScript Whisper — La Trascrizione Audio Ritorna Output Vuoto/Binario
+## 4. JavaScript Whisper — La trascrizione audio restituisce un risultato vuoto// binario
 
-**Stato:** Aperto (regressione — peggiorato rispetto al primo report)  
-**Gravità:** Grave  
-**Componente:** Implementazione JavaScript Whisper (`foundry-local-whisper.mjs`) / `model.createAudioClient()`  
-**Riproduzione:** Eseguire `node foundry-local-whisper.mjs` — tutti i file audio restituiscono output vuoto o binario invece della trascrizione testuale
+**Stato:** Il risultato storico vuoto/output binario non si è riprodotto su Windows x64 con JavaScript SDK 1.2.4 e un `whisper-tiny`memorizzato nella cache; un altro file WAV breve ha prodotto testo con alcuni errori di riconoscimento e ha riportato una durata pari a zero per una registrazione di 23,4 secondi. Anche una `AudioSession` verifica di SDK 2.5.0 su un file breve ha restituito testo, ma ha riconosciuto in modo errato i nomi dei prodotti e non ha restituito la durata. Il file storico originale resta non verificato.
+**Gravità:** Alta
+**Componente:** implementazione JavaScript di Whisper (`foundry-local-whisper.mjs`) / `AudioSession`
+**Riproduzione storica:** Con JavaScript SDK v0.9.x, `node foundry-local-whisper.mjs` restituiva un risultato vuoto o binario anziché la trascrizione testuale.
 
 ```
 ============================================================
@@ -101,79 +103,49 @@ File: zava-product-description.wav
 �
 (1.2s)
 ```
-  
-In origine solo il quinto file audio restituiva vuoto; dalla versione v0.9.x, tutti e 5 i file restituiscono un singolo byte (`\ufffd`) invece del testo trascritto. L'implementazione Python Whisper usando l'SDK OpenAI trascrive correttamente gli stessi file.
 
-**Aspettativa:** `createAudioClient()` dovrebbe restituire la trascrizione testuale corrispondente alle implementazioni Python/C#.
+Inizialmente solo il quinto file audio restituiva un risultato vuoto; con v0.9.x, tutti e 5 i file restituivano un singolo byte (`\ufffd`) anziché il testo trascritto. Nella successiva verifica x64, `zava-customer-inquiry.wav` ha prodotto una trascrizione non vuota e senza caratteri sostitutivi, sebbene i nomi dei prodotti fossero stati riconosciuti in modo errato. Lo storico `zava-product-description.wav` non è presente nei fixture attuali.
+
+**Comportamento previsto:** `AudioSession` dovrebbe restituire una trascrizione testuale utilizzabile. Confronta i nomi e gli altri dettagli con la registrazione; la precisione può variare a seconda dei modelli e delle tracce.
 
 ---
 
-## 5. C# SDK Distribuisce Solo net8.0 — Nessun Target Ufficiale .NET 9 o .NET 10
+## 5. Framework di destinazione storico di# C SDK 0.9.0
 
-**Stato:** Aperto  
-**Gravità:** Mancanza nella documentazione  
-**Componente:** Pacchetto NuGet `Microsoft.AI.Foundry.Local` v0.9.0  
+**Stato:** Osservazione storica su SDK 0.9.0; segnalazione upstream correlata [microsoft/Foundry-Local#499](https://github.com/microsoft/Foundry-Local/issues/499) è stata chiusa
+**Gravità:** Lacuna nella documentazione
+**Componente:** `Microsoft.AI.Foundry.Local` pacchetto NuGet v0.9.0
 **Comando di installazione:** `dotnet add package Microsoft.AI.Foundry.Local`
 
-Il pacchetto NuGet include solo un framework di destinazione:
+Il pacchetto NuGet include un solo framework di destinazione:
 
 ```
 lib/
   net8.0/
     Microsoft.AI.Foundry.Local.dll
 ```
-  
-Non è incluso alcun TFM `net9.0` o `net10.0`. In confronto, il pacchetto complementare `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) fornisce `net8.0`, `net9.0`, `net10.0`, `net472` e `netstandard2.0`.
 
-### Test di Compatibilità
+Nessun `net9.0` o `net10.0` TFM è incluso. Al contrario, il pacchetto complementare `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) include `net8.0`, `net9.0`, `net10.0`, `net472`, e `netstandard2.0`.
 
-| Framework di Destinazione | Build | Esecuzione | Note |
-|--------------------------|-------|------------|-------|
+### Test di compatibilità
+
+| Framework di destinazione | Compilazione | Esecuzione | Note |
+|-----------------|-------|-----|-------|
 | net8.0 | ✅ | ✅ | Supportato ufficialmente |
-| net9.0 | ✅ | ✅ | Build via forward-compat — usato nei sample del workshop |
-| net10.0 | ✅ | ✅ | Build ed eseguito via forward-compat con runtime .NET 10.0.3 |
+| net9.0 | ✅ | ✅ | Compilato tramite compatibilità con versioni successive — usato negli esempi del workshop |
+| net10.0 | ✅ | ✅ | Compilato ed eseguito tramite compatibilità con versioni successive con il runtime .NET 10.0.3 |
 
-L'assembly net8.0 viene caricato su runtime più recenti tramite il meccanismo di forward-compat di .NET, quindi la build riesce. Tuttavia, ciò è non documentato e non testato dal team SDK.
+L'assembly net8.0 viene caricato nei runtime più recenti grazie al meccanismo di compatibilità con versioni successive di .NET, quindi la compilazione riesce. Tuttavia, questa modalità non è documentata né testata dal team dell'SDK.
 
-### Perché i Sample Targetizzano net9.0
-
-1. **.NET 9 è l'ultima versione stabile** — la maggior parte dei partecipanti al workshop la avrà installata  
-2. **La forward compatibility funziona** — l'assembly net8.0 nel pacchetto NuGet funziona senza problemi sul runtime .NET 9  
-3. **.NET 10 (preview/RC)** è troppo recente per target in un workshop che dovrebbe funzionare per tutti
-
-**Aspettativa:** Le future release dell'SDK dovrebbero considerare di aggiungere i TFM `net9.0` e `net10.0` insieme a `net8.0` per conformarsi al modello usato da `Microsoft.Agents.AI.OpenAI` e fornire supporto validato per runtime più recenti.
+Il pacchetto SDK 2.5.0 installato contiene `net8.0`, `net9.0` e `netstandard2.0` assembly. Il workshop usa .NET 10 come destinazione; tutti e tre i progetti sono stati compilati su Windows x64, ma il comportamento attuale del runtime sul dispositivo ARM64 storico non è stato riconvalidato. La tabella riporta solo i test precedenti.
 
 ---
 
-## 6. JavaScript ChatClient Streaming Usa Callback, Non Iteratori Async
-
-**Stato:** Aperto  
-**Gravità:** Mancanza nella documentazione  
-**Componente:** `foundry-local-sdk` JavaScript v0.9.x — `ChatClient.completeStreamingChat()`
-
-Il `ChatClient` ritornato da `model.createChatClient()` fornisce un metodo `completeStreamingChat()`, ma usa un **pattern callback** invece di restituire un iteratore async:
-
-```javascript
-// ❌ Questo NON funziona — genera l'errore "lo stream non è iterabile in modo asincrono"
-for await (const chunk of chatClient.completeStreamingChat(messages)) { ... }
-
-// ✅ Schema corretto — passa una funzione di callback
-await chatClient.completeStreamingChat(messages, (chunk) => {
-  process.stdout.write(chunk.choices?.[0]?.delta?.content ?? "");
-});
-```
-  
-**Impatto:** Gli sviluppatori abituati al pattern di iterazione async dell'SDK OpenAI (`for await`) incontreranno errori confusi. La callback deve essere una funzione valida, altrimenti l'SDK genera "Callback must be a valid function."
-
-**Aspettativa:** Documentare il pattern callback nella documentazione dell’SDK. In alternativa, supportare il pattern di iterazione async per uniformità con l’SDK OpenAI.
-
----
-
-## Dettagli dell’Ambiente
+## Dettagli dell'ambiente
 
 | Componente | Versione |
 |-----------|---------|
-| OS | Windows 11 ARM64 |
+| Sistema operativo | Windows 11 ARM64 |
 | Hardware | Snapdragon X Elite (X1E78100) |
 | Foundry Local CLI | 0.8.117 |
 | Foundry Local SDK (C#) | 0.9.0 |
@@ -188,6 +160,6 @@ await chatClient.completeStreamingChat(messages, (chunk) => {
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Disclaimer**:  
-Questo documento è stato tradotto utilizzando il servizio di traduzione AI [Co-op Translator](https://github.com/Azure/co-op-translator). Pur facendo il possibile per garantire la precisione, si prega di notare che le traduzioni automatiche possono contenere errori o imprecisioni. Il documento originale nella sua lingua nativa deve essere considerato la fonte autorevole. Per informazioni critiche, si raccomanda una traduzione professionale effettuata da un umano. Non siamo responsabili per eventuali malintesi o interpretazioni errate derivanti dall'uso di questa traduzione.
+**Disclaimer**:
+Questo documento è stato tradotto utilizzando il servizio di traduzione AI [Co-op Translator](https://github.com/Azure/co-op-translator). Sebbene ci impegniamo per garantire la precisione, si prega di notare che le traduzioni automatizzate possono contenere errori o imprecisioni. Il documento originale nella sua lingua nativa deve essere considerato la fonte autorevole. Per informazioni critiche, si raccomanda una traduzione professionale effettuata da un essere umano. Non siamo responsabili per eventuali malintesi o interpretazioni errate derivanti dall’uso di questa traduzione.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

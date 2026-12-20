@@ -1,304 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 6. rész: Több ügynökös munkafolyamatok
+# 6. rész: Többügynökös munkafolyamatok
 
-> **Cél:** Több specializált ügynök összehangolt csővezetésekbe szervezése, amelyek komplex feladatokat osztanak szét az együttműködő ügynökök között – mind helyben, a Foundry Local használatával.
+> **Cél:** Kapcsold össze a specializált ügynököket egy helyi, szekvenciális munkafolyamatban, és ismerd meg, hogyan jutnak el az információk az egyik ügynöktől a másikig.
 
-## Miért több ügynök?
+## Miért többügynökös?
 
-Egyetlen ügynök sok feladatot el tud látni, de a bonyolult munkafolyamatok **specializációt** igényelnek. Ahelyett, hogy egy ügynök egyszerre kutatna, írna és szerkesztene, a munkát fókuszált szerepekre bontod:
+Az 5. részben szerepet adtál egy ügynöknek. A többügynökös munkafolyamat egy nagyobb feladatot kisebb szerepekre bont: például az egyik ügynök jegyzeteket javasol, egy másik megír egy piszkozatot, a harmadik pedig átnézi.
 
-![Több ügynökös munkafolyamat](../../../translated_images/hu/part6-multi-agent-flow.8814fb729ce55c93.webp)
+Ez a szétválasztás megkönnyíti az egyes lépések ellenőrzését, de nem teszi automatikusan pontossá az eredményeket. Minden ügynök megismételhet vagy bevezethet hibákat, ezért ellenőrizd a fontos állításokat megbízható források alapján.
+
+![Többügynökös munkafolyamat](../../../translated_images/hu/part6-multi-agent-flow.8814fb729ce55c93.webp)
 
 | Minta | Leírás |
 |---------|-------------|
-| **Szekvenciális** | Az A ügynök kimenete a B ügynök bemenetévé válik → majd C |
-| **Visszacsatolási kör** | Egy értékelő ügynök visszaküldheti a munkát javításra |
-| **Megosztott kontextus** | Minden ügynök ugyanazt a modellt/endpointot használja, de eltérő utasításokat kap |
-| **Típusos kimenet** | Az ügynökök strukturált eredményeket (JSON) adnak ki, így megbízható az átadás |
+| Szekvenciális | Az egyik lépés kimenete a következő lépés bemenete lesz. |
+| Visszacsatolási hurok | Az értékelő visszajelzése újabb átdolgozást indít el, egy leállási feltétel mellett. |
+| Közös modell | Az ügynökök ugyanazt a helyi modellt vagy végpontot használják, de eltérő utasításokkal. Ez önmagában nem osztja meg a beszélgetési előzményeiket. |
+| Strukturált átadás | Egy ellenőrzött struktúra, például egy JSON-objektum, megkönnyítheti a kimenetek feldolgozását. |
 
 ---
 
 ## Gyakorlatok
 
-### 1. gyakorlat – Több ügynökös csővezeték futtatása
+### 1. gyakorlat – A többügynökös folyamat futtatása
 
-A workshop tartalmaz egy komplett Kutató → Író → Szerkesztő munkafolyamatot.
+A minták a Researcher → Writer → Editor sorrendet használják. Válassz egy nyelvet, majd futtasd a teljes mintát a tároló gyökérkönyvtárából. Az első modell- és végrehajtásszolgáltató-letöltések időbe telhetnek.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Beállítás:**
-```bash
+Python 3.11–3.14 használata esetén állítsd be a workshop környezetét:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Futtatás:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**Mi történik:**
-1. A **Kutató** megkap egy témát és visszaküld felsorolásos tényeket
-2. Az **Író** a kutatás alapján megír egy blogbejegyzést (3-4 bekezdés)
-3. A **Szerkesztő** ellenőrzi a cikk minőségét, és ELFOGAD vagy JAVÍT visszajelzést ad
+macOS vagy Linux rendszeren:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+Olvasd el [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py). Három Agent Framework `Agent` objektumot hoz létre egyetlen `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Beállítás:**
 ```bash
 cd javascript
 npm install
-```
-
-**Futtatás:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**Ugyanaz a háromlépcsős csővezeték** – Kutató → Író → Szerkesztő.
+Olvasd el [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs). A minta saját kezűleg megírt három példányát használja `ChatAgent`-nek, nem a Microsoft Agent Frameworköt. A példányok egy, a helyi szolgáltatásra irányított OpenAI-klienst osztanak meg; ez a többügynökös burkoló nem őrzi meg a beszélgetési előzményeket.
+
+Használj Node.js 22-es vagy újabb verziót, a workshop `package.json`.
 
 </details>
 
 <details>
-<summary><strong>💜 C#</strong></summary>
+<summary><strong>💜 C##</strong></summary>
 
-**Beállítás:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Futtatás:**
-```bash
 dotnet run multi
 ```
 
-**Ugyanaz a háromlépcsős csővezeték** – Kutató → Író → Szerkesztő.
+Olvasd el [`MultiAgent.cs`](../../../csharp/MultiAgent.cs). A(z) `AsAIAgent()` segítségével három Agent Framework-ügynököt hoz létre egyetlen helyi OpenAI-csevegőkliensből. A projekt .NET 10-re készült.
 
 </details>
 
----
+**Várt eredmény:** A program kutatási jegyzeteket, egy piszkozatot és egy szerkesztői értékelést ír ki. A Python-minta ezt használja: `phi-4-mini`; a JavaScript- és C#-# minták ezt használják: `phi-3.5-mini`. A kimenet és a modellek elérhetősége változó. Szükség esetén válassz egy másik elérhető csevegési aliast.
 
-### 2. gyakorlat – A csővezeték felépítése
+### 2. gyakorlat – Az átadások nyomon követése
 
-Tanulmányozd, hogyan vannak meghatározva és összekapcsolva az ügynökök:
+Keresd meg ezt a három hívást a mintádban, és kövesd az adatok útját:
 
-**1. Megosztott modell kliens**
+1. A **Researcher** megkapja a témát, és jegyzeteket készít.
+2. A **Writer** megkapja a jegyzeteket, és megír egy cikkvázlatot.
+3. Az **Editor** megkapja a jegyzeteket és a piszkozatot, majd értékelést készít.
 
-Minden ügynök ugyanazt a Foundry Local modellt használja:
+A Python- és JavaScript-mintában az átadások az előző eredmény `.text`; a C## a visszaadott válaszobjektumokat interpolálja a következő promptba. A kód kifejezetten, sorrendben hívja meg az egyes ügynököket. Bár a Python- és C#-# az Agent Framework **ügynökeit**, használja, egyik példa sem épít Agent Framework-munkafolyamatot: a sorrendbe rendezést kézzel megírt alkalmazáskód végzi.
 
-```python
-# Python - A FoundryLocalClient mindent kezel
-from agent_framework_foundry_local import FoundryLocalClient
+**Várt eredmény:** Pontosan meg tudod határozni, hogy melyik ügynök milyen szöveget kap meg. Ezekben a mintákban a Researcher nem rendelkezik webes keresőeszközzel: a „kutatását” a modell meglévő ismeretei alapján állítja elő, nem ellenőrzött bizonyítékokból. Az Editor össze tudja vetni a piszkozatot a jegyzetekkel, de önállóan nem tudja megállapítani, hogy a jegyzetek igazak-e.
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
+> **Tipp:** Az olyan értékelés, mint a `ACCEPT` vagy a `REVISE` itt csupán generált szöveg. A minták kiírják, de nem dolgozzák fel, nem próbálkoznak újra, és nem kényszerítenek ki közzétételi szabályokat.
 
-```javascript
-// JavaScript - OpenAI SDK a Foundry Local-ra mutatva
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
+### 3. gyakorlat – Adj hozzá egy negyedik ügynököt
 
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
+Bővítsd a kiválasztott minta egy másolatát egy címsoríróval, amelyet a szerkesztő hívása után futtatsz. Utasítsd, hogy három különböző címsort javasoljon, és add át neki a piszkozatot. Használd a már meglévő ügynökök létrehozásához alkalmazott mintát: Python `Agent(client=client, ...)`, JavaScript `new ChatAgent({ client, modelId: model.id, ... })`vagy C## `chatClient.AsAIAgent(...)`.
 
-**2. Specializált utasítások**
-
-Mindegyik ügynök eltérő személyiséggel rendelkezik:
-
-| Ügynök | Utasítások (összefoglaló) |
-|-------|----------------------|
-| Kutató | "Add meg a kulcsfontosságú tényeket, statisztikákat és háttérinformációkat. Rendezve felsorolásban." |
-| Író | "Írj egy érdekes blogbejegyzést (3-4 bekezdés) a kutatási jegyzetek alapján. Ne találj ki tényeket." |
-| Szerkesztő | "Ellenőrizd a világosságot, nyelvtant és ténybeli összhangot. Ítélet: ELFOGAD vagy JAVÍT." |
-
-**3. Adatfolyam az ügynökök között**
-
-```python
-# 1. lépés - a kutató kimenete lesz az író bemenete
-research_result = await researcher.run(f"Research: {topic}")
-
-# 2. lépés - az író kimenete lesz a szerkesztő bemenete
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# 3. lépés - a szerkesztő áttekinte a kutatást és a cikket egyaránt
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **Fontos felismerés:** Minden ügynök megkapja az előző ügynökök halmozott kontextusát. A szerkesztő látja az eredeti kutatást és a vázlatot is – így tudja ellenőrizni a ténybeli összhangot.
-
----
-
-### 3. gyakorlat – Egy negyedik ügynök hozzáadása
-
-Bővítsd ki a csővezetéket egy új ügynökkel. Válassz egyet:
-
-| Ügynök | Cél | Utasítások |
-|-------|---------|-------------|
-| **Tényellenőr** | Az állítások ellenőrzése a cikkben | `"Ön ellenőrzi a tényállításokat. Minden állítás esetén jelezze, hogy a kutatási jegyzetek támogatják-e azt. JSON formátumban térjen vissza igazolt/igazolatlan tételekkel."` |
-| **Címsoríró** | Figyelemfelkeltő címek készítése | `"Generáljon 5 címsorelválasztási lehetőséget a cikkhez. Változtassa a stílust: informatív, clickbait, kérdés, listicle, érzelmi."` |
-| **Közösségi média** | Promóciós bejegyzések készítése | `"Készítsen 3 közösségi média posztot a cikk népszerűsítésére: egyet Twitterre (280 karakter), egyet LinkedIn-re (professzionális hangvétel), egyet Instagramra (közvetlen, emoji javaslatokkal)."` |
+Illeszd be a megfelelő példát azután, hogy a szerkesztő kiértékelését kiírtad, de még a tisztítás előtt. Ezek a kódrészletek a mintákban már létrehozott változókat használják; önálló programként nem futtathatók.
 
 <details>
-<summary><strong>🐍 Python – Címsoríró hozzáadása</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# Az utómunkáló elfogadása után generáljon címsorokat
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+A kódrészlet maradjon a meglévő `try` blokkban, hogy a kliens továbbra is nyitva legyen.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript – Címsoríró hozzáadása</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# – Címsoríró hozzáadása</strong></summary>
+<summary><strong>💜 C##</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
+**Várt eredmény:** Az új lépés a piszkozat alapján címsorjavaslatokat ír ki. A meglévő sorrendben ez a szerkesztő értékelésétől függetlenül lefut. Ha azt szeretnéd, hogy csak elfogadás esetén fusson le, ezt a döntést kifejezetten valósítsd meg és ellenőrizd; ne feltételezd, hogy egy szöveges értékelés megbízható.
+
+Ehelyett hozzáadhatsz egy „tényellenőrzőt” is, amely összeveti az állításokat a megadott jegyzetekkel. Nevezd **következetesség-ellenőrzőnek** hacsak nem fér hozzá független, megbízható forrásokhoz.
+
+### 4. gyakorlat – Tervezz meg egy munkafolyamatot
+
+Válassz egy szakterületet, és a kód megírása előtt írd le az egyes szerepek bemeneteit és kimeneteit:
+
+| Szakterület | Példasorrend |
+|--------|------------------|
+| Kódellenőrzés | Elemző → Ellenőr → Összefoglaló |
+| Ügyfélszolgálat | Osztályozó → Válaszadó → Minőségellenőr |
+| Oktatás | Kvízkészítő → Megválaszoló → Értékelő |
+| Adatelemzés | Értelmező → Elemző → Jelentéskészítő |
+
+1. Határozz meg három szerepet és a hozzájuk tartozó utasításokat.
+2. Döntsd el, hogy melyik lépés milyen információt kap, és mi történik, ha hiányzik egy válasz.
+3. Valósíts meg egy szekvenciális változatot a nyelvedhez tartozó minta alapján.
+4. Opcionálisan adj hozzá egy átdolgozási hurkot maximális próbálkozásszámmal és egyértelmű eredménnyel arra az esetre, ha eléri a korlátot.
+
+**Várt eredmény:** El tudod magyarázni a hívások sorrendjét, az egyes szerepeknek átadott kontextust, valamint azt, hogy mikor áll le a munkafolyamat. A visszacsatolási hurok hozzáadása bővítés, nem a mintában már meglévő funkció.
+
 ---
 
-### 4. gyakorlat – Tervezd meg saját munkafolyamatod
+## Vezénylési minták
 
-Tervezd meg egy másik területre a több ügynökös csővezetéket. Íme néhány ötlet:
+### Szekvenciális folyamat
 
-| Terület | Ügynökök | Munkafolyamat |
-|--------|--------|------|
-| **Kódellenőrzés** | Elemző → Felülvizsgáló → Összefoglaló | Kódstruktúra elemzése → problémák felülvizsgálata → összefoglaló készítése |
-| **Ügyfélszolgálat** | Osztályozó → Válaszadó → Minőségellenőrző | Jegy osztályozása → válasz tervezet → minőség ellenőrzés |
-| **Oktatás** | Kvízkészítő → Tanuló szimulátor → Értékelő | Kvíz generálása → válaszok szimulálása → értékelés és magyarázat |
-| **Adatfeldolgozás** | Értelmező → Elemző → Riporter | Adatkérés értelmezése → minták elemzése → jelentés írása |
+![Szekvenciális folyamat](../../../translated_images/hu/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-**Lépések:**
-1. Határozz meg 3+ ügynököt eltérő `utasításokkal`
-2. Döntsd el az adatáramlást – mit kap és mit ad ki az egyes ügynök
-3. Valósítsd meg a csővezetéket az 1-3. gyakorlat mintái szerint
-4. Adj visszacsatolási kört, ha valamelyik ügynök értékel egy másikat
+Szekvenciális folyamatban minden szakasz az előző után fut le. Ez megkönnyíti a hibakeresést, mert minden átadás külön megvizsgálható.
 
----
+### Visszacsatolási hurok
 
-## Orkesztrációs minták
+![Visszacsatolási hurok](../../../translated_images/hu/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-Itt vannak azok az orkesztrációs minták, amelyek bármilyen több ügynökös rendszerre alkalmazhatók (mélyebben a [7. részben](part7-zava-creative-writer.md)):
-
-### Szekvenciális csővezeték
-
-![Szekvenciális csővezeték](../../../translated_images/hu/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
-
-Minden ügynök feldolgozza az előző kimenetét. Egyszerű és kiszámítható.
-
-### Visszacsatolási kör
-
-![Visszacsatolási kör](../../../translated_images/hu/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
-
-Egy értékelő ügynök újrafuttathatja a korábbi szakaszokat. A Zava Writer így működik: a szerkesztő visszajelzést küld a kutatónak és írónak.
+Az ellenőr újabb próbálkozást kérhet. Valósíts meg kifejezett döntést, próbálkozási korlátot és hibakezelést; önmagában a modell értékelése nem megbízható vezérlési mechanizmus.
 
 ### Megosztott kontextus
 
 ![Megosztott kontextus](../../../translated_images/hu/part6-shared-context.63704188ab4995e4.webp)
 
-Minden ügynök ugyanazt a `foundry_config`-ot használja, így ugyanazt a modellt és végpontot.
+A közös kliens vagy modell leegyszerűsíti a beállítást, de önmagában nem osztja meg a beszélgetési előzményeket. A minták kifejezetten átadják a jegyzeteket és a piszkozatot a promptokban. Nagyobb folyamatokhoz a [Agent Framework szekvenciális vezénylése](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) munkafolyamat-építőket biztosít; a beszélgetések átadása eltér az itt kézzel megírt promptokétól, ezért ne feltételezz azonos működést, hanem nézd meg az útmutatót.
 
 ---
 
-## Fő tanulságok
+## Legfontosabb tanulságok
 
-| Fogalom | Amit megtanultál |
+| Fogalom | A tanultak |
 |---------|-----------------|
-| Ügynök specializáció | Minden ügynök jól végzi a saját feladatát, fókuszált utasításokkal |
-| Adatátadás | Egy ügynök kimenete lesz a következő bemenete |
-| Visszacsatolás | Egy értékelő újrapróbálkozásra késztetheti a jobb minőség érdekében |
-| Strukturált kimenet | A JSON-formátum megbízható kommunikációt tesz lehetővé az ügynökök között |
-| Orkesztráció | Egy koordinátor kezeli a csővezeték sorrendjét és hiba kezelést |
-| Termelési minták | Alkalmazva a [7. részben: Zava Creative Writer](part7-zava-creative-writer.md) |
+| Specializáció | Az utasítások külön szerepet adnak minden ügynöknek. |
+| Átadások | Az alkalmazáskód kiválasztott kimeneteket ad át a későbbi lépéseknek. |
+| Vezénylés | A minták sorban hívják meg az ügynököket; nem használnak keretrendszerbeli munkafolyamat-építőt. |
+| Ellenőrzés | A generált kutatást és szerkesztői értékeléseket függetlenül is ellenőrizni kell. |
+| Visszajelzés | Az újrapróbálkozásokat és a leállási feltételeket kifejezetten meg kell valósítani. |
 
----
+## Források
+
+- [Az Agent Framework Foundry Local-integrációja](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [Az Agent Framework OpenAI-integrációja](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [Szekvenciális vezénylés](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
 
 ## Következő lépések
 
-Folytasd a [7. rész: Zava Creative Writer – záróalkalmazás](part7-zava-creative-writer.md) fejezetet, ahol egy termelési szintű több ügynökös alkalmazást ismerhetsz meg 4 specializált ügynökkel, folyamatos kimenettel, termékkereséssel és visszacsatolási körökkel – elérhető Python, JavaScript és C# nyelven.
+Folytasd ezzel: [7. rész: Zava Creative Writer](part7-zava-creative-writer.md) hogy megismerj egy nagyobb, többügynökös alkalmazást.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Jogi nyilatkozat**:
+Ez a dokumentum az AI fordítási szolgáltatás, a [Co-op Translator](https://github.com/Azure/co-op-translator) segítségével készült. Bár az pontosságra törekszünk, kérjük, vegye figyelembe, hogy az automatikus fordítások hibákat vagy pontatlanságokat tartalmazhatnak. Az eredeti dokumentum az anyanyelvén tekintendő hiteles forrásnak. Fontos információk esetén professzionális emberi fordítást javasolunk. Nem vállalunk felelősséget semmilyen félreértésért vagy téves értelmezésért, amely ebből a fordításból ered.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

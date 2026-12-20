@@ -1,35 +1,42 @@
-# Sample Audio Files for Part 7 - Whisper Voice Transcription
+# အပိုင်း ၉ အတွက် နမူနာအသံဖိုင်များ- Whisper အသံမှတ်တမ်းပြုလုပ်ခြင်း
 
-These WAV files are generated using `pyttsx3` (Windows SAPI5 text-to-speech) and themed around **Zava DIY products** from the Creative Writer demo.
+ဤ WAV ဖိုင်များကို `pyttsx3` အသုံးပြု၍ စာသားမှအသံသို့ ပြောင်းလဲဖန်တီးထားပြီး **Zava ကိုယ်တိုင်ပြုလုပ်ရေးထုတ်ကုန်များ** အကြောင်းအရာအဖြစ် ဖန်တီးထားသည်။ ထည့်သွင်းထားသောဖိုင်များကို SAPI5 အသုံးပြု၍ Windows ပေါ်တွင် ဖန်တီးခဲ့သည်။
 
-## Generate the samples
+## နမူနာများ ဖန်တီးရန်
 
-```bash
-# repo ရှေ့ဆုံးနေရာမှ - pyttsx3 တပ်ဆင်ထားသော .venv လိုအပ်သည်
-.venv\Scripts\Activate.ps1          # Windows
+သင်၏ Python ပတ်ဝန်းကျင်တွင် `pyttsx3` ကို ထည့်သွင်းပြီးနောက် repository ၏ root မှ generator ကို run ပါ-
+
+```powershell
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
-## Sample files
+```bash
+python -m pip install pyttsx3
+python samples/audio/generate_samples.py
+```
 
-| File | Scenario | Duration |
+generator သည် ရှိပြီးသား၊ အလွတ်မဟုတ်သောဖိုင်များကို ကျော်သွားမည်။ နမူနာတစ်ခုကို ပြန်လည်ဖန်တီးရန် အစားထိုးလိုသော WAV ဖိုင်ကို ဦးစွာ အခြားနေရာသို့ ရွှေ့ပါ သို့မဟုတ် ဖယ်ရှားပါ။ WAV ဖိုင်အသစ်များကို Git က လျစ်လျူရှုထားသည်။ ရှိပြီးသား၊ ခြေရာခံထားသော နမူနာခြောက်ခုကိုမူ ခြေရာခံထားဆဲဖြစ်သည်။
+
+## နမူနာဖိုင်များ
+
+| ဖိုင် | အခြေအနေ | ထည့်သွင်းထားသောကြာချိန် |
 |------|----------|----------|
-| `zava-customer-inquiry.wav` | Customer asking about the **Zava ProGrip Cordless Drill** - torque, battery life, carrying case | ~15 sec |
-| `zava-product-review.wav` | Customer reviewing the **Zava UltraSmooth Interior Paint** - coverage, drying time, low VOC | ~22 sec |
-| `zava-support-call.wav` | Support call about the **Zava TitanLock Tool Chest** - replacement keys, extra drawer liners | ~20 sec |
-| `zava-project-planning.wav` | DIYer planning a backyard deck with **Zava EcoBoard Composite Decking** & BrightBeam lights | ~25 sec |
-| `zava-workshop-setup.wav` | Walkthrough of a complete workshop using **all five Zava products** | ~32 sec |
-| `zava-full-project-walkthrough.wav` | Extended garage renovation walkthrough using **all Zava products** (for long-audio testing, see [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | ~4 min |
+| `zava-customer-inquiry.wav` | မေးမြန်းလာသော ဖောက်သည် **Zava ProGrip Cordless Drill** ၏ torque၊ ဘက်ထရီသက်တမ်းနှင့် သယ်ဆောင်အိတ်အကြောင်း | ၂၃.၄ စက္ကန့် |
+| `zava-product-review.wav` | သုံးသပ်ချက်ပေးနေသော ဖောက်သည် **Zava UltraSmooth Interior Paint** ၏ ဖုံးအုပ်နိုင်မှု၊ ခြောက်သွေ့ချိန်နှင့် VOC ပါဝင်မှုနည်းခြင်းအကြောင်း | ၃၄.၉ စက္ကန့် |
+| `zava-support-call.wav` | အကူအညီပေးရေး ဖုန်းခေါ်ဆိုမှုတွင် **Zava TitanLock Tool Chest** အတွက် အစားထိုးသော့များနှင့် အံဆွဲအတွင်းခင်း အပိုများအကြောင်း | ၃၀.၆ စက္ကန့် |
+| `zava-project-planning.wav` | အိမ်နောက်ဖေး ကုန်းပတ်တစ်ခု စီစဉ်နေသော ကိုယ်တိုင်ပြုလုပ်သူသည် **Zava EcoBoard Composite Decking** နှင့် BrightBeam မီးများကို အသုံးပြုသည် | ၃၈.၃ စက္ကန့် |
+| `zava-workshop-setup.wav` | အလုပ်ရုံတစ်ခုလုံးကို **Zava ထုတ်ကုန်ငါးမျိုးလုံး အသုံးပြု၍ လှည့်လည်ပြသခြင်း** | ၄၈.၉ စက္ကန့် |
+| `zava-full-project-walkthrough.wav` | ကားဂိုဒေါင်ကို ပြန်လည်ပြုပြင်ခြင်း အရှည်ကြာဆုံး လှည့်လည်ပြသမှုတွင် **Zava ထုတ်ကုန်အားလုံးကို အသုံးပြုထားသည်** (အသံရှည်ဖိုင်များ စမ်းသပ်ရန် [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | ၂၅၁.၈ စက္ကန့် |
 
-## Notes
+## မှတ်ချက်များ
 
-- WAV ဖိုင်များကို repository တွင် **ထည့်သွင်းထားပြီး** (. To create new .wav files run the script above to regenerate new scripts or modify to create new scripts.
-- ဒီ script မှာ သော့သော့ အသံသွင်းခြင်းအတွက် **Microsoft David** (အမေရိကန် အင်္ဂလိပ်) အသံကို 160 WPM ဖြင့် အသုံးပြုထားသည်။
-- scenarios တစ်ခုချင်းစီသည် [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json) မှ ထုတ်ကုန်များနှင့် သက်ဆိုင်သည်။
+- ဤ script သည် ထည့်သွင်းထားသော US English အသံ သို့မဟုတ် David အသံကို ဦးစားပေးအသုံးပြုသည်။ နှစ်ခုစလုံး မရရှိပါက ထည့်သွင်းထားသော ပထမဆုံးအသံ သို့မဟုတ် engine ၏ မူလအသံကို အသုံးပြုသည်။ စကားပြောနှုန်းကို တစ်မိနစ်လျှင် စကားလုံး ၁၆၀ လုံးအဖြစ် သတ်မှတ်ထားသည်။ ဖန်တီးထုတ်လုပ်သည့် အသံဖိုင်ကြာချိန်နှင့် အသံသည် platform နှင့် ထည့်သွင်းထားသော အသံများပေါ် မူတည်သည်။
+- အခြေအနေအားလုံးတွင် ထုတ်ကုန်များကို ကိုးကားထားပြီး ရင်းမြစ်မှာ [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**သတိပေးချက်**:  
-ဤစာတမ်းကို AI ဘာသာပြန်ဝန်ဆောင်မှု [Co-op Translator](https://github.com/Azure/co-op-translator) သုံးပြီး ဘာသာပြန်ထားသည်။ ကျနော်တို့မှန်ကန်မှုအတွက် ကြိုးပမ်းလျက်ရှိသော်လည်း အလိုအလျှောက်ဘာသာပြန်မှုတွင် အမှားများ သို့မဟုတ် မှားယွင်းချက်များ ဖြစ်ပေါ်နိုင်ပါသည်။ မူလစာတမ်းကို မိမိဘာသာဖြင့် အတည်ပြုအောင်ကြည့်ရှုသင့်ပါသည်။ အရေးကြီးသည့် အချက်အလက်များအတွက် လူမူကြိုက်သော လူ‌သမား ဘာသာပြန်ခြင်းကို သုံးရန် အကြံပြုပါသည်။ ဤဘာသာပြန်မှု မူရင်းကို အသုံးပြုခြင်းကြောင့် ဖြစ်ပေါ်သော နားလည်မှုအမှားများအတွက် ကျနော်တို့ တာဝန်မခံပါ။
+**ပြောကြားချက်**
+ဤစာတမ်းကို AI ဘာသာပြန်ဝန်ဆောင်မှု [Co-op Translator](https://github.com/Azure/co-op-translator) အသုံးပြု၍ ဘာသာပြန်ထားပါသည်။ ကျွန်ုပ်တို့သည် တိကျမှန်ကန်မှုအတွက် ကြိုးပမ်းနေသော်လည်း၊ စက်ကိရိယာဘာသာပြန်ခြင်းများတွင် အမှားများ သို့မဟုတ် မှားယွင်းချက်များ ပါဝင်နိုင်ကြောင်း သတိပြုပါရန် လိုအပ်ပါသည်။ မူလစာတမ်းကို မူရင်းဘာသာဖြင့်သာ ယုံကြည်စိတ်ချရသော အချက်အလက်အဖြစ် သတ်မှတ်သင့်သည်။ အရေးကြီးသည့် သတင်းအချက်အလက်များအတွက် ပရော်ဖက်ရှင်နယ် လူသားဘာသာပြန်သူဝန်ဆောင်မှုကို အကြံပြုပါသည်။ ဤဘာသာပြန်ချက်ကို အသုံးပြုခြင်းမှ ဖြစ်ပေါ်လာသော နားလည်မှုကွာခြားမှုများ သို့မဟုတ် မမှန်ကန်သော အသုံးပြုမှုများအတွက် ကျွန်ုပ်တို့ တာဝန်မခံပါ။
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

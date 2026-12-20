@@ -1,304 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Phần 6: Quy trình làm việc đa tác nhân
+# Phần 6: Quy trình làm việc đa tác tử
 
-> **Mục tiêu:** Kết hợp nhiều tác nhân chuyên biệt thành các chuỗi phối hợp phân chia các nhiệm vụ phức tạp giữa các tác nhân cộng tác - tất cả đều chạy cục bộ với Foundry Local.
+> **Mục tiêu:** Kết nối các tác tử chuyên biệt thành một quy trình tuần tự chạy cục bộ và tìm hiểu cách thông tin được truyền giữa chúng.
 
-## Tại sao cần đa tác nhân?
+## Tại sao cần đa tác tử?
 
-Một tác nhân đơn có thể xử lý nhiều nhiệm vụ, nhưng các quy trình phức tạp sẽ được lợi từ **chuyên môn hóa**. Thay vì một tác nhân vừa nghiên cứu, viết và chỉnh sửa cùng lúc, bạn chia công việc thành các vai trò tập trung:
+Ở Phần 5, bạn đã giao một vai trò cho một tác tử. Quy trình làm việc đa tác tử chia một nhiệm vụ lớn thành các vai trò nhỏ hơn: chẳng hạn, một tác tử đề xuất ghi chú, tác tử khác viết bản nháp và tác tử thứ ba đánh giá.
 
-![Multi-Agent Workflow](../../../translated_images/vi/part6-multi-agent-flow.8814fb729ce55c93.webp)
+Cách phân chia này giúp dễ kiểm tra từng bước hơn, nhưng không khiến kết quả tự động chính xác. Mỗi tác tử có thể lặp lại hoặc tạo ra lỗi, vì vậy hãy kiểm chứng các khẳng định quan trọng bằng những nguồn đáng tin cậy.
+
+![Quy trình làm việc đa tác tử](../../../translated_images/vi/part6-multi-agent-flow.8814fb729ce55c93.webp)
 
 | Mẫu | Mô tả |
 |---------|-------------|
-| **Tuần tự** | Đầu ra của Tác nhân A được chuyển đến Tác nhân B → Tác nhân C |
-| **Vòng phản hồi** | Một tác nhân đánh giá có thể gửi lại công việc để chỉnh sửa |
-| **Ngữ cảnh chia sẻ** | Tất cả các tác nhân dùng cùng một mô hình/điểm cuối, nhưng hướng dẫn khác nhau |
-| **Đầu ra kiểu cố định** | Các tác nhân tạo kết quả có cấu trúc (JSON) để trao đổi tin cậy |
+| Tuần tự | Đầu ra của bước này trở thành đầu vào của bước tiếp theo. |
+| Vòng lặp phản hồi | Phản hồi của người đánh giá kích hoạt việc sửa đổi, tùy theo điều kiện dừng. |
+| Mô hình dùng chung | Các tác tử sử dụng cùng một mô hình hoặc điểm cuối cục bộ nhưng có chỉ dẫn khác nhau. Điều này không tự động chia sẻ lịch sử hội thoại của chúng. |
+| Bàn giao có cấu trúc | Một cấu trúc đã được xác thực, chẳng hạn như đối tượng JSON, có thể giúp xử lý đầu ra dễ dàng hơn. |
 
 ---
 
 ## Bài tập
 
-### Bài tập 1 - Chạy Quy trình Đa tác nhân
+### Bài tập 1 - Chạy quy trình đa tác tử
 
-Hội thảo bao gồm quy trình hoàn chỉnh Nghiên cứu → Viết → Biên tập.
+Các ví dụ sử dụng chuỗi Nhà nghiên cứu → Người viết → Biên tập viên. Chọn một ngôn ngữ và chạy toàn bộ ví dụ từ thư mục gốc của kho lưu trữ. Việc tải xuống mô hình và nhà cung cấp thực thi lần đầu có thể mất thời gian.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Cài đặt:**
-```bash
+Với Python 3.11–3.14, hãy thiết lập môi trường workshop:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Chạy:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**Điều xảy ra:**
-1. **Nghiên cứu** nhận chủ đề và trả về các điểm chính dạng gạch đầu dòng
-2. **Viết** tiếp nhận thông tin nghiên cứu và soạn thảo bài blog (3-4 đoạn văn)
-3. **Biên tập** xem lại bài viết về chất lượng và trả về CHẤP NHẬN hoặc CHỈNH SỬA
+Trên macOS hoặc Linux:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+Đọc [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py). Tệp này tạo ba đối tượng Agent Framework `Agent` sử dụng chung một `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Cài đặt:**
 ```bash
 cd javascript
 npm install
-```
-
-**Chạy:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**Quy trình ba giai đoạn tương tự** - Nghiên cứu → Viết → Biên tập.
+Đọc [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs). Tệp này sử dụng ba phiên bản của `ChatAgent`được viết thủ công trong ví dụ, không phải Microsoft Agent Framework. Các phiên bản này dùng chung một OpenAI client được trỏ đến dịch vụ cục bộ; lớp bao đa tác tử này không lưu giữ lịch sử hội thoại.
+
+Sử dụng Node.js 22 trở lên, theo yêu cầu của `package.json`.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Cài đặt:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Chạy:**
-```bash
 dotnet run multi
 ```
 
-**Quy trình ba giai đoạn tương tự** - Nghiên cứu → Viết → Biên tập.
+Đọc [`MultiAgent.cs`](../../../csharp/MultiAgent.cs). Tệp này sử dụng `AsAIAgent()` để tạo ba tác tử Agent Framework từ một OpenAI chat client cục bộ. Dự án nhắm đến .NET 10.
 
 </details>
 
----
+**Kết quả dự kiến:** Chương trình in ra ghi chú nghiên cứu, bản nháp và nhận xét biên tập. Ví dụ Python sử dụng `phi-4-mini`; các ví dụ JavaScript và C# sử dụng `phi-3.5-mini`. Đầu ra và mức độ sẵn có của mô hình có thể khác nhau. Nếu cần, hãy chọn một bí danh chat khác đang khả dụng.
 
-### Bài tập 2 - Cấu trúc Quy trình
+### Bài tập 2 - Theo dõi các bước bàn giao
 
-Nghiên cứu cách tác nhân được định nghĩa và kết nối:
+Tìm ba lời gọi sau trong ví dụ của bạn và theo dõi dữ liệu:
 
-**1. Khách hàng mô hình chia sẻ**
+1. Tác tử **Nhà nghiên cứu** nhận chủ đề và tạo ghi chú.
+2. Tác tử **Người viết** nhận các ghi chú đó và soạn một bài viết.
+3. Tác tử **Biên tập viên** nhận cả ghi chú lẫn bản nháp và đưa ra nhận xét.
 
-Tất cả tác nhân dùng chung một mô hình Foundry Local:
+Trong Python và JavaScript, các bước bàn giao sử dụng `.text`; C# chèn các đối tượng phản hồi được trả về vào lời nhắc tiếp theo. Mã gọi rõ ràng từng tác tử theo thứ tự. Mặc dù Python và C# sử dụng các tác tử Agent Framework **tác tử**, không ví dụ nào trong ba ví dụ này xây dựng quy trình làm việc Agent Framework: thứ tự các bước được viết thủ công trong mã ứng dụng.
 
-```python
-# Python - FoundryLocalClient xử lý mọi thứ
-from agent_framework_foundry_local import FoundryLocalClient
+**Kết quả dự kiến:** Bạn có thể xác định chính xác văn bản mà mỗi tác tử nhận được. Trong các ví dụ này, Nhà nghiên cứu không có công cụ tìm kiếm trên web: phần “nghiên cứu” được tạo từ kiến thức sẵn có của mô hình, chứ không phải bằng chứng đã được xác minh. Biên tập viên có thể đối chiếu bản nháp với ghi chú, nhưng không thể tự xác minh tính đúng đắn của ghi chú.
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
+> **Mẹo:** Một nhận xét như `ACCEPT` hoặc `REVISE` ở đây chỉ là văn bản được tạo ra. Các ví dụ in nhận xét đó; chúng không phân tích cú pháp, thử lại hoặc áp dụng quy tắc xuất bản.
 
-```javascript
-// JavaScript - SDK OpenAI hướng đến Foundry Local
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
+### Bài tập 3 - Thêm tác tử thứ tư
 
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
+Mở rộng một bản sao của ví dụ bạn đã chọn bằng cách thêm một tác tử viết tiêu đề sau lời gọi biên tập viên. Yêu cầu tác tử đề xuất ba tiêu đề khác biệt và truyền bản nháp cho nó. Sử dụng cùng kiểu khởi tạo như các tác tử hiện có: Python `Agent(client=client, ...)`, JavaScript `new ChatAgent({ client, modelId: model.id, ... })`, hoặc C# `chatClient.AsAIAgent(...)`.
 
-**2. Hướng dẫn chuyên biệt**
-
-Mỗi tác nhân có persona riêng biệt:
-
-| Tác nhân | Hướng dẫn (tóm tắt) |
-|-------|----------------------|
-| Nghiên cứu | "Cung cấp các sự kiện then chốt, số liệu và bối cảnh. Tổ chức thành các điểm gạch đầu dòng." |
-| Viết | "Viết bài blog hấp dẫn (3-4 đoạn) dựa trên ghi chú nghiên cứu. Không tự tạo sự kiện." |
-| Biên tập | "Xem lại tính rõ ràng, ngữ pháp và độ nhất quán sự kiện. Kết luận: CHẤP NHẬN hoặc CHỈNH SỬA." |
-
-**3. Dòng dữ liệu giữa các tác nhân**
-
-```python
-# Bước 1 - đầu ra từ nhà nghiên cứu trở thành đầu vào cho người viết
-research_result = await researcher.run(f"Research: {topic}")
-
-# Bước 2 - đầu ra từ người viết trở thành đầu vào cho biên tập viên
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# Bước 3 - biên tập viên xem xét cả nghiên cứu và bài báo
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **Ý chính:** Mỗi tác nhân nhận ngữ cảnh tích lũy từ các tác nhân trước. Biên tập viên nhìn thấy cả nghiên cứu gốc và bản thảo - giúp kiểm tra độ chính xác.
-
----
-
-### Bài tập 3 - Thêm Tác nhân Thứ tư
-
-Mở rộng quy trình bằng cách thêm một tác nhân mới. Lựa chọn:
-
-| Tác nhân | Mục đích | Hướng dẫn |
-|-------|---------|-------------|
-| **Kiểm tra sự kiện** | Xác minh các tuyên bố trong bài | `"Bạn xác minh các tuyên bố sự kiện. Với mỗi tuyên bố, nói rõ liệu nó có được ghi chú nghiên cứu hỗ trợ không. Trả về JSON với các mục đã xác minh/chưa xác minh."` |
-| **Người viết tiêu đề** | Tạo tiêu đề hấp dẫn | `"Tạo 5 lựa chọn tiêu đề cho bài viết. Đa dạng phong cách: thông tin, câu kéo chuột, câu hỏi, danh sách, cảm xúc."` |
-| **Truyền thông xã hội** | Tạo bài quảng bá | `"Tạo 3 bài đăng mạng xã hội quảng bá bài viết này: một cho Twitter (280 ký tự), một cho LinkedIn (giọng chuyên nghiệp), một cho Instagram (thân thiện với gợi ý emoji)."` |
+Chèn ví dụ tương ứng sau khi in nhận xét của biên tập viên nhưng trước khi dọn dẹp. Các đoạn mã này sử dụng những biến đã được tạo trong ví dụ; chúng không phải chương trình độc lập.
 
 <details>
-<summary><strong>🐍 Python - thêm Người viết tiêu đề</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# Sau khi biên tập viên chấp nhận, tạo tiêu đề
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+Đặt đoạn mã bên trong khối `try` hiện có để client vẫn mở.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - thêm Người viết tiêu đề</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# - thêm Người viết tiêu đề</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
----
+**Kết quả dự kiến:** Bước mới sẽ in ra các gợi ý tiêu đề dựa trên bản nháp. Trong chuỗi hiện có, bước này chạy bất kể nhận xét của biên tập viên là gì. Nếu bạn chỉ muốn bước này chạy khi được chấp thuận, hãy triển khai và xác thực quyết định đó một cách rõ ràng thay vì cho rằng nhận xét dạng văn bản là đáng tin cậy.
 
-### Bài tập 4 - Thiết kế Quy trình Riêng của bạn
+Thay vào đó, bạn có thể thêm một “trình kiểm tra sự thật” để đối chiếu các khẳng định với ghi chú được cung cấp. Hãy mô tả nó là **trình kiểm tra tính nhất quán** trừ khi nó có quyền truy cập vào các nguồn độc lập, đáng tin cậy.
 
-Thiết kế quy trình đa tác nhân cho lĩnh vực khác. Một số ý tưởng:
+### Bài tập 4 - Thiết kế quy trình làm việc
 
-| Lĩnh vực | Tác nhân | Quy trình |
-|--------|--------|------|
-| **Đánh giá mã** | Phân tích → Đánh giá → Tóm tắt | Phân tích cấu trúc mã → đánh giá vấn đề → tạo báo cáo tóm tắt |
-| **Hỗ trợ khách hàng** | Phân loại → Trả lời → Kiểm tra chất lượng | Phân loại vé → soạn câu trả lời → kiểm tra chất lượng |
-| **Giáo dục** | Tạo câu hỏi → Mô phỏng học sinh → Chấm điểm | Tạo đề kiểm tra → mô phỏng trả lời → chấm và giải thích |
-| **Phân tích dữ liệu** | Giải thích → Phân tích → Báo cáo | Giải thích yêu cầu dữ liệu → phân tích mẫu → viết báo cáo |
+Chọn một lĩnh vực và mô tả đầu vào, đầu ra của từng vai trò trước khi viết mã:
 
-**Các bước:**
-1. Định nghĩa 3+ tác nhân với các `hướng dẫn` riêng biệt
-2. Quyết định luồng dữ liệu - mỗi tác nhân nhận và tạo gì?
-3. Triển khai quy trình dùng các mẫu từ Bài tập 1-3
-4. Thêm vòng phản hồi nếu một tác nhân cần đánh giá công việc tác nhân khác
+| Lĩnh vực | Chuỗi ví dụ |
+|--------|------------------|
+| Đánh giá mã | Người phân tích → Người đánh giá → Người tóm tắt |
+| Hỗ trợ khách hàng | Bộ phân loại → Người phản hồi → Người kiểm tra chất lượng |
+| Giáo dục | Người tạo câu đố → Người trả lời → Người chấm điểm |
+| Phân tích dữ liệu | Người diễn giải → Nhà phân tích → Người lập báo cáo |
 
----
+1. Xác định ba vai trò và chỉ dẫn cho từng vai trò.
+2. Quyết định thông tin nào được truyền đến mỗi bước và cần làm gì nếu thiếu phản hồi.
+3. Triển khai phiên bản tuần tự bằng ví dụ dành cho ngôn ngữ của bạn.
+4. Tùy chọn: thêm vòng lặp sửa đổi với số lần thử tối đa và kết quả rõ ràng khi đạt giới hạn.
 
-## Mẫu phối hợp
-
-Dưới đây là các mẫu phối hợp áp dụng cho mọi hệ thống đa tác nhân (khám phá sâu trong [Phần 7](part7-zava-creative-writer.md)):
-
-### Quy trình Tuần tự
-
-![Sequential Pipeline](../../../translated_images/vi/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
-
-Mỗi tác nhân xử lý đầu ra của tác nhân trước. Đơn giản và dễ đoán.
-
-### Vòng phản hồi
-
-![Feedback Loop](../../../translated_images/vi/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
-
-Tác nhân đánh giá có thể kích hoạt chạy lại các giai đoạn trước. Zava Writer dùng kiểu này: biên tập viên gửi phản hồi lại cho nghiên cứu viên và viết bài.
-
-### Ngữ cảnh chung
-
-![Shared Context](../../../translated_images/vi/part6-shared-context.63704188ab4995e4.webp)
-
-Tất cả tác nhân chia sẻ `foundry_config` để dùng cùng mô hình và điểm cuối.
+**Kết quả dự kiến:** Bạn có thể giải thích thứ tự các lời gọi, ngữ cảnh mà mỗi vai trò nhận được và thời điểm quy trình dừng. Thêm vòng lặp phản hồi là phần mở rộng, không phải tính năng đã có trong ví dụ.
 
 ---
 
-## Những điểm chính cần nhớ
+## Các mẫu điều phối
 
-| Khái niệm | Điều bạn học được |
+### Quy trình tuần tự
+
+![Quy trình tuần tự](../../../translated_images/vi/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
+
+Trong quy trình tuần tự, mỗi giai đoạn chạy sau giai đoạn trước đó. Cách này giúp gỡ lỗi đơn giản vì bạn có thể kiểm tra từng bước bàn giao.
+
+### Vòng lặp phản hồi
+
+![Vòng lặp phản hồi](../../../translated_images/vi/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
+
+Người đánh giá có thể yêu cầu thử lại. Hãy triển khai quyết định rõ ràng, giới hạn số lần thử và xử lý lỗi; chỉ dựa vào nhận xét của mô hình không phải là cơ chế kiểm soát đáng tin cậy.
+
+### Ngữ cảnh dùng chung
+
+![Ngữ cảnh dùng chung](../../../translated_images/vi/part6-shared-context.63704188ab4995e4.webp)
+
+Dùng chung client hoặc mô hình giúp tiết kiệm công sức thiết lập, nhưng bản thân việc đó không chia sẻ lịch sử hội thoại. Các ví dụ truyền ghi chú và bản nháp một cách rõ ràng trong lời nhắc. Với các quy trình lớn hơn, [tính năng điều phối tuần tự của Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) cung cấp các công cụ tạo quy trình; cách bàn giao hội thoại của tính năng này khác với những lời nhắc được viết thủ công ở đây, vì vậy hãy tham khảo hướng dẫn thay vì cho rằng chúng hoạt động giống hệt nhau.
+
+---
+
+## Điểm chính
+
+| Khái niệm | Điều bạn đã học |
 |---------|-----------------|
-| Chuyên môn hóa tác nhân | Mỗi tác nhân làm tốt một việc với hướng dẫn rõ ràng |
-| Trao đổi dữ liệu | Đầu ra của tác nhân này làm đầu vào cho tác nhân kế tiếp |
-| Vòng phản hồi | Tác nhân đánh giá có thể kích hoạt thử lại để tăng chất lượng |
-| Đầu ra có cấu trúc | Phản hồi định dạng JSON giúp giao tiếp tác nhân tin cậy |
-| Phối hợp | Bộ điều phối quản lý chuỗi quy trình và xử lý lỗi |
-| Mẫu sản xuất | Áp dụng trong [Phần 7: Zava Creative Writer](part7-zava-creative-writer.md) |
+| Chuyên môn hóa | Chỉ dẫn giao cho mỗi tác tử một vai trò riêng biệt. |
+| Bàn giao | Mã ứng dụng chuyển các đầu ra đã chọn cho những bước tiếp theo. |
+| Điều phối | Các ví dụ gọi tác tử tuần tự; chúng không sử dụng công cụ tạo quy trình làm việc của framework. |
+| Xác minh | Nghiên cứu được tạo ra và nhận xét biên tập cần được kiểm tra độc lập. |
+| Phản hồi | Việc thử lại và điều kiện dừng phải được triển khai một cách rõ ràng. |
+
+## Tài nguyên
+
+- [Tích hợp Foundry Local cho Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [Tích hợp OpenAI cho Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [Điều phối tuần tự](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
+
+## Các bước tiếp theo
+
+Tiếp tục đến [Phần 7: Người viết sáng tạo Zava](part7-zava-creative-writer.md) để tìm hiểu một ứng dụng đa tác tử lớn hơn.
 
 ---
 
-## Bước tiếp theo
-
-Tiếp tục đến [Phần 7: Zava Creative Writer - Ứng dụng Capstone](part7-zava-creative-writer.md) để khám phá ứng dụng đa tác nhân kiểu sản xuất với 4 tác nhân chuyên biệt, đầu ra streaming, tìm kiếm sản phẩm và vòng phản hồi - có sẵn với Python, JavaScript, và C#.
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Tuyên bố miễn trừ trách nhiệm**:
+Tài liệu này đã được dịch bằng dịch vụ dịch thuật AI [Co-op Translator](https://github.com/Azure/co-op-translator). Mặc dù chúng tôi cố gắng đảm bảo độ chính xác, xin lưu ý rằng bản dịch tự động có thể chứa lỗi hoặc sai sót. Tài liệu gốc bằng ngôn ngữ gốc nên được coi là nguồn tin chính thức. Đối với thông tin quan trọng, nên sử dụng dịch vụ dịch thuật chuyên nghiệp bởi con người. Chúng tôi không chịu trách nhiệm về bất kỳ hiểu lầm hoặc giải thích sai nào phát sinh từ việc sử dụng bản dịch này.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

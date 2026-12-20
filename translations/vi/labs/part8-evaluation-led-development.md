@@ -1,76 +1,77 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Phần 8: Phát Triển Dựa Trên Đánh Giá với Foundry Local
+# Phần 8: Phát triển dựa trên đánh giá với Foundry Local
 
-> **Mục tiêu:** Xây dựng một khuôn khổ đánh giá kiểm tra và chấm điểm hệ thống các đại lý AI của bạn, sử dụng cùng một mô hình cục bộ vừa làm đại lý dưới thử nghiệm vừa làm giám khảo, để bạn có thể lặp lại các câu lệnh một cách tự tin trước khi triển khai.
+> **Mục tiêu:** Xây dựng một khuôn khổ đánh giá để kiểm thử và chấm điểm có hệ thống các tác nhân AI của bạn, sử dụng cùng một mô hình cục bộ vừa làm tác nhân được kiểm thử vừa làm giám khảo, nhờ đó bạn có thể tự tin lặp lại và cải tiến prompt trước khi triển khai.
 
-## Tại sao phát triển dựa trên đánh giá?
+## Vì sao phát triển dựa trên đánh giá?
 
-Khi xây dựng đại lý AI, "trông có vẻ đúng" không đủ tốt. **Phát triển dựa trên đánh giá** xem đầu ra của đại lý như mã nguồn: bạn viết các bài kiểm tra trước, đo lường chất lượng và chỉ triển khai khi điểm số đạt ngưỡng.
+Khi xây dựng tác nhân AI, “trông có vẻ ổn” là chưa đủ. **Phát triển dựa trên đánh giá** coi đầu ra của tác nhân như mã: bạn viết kiểm thử trước, đo lường chất lượng và chỉ triển khai khi điểm số đạt ngưỡng.
 
-Trong Zava Creative Writer (Phần 7), đại lý **Editor** đã đóng vai trò như một người đánh giá nhẹ nhàng; nó quyết định CHẤP NHẬN hay SỬA ĐỔI. Phòng lab này chính thức hoá mô hình đó thành một khuôn khổ đánh giá có thể lặp lại mà bạn có thể áp dụng cho bất kỳ đại lý hay pipeline nào.
+Trong Zava Creative Writer (Phần 7), **tác nhân Editor** đã đóng vai trò như một bộ đánh giá gọn nhẹ; nó quyết định ACCEPT hoặc REVISE. Phòng thực hành này chính thức hóa mô hình đó thành một khuôn khổ đánh giá có thể lặp lại, áp dụng cho bất kỳ tác nhân hoặc quy trình nào.
 
 | Vấn đề | Giải pháp |
 |---------|----------|
-| Thay đổi prompt âm thầm làm giảm chất lượng | **Bộ dữ liệu vàng** phát hiện các suy giảm |
-| Thành kiến "chỉ đúng với một ví dụ" | **Nhiều trường hợp thử nghiệm** phơi bày các trường hợp biên |
-| Đánh giá chất lượng mang tính chủ quan | **Chấm điểm theo quy tắc + LLM làm giám khảo** cung cấp con số |
-| Không có cách so sánh các biến thể prompt | **Chạy đánh giá song song** với điểm tổng hợp |
+| Thay đổi prompt âm thầm làm giảm chất lượng | **Tập dữ liệu chuẩn** phát hiện hồi quy |
+| Thiên kiến “chạy được với một ví dụ” | **Nhiều trường hợp kiểm thử** phơi bày các tình huống biên |
+| Đánh giá chất lượng chủ quan | **Chấm điểm dựa trên quy tắc + LLM làm giám khảo** cung cấp con số |
+| Không có cách so sánh các biến thể prompt | **Các lượt đánh giá song song** kèm điểm tổng hợp |
 
 ---
 
-## Khái niệm chính
+## Các khái niệm chính
 
-### 1. Bộ dữ liệu vàng
+### 1. Tập dữ liệu chuẩn
 
-**Bộ dữ liệu vàng** là tập hợp các trường hợp thử nghiệm được tuyển chọn với đầu ra kỳ vọng đã biết. Mỗi trường hợp thử nghiệm gồm:
+Một **tập dữ liệu chuẩn** là một tập hợp các trường hợp kiểm thử được tuyển chọn, với đầu ra mong đợi đã biết. Mỗi trường hợp kiểm thử gồm:
 
-- **Đầu vào**: Prompt hoặc câu hỏi gửi tới đại lý
-- **Đầu ra kỳ vọng**: Phản hồi đúng hoặc chất lượng cao phải chứa những gì (từ khóa, cấu trúc, sự kiện)
-- **Danh mục**: Nhóm phục vụ báo cáo (ví dụ “độ chính xác về mặt dữ kiện”, “tông giọng”, “độ đầy đủ”)
+- **Đầu vào**: Prompt hoặc câu hỏi gửi cho tác nhân
+- **Đầu ra mong đợi**: Những gì một câu trả lời chính xác hoặc chất lượng cao cần có (từ khóa, cấu trúc, thông tin thực tế)
+- **Danh mục**: Nhóm để lập báo cáo (ví dụ: “độ chính xác thực tế”, “giọng điệu”, “mức độ đầy đủ”)
 
-### 2. Kiểm tra theo quy tắc
+### 2. Kiểm tra dựa trên quy tắc
 
-Kiểm tra nhanh, xác định được kết quả, không cần LLM:
+Các kiểm tra nhanh, xác định, không cần LLM:
 
-| Kiểm tra | Kiểm tra điều gì |
-|----------|------------------|
-| **Giới hạn độ dài** | Phản hồi không quá ngắn (lười biếng) hoặc quá dài (lạc đề) |
-| **Từ khóa bắt buộc** | Phản hồi nhắc đến các thuật ngữ hoặc thực thể kỳ vọng |
-| **Xác thực định dạng** | JSON đọc được, tiêu đề Markdown có mặt |
-| **Nội dung cấm** | Không có tên thương hiệu ảo, không đề cập đối thủ cạnh tranh |
+| Kiểm tra | Nội dung kiểm tra |
+|-------|--------------|
+| **Giới hạn độ dài** | Câu trả lời không quá ngắn (qua loa) hoặc quá dài (dài dòng) |
+| **Từ khóa bắt buộc** | Câu trả lời có nhắc đến các thuật ngữ hoặc thực thể mong đợi |
+| **Xác thực định dạng** | JSON có thể phân tích cú pháp, có các tiêu đề Markdown |
+| **Nội dung bị cấm** | Không có tên thương hiệu bịa đặt, không nhắc đến đối thủ cạnh tranh |
 
 ### 3. LLM làm giám khảo
 
-Sử dụng **cùng một mô hình cục bộ** để chấm điểm chính đầu ra của nó (hoặc đầu ra của biến thể prompt khác). Giám khảo nhận được:
+Sử dụng **cùng một mô hình cục bộ** để chấm điểm đầu ra của chính nó (hoặc đầu ra từ một biến thể prompt khác). Giám khảo nhận:
 
-- Câu hỏi gốc
-- Phản hồi của đại lý
+- Câu hỏi ban đầu
+- Câu trả lời của tác nhân
 - Tiêu chí chấm điểm
 
-Và trả về điểm có cấu trúc. Điều này phản chiếu mô hình Editor từ Phần 7 nhưng được áp dụng có hệ thống trên toàn bộ bộ thử nghiệm.
+Và trả về một điểm số có cấu trúc. Cách này mô phỏng mô hình Editor từ Phần 7 nhưng được áp dụng có hệ thống trên cả bộ kiểm thử.
 
-### 4. Vòng lặp lặp lại dựa trên đánh giá
+### 4. Vòng lặp cải tiến dựa trên đánh giá
 
-![Vòng lặp lặp lại dựa trên đánh giá](../../../images/eval-loop-flowchart.svg)
+![Vòng lặp cải tiến dựa trên đánh giá](../../../images/eval-loop-flowchart.svg)
 
 ---
 
-## Yêu cầu chuẩn bị
+## Điều kiện tiên quyết
 
 | Yêu cầu | Chi tiết |
-|---------|----------|
-| **Foundry Local CLI** | Đã cài đặt và tải mô hình |
-| **Runtime ngôn ngữ** | **Python 3.9+** và/hoặc **Node.js 18+** và/hoặc **.NET 9+ SDK** |
-| **Hoàn thành** | [Phần 5: Đại lý Đơn](part5-single-agents.md) và [Phần 6: Luồng làm việc đa đại lý](part6-multi-agent-workflows.md) |
+|-------------|---------|
+| **Foundry Local SDK** | Các ví dụ sử dụng SDK trực tiếp; cài đặt Foundry Local CLI là tùy chọn. Chúng sẽ tải xuống `phi-3.5-mini` nếu chưa có trong bộ nhớ đệm, vì vậy hãy cho phép truy cập Internet và đảm bảo có đủ dung lượng đĩa trong lần chạy đầu tiên. |
+| **Nền tảng được hỗ trợ** | Windows 11, phiên bản 24H2 (bản dựng 26100) trở lên; SDK cũng hỗ trợ macOS và Linux trên các kiến trúc được hỗ trợ. Xem [tài liệu tham khảo Foundry Local SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) để biết chi tiết về nền tảng. |
+| **Môi trường thực thi ngôn ngữ** | Sử dụng môi trường thực thi cho lộ trình bạn chọn: **Python 3.11–3.14**, **Node.js 22 trở lên**, hoặc **.SDK .NET 10**. |
+| **Đã hoàn thành** | [Phần 5: Tác nhân đơn](part5-single-agents.md) và [Phần 6: Quy trình đa tác nhân](part6-multi-agent-workflows.md) |
 
 ---
 
-## Bài tập
+## Bài tập thực hành
 
-### Bài tập 1 - Chạy Khuôn Khổ Đánh Giá
+### Bài tập 1 - Chạy khuôn khổ đánh giá
 
-Workshop bao gồm mẫu đánh giá hoàn chỉnh kiểm tra một đại lý Foundry Local với bộ dữ liệu vàng các câu hỏi liên quan đến Zava DIY.
+Buổi thực hành có một ví dụ đánh giá hoàn chỉnh, kiểm thử tác nhân Foundry Local dựa trên tập dữ liệu chuẩn gồm các câu hỏi về Zava DIY.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
@@ -93,12 +94,12 @@ pip install -r requirements.txt
 python foundry-local-eval.py
 ```
 
-**Diễn biến:**
-1. Kết nối tới Foundry Local và tải mô hình
-2. Định nghĩa bộ dữ liệu vàng gồm 5 trường hợp thử nghiệm (câu hỏi sản phẩm Zava)
-3. Chạy hai biến thể prompt với mọi trường hợp thử nghiệm
-4. Chấm điểm mỗi phản hồi bằng **kiểm tra theo quy tắc** (độ dài, từ khóa, định dạng)
-5. Chấm điểm mỗi phản hồi bằng **LLM làm giám khảo** (cùng mô hình chấm chất lượng 1-5)
+**Quy trình thực hiện:**
+1. Kết nối với Foundry Local và tải mô hình
+2. Định nghĩa tập dữ liệu chuẩn gồm 5 trường hợp kiểm thử (câu hỏi về sản phẩm Zava)
+3. Chạy hai biến thể prompt với từng trường hợp kiểm thử
+4. Chấm điểm từng câu trả lời bằng **các kiểm tra dựa trên quy tắc** (độ dài, từ khóa, định dạng)
+5. Chấm điểm từng câu trả lời bằng **LLM làm giám khảo** (cùng mô hình đó chấm chất lượng theo thang điểm 1–5)
 6. In bảng điểm so sánh hai biến thể prompt
 
 </details>
@@ -117,7 +118,7 @@ npm install
 node foundry-local-eval.mjs
 ```
 
-**Cùng pipeline đánh giá:** bộ dữ liệu vàng, chạy prompt kép, chấm điểm quy tắc + LLM, bảng điểm.
+**Cùng quy trình đánh giá:** tập dữ liệu chuẩn, chạy hai prompt, chấm điểm dựa trên quy tắc + LLM, bảng điểm.
 
 </details>
 
@@ -135,15 +136,15 @@ dotnet restore
 dotnet run eval
 ```
 
-**Cùng pipeline đánh giá:** bộ dữ liệu vàng, chạy prompt kép, chấm điểm quy tắc + LLM, bảng điểm.
+**Cùng quy trình đánh giá:** tập dữ liệu chuẩn, chạy hai prompt, chấm điểm dựa trên quy tắc + LLM, bảng điểm.
 
 </details>
 
 ---
 
-### Bài tập 2 - Hiểu bộ dữ liệu vàng
+### Bài tập 2 - Tìm hiểu tập dữ liệu chuẩn
 
-Xem xét các trường hợp thử nghiệm được định nghĩa trong mẫu đánh giá. Mỗi trường hợp thử nghiệm có:
+Xem xét các trường hợp kiểm thử được định nghĩa trong ví dụ đánh giá. Mỗi trường hợp kiểm thử có:
 
 ```
 {
@@ -153,18 +154,18 @@ Xem xét các trường hợp thử nghiệm được định nghĩa trong mẫu
 }
 ```
 
-**Câu hỏi cần suy nghĩ:**
-1. Tại sao giá trị kỳ vọng là **từ khóa** thay vì câu đầy đủ?
-2. Cần bao nhiêu trường hợp thử nghiệm để có đánh giá đáng tin cậy?
+**Câu hỏi cần cân nhắc:**
+1. Tại sao các giá trị mong đợi lại là **từ khóa** thay vì câu hoàn chỉnh?
+2. Bạn cần bao nhiêu trường hợp kiểm thử để có một đánh giá đáng tin cậy?
 3. Bạn sẽ thêm những danh mục nào cho ứng dụng của mình?
 
 ---
 
-### Bài tập 3 - Hiểu chấm điểm Kiểm tra theo Quy tắc và LLM làm giám khảo
+### Bài tập 3 - Tìm hiểu cách chấm điểm dựa trên quy tắc và LLM làm giám khảo
 
 Khuôn khổ đánh giá sử dụng **hai lớp chấm điểm**:
 
-#### Kiểm tra theo Quỹ tắc (nhanh, xác định)
+#### Kiểm tra dựa trên quy tắc (nhanh, xác định)
 
 ```
 ✓ Length: 50-500 words       → 1 point
@@ -174,9 +175,9 @@ Khuôn khổ đánh giá sử dụng **hai lớp chấm điểm**:
 Rule score: 0.58 / 1.0
 ```
 
-#### LLM làm giám khảo (phân tích chi tiết, chất lượng)
+#### LLM làm giám khảo (tinh tế, định tính)
 
-Cùng một mô hình cục bộ đóng vai trò giám khảo với bảng tiêu chí có cấu trúc:
+Cùng một mô hình cục bộ đóng vai trò giám khảo theo một bộ tiêu chí có cấu trúc:
 
 ```
 Rate this response on a scale of 1-5:
@@ -191,23 +192,23 @@ Reasoning: The response correctly identifies all necessary tools
 and provides practical advice, but could include safety equipment.
 ```
 
-**Câu hỏi cần suy nghĩ:**
-1. Khi nào bạn sẽ tin vào kiểm tra theo quy tắc hơn LLM làm giám khảo?
-2. Mô hình có thể đáng tin để tự chấm điểm đầu ra của nó không? Hạn chế là gì?
-3. Điều này so với mô hình Editor ở Phần 7 thế nào?
+**Câu hỏi cần cân nhắc:**
+1. Khi nào bạn tin tưởng các kiểm tra dựa trên quy tắc hơn LLM làm giám khảo?
+2. Một mô hình có thể đánh giá đáng tin cậy đầu ra của chính nó không? Những hạn chế là gì?
+3. Cách này so sánh thế nào với mô hình tác nhân Editor từ Phần 7?
 
 ---
 
-### Bài tập 4 - So sánh các biến thể Prompt
+### Bài tập 4 - So sánh các biến thể prompt
 
-Mẫu chạy **hai biến thể prompt** với cùng bộ thử nghiệm:
+Ví dụ chạy **hai biến thể prompt** trên cùng các trường hợp kiểm thử:
 
 | Biến thể | Phong cách prompt hệ thống |
-|----------|-----------------------------|
-| **Cơ bản** | Chung chung: "Bạn là trợ lý hữu ích" |
-| **Chuyên biệt** | Chi tiết: "Bạn là chuyên gia Zava DIY tư vấn sản phẩm cụ thể và hướng dẫn từng bước" |
+|---------|-------------------|
+| **Cơ sở** | Chung chung: “Bạn là một trợ lý hữu ích” |
+| **Chuyên biệt** | Chi tiết: “Bạn là chuyên gia Zava DIY, đưa ra đề xuất sản phẩm cụ thể và hướng dẫn từng bước” |
 
-Sau khi chạy, bạn sẽ thấy bảng điểm như:
+Sau khi chạy, bạn sẽ thấy bảng điểm tương tự như sau:
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
@@ -220,67 +221,76 @@ Sau khi chạy, bạn sẽ thấy bảng điểm như:
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
+Các con số này chỉ mang tính minh họa, không phải kết quả được kỳ vọng. Nếu giám khảo trả về một số JSON từ 1 đến 5 thay vì đối tượng được yêu cầu, các ví dụ sẽ ghi nhận điểm mà không có phần giải thích. Chúng cũng đánh dấu phản hồi không phải JSON nếu có một điểm số kèm nhãn hoặc điểm số ở dòng đầu tiên. Các phản hồi không hợp lệ khác sẽ khiến quá trình đánh giá dừng lại thay vì tự tạo ra điểm số. Một lượt chạy hoàn tất không đảm bảo lượt chạy sau cũng sẽ hoàn tất hoặc cho ra cùng điểm số. Điểm số không chứng minh tính chính xác thực tế, vì vậy hãy kiểm tra các câu trả lời và so sánh chúng với những tài liệu tham khảo đáng tin cậy.
+
 **Bài tập:**
-1. Chạy đánh giá và ghi lại điểm của từng biến thể
-2. Chỉnh biến thể chuyên biệt kỹ hơn. Điểm có cải thiện không?
+1. Chạy đánh giá và ghi lại điểm số của từng biến thể
+2. Điều chỉnh prompt chuyên biệt để cụ thể hơn nữa. Điểm số có cải thiện không?
 3. Thêm biến thể prompt thứ ba và so sánh cả ba.
-4. Thử thay đổi bí danh mô hình (ví dụ `phi-4-mini` vs `phi-3.5-mini`) và so sánh kết quả.
+4. Thử thay đổi bí danh mô hình (ví dụ: `phi-4-mini` so với `phi-3.5-mini`) và so sánh kết quả.
 
 ---
 
-### Bài tập 5 - Áp dụng đánh giá cho đại lý của bạn
+### Bài tập 5 - Áp dụng đánh giá cho tác nhân của riêng bạn
 
-Dùng khuôn khổ đánh giá này làm mẫu cho đại lý riêng của bạn:
+Dùng khuôn khổ đánh giá làm mẫu cho các tác nhân của riêng bạn:
 
-1. **Định nghĩa bộ dữ liệu vàng**: viết 5 đến 10 trường hợp thử nghiệm với từ khóa kỳ vọng.
-2. **Viết prompt hệ thống**: hướng dẫn đại lý bạn muốn thử.
+1. **Xác định tập dữ liệu chuẩn**: viết 5 đến 10 trường hợp kiểm thử cùng các từ khóa mong đợi.
+2. **Viết prompt hệ thống**: các chỉ dẫn cho tác nhân mà bạn muốn kiểm thử.
 3. **Chạy đánh giá**: lấy điểm cơ sở.
-4. **Lặp lại**: chỉnh sửa prompt, chạy lại và so sánh.
-5. **Đặt ngưỡng**: ví dụ “không triển khai nếu điểm kết hợp dưới 0.75”.
+4. **Lặp lại và cải tiến**: điều chỉnh prompt, chạy lại và so sánh.
+5. **Đặt ngưỡng**: ví dụ: “không phát hành nếu điểm tổng hợp dưới 0,75”.
 
 ---
 
-### Bài tập 6 - Kết nối với Mô hình Editor của Zava
+### Bài tập 6 - Liên hệ với mô hình Zava Editor
 
-Xem lại đại lý Editor của Zava Creative Writer (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
+Xem lại tác nhân Editor của Zava Creative Writer (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
 
 ```python
-# Bộ chỉnh sửa là một mô hình ngôn ngữ lớn với vai trò giám khảo trong môi trường sản xuất:
+# The editor is an LLM-as-judge in production:
 {"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}
 ```
 
-Đây là **ý tưởng giống hệt** với LLM làm giám khảo trong Phần 8, nhưng nhúng vào pipeline sản xuất thay vì bộ kiểm thử offline. Cả hai mô hình đều:
+Đây là **cùng một khái niệm** với LLM làm giám khảo trong Phần 8, nhưng được tích hợp vào quy trình sản xuất thay vì bộ kiểm thử ngoại tuyến. Cả hai mô hình đều:
 
-- Trả về đầu ra định dạng JSON có cấu trúc từ mô hình.
-- Áp dụng tiêu chí chất lượng được định nghĩa trong prompt hệ thống.
-- Đưa ra quyết định đậu/rớt.
+- Sử dụng đầu ra JSON có cấu trúc từ mô hình.
+- Áp dụng các tiêu chí chất lượng được định nghĩa trong prompt hệ thống.
+- Đưa ra quyết định/đạt hoặc không đạt.
 
-**Khác biệt:** Editor chạy trong môi trường sản xuất (trên mọi yêu cầu). Khuôn khổ đánh giá chạy trong giai đoạn phát triển (trước khi triển khai).
-
----
-
-## Những điểm cần ghi nhớ
-
-| Khái niệm | Ý nghĩa |
-|-----------|---------|
-| **Bộ dữ liệu vàng** | Tuyển chọn các trường hợp thử nghiệm sớm; chúng là bài kiểm tra hồi quy của AI |
-| **Kiểm tra theo quy tắc** | Nhanh, xác định, phát hiện lỗi rõ ràng (độ dài, từ khóa, định dạng) |
-| **LLM làm giám khảo** | Chấm điểm chất lượng tinh tế bằng cùng mô hình cục bộ |
-| **So sánh prompt** | Chạy nhiều biến thể trên cùng bộ kiểm thử để chọn prompt tốt nhất |
-| **Lợi thế trên thiết bị** | Toàn bộ đánh giá chạy cục bộ: không phí API, không giới hạn tần suất, dữ liệu không rời máy bạn |
-| **Đánh giá trước khi xuất bản** | Đặt ngưỡng chất lượng và kiểm soát phát hành dựa trên điểm đánh giá |
+**Điểm khác biệt:** Editor chạy trong môi trường sản xuất (trên mọi yêu cầu). Khuôn khổ đánh giá chạy trong quá trình phát triển (trước khi phát hành).
 
 ---
 
-## Bước tiếp theo
+## Điểm chính cần nhớ
 
-- **Mở rộng**: Thêm nhiều trường hợp và danh mục cho bộ dữ liệu vàng.
-- **Tự động hóa**: Tích hợp đánh giá vào pipeline CI/CD.
-- **Giám khảo nâng cao**: Dùng mô hình lớn hơn làm giám khảo khi kiểm thử đầu ra mô hình nhỏ hơn.
+| Khái niệm | Điểm cần nhớ |
+|---------|----------|
+| **Tập dữ liệu chuẩn** | Tuyển chọn các trường hợp kiểm thử từ sớm; chúng là các bài kiểm thử hồi quy cho AI |
+| **Kiểm tra dựa trên quy tắc** | Nhanh, xác định và phát hiện các lỗi hiển nhiên (độ dài, từ khóa, định dạng) |
+| **LLM làm giám khảo** | Chấm điểm chất lượng tinh tế bằng cùng một mô hình cục bộ |
+| **So sánh prompt** | Chạy nhiều biến thể trên cùng một bộ kiểm thử để chọn ra biến thể tốt nhất |
+| **Ưu thế chạy trên thiết bị** | Mọi lượt đánh giá đều chạy cục bộ: không tốn phí API, không giới hạn tốc độ, không có dữ liệu rời khỏi máy của bạn |
+| **Đánh giá trước khi phát hành** | Đặt ngưỡng chất lượng và dùng điểm đánh giá làm điều kiện kiểm soát các bản phát hành |
+
+---
+
+## Các bước tiếp theo
+
+- **Mở rộng quy mô**: Thêm nhiều trường hợp kiểm thử và danh mục hơn vào tập dữ liệu chuẩn.
+- **Tự động hóa**: Tích hợp đánh giá vào quy trình CI//CD.
+- **Giám khảo nâng cao**: Dùng mô hình lớn hơn làm giám khảo khi kiểm thử đầu ra của mô hình nhỏ hơn.
 - **Theo dõi theo thời gian**: Lưu kết quả đánh giá để so sánh giữa các phiên bản prompt và mô hình.
 
 ---
 
-## Phòng lab tiếp theo
+## Bài thực hành tiếp theo
 
-Tiếp tục sang [Phần 9: Nhận dạng giọng nói với Whisper](part9-whisper-voice-transcription.md) để khám phá chuyển giọng nói thành văn bản cục bộ dùng Foundry Local SDK.
+Tiếp tục đến [Phần 9: Chuyển giọng nói thành văn bản với Whisper](part9-whisper-voice-transcription.md) để tìm hiểu về chuyển giọng nói thành văn bản trên thiết bị bằng Foundry Local SDK.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Tuyên bố miễn trừ trách nhiệm**:
+Tài liệu này đã được dịch bằng dịch vụ dịch thuật AI [Co-op Translator](https://github.com/Azure/co-op-translator). Mặc dù chúng tôi cố gắng đảm bảo độ chính xác, xin lưu ý rằng bản dịch tự động có thể chứa lỗi hoặc sai sót. Tài liệu gốc bằng ngôn ngữ gốc nên được coi là nguồn tin chính thức. Đối với thông tin quan trọng, nên sử dụng dịch vụ dịch thuật chuyên nghiệp bởi con người. Chúng tôi không chịu trách nhiệm về bất kỳ hiểu lầm hoặc giải thích sai nào phát sinh từ việc sử dụng bản dịch này.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

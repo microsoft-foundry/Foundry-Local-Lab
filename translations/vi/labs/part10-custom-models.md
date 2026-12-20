@@ -1,51 +1,51 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Phần 10: Sử dụng mô hình tùy chỉnh hoặc Hugging Face với Foundry Local
+# Phần 10: Sử dụng mô hình tùy chỉnh hoặc mô hình Hugging Face với Foundry Local
 
-> **Mục tiêu:** Biên dịch một mô hình Hugging Face thành định dạng ONNX tối ưu mà Foundry Local yêu cầu, cấu hình nó với mẫu chat, thêm nó vào bộ nhớ đệm cục bộ, và chạy suy luận với mô hình này bằng CLI, REST API, và OpenAI SDK.
+> **Mục tiêu:** Tìm hiểu cách biên dịch một mô hình Hugging Face tương thích sang định dạng ONNX, đăng ký mô hình đó với Foundry Local, rồi sử dụng CLI và API tương thích với OpenAI.
 
 ## Tổng quan
 
-Foundry Local đi kèm với một danh mục các mô hình được biên dịch trước đã được lựa chọn kỹ lưỡng, nhưng bạn không bị giới hạn bởi danh sách đó. Bất kỳ mô hình ngôn ngữ dựa trên transformer nào có sẵn trên [Hugging Face](https://huggingface.co/) (hoặc lưu trữ cục bộ dưới định dạng PyTorch / Safetensors) đều có thể được biên dịch thành mô hình ONNX tối ưu và phục vụ thông qua Foundry Local.
+Foundry Local đi kèm danh mục các mô hình đã biên dịch sẵn, nhưng bạn không bị giới hạn ở danh sách đó. Một số mô hình ngôn ngữ có trên [Hugging Face](https://huggingface.co/) hoặc được lưu cục bộ dưới dạng PyTorch / Safetensors có thể được chuyển đổi thành mô hình ONNX Runtime GenAI tương thích. Khả năng hỗ trợ phụ thuộc vào kiến trúc mô hình, công cụ chuyển đổi và phần cứng đích.
 
-Quy trình biên dịch sử dụng **ONNX Runtime GenAI Model Builder**, một công cụ dòng lệnh được bao gồm trong gói `onnxruntime-genai`. Trình tạo mô hình đảm nhận các công việc nặng nhọc: tải trọng số nguồn, chuyển đổi sang định dạng ONNX, áp dụng định lượng (int4, fp16, bf16) và tạo ra các tập tin cấu hình (bao gồm mẫu chat và bộ phân tích token) mà Foundry Local mong đợi.
+Các bài tập bên dưới tìm hiểu về **ONNX Runtime GenAI Model Builder**. Microsoft cũng có tài liệu về [Olive để biên dịch mô hình](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) và khuyến nghị kiểm tra các công thức dành riêng cho từng mô hình hiện tại. Lệnh chuyển đổi và kiến trúc được hỗ trợ có thể thay đổi giữa các bản phát hành.
 
-Trong phòng thí nghiệm này, bạn sẽ biên dịch **Qwen/Qwen3-0.6B** từ Hugging Face, đăng ký nó với Foundry Local và trò chuyện với nó hoàn toàn trên thiết bị của bạn.
+Bài thực hành này sử dụng **Qwen/Qwen3-0.6B** từ Hugging Face làm ví dụ. Ví dụ này yêu cầu tải xuống mô hình và chưa được xác minh lại với mọi bản phát hành model builder hiện tại. Nếu quá trình chuyển đổi thất bại, hãy tham khảo [hướng dẫn biên dịch Foundry Local hiện tại](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) và công thức của mô hình trước khi tiếp tục.
 
 ---
 
 ## Mục tiêu học tập
 
-Kết thúc phòng thí nghiệm này, bạn sẽ có khả năng:
+Sau khi hoàn thành bài thực hành này, bạn sẽ có thể:
 
-- Giải thích tại sao việc biên dịch mô hình tùy chỉnh hữu ích và khi nào bạn có thể cần nó
-- Cài đặt trình tạo mô hình ONNX Runtime GenAI
-- Biên dịch mô hình Hugging Face sang định dạng ONNX tối ưu chỉ với một lệnh duy nhất
-- Hiểu các tham số quan trọng trong quá trình biên dịch (nhà cung cấp thực thi, độ chính xác)
-- Tạo tập tin cấu hình mẫu chat `inference_model.json`
-- Thêm mô hình đã biên dịch vào bộ nhớ đệm Foundry Local
-- Chạy suy luận với mô hình tùy chỉnh bằng CLI, REST API, và OpenAI SDK
+- Giải thích lý do biên dịch mô hình tùy chỉnh hữu ích và khi nào bạn cần đến nó
+- Cài đặt ONNX Runtime GenAI model builder
+- Biên dịch mô hình Hugging Face sang định dạng ONNX đã tối ưu bằng một lệnh duy nhất
+- Hiểu các tham số biên dịch chính (execution provider, precision)
+- Tạo siêu dữ liệu để SDK có thể tìm thấy bộ nhớ đệm
+- Đăng ký mô hình đã biên dịch tương thích với Foundry Local CLI
+- Chạy suy luận bằng mô hình tùy chỉnh thông qua CLI, REST API và OpenAI SDK
 
 ---
 
-## Yêu cầu trước
+## Điều kiện tiên quyết
 
 | Yêu cầu | Chi tiết |
 |-------------|---------|
-| **Foundry Local CLI** | Đã cài đặt và có trong `PATH` của bạn ([Phần 1](part1-getting-started.md)) |
-| **Python 3.10+** | Yêu cầu cho trình tạo mô hình ONNX Runtime GenAI |
+| **Foundry Local CLI** | Đã cài đặt và có trên `PATH` ([Phần 1](part1-getting-started.md)) |
+| **Python 3.11–3.14** | Phạm vi phiên bản Python được hội thảo hỗ trợ; model builder cũng có yêu cầu phiên bản riêng |
 | **pip** | Trình quản lý gói Python |
-| **Dung lượng ổ đĩa** | Tối thiểu 5 GB trống cho tệp nguồn và mô hình đã biên dịch |
-| **Tài khoản Hugging Face** | Một số mô hình yêu cầu bạn chấp nhận giấy phép trước khi tải xuống. Qwen3-0.6B sử dụng giấy phép Apache 2.0 và có sẵn miễn phí. |
+| **Dung lượng đĩa** | Còn trống ít nhất 5 GB cho các tệp mô hình nguồn và đã biên dịch |
+| **Tài khoản Hugging Face** | Một số mô hình yêu cầu bạn chấp nhận giấy phép trước khi tải xuống. Qwen3-0.6B sử dụng giấy phép Apache 2.0 và được cung cấp miễn phí. |
 
 ---
 
 ## Thiết lập môi trường
 
-Việc biên dịch mô hình yêu cầu nhiều gói Python lớn (PyTorch, ONNX Runtime GenAI, Transformers). Tạo một môi trường ảo riêng biệt để những gói này không xung đột với Python hệ thống hoặc dự án khác.
+Việc biên dịch mô hình cần một số gói Python có dung lượng lớn (PyTorch, ONNX Runtime GenAI, Transformers). Hãy tạo một môi trường ảo riêng để các gói này không ảnh hưởng đến Python hệ thống hoặc những dự án khác của bạn.
 
 ```bash
-# Từ thư mục gốc của kho lưu trữ
+# From the repository root
 python -m venv .venv
 ```
 
@@ -61,75 +61,79 @@ Kích hoạt môi trường:
 source .venv/bin/activate
 ```
 
-Nâng cấp pip để tránh các vấn đề liên quan đến giải quyết phụ thuộc:
+Nâng cấp pip để tránh sự cố khi phân giải phụ thuộc:
 
 ```bash
 python -m pip install --upgrade pip
 ```
 
-> **Mẹo:** Nếu bạn đã có `.venv` từ các phòng thí nghiệm trước, bạn có thể tái sử dụng nó. Chỉ cần chắc chắn nó được kích hoạt trước khi tiếp tục.
+> **Mẹo:** Nếu bạn đã có `.venv` từ các bài thực hành trước, bạn có thể dùng lại. Chỉ cần đảm bảo môi trường đã được kích hoạt trước khi tiếp tục.
 
 ---
 
 ## Khái niệm: Quy trình biên dịch
 
-Foundry Local yêu cầu các mô hình ở định dạng ONNX với cấu hình ONNX Runtime GenAI. Hầu hết các mô hình mã nguồn mở trên Hugging Face được phân phối dưới dạng trọng số PyTorch hoặc Safetensors, vì vậy cần một bước chuyển đổi.
+Foundry Local yêu cầu mô hình ở định dạng ONNX kèm cấu hình ONNX Runtime GenAI. Hầu hết mô hình nguồn mở trên Hugging Face được phân phối dưới dạng trọng số PyTorch hoặc Safetensors, vì vậy cần có bước chuyển đổi.
 
 ![Quy trình biên dịch mô hình tùy chỉnh](../../../images/custom-model-pipeline.svg)
 
-### Trình tạo mô hình làm gì?
+### Model Builder làm gì?
 
-1. **Tải xuống** mô hình nguồn từ Hugging Face (hoặc đọc từ đường dẫn cục bộ).
-2. **Chuyển đổi** trọng số PyTorch / Safetensors sang định dạng ONNX.
-3. **Định lượng** mô hình ở độ chính xác nhỏ hơn (ví dụ int4) để giảm sử dụng bộ nhớ và cải thiện thông lượng.
-4. **Tạo ra** cấu hình ONNX Runtime GenAI (`genai_config.json`), mẫu chat (`chat_template.jinja`), và tất cả các tập tin tokeniser để Foundry Local có thể tải và phục vụ mô hình.
+1. **Tải xuống** mô hình nguồn từ Hugging Face (hoặc đọc mô hình từ đường dẫn cục bộ).
+2. **Chuyển đổi** trọng số PyTorch / hoặc Safetensors sang định dạng ONNX.
+3. **Lượng tử hóa** mô hình xuống độ chính xác thấp hơn (ví dụ int4) để giảm mức sử dụng bộ nhớ và cải thiện thông lượng.
+4. **Tạo ra** cấu hình ONNX Runtime GenAI (`genai_config.json`), mẫu trò chuyện (`chat_template.jinja`)và tất cả tệp tokenizer để Foundry Local có thể tải và cung cấp mô hình.
 
 ### ONNX Runtime GenAI Model Builder và Microsoft Olive
 
-Bạn có thể gặp tham chiếu đến **Microsoft Olive** như một công cụ thay thế để tối ưu hóa mô hình. Cả hai công cụ đều có thể tạo ra mô hình ONNX, nhưng chúng phục vụ mục đích khác nhau và có những đánh đổi khác nhau:
+Bạn có thể bắt gặp các tài liệu đề cập đến **Microsoft Olive** như một công cụ thay thế để tối ưu hóa mô hình. Cả hai công cụ đều có thể tạo mô hình ONNX, nhưng phục vụ các mục đích khác nhau và có những đánh đổi riêng:
 
 | | **ONNX Runtime GenAI Model Builder** | **Microsoft Olive** |
 |---|---|---|
 | **Gói** | `onnxruntime-genai` | `olive-ai` |
-| **Mục đích chính** | Chuyển đổi và định lượng mô hình AI tạo sinh cho suy luận ONNX Runtime GenAI | Khung tối ưu hóa mô hình đầu cuối hỗ trợ nhiều backend và mục tiêu phần cứng |
-| **Dễ sử dụng** | Lệnh đơn — chuyển đổi + định lượng một bước | Dựa trên quy trình làm việc — các pipeline đa bước có thể cấu hình qua YAML/JSON |
-| **Định dạng đầu ra** | Định dạng ONNX Runtime GenAI (sẵn sàng cho Foundry Local) | ONNX tổng quát, ONNX Runtime GenAI, hoặc định dạng khác tùy quy trình |
-| **Phần cứng hỗ trợ** | CPU, CUDA, DirectML, TensorRT RTX, WebGPU | CPU, CUDA, DirectML, TensorRT, Qualcomm QNN, và nhiều hơn nữa |
-| **Tùy chọn định lượng** | int4, int8, fp16, fp32 | int4 (AWQ, GPTQ, RTN), int8, fp16, cùng với tối ưu đồ thị, tinh chỉnh theo lớp |
-| **Phạm vi mô hình** | Các mô hình AI tạo sinh (LLMs, SLMs) | Bất kỳ mô hình có thể chuyển đổi sang ONNX (thị giác, NLP, âm thanh, đa mô thức) |
-| **Phù hợp để** | Biên dịch nhanh cho một mô hình cho suy luận cục bộ | Pipeline sản xuất cần kiểm soát tối ưu tinh vi |
-| **Phụ thuộc** | Trung bình (PyTorch, Transformers, ONNX Runtime) | Lớn hơn (thêm framework Olive và các tiện ích tùy chọn theo workflow) |
-| **Tích hợp Foundry Local** | Trực tiếp — đầu ra ngay lập tức tương thích | Cần cờ `--use_ort_genai` và cấu hình bổ sung |
+| **Mục đích chính** | Chuyển đổi và lượng tử hóa mô hình AI tạo sinh để suy luận bằng ONNX Runtime GenAI | Khung tối ưu hóa mô hình đầu cuối hỗ trợ nhiều nền tảng phụ trợ và phần cứng đích |
+| **Dễ sử dụng** | Một lệnh — chuyển đổi và lượng tử hóa trong một bước | Dựa trên quy trình — các pipeline nhiều lượt có thể cấu hình bằng YAML/JSON |
+| **Định dạng đầu ra** | Định dạng ONNX Runtime GenAI | ONNX tổng quát, ONNX Runtime GenAI hoặc các định dạng khác tùy theo quy trình |
+| **Phần cứng đích** | CPU, CUDA, DirectML, TensorRT RTX, WebGPU | CPU, CUDA, DirectML, TensorRT, Qualcomm QNN và nhiều hơn nữa |
+| **Các tùy chọn lượng tử hóa** | int4, int8, fp16, fp32 | int4 (AWQ, GPTQ, RTN), int8, fp16, cùng các tối ưu hóa đồ thị và tinh chỉnh theo từng lớp |
+| **Phạm vi mô hình** | Mô hình AI tạo sinh (LLM, SLM) | Mọi mô hình có thể chuyển đổi sang ONNX (thị giác, NLP, âm thanh, đa phương thức) |
+| **Phù hợp nhất khi** | Cần biên dịch nhanh một mô hình để suy luận cục bộ | Cần pipeline sản xuất với khả năng kiểm soát tối ưu hóa chi tiết |
+| **Mức độ phụ thuộc** | Trung bình (PyTorch, Transformers, ONNX Runtime) | Lớn hơn (bổ sung khung Olive và các tiện ích tùy chọn theo từng quy trình) |
+| **Tích hợp Foundry Local** | Yêu cầu tài nguyên tương thích và đăng ký | Phụ thuộc vào công thức và định dạng đầu ra đã chọn |
 
-> **Tại sao phòng thí nghiệm này dùng Model Builder:** Với nhiệm vụ biên dịch một mô hình Hugging Face đơn lẻ và đăng ký với Foundry Local, Model Builder là con đường đơn giản và đáng tin cậy nhất. Nó tạo ra định dạng đầu ra chính xác mà Foundry Local mong đợi chỉ với một lệnh. Nếu bạn sau này cần các tính năng tối ưu nâng cao — như định lượng có nhận thức độ chính xác, cắt ghép đồ thị, hay tinh chỉnh đa bước — Olive là lựa chọn mạnh để khám phá. Xem [tài liệu Microsoft Olive](https://microsoft.github.io/Olive/) để biết thêm chi tiết.
+> **Lưu ý:** Đầu ra của Model Builder và khả năng hỗ trợ phần cứng thay đổi tùy theo phiên bản và mô hình. Hướng dẫn [biên dịch Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) hiện tại sử dụng Olive; hãy kiểm tra hướng dẫn này và [tài liệu Olive](https://microsoft.github.io/Olive/) để biết quy trình chuyển đổi cập nhật. Kho công thức được liên kết trong hướng dẫn biên dịch không truy cập được tại thời điểm kiểm tra.
+
+> **Lưu ý:** Quá trình chuyển đổi Qwen3 và đăng ký sau đó trong bài thực hành này chưa được xác minh lại từ đầu đến cuối bằng các công cụ hiện tại. Nếu thất bại, hãy dùng hướng dẫn biên dịch Foundry Local hiện tại cùng công thức được hỗ trợ trong hướng dẫn.
 
 ---
 
-## Bài tập phòng thí nghiệm
+## Bài tập thực hành
 
 ### Bài tập 1: Cài đặt ONNX Runtime GenAI Model Builder
 
-Cài đặt gói ONNX Runtime GenAI, bao gồm công cụ trình tạo mô hình:
+Cài đặt gói ONNX Runtime GenAI, bao gồm công cụ model builder:
 
 ```bash
 pip install onnxruntime-genai
 ```
 
-Xác minh cài đặt bằng cách kiểm tra xem trình tạo mô hình có sẵn:
+Xác minh cài đặt bằng cách kiểm tra xem model builder có sẵn hay không:
 
 ```bash
 python -m onnxruntime_genai.models.builder --help
 ```
 
-Bạn sẽ thấy đầu ra trợ giúp liệt kê các tham số như `-m` (tên mô hình), `-o` (đường dẫn đầu ra), `-p` (độ chính xác), và `-e` (nhà cung cấp thực thi).
+Bạn sẽ thấy đầu ra trợ giúp liệt kê các tham số như `-m` (tên mô hình), `-o` (đường dẫn đầu ra), `-p` (độ chính xác), và `-e` (execution provider).
 
-> **Lưu ý:** Trình tạo mô hình phụ thuộc vào PyTorch, Transformers, và một số gói khác. Việc cài đặt có thể mất vài phút.
+> **Lưu ý:** Model builder phụ thuộc vào PyTorch, Transformers, ONNX IR và các gói khác. Chỉ cài đặt gói `onnxruntime-genai` có thể không cài đặt các phần phụ thuộc của builder. Nếu lệnh trợ giúp báo thiếu mô-đun, hãy cài đặt các phần phụ thuộc cần thiết từ nguồn gói được phê duyệt rồi thử lại.
+
+Chỉ tải mô hình từ những nguồn bạn tin cậy và kiểm tra giấy phép của chúng. Tùy chọn `hf_remote=true` của builder cho phép chạy mã do mô hình cung cấp; hãy để tùy chọn này tắt trừ khi bạn đã xem xét và tin tưởng mã đó. Xem [tài liệu của builder](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md).
 
 ---
 
 ### Bài tập 2: Biên dịch Qwen3-0.6B cho CPU
 
-Chạy lệnh sau để tải mô hình Qwen3-0.6B từ Hugging Face và biên dịch cho suy luận trên CPU với định lượng int4:
+Chạy lệnh sau để tải mô hình Qwen3-0.6B từ Hugging Face và biên dịch mô hình để suy luận trên CPU với lượng tử hóa int4:
 
 **macOS / Linux:**
 ```bash
@@ -151,36 +155,31 @@ python -m onnxruntime_genai.models.builder `
     --extra_options hf_token=false
 ```
 
-#### Mỗi tham số có tác dụng gì
+#### Chức năng của từng tham số
 
 | Tham số | Mục đích | Giá trị sử dụng |
 |-----------|---------|------------|
 | `-m` | ID mô hình Hugging Face hoặc đường dẫn thư mục cục bộ | `Qwen/Qwen3-0.6B` |
-| `-o` | Thư mục nơi mô hình ONNX biên dịch được lưu | `models/qwen3` |
-| `-p` | Độ chính xác định lượng áp dụng trong quá trình biên dịch | `int4` |
-| `-e` | Nhà cung cấp thực thi ONNX Runtime (phần cứng mục tiêu) | `cpu` |
-| `--extra_options hf_token=false` | Bỏ qua xác thực Hugging Face (được chấp nhận cho mô hình công khai) | `hf_token=false` |
+| `-o` | Thư mục nơi lưu mô hình ONNX đã biên dịch | `models/qwen3` |
+| `-p` | Độ chính xác lượng tử hóa áp dụng trong quá trình biên dịch | `int4` |
+| `-e` | Execution provider của ONNX Runtime (phần cứng đích) | `cpu` |
+| `--extra_options hf_token=false` | Bỏ qua xác thực Hugging Face (phù hợp với mô hình công khai) | `hf_token=false` |
 
-> **Mất bao lâu?** Thời gian biên dịch phụ thuộc vào phần cứng và kích thước mô hình. Với Qwen3-0.6B và định lượng int4 trên CPU hiện đại, dự kiến khoảng 5 đến 15 phút. Mô hình lớn hơn mất thời gian tương ứng.
+Thời gian biên dịch và mức sử dụng bộ nhớ phụ thuộc vào phần cứng, mô hình và phiên bản builder.
 
-Khi lệnh hoàn thành, bạn sẽ thấy thư mục `models/qwen3` chứa các tập tin mô hình đã biên dịch. Kiểm tra kết quả:
+Sau khi lệnh hoàn tất, bạn sẽ thấy một thư mục `models/qwen3` chứa các tệp mô hình đã biên dịch. Xác minh đầu ra:
 
 ```bash
 ls models/qwen3
 ```
 
-Bạn sẽ thấy các tệp bao gồm:
-- `model.onnx` và `model.onnx.data` — trọng số mô hình đã biên dịch
-- `genai_config.json` — cấu hình ONNX Runtime GenAI
-- `chat_template.jinja` — mẫu chat của mô hình (tự động tạo)
-- `tokenizer.json`, `tokenizer_config.json` — tệp tokeniser
-- Các tệp từ vựng và cấu hình khác
+Kiểm tra `genai_config.json`, tài nguyên mô hình ONNX và cấu hình tokenizer. Tên tệp và các tệp hỗ trợ có thể khác nhau tùy theo mô hình và phiên bản builder.
 
 ---
 
 ### Bài tập 3: Biên dịch cho GPU (Tùy chọn)
 
-Nếu bạn có GPU NVIDIA hỗ trợ CUDA, bạn có thể biên dịch biến thể tối ưu cho GPU để suy luận nhanh hơn:
+Nếu bạn có GPU NVIDIA hỗ trợ CUDA, bạn có thể biên dịch một biến thể được tối ưu hóa cho GPU để suy luận nhanh hơn:
 
 ```bash
 python -m onnxruntime_genai.models.builder \
@@ -191,11 +190,11 @@ python -m onnxruntime_genai.models.builder \
     --extra_options hf_token=false
 ```
 
-> **Lưu ý:** Biên dịch GPU yêu cầu `onnxruntime-gpu` và cài đặt CUDA hoạt động. Nếu không có các thành phần này, trình tạo mô hình sẽ báo lỗi. Bạn có thể bỏ qua bài này và tiếp tục với biến thể CPU.
+> **Lưu ý:** Việc biên dịch cho GPU cần `onnxruntime-gpu` và bản cài đặt CUDA hoạt động tốt. Nếu không có những thành phần này, model builder sẽ báo lỗi. Bạn có thể bỏ qua bài tập này và tiếp tục với biến thể CPU.
 
 #### Tham khảo biên dịch theo phần cứng
 
-| Mục tiêu | Nhà cung cấp thực thi (`-e`) | Độ chính xác khuyên dùng (`-p`) |
+| Đích | Execution Provider (`-e`) | Độ chính xác đề xuất (`-p`) |
 |--------|---------------------------|------------------------------|
 | CPU | `cpu` | `int4` |
 | GPU NVIDIA | `cuda` | `fp16` hoặc `int4` |
@@ -203,110 +202,74 @@ python -m onnxruntime_genai.models.builder \
 | NVIDIA TensorRT RTX | `NvTensorRtRtx` | `fp16` |
 | WebGPU | `webgpu` | `int4` |
 
-#### Đánh đổi độ chính xác
+#### Đánh đổi về độ chính xác
 
-| Độ chính xác | Kích thước | Tốc độ | Chất lượng |
-|-----------|------|-------|---------|
-| `fp32` | Lớn nhất | Chậm nhất | Độ chính xác cao nhất |
-| `fp16` | Lớn | Nhanh (GPU) | Độ chính xác rất tốt |
-| `int8` | Nhỏ | Nhanh | Mất nhẹ độ chính xác |
-| `int4` | Nhỏ nhất | Nhanh nhất | Mất độ chính xác trung bình |
+| Độ chính xác | Kích thước | Điểm cần lưu ý |
+|-----------|------|----------------|
+| `fp32` | Lớn hơn | Mốc chuẩn; hãy so sánh trên phần cứng của bạn |
+| `fp16` | Nhỏ hơn fp32 | Thường phù hợp với phần cứng GPU được hỗ trợ |
+| `int8` | Trọng số nhỏ hơn | Đo chất lượng và tốc độ cho mô hình của bạn |
+| `int4` | Trọng số nhỏ hơn | Đo chất lượng và tốc độ cho mô hình của bạn |
 
-Đối với hầu hết phát triển cục bộ, `int4` trên CPU cung cấp sự cân bằng tốt nhất giữa tốc độ và tài nguyên. Để có chất lượng sản xuất, khuyến nghị dùng `fp16` trên GPU CUDA.
+Lượng tử hóa có thể ảnh hưởng khác nhau đến chất lượng và hiệu năng tùy theo mô hình và thiết bị. Hãy đo hiệu năng của các lựa chọn được mô hình và execution provider của bạn hỗ trợ.
+
+Với các cấu hình CUDA được hỗ trợ, builder cũng cung cấp `--extra_options use_cuda_bf16=true` cho kiểu đầu vào và đầu ra BF16. Hãy xem [tài liệu tham khảo của builder](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md) để biết các giới hạn theo mô hình và phiên bản; BF16 không phải là phương án thay thế phổ quát cho các giá trị `-p` ở trên.
 
 ---
 
-### Bài tập 4: Tạo cấu hình mẫu chat
+### Bài tập 4: Kiểm tra cấu hình mô hình
 
-Trình tạo mô hình tự động tạo tệp `chat_template.jinja` và `genai_config.json` trong thư mục đầu ra. Tuy nhiên, Foundry Local cũng cần một tệp `inference_model.json` để hiểu cách định dạng lời nhắc cho mô hình của bạn. Tệp này định nghĩa tên mô hình và mẫu lời nhắc bao bọc các tin nhắn người dùng trong các token đặc biệt chính xác.
+Thư mục đã biên dịch cần có `genai_config.json` cùng các tệp tokenizer và mẫu trò chuyện của mô hình. Các tệp chính xác và định dạng mẫu phụ thuộc vào mô hình và công cụ chuyển đổi. Hãy kiểm tra [hướng dẫn biên dịch hiện tại](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) nếu đầu ra khác với dự kiến.
 
-#### Bước 1: Kiểm tra kết quả biên dịch
+#### Bước 1: Kiểm tra đầu ra đã biên dịch
 
-Liệt kê nội dung thư mục mô hình đã biên dịch:
+Liệt kê nội dung của thư mục mô hình đã biên dịch:
 
 ```bash
 ls models/qwen3
 ```
 
-Bạn sẽ thấy các tệp như:
-- `model.onnx` và `model.onnx.data` — trọng số mô hình đã biên dịch
-- `genai_config.json` — cấu hình ONNX Runtime GenAI (tự động tạo)
-- `chat_template.jinja` — mẫu chat của mô hình (tự động tạo)
-- `tokenizer.json`, `tokenizer_config.json` — tệp tokeniser
-- Các tệp cấu hình và từ vựng khác
+Kiểm tra các tài nguyên ONNX được tạo, `genai_config.json`và các tệp tokenizer. Có thể không có tệp mẫu trò chuyện riêng.
 
-#### Bước 2: Tạo tệp inference_model.json
+#### Bước 2: Tạo siêu dữ liệu để SDK tìm thấy bộ nhớ đệm
 
-Tệp `inference_model.json` cho Foundry Local biết cách định dạng lời nhắc. Tạo một script Python tên `generate_chat_template.py` **trong thư mục gốc của kho mã nguồn** (cùng thư mục chứa thư mục `models/` của bạn):
+Hướng dẫn biên dịch hiện tại sử dụng tệp `inference_model.json` để đặt tên cho mô hình đã biên dịch nhằm giúp SDK tìm thấy bộ nhớ đệm. Tạo một tập lệnh Python có tên `generate_model_metadata.py` **trong thư mục gốc của kho lưu trữ**:
 
 ```python
-"""Generate an inference_model.json chat template for Foundry Local."""
-
 import json
-from transformers import AutoTokenizer
+from pathlib import Path
 
-MODEL_PATH = "models/qwen3"
-
-tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
-
-# Xây dựng một cuộc hội thoại tối giản để trích xuất mẫu chat
-messages = [
-    {"role": "system", "content": "{Content}"},
-    {"role": "user", "content": "{Content}"},
-]
-
-prompt_template = tokenizer.apply_chat_template(
-    messages,
-    tokenize=False,
-    add_generation_prompt=True,
-    enable_thinking=False,
+metadata_path = Path("models/qwen3/inference_model.json")
+metadata_path.write_text(
+    json.dumps({"Name": "qwen3-workshop:1"}, indent=2),
+    encoding="utf-8",
 )
-
-# Xây dựng cấu trúc inference_model.json
-inference_model = {
-    "Name": "qwen3-0.6b",
-    "PromptTemplate": {
-        "assistant": "{Content}",
-        "prompt": prompt_template,
-    },
-}
-
-output_path = f"{MODEL_PATH}/inference_model.json"
-with open(output_path, "w", encoding="utf-8") as f:
-    json.dump(inference_model, f, indent=2, ensure_ascii=False)
-
-print(f"Chat template written to {output_path}")
-print(json.dumps(inference_model, indent=2))
+print(f"Model metadata written to {metadata_path}")
 ```
 
-Chạy script từ thư mục gốc của kho mã:
+Chạy tập lệnh từ thư mục gốc của kho lưu trữ:
 
 ```bash
-python generate_chat_template.py
+python generate_model_metadata.py
 ```
 
-> **Lưu ý:** Gói `transformers` đã được cài đặt tự động như phụ thuộc của `onnxruntime-genai`. Nếu bạn gặp lỗi `ImportError`, chạy `pip install transformers` trước.
+Tệp `Name` xác định mô hình đã biên dịch cho ví dụ về bộ nhớ đệm của SDK. Việc đăng ký trong CLI ở Bài tập 6 cũng sử dụng tên riêng biệt này để tránh nhầm lẫn với mô hình `qwen3-0.6b` trong danh mục.
 
-Script tạo ra tập tin `inference_model.json` bên trong thư mục `models/qwen3`. Tệp này chỉ rõ cách Foundry Local bọc đầu vào người dùng với các token đặc biệt cho Qwen3.
+#### Bước 3: Xác minh cấu hình
 
-> **Quan trọng:** Trường `"Name"` trong `inference_model.json` (được đặt là `qwen3-0.6b` trong script) là **bí danh mô hình** mà bạn sẽ dùng trong tất cả lệnh và cuộc gọi API sau này. Nếu bạn đổi tên này, hãy cập nhật tên mô hình trong các Bài tập 6–10 tương ứng.
-
-#### Bước 3: Kiểm tra cấu hình
-
-Mở `models/qwen3/inference_model.json` và kiểm tra xem nó có trường `Name` và một đối tượng `PromptTemplate` với các khóa `assistant` và `prompt` không. Mẫu lời nhắc nên bao gồm các token đặc biệt như `<|im_start|>` và `<|im_end|>` (các token chính xác phụ thuộc mẫu chat của mô hình).
-
-> **Thay thế thủ công:** Nếu bạn không muốn chạy script, bạn có thể tạo tệp này thủ công. Yêu cầu chính là trường `prompt` chứa toàn bộ mẫu chat của mô hình với `{Content}` làm chỗ giữ chỗ cho tin nhắn của người dùng.
+Mở `models/qwen3/inference_model.json` và xác nhận rằng tệp có trường `Name` . Các tệp tokenizer và mẫu trò chuyện của mô hình nằm riêng với siêu dữ liệu này.
 
 ---
 
-### Bài tập 5: Kiểm tra cấu trúc thư mục mô hình
-Người xây dựng mô hình đặt tất cả các tệp đã biên dịch trực tiếp vào thư mục đầu ra mà bạn đã chỉ định. Xác nhận rằng cấu trúc cuối cùng trông đúng:
+### Bài tập 5: Xác minh cấu trúc thư mục mô hình
+
+Model builder đặt tất cả các tệp đã biên dịch trực tiếp vào thư mục đầu ra mà bạn chỉ định. Xác minh rằng cấu trúc cuối cùng trông chính xác:
 
 ```bash
 ls models/qwen3
 ```
 
-Thư mục nên chứa các tệp sau:
+Thư mục có thể chứa các tệp như sau; tên và tài nguyên hỗ trợ phụ thuộc vào builder và mô hình:
 
 ```
 models/
@@ -316,45 +279,40 @@ models/
     tokenizer.json
     tokenizer_config.json
     genai_config.json
-    chat_template.jinja
-    inference_model.json      (created in Exercise 4)
-    vocab.json
-    merges.txt
-    special_tokens_map.json
-    added_tokens.json
+    inference_model.json      (metadata created in Exercise 4)
 ```
 
-> **Lưu ý:** Khác với một số công cụ biên dịch khác, người xây dựng mô hình không tạo các thư mục con lồng nhau. Tất cả các tệp nằm trực tiếp trong thư mục đầu ra, điều này hoàn toàn phù hợp với mong đợi của Foundry Local.
+CLI yêu cầu một thư mục tương thích chứa `genai_config.json` và các tài nguyên mô hình của nó.
 
 ---
 
-### Bài tập 6: Thêm Mô hình vào Bộ nhớ đệm của Foundry Local
+### Bài tập 6: Đăng ký mô hình bằng CLI
 
-Bảo cho Foundry Local biết vị trí tìm mô hình đã biên dịch của bạn bằng cách thêm thư mục vào bộ nhớ đệm của nó:
-
-```bash
-foundry cache cd models/qwen3
-```
-
-Xác nhận rằng mô hình xuất hiện trong bộ nhớ đệm:
+Đăng ký thư mục đã biên dịch bằng một ID mô hình riêng. Việc đăng ký tham chiếu đến các tệp hiện có; không sao chép chúng vào bộ nhớ đệm:
 
 ```bash
-foundry cache ls
+foundry model register models/qwen3 qwen3-workshop:1 --task chat-completion --device cpu
 ```
 
-Bạn sẽ thấy mô hình tùy chỉnh của mình được liệt kê cùng với các mô hình đã được lưu trong bộ nhớ đệm trước đó (chẳng hạn như `phi-3.5-mini` hoặc `phi-4-mini`).
+Kiểm tra mô hình đã đăng ký:
+
+```bash
+foundry model info qwen3-workshop:1
+```
+
+Giữ nguyên thư mục đã biên dịch trong khi đăng ký còn được sử dụng. `foundry cache cd` thay đổi thư mục bộ nhớ đệm; thao tác này không đăng ký mô hình.
 
 ---
 
-### Bài tập 7: Chạy Mô hình Tùy chỉnh với CLI
+### Bài tập 7: Chạy mô hình tùy chỉnh bằng CLI
 
-Bắt đầu phiên trò chuyện tương tác với mô hình mới được biên dịch của bạn (bí danh `qwen3-0.6b` lấy từ trường `Name` bạn đã đặt trong `inference_model.json`):
+Bắt đầu phiên trò chuyện tương tác với mô hình có ID bạn đã đăng ký:
 
 ```bash
-foundry model run qwen3-0.6b --verbose
+foundry run qwen3-workshop:1 --verbose
 ```
 
-Cờ `--verbose` hiển thị thêm thông tin chẩn đoán, hữu ích khi thử nghiệm mô hình tùy chỉnh lần đầu. Nếu mô hình được tải thành công bạn sẽ thấy lời nhắc tương tác. Hãy thử gửi vài tin nhắn:
+Cờ `--verbose` hiển thị thêm thông tin chẩn đoán, hữu ích khi lần đầu kiểm thử mô hình tùy chỉnh. Nếu mô hình tải thành công, bạn sẽ thấy dấu nhắc tương tác. Hãy thử gửi vài tin nhắn:
 
 ```
 You: What is the capital of France?
@@ -362,47 +320,47 @@ You: Write a short poem about the ocean.
 You: Explain quantum computing in simple terms.
 ```
 
-Gõ `exit` hoặc nhấn `Ctrl+C` để kết thúc phiên.
+Nhập `exit` hoặc nhấn `Ctrl+C` để kết thúc phiên.
 
-> **Khắc phục sự cố:** Nếu mô hình không tải được, kiểm tra các điều sau:
-> - Tệp `genai_config.json` được tạo bởi người xây dựng mô hình.
-> - Tệp `inference_model.json` tồn tại và có định dạng JSON hợp lệ.
-> - Các tệp mô hình ONNX nằm ở thư mục chính xác.
-> - Bạn có đủ RAM trống (Qwen3-0.6B int4 cần khoảng 1 GB).
-> - Qwen3 là mô hình suy luận tạo ra các thẻ `<think>`. Nếu bạn thấy `<think>...</think>` tiền tố trong phản hồi, đây là hành vi bình thường. Mẫu lời nhắc trong `inference_model.json` có thể được điều chỉnh để ẩn đầu ra suy nghĩ này.
+> **Khắc phục sự cố:** Nếu mô hình không tải được, hãy kiểm tra những điều sau:
+> - Tệp `genai_config.json` được tạo bởi trình tạo mô hình.
+> - Thư mục đã biên dịch vẫn nằm ở đường dẫn được truyền cho `foundry model register`.
+> - Các tệp mô hình ONNX nằm trong đúng thư mục.
+> - Bạn có đủ RAM khả dụng cho mô hình, thời gian chạy và trình cung cấp thực thi đã chọn.
+> - Nếu mô hình tạo ra các thẻ `<think>...</think>` , hãy kiểm tra tài liệu dành riêng cho mô hình và mẫu trò chuyện để biết các thiết lập suy luận được hỗ trợ.
 
 ---
 
-### Bài tập 8: Truy vấn Mô hình Tùy chỉnh qua REST API
+### Bài tập 8: Truy vấn mô hình tùy chỉnh qua REST API
 
-Nếu bạn đã thoát phiên tương tác ở Bài tập 7, mô hình có thể không còn được tải. Hãy khởi động dịch vụ Foundry Local và tải lại mô hình trước:
-
-```bash
-foundry service start
-foundry model load qwen3-0.6b
-```
-
-Kiểm tra cổng mà dịch vụ đang chạy:
+Nếu bạn đã thoát phiên tương tác ở Bài tập 7, mô hình có thể không còn được tải. Trước tiên, hãy khởi động dịch vụ Foundry Local và tải mô hình:
 
 ```bash
-foundry service status
+foundry server start
+foundry model load qwen3-workshop:1
 ```
 
-Sau đó gửi yêu cầu (thay `5273` bằng cổng của bạn nếu khác):
+Kiểm tra dịch vụ đang chạy trên cổng nào:
+
+```bash
+foundry server status
+```
+
+Sau đó gửi yêu cầu (thay `5273` bằng cổng thực tế của bạn nếu cổng đó khác):
 
 ```bash
 curl -X POST http://localhost:5273/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -d '{"model": "qwen3-0.6b", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
+  -d '{"model": "qwen3-workshop:1", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
 ```
 
-> **Lưu ý Windows:** Lệnh `curl` trên dùng cú pháp bash. Trên Windows, hãy dùng lệnh PowerShell `Invoke-RestMethod` bên dưới thay thế.
+> **Lưu ý dành cho Windows:** Lệnh `curl` ở trên sử dụng cú pháp bash. Trên Windows, hãy dùng lệnh ghép ngắn PowerShell `Invoke-RestMethod` thay vào đó.
 
 **PowerShell:**
 
 ```powershell
 $body = @{
-    model = "qwen3-0.6b"
+    model = "qwen3-workshop:1"
     messages = @(
         @{ role = "user"; content = "What are three interesting facts about honeybees?" }
     )
@@ -418,9 +376,11 @@ Invoke-RestMethod -Uri "http://localhost:5273/v1/chat/completions" `
 
 ---
 
-### Bài tập 9: Sử dụng Mô hình Tùy chỉnh với OpenAI SDK
+### Bài tập 9: Sử dụng mô hình tùy chỉnh với OpenAI SDK
 
-Bạn có thể kết nối tới mô hình tùy chỉnh của mình sử dụng chính mã OpenAI SDK bạn đã dùng với các mô hình tích hợp sẵn (xem [Phần 3](part3-sdk-and-apis.md)). Điểm khác duy nhất là tên mô hình.
+Bạn có thể kết nối với mô hình tùy chỉnh bằng chính đoạn mã OpenAI SDK mà bạn đã dùng cho các mô hình tích hợp sẵn (xem [Phần 3](part3-sdk-and-apis.md)). Điểm khác biệt duy nhất là tên mô hình.
+
+Trong mỗi ví dụ, hãy thay `5273` bằng cổng được báo cáo bởi `foundry server status` trong Bài tập 8. Hãy để dịch vụ tiếp tục chạy và giữ mô hình đã đăng ký ở trạng thái được tải trong khi bạn gửi yêu cầu.
 
 <details>
 <summary><b>Python</b></summary>
@@ -432,11 +392,11 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="http://localhost:5273/v1",
-    api_key="foundry-local",  # Foundry Local không xác thực khóa API
+    api_key="foundry-local",  # Foundry Local does not validate API keys
 )
 
 response = client.chat.completions.create(
-    model="qwen3-0.6b",
+    model="qwen3-workshop:1",
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "Explain how bees make honey, in three sentences."},
@@ -458,11 +418,11 @@ import OpenAI from "openai";
 
 const client = new OpenAI({
   baseURL: "http://localhost:5273/v1",
-  apiKey: "foundry-local", // Foundry Local không xác thực các khóa API
+  apiKey: "foundry-local", // Foundry Local does not validate API keys
 });
 
 const response = await client.chat.completions.create({
-  model: "qwen3-0.6b",
+  model: "qwen3-workshop:1",
   messages: [
     { role: "system", content: "You are a helpful assistant." },
     { role: "user", content: "Explain how bees make honey, in three sentences." },
@@ -482,15 +442,17 @@ console.log(response.choices[0].message.content);
 ```csharp
 using OpenAI;
 using OpenAI.Chat;
+using System.ClientModel;
 
-var client = new ChatClient(
-    model: "qwen3-0.6b",
+var client = new OpenAIClient(
+    new ApiKeyCredential("foundry-local"),
     new OpenAIClientOptions
     {
         Endpoint = new Uri("http://localhost:5273/v1"),
     });
+var chatClient = client.GetChatClient("qwen3-workshop:1");
 
-var response = await client.CompleteChatAsync(
+var response = await chatClient.CompleteChatAsync(
     new ChatMessage[]
     {
         new SystemChatMessage("You are a helpful assistant."),
@@ -507,272 +469,77 @@ Console.WriteLine(response.Value.Content[0].Text);
 
 </details>
 
-> **Điểm then chốt:** Vì Foundry Local cung cấp API tương thích OpenAI, bất kỳ mã nào làm việc với mô hình tích hợp đều hoạt động với mô hình tùy chỉnh của bạn. Bạn chỉ cần thay đổi tham số `model`.
+> **Điểm chính:** Các mô hình đã đăng ký tương thích sử dụng cùng một API cục bộ. Từng mô hình có thể hỗ trợ các tính năng và tham số yêu cầu khác nhau.
 
 ---
 
-### Bài tập 10: Kiểm tra Mô hình Tùy chỉnh với Foundry Local SDK
+### Bài tập 10: Kiểm thử mô hình tùy chỉnh với Foundry Local SDK
 
-Trong các bài lab trước, bạn đã dùng Foundry Local SDK để khởi động dịch vụ, phát hiện điểm cuối, và quản lý mô hình tự động. Bạn có thể làm chính xác như vậy với mô hình tùy chỉnh đã biên dịch. SDK xử lý việc khởi động dịch vụ và phát hiện điểm cuối, nên mã của bạn không cần mã hóa cố định `localhost:5273`.
+Việc đăng ký qua CLI và danh mục mô hình do SDK quản lý là hai cách riêng biệt để tìm mô hình tùy chỉnh. Để khám phá suy luận do SDK quản lý, hãy dùng các ví dụ Python, JavaScript hoặc C# trong [hướng dẫn biên dịch hiện tại](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models#run-the-compiled-model).
 
-> **Lưu ý:** Đảm bảo đã cài Foundry Local SDK trước khi chạy các ví dụ này:
-> - **Python:** `pip install foundry-local openai`
-> - **JavaScript:** `npm install foundry-local-sdk openai`
-> - **C#:** Thêm gói NuGet `Microsoft.AI.Foundry.Local` và `OpenAI`
->
-> Lưu các tệp script **ở thư mục gốc của kho lưu trữ** (cùng thư mục với thư mục `models/` của bạn).
-
-<details>
-<summary><b>Python</b></summary>
-
-```python
-"""Test a custom-compiled model using the Foundry Local SDK."""
-
-import sys
-from foundry_local import FoundryLocalManager
-from openai import OpenAI
-
-model_alias = "qwen3-0.6b"
-
-# Bước 1: Khởi động dịch vụ Foundry Local và tải mô hình tùy chỉnh
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Bước 2: Kiểm tra bộ nhớ đệm cho mô hình tùy chỉnh
-cached = manager.list_cached_models()
-print(f"Cached models: {[m.id for m in cached]}")
-
-# Bước 3: Tải mô hình vào bộ nhớ
-print(f"Loading model: {model_alias}...")
-manager.load_model(model_alias)
-
-# Bước 4: Tạo client OpenAI sử dụng điểm cuối được phát hiện bởi SDK
-client = OpenAI(
-    base_url=manager.endpoint,
-    api_key=manager.api_key,
-)
-
-# Bước 5: Gửi yêu cầu hoàn thành trò chuyện theo luồng
-print("\n--- Model Response ---")
-stream = client.chat.completions.create(
-    model=model_alias,
-    messages=[
-        {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": "Explain how bees make honey, in three sentences."},
-    ],
-    temperature=0.7,
-    max_tokens=200,
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-Chạy nó:
-
-```bash
-python foundry_sdk_custom_model.py
-```
-
-</details>
-
-<details>
-<summary><b>JavaScript</b></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const modelAlias = "qwen3-0.6b";
-
-// Bước 1: Bắt đầu dịch vụ Foundry Local
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "CustomModelDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Bước 2: Lấy mô hình tùy chỉnh từ danh mục
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-console.log(`Model: ${model.alias} (cached: ${model.isCached})`);
-
-// Bước 3: Tải mô hình vào bộ nhớ
-console.log(`Loading model: ${modelAlias}...`);
-await model.load();
-console.log("Loaded model:", model.id);
-
-// Bước 4: Tạo một client OpenAI sử dụng điểm cuối được phát hiện bởi SDK
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-// Bước 5: Gửi yêu cầu hoàn thành trò chuyện dạng luồng dữ liệu
-console.log("\n--- Model Response ---");
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [
-    { role: "system", content: "You are a helpful assistant." },
-    { role: "user", content: "Explain how bees make honey, in three sentences." },
-  ],
-  temperature: 0.7,
-  max_tokens: 200,
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-Chạy nó:
-
-```bash
-node foundry_sdk_custom_model.mjs
-```
-
-</details>
-
-<details>
-<summary><b>C#</b></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
-
-var modelAlias = "qwen3-0.6b";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "CustomModelDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the custom model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(modelAlias, default);
-
-// Step 3: Download if needed and load the model into memory
-Console.WriteLine($"Loading model: {modelAlias}...");
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-
-// Step 4: Create an OpenAI client
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls.First()),
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Step 5: Stream a chat completion response
-Console.WriteLine("\n--- Model Response ---");
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a helpful assistant."),
-        new UserChatMessage("Explain how bees make honey, in three sentences."),
-    },
-    new ChatCompletionOptions
-    {
-        Temperature = 0.7f,
-        MaxOutputTokenCount = 200,
-    });
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-</details>
-
-> **Điểm then chốt:** Foundry Local SDK tự động phát hiện điểm cuối nên bạn không bao giờ phải mã cứng số cổng. Đây là cách làm được khuyến nghị cho các ứng dụng sản xuất. Mô hình tùy chỉnh biên dịch của bạn hoạt động giống hệt các mô hình trong catalogue qua SDK.
+Đặt thư mục bộ nhớ đệm mô hình của SDK thành thư mục **cha** của thư mục mô hình đã biên dịch, chọn `qwen3-workshop:1` trong số các mô hình được lưu trong bộ nhớ đệm, rồi giải phóng mô hình sau khi sử dụng. Các ví dụ trong hướng dẫn dùng tên và đường dẫn mô hình khác, vì vậy hãy điều chỉnh cả hai cho phù hợp với bài tập này. Khả năng phát hiện mô hình trong bộ nhớ đệm SDK và quy trình chuyển đổi Qwen3 chưa được kiểm chứng lại từ đầu đến cuối cho buổi thực hành này.
 
 ---
 
-## Lựa chọn Mô hình để Biên dịch
+## Chọn mô hình để biên dịch
 
-Qwen3-0.6B được dùng làm ví dụ tham khảo trong bài lab này vì nó nhỏ, biên dịch nhanh, và được cung cấp miễn phí theo giấy phép Apache 2.0. Tuy nhiên, bạn có thể biên dịch nhiều mô hình khác. Dưới đây là một số gợi ý:
+Qwen3-0.6B được dùng làm ví dụ tham chiếu trong bài thực hành này vì mô hình nhỏ, biên dịch nhanh và được cung cấp miễn phí theo giấy phép Apache 2.0. Tuy nhiên, bạn có thể biên dịch nhiều mô hình khác. Dưới đây là một số gợi ý:
 
-| Mô hình | ID trên Hugging Face | Tham số | Giấy phép | Ghi chú |
+| Mô hình | ID Hugging Face | Số tham số | Giấy phép | Ghi chú |
 |-------|-----------------|------------|---------|-------|
-| Qwen3-0.6B | `Qwen/Qwen3-0.6B` | 0.6B | Apache 2.0 | Rất nhỏ, biên dịch nhanh, thích hợp để thử nghiệm |
-| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1.7B | Apache 2.0 | Chất lượng tốt hơn, vẫn nhanh khi biên dịch |
-| Qwen3-4B | `Qwen/Qwen3-4B` | 4B | Apache 2.0 | Chất lượng mạnh, cần RAM nhiều hơn |
-| Llama 3.2 1B Instruct | `meta-llama/Llama-3.2-1B-Instruct` | 1B | Llama 3.2 | Cần đồng ý giấy phép trên Hugging Face |
-| Mistral 7B Instruct | `mistralai/Mistral-7B-Instruct-v0.3` | 7B | Apache 2.0 | Chất lượng cao, tải về lớn và biên dịch lâu hơn |
-| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3.8B | MIT | Đã có trong catalogue Foundry Local (hữu ích để so sánh) |
+| Qwen3-0.6B | `Qwen/Qwen3-0.6B` | 0.6B | Apache 2.0 | Rất nhỏ, biên dịch nhanh, phù hợp để kiểm thử |
+| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1.7B | Apache 2.0 | Chất lượng tốt hơn, vẫn biên dịch nhanh |
+| Qwen3-4B | `Qwen/Qwen3-4B` | 4B | Apache 2.0 | Chất lượng cao, cần nhiều RAM hơn |
+| Llama 3.2 1B Instruct | `meta-llama/Llama-3.2-1B-Instruct` | 1B | Llama 3.2 | Cần chấp nhận giấy phép trên Hugging Face |
+| Mistral 7B Instruct | `mistralai/Mistral-7B-Instruct-v0.3` | 7B | Apache 2.0 | Chất lượng cao, tải xuống lớn hơn và biên dịch lâu hơn |
+| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3.8B | MIT | Đã có trong danh mục Foundry Local (hữu ích để so sánh) |
 
-> **Nhắc nhở giấy phép:** Luôn kiểm tra giấy phép của mô hình trên Hugging Face trước khi sử dụng. Một số mô hình (như Llama) yêu cầu bạn đồng ý thỏa thuận giấy phép và đăng nhập với `huggingface-cli login` trước khi tải về.
+> **Nhắc nhở về giấy phép:** Luôn kiểm tra giấy phép của mô hình trên Hugging Face trước khi sử dụng. Một số mô hình (chẳng hạn như Llama) yêu cầu bạn chấp nhận thỏa thuận cấp phép và xác thực với `huggingface-cli login` trước khi tải xuống.
 
 ---
 
-## Khái niệm: Khi Nào Nên Dùng Mô hình Tùy chỉnh
+## Khái niệm: Khi nào nên dùng mô hình tùy chỉnh
 
-| Tình huống | Tại sao nên biên dịch mô hình của riêng bạn? |
+| Tình huống | Vì sao nên tự biên dịch? |
 |----------|----------------------|
-| **Mô hình bạn cần không có trong catalogue** | Catalogue Foundry Local được tuyển chọn. Nếu mô hình bạn muốn không nằm trong đó, hãy tự biên dịch. |
-| **Mô hình đã được tinh chỉnh** | Nếu bạn đã tinh chỉnh mô hình trên dữ liệu chuyên ngành, bạn cần biên dịch lại trọng số của riêng bạn. |
-| **Yêu cầu cụ thể về định lượng** | Bạn muốn độ chính xác hoặc chiến lược định lượng khác với mặc định của catalogue. |
-| **Phiên bản mô hình mới hơn** | Khi có mô hình mới trên Hugging Face, có thể chưa có trong catalogue Foundry Local. Tự biên dịch giúp bạn truy cập ngay lập tức. |
-| **Nghiên cứu và thử nghiệm** | Thử các kiến trúc, kích cỡ hay cấu hình mô hình khác nhau tại chỗ trước khi chọn dùng trong sản xuất. |
+| **Mô hình bạn cần không có trong danh mục** | Danh mục Foundry Local được tuyển chọn. Nếu mô hình bạn muốn không có trong danh sách, hãy tự biên dịch mô hình đó. |
+| **Mô hình được tinh chỉnh** | Nếu bạn đã tinh chỉnh mô hình bằng dữ liệu chuyên ngành, bạn cần tự biên dịch trọng số của mô hình. |
+| **Yêu cầu lượng tử hóa cụ thể** | Bạn có thể cần độ chính xác hoặc chiến lược lượng tử hóa khác với mặc định của danh mục. |
+| **Bản phát hành mô hình mới hơn** | Khi một mô hình mới được phát hành trên Hugging Face, mô hình đó có thể chưa có trong danh mục Foundry Local. Tự biên dịch mô hình sẽ giúp bạn sử dụng ngay. |
+| **Nghiên cứu và thử nghiệm** | Thử các kiến trúc, kích thước hoặc cấu hình mô hình khác nhau trên máy cục bộ trước khi quyết định lựa chọn đưa vào môi trường sản xuất. |
 
 ---
 
 ## Tóm tắt
 
-Trong bài lab này bạn đã học cách:
+Trong bài thực hành này, bạn đã học cách:
 
-| Bước | Bạn đã làm gì |
+| Bước | Việc đã thực hiện |
 |------|-------------|
-| 1 | Cài đặt trình xây dựng mô hình ONNX Runtime GenAI |
-| 2 | Biên dịch `Qwen/Qwen3-0.6B` từ Hugging Face thành mô hình ONNX được tối ưu |
-| 3 | Tạo tệp cấu hình mẫu hội thoại `inference_model.json` |
-| 4 | Thêm mô hình đã biên dịch vào bộ nhớ đệm Foundry Local |
-| 5 | Chạy trò chuyện tương tác với mô hình tùy chỉnh qua CLI |
-| 6 | Truy vấn mô hình qua REST API tương thích OpenAI |
-| 7 | Kết nối từ Python, JavaScript, và C# dùng OpenAI SDK |
-| 8 | Kiểm tra hoàn chỉnh mô hình tùy chỉnh với Foundry Local SDK |
+| 1 | Cài đặt trình tạo mô hình ONNX Runtime GenAI |
+| 2 | Biên dịch `Qwen/Qwen3-0.6B` từ Hugging Face thành mô hình ONNX được tối ưu hóa |
+| 3 | Tạo siêu dữ liệu mô hình để phát hiện mô hình trong bộ nhớ đệm SDK |
+| 4 | Đăng ký mô hình đã biên dịch bằng CLI |
+| 5 | Trò chuyện tương tác với mô hình tùy chỉnh qua CLI |
+| 6 | Truy vấn mô hình qua REST API tương thích với OpenAI |
+| 7 | Kết nối từ Python, JavaScript và C# bằng OpenAI SDK |
+| 8 | Khám phá các ví dụ SDK hiện tại dành cho mô hình tùy chỉnh |
 
-Điều then chốt là **bất kỳ mô hình dựa trên transformer nào cũng có thể chạy qua Foundry Local** sau khi được biên dịch sang định dạng ONNX. API tương thích OpenAI giúp mã ứng dụng hiện tại của bạn hoạt động không thay đổi; bạn chỉ cần đổi tên mô hình.
+Các mô hình tương thích cần có kiến trúc được hỗ trợ, tài nguyên ONNX Runtime GenAI và cấu hình phù hợp. API tương thích với OpenAI cho phép ứng dụng khách sử dụng mô hình đã đăng ký thông qua dịch vụ cục bộ.
 
 ---
 
-## Những điểm chính cần ghi nhớ
+## Điểm cần nhớ
 
 | Khái niệm | Chi tiết |
 |---------|--------|
-| Trình xây dựng mô hình ONNX Runtime GenAI | Chuyển mô hình Hugging Face sang định dạng ONNX với định lượng chỉ bằng một lệnh |
-| Định dạng ONNX | Foundry Local yêu cầu mô hình ONNX với cấu hình ONNX Runtime GenAI |
-| Mẫu hội thoại | Tệp `inference_model.json` chỉ cách Foundry Local định dạng lời nhắc cho một mô hình nhất định |
-| Mục tiêu phần cứng | Biên dịch cho CPU, NVIDIA GPU (CUDA), DirectML (GPU Windows), hoặc WebGPU tùy phần cứng |
-| Định lượng | Độ chính xác thấp hơn (int4) giảm kích thước và tăng tốc độ với đánh đổi chính xác; fp16 giữ chất lượng cao trên GPU |
-| Tương thích API | Mô hình tùy chỉnh dùng cùng API tương thích OpenAI như mô hình tích hợp sẵn |
-| Foundry Local SDK | SDK xử lý khởi động dịch vụ, phát hiện điểm cuối, và tải mô hình tự động cho cả mô hình catalogue lẫn tùy chỉnh |
+| Trình tạo mô hình ONNX Runtime GenAI | Chuyển đổi mô hình Hugging Face sang định dạng ONNX kèm lượng tử hóa bằng một lệnh |
+| Định dạng ONNX | Foundry Local yêu cầu mô hình ONNX có cấu hình ONNX Runtime GenAI |
+| Mẫu trò chuyện | Tokenizer và mẫu của mô hình mô tả cách định dạng lời nhắc |
+| Mục tiêu phần cứng | Biên dịch cho CPU, GPU NVIDIA (CUDA), DirectML (GPU Windows)hoặc WebGPU tùy theo phần cứng của bạn |
+| Lượng tử hóa | Độ chính xác thấp hơn (int4) giúp giảm kích thước và tăng tốc độ nhưng phải đánh đổi một phần độ chính xác; fp16 duy trì chất lượng cao trên GPU |
+| Khả năng tương thích API | Mô hình tùy chỉnh sử dụng cùng API tương thích với OpenAI như các mô hình tích hợp sẵn |
+| Foundry Local SDK | Cấu hình bộ nhớ đệm hoặc danh mục cục bộ của SDK để phát hiện mô hình tùy chỉnh |
 
 ---
 
@@ -781,14 +548,21 @@ Trong bài lab này bạn đã học cách:
 | Tài nguyên | Liên kết |
 |----------|------|
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
-| Hướng dẫn mô hình tùy chỉnh Foundry Local | [Compile Models for Foundry Local](https://github.com/microsoft/Foundry-Local/blob/main/docs/how-to/compile-models-for-foundry-local.md) |
-| Gia đình mô hình Qwen3 | [huggingface.co/Qwen](https://huggingface.co/Qwen) |
+| Hướng dẫn mô hình tùy chỉnh Foundry Local | [Biên dịch mô hình cho Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) |
+| Họ mô hình Qwen3 | [huggingface.co/Qwen](https://huggingface.co/Qwen) |
 | Tài liệu Olive | [microsoft.github.io/Olive](https://microsoft.github.io/Olive) |
 
 ---
 
 ## Các bước tiếp theo
 
-Tiếp tục đến [Phần 11: Gọi công cụ với Mô hình cục bộ](part11-tool-calling.md) để học cách kích hoạt mô hình cục bộ gọi các hàm bên ngoài.
+Tiếp tục đến [Phần 11: Gọi công cụ với mô hình cục bộ](part11-tool-calling.md) để tìm hiểu cách cho phép mô hình cục bộ gọi các hàm bên ngoài.
 
-[← Phần 9: Chuyển đổi giọng nói Whisper](part9-whisper-voice-transcription.md) | [Phần 11: Gọi công cụ →](part11-tool-calling.md)
+[← Phần 9: Chuyển giọng nói thành văn bản bằng Whisper](part9-whisper-voice-transcription.md) | [Phần 11: Gọi công cụ →](part11-tool-calling.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Tuyên bố miễn trừ trách nhiệm**:
+Tài liệu này đã được dịch bằng dịch vụ dịch thuật AI [Co-op Translator](https://github.com/Azure/co-op-translator). Mặc dù chúng tôi cố gắng đảm bảo độ chính xác, xin lưu ý rằng bản dịch tự động có thể chứa lỗi hoặc sai sót. Tài liệu gốc bằng ngôn ngữ gốc nên được coi là nguồn tin chính thức. Đối với thông tin quan trọng, nên sử dụng dịch vụ dịch thuật chuyên nghiệp bởi con người. Chúng tôi không chịu trách nhiệm về bất kỳ hiểu lầm hoặc giải thích sai nào phát sinh từ việc sử dụng bản dịch này.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -2,22 +2,22 @@
   <img src="https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg" alt="Foundry Local" width="280" />
 </p>
 
-# Foundry Local Workshop - Vytvárajte AI aplikácie priamo na zariadení
+# Workshop Foundry Local – vytváranie aplikácií s umelou inteligenciou priamo v zariadení
 
-Praktický workshop na spúšťanie jazykových modelov na vlastnom zariadení a vytváranie inteligentných aplikácií pomocou [Foundry Local](https://foundrylocal.ai) a [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
+Praktický workshop o spúšťaní jazykových modelov na vlastnom počítači a vytváraní inteligentných aplikácií pomocou [Foundry Local](https://foundrylocal.ai) a [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
 
-> **Čo je Foundry Local?** Foundry Local je ľahký runtime, ktorý vám umožňuje sťahovať, spravovať a obsluhovať jazykové modely úplne lokálne na vašom hardvéri. Poskytuje **API kompatibilné s OpenAI**, takže sa môže pripojiť akýkoľvek nástroj alebo SDK, ktoré podporuje OpenAI – bez potreby cloudového účtu.
+> **Čo je Foundry Local?** Foundry Local je odľahčené prostredie, ktoré umožňuje sťahovať, spravovať a poskytovať jazykové modely priamo vo vašom zariadení. Ponúka **rozhranie API kompatibilné s OpenAI** vďaka čomu sa k nemu môže pripojiť každý nástroj alebo súprava SDK kompatibilná s OpenAI – bez potreby cloudového účtu.
 
 ### 🌐 Podpora viacerých jazykov
 
-#### Podporované cez GitHub Action (automatizované a vždy aktuálne)
+#### Podporované prostredníctvom akcie GitHub (Automatizované a vždy aktuálne)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabic](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgarian](../bg/README.md) | [Burmese (Myanmar)](../my/README.md) | [Chinese (Simplified)](../zh-CN/README.md) | [Chinese (Traditional, Hong Kong)](../zh-HK/README.md) | [Chinese (Traditional, Macau)](../zh-MO/README.md) | [Chinese (Traditional, Taiwan)](../zh-TW/README.md) | [Croatian](../hr/README.md) | [Czech](../cs/README.md) | [Danish](../da/README.md) | [Dutch](../nl/README.md) | [Estonian](../et/README.md) | [Finnish](../fi/README.md) | [French](../fr/README.md) | [German](../de/README.md) | [Greek](../el/README.md) | [Hebrew](../he/README.md) | [Hindi](../hi/README.md) | [Hungarian](../hu/README.md) | [Indonesian](../id/README.md) | [Italian](../it/README.md) | [Japanese](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korean](../ko/README.md) | [Lithuanian](../lt/README.md) | [Malay](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian Pidgin](../pcm/README.md) | [Norwegian](../no/README.md) | [Persian (Farsi)](../fa/README.md) | [Polish](../pl/README.md) | [Portuguese (Brazil)](../pt-BR/README.md) | [Portuguese (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romanian](../ro/README.md) | [Russian](../ru/README.md) | [Serbian (Cyrillic)](../sr/README.md) | [Slovak](./README.md) | [Slovenian](../sl/README.md) | [Spanish](../es/README.md) | [Swahili](../sw/README.md) | [Swedish](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkish](../tr/README.md) | [Ukrainian](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamese](../vi/README.md)
+[Arabčina](../ar/README.md) | [Bengálčina](../bn/README.md) | [Bulharčina](../bg/README.md) | [Barmčina (Mjanmarsko)](../my/README.md) | [Čínština (Zjednodušená)](../zh-CN/README.md) | [Čínština (Tradičná, Hongkong)](../zh-HK/README.md) | [Čínština (Tradičná, Macao)](../zh-MO/README.md) | [Čínština (Tradičná, Taiwan)](../zh-TW/README.md) | [Chorvátčina](../hr/README.md) | [Čeština](../cs/README.md) | [Dánčina](../da/README.md) | [Holandčina](../nl/README.md) | [Estónčina](../et/README.md) | [Fínčina](../fi/README.md) | [Francúzština](../fr/README.md) | [Nemčina](../de/README.md) | [Gréčtina](../el/README.md) | [Hebrejčina](../he/README.md) | [Hindčina](../hi/README.md) | [Maďarčina](../hu/README.md) | [Indonézština](../id/README.md) | [Taliančina](../it/README.md) | [Japončina](../ja/README.md) | [Kannadčina](../kn/README.md) | [Khmerčina](../km/README.md) | [Kórejčina](../ko/README.md) | [Litovčina](../lt/README.md) | [Malajčina](../ms/README.md) | [Malajálamčina](../ml/README.md) | [Maráthčina](../mr/README.md) | [Nepálčina](../ne/README.md) | [Nigérijský pidžin](../pcm/README.md) | [Nórčina](../no/README.md) | [Perzština (Fársí)](../fa/README.md) | [Poľština](../pl/README.md) | [Portugalčina (Brazília)](../pt-BR/README.md) | [Portugalčina (Portugalsko)](../pt-PT/README.md) | [Pandžábčina (Gurmukhí)](../pa/README.md) | [Rumunčina](../ro/README.md) | [Ruština](../ru/README.md) | [Srbčina (Cyrilika)](../sr/README.md) | [Slovenčina](./README.md) | [Slovinčina](../sl/README.md) | [Španielčina](../es/README.md) | [Svahilčina](../sw/README.md) | [Švédčina](../sv/README.md) | [Tagalčina (Filipínčina)](../tl/README.md) | [Tamilčina](../ta/README.md) | [Telugčina](../te/README.md) | [Thajčina](../th/README.md) | [Turečtina](../tr/README.md) | [Ukrajinčina](../uk/README.md) | [Urdčina](../ur/README.md) | [Vietnamčina](../vi/README.md)
 
-> **Preferujete klonovanie lokálne?**
+> **Uprednostňujete lokálne klonovanie?**
 >
-> Tento repozitár obsahuje viac ako 50 jazykových prekladov, čo výrazne zvyšuje veľkosť sťahovania. Ak chcete klonovať bez prekladov, použite sparse checkout:
+> Toto úložisko obsahuje preklady do viac ako 50 jazykov, čo výrazne zväčšuje veľkosť sťahovania. Ak chcete klonovať bez prekladov, použite čiastočné stiahnutie:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -33,59 +33,59 @@ Praktický workshop na spúšťanie jazykových modelov na vlastnom zariadení a
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Tým získate všetko potrebné na dokončenie kurzu so značne rýchlejším sťahovaním.
+> Získate tak všetko potrebné na absolvovanie kurzu a stiahnutie bude oveľa rýchlejšie.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ---
 
-## Ciele učenia
+## Ciele vzdelávania
 
-Na konci tohto workshopu budete schopní:
+Na konci tohto workshopu budete vedieť:
 
 | # | Cieľ |
 |---|-----------|
-| 1 | Nainštalovať Foundry Local a spravovať modely cez CLI |
-| 2 | Ovládnuť API Foundry Local SDK na programatickú správu modelov |
-| 3 | Pripojiť sa k lokálnemu inferenčnému serveru pomocou Python, JavaScript a C# SDK |
-| 4 | Vytvoriť Retrieval-Augmented Generation (RAG) pipeline, ktorá zakladá odpovede na vlastných dátach |
-| 5 | Vytvoriť AI agenty s trvalými inštrukciami a personami |
-| 6 | Orchestruvať multi-agentné pracovné postupy so spätnou väzbou |
-| 7 | Preskúmať produkčnú záverečnú aplikáciu - Zava Creative Writer |
-| 8 | Vytvárať evaluačné rámce so zlatými datasetmi a LLM ako rozhodcom |
-| 9 | Prepisovať audio pomocou Whisper – prevod reči na text priamo na zariadení cez Foundry Local SDK |
-| 10 | Kompilovať a spúšťať vlastné alebo Hugging Face modely s ONNX Runtime GenAI a Foundry Local |
-| 11 | Umožniť lokálnym modelom volať externé funkcie pomocou patrónu tool-calling |
-| 12 | Vytvoriť webové UI pre Zava Creative Writer s prenosom v reálnom čase |
+| 1 | Nainštalovať Foundry Local a spravovať modely pomocou CLI |
+| 2 | Ovládať rozhranie API súpravy SDK Foundry Local na programovú správu modelov |
+| 3 | Pripojiť sa k lokálnemu inferenčnému serveru pomocou súprav SDK pre Python, JavaScript a C# SDK |
+| 4 | Vytvoriť proces generovania s rozšíreným vyhľadávaním (RAG) ktorý zakladá odpovede na vašich vlastných údajoch |
+| 5 | Vytvárať agentov umelej inteligencie s trvalými pokynmi a osobnosťami |
+| 6 | Orchestráciu pracovných postupov viacerých agentov so spätnou väzbou |
+| 7 | Preskúmať produkčnú záverečnú aplikáciu – Zava Creative Writer |
+| 8 | Vytvárať rámce na vyhodnocovanie pomocou zlatých dátových súborov a skórovania LLM-as-judge |
+| 9 | Prepisovať zvuk pomocou Whisper – prevod reči na text priamo v zariadení prostredníctvom súpravy SDK Foundry Local |
+| 10 | Kompilovať a spúšťať vlastné modely alebo modely z Hugging Face pomocou ONNX Runtime GenAI a Foundry Local |
+| 11 | Umožniť lokálnym modelom volať externé funkcie pomocou vzoru volania nástrojov |
+| 12 | Vytvoriť používateľské rozhranie v prehliadači pre Zava Creative Writer so streamovaním v reálnom čase |
 
 ---
 
 ## Predpoklady
 
-| Požiadavka | Detaily |
+| Požiadavka | Podrobnosti |
 |-------------|---------|
-| **Hardvér** | Minimálne 8 GB RAM (odporúča sa 16 GB); CPU s podporou AVX2 alebo podporovaná GPU |
-| **OS** | Windows 10/11 (x64/ARM), Windows Server 2025 alebo macOS 13+ |
-| **Foundry Local CLI** | Inštalácia cez `winget install Microsoft.FoundryLocal` (Windows) alebo `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Pozrite si [návod na začiatok](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) pre podrobnosti. |
-| **Runtime jazyka** | **Python 3.9+** a/alebo **.NET 9.0+** a/alebo **Node.js 18+** |
-| **Git** | Na klonovanie tohto repozitára |
+| **Hardvér** | Požiadavky sa líšia podľa modelu a poskytovateľa vykonávania; vyhraďte dostatok pamäte a miesta na disku pre zvolený variant. |
+| **Operačný systém** | Windows, macOS na počítačoch s čipmi Apple alebo podporovaný Linux. Pozrite si [podporované platformy](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
+| **CLI Foundry Local** | Nainštalujte pomocou `winget install Microsoft.FoundryLocal` (Windows) alebo `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Podrobnosti o inštalácii nájdete v [referenčnej príručke CLI](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) a [vydaniach](https://github.com/microsoft/Foundry-Local/releases) . |
+| **Jazykové prostredie** | **Python 3.11–3.14**, **.SDK NET 10**, alebo **Node.js 22+**, v závislosti od zvolenej časti |
+| **Git** | Na klonovanie tohto úložiska |
 
 ---
 
 ## Začíname
 
 ```bash
-# 1. Klonujte repozitár
-git clone https://github.com/microsoft-foundry/foundry-local-lab.git
-cd foundry-local-lab
+# 1. Clone the repository
+git clone https://github.com/microsoft-foundry/Foundry-Local-Lab.git
+cd Foundry-Local-Lab
 
-# 2. Overte, či je nainštalovaný Foundry Local
-foundry model list              # Zoznam dostupných modelov
-foundry model run phi-3.5-mini  # Spustite interaktívny chat
+# 2. Verify Foundry Local is installed
+foundry model list              # List available models
+foundry run phi-3.5-mini        # Start an interactive chat
 
-# 3. Vyberte svoju jazykovú stopu (pozri časť 2 laboratória pre úplnú inštaláciu)
+# 3. Choose your language track (see Part 2 lab for full setup)
 ```
 
-| Jazyk | Rýchly štart |
+| Jazyk | Rýchly začiatok |
 |----------|-------------|
 | **Python** | `cd python && pip install -r requirements.txt && python foundry-local.py` |
 | **C#** | `cd csharp && dotnet run` |
@@ -97,55 +97,55 @@ foundry model run phi-3.5-mini  # Spustite interaktívny chat
 
 ### Časť 1: Začíname s Foundry Local
 
-**Návod:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
+**Príručka k laboratórnej úlohe:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
 
 - Čo je Foundry Local a ako funguje
-- Inštalácia CLI na Windows a macOS
-- Preskúmanie modelov – zoznam, sťahovanie, spúšťanie
-- Pochopenie aliasov modelov a dynamických portov
+- Inštalácia CLI v systémoch Windows a macOS
+- Preskúmanie modelov – výpis, sťahovanie, spúšťanie
+- Porozumenie aliasom modelov a dynamickým portom
 
 ---
 
-### Časť 2: Hlboký ponor do Foundry Local SDK
+### Časť 2: Podrobný pohľad na súpravu SDK Foundry Local
 
-**Návod:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
+**Príručka k laboratórnej úlohe:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
 
-- Prečo používať SDK namiesto CLI na vývoj aplikácií
-- Kompletná referenčná API SDK pre Python, JavaScript a C#
-- Správa služby, prezeranie katalógu, životný cyklus modelov (stiahnutie, načítanie, uvoľnenie)
-- Rýchle štartovacie vzory: bootstrap konštruktora Python, `init()` JavaScript, `CreateAsync()` C#
-- `FoundryModelInfo` metadata, aliasy a výber optimálneho modelu podľa hardvéru
+- Prečo pri vývoji aplikácií uprednostniť súpravu SDK pred CLI
+- Aktuálne vzory používania súprav SDK pre Python, JavaScript a C#
+- Správa služby, prehliadanie katalógu, životný cyklus modelu (sťahovanie, načítanie, uvoľnenie)
+- Vzory rýchleho spustenia: Python `initialize()`, JavaScript `create()`, C# `CreateAsync()`
+- Metadáta modelov, aliasy a výber variantu podľa hardvéru
 
 ---
 
-### Časť 3: SDK a API
+### Časť 3: Súpravy SDK a rozhrania API
 
-**Návod:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
+**Príručka k laboratórnej úlohe:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
 
-- Pripojenie k Foundry Local z Python, JavaScript a C#
-- Používanie Foundry Local SDK na programatickú správu služby
-- Streaming chatových dokončení cez API kompatibilné s OpenAI
-- Referencia metód SDK pre každý jazyk
+- Pripojenie k Foundry Local z Pythonu, JavaScriptu a C#
+- Používanie súpravy SDK Foundry Local na programovú správu služby
+- Streamovanie dokončení chatu prostredníctvom rozhrania API kompatibilného s OpenAI
+- Referenčná príručka metód súpravy SDK pre každý jazyk
 
 **Ukážky kódu:**
 
-| Jazyk | Súbor | Popis |
+| Jazyk | Súbor | Opis |
 |----------|------|-------------|
-| Python | `python/foundry-local.py` | Základný streaming chat |
-| C# | `csharp/BasicChat.cs` | Streaming chat s .NET |
-| JavaScript | `javascript/foundry-local.mjs` | Streaming chat s Node.js |
+| Python | `python/foundry-local.py` | Základný streamovaný chat |
+| C# | `csharp/BasicChat.cs` | Streamovaný chat s .NET |
+| JavaScript | `javascript/foundry-local.mjs` | Streamovaný chat s Node.js |
 
 ---
 
-### Časť 4: Retrieval-Augmented Generation (RAG)
+### Časť 4: Generovanie s rozšíreným vyhľadávaním (RAG)
 
-**Návod:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
+**Príručka k laboratórnej úlohe:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
 
 - Čo je RAG a prečo je dôležitý
-- Vytváranie znalostnej databázy v pamäti
-- Vyhľadávanie podľa kľúčových slov s hodnotením
-- Tvorba zakotvených systémových promptov
-- Spustenie kompletnej RAG pipeline priamo na zariadení
+- Vytvorenie znalostnej bázy v pamäti
+- Vyhľadávanie podľa prekryvu kľúčových slov so skórovaním
+- Zostavenie systémových pokynov zakotvených v zdrojoch
+- Spustenie kompletného procesu RAG priamo v zariadení
 
 **Ukážky kódu:**
 
@@ -157,167 +157,168 @@ foundry model run phi-3.5-mini  # Spustite interaktívny chat
 
 ---
 
-### Časť 5: Vytváranie AI agentov
+### Časť 5: Vytváranie agentov umelej inteligencie
 
-**Návod:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
+**Príručka k laboratórnej úlohe:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
 
-- Čo je AI agent (oproti priamej výzve na LLM)
+- Čo je agent umelej inteligencie (v porovnaní so samostatným volaním LLM)
 - Vzor `ChatAgent` a Microsoft Agent Framework
-- Systémové inštrukcie, persony a viackrokové rozhovory
+- Systémové pokyny, osobnosti a konverzácie s viacerými ťahmi
 - Štruktúrovaný výstup (JSON) od agentov
 
 **Ukážky kódu:**
 
-| Jazyk | Súbor | Popis |
+| Jazyk | Súbor | Opis |
 |----------|------|-------------|
-| Python | `python/foundry-local-with-agf.py` | Jeden agent s Agent Framework |
+| Python | `python/foundry-local-with-agf.py` | Jeden agent so súpravou Agent Framework |
 | C# | `csharp/SingleAgent.cs` | Jeden agent (vzor ChatAgent) |
 | JavaScript | `javascript/foundry-local-with-agent.mjs` | Jeden agent (vzor ChatAgent) |
 
 ---
 
-### Časť 6: Multi-agentné pracovné postupy
+### Časť 6: Pracovné postupy viacerých agentov
 
-**Návod:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
+**Príručka k laboratórnej úlohe:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
 
-- Multi-agentné pipeline: Výskumník → Spisovateľ → Editor
-- Sekvenčná orchestrácia a spätné slučky
-- Zdieľaná konfigurácia a štruktúrované predávanie
-- Návrh vlastného multi-agentného pracovného postupu
+- Postupy s viacerými agentmi: Výskumník → Autor → Editor
+- Sekvenčná orchestrácia a spätná väzba
+- Zdieľaná konfigurácia a štruktúrované odovzdávanie úloh
+- Návrh vlastného pracovného postupu viacerých agentov
 
 **Ukážky kódu:**
 
-| Jazyk | Súbor | Popis |
+| Jazyk | Súbor | Opis |
 |----------|------|-------------|
-| Python | `python/foundry-local-multi-agent.py` | Trojagentový pipeline |
-| C# | `csharp/MultiAgent.cs` | Trojagentový pipeline |
-| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Trojagentový pipeline |
+| Python | `python/foundry-local-multi-agent.py` | Postup s tromi agentmi |
+| C# | `csharp/MultiAgent.cs` | Postup s tromi agentmi |
+| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Postup s tromi agentmi |
 
 ---
 
-### Časť 7: Zava Creative Writer - záverečná aplikácia
+### Časť 7: Zava Creative Writer – záverečná aplikácia
 
-**Návod:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
+**Príručka k laboratórnej úlohe:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
 
-- Produkčná multi-agentná aplikácia so 4 špecializovanými agentmi
-- Sekvenčný pipeline so spätnými slučkami riadenými evaluátorom
-- Streaming výstup, vyhľadávanie v produktovom katalógu, štruktúrované JSON odovzdávanie
-- Plná implementácia v Pythone (FastAPI), JavaScripte (Node.js CLI) a C# (.NET konzola)
+- Aplikácia v produkčnom štýle so 4 špecializovanými agentmi
+- Sekvenčný proces so spätnou väzbou riadenou hodnotiteľom
+- Streamovaný výstup, vyhľadávanie v katalógu produktov, štruktúrované odovzdávanie údajov JSON
+- Kompletná implementácia v jazyku Python (FastAPI), JavaScript (CLI Node.js)a C# (konzola .NET)
 
 **Ukážky kódu:**
 
-| Jazyk | Zložka | Popis |
+| Jazyk | Adresár | Opis |
 |----------|-----------|-------------|
-| Python | `zava-creative-writer-local/src/api/` | FastAPI webová služba s orchestrátorom |
-| JavaScript | `zava-creative-writer-local/src/javascript/` | Node.js CLI aplikácia |
-| C# | `zava-creative-writer-local/src/csharp/` | .NET 9 konzolová aplikácia |
+| Python | `zava-creative-writer-local/src/api/` | Webová služba FastAPI s orchestrátorom |
+| JavaScript | `zava-creative-writer-local/src/javascript/` | Aplikácia CLI Node.js |
+| C# | `zava-creative-writer-local/src/csharp/` | Konzolová aplikácia .NET 10 |
 
 ---
 
-### Časť 8: Vývoj riadený evaluáciou
+### Časť 8: Vývoj riadený vyhodnocovaním
 
-**Návod:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
+**Príručka k laboratórnej úlohe:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
 
-- Vytvoriť systematický evaluačný rámec pre AI agentov s použitím zlatých datasetov
-- Pravidlové kontroly (dĺžka, pokrytie kľúčových slov, zakázané výrazy) + skóre LLM ako rozhodcu
-- Porovnanie variantov promptu vedľa seba s agregovanými hodnoteniami
-- Rozšírenie vzoru Zava Editor agent z Časti 7 do offline testovacej sady
-- Pátracky pre Python, JavaScript a C#
+- Vytvorenie systematického rámca na vyhodnocovanie agentov umelej inteligencie pomocou zlatých dátových súborov
+- Kontroly založené na pravidlách (dĺžka, pokrytie kľúčových slov, zakázané výrazy) + skórovanie LLM-as-judge
+- Porovnanie variantov pokynov vedľa seba pomocou súhrnných hodnotiacich prehľadov
+- Rozšírenie vzoru agenta Zava Editor z časti 7 na offline testovaciu súpravu
+- Časti pre Python, JavaScript a C# kurzu
 
 **Ukážky kódu:**
 
-| Jazyk | Súbor | Popis |
+| Jazyk | Súbor | Opis |
 |----------|------|-------------|
-| Python | `python/foundry-local-eval.py` | Evaluačný rámec |
-| C# | `csharp/AgentEvaluation.cs` | Evaluačný rámec |
-| JavaScript | `javascript/foundry-local-eval.mjs` | Evaluačný rámec |
+| Python | `python/foundry-local-eval.py` | Rámec na vyhodnocovanie |
+| C# | `csharp/AgentEvaluation.cs` | Rámec na vyhodnocovanie |
+| JavaScript | `javascript/foundry-local-eval.mjs` | Rámec na vyhodnocovanie |
 
 ---
 
-### Časť 9: Prepis hlasu pomocou Whisper
+### Časť 9: Prepis reči pomocou Whisper
 
-**Návod:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
-- Prepis reči na text pomocou OpenAI Whisper bežiaceho lokálne
+**Príručka k laboratórnej úlohe:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
+
+- Prepis reči na text pomocou OpenAI Whisper spusteného lokálne
 - Spracovanie zvuku s dôrazom na súkromie – zvuk nikdy neopustí vaše zariadenie
-- Python, JavaScript a C# príklady s `client.audio.transcriptions.create()` (Python/JS) a `AudioClient.TranscribeAudioAsync()` (C#)
-- Obsahuje ukážkové zvukové súbory s témou Zava na praktické cvičenia
+- Časti pre Python, JavaScript a C# ; ukážka v jazyku JavaScript používa natívny `AudioSession`
+- Obsahuje ukážkové zvukové súbory s tematikou Zava na praktické cvičenia
 
 **Ukážky kódu:**
 
-| Jazyk | Súbor | Popis |
+| Jazyk | Súbor | Opis |
 |----------|------|-------------|
-| Python | `python/foundry-local-whisper.py` | Prepis hlasu pomocou Whisper |
-| C# | `csharp/WhisperTranscription.cs` | Prepis hlasu pomocou Whisper |
-| JavaScript | `javascript/foundry-local-whisper.mjs` | Prepis hlasu pomocou Whisper |
+| Python | `python/foundry-local-whisper.py` | Prepis reči pomocou Whisper |
+| C# | `csharp/WhisperTranscription.cs` | Prepis hlasu Whisper |
+| JavaScript | `javascript/foundry-local-whisper.mjs` | Prepis hlasu Whisper |
 
-> **Poznámka:** Tento workshop používa **Foundry Local SDK** na programatické stiahnutie a načítanie modelu Whisper, potom odosiela zvuk na lokálny OpenAI-kompatibilný endpoint na prepis. Model Whisper (`whisper`) je uvedený v katalógu Foundry Local a beží úplne na zariadení – nie sú potrebné žiadne cloudové API kľúče ani sieťový prístup.
+> **Poznámka:** Ukážky používajú Foundry Local SDK na stiahnutie a načítanie modelu Whisper a následný prepis pomocou natívnych zvukových relácií alebo klientov. Dostupné aliasy Whisper nájdete v katalógu. Sťahovanie modelov vyžaduje internetové pripojenie; inferencia prebieha lokálne.
 
 ---
 
-### Časť 10: Použitie vlastných alebo Hugging Face modelov
+### Časť 10: Používanie vlastných modelov alebo modelov z Hugging Face
 
-**Návod k workshopu:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
+**Návod na laboratórne cvičenie:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
 
-- Kompilácia modelov Hugging Face do optimalizovaného formátu ONNX pomocou ONNX Runtime GenAI konštruktora modelov
-- Hardvérovo špecifická kompilácia (CPU, NVIDIA GPU, DirectML, WebGPU) a kvantizácia (int4, fp16, bf16)
-- Vytváranie konfiguračných súborov šablón chatov pre Foundry Local
-- Pridávanie kompilovaných modelov do cache Foundry Local
+- Kompilácia modelov Hugging Face do optimalizovaného formátu ONNX pomocou nástroja na tvorbu modelov ONNX Runtime GenAI
+- Kompilácia špecifická pre hardvér (CPU, GPU NVIDIA, DirectML, WebGPU) a kvantizácia (int4, fp16, bf16)
+- Vytváranie konfiguračných súborov šablón chatu pre Foundry Local
+- Pridávanie skompilovaných modelov do vyrovnávacej pamäte Foundry Local
 - Spúšťanie vlastných modelov cez CLI, REST API a OpenAI SDK
-- Referenčný príklad: kompletná kompilácia Qwen/Qwen3-0.6B
+- Referenčný príklad: kompilácia modelu Qwen/Qwen3-0.6B od začiatku do konca
 
 ---
 
-### Časť 11: Volanie nástrojov s lokálnymi modelmi
+### Časť 11: Volanie nástrojov pomocou lokálnych modelov
 
-**Návod k workshopu:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
+**Návod na laboratórne cvičenie:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
 
-- Povolenie lokálnych modelov volať externé funkcie (volanie nástrojov/funkcií)
-- Definovanie schém nástrojov pomocou OpenAI formátu volania funkcií
-- Spracovanie konverzácie viacerých kôl volania nástrojov
-- Lokálne vykonávanie volaní nástrojov a vracanie výsledkov modelu
-- Výber správneho modelu pre scenáre volania nástrojov (Qwen 2.5, Phi-4-mini)
-- Použitie natívneho `ChatClient` z SDK pre volanie nástrojov (JavaScript)
+- Umožnite lokálnym modelom volať externé funkcie (nástrojov/volanie funkcií)
+- Definovanie schém nástrojov vo formáte volania funkcií OpenAI
+- Spracovanie viacnásobnej konverzácie s volaním nástrojov
+- Lokálne vykonávanie volaní nástrojov a odovzdávanie výsledkov modelu
+- Pred použitím volania nástrojov skontrolujte možnosti modelu
+- Používanie klientov kompatibilných s OpenAI na volanie nástrojov
 
 **Ukážky kódu:**
 
 | Jazyk | Súbor | Popis |
 |----------|------|-------------|
-| Python | `python/foundry-local-tool-calling.py` | Volanie nástrojov pre počasie/populáciu |
-| C# | `csharp/ToolCalling.cs` | Volanie nástrojov s .NET |
-| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Volanie nástrojov s ChatClient |
+| Python | `python/foundry-local-tool-calling.py` | Volanie nástrojov na získanie informácií o počasí/a populačných nástrojov |
+| C# | `csharp/ToolCalling.cs` | Volanie nástrojov pomocou .NET |
+| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Volanie nástrojov pomocou klienta OpenAI |
 
 ---
 
-### Časť 12: Budovanie webového UI pre Zava Creative Writer
+### Časť 12: Tvorba webového používateľského rozhrania pre Zava Creative Writer
 
-**Návod k workshopu:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
+**Návod na laboratórne cvičenie:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
 
-- Pridanie prehliadačového front-endu pre Zava Creative Writer
-- Servovanie spoločného UI z Pythonu (FastAPI), JavaScriptu (Node.js HTTP) a C# (ASP.NET Core)
+- Pridanie frontendu založeného na prehliadači do Zava Creative Writer
+- Obsluhovanie zdieľaného používateľského rozhrania pomocou Pythonu (FastAPI), JavaScript (HTTP servera Node.js)a C# (ASP.NET Core)
 - Spracovanie streamovaného NDJSON v prehliadači pomocou Fetch API a ReadableStream
-- Živé stavové odznaky agenta a streamovanie textu článku v reálnom čase
+- Odznaky živého stavu agenta a streamovanie textu článku v reálnom čase
 
-**Kód (spoločné UI):**
+**Kód (zdieľané používateľské rozhranie):**
 
 | Súbor | Popis |
 |------|-------------|
 | `zava-creative-writer-local/ui/index.html` | Rozloženie stránky |
-| `zava-creative-writer-local/ui/style.css` | Štýlovanie |
+| `zava-creative-writer-local/ui/style.css` | Štýly |
 | `zava-creative-writer-local/ui/app.js` | Logika čítania streamu a aktualizácie DOM |
 
-**Doplnky backendu:**
+**Doplnenia backendu:**
 
 | Jazyk | Súbor | Popis |
 |----------|------|-------------|
-| Python | `zava-creative-writer-local/src/api/main.py` | Aktualizované servovanie statického UI |
+| Python | `zava-creative-writer-local/src/api/main.py` | Aktualizované na obsluhovanie statického používateľského rozhrania |
 | JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Nový HTTP server obalujúci orchestrátor |
-| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Nový ASP.NET Core minimal API projekt |
+| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Nový projekt minimálneho rozhrania API ASP.NET Core |
 
 ---
 
-### Časť 13: Workshop dokončený
+### Časť 13: Workshop je dokončený
 
-**Návod k workshopu:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
+**Návod na laboratórne cvičenie:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
 
 - Zhrnutie všetkého, čo ste vytvorili vo všetkých 12 častiach
 - Ďalšie nápady na rozšírenie vašich aplikácií
@@ -373,10 +374,10 @@ foundry model run phi-3.5-mini  # Spustite interaktívny chat
 │       │   ├── server.mjs         # HTTP server with UI (Part 12)
 │       │   ├── foundryConfig.mjs
 │       │   └── package.json
-│       ├── csharp/                # .NET 9 console app
+│       ├── csharp/                # .NET 10 console app
 │       │   ├── Program.cs
 │       │   └── ZavaCreativeWriter.csproj
-│       └── csharp-web/            # .NET 9 web API (Part 12)
+│       └── csharp-web/            # .NET 10 web API (Part 12)
 │           ├── Program.cs
 │           └── ZavaCreativeWriterWeb.csproj
 ├── labs/                          # Step-by-step lab guides
@@ -409,12 +410,12 @@ foundry model run phi-3.5-mini  # Spustite interaktívny chat
 
 | Zdroj | Odkaz |
 |----------|------|
-| Webová stránka Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
+| Webová lokalita Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 | Katalóg modelov | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
-| Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
-| Návod na začiatok | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Referencia Foundry Local SDK | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Microsoft Agent Framework | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
+| Foundry Local na GitHube | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
+| Úvodná príručka | [Microsoft Learn – Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
+| Referencia k Foundry Local SDK | [Microsoft Learn – referencia k SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) |
+| Microsoft Agent Framework | [Microsoft Learn – Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
 
@@ -422,15 +423,15 @@ foundry model run phi-3.5-mini  # Spustite interaktívny chat
 
 ## Licencia
 
-Materiál z tohto workshopu je poskytovaný na vzdelávacie účely.
+Tento projekt sa poskytuje na základe licencie [licencie MIT](../../LICENSE).
 
 ---
 
-**Prajeme príjemné tvorenie! 🚀**
+**Veľa úspechov pri tvorbe! 🚀**
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Zrieknutie sa zodpovednosti**:  
-Tento dokument bol preložený pomocou AI prekladateľskej služby [Co-op Translator](https://github.com/Azure/co-op-translator). Hoci sa snažíme o presnosť, vezmite prosím na vedomie, že automatizované preklady môžu obsahovať chyby alebo nepresnosti. Originálny dokument v jeho pôvodnom jazyku by mal byť považovaný za autoritatívny zdroj. Pre kritické informácie sa odporúča profesionálny ľudský preklad. Nie sme zodpovední za akékoľvek nedorozumenia alebo nesprávne interpretácie vyplývajúce z použitia tohto prekladu.
+**Vyhlásenie o zodpovednosti**:
+Tento dokument bol preložený pomocou AI prekladateľskej služby [Co-op Translator](https://github.com/Azure/co-op-translator). Hoci sa snažíme o presnosť, vezmite prosím na vedomie, že automatické preklady môžu obsahovať chyby alebo nepresnosti. Pôvodný dokument v jeho natívnom jazyku by mal byť považovaný za autoritatívny zdroj. Pre kritické informácie sa odporúča profesionálny ľudský preklad. Nie sme zodpovední za žiadne nedorozumenia alebo nesprávne interpretácie vyplývajúce z použitia tohto prekladu.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

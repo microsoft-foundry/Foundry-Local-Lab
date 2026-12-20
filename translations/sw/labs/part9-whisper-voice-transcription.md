@@ -1,858 +1,366 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Sehemu ya 9: Ubadilishaji wa Sauti kwa Maandishi kwa kutumia Whisper na Foundry Local
+# Sehemu ya 9: Unukuzi wa Sauti kwa Whisper na Foundry Local
 
-> **Lengo:** Tumia modeli ya OpenAI Whisper inayotendeka kifaa kwa kutumia Foundry Local kubadilisha mafaili ya sauti kuwa maandishi - kikamilifu kwenye kifaa, bila hitaji la wingu.
+> **Lengo:** Tumia modeli ya Whisper ya ndani kubadilisha rekodi ya sauti kuwa maandishi, kisha ulinganishe nakala ya maandishi na yaliyosemwa.
 
 ## Muhtasari
 
-Foundry Local si kwa ajili ya kizazi cha maandishi tu; pia inaunga mkono modeli za **kugeuza hotuba kuwa maandishi**. Katika maabara hii utatumia modeli ya **OpenAI Whisper Medium** kubadilisha mafaili ya sauti kikamilifu kwenye kompyuta yako. Hii ni bora kwa hali kama vile kurekodi mazungumzo ya huduma kwa wateja wa Zava, kurekodi maoni ya bidhaa, au mikutano ya upangaji wa warsha ambapo data ya sauti haipaswi kutoka kwenye kifaa chako.
+Katika mazoezi yaliyotangulia, ulituma maandishi kwa modeli ya mazungumzo. Hapa, badala yake utatumia modeli ya sauti-hadi-maandishi: inapokea rekodi na kurudisha maneno inayotambua.
+
+Mifano ya Python, JavaScript na C# hupakia `whisper-medium` kupitia Foundry Local na kunakili maandishi kutoka kwenye faili zilizo kwenye kifaa chako. Huenda ukahitaji muunganisho wa intaneti mara ya kwanza ili kupakua vitegemezi vya SDK na modeli.
 
 ---
 
 ## Malengo ya Kujifunza
 
-Mwisho wa maabara hii utaweza:
+Mwisho wa zoezi hili, utaweza:
 
-- Kuelewa modeli ya Whisper ya kugeuza hotuba kuwa maandishi na uwezo wake
-- Kushusha na kuendesha modeli ya Whisper kutumia Foundry Local
-- Kubadilisha mafaili ya sauti kwa kutumia Foundry Local SDK kwa Python, JavaScript, na C#
-- Kujenga huduma rahisi ya uandishi wa sauti inayotendeka kikamilifu kwenye kifaa
-- Kuelewa tofauti kati ya modeli za mazungumzo/maandishi na modeli za sauti katika Foundry Local
-
----
-
-## Masharti ya Awali
-
-| Sharti | Maelezo |
-|-------------|---------|
-| **Foundry Local CLI** | Toleo **0.8.101 au zaidi** (Modeli za Whisper zinapatikana kuanzia v0.8.101 na kuendelea) |
-| **MFumo wa uendeshaji** | Windows 10/11 (x64 au ARM64) |
-| **Lugha ya runtime** | **Python 3.9+** na/au **Node.js 18+** na/au **.NET 9 SDK** ([Pakua .NET](https://dotnet.microsoft.com/download/dotnet/9.0)) |
-| **Imekamilika** | [Sehemu ya 1: Kuanza](part1-getting-started.md), [Sehemu ya 2: Udhibiti wa SDK ya Foundry Local](part2-foundry-local-sdk.md), na [Sehemu ya 3: SDKs na APIs](part3-sdk-and-apis.md) |
-
-> **Kumbuka:** Modeli za Whisper lazima zishushwe kupitia **SDK** (sio CLI). CLI haitegemee huduma ya kubadilisha sauti kuwa maandishi. Angalia toleo lako kwa:
-> ```bash
-> foundry --version
-> ```
+- Kueleza tofauti kati ya utengenezaji wa mazungumzo na ubadilishaji wa sauti kuwa maandishi.
+- Kutayarisha modeli ya sauti na kuendesha mfano wa unukuzi katika lugha uliyochagua.
+- Kulinganisha nakala ya maandishi na chanzo chake na kutambua makosa ya utambuzi.
+- Kueleza mbinu tofauti za kushughulikia sauti ndefu zinazotumiwa na mifano.
 
 ---
 
-## Dhana: Jinsi Whisper Inavyofanya kazi na Foundry Local
+## Mahitaji ya Awali
 
-Modeli ya OpenAI Whisper ni modeli ya utambuzi wa hotuba ya matumizi mengi iliyoanzishwa kwa seti kubwa ya sauti mbalimbali. Inapotekelezwa kupitia Foundry Local:
+Kamilisha [Sehemu ya 2: Uchunguzi wa Kina wa Foundry Local SDK](part2-foundry-local-sdk.md) na [Sehemu ya 3: SDK na API](part3-sdk-and-apis.md). Chagua mkondo mmoja wa lugha na uhakikishe kuwa kifaa chako kina nafasi ya kutosha ya diski kwa modeli.
 
-- Modeli inafanya kazi **kikamilifu kwenye CPU yako** - haihitaji GPU
-- Sauti haiondoki kifaa chako - **usalama wa faragha kamili**
-- Foundry Local SDK hushughulikia kupakua modeli na usimamizi wa hifadi
-- **JavaScript na C#** hutoa `AudioClient` iliyojengwa ndani ya SDK inayoshughulikia njia kamili ya kubadilisha - haidhamini usanidi wa ONNX kwa mikono
-- **Python** hutumia SDK kwa usimamizi wa modeli na ONNX Runtime kwa uchambuzi wa moja kwa moja dhidi ya modeli za encoder/decoder za ONNX
+| Mkondo | Mazingira ya utekelezaji | Mfano |
+|-------|---------|--------|
+| Python | Python 3.11–3.14 kwa mahitaji ya warsha | `python/foundry-local-whisper.py` |
+| JavaScript | Node.js 22 au toleo la baadaye | `javascript/foundry-local-whisper.mjs` |
+| C# | SDK ya .NET 10 | `csharp/WhisperTranscription.cs` |
 
-### Jinsi Mtiririko Unavyofanya Kazi (JavaScript na C#) — SDK AudioClient
-
-1. **Foundry Local SDK** inapakua na kuhifadhi modeli ya Whisper
-2. `model.createAudioClient()` (JS) au `model.GetAudioClientAsync()` (C#) huunda `AudioClient`
-3. `audioClient.transcribe(path)` (JS) au `audioClient.TranscribeAudioAsync(path)` (C#) inashughulikia mtiririko mzima ndani — uandaji wa sauti, encoder, decoder, na ukusanyaji wa tokeni
-4. `AudioClient` inaonyesha mali ya `settings.language` (iwekwa kuwa `"en"` kwa Kiingereza) kuongoza ubadilishaji sahihi
-
-### Jinsi Mtiririko Unavyofanya Kazi (Python) — ONNX Runtime
-
-1. **Foundry Local SDK** inapakua na kuhifadhi mafaili ya modeli ya Whisper ONNX
-2. **Uandaji wa awali wa sauti** hubadilisha sauti ya WAV kuwa mel spectrogram (80 mel bins x fremu 3000)
-3. **Encoder** hushughulikia mel spectrogram na kutoa hali fiche pamoja na tensors za ufunguo/thamani za utambuzi msalaba
-4. **Decoder** inafanya kazi kwa kujiendesha yenyewe, ikizalisha tokeni moja kwa moja hadi itoke tokeni ya mwisho wa maandishi
-5. **Tokeniser** hubadilisha tokeni zilizotolewa kurudi kuwa maandishi yanayoweza kusomwa
-
-### Aina za Modeli za Whisper
-
-| Jina la Kijulishaji | Kitambulisho cha Modeli | Kifaa | Ukubwa | Maelezo |
-|-------|----------|--------|------|-------------|
-| `whisper-medium` | `openai-whisper-medium-cuda-gpu:1` | GPU | 1.53 GB | Kuawezesha GPU (CUDA) |
-| `whisper-medium` | `openai-whisper-medium-generic-cpu:1` | CPU | 3.05 GB | Imeboreshwa kwa CPU (inapendekezwa kwa vifaa vingi) |
-
-> **Kumbuka:** Tofauti na modeli za mazungumzo zinazoorodheshwa kwa chaguo-msingi, modeli za Whisper zipo chini ya jukumu la `automatic-speech-recognition`. Tumia `foundry model info whisper-medium` kuona maelezo.
+> **Kumbuka:** Upatikanaji wa modeli, ukubwa wa upakuaji na maunzi yanayooana vinaweza kutofautiana. Mifano inaomba `whisper-medium` lakabu; SDK huchagua lahaja inayopatikana. Mfano wa C# pia hutafuta watoa huduma za utekelezaji na, ikihitajika, huwasajili.
 
 ---
 
-## Mazoezi ya Maabara
+## Jinsi Unukuzi Unavyofanya Kazi
 
-### Zoefzoezi 0 - Pata Mafaili ya Sauti ya Mfano
+Fikiria modeli kama msikilizaji anayeandika dondoo. Rekodi huingizwa kwenye modeli ya sauti, ambayo hutoa nakala ya maandishi. Tofauti na mifano ya mazungumzo, kazi hii haianzi kwa ujumbe wa mtumiaji kwa modeli ya mazungumzo.
 
-Maabara hii inajumuisha mafaili ya WAV yaliyotengenezwa awali kulingana na hali za bidhaa za Zava DIY. Yayotengeneza kwa kutumia skripti iliyojumuishwa:
+```text
+WAV file → prepare local Whisper model → transcribe → compare the text
+```
 
-```bash
-# Kutoka kwenye mzizi wa repo - tengeneza na uanzishe .venv kwanza
+Mifano huunda kipengee cha sauti kutoka kwenye njia ya faili na kukituma kwa `AudioSession`. Mifano yote mitatu huomba unukuzi wa Kiingereza. C# hutumia sehemu za sauti zinazotiririshwa ndani kwa ndani, kisha huchapisha nakala kamili ya maandishi kwa kila faili au kipande.
+
+| Hatua | Mfano wa Python | Mfano wa JavaScript | C# mfano |
+|------|---------------|-------------------|-----------|
+| Chagua modeli | `manager.catalog.get_model()` | `catalog.getModel()` | `catalog.GetModelAsync()` |
+| Itayarishe | `model.download()` na `model.load()` | `model.download()` na `model.load()` | `model.DownloadAsync()` na `model.LoadAsync()` |
+| Nakili maandishi | `AudioSession.process_request()` | `session.processRequest()` | `AudioSession.ProcessStreamingRequestAsync()` |
+| Soma maandishi | `transcription_text(response)` hutoa maandishi kutoka kwenye vipengee vya jibu | Tafuta `speechResult` kipengee na usome `result.text` | Mfano huunganisha `SpeechSegmentItem.Text` thamani |
+
+> **Kumbuka:** [Mwongozo wa sauti wa Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-transcribe-audio) unaonyesha vipindi asilia vya sauti na vipengee vya sauti. Mfano wa Python pia hushughulikia maandishi ndani ya `MessageItem` majibu.
+
+---
+
+## Zoezi la 1 - Tayarisha Sauti
+
+Unaweza kutumia rekodi fupi ya WAV yako mwenyewe au kutengeneza rekodi sita za Zava za warsha. Jenereta hutumia `pyttsx3` na sauti ya mfumo ya kubadilisha maandishi kuwa matamshi iliyosakinishwa; usanidi wa Windows ulioandikwa hutumia SAPI5. Sauti na sifa za rekodi inayozalishwa hutegemea mashine.
+
+Kutoka kwenye mzizi wa hazina, tengeneza mazingira ya Python na faili. Ikiwa tayari una faili ya WAV inayofaa, unaweza kuruka hatua hii.
+
+**Windows PowerShell:**
+```powershell
 python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install pyttsx3
+python samples\audio\generate_samples.py
+```
 
-# Windows (PowerShell):
-.venv\Scripts\Activate.ps1
-# macOS:
+**macOS/Linux:**
+```bash
+python -m venv .venv
 source .venv/bin/activate
-
-pip install openai
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
-Hii inaunda mafaili sita ya WAV katika `samples/audio/`:
+> **Utatuzi wa Matatizo:** Inahitajika kuwa na injini ya matamshi ya mfumo na sauti inayofanya kazi. Ikiwa utengenezaji hautafaulu, tumia faili fupi yako ya PCM WAV badala yake. Faili za sampuli zilizopo na zisizo tupu hurukwa na jenereta.
 
-| Faili | Tukio |
+Faili huandikwa kwenye `samples/audio/`:
+
+| Faili | Hali |
 |------|----------|
-| `zava-customer-inquiry.wav` | Mteja akiuliza kuhusu **Zava ProGrip Cordless Drill** |
-| `zava-product-review.wav` | Mteja akitathmini **Zava UltraSmooth Interior Paint** |
-| `zava-support-call.wav` | Simu ya usaidizi kuhusu **Zava TitanLock Tool Chest** |
-| `zava-project-planning.wav` | Mfanyabiashara anapanga uashi wa ghorofa na **Zava EcoBoard Composite Decking** |
-| `zava-workshop-setup.wav` | Mwongozo wa warsha ukitumia **bidhaa zote tano za Zava** |
-| `zava-full-project-walkthrough.wav` | Mwongozo wa mrekebishaji wa gereji ukitumia **bidhaa zote za Zava** (~dakika 4, kwa majaribio ya sauti ndefu) |
+| `zava-customer-inquiry.wav` | Swali kuhusu drili isiyotumia waya |
+| `zava-product-review.wav` | Maoni kuhusu rangi ya ndani ya nyumba |
+| `zava-support-call.wav` | Ombi la usaidizi kuhusu sanduku la zana |
+| `zava-project-planning.wav` | Kupanga mradi wa sitaha |
+| `zava-workshop-setup.wav` | Kuelezea karakana |
+| `zava-full-project-walkthrough.wav` | Mwongozo mrefu zaidi wa ukarabati |
 
-> **Ushauri:** Unaweza pia kutumia mafaili yako mwenyewe ya WAV/MP3/M4A, au kujirekodi kwa kutumia Windows Voice Recorder.
+Maneno yaliyotarajiwa yako kwenye `samples/audio/generate_samples.py`. Yaweke karibu ili uweze kuangalia kile ambacho modeli ilisikia.
+
+### Elewa faili yako ya WAV
+
+Faili ya WAV ni kontena la sauti. **PCM** ni mojawapo ya njia za kuhifadhi sauti isiyobanwa ndani yake. **Kiwango cha sampuli** ni idadi ya vipimo vya sauti kwa sekunde: 16 kHz humaanisha vipimo 16,000 kila sekunde. **Mono** humaanisha chaneli moja ya sauti.
+
+Kwa rekodi ya kuanzia, jaribu faili fupi ya WAV ya PCM ya 16 kHz, mono, biti 16, yenye matamshi yaliyo wazi. Hii ni ingizo la majaribio linalofaa, si hakikisho la uoanifu au usahihi. Mifano haibadili waziwazi kiwango cha sampuli cha ingizo lako. Python husoma faili za PCM WAV kwa kutumia moduli ya kawaida ya `wave` . JavaScript na C# husoma vipande vya RIFF vya WAV ili kupata umbizo lake na data ya sauti, hata ikiwa kuna vipande vya ziada.
+
+Unaweza kukagua sifa za faili ya PCM WAV kwa kutumia moduli ya kawaida ya Python ya `wave` . Kutoka kwenye mzizi wa hazina, badilisha njia ya mfano na ya faili yako ikihitajika:
+
+```bash
+python -c "import wave; w = wave.open('samples/audio/zava-customer-inquiry.wav', 'rb'); print('channels:', w.getnchannels(), 'rate:', w.getframerate(), 'Hz; sample width:', w.getsampwidth(), 'bytes; duration:', round(w.getnframes() / w.getframerate(), 1), 'seconds'); w.close()"
+```
+
+Amri hiyo hiyo hufanya kazi katika PowerShell; acha vistari vya mbele ndani ya mfuatano wa Python. Sampuli ya biti 16 ina upana wa baiti mbili. Ukaguzi huu huripoti sifa za msingi; hauhakikishi kuwa modeli itakubali au kunakili sauti kwa usahihi. Ikiwa `wave` haiwezi kufungua rekodi yako, ihamishe kama faili ya PCM WAV inayooana na ujaribu tena.
 
 ---
 
-### Zoefzoezi 1 - Pakua Modeli ya Whisper Kutumia SDK
+## Zoezi la 2 - Endesha Mfano
 
-Kutokana na ukosefu wa usaidizi wa CLI kwa modeli za Whisper katika matoleo mapya ya Foundry Local, tumia **SDK** kupakua na kupakia modeli. Chagua lugha yako:
+Kila mfano hupokea njia ya faili moja. Ikiwa hakuna njia iliyotolewa, hutafuta faili zote za `zava-*.wav` ndani ya `samples/audio/`. Anza na rekodi fupi ili uweze kuangalia matokeo kabla ya kujaribu ndefu zaidi.
 
-<details>
-<summary><b>🐍 Python</b></summary>
+### Python
 
-**Sakinisha SDK:**
+Sakinisha mahitaji katika mazingira ya Python uliyochagua, kisha endesha mfano kutoka kwenye mzizi wa hazina:
+
 ```bash
-pip install foundry-local-sdk
+python -m pip install -r python/requirements.txt
+python python/foundry-local-whisper.py samples/audio/zava-customer-inquiry.wav
 ```
 
-```python
-from foundry_local import FoundryLocalManager
+Katika PowerShell, njia zinazolingana hutumia vistari vya nyuma:
 
+```powershell
+python -m pip install -r python\requirements.txt
+python python\foundry-local-whisper.py samples\audio\zava-customer-inquiry.wav
+```
+
+Programu hupakua modeli ikiwa haijahifadhiwa kwenye akiba, huipakia, huchapisha maandishi yaliyotambuliwa na kufunga kipindi chake cha sauti. Kwa faili ndefu zaidi ya sekunde 30, huunda vipande vya muda vya PCM WAV na kuunganisha nakala zake za maandishi. Husafisha saraka ya muda muktadha wa vipande unapofungwa, na huondoa modeli kwenye kumbukumbu na kufunga kidhibiti katika `finally` kizuizi.
+
+### JavaScript
+
+Sakinisha vitegemezi kutoka kwenye saraka ya JavaScript, kisha endesha mfano kutoka kwenye mzizi wa hazina:
+
+```bash
+cd javascript
+npm install
+cd ..
+node javascript/foundry-local-whisper.mjs samples/audio/zava-customer-inquiry.wav
+```
+
+Kwa PowerShell, tumia amri zilezile pamoja na `javascript\foundry-local-whisper.mjs` na `samples\audio\zava-customer-inquiry.wav` katika amri ya mwisho.
+
+Mfano huunda `AudioSession`, huweka lugha ya ombi kuwa `"en"`, na huchapisha maandishi ya kipengee cha `speechResult` . Hufunga kipindi na kidhibiti na kuondoa modeli kwenye kumbukumbu katika `finally`; hauanzishi huduma ya wavuti.
+
+### C#
+
+Endesha mradi uliopo kutoka kwenye mzizi wa hazina. `whisper` huchagua zoezi hili katika kipanga amri cha mradi:
+
+```bash
+dotnet run --project csharp -- whisper samples/audio/zava-customer-inquiry.wav
+```
+
+Njia inayolingana ya PowerShell ni:
+
+```powershell
+dotnet run --project csharp -- whisper samples\audio\zava-customer-inquiry.wav
+```
+
+Mfano huunda `AudioSession`asili, huweka lugha kuwa `"en"` kupitia `RequestOptions`, na kuwezesha utiririshaji. Hukusanya maandishi ya `SpeechSegmentItem` kabla ya kuchapisha nakala ya maandishi. Kipindi hufungwa na modeli huondolewa kwenye kumbukumbu baada ya uchakataji kufanikiwa.
+
+> **Utatuzi wa Matatizo:** Ikiwa modeli haipo kwenye katalogi au haiwezi kupakiwa, angalia kifaa chako, mazingira ya utekelezaji, nafasi ya diski na usakinishaji wa Foundry Local. Upakuaji wa kwanza wa modeli unaweza kuchukua dakika kadhaa.
+
+---
+
+## Zoezi la 3 - Fuatilia Msimbo
+
+Sasa fuatilia rekodi kuanzia uteuzi wa modeli hadi nakala ya maandishi. Vijisehemu vilivyo hapa chini ni dondoo kutoka kwa mifano iliyopo, si programu zinazojitegemea; endesha faili katika Zoezi la 2 ili kujumuisha usanidi na usafishaji wake.
+
+### Anza na modeli
+
+Katika Python, lakabu ni jina rahisi linalotumiwa kupata modeli kwenye katalogi:
+
+```python
 alias = "whisper-medium"
-
-# Anza huduma
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Angalia taarifa ya orodha
-info = manager.get_model_info(alias)
-print(f"Model: {info.id}")
-print(f"Task:  {info.task}")
-
-# Angalia kama tayari imehifadhiwa
-cached = manager.list_cached_models()
-is_cached = any(m.id == info.id for m in cached) if info else False
-
-if is_cached:
-    print("Whisper model already downloaded.")
-else:
-    print("Downloading Whisper model (this may take several minutes)...")
-    manager.download_model(alias)
-    print("Download complete.")
-
-# Pakia mfano kwenye kumbukumbu
-manager.load_model(alias)
-print(f"Whisper model loaded. Endpoint: {manager.endpoint}")
+model = manager.catalog.get_model(alias)
 ```
 
-Hifadhi kama `download_whisper.py` na endesha:
-```bash
-python download_whisper.py
-```
+Mfano kamili hukagua ikiwa modeli haipo, huipakua ikihitajika na kuipakia. Maandalizi hayo huifanya modeli ipatikane kwa kipindi cha sauti.
 
-</details>
+### Ongeza ombi
 
-<details>
-<summary><b>📘 JavaScript</b></summary>
-
-**Sakinisha SDK:**
-```bash
-npm install foundry-local-sdk
-```
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "whisper-medium";
-
-// Tengeneza meneja na anza huduma
-FoundryLocalManager.create({ appName: "WhisperDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Pata mfano kutoka kwenye katalogi
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.id}`);
-
-if (model.isCached) {
-  console.log("Whisper model already downloaded.");
-} else {
-  console.log("Downloading Whisper model (this may take several minutes)...");
-  await model.download();
-  console.log("Download complete.");
-}
-
-// Pakia mfano kwenye kumbukumbu
-await model.load();
-console.log(`Whisper model loaded. Service URL: ${manager.urls[0]}`);
-```
-
-Hifadhi kama `download-whisper.mjs` na endesha:
-```bash
-node download-whisper.mjs
-```
-
-</details>
-
-<details>
-<summary><b>💜 C#</b></summary>
-
-**Sakinisha SDK:**
-```bash
-dotnet add package Microsoft.AI.Foundry.Local
-```
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "whisper-medium";
-
-// Start the service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-Console.WriteLine($"Model: {model.Id}");
-
-// Check if already cached
-var isCached = await model.IsCachedAsync(default);
-
-if (isCached)
-{
-    Console.WriteLine("Whisper model already downloaded.");
-}
-else
-{
-    Console.WriteLine("Downloading Whisper model (this may take several minutes)...");
-    await model.DownloadAsync(null, default);
-    Console.WriteLine("Download complete.");
-}
-
-// Load the model into memory
-await model.LoadAsync(default);
-Console.WriteLine($"Whisper model loaded: {model.Id}");
-```
-
-</details>
-
-> **Kwa nini SDK badala ya CLI?** CLI ya Foundry Local haitegemezi kupakua au kuhudumia modeli za Whisper moja kwa moja. SDK inatoa njia ya kuaminika ya kupakua na kusimamia modeli za sauti kwa mpangilio wa programu. SDK za JavaScript na C# zina `AudioClient` iliyojengwa ndani inayoshughulikia mtiririko mzima wa uandishi. Python hutumia ONNX Runtime kwa uchambuzi wa moja kwa moja dhidi ya mafaili ya modeli yaliyohifadhiwa.
-
----
-
-### Zoefzoezi 2 - Elewa SDK ya Whisper
-
-Ubadilishaji wa Whisper hutumia njia tofauti kulingana na lugha. **JavaScript na C#** hutoa `AudioClient` iliyojengwa ndani ya SDK ya Foundry Local inayoshughulikia mtiririko mzima (uandaji wa sauti, encoder, decoder, ukusanyaji wa tokeni) kwa wito mmoja wa kifuniko. **Python** hutumia SDK ya Foundry Local kwa usimamizi wa modeli na ONNX Runtime kwa uchambuzi wa moja kwa moja dhidi ya modeli za encoder/decoder za ONNX.
-
-| Kipengele | Python | JavaScript | C# |
-|-----------|--------|------------|----|
-| **Vipakiti vya SDK** | `foundry-local-sdk`, `onnxruntime`, `transformers`, `librosa` | `foundry-local-sdk` | `Microsoft.AI.Foundry.Local` |
-| **Usimamizi wa modeli** | `FoundryLocalManager(alias)` | `FoundryLocalManager.create()` + `catalog.getModel()` | `FoundryLocalManager.CreateAsync()` + katalogi |
-| **Mchambuzi wa sifa** | `WhisperFeatureExtractor` + `librosa` | Imesimamiwa na SDK `AudioClient` | Imesimamiwa na SDK `AudioClient` |
-| **Uchambuzi** | `ort.InferenceSession` (encoder + decoder) | `audioClient.transcribe()` | `audioClient.TranscribeAudioAsync()` |
-| **Ukusanyaji tokeni** | `WhisperTokenizer` | Imesimamiwa na SDK `AudioClient` | Imesimamiwa na SDK `AudioClient` |
-| **Kuweka lugha** | Weka kupitia `forced_ids` katika tokeni za decoder | `audioClient.settings.language = "en"` | `audioClient.Settings.Language = "en"` |
-| **Ingizo** | Njia ya faili la WAV | Njia ya faili la WAV | Njia ya faili la WAV |
-| **Matokeo** | Mstari wa maandishi yaliyotafsiriwa | `result.text` | `result.Text` |
-
-> **Muhimu:** Daima weka lugha kwenye `AudioClient` (mfano `"en"` kwa Kiingereza). Bila kuweka lugha wazi, modeli inaweza kutoa matokeo yasiyoeleweka ikijaribu kutambua lugha kwa auto.
-
-> **Mifumo ya SDK:** Python hutumia `FoundryLocalManager(alias)` kuanzisha, kisha `get_cache_location()` kupata mafaili ya modeli ya ONNX yaliyohifadhiwa. JavaScript na C# hutumia `AudioClient` iliyojengwa ndani ya SDK — inayopatikana kupitia `model.createAudioClient()` (JS) au `model.GetAudioClientAsync()` (C#) — inayoshughulikia mtiririko mzima wa uandishi. Angalia [Sehemu ya 2: Udhibiti wa SDK ya Foundry Local](part2-foundry-local-sdk.md) kwa maelezo kamili.
-
----
-
-### Zoefzoezi 3 - Jenga Programu Rahisi ya Ubadilishaji
-
-Chagua lugha yako na tengeneza programu ndogo inayobadilisha faili la sauti kuwa maandishi.
-
-> **Muundo wa sauti unaotegemea:** WAV, MP3, M4A. Kwa matokeo bora, tumia mafaili ya WAV yenye sampuli ya 16kHz.
-
-<details>
-<summary><h3>Njia ya Python</h3></summary>
-
-#### Usanidi
-
-```bash
-cd python
-python -m venv venv
-
-# Washa mazingira pepe:
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install foundry-local-sdk onnxruntime transformers librosa
-```
-
-#### Msimbo wa Ubadilishaji
-
-Unda faili `foundry-local-whisper.py`:
+Mfano wa Python huwakilisha rekodi au kipande kama kipengee cha sauti. Dondoo hili hutumia `audio_path`:
 
 ```python
-import sys
-import os
-import numpy as np
-import onnxruntime as ort
-import librosa
-from transformers import WhisperFeatureExtractor, WhisperTokenizer
-from foundry_local import FoundryLocalManager
-
-model_alias = "whisper-medium"
-audio_file = sys.argv[1] if len(sys.argv) > 1 else "sample.wav"
-
-if not os.path.exists(audio_file):
-    print(f"Audio file not found: {audio_file}")
-    sys.exit(1)
-
-# Hatua ya 1: Bootstrapping - anza huduma, pakua, na pakia mfano
-print(f"Initialising Foundry Local with model: {model_alias}...")
-manager = FoundryLocalManager(model_alias)
-model_info = manager.get_model_info(model_alias)
-cache_location = manager.get_cache_location()
-
-# Tengeneza njia ya faili za mfano wa ONNX zilizohifadhiwa
-model_dir = os.path.join(
-    cache_location, "Microsoft",
-    model_info.id.replace(":", "-"), "cpu-fp32"
-)
-
-# Hatua ya 2: Pakua vikao vya ONNX na kivunja sifa
-encoder = ort.InferenceSession(
-    os.path.join(model_dir, "whisper-medium_encoder_fp32.onnx"),
-    providers=["CPUExecutionProvider"]
-)
-decoder = ort.InferenceSession(
-    os.path.join(model_dir, "whisper-medium_decoder_fp32.onnx"),
-    providers=["CPUExecutionProvider"]
-)
-fe = WhisperFeatureExtractor.from_pretrained(model_dir)
-tokenizer = WhisperTokenizer.from_pretrained(model_dir)
-
-# Hatua ya 3: Chukua sifa za mel spectrogram
-audio, _ = librosa.load(audio_file, sr=16000)
-features = fe(audio, sampling_rate=16000, return_tensors="np")
-input_features = features.input_features.astype(np.float32)
-
-# Hatua ya 4: Endesha encoder
-enc_out = encoder.run(None, {"audio_features": input_features})
-# Matokeo ya kwanza ni hali zilizofichwa; zilizobaki ni jozi za KV za usikivu wa msalaba
-cross_kv = {
-    f"past_key_cross_{i}": enc_out[1 + 2 * i]
-    for i in range(24)
-}
-cross_kv.update({
-    f"past_value_cross_{i}": enc_out[2 + 2 * i]
-    for i in range(24)
-})
-
-# Hatua ya 5: Ukodishaji wa autoregressive
-initial_tokens = [50258, 50259, 50359, 50363]  # sot, en, andika, bila alama za wakati
-input_ids = np.array([initial_tokens], dtype=np.int32)
-
-# Hifadhi tupu ya KV ya usikivu wa binafsi
-self_kv = {}
-for i in range(24):
-    self_kv[f"past_key_self_{i}"] = np.zeros((1, 16, 0, 64), dtype=np.float32)
-    self_kv[f"past_value_self_{i}"] = np.zeros((1, 16, 0, 64), dtype=np.float32)
-
-generated = []
-for _ in range(448):
-    feeds = {"input_ids": input_ids, **cross_kv, **self_kv}
-    outputs = decoder.run(None, feeds)
-    logits = outputs[0]
-    next_token = int(np.argmax(logits[0, -1, :]))
-
-    if next_token == 50257:  # mwisho wa maandishi
-        break
-    generated.append(next_token)
-
-    # Sasisha hifadhi ya KV ya usikivu wa binafsi
-    for i in range(24):
-        self_kv[f"past_key_self_{i}"] = outputs[1 + 2 * i]
-        self_kv[f"past_value_self_{i}"] = outputs[2 + 2 * i]
-    input_ids = np.array([[next_token]], dtype=np.int32)
-
-print(tokenizer.decode(generated, skip_special_tokens=True))
+audio_item = AudioItem.from_uri(os.path.abspath(audio_path))
+with Request().add_item(audio_item) as request:
+    # Process the request as shown below.
+    pass
 ```
 
-#### Kuendesha
+`AudioItem.from_uri()` huelekeza kwenye faili ya kunakili maandishi. Mfano kamili huunda na kufunga ombi katika kidhibiti cha muktadha, kama inavyoonyeshwa baadaye.
 
-```bash
-# Andika hali ya bidhaa ya Zava
-python foundry-local-whisper.py ../samples/audio/zava-customer-inquiry.wav
+### Chakata ombi
 
-# Au jaribu zingine:
-python foundry-local-whisper.py ../samples/audio/zava-product-review.wav
-python foundry-local-whisper.py ../samples/audio/zava-workshop-setup.wav
-```
-
-#### Muhimu wa Python
-
-| Njia | Kusudi |
-|--------|---------|
-| `FoundryLocalManager(alias)` | Kuanzisha: anza huduma, pakua, na pakia modeli |
-| `manager.get_cache_location()` | Pata njia ya mafaili ya modeli yaliyohifadhiwa ya ONNX |
-| `WhisperFeatureExtractor.from_pretrained()` | Pakia kichakataji cha sifa cha mel spectrogram |
-| `ort.InferenceSession()` | Unda vikao vya ONNX Runtime kwa encoder na decoder |
-| `tokenizer.decode()` | Badilisha tokeni za matokeo kurudi kuwa maandishi |
-
-</details>
-
-<details>
-<summary><h3>Njia ya JavaScript</h3></summary>
-
-#### Usanidi
-
-```bash
-cd javascript
-npm install foundry-local-sdk onnxruntime-node
-```
-
-#### Msimbo wa Ubadilishaji
-
-Unda faili `foundry-local-whisper.mjs`:
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-import fs from "node:fs";
-
-const modelAlias = "whisper-medium";
-const audioFile = process.argv[2] || "sample.wav";
-
-if (!fs.existsSync(audioFile)) {
-  console.error(`Audio file not found: ${audioFile}`);
-  process.exit(1);
-}
-
-// Hatua ya 1: Anza msingi - tengeneza meneja, anza huduma, na pakia modeli
-console.log(`Initialising Foundry Local with model: ${modelAlias}...`);
-FoundryLocalManager.create({ appName: "WhisperDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-
-if (!model.isCached) {
-  console.log("Downloading Whisper model...");
-  await model.download();
-}
-await model.load();
-
-// Hatua ya 2: Tengeneza mteja wa sauti na tengeneza manukuu
-const audioClient = model.createAudioClient();
-audioClient.settings.language = "en";
-
-console.log(`Transcribing: ${audioFile}`);
-const result = await audioClient.transcribe(audioFile);
-
-console.log("\n--- Transcription ---");
-console.log(result.text);
-console.log("---------------------");
-
-// Safisha
-await model.unload();
-```
-
-> **Kumbuka:** SDK ya Foundry Local hutoa `AudioClient` iliyojengwa ndani kupitia `model.createAudioClient()` inayoshughulikia mtiririko mzima wa ONNX ndani — haijahitajika kuingiza `onnxruntime-node`. Daima weka `audioClient.settings.language = "en"` ili kuhakikisha ubadilishaji sahihi wa Kiingereza.
-
-#### Kuendesha
-
-```bash
-# Andika tena hali ya bidhaa ya Zava
-node foundry-local-whisper.mjs ../samples/audio/zava-customer-inquiry.wav
-
-# Au jaribu zingine:
-node foundry-local-whisper.mjs ../samples/audio/zava-support-call.wav
-node foundry-local-whisper.mjs ../samples/audio/zava-project-planning.wav
-```
-
-#### Muhimu wa JavaScript
-
-| Njia | Kusudi |
-|--------|---------|
-| `FoundryLocalManager.create({ appName })` | Unda usimamizi singleton |
-| `await catalog.getModel(alias)` | Pata modeli kutoka katalogi |
-| `model.download()` / `model.load()` | Pakua na pakuia modeli ya Whisper |
-| `model.createAudioClient()` | Unda mteja wa sauti kwa ubadilishaji |
-| `audioClient.settings.language = "en"` | Weka lugha ya ubadilishaji (inahitajika kwa matokeo sahihi) |
-| `audioClient.transcribe(path)` | Badilisha faili la sauti, hurudisha `{ text, duration }` |
-
-</details>
-
-<details>
-<summary><h3>Njia ya C#</h3></summary>
-
-#### Usanidi
-
-```bash
-mkdir whisper-demo
-cd whisper-demo
-dotnet new console --framework net9.0
-dotnet add package Microsoft.AI.Foundry.Local
-```
-
-> **Kumbuka:** Njia ya C# hutumia kifurushi `Microsoft.AI.Foundry.Local` kinachotoa `AudioClient` iliyojengwa ndani kupitia `model.GetAudioClientAsync()`. Hii inashughulikia mtiririko mzima wa uandishi ndani ya mchakato — haina hitaji la usanidi tofauti wa ONNX Runtime.
-
-#### Msimbo wa Ubadilishaji
-
-Badilisha yaliyomo ya `Program.cs`:
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// --- Configuration ---
-var modelAlias = "whisper-medium";
-var audioFile = args.Length > 0 ? args[0] : "sample.wav";
-
-if (!File.Exists(audioFile))
-{
-    Console.WriteLine($"Audio file not found: {audioFile}");
-    Console.WriteLine("Usage: dotnet run <path-to-audio-file>");
-    return;
-}
-
-// --- Step 1: Initialize Foundry Local ---
-Console.WriteLine("Initializing Foundry Local...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "WhisperDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// --- Step 2: Load the Whisper model ---
-Console.WriteLine($"Loading model: {modelAlias}...");
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(modelAlias, default);
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading model...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load model into memory
-Console.WriteLine("Loading model into memory...");
-await model.LoadAsync(default);
-
-// --- Step 3: Transcribe audio ---
-Console.WriteLine($"Transcribing: {audioFile}");
-
-var audioClient = await model.GetAudioClientAsync();
-audioClient.Settings.Language = "en";
-
-var result = await audioClient.TranscribeAudioAsync(audioFile);
-
-Console.WriteLine("\n--- Transcription ---");
-Console.WriteLine(result.Text);
-Console.WriteLine("---------------------");
-```
-
-#### Kuendesha
-
-```bash
-# Andika hali ya bidhaa ya Zava
-dotnet run -- ..\samples\audio\zava-customer-inquiry.wav
-
-# Au jaribu zingine:
-dotnet run -- ..\samples\audio\zava-product-review.wav
-dotnet run -- ..\samples\audio\zava-workshop-setup.wav
-```
-
-#### Muhimu wa C#
-
-| Njia | Kusudi |
-|--------|---------|
-| `FoundryLocalManager.CreateAsync(config)` | Anzisha Foundry Local na usanidi |
-| `catalog.GetModelAsync(alias)` | Pata modeli kutoka katalogi |
-| `model.DownloadAsync()` | Pakua modeli ya Whisper |
-| `model.GetAudioClientAsync()` | Pata AudioClient (si ChatClient!) |
-| `audioClient.Settings.Language = "en"` | Weka lugha ya ubadilishaji (inahitajika kwa matokeo sahihi) |
-| `audioClient.TranscribeAudioAsync(path)` | Badilisha faili la sauti |
-| `result.Text` | Maandishi yaliyorejeshwa |
-
-
-> **C# vs Python/JS:** SDK ya C# hutoa `AudioClient` iliyojengwa ndani kwa uandishi wa maneno kwa kutumia mchakato mmoja kupitia `model.GetAudioClientAsync()`, kama vile SDK ya JavaScript. Python hutumia ONNX Runtime moja kwa moja kwa ajili ya kutabiri dhidi ya mifano ya enkoda/dekoda iliyohifadhiwa.
-
-</details>
-
----
-
-### Zozo la 4 - Kamilisha Kuuandika Sampuli Zote za Zava kwa Kundi
-
-Sasa ukiwa na app ya kuuandika maneno inayofanya kazi, andika maneno ya faili zote tano za sampuli za Zava na linganisha matokeo.
-
-<details>
-<summary><h3>Njia ya Python</h3></summary>
-
-Sampuli kamili `python/foundry-local-whisper.py` tayari inaunga mkono kuuandika kwa kundi. Inapotekelezwa bila hoja, inaandika maneno yote ya faili za `zava-*.wav` katika `samples/audio/`:
-
-```bash
-cd python
-python foundry-local-whisper.py
-```
-
-Sampuli hutumia `FoundryLocalManager(alias)` kuanzisha, kisha inatekeleza vikao vya enkoda na dekoda vya ONNX kwa kila faili.
-
-</details>
-
-<details>
-<summary><h3>Njia ya JavaScript</h3></summary>
-
-Sampuli kamili `javascript/foundry-local-whisper.mjs` tayari inaunga mkono kuuandika kwa kundi. Inapotekelezwa bila hoja, inaandika maneno yote ya faili za `zava-*.wav` katika `samples/audio/`:
-
-```bash
-cd javascript
-node foundry-local-whisper.mjs
-```
-
-Sampuli hutumia `FoundryLocalManager.create()` na `catalog.getModel(alias)` kuanzisha SDK, kisha hutumia `AudioClient` (ikiwa na `settings.language = "en"`) kuandika maneno ya kila faili.
-
-</details>
-
-<details>
-<summary><h3>Njia ya C#</h3></summary>
-
-Sampuli kamili `csharp/WhisperTranscription.cs` tayari inaunga mkono kuuandika kwa kundi. Inapotekelezwa bila hoja ya faili maalum, inaandika maneno yote ya faili za `zava-*.wav` katika `samples/audio/`:
-
-```bash
-cd csharp
-dotnet run whisper
-```
-
-Sampuli hutumia `FoundryLocalManager.CreateAsync()` na SDK ya `AudioClient` (ikiwa na `Settings.Language = "en"`) kwa uandishi wa maneno kwa mchakato mmoja.
-
-</details>
-
-**Jambo la kuangalia:** Linganisha matokeo ya kuuandika maneno dhidi ya maandishi ya asili yaliyo ndani ya `samples/audio/generate_samples.py`. Je, Whisper inafikia usahihi gani katika kupata majina ya bidhaa kama "Zava ProGrip" na istilahi za kiufundi kama "brushless motor" au "composite decking"?
-
----
-
-### Zozo la 5 - Elewa Mifumo Muhimu ya Msimbo
-
-Soma jinsi uandishi wa maneno wa Whisper unavyotofautiana na mazungumzo katika lugha tatu:
-
-<details>
-<summary><b>Python - Tofauti Muhimu Kutoka Mazungumzo</b></summary>
+Kipindi kinamiliki operesheni ya unukuzi. Kidhibiti cha muktadha cha `audio_chunks()` hutoa njia asilia kwa faili fupi au njia za vipande vya muda kwa faili ndefu; vidhibiti vya muktadha vya ombi na jibu hutoa rasilimali zake baada ya matumizi:
 
 ```python
-# Ukomeshaji wa mazungumzo (Sehemu 2-6):
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-stream = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "Hello"}],
-    stream=True,
-)
-
-# Uandika sauti (Sehemu hii):
-# Inatumia ONNX Runtime moja kwa moja badala ya mteja wa OpenAI
-encoder = ort.InferenceSession(encoder_path, providers=["CPUExecutionProvider"])
-decoder = ort.InferenceSession(decoder_path, providers=["CPUExecutionProvider"])
-
-audio, _ = librosa.load("audio.wav", sr=16000)
-features = feature_extractor(audio, sampling_rate=16000, return_tensors="np")
-enc_out = encoder.run(None, {"audio_features": features.input_features})
-# ... mzunguko wa kisahihishaji cha kiotomatiki ...
-print(tokenizer.decode(generated_tokens))
+with AudioSession(model) as session:
+    session.set_options(RequestOptions(additional_options={"language": "en"}))
+    parts = []
+    with audio_chunks(audio_path) as chunks:
+        for chunk in chunks:
+            with (
+                Request().add_item(AudioItem.from_uri(os.path.abspath(chunk))) as request,
+                session.process_request(request) as response,
+            ):
+                parts.append(transcription_text(response))
+    text = " ".join(part.strip() for part in parts if part.strip())
+print(text)
 ```
 
-**Ufafanuzi muhimu:** Mifano ya mazungumzo hutumia API inayolingana na OpenAI kupitia `manager.endpoint`. Whisper hutumia SDK kupata faili zilizohifadhiwa za mfano wa ONNX, kisha hufanya utabiri moja kwa moja kwa ONNX Runtime.
+Chaguo za kipindi huomba unukuzi wa Kiingereza. Kisaidizi husoma fremu za WAV kwa kutumia `wave` na husafisha saraka yake ya muda muktadha unapofungwa, hata kunapotokea hitilafu. Kisaidizi cha mfano `transcription_text()` huunganisha maandishi kutoka kwa `SpeechResultItem` na `TextItem` majibu, pamoja na `TextItem` sehemu ndani ya `MessageItem`. Hutoa hitilafu ikiwa hakuna vipengee vya maandishi ya unukuzi vilivyorudishwa.
 
-</details>
+### Linganisha kipindi cha JavaScript
 
-<details>
-<summary><b>JavaScript - Tofauti Muhimu Kutoka Mazungumzo</b></summary>
+Mfano wa JavaScript pia hutumia kipindi asilia. Dondoo hili linadhania kuwa `AudioSession`, `Request`na `Item` zimeingizwa na modeli tayari imepakiwa:
 
 ```javascript
-// Ufafanuzi wa mazungumzo (Sehemu 2-6):
-const client = new OpenAI({ baseURL: manager.urls[0] + "/v1", apiKey: "foundry-local" });
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "Hello" }],
-  stream: true,
-});
-
-// Uandishi wa sauti (Sehemu hii):
-// Inatumia AudioClient iliyo ndani ya SDK
-const audioClient = model.createAudioClient();
-audioClient.settings.language = "en"; // Daima weka lugha kwa matokeo bora
-const result = await audioClient.transcribe("audio.wav");
-console.log(result.text);
+const session = new AudioSession(model);
+try {
+  const request = new Request()
+    .addItem(Item.audioFromUri(audioPath))
+    .setOptions({ additionalOptions: { language: "en" } });
+  const response = await session.processRequest(request);
+  const result = response.output.find(item => item.type === "speechResult");
+  if (!result) throw new Error("Audio session returned no transcription.");
+  console.log(result.text);
+} finally {
+  session.dispose();
+}
 ```
 
-**Ufafanuzi muhimu:** Mifano ya mazungumzo hutumia API inayolingana na OpenAI kupitia `manager.urls[0] + "/v1"`. Uandishi wa maneno wa Whisper hutumia `AudioClient` ya SDK, inayopatikana kutoka kwa `model.createAudioClient()`. Weka `settings.language` ili kuepuka matokeo yasiyoeleweka kutoka kwa kugundua kiotomatiki.
+huelekeza `audioPath` kwenye faili fupi ya WAV asilia au mojawapo ya vipande vya muda kwa rekodi ndefu. Mfano kamili huunda kipindi kimoja na kukitumia tena kwa kila faili au kipande.
 
-</details>
+### Linganisha kipindi cha C# kipindi
 
-<details>
-<summary><b>C# - Tofauti Muhimu Kutoka Mazungumzo</b></summary>
-
-Njia ya C# hutumia `AudioClient` iliyojengwa ndani ya SDK kwa uandishi wa maneno kwa mchakato mmoja:
-
-**Uanzishaji wa Mfano:**
+Mfano wa C# pia hutumia kipindi asilia, lakini huomba matokeo ya utiririshaji. Kisaidizi chake hukusanya kila sehemu kwenye nakala ya maandishi badala ya kuchapisha sehemu zinapowasili. Dondoo hili linadhania kuwa kipindi tayari kimeundwa na utiririshaji umewashwa:
 
 ```csharp
-// 1. Create the manager with configuration
-await FoundryLocalManager.CreateAsync(
-    new Configuration
+using var request = new Request();
+request.AddItem(new AudioItem(audioPath));
+await using var response = audioSession.ProcessStreamingRequestAsync(request);
+var transcript = new System.Text.StringBuilder();
+await foreach (var item in response)
+{
+    using (item)
     {
-        AppName = "WhisperDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// 2. Get model from catalog, download, and load
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("whisper-medium", default);
-await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
+        if (item is SpeechSegmentItem segment)
+            transcript.Append(segment.Text);
+    }
+}
+using var finalResponse = await response.FinalResponse;
 ```
 
-**Uandishi wa maneno:**
+Kisaidizi kamili hurejesha `transcript.ToString()`. Kufunga vipengee vya majibu, jibu la mwisho na kipindi hutoa rasilimali zake.
 
-```csharp
-// Get the audio client (not a chat client!)
-var audioClient = await model.GetAudioClientAsync();
-audioClient.Settings.Language = "en"; // Always set language for best results
+---
 
-// Transcribe - returns an object with a .Text property
-var response = await audioClient.TranscribeAudioAsync(filePath);
-Console.WriteLine(response.Text);
+## Zoezi la 4 - Linganisha Rekodi Fupi na Ndefu
+
+Kwanza linganisha nakala fupi ya maandishi na maandishi katika jenereta. Zingatia hasa majina ya bidhaa, nambari na istilahi za kiufundi. Matokeo ya modeli yanaweza kutofautiana, kwa hivyo nakala ya maandishi inayosikika kuwa ya kuaminika si lazima iwe sahihi.
+
+Katika jaribio la Windows x64 kwa JavaScript SDK 2.5.0, rekodi fupi ilitoa maandishi lakini ilitambua vibaya majina ya bidhaa; muda wa sauti haukurudishwa. Muda uliochapishwa na mfano ni muda wa uchakataji, si muda wa rekodi.
+
+Kisha jaribu rekodi ndefu zaidi na uangalie tofauti za utekelezaji:
+
+| Mkondo | Mbinu ya kushughulikia sauti ndefu katika hazina |
+|-------|---------------------------------------|
+| Python | Hutumia `wave` kusoma fremu za PCM WAV, huandika vipande vya muda kwa faili ndefu zaidi ya sekunde 30 na kuunganisha nakala zake za maandishi. |
+| JavaScript | Hupata vipande vya umbizo na data katika PCM WAV, huandika vipande vya muda kwa faili ndefu zaidi ya sekunde 30 na kuunganisha nakala zake za maandishi. |
+| C# | Hupata vipande vya umbizo na data katika PCM WAV na hutumia vipande vya muda vya sekunde 30 kabla ya kuunganisha matokeo. |
+
+> **Muhimu:** Kugawa katika vipande hakuhakikishi nakala kamili ya maandishi. Katika jaribio la Windows x64, mifano ya Python na JavaScript `whisper-medium` ilifika mwisho wa rekodi ndefu lakini ikaacha sehemu kubwa za katikati. Ulinganisho wa sekunde 15 ulipata sehemu kubwa zaidi za rekodi hiyo lakini ukakosa maneno mengi zaidi katika rekodi nyingine mbili. Kagua nakala yote ya maandishi kwa kuilinganisha na chanzo, si mwanzo na mwisho pekee. Matokeo yanaweza kutofautiana kulingana na modeli na kifaa.
+
+Vigawaji vya vipande vya JavaScript na C# vinaunga mkono faili za PCM WAV zisizobanwa zenye sampuli za biti 8, 16, 24 au 32; hukataa umbizo mbovu au lisiloungwa mkono. Mifano hii ya hazina haithibitishi kuwa sauti iliyobanwa, MP3 na M4A zinaungwa mkono. Mifano yote mitatu husafisha faili za vipande vya muda baada ya uchakataji, hata unukuzi unaposhindwa. Tumia rekodi ambazo umeidhinishwa kuzichakata pekee.
+
+### Jaribu mifano ya kundi
+
+Baada ya faili fupi kufanya kazi, endesha mfano uliouchagua **bila hoja ya faili** kutoka kwenye mzizi wa hazina. Hugundua kila faili ya `zava-*.wav` , ikijumuisha mwongozo mrefu zaidi ikiwa upo:
+
+```bash
+# Choose one track:
+python python/foundry-local-whisper.py
+node javascript/foundry-local-whisper.mjs
+dotnet run --project csharp -- whisper
 ```
 
-**Ufafanuzi muhimu:** C# hutumia `FoundryLocalManager.CreateAsync()` na hupata `AudioClient` moja kwa moja — hakuna hitaji la kuanzisha ONNX Runtime. Weka `Settings.Language` ili kuepuka matokeo yasiyoeleweka kutokana na kugundua kiotomatiki.
+Katika PowerShell, tumia `python python\foundry-local-whisper.py` au `node javascript\foundry-local-whisper.mjs`; amri ya C# ni ileile. Amri hizi zinaweza kuchukua muda mrefu sana: endesha mkondo unaotaka kuchunguza pekee.
 
-</details>
+### Linganisha na ulichosikia
 
-> **Muhtasari:** Python hutumia Foundry Local SDK kwa usimamizi wa mifano na ONNX Runtime kwa utabiri wa moja kwa moja dhidi ya mifano ya enkoda/dekoda. JavaScript na C# zote hutumia `AudioClient` iliyojengwa ndani ya SDK kwa uandishi wa maneno wa haraka — tengeneza kliento, weka lugha, kisha itaje `transcribe()` / `TranscribeAudioAsync()`. Daima weka sifa ya lugha kwenye AudioClient kwa matokeo sahihi.
+1. Chagua sampuli fupi na utafute `text` yake katika `samples/audio/generate_samples.py`. Soma maandishi asilia huku ukisikiliza rekodi.
+2. Linganisha nakala na maandishi hayo. Angalia jina moja la bidhaa, nambari au istilahi ya kiufundi ambayo modeli ilitambua kwa usahihi na moja ambayo haikutambua. Ikiwa hakuna makosa, jaribu rekodi tofauti.
+3. Ikiwa umesanidi wimbo wa lugha nyingine, endesha **WAV hiyo hiyo** ukiitumia na ulinganishe sehemu zilizoachwa na maneno yaliyotumika. Tofauti zinaweza kutokana na njia ya ombi au toleo la modeli; huu ni zoezi la uchunguzi, si jaribio la usawa.
+4. Kwa hiari, andika sauti `zava-full-project-walkthrough.wav` waziwazi. Angalia ujumbe wa vipande katika wimbo uliochagua, kisha linganisha mwanzo, mpaka unaoonekana na mwisho na rekodi asili. Simama na uchunguze ikiwa uchakataji utashindwa; matokeo yaliyofanikiwa hayathibitishi kuwa sauti yote imeshughulikiwa.
 
----
+> **Dokezo:** Kipande ni sehemu fupi ya rekodi. Sampuli zote tatu hugawa sauti ndefu katika vipindi visivyobadilika vya sekunde 30, si kwenye mipaka ya sentensi, kwa hiyo maneno au muktadha karibu na mgawanyo unaweza kupotea au kubadilika.
 
-### Zozo la 6 - Jaribu
+### Maswali ya kuzingatia
 
-Jaribu mabadiliko haya ili kuimarisha uelewa wako:
-
-1. **Jaribu faili tofauti za sauti** - jisikie huru kurekodi ukizungumza kwa kutumia Windows Voice Recorder, hifadhi kama WAV, kisha andika maneno
-
-2. **Linganishwa mifano tofauti** - kama una GPU ya NVIDIA, jaribu toleo la CUDA:
-   ```bash
-   foundry model download whisper-medium --device GPU
-   ```
-   Linganisha kasi ya kuuandika maneno dhidi ya toleo la CPU.
-
-3. **Ongeza muundo wa matokeo** - jibu la JSON linaweza kujumuisha:
-   ```json
-   {
-     "text": "Welcome to Zava Home Improvement. I'd like to learn more about the ProGrip Cordless Drill.",
-     "language": "en",
-     "duration": 10.5
-   }
-   ```
-
-4. **Jenga REST API** - jifunge msimbo wako wa kuuandika maneno katika seva ya wavuti:
-
-   | Lugha | Fremu | Mfano |
-   |--------|-----------|--------|
-   | Python | FastAPI | `@app.post("/v1/audio/transcriptions")` kwa `UploadFile` |
-   | JavaScript | Express.js | `app.post("/v1/audio/transcriptions")` kwa `multer` |
-   | C# | ASP.NET Minimal API | `app.MapPost("/v1/audio/transcriptions")` kwa `IFormFile` |
-
-5. **Mazungumzo ya mizunguko mingi na kuuandika maneno** - changanya Whisper na wakala wa mazungumzo kutoka Sehemu ya 4: andika maneno ya sauti kwanza, kisha pitisha maandishi kwa wakala kwa uchambuzi au muhtasari.
+1. Ni maneno gani ambayo modeli ilisikia vibaya, na unaweza kuyathibitishaje?
+2. Ni taarifa gani inayoweza kupotea sentensi inapovuka mpaka wa kipande?
+3. Kwa nini nakala inaweza kuhitaji kukaguliwa na mtu kabla ya kushirikiwa?
 
 ---
 
-## Marejeleo ya SDK Audio API
+## Zoezi la 5 - Jaribu na Utatue Matatizo
 
-> **JavaScript AudioClient:**
-> - `model.createAudioClient()` — hutoa mfano wa `AudioClient`
-> - `audioClient.settings.language` — weka lugha ya kuuandika maneno (mfano `"en"`)
-> - `audioClient.settings.temperature` — simamia mkanganyiko (hiari)
-> - `audioClient.transcribe(filePath)` — andika faili, hurudisha `{ text, duration }`
-> - `audioClient.transcribeStreaming(filePath, callback)` — ongoza uandishi mfululizo wa vipande kupitia callback
->
-> **C# AudioClient:**
-> - `await model.GetAudioClientAsync()` — hutoa mfano wa `OpenAIAudioClient`
-> - `audioClient.Settings.Language` — weka lugha ya kuuandika maneno (mfano `"en"`)
-> - `audioClient.Settings.Temperature` — simamia mkanganyiko (hiari)
-> - `await audioClient.TranscribeAudioAsync(filePath)` — andika faili, hurudisha kitu chenye `.Text`
-> - `audioClient.TranscribeAudioStreamingAsync(filePath)` — hurudisha `IAsyncEnumerable` ya vipande vya uandishi
+Jaribu kufanya mabadiliko madogo kwenye ingizo lako na uangalie matokeo. Chumba tulivu, usemi ulio wazi na rekodi fupi hurahisisha kubaini ikiwa mchakato unafanya kazi.
 
-> **Vidokezo:** Daima weka sifa ya lugha kabla ya kuandika maneno. Bila hiyo, mfano wa Whisper hujaribu kugundua lugha kiotomatiki, jambo ambalo linaweza kusababisha matokeo yasiyoeleweka (alama moja badala ya maandishi).
+1. **Rekodi sentensi fupi:** Hifadhi PCM WAV ukitumia zana yako ya kawaida ya kurekodi, kagua sifa zake kama katika Zoezi la 1, kisha peleka njia yake kwa sampuli moja. Linganisha nakala na sentensi yako.
+2. **Badilisha mada:** Jaribu sampuli tofauti ya Zava au rekodi yako mwenyewe ambayo umeidhinishwa kutumia. Hakikisha majina na nambari zinatambuliwa kwa uhakika.
+3. **Tumia maandishi katika kazi ya gumzo:** Baada ya kukagua nakala na kurekebisha makosa, bandika sehemu fupi katika sampuli ya gumzo kutoka Sehemu ya 3 na uombe muhtasari. Linganisha muhtasari na nakala; muhtasari unaweza kuleta makosa ya ziada.
 
----
+Ikiwa matokeo si yale uliyotarajia, tumia dalili kubaini hatua inayofuata:
 
-## Mlinganisho: Mifano ya Mazungumzo vs. Whisper
-
-| Kipengele | Mifano ya Mazungumzo (Sehemu 3-7) | Whisper - Python | Whisper - JS / C# |
-|-----------|-----------------------------------|-----------------|-------------------|
-| **Aina ya kazi** | `chat` | `automatic-speech-recognition` | `automatic-speech-recognition` |
-| **Ingizo** | Ujumbe wa maandishi (JSON) | Faili za sauti (WAV/MP3/M4A) | Faili za sauti (WAV/MP3/M4A) |
-| **Matokeo** | Maandishi yaliyotengenezwa (mfululizo) | Maandishi yaliyoandikwa (kamilifu) | Maandishi yaliyoandikwa (kamilifu) |
-| **Pakiti SDK** | `openai` + `foundry-local-sdk` | `foundry-local-sdk` + `onnxruntime` | `foundry-local-sdk` (JS) / `Microsoft.AI.Foundry.Local` (C#) |
-| **Njia ya API** | `client.chat.completions.create()` | ONNX Runtime moja kwa moja | `audioClient.transcribe()` (JS) / `audioClient.TranscribeAudioAsync()` (C#) |
-| **Mipangilio ya lugha** | Haipo | Tokeni za hoji ya dekoda | `audioClient.settings.language` (JS) / `audioClient.Settings.Language` (C#) |
-| **Uendeshaji wa mfululizo** | Ndiyo | Hapana | `transcribeStreaming()` (JS) / `TranscribeAudioStreamingAsync()` (C#) |
-| **Faida ya faragha** | Kodi/data hstay ndani ya kifaa | Data ya sauti hstay ndani ya kifaa | Data ya sauti hstay ndani ya kifaa |
+| Dalili | Kitu cha kukagua |
+|---------|---------------|
+| Faili haipatikani au hakuna sampuli | Endesha ukiwa kwenye mzizi wa hifadhi ya msimbo, kagua njia na kiendelezi, au tengeneza sampuli za WAV katika Zoezi la 1. |
+| Upakuaji au upakiaji wa modeli unashindwa | Kagua muunganisho wa intaneti kwa upakuaji wa kwanza, nafasi ya diski inayopatikana, toleo la mazingira ya utekelezaji na usaidizi wa kifaa. Matokeo ya C# pia huripoti hali ya usanidi wa mtoa utekelezaji. |
+| WAV haiwezi kusomwa au kugawanywa vipande | Kagua umbizo na muda wake; hamisha faili kama PCM WAV isiyobanwa kisha ujaribu tena. |
+| Nakala tupu au isiyo sahihi | Jaribu rekodi fupi ya Kiingereza iliyo wazi, kagua mpangilio wa lugha, na ulinganishe na rekodi asili. Python huripoti hitilafu ikiwa jibu lake halina vipengee vya maandishi ya unukuzi. |
+| Matokeo marefu yanaonekana kutokamilika | Linganisha nakala yote na chanzo. Jaribu rekodi fupi zaidi au ugawaji wa mikono katika sehemu fupi, kisha kagua matokeo hayo pia; hakuna hakikisho kwamba sehemu fupi zitakuwa kamili. |
 
 ---
 
-## Muhimu Kuelewa
+## Mambo Muhimu ya Kukumbuka
 
-| Dhana | Ulivyo Jifunza |
-|--------|----------------|
-| **Whisper kifaa** | Uandishi wa sauti kwa maandishi hufanya kazi kabisa ndani ya kifaa, bora kwa kuuandika simu za wateja wa Zava na mapitio ya bidhaa kifaa |
-| **SDK AudioClient** | JavaScript na C# SDK hutoa `AudioClient` iliyojengwa ndani inayoshughulikia mchakato mzima wa kuuandika maneno kwa wito mmoja |
-| **Mipangilio ya lugha** | Daima weka lugha ya AudioClient (mfano `"en"`) — bila hiyo, kugundua kiotomatiki kunaweza kusababisha matokeo yasiyoeleweka |
-| **Python** | Hutumia `foundry-local-sdk` kwa usimamizi wa mifano + `onnxruntime` + `transformers` + `librosa` kwa utabiri wa moja kwa moja wa ONNX |
-| **JavaScript** | Hutumia `foundry-local-sdk` na `model.createAudioClient()` — weka `settings.language`, kisha itaje `transcribe()` |
-| **C#** | Hutumia `Microsoft.AI.Foundry.Local` na `model.GetAudioClientAsync()` — weka `Settings.Language`, kisha itaje `TranscribeAudioAsync()` |
-| **Msaada wa mfululizo** | SDK za JS na C# pia hutoa `transcribeStreaming()` / `TranscribeAudioStreamingAsync()` kwa matokeo vipande kwa vipande |
-| **Imeboreshwa kwa CPU** | Toleo la CPU (3.05 GB) hufanya kazi kwenye kifaa chochote cha Windows bila GPU |
-| **Faragha kwanza** | Inafaa kuhifadhi ushirikiano na data za wateja wa Zava na bidhaa miliki kwenye kifaa |
+Umehamia kutoka kwa agizo la maandishi hadi ingizo la sauti huku ukidumisha uendeshaji wa ndani. Katalogi bado husaidia kupata na kupakia modeli, lakini unukuzi hutumia API maalum za sauti.
+
+Mifano ya hifadhi ya msimbo hutumia njia tofauti za maombi ya sauti na ushughulikiaji wa faili ndefu. Linganisha matokeo yake badala ya kudhani kuwa usahihi au kiwango cha sauti iliyoshughulikiwa ni sawa.
+
+| Dhana | Jambo la kukumbuka |
+|---------|------------------|
+| Maandalizi ya modeli | Chagua, pakua ikiwa inahitajika, na upakie `whisper-medium`. |
+| Lugha | Sampuli zote tatu huomba Kiingereza. Kagua matokeo kila wakati. |
+| Ushughulikiaji wa sauti | Zote tatu hugawa PCM WAV ndefu katika vipande; Python hutumia `wave`, ilhali JavaScript na C# hutambua fomati ya RIFF na vipande vya data. |
+| Uthibitishaji | Usawa wa unukuzi wa sauti ndefu na usahihi wa unukuzi havijathibitishwa. |
 
 ---
 
 ## Rasilimali
 
-| Rasilimali | Kiungo |
-|-----------|---------|
-| Hati za Foundry Local | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Marejeleo ya SDK ya Foundry Local | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Mfano wa OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
-| Tovuti ya Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
+- [Microsoft Learn: Unukuzi wa faili za sauti kwa kutumia Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-transcribe-audio)
+- [Microsoft Learn: Unganisha na SDK za inference](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [SDK ya Python ya Foundry Local](https://github.com/microsoft/Foundry-Local/tree/main/sdk/python)
+- [OpenAI Whisper](https://github.com/openai/whisper)
 
 ---
 
-## Hatua Ifuatayo
+## Hatua Inayofuata
 
-Endelea kwa [Sehemu 10: Kutumia Mifano Maalum au Hugging Face](part10-custom-models.md) ili kukusanya mifano yako kutoka Hugging Face na kuitekeleza kupitia Foundry Local.
+Endelea hadi [Sehemu ya 10: Kutumia Modeli Maalum au za Hugging Face](part10-custom-models.md) ili kuchunguza jinsi ya kuleta modeli tofauti kwenye Foundry Local.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Tangazo la Kutojibu**:  
-Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Wakati tunajitahidi kwa usahihi, tafadhali fahamu kuwa tafsiri za kitaalamu zinaweza kuwa na makosa au upungufu wa usahihi. Hati ya asili katika lugha yake ya mama inapaswa kuchukuliwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu ya mwanadamu inapendekezwa. Hatuwezi kuwajibika kwa kutoelewana au tafsiri potofu zinazotokana na matumizi ya tafsiri hii.
+**Kionyozo**:
+Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kupata usahihi, tafadhali fahamu kwamba tafsiri za kiotomatiki zinaweza kuwa na makosa au upungufu wa usahihi. Hati ya asili katika lugha yake halisi inapaswa kuchukuliwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu inayofanywa na binadamu inapendekezwa. Hatutojibu kwa kuelewa vibaya au tafsiri potofu zinazotokea kutokana na matumizi ya tafsiri hii.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

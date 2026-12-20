@@ -1,42 +1,41 @@
-# Part 1: Getting Started with Foundry Local
+# Part 1: Make You Start With Foundry Local
 
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-## Wetin be Foundry Local?
+## Wetin Be Foundry Local?
 
-[Foundry Local](https://foundrylocal.ai) make you fit run open-source AI language models **for your computer directly** - no need internet, no cloud money, and your data go always private. E dey:
+[Foundry Local](https://foundrylocal.ai) dey let you run AI models **direct for your computer**, without Azure subscription. Internet connection dey needed to download the first model and execution providers; after setup, inference dey run for your computer. E dey:
 
-- **Download and run models for your own machine** with automatic hardware optimisation (GPU, CPU, or NPU)
-- **Get OpenAI-compatible API** so you fit use SDKs and tools wey you sabi already
-- **No need Azure subscription** or sign-up - just install and start to build
+- **Download and run models for your computer** with automatic hardware optimisation (GPU, CPU, or NPU)
+- **Provide OpenAI-compatible API** so you fit use SDKs and tools wey you sabi
+- **No Azure subscription needed** or sign-up - just install am and start to build
 
-Think am like you get your own private AI wey dey run completely for your own machine.
+Think of am as your own private AI wey dey run completely for your machine.
 
 ## Wetin You Go Learn
 
-By the end of this lab, you go fit:
+By the time you finish this lab, you go fit:
 
-- Install the Foundry Local CLI for your operating system
+- Install Foundry Local CLI for your operating system
 - Understand wetin model aliases be and how dem dey work
 - Download and run your first local AI model
-- Send chat message go local model from the command line
+- Send chat message to local model from command line
 - Understand the difference between local and cloud-hosted AI models
 
 ---
 
-## Prerequisites
+## Wetin You Need Before You Start
 
 ### System Requirements
 
 | Requirement | Minimum | Recommended |
 |-------------|---------|-------------|
-| **RAM** | 8 GB | 16 GB |
-| **Disk Space** | 5 GB (for models) | 10 GB |
-| **CPU** | 4 cores | 8+ cores |
-| **GPU** | Optional | NVIDIA with CUDA 11.8+ |
-| **OS** | Windows 10/11 (x64/ARM), Windows Server 2025, macOS 13+ | - |
+| **RAM** | E dey depend on the model | 8 GB or more for workshop examples |
+| **Disk space** | E dey depend on the model and execution provider | 10 GB free space for workshop downloads |
+| **CPU / GPU / NPU** | Device and execution provider wey dem support | Check the [hardware guidance](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli#execution-providers) for your device |
+| **OS** | Windows, macOS for Apple silicon, or Linux wey dem support | See the [platform information](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported) |
 
-> **Note:** Foundry Local go automatically pick di best model variant wey fit your hardware. If you get NVIDIA GPU, e go use CUDA acceleration. If you get Qualcomm NPU, e go use am. Otherwise e go use optimized CPU variant.
+> **Note:** Alias dey choose one available variant wey fit your hardware. The CPU, GPU, and NPU providers wey dey available depend on your device, drivers, and model.
 
 ### Install Foundry Local CLI
 
@@ -51,9 +50,9 @@ brew tap microsoft/foundrylocal
 brew install foundrylocal
 ```
 
-> **Note:** Foundry Local dey support only Windows and macOS now. Linux no dey supported now.
+**Linux:** See the [Foundry Local releases](https://github.com/microsoft/Foundry-Local/releases) for Linux packages wey dey available and platform requirements.
 
-Verify the installation:
+Check say the installation don work:
 ```bash
 foundry --version
 ```
@@ -62,41 +61,30 @@ foundry --version
 
 ## Lab Exercises
 
-### Exercise 1: Explore Available Models
+### Exercise 1: Explore Models Wey Dey Available
 
-Foundry Local get catalog of pre-optimized open-source models. List dem:
+Foundry Local get catalogue of open-source models wey dem don optimise before. List dem:
 
 ```bash
 foundry model list
 ```
 
-You go see models like:
-- `phi-3.5-mini` - Microsoft 3.8B parameter model (fast, good quality)
-- `phi-4-mini` - Newer, better Phi model
-- `phi-4-mini-reasoning` - Phi model wey get chain-of-thought reasoning (`<think>` tags)
-- `phi-4` - Microsoft largest Phi model (10.4 GB)
-- `qwen2.5-0.5b` - Small and fast (good for low-resource devices)
-- `qwen2.5-7b` - Strong general-purpose model wey fit call tools
-- `qwen2.5-coder-7b` - Optimised for code generation
-- `deepseek-r1-7b` - Strong reasoning model
-- `gpt-oss-20b` - Large open-source model (MIT licence, 12.5 GB)
-- `whisper-base` - Speech-to-text transcription (383 MB)
-- `whisper-large-v3-turbo` - High accuracy transcription (9 GB)
+The catalogue get chat models like `phi-3.5-mini`, `phi-4-mini`, `qwen2.5-0.5b` and `qwen3-0.6b`, and speech models like `whisper-base` and `whisper-large-v3-turbo`. Availability, download size, and features wey dem support dey differ by model variant. Use `foundry model info <alias>` and `foundry model list --variants` to check the catalogue wey dey now.
 
-> **Wetin be model alias?** Aliases like `phi-3.5-mini` na short form. When you use alias, Foundry Local go automatically download di best variant wey fit your hardware (CUDA for NVIDIA GPUs, CPU-optimized otherwise). You no need to stress yourself to choose the right variant.
+> **Wetin be model alias?** Alias like `phi-3.5-mini` na short model name. Foundry Local dey choose variant wey dey available for your hardware; specify variant ID if you need one particular device.
 
 ### Exercise 2: Run Your First Model
 
-Download and start to chat with model interactively:
+Download model and start to chat with am interactively:
 
 ```bash
-foundry model run phi-3.5-mini
+foundry run phi-3.5-mini
 ```
 
-For di first time wey you run am, Foundry Local go:
+The first time wey you run this, Foundry Local go:
 1. Detect your hardware
-2. Download the optimal model variant (this fit take few minutes)
-3. Load the model into memory
+2. Download the model variant wey dey best (this fit take some minutes)
+3. Load the model enter memory
 4. Start interactive chat session
 
 Try ask am some questions:
@@ -106,17 +94,17 @@ You: Can you explain it as if I were 10 years old?
 You: Write a haiku about mathematics
 ```
 
-Type `exit` or press `Ctrl+C` to stop.
+Type `exit` or press `Ctrl+C` to quit.
 
-### Exercise 3: Pre-download a Model
+### Exercise 3: Download Model Beforehand
 
-If you want download model without to start chat:
+If you wan download model without starting chat:
 
 ```bash
 foundry model download phi-3.5-mini
 ```
 
-Check which models dem don already download for your machine:
+Check which models don already download for your machine:
 
 ```bash
 foundry cache list
@@ -124,29 +112,36 @@ foundry cache list
 
 ### Exercise 4: Understand the Architecture
 
-Foundry Local dey run as **local HTTP service** wey get OpenAI-compatible REST API. This mean say:
+SDK fit run inference inside your application, or e fit expose optional **local HTTP service** wey get OpenAI-compatible REST API. For the service-based examples for this workshop:
 
-1. The service go start for **dynamic port** (different port every time)
-2. You go use SDK to find di real endpoint URL
-3. You fit use **any** OpenAI-compatible client library to talk to am
+1. Start the local service when your client need HTTP access.
+2. Find the endpoint instead of just assuming say e get one port. Use `foundry server status` for the CLI service, or the SDK endpoint information for service wey SDK manage.
+3. Use client library wey dey compatible to send requests go that endpoint.
 
 ![Foundry Local Architecture](../../../translated_images/pcm/part1-architecture.f6887b84d23f9e1d.webp)
 
-> **Important:** Foundry Local dey assign **dynamic port** each time e start. No ever hardcode port number like `localhost:5272`. Always use SDK to find the current URL (e.g. `manager.endpoint` for Python or `manager.urls[0]` for JavaScript).
+> **Important:** Local service fit use dynamic port or port wey dem configure. Check the endpoint wey e dey use now before you send requests; no assume say example port go match your machine.
 
 ---
 
-## Key Takeaways
+## Important Things to Remember
 
-| Concept | Wetin You Learn |
-|---------|-----------------|
-| On-device AI | Foundry Local dey run models full for your device without cloud, API keys, or costs |
-| Model aliases | Aliases like `phi-3.5-mini` go automatically select best variant for your hardware |
-| Dynamic ports | Service dey run on dynamic port; always use SDK to find endpoint |
-| CLI and SDK | You fit interact with models via CLI (`foundry model run`) or programmatically via SDK |
+| Concept | Wetin You Don Learn |
+|---------|------------------|
+| On-device AI | Inference dey run for your device; you need internet to download the first model and providers |
+| Model aliases | Aliases like `phi-3.5-mini` dey automatically choose the variant wey best for your hardware |
+| Service ports | Check service endpoint instead of assuming say e get one port |
+| CLI and SDK | Use CLI (`foundry run`) or SDK; the SDK HTTP service na optional |
 
 ---
 
-## Next Steps
+## Wetin to Do Next
 
-Continue to [Part 2: Foundry Local SDK Deep Dive](part2-foundry-local-sdk.md) to sabi the SDK API for managing models, services, and caching programmatically.
+Continue go [Part 2: Deep Dive Into Foundry Local SDK](part2-foundry-local-sdk.md) to sabi the SDK API well for managing models, services, and caching with code.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Disclaimer**:
+Dis document don translate wit AI translation service [Co-op Translator](https://github.com/Azure/co-op-translator). Even tho we dey try make am correct, abeg make you know say automated translation fit get errors or mistakes. Di original document for dia own language na im be di correct source. For important info, make person wey sabi human translation do am. We no go responsible for any misunderstanding or wrong understanding wey fit happen because of dis translation.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

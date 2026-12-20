@@ -1,44 +1,43 @@
-# Part 1: Getting Started with Foundry Local
+# 第 1 部分：開始使用 Foundry Local
 
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-## What is Foundry Local?
+## 甚麼是 Foundry Local？
 
-[Foundry Local](https://foundrylocal.ai) 讓你可以 <strong>直接在你的電腦上</strong> 運行開源的 AI 語言模型 — 無需網路、無需雲端費用，並且完全保障資料私隱。它：
+[Foundry Local](https://foundrylocal.ai) 讓您執行 AI 模型 <strong>直接在您的電腦上</strong>, 無需 Azure 訂閱。首次下載模型和執行提供者時需要網際網絡連線；設定完成後，推論會在本機執行。它可以：
 
-- <strong>下載並本地運行模型</strong>，自動根據硬件優化（GPU、CPU 或 NPU）
-- **提供與 OpenAI 相容的 API**，讓你使用熟悉的 SDK 和工具
-- **無需 Azure 訂閱** 或註冊 — 只需安裝即可開始建立
+- <strong>在本機下載及執行模型</strong> 並自動進行硬件最佳化 (GPU、CPU 或 NPU)
+- **提供與 OpenAI 相容的 API** 讓您使用熟悉的 SDK 和工具
+- **無需 Azure 訂閱** 亦無需註冊——只需安裝並開始開發
 
-可以把它視為在你機器上完全運行的私人 AI。
+您可以把它想像成專屬於您的私人 AI，完全在您的電腦上執行。
 
-## Learning Objectives
+## 學習目標
 
-完成本實驗後，你將可以：
+完成本實驗後，您將能夠：
 
-- 在你的作業系統上安裝 Foundry Local CLI
-- 了解什麼是模型別名及其運作方式
-- 下載並運行你的第一個本地 AI 模型
-- 從命令列向本地模型發送聊天訊息
-- 理解本地 AI 模型與雲端托管模型的差異
+- 在您的作業系統上安裝 Foundry Local CLI
+- 了解模型別名是甚麼以及其運作方式
+- 下載並執行您的第一個本機 AI 模型
+- 從命令列向本機模型傳送聊天訊息
+- 了解本機 AI 模型與雲端託管 AI 模型的分別
 
 ---
 
-## Prerequisites
+## 先決條件
 
-### System Requirements
+### 系統需求
 
-| Requirement | Minimum | Recommended |
+| 需求 | 最低配置 | 建議配置 |
 |-------------|---------|-------------|
-| **RAM** | 8 GB | 16 GB |
-| **Disk Space** | 5 GB (for models) | 10 GB |
-| **CPU** | 4 cores | 8+ cores |
-| **GPU** | Optional | NVIDIA with CUDA 11.8+ |
-| **OS** | Windows 10/11 (x64/ARM), Windows Server 2025, macOS 13+ | - |
+| **RAM** | 視乎模型而定 | 工作坊範例需要 8 GB 或以上 |
+| <strong>磁碟空間</strong> | 視乎模型及執行提供者而定 | 工作坊下載需要 10 GB 可用空間 |
+| **CPU / GPU / NPU** | 受支援的裝置及執行提供者 | 請查看 [硬件指南](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli#execution-providers) 以了解您的裝置 |
+| <strong>作業系統</strong> | Windows、Apple silicon 上的 macOS，或受支援的 Linux | 請參閱 [平台資訊](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported) |
 
-> **Note:** Foundry Local 會自動選擇最適合你的硬件的模型版本。如果你有 NVIDIA GPU，會使用 CUDA 加速；如果有 Qualcomm NPU，則會使用它。否則會回落使用經過優化的 CPU 版本。
+> **注意:** 別名會為您的硬件選取可用的變體。可用的 CPU、GPU 和 NPU 提供者視乎您的裝置、驅動程式及模型而定。
 
-### Install Foundry Local CLI
+### 安裝 Foundry Local CLI
 
 **Windows** (PowerShell):
 ```powershell
@@ -51,102 +50,98 @@ brew tap microsoft/foundrylocal
 brew install foundrylocal
 ```
 
-> **Note:** Foundry Local 目前僅支援 Windows 和 macOS。不支援 Linux。
+**Linux:** 請參閱 [Foundry Local 版本](https://github.com/microsoft/Foundry-Local/releases) 以查看可用的 Linux 套件及平台需求。
 
-Verify the installation:
+驗證安裝：
 ```bash
 foundry --version
 ```
 
 ---
 
-## Lab Exercises
+## 實驗練習
 
-### Exercise 1: Explore Available Models
+### 練習 1：探索可用模型
 
-Foundry Local 包含一個預先優化的開源模型目錄。列出它們：
+Foundry Local 內含經過預先最佳化的開源模型目錄。列出這些模型：
 
 ```bash
 foundry model list
 ```
 
-你會看到像以下的模型：
-- `phi-3.5-mini` - 微軟的 3.8B 參數模型（快速，品質不錯）
-- `phi-4-mini` - 較新且功能更強的 Phi 模型
-- `phi-4-mini-reasoning` - 具備鏈式思考 (`<think>` 標籤) 的 Phi 模型
-- `phi-4` - 微軟最大的 Phi 模型（10.4 GB）
-- `qwen2.5-0.5b` - 非常小且快速（適合資源受限裝置）
-- `qwen2.5-7b` - 強大的通用模型，支援呼叫工具
-- `qwen2.5-coder-7b` - 優化用於程式碼生成
-- `deepseek-r1-7b` - 強大推理模型
-- `gpt-oss-20b` - 大型開源模型（MIT 許可，12.5 GB）
-- `whisper-base` - 語音轉文字轉錄（383 MB）
-- `whisper-large-v3-turbo` - 高精度轉錄（9 GB）
+目錄包含聊天模型，例如 `phi-3.5-mini`, `phi-4-mini`, `qwen2.5-0.5b` 及 `qwen3-0.6b`，以及語音模型，例如 `whisper-base` 及 `whisper-large-v3-turbo`。不同模型變體的可用性、下載大小及支援功能各有不同。使用 `foundry model info <alias>` 及 `foundry model list --variants` 以檢視目前的目錄。
 
-> **What is a model alias?** 像 `phi-3.5-mini` 這樣的別名是捷徑。使用別名時，Foundry Local 會自動下載對你的硬件最優的版本（NVIDIA GPU 會用 CUDA，加速，否則使用 CPU 優化版）。你無需煩惱選擇哪個版本。
+> **甚麼是模型別名?** 例如 `phi-3.5-mini` 這類別名是簡短的模型名稱。Foundry Local 會為您的硬件選取可用的變體；如需指定裝置，請指定變體 ID。
 
-### Exercise 2: Run Your First Model
+### 練習 2：執行您的第一個模型
 
-下載並開始與模型互動聊天：
+下載模型並以互動方式開始聊天：
 
 ```bash
-foundry model run phi-3.5-mini
+foundry run phi-3.5-mini
 ```
 
-你第一次執行時，Foundry Local 會：
-1. 偵測你的硬件
-2. 下載最佳模型版本（可能需要幾分鐘）
+首次執行時，Foundry Local 會：
+1. 偵測您的硬件
+2. 下載最佳模型變體 (這可能需要數分鐘)
 3. 將模型載入記憶體
-4. 啟動交互式聊天會話
+4. 開始互動式聊天工作階段
 
-試著問它一些問題：
+試著向它提問：
 ```
 You: What is the golden ratio?
 You: Can you explain it as if I were 10 years old?
 You: Write a haiku about mathematics
 ```
 
-輸入 `exit` 或按 `Ctrl+C` 退出。
+輸入 `exit` 或按 `Ctrl+C` 以結束。
 
-### Exercise 3: Pre-download a Model
+### 練習 3：預先下載模型
 
-如果想要下載模型而不啟動聊天：
+如果您想下載模型但不開始聊天：
 
 ```bash
 foundry model download phi-3.5-mini
 ```
 
-查看哪些模型已經下載到你的機器：
+查看哪些模型已下載至您的電腦：
 
 ```bash
 foundry cache list
 ```
 
-### Exercise 4: Understand the Architecture
+### 練習 4：了解架構
 
-Foundry Local 以 **本地 HTTP 服務** 運行，並暴露 OpenAI 相容的 REST API。這表示：
+SDK 可在您的應用程式中執行推論，亦可選擇性地提供 **本機 HTTP 服務** 並使用與 OpenAI 相容的 REST API。對於本工作坊中以服務為基礎的範例：
 
-1. 服務會啟動在 <strong>動態端口</strong>（每次都可能不同）
-2. 你使用 SDK 來發現實際的端點 URL
-3. 你可以用 <strong>任意</strong> OpenAI 相容的用戶端庫與它通訊
+1. 當用戶端需要 HTTP 存取時，啟動本機服務。
+2. 請查明其端點，不要假設連接埠。使用 `foundry server status` CLI 服務，或使用由 SDK 管理的服務所提供的端點資訊。
+3. 使用相容的用戶端程式庫向該端點傳送請求。
 
-![Foundry Local Architecture](../../../translated_images/zh-MO/part1-architecture.f6887b84d23f9e1d.webp)
+![Foundry Local 架構](../../../translated_images/zh-MO/part1-architecture.f6887b84d23f9e1d.webp)
 
-> **Important:** Foundry Local 每次啟動時會分配 <strong>動態端口</strong>。切勿硬編碼像 `localhost:5272` 的端口號。要始終使用 SDK 來發現當前 URL（例如 Python 的 `manager.endpoint` 或 JavaScript 的 `manager.urls[0]`）。
+> **重要:** 本機服務可以使用動態或已設定的連接埠。傳送請求前請查看目前的端點；不要假設範例中的連接埠與您的電腦相同。
 
 ---
 
-## Key Takeaways
+## 重點摘要
 
-| Concept | What You Learned |
+| 概念 | 您學到的內容 |
 |---------|------------------|
-| On-device AI | Foundry Local 完全在你的裝置上運行模型，無需雲端、API 金鑰或費用 |
-| Model aliases | 像 `phi-3.5-mini` 這樣的別名會自動選擇最適硬件的版本 |
-| Dynamic ports | 服務運行在動態端口；始終使用 SDK 來發現端點 |
-| CLI and SDK | 你可以通過 CLI (`foundry model run`) 或 SDK 程式化操作模型 |
+| 裝置端 AI | 推論在您的裝置上執行；首次下載模型及提供者時需要網際網絡連線 |
+| 模型別名 | 例如 `phi-3.5-mini` 這類別名會自動為您的硬件選取最佳變體 |
+| 服務連接埠 | 查看服務端點，而不要假設連接埠 |
+| CLI 和 SDK | 使用 CLI (`foundry run`) 或 SDK；SDK 的 HTTP 服務屬於可選功能 |
 
 ---
 
-## Next Steps
+## 後續步驟
 
-繼續閱讀 [Part 2: Foundry Local SDK Deep Dive](part2-foundry-local-sdk.md)，深入掌握管理模型、服務及快取的 SDK API。
+繼續閱讀 [第 2 部分：深入了解 Foundry Local SDK](part2-foundry-local-sdk.md) 以掌握用於以程式管理模型、服務及快取的 SDK API。
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**免責聲明**：
+本文件使用 AI 翻譯服務 [Co-op Translator](https://github.com/Azure/co-op-translator) 進行翻譯。雖然我們力求準確，但請注意，自動翻譯可能包含錯誤或不準確之處。原始文件的母語版本應被視為權威來源。對於重要資訊，建議尋求專業人工翻譯。我們不對因使用本翻譯而引起的任何誤解或曲解承擔責任。
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,55 +1,55 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Osa 10: Kohandatud või Hugging Face mudelite kasutamine Foundry Localiga
+# 10. osa: kohandatud või Hugging Face’i mudelite kasutamine Foundry Localiga
 
-> **Eesmärk:** Kompileerida Hugging Face mudel optimeeritud ONNX formaati, mida Foundry Local nõuab, seadistada see vestlusemplaadiga, lisada see kohalikku vahemällu ja käivitada selle peal järeldus CLI, REST API ja OpenAI SDK abil.
+> **Eesmärk:** Uurige, kuidas teisendada ühilduv Hugging Face’i mudel ONNX-vormingusse, registreerida see Foundry Localis ning kasutada CLI-d ja OpenAI-ga ühilduvat API-t.
 
 ## Ülevaade
 
-Foundry Local tarnitakse hoolikalt valitud eelkompileeritud mudelite kataloogiga, kuid see nimekiri ei piira sind. Igasugune transformeritel põhinev keelemudel, mis on saadaval [Hugging Face'is](https://huggingface.co/) (või salvestatud lokaalselt PyTorch / Safetensors formaadis), saab kompileerida optimeeritud ONNX mudeliks ja pakkuda Foundry Locali kaudu.
+Foundry Local sisaldab eelkompileeritud mudelite kataloogi, kuid te ei pea piirduma ainult selle loendiga. Mõnda keelemudelit, mis on saadaval teenuses [Hugging Face](https://huggingface.co/) või salvestatud kohapeal PyTorchi / Safetensors-vormingus, saab teisendada ühilduvaks ONNX Runtime GenAI mudeliks. Tugi sõltub mudeli arhitektuurist, teisendustööriistadest ja sihtriistvarast.
 
-Kompileerimistorustik kasutab **ONNX Runtime GenAI Model Builderit**, käsureatööriista, mis kuulub `onnxruntime-genai` paketti. Mudeliehitaja tegeleb raske tööga: allalaadib lähtekaalud, konverteerib need ONNX formaati, rakendab kvantiseerimist (int4, fp16, bf16) ja genereerib konfiguratsioonifailid (sh vestlusemple ja tokenisaatori), mida Foundry Local ootab.
+Allolevates harjutustes tutvume tööriistaga **ONNX Runtime GenAI Model Builder**. Microsoft dokumenteerib ka tööriista [Olive mudelite kompileerimiseks](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) ja soovitab vaadata ajakohaseid mudelipõhiseid retsepte. Teisendamiskäsud ja toetatud arhitektuurid võivad versiooniti muutuda.
 
-Selles laboris kompileerite **Qwen/Qwen3-0.6B** Hugging Face'ist, registreerite selle Foundry Localiga ja vestlete selle mudeliga täielikult oma seadmes.
+Selles töötoas kasutatakse näitena Hugging Face’ist pärit mudelit **Qwen/Qwen3-0.6B** . Näide nõuab mudeli allalaadimist ja seda pole kõigi praeguste model builderi versioonidega uuesti valideeritud. Kui teisendamine ebaõnnestub, vaadake enne jätkamist kehtivat [Foundry Locali kompileerimisjuhendit](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) ja mudeli retsepti.
 
 ---
 
 ## Õpieesmärgid
 
-Selle labori lõpuks oskad:
+Töötoa lõpuks oskate:
 
-- Selgitada, miks on kasulik kompileerida kohandatud mudel ja millal seda võib vaja minna
-- Paigaldada ONNX Runtime GenAI mudeliehitaja
-- Kompileerida Hugging Face mudel optimeeritud ONNX formaati ühe käsuga
-- Mõista peamisi kompileerimisparameetreid (täitmistalitaja, täpsus)
-- Luua `inference_model.json` vestlusemplaadi konfiguratsioonifail
-- Lisada kompileeritud mudel Foundry Locali vahemällu
-- Käivitada järeldus kohandatud mudeli peal kasutades CLI-d, REST API-t ja OpenAI SDK-d
+- selgitada, miks kohandatud mudeli kompileerimine on kasulik ja millal seda vaja võib minna
+- installida ONNX Runtime GenAI model builderi
+- kompileerida Hugging Face’i mudeli ühe käsuga optimeeritud ONNX-vormingusse
+- mõista kompileerimise põhiparameetreid (käituskeskkonna pakkuja, täpsus)
+- luua SDK vahemälu leidmiseks mudeli metaandmed
+- registreerida ühilduv kompileeritud mudel Foundry Locali CLI-ga
+- käivitada kohandatud mudeliga järeldamine CLI, REST API ja OpenAI SDK abil
 
 ---
 
 ## Eeltingimused
 
-| Nõue | Detailid |
+| Nõue | Üksikasjad |
 |-------------|---------|
-| **Foundry Local CLI** | Paigaldatud ja `PATH`-is ([Osa 1](part1-getting-started.md)) |
-| **Python 3.10+** | Nõutav ONNX Runtime GenAI mudeliehitaja jaoks |
-| **pip** | Python pakihaldur |
-| **Kettaruum** | Vähemalt 5 GB vaba lähte- ja kompileeritud mudelifailide jaoks |
-| **Hugging Face konto** | Mõned mudelid nõuavad litsentsi aktsepteerimist enne allalaadimist. Qwen3-0.6B kasutab Apache 2.0 litsentsi ja on vabalt saadaval. |
+| **Foundry Locali CLI** | Installitud ja teie `PATH` ([1. osas](part1-getting-started.md)) |
+| **Python 3.11–3.14** | Töötoa toetatud Pythoni versioonivahemik; model builderil on ka oma versiooninõuded |
+| **pip** | Pythoni paketihaldur |
+| **Kettaruum** | Lähte- ja kompileeritud mudelifailide jaoks vähemalt 5 GB vaba ruumi |
+| **Hugging Face’i konto** | Mõne mudeli allalaadimiseks peate litsentsitingimustega nõustuma. Qwen3-0.6B kasutab Apache 2.0 litsentsi ja on vabalt saadaval. |
 
 ---
 
-## Keskkonna seadistus
+## Keskkonna seadistamine
 
-Mudelite kompileerimiseks on vaja mitut suurt Python paketti (PyTorch, ONNX Runtime GenAI, Transformers). Loo spetsiaalne virtuaalne keskkond, et need ei segaks sinu süsteemi Pythonit ega teisi projekte.
+Mudeli kompileerimiseks on vaja mitut suurt Pythoni paketti (PyTorch, ONNX Runtime GenAI, Transformers). Looge nende jaoks eraldi virtuaalkeskkond, et need ei segaks süsteemi Pythonit ega teisi projekte.
 
 ```bash
-# Hoidla juurest
+# From the repository root
 python -m venv .venv
 ```
 
-Aktiveeri keskkond:
+Aktiveerige keskkond:
 
 **Windows (PowerShell):**
 ```powershell
@@ -61,75 +61,79 @@ Aktiveeri keskkond:
 source .venv/bin/activate
 ```
 
-Uuenda pip'i, et vältida sõltuvuste lahendamise probleeme:
+Sõltuvuste lahendamise probleemide vältimiseks uuendage pip-i:
 
 ```bash
 python -m pip install --upgrade pip
 ```
 
-> **Vihje:** Kui sul on varasematest laboritest juba olemas `.venv`, võid seda uuesti kasutada. Lihtsalt veendu, et see oleks aktiveeritud enne jätkamist.
+> **Nõuanne:** Kui teil on juba varasemast harjutusest pärit `.venv` , saate seda uuesti kasutada. Enne jätkamist veenduge, et see oleks aktiveeritud.
 
 ---
 
-## Kontseptsioon: kompileerimistorustik
+## Mõiste: kompileerimise töövoog
 
-Foundry Local nõuab ONNX formaadis mudeleid koos ONNX Runtime GenAI konfiguratsiooniga. Enamus avatud lähtekoodiga mudeleid Hugging Face'is on PyTorch või Safetensors kaaludena, mistõttu on vajalik konverteerimisetapp.
+Foundry Local vajab ONNX-vormingus mudeleid koos ONNX Runtime GenAI konfiguratsiooniga. Enamik Hugging Face’is leiduvaid avatud lähtekoodiga mudeleid levitatakse PyTorchi või Safetensorsi kaaludena, mistõttu tuleb need teisendada.
 
-![Kohandatud mudeli kompileerimise torustik](../../../images/custom-model-pipeline.svg)
+![Kohandatud mudeli kompileerimise töövoog](../../../images/custom-model-pipeline.svg)
 
-### Mida teeb mudeliehitaja?
+### Mida model builder teeb?
 
-1. **Laeb alla** algse mudeli Hugging Face'ist (või loeb selle lokaalsest kaustast).
-2. **Konverteerib** PyTorch / Safetensors kaalud ONNX formaati.
-3. **Kvantiseerib** mudeli väiksema täpsusega (näiteks int4), et vähendada mälukasutust ja parandada läbilaskevõimet.
-4. **Genereerib** ONNX Runtime GenAI konfiguratsiooni (`genai_config.json`), vestlusemplaadi (`chat_template.jinja`) ja kõik tokenisaatori failid, et Foundry Local saaks mudelit laadida ja pakkuda.
+1. **Laadib alla** lähte mudeli Hugging Face’ist (või loeb selle kohalikult teelt).
+2. **Teisendab** PyTorchi või / Safetensorsi kaalud ONNX-vormingusse.
+3. **Kvantiseerib** mudeli väiksema täpsusega vormingusse (näiteks int4-vormingusse) et vähendada mälukasutust ja suurendada läbilaset.
+4. **Loob** ONNX Runtime GenAI konfiguratsiooni (`genai_config.json`), vestlusmalli (`chat_template.jinja`)ja kõik tokeniseerija failid, et Foundry Local saaks mudeli laadida ja seda päringutele vastamiseks kasutada.
 
-### ONNX Runtime GenAI Model Builder vs Microsoft Olive
+### ONNX Runtime GenAI Model Builder ja Microsoft Olive
 
-Võid kohtuda mainetega **Microsoft Olive'ist** kui alternatiivsest tööriistast mudelite optimeerimiseks. Mõlemad tööriistad suudavad toota ONNX mudeleid, kuid neil on erinevad eesmärgid ja kompromissid:
+Võite kohata viiteid tööriistale **Microsoft Olive** kui alternatiivsele mudeli optimeerimise tööriistale. Mõlemad tööriistad suudavad luua ONNX-mudeleid, kuid neil on erinevad eesmärgid ja kompromissid:
 
 | | **ONNX Runtime GenAI Model Builder** | **Microsoft Olive** |
 |---|---|---|
-| **Pakk** | `onnxruntime-genai` | `olive-ai` |
-| **Peamine eesmärk** | GenAI mudelite konverteerimine ja kvantiseerimine ONNX Runtime GenAI järelduseks | Lõpp-lõpuni mudelite optimeerimise raamistik, toetab palju tagapõhjasid ja riistvarasihtmärke |
-| **Kasutusmugavus** | Ühekordne käsk — üheastmeline konvertimine + kvantiseerimine | Töökäigu-põhine — konfigureeritavad mitmeastmelised torustikud YAML/JSON-ga |
-| **Väljundvorming** | ONNX Runtime GenAI formaat (valmis Foundry Localile) | Generiline ONNX, ONNX Runtime GenAI või muud vormid vastavalt töövoole |
-| **Riistvarasihtmärgid** | CPU, CUDA, DirectML, TensorRT RTX, WebGPU | CPU, CUDA, DirectML, TensorRT, Qualcomm QNN jpt |
-| **Kvantiseerimisvõimalused** | int4, int8, fp16, fp32 | int4 (AWQ, GPTQ, RTN), int8, fp16, pluss graafi optimeerimised, kihipõhine häälestus |
-| **Mudelimaaulatus** | Generatiivsed AI mudelid (LLM-id, SLM-id) | Igasugused ONNX-ist muudetavad mudelid (nägemine, NLP, heli, multimodaalne) |
-| **Parim kasutus** | Kiire ühe mudeli kompileerimine kohalikuks järelduseks | Tootmistorustikud, mis vajavad peenhäälestust optimeerimise üle |
-| **Sõltuvuste sisaldus** | Mõõdukas (PyTorch, Transformers, ONNX Runtime) | Suurem (lisab Olive raamistiku, valikulised täiendused töövoolu järgi) |
-| **Foundry Local integratsioon** | Otsene — väljund sobib kohe | Vajab `--use_ort_genai` lippu ja lisakonfiguratsiooni |
+| **Pakett** | `onnxruntime-genai` | `olive-ai` |
+| **Peamine eesmärk** | Generatiivse tehisintellekti mudelite teisendamine ja kvantiseerimine ONNX Runtime GenAI järeldamiseks | Täielik mudelite optimeerimise raamistik, mis toetab paljusid taustsüsteeme ja riistvarasihtmärke |
+| **Kasutuslihtsus** | Üks käsk – teisendamine ja kvantiseerimine ühe sammuga | Töövoopõhine – seadistatavad mitme läbimisega YAML-konveierid/JSON |
+| **Väljundvorming** | ONNX Runtime GenAI vorming | Üldine ONNX, ONNX Runtime GenAI või muud vormingud olenevalt töövoost |
+| **Riistvarasihtmärgid** | CPU, CUDA, DirectML, TensorRT RTX, WebGPU | CPU, CUDA, DirectML, TensorRT, Qualcomm QNN ja muud |
+| **Kvantiseerimise valikud** | int4, int8, fp16, fp32 | int4 (AWQ, GPTQ, RTN), int8, fp16, lisaks graafi optimeerimine ja kihtide kaupa häälestamine |
+| **Mudelite ulatus** | Generatiivse tehisintellekti mudelid (LLM-id, SLM-id) | Iga ONNX-iks teisendatav mudel (arvutinägemine, NLP, heli, multimodaalsed mudelid) |
+| **Sobib kõige paremini** | Ühe mudeli kiireks kompileerimiseks kohalikuks järeldamiseks | Tootmiskeskkonna töövoogude jaoks, mis vajavad optimeerimise üksikasjalikku juhtimist |
+| **Sõltuvuste maht** | Keskmine (PyTorch, Transformers, ONNX Runtime) | Suurem (lisab Olive’i raamistiku ja töövoopõhised valikulised lisad) |
+| **Foundry Locali integratsioon** | Vajab ühilduvaid varasid ja registreerimist | Sõltub valitud retseptist ja väljundvormingust |
 
-> **Miks see labor kasutab Model Builderit:** Ühe Hugging Face mudeli kompileerimiseks ja Foundry Localiga registreerimiseks on Model Builder lihtsaim ja usaldusväärseim tee. See toodab ühe käsuga täpselt selle väljundvorming, mida Foundry Local ootab. Kui hiljem on vaja täpsemaid optimeerimisvõimalusi — nagu täpsust arvestav kvantiseerimine, graafikirurgia või mitmeastmeline häälestus — on Olive võimas lahendus uurimiseks. Vaata [Microsoft Olive dokumentatsiooni](https://microsoft.github.io/Olive/) lisainfo saamiseks.
+> **Märkus:** Model Builderi väljund ja riistvaratugi varieeruvad versiooni ja mudeli järgi. Kehtivas [Foundry Locali kompileerimisjuhendis](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) kasutatakse Olive’i; vaadake juhendit ja [Olive’i dokumentatsiooni](https://microsoft.github.io/Olive/) ajakohase teisendustee leidmiseks. Kompileerimisjuhendis lingitud retseptide hoidla polnud kontrollimise ajal saadaval.
+
+> **Märkus:** Selles töötoas kirjeldatud Qwen3 teisendamist ja sellele järgnevat registreerimist pole praeguste tööriistadega algusest lõpuni uuesti valideeritud. Kui need ebaõnnestuvad, kasutage kehtivat Foundry Locali kompileerimisjuhendit ja selles kirjeldatud toetatud retsepti.
 
 ---
 
-## Labori ülesanded
+## Töötoa harjutused
 
-### Ülesanne 1: Paigalda ONNX Runtime GenAI Model Builder
+### Harjutus 1: ONNX Runtime GenAI Model Builderi installimine
 
-Paigalda ONNX Runtime GenAI pakk, mis sisaldab mudeliehitaja tööriista:
+Installige ONNX Runtime GenAI pakett, mis sisaldab model builderi tööriista:
 
 ```bash
 pip install onnxruntime-genai
 ```
 
-Kontrolli paigaldust, veendumaks, et mudeliehitaja on saadaval:
+Kontrollige installi, veendudes, et model builder on saadaval:
 
 ```bash
 python -m onnxruntime_genai.models.builder --help
 ```
 
-Peaksid nägema abiväljundit, mis loetleb parameetreid nagu `-m` (mudeli nimi), `-o` (väljundi tee), `-p` (täpsus) ja `-e` (täitmistalitaja).
+Peaksite nägema abiteavet, kus on loetletud sellised parameetrid nagu `-m` (mudeli nimi), `-o` (väljundtee), `-p` (täpsus)ja `-e` (käituskeskkonna pakkuja).
 
-> **Märkus:** Mudeliehitaja sõltub PyTorchist, Transformersist ja mitmest muust paketist. Paigaldus võib võtta paar minutit.
+> **Märkus:** Model Builder sõltub PyTorchist, Transformersist, ONNX IR-ist ja muudest pakettidest. Pakett `onnxruntime-genai` ise ei pruugi neid model builderi sõltuvusi installida. Kui abikäsk annab teada puuduvast moodulist, installige nõutavad sõltuvused oma heakskiidetud paketiallikast ja proovige uuesti.
+
+Laadige mudeleid alla ainult usaldusväärsetest allikatest ja kontrollige nende litsentse. Model builderi valik `hf_remote=true` lubab käivitada mudeli pakutavat koodi; jätke see keelatuks, kui te pole koodi üle vaadanud ega seda usalda. Vaadake [model builderi dokumentatsiooni](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md).
 
 ---
 
-### Ülesanne 2: Kompileeri Qwen3-0.6B CPU jaoks
+### Harjutus 2: Qwen3-0.6B kompileerimine CPU jaoks
 
-Käivita järgmine käsklus, et laadida Qwen3-0.6B mudel Hugging Face'ist alla ja kompileerida see CPU järelduseks koos int4 kvantiseerimisega:
+Käivitage järgmine käsk, et laadida Qwen3-0.6B mudel Hugging Face’ist alla ja kompileerida see CPU-põhiseks järeldamiseks int4-kvantiseerimisega:
 
 **macOS / Linux:**
 ```bash
@@ -151,36 +155,31 @@ python -m onnxruntime_genai.models.builder `
     --extra_options hf_token=false
 ```
 
-#### Iga parameetri tähendus
+#### Parameetrite selgitus
 
 | Parameeter | Eesmärk | Kasutatud väärtus |
 |-----------|---------|------------|
-| `-m` | Hugging Face mudeli ID või kohalik kataloogi tee | `Qwen/Qwen3-0.6B` |
-| `-o` | Kataloog, kuhu salvestatakse kompileeritud ONNX mudel | `models/qwen3` |
-| `-p` | Kompileerimisel rakendatav kvantiseerimistäpsus | `int4` |
-| `-e` | ONNX Runtime täitmistalitaja (riistvarasihtmärk) | `cpu` |
-| `--extra_options hf_token=false` | Jätab vahele Hugging Face autentimise (sobib avalike mudelite jaoks) | `hf_token=false` |
+| `-m` | Hugging Face’i mudeli ID või kohaliku kataloogi tee | `Qwen/Qwen3-0.6B` |
+| `-o` | Kataloog, kuhu kompileeritud ONNX-mudel salvestatakse | `models/qwen3` |
+| `-p` | Kompileerimisel rakendatav kvantiseerimise täpsus | `int4` |
+| `-e` | ONNX Runtime’i käituskeskkonna pakkuja (siht riistvara) | `cpu` |
+| `--extra_options hf_token=false` | Jätab Hugging Face’is autentimise vahele (sobib avalike mudelite puhul) | `hf_token=false` |
 
-> **Kui kaua see võtab?** Kompileerimise aeg sõltub sinu riistvarast ja mudeli suurusest. Qwen3-0.6B puhul int4 kvantiseerimisega kaasaegsel CPU-l võtab see ligikaudu 5 kuni 15 minutit. Suuremad mudelid vajavad proportsionaalselt kauem.
+Kompileerimise aeg ja mälukasutus sõltuvad riistvarast, mudelist ja model builderi versioonist.
 
-Kui käsklus on lõppenud, peaksid nägema `models/qwen3` kataloogi, mis sisaldab kompileeritud mudelifailide komplekti. Kontrolli väljundit:
+Kui käsk on lõpule jõudnud, peaksite nägema kataloogi `models/qwen3` , mis sisaldab kompileeritud mudelifailid. Kontrollige väljundit:
 
 ```bash
 ls models/qwen3
 ```
 
-Peaksid nägema faile nagu:
-- `model.onnx` ja `model.onnx.data` — kompileeritud mudeli kaalukirjed
-- `genai_config.json` — ONNX Runtime GenAI konfiguratsioon
-- `chat_template.jinja` — mudeli vestlusemplaat (automaatselt loodud)
-- `tokenizer.json`, `tokenizer_config.json` — tokenisaatori failid
-- Teised sõnavara- ja konfiguratsioonifailid
+Kontrollige, kas olemas on `genai_config.json`, ONNX-mudeli varad ja tokeniseerija konfiguratsioon. Nimed ja tugifailid võivad mudeli ja model builderi versiooni järgi erineda.
 
 ---
 
-### Ülesanne 3: Kompileerimine GPU jaoks (vabatahtlik)
+### Harjutus 3: GPU jaoks kompileerimine (Valikuline)
 
-Kui sul on NVIDIA GPU CUDA toe jaoks, võid kompileerida GPU-optimeeritud variandi kiiremaks järelduseks:
+Kui teil on CUDA toega NVIDIA GPU, saate kiirema järeldamise jaoks kompileerida GPU-le optimeeritud variandi:
 
 ```bash
 python -m onnxruntime_genai.models.builder \
@@ -191,122 +190,86 @@ python -m onnxruntime_genai.models.builder \
     --extra_options hf_token=false
 ```
 
-> **Märkus:** GPU kompileerimiseks on vaja `onnxruntime-gpu` ja toimivat CUDA installi. Kui need puuduvad, annab mudeliehitaja vea. Sa võid selle ülesande vahele jätta ja jätkata CPU variandiga.
+> **Märkus:** GPU jaoks kompileerimiseks on vaja `onnxruntime-gpu` ja töötavat CUDA installi. Kui need puuduvad, annab model builder veateate. Võite selle harjutuse vahele jätta ja jätkata CPU variandiga.
 
-#### Riistvaraspetsiifilised kompileerimisviited
+#### Riistvarapõhise kompileerimise teatmik
 
-| Sihtmärk | Täitmistalitaja (`-e`) | Soovitatav täpsus (`-p`) |
-|----------|------------------------|--------------------------|
+| Sihtmärk | Käituskeskkonna pakkuja (`-e`) | Soovitatav täpsus (`-p`) |
+|--------|---------------------------|------------------------------|
 | CPU | `cpu` | `int4` |
 | NVIDIA GPU | `cuda` | `fp16` või `int4` |
-| DirectML (Windows GPU) | `dml` | `fp16` või `int4` |
+| DirectML (Windowsi GPU) | `dml` | `fp16` või `int4` |
 | NVIDIA TensorRT RTX | `NvTensorRtRtx` | `fp16` |
 | WebGPU | `webgpu` | `int4` |
 
 #### Täpsuse kompromissid
 
-| Täpsus | Suurus | Kiirus | Kvaliteet |
-|---------|---------|---------|-----------|
-| `fp32` | Kõige suurem | Kõige aeglasem | Kõrgeim täpsus |
-| `fp16` | Suur | Kiire (GPU peal) | Väga hea täpsus |
-| `int8` | Väike | Kiire | Mõõdukas täpsuskadu |
-| `int4` | Kõige väiksem | Kõige kiirem | Mõõdukas täpsuskadu |
+| Täpsus | Maht | Kaalutlused |
+|-----------|------|----------------|
+| `fp32` | Suurem | Lähteväärtus; võrrelge oma riistvaral |
+| `fp16` | Väiksem kui fp32 | Sobib sageli toetatud GPU-riistvarale |
+| `int8` | Väiksemad kaalud | Mõõtke oma mudeli kvaliteeti ja kiirust |
+| `int4` | Väiksemad kaalud | Mõõtke oma mudeli kvaliteeti ja kiirust |
 
-Enamikus kohalikus arenduses pakub CPU peal `int4` parimat tasakaalu kiiruse ja ressursikasutuse vahel. Tootmiskvaliteedi väljundi jaoks soovitatakse CUDA GPU peal `fp16`.
+Kvantiseerimine võib mudelite ja seadmete lõikes kvaliteeti ja jõudlust erinevalt mõjutada. Võrrelge valikuid, mida teie mudel ja käituskeskkonna pakkuja toetavad.
+
+Toetatud CUDA konfiguratsioonide korral pakub model builder ka valikut `--extra_options use_cuda_bf16=true` BF16 sisend- ja väljundtüüpide jaoks. Kontrollige [model builderi teatmikust](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md) mudeli- ja versioonipiiranguid; BF16 ei asenda universaalselt ülaltoodud `-p` väärtusi.
 
 ---
 
-### Ülesanne 4: Loo vestlusemplaadi konfiguratsioon
+### Harjutus 4: mudeli konfiguratsiooni kontrollimine
 
-Mudeliehitaja genereerib automaatselt `chat_template.jinja` faili ja `genai_config.json` faili väljundkataloogi. Kuid Foundry Local vajab lisaks ka `inference_model.json` faili, et mõista, kuidas vormistada mudeli prompt’e. See fail määratleb mudeli nime ja prompti malli, mis ümbritseb kasutajate sõnumeid õigete erimärkidega.
+Kompileeritud kataloog peaks sisaldama faili `genai_config.json` ning mudeli tokeniseerija- ja vestlusmallifaile. Täpsed failid ja malli vorming sõltuvad mudelist ja teisendustööriistast. Kui väljund on teistsugune, vaadake [kehtivat kompileerimisjuhendit](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) .
 
-#### Samm 1: Uuri kompileeritud väljundit
+#### 1. samm: kompileeritud väljundi kontrollimine
 
-Loetle kompileeritud mudeli kataloogi sisu:
+Loetlege kompileeritud mudeli kataloogi sisu:
 
 ```bash
 ls models/qwen3
 ```
 
-Peaksid nägema faile nagu:
-- `model.onnx` ja `model.onnx.data` — kompileeritud mudeli kaalukirjed
-- `genai_config.json` — ONNX Runtime GenAI konfiguratsioon (automaatselt genereeritud)
-- `chat_template.jinja` — mudeli vestlusemplaat (automaatselt loodud)
-- `tokenizer.json`, `tokenizer_config.json` — tokenisaatori failid
-- Mitmesugused muud konfiguratsiooni- ja sõnavarafailid
+Kontrollige loodud ONNX-varasid, faili `genai_config.json`ja tokeniseerija faile. Eraldi vestlusmalli faili ei pruugi olla.
 
-#### Samm 2: Genereeri inference_model.json fail
+#### 2. samm: SDK vahemälu leidmiseks metaandmete loomine
 
-`inference_model.json` fail ütleb Foundry Localile, kuidas vormindada prompt’e. Loo Python skript nimega `generate_chat_template.py` **repositooriumi juurkausta** (samasse kataloogi, kus on `models/` kaust):
+Kehtivas kompileerimisjuhendis kasutatakse faili `inference_model.json` kompileeritud mudelile nime andmiseks ja selle leidmiseks SDK vahemälust. Looge hoidla juurkausta Pythoni skript nimega `generate_model_metadata.py` **hoidla juurkaustas**:
 
 ```python
-"""Generate an inference_model.json chat template for Foundry Local."""
-
 import json
-from transformers import AutoTokenizer
+from pathlib import Path
 
-MODEL_PATH = "models/qwen3"
-
-tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
-
-# Koosta minimaalne vestlus vestlusmalli väljavõtmiseks
-messages = [
-    {"role": "system", "content": "{Content}"},
-    {"role": "user", "content": "{Content}"},
-]
-
-prompt_template = tokenizer.apply_chat_template(
-    messages,
-    tokenize=False,
-    add_generation_prompt=True,
-    enable_thinking=False,
+metadata_path = Path("models/qwen3/inference_model.json")
+metadata_path.write_text(
+    json.dumps({"Name": "qwen3-workshop:1"}, indent=2),
+    encoding="utf-8",
 )
-
-# Koosta inference_model.json struktuur
-inference_model = {
-    "Name": "qwen3-0.6b",
-    "PromptTemplate": {
-        "assistant": "{Content}",
-        "prompt": prompt_template,
-    },
-}
-
-output_path = f"{MODEL_PATH}/inference_model.json"
-with open(output_path, "w", encoding="utf-8") as f:
-    json.dump(inference_model, f, indent=2, ensure_ascii=False)
-
-print(f"Chat template written to {output_path}")
-print(json.dumps(inference_model, indent=2))
+print(f"Model metadata written to {metadata_path}")
 ```
 
-Käivita skript repositooriumi juurest:
+Käivitage skript hoidla juurkaustast:
 
 ```bash
-python generate_chat_template.py
+python generate_model_metadata.py
 ```
 
-> **Märkus:** `transformers` paket oli juba paigaldatud `onnxruntime-genai` sõltuvusena. Kui saad `ImportError` tõrke, käivita esmalt `pip install transformers`.
+Nimi `Name` tuvastab SDK vahemälu näite jaoks kompileeritud mudeli. Harjutuses 6 CLI-s registreerimisel kasutatakse samuti seda kordumatut nime, et seda ei aetaks segamini kataloogis oleva mudeliga `qwen3-0.6b` .
 
-Skript genereerib `inference_model.json` faili kataloogi `models/qwen3`. Fail ütleb Foundry Localile, kuidas kasutaja sisestust õigesti spetsiaalsete erimärkidega (tokenitega) ümbritseda Qwen3 puhul.
+#### 3. samm: konfiguratsiooni kontrollimine
 
-> **Oluline:** Väli `"Name"` failis `inference_model.json` (mille skript seab väärtuseks `qwen3-0.6b`) on **mudeli alias**, mida kasutad järgmistes käsklustes ja API päringutes. Kui muudad seda nime, uuenda mudeli nimi ülesannetes 6 kuni 10 vastavalt.
-
-#### Samm 3: Kontrolli konfiguratsiooni
-
-Ava fail `models/qwen3/inference_model.json` ja veendu, et seal on välja `Name` ja objekt `PromptTemplate` võtmetega `assistant` ja `prompt`. Prompti mall peaks sisaldama erimärke nagu `<|im_start|>` ja `<|im_end|>` (täpsed tokenid sõltuvad mudeli vestlusemplaadist).
-
-> **Käsitsi alternatiiv:** Kui sa ei soovi skripti kasutada, saad faili luua käsitsi. Peamine nõue on, et `prompt` väli sisaldaks mudeli täielikku vestlusemplaati, kus `{Content}` on kohatäide kasutaja sõnumi jaoks.
+Avage `models/qwen3/inference_model.json` ja veenduge, et see sisaldab välja `Name` . Mudeli tokeniseerija ja vestlusmalli failid asuvad metaandmetest eraldi.
 
 ---
 
-### Ülesanne 5: Kontrolli mudeli kataloogi struktuuri
-Mudeli koostaja asetab kõik kompileeritud failid otse teie määratud väljundkausta. Veenduge, et lõplik struktuur näeb välja õige:
+### Harjutus 5: mudeli kataloogistruktuuri kontrollimine
+
+Model builder paigutab kõik kompileeritud failid otse teie määratud väljundkataloogi. Veenduge, et lõplik struktuur oleks õige:
 
 ```bash
 ls models/qwen3
 ```
 
-Kaust peaks sisaldama järgmisi faile:
+Kataloog võib sisaldada järgmisi faile; nimed ja tugiressursid sõltuvad model builderist ja mudelist:
 
 ```
 models/
@@ -316,45 +279,40 @@ models/
     tokenizer.json
     tokenizer_config.json
     genai_config.json
-    chat_template.jinja
-    inference_model.json      (created in Exercise 4)
-    vocab.json
-    merges.txt
-    special_tokens_map.json
-    added_tokens.json
+    inference_model.json      (metadata created in Exercise 4)
 ```
 
-> **Märkus:** Erinevalt mõnest teisest kompileerimistööriistast ei loo mudeli koostaja pesastatud alamkaustu. Kõik failid asuvad otse väljundkaustas, mis on täpselt see, mida Foundry Local ootab.
+CLI vajab ühilduvat kataloogi, mis sisaldab faili `genai_config.json` ja sellega seotud mudeli varasid.
 
 ---
 
-### Harjutus 6: Lisa mudel Foundry Local vahemällu
+### Harjutus 6: mudeli registreerimine CLI-s
 
-Ütle Foundry Localile, kust leida teie kompileeritud mudelit, lisades kausta vahemällu:
-
-```bash
-foundry cache cd models/qwen3
-```
-
-Veenduge, et mudel ilmub vahemälus:
+Registreerige kompileeritud kaust eristuva mudeli ID-ga. Registreerimine viitab olemasolevatele failidele ega kopeeri neid vahemällu:
 
 ```bash
-foundry cache ls
+foundry model register models/qwen3 qwen3-workshop:1 --task chat-completion --device cpu
 ```
 
-Peate nägema oma kohandatud mudelit teiste varasemate vahemällu salvestatud mudelite kõrval (näiteks `phi-3.5-mini` või `phi-4-mini`).
+Kontrollige registreeritud mudelit:
+
+```bash
+foundry model info qwen3-workshop:1
+```
+
+Hoidke kompileeritud kataloog alles, kuni registreeringut kasutatakse. `foundry cache cd` muudab vahemälu kataloogi; see ei registreeri mudelit.
 
 ---
 
-### Harjutus 7: Käivita kohandatud mudel CLI-ga
+### Harjutus 7: kohandatud mudeli käivitamine CLI abil
 
-Alustage interaktiivset vestlusseanssi oma äsja kompileeritud mudeliga (`qwen3-0.6b` alias pärineb `Name` väljalt, mille määrasite failis `inference_model.json`):
+Alusta mudeli ID-ga interaktiivset vestlusseanssi:
 
 ```bash
-foundry model run qwen3-0.6b --verbose
+foundry run qwen3-workshop:1 --verbose
 ```
 
-Lipp `--verbose` kuvab täiendavat diagnostilist teavet, mis on kasulik kohandatud mudeli esmakordselt testimisel. Kui mudel laeb edukalt, näete interaktiivset käsureaprompti. Proovige mõnda sõnumit:
+Lipp `--verbose` kuvab täiendavat diagnostikateavet, millest on abi kohandatud mudeli esmakordsel testimisel. Kui mudel laaditakse edukalt, kuvatakse interaktiivne viip. Proovi mõnda sõnumit:
 
 ```
 You: What is the capital of France?
@@ -362,47 +320,47 @@ You: Write a short poem about the ocean.
 You: Explain quantum computing in simple terms.
 ```
 
-Käsu lõpetamiseks tippige `exit` või vajutage `Ctrl+C`.
+Sisesta `exit` või vajuta `Ctrl+C` seansi lõpetamiseks.
 
-> **Veaotsing:** Kui mudel ei lae, kontrollige järgmist:
-> - Faili `genai_config.json` genereeris mudeli koostaja.
-> - Fail `inference_model.json` eksisteerib ja on kehtiv JSON.
-> - ONNX mudelifailid asuvad õiges kaustas.
-> - Teil on piisavalt vaba RAM-i (Qwen3-0.6B int4 vajab umbes 1 GB).
-> - Qwen3 on mõtlemismudel, mis toodab `<think>` silte. Kui vastustes on eesliitena `<think>...</think>`, on see normaalne käitumine. Failis `inference_model.json` olevat prompti(mall) saab kohandada, et mõtlemistulundit mitte kuvada.
+> **Tõrkeotsing:** Kui mudeli laadimine nurjub, kontrolli järgmist:
+> - `genai_config.json` faili lõi mudeliehitaja.
+> - Kompileeritud kaust asub endiselt teel, mis edastati käsule `foundry model register`.
+> - ONNX-mudelifaile hoitakse õiges kataloogis.
+> - Mudeli, käituskeskkonna ja valitud täitmispakkuja jaoks on piisavalt vaba RAM-i.
+> - Kui mudel väljastab `<think>...</think>` silte, vaata mudelipõhisest dokumentatsioonist ja vestlusmallist, milliseid mõtlemisseadeid toetatakse.
 
 ---
 
-### Harjutus 8: Esita päring kohandatud mudelile REST API kaudu
+### Harjutus 8: kohandatud mudeli päring REST API kaudu
 
-Kui lahkusite interaktiivsest seansist harjutuses 7, võib mudel enam laetud olla. Käivitage esmalt Foundry Local teenus ja laadige mudel:
-
-```bash
-foundry service start
-foundry model load qwen3-0.6b
-```
-
-Kontrollige, millisel pordil teenus töötab:
+Kui lõpetasid harjutuses 7 interaktiivse seansi, ei pruugi mudel enam laaditud olla. Käivita Foundry Locali teenus ja laadi kõigepealt mudel:
 
 ```bash
-foundry service status
+foundry server start
+foundry model load qwen3-workshop:1
 ```
 
-Saada seejärel päring (asendage `5273` vastavalt oma portiga, kui see erineb):
+Kontrolli, millises pordis teenus töötab:
+
+```bash
+foundry server status
+```
+
+Seejärel saada päring (asenda `5273` tegeliku pordinumbriga, kui see erineb):
 
 ```bash
 curl -X POST http://localhost:5273/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -d '{"model": "qwen3-0.6b", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
+  -d '{"model": "qwen3-workshop:1", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
 ```
 
-> **Windowsi märkus:** Ülaltoodud `curl` käsk kasutab bash süntaksit. Windowsis kasutage selle asemel PowerShelli käsu `Invoke-RestMethod`.
+> **Märkus Windowsi kohta:** Ülaltoodud käsk `curl` kasutab bashi süntaksit. Windowsis kasuta selle asemel allolevat PowerShelli `Invoke-RestMethod` cmdlet-käsku.
 
 **PowerShell:**
 
 ```powershell
 $body = @{
-    model = "qwen3-0.6b"
+    model = "qwen3-workshop:1"
     messages = @(
         @{ role = "user"; content = "What are three interesting facts about honeybees?" }
     )
@@ -418,9 +376,11 @@ Invoke-RestMethod -Uri "http://localhost:5273/v1/chat/completions" `
 
 ---
 
-### Harjutus 9: Kasuta kohandatud mudelit OpenAI SDK-ga
+### Harjutus 9: kasuta kohandatud mudelit OpenAI SDK-ga
 
-Võite oma kohandatud mudeliga ühendada täpselt sama OpenAI SDK koodi abil, mida kasutasite sisseehitatud mudelite jaoks (vt [osa 3](part3-sdk-and-apis.md)). Ainuke erinevus on mudeli nimi.
+Saad oma kohandatud mudeliga ühenduse luua täpselt sama OpenAI SDK koodiga, mida kasutasid sisseehitatud mudelite puhul (vaata [3. osa](part3-sdk-and-apis.md)). Ainus erinevus on mudeli nimi.
+
+Asenda igas näites `5273` harjutuses 8 kuvatud pordinumbriga käsuga `foundry server status` . Hoia teenus päringu esitamise ajal töös ja registreeritud mudel laadituna.
 
 <details>
 <summary><b>Python</b></summary>
@@ -432,11 +392,11 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="http://localhost:5273/v1",
-    api_key="foundry-local",  # Foundry Local ei kontrolli API võtmeid
+    api_key="foundry-local",  # Foundry Local does not validate API keys
 )
 
 response = client.chat.completions.create(
-    model="qwen3-0.6b",
+    model="qwen3-workshop:1",
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "Explain how bees make honey, in three sentences."},
@@ -458,11 +418,11 @@ import OpenAI from "openai";
 
 const client = new OpenAI({
   baseURL: "http://localhost:5273/v1",
-  apiKey: "foundry-local", // Foundry Local ei valideeri API võtmeid
+  apiKey: "foundry-local", // Foundry Local does not validate API keys
 });
 
 const response = await client.chat.completions.create({
-  model: "qwen3-0.6b",
+  model: "qwen3-workshop:1",
   messages: [
     { role: "system", content: "You are a helpful assistant." },
     { role: "user", content: "Explain how bees make honey, in three sentences." },
@@ -482,15 +442,17 @@ console.log(response.choices[0].message.content);
 ```csharp
 using OpenAI;
 using OpenAI.Chat;
+using System.ClientModel;
 
-var client = new ChatClient(
-    model: "qwen3-0.6b",
+var client = new OpenAIClient(
+    new ApiKeyCredential("foundry-local"),
     new OpenAIClientOptions
     {
         Endpoint = new Uri("http://localhost:5273/v1"),
     });
+var chatClient = client.GetChatClient("qwen3-workshop:1");
 
-var response = await client.CompleteChatAsync(
+var response = await chatClient.CompleteChatAsync(
     new ChatMessage[]
     {
         new SystemChatMessage("You are a helpful assistant."),
@@ -507,288 +469,100 @@ Console.WriteLine(response.Value.Content[0].Text);
 
 </details>
 
-> **Oluline:** Kuna Foundry Local pakub OpenAI-kompatible API, töötab mis tahes kood, mis sobib sisseehitatud mudelitega, ka teie kohandatud mudelitega. Peate ainult vahetama `model` parameetri väärtust.
+> **Põhipunkt:** Ühilduvad registreeritud mudelid kasutavad sama kohalikku API-t. Eri mudelid võivad toetada erinevaid funktsioone ja päringuparameetreid.
 
 ---
 
-### Harjutus 10: Testi kohandatud mudelit Foundry Local SDK-ga
+### Harjutus 10: testi kohandatud mudelit Foundry Local SDK-ga
 
-Varasemates laborites kasutasite Foundry Local SDK-d teenuse käivitamiseks, lõpp-punkti avastamiseks ja mudelite haldamiseks automaatselt. Samasugust mustrit saate kasutada ka oma kohandatud kompileeritud mudeliga. SDK haldab teenuse käivitust ja lõpp-punkti otsimist, nii et teie kood ei pea `localhost:5273` porti kõvasti kodeerima.
+CLI kaudu registreerimine ja SDK hallatav mudelikataloog on kaks eri viisi kohandatud mudeli leidmiseks. SDK hallatava järeldamise uurimiseks kasuta Pythoni, JavaScripti või C# näiteid järgmises [praeguses kompileerimisjuhendis](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models#run-the-compiled-model).
 
-> **Märkus:** Veenduge, et Foundry Local SDK on enne näidiskoodide käivitamist paigaldatud:
-> - **Python:** `pip install foundry-local openai`
-> - **JavaScript:** `npm install foundry-local-sdk openai`
-> - **C#:** Lisa NuGet paketid `Microsoft.AI.Foundry.Local` ja `OpenAI`
->
-> Salvestage iga skriptifail **hoidla juurkausta** (sama kausta, kus on teie `models/` kaust).
-
-<details>
-<summary><b>Python</b></summary>
-
-```python
-"""Test a custom-compiled model using the Foundry Local SDK."""
-
-import sys
-from foundry_local import FoundryLocalManager
-from openai import OpenAI
-
-model_alias = "qwen3-0.6b"
-
-# Samm 1: Käivita Foundry Local teenus ja laadi kohandatud mudel
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Samm 2: Kontrolli vahemälu kohandatud mudeli jaoks
-cached = manager.list_cached_models()
-print(f"Cached models: {[m.id for m in cached]}")
-
-# Samm 3: Laadi mudel mällu
-print(f"Loading model: {model_alias}...")
-manager.load_model(model_alias)
-
-# Samm 4: Loo OpenAI klient, kasutades SDK poolt leitud otspunkti
-client = OpenAI(
-    base_url=manager.endpoint,
-    api_key=manager.api_key,
-)
-
-# Samm 5: Saada voogedastusega vestluse lõpetamise päring
-print("\n--- Model Response ---")
-stream = client.chat.completions.create(
-    model=model_alias,
-    messages=[
-        {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": "Explain how bees make honey, in three sentences."},
-    ],
-    temperature=0.7,
-    max_tokens=200,
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-Käivitage:
-
-```bash
-python foundry_sdk_custom_model.py
-```
-
-</details>
-
-<details>
-<summary><b>JavaScript</b></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const modelAlias = "qwen3-0.6b";
-
-// Samm 1: Käivita Foundry Local teenus
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "CustomModelDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Samm 2: Hangi kohandatud mudel kataloogist
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-console.log(`Model: ${model.alias} (cached: ${model.isCached})`);
-
-// Samm 3: Laadi mudel mällu
-console.log(`Loading model: ${modelAlias}...`);
-await model.load();
-console.log("Loaded model:", model.id);
-
-// Samm 4: Loo OpenAI klient kasutades SDK abil leitud lõpp-punkti
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-// Samm 5: Saada voogedastuse vestlusvalmimise päring
-console.log("\n--- Model Response ---");
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [
-    { role: "system", content: "You are a helpful assistant." },
-    { role: "user", content: "Explain how bees make honey, in three sentences." },
-  ],
-  temperature: 0.7,
-  max_tokens: 200,
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-Käivitage:
-
-```bash
-node foundry_sdk_custom_model.mjs
-```
-
-</details>
-
-<details>
-<summary><b>C#</b></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
-
-var modelAlias = "qwen3-0.6b";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "CustomModelDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the custom model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(modelAlias, default);
-
-// Step 3: Download if needed and load the model into memory
-Console.WriteLine($"Loading model: {modelAlias}...");
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-
-// Step 4: Create an OpenAI client
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls.First()),
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Step 5: Stream a chat completion response
-Console.WriteLine("\n--- Model Response ---");
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a helpful assistant."),
-        new UserChatMessage("Explain how bees make honey, in three sentences."),
-    },
-    new ChatCompletionOptions
-    {
-        Temperature = 0.7f,
-        MaxOutputTokenCount = 200,
-    });
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-</details>
-
-> **Oluline:** Foundry Local SDK leiab lõpp-punkti dünaamiliselt, seega ei kodeerita kunagi pordinumbrit käsitsi. See on soovitatav lähenemine tootmiskeskkonna rakenduste jaoks. Teie kohandatud kompileeritud mudel toimib täpselt samamoodi nagu sisseehitatud kataloogi mudelid SDK kaudu.
+Määra SDK mudelivahemälu kataloogiks kompileeritud mudeli kataloogi **ülakaust** , vali vahemällu salvestatud mudelite hulgast `qwen3-workshop:1` ja laadi see pärast kasutamist maha. Juhendi näidetes kasutatakse teist mudeli nime ja teist asukohta, seega kohanda mõlemat selle harjutuse järgi. SDK vahemälust mudelite leidmist ja Qwen3 teisendamist ei ole selle töötoa jaoks algusest lõpuni uuesti valideeritud.
 
 ---
 
-## Mudeli valik kompileerimiseks
+## Kompileeritava mudeli valimine
 
-Qwen3-0.6B on selles laboris kasutatud näidismudel, kuna see on väike, kiiresti kompileeritav ja vabalt saadaval Apache 2.0 litsentsi alusel. Kuid kompileerida saab palju teisi mudeleid. Siin on mõned soovitused:
+Selles laboris kasutatakse näitena mudelit Qwen3-0.6B, kuna see on väike, kompileerub kiiresti ja on vabalt saadaval Apache 2.0 litsentsi alusel. Kompileerida saab aga palju teisigi mudeleid. Siin on mõned soovitused:
 
-| Mudel | Hugging Face ID | Parameetrid | Litsents | Märkused |
-|-------|-----------------|-------------|----------|----------|
-| Qwen3-0.6B | `Qwen/Qwen3-0.6B` | 0.6B | Apache 2.0 | Väga väike, kiire kompileerimine, hea testimiseks |
-| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1.7B | Apache 2.0 | Parem kvaliteet, ikka kiire kompileerida |
+| Mudel | Hugging Face'i ID | Parameetrid | Litsents | Märkused |
+|-------|-----------------|------------|---------|-------|
+| Qwen3-0.6B | `Qwen/Qwen3-0.6B` | 0,6B | Apache 2.0 | Väga väike, kompileerub kiiresti, sobib testimiseks |
+| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1,7B | Apache 2.0 | Parem kvaliteet, kompileerub siiski kiiresti |
 | Qwen3-4B | `Qwen/Qwen3-4B` | 4B | Apache 2.0 | Kõrge kvaliteet, vajab rohkem RAM-i |
-| Llama 3.2 1B Instruct | `meta-llama/Llama-3.2-1B-Instruct` | 1B | Llama 3.2 | Nõuab litsentsi aktsepteerimist Hugging Face'is |
-| Mistral 7B Instruct | `mistralai/Mistral-7B-Instruct-v0.3` | 7B | Apache 2.0 | Kõrge kvaliteet, suurem allalaadimine ja pikem kompileerimine |
-| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3.8B | MIT | Juba Foundry Local kataloogis (kasulik võrdluseks) |
+| Llama 3.2 1B Instruct | `meta-llama/Llama-3.2-1B-Instruct` | 1B | Llama 3.2 | Vajalik on Hugging Face'i litsentsitingimustega nõustumine |
+| Mistral 7B Instruct | `mistralai/Mistral-7B-Instruct-v0.3` | 7B | Apache 2.0 | Kõrge kvaliteet, suurem allalaaditav fail ja pikem kompileerimine |
+| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3,8B | MIT | Juba Foundry Locali kataloogis (sobib võrdluseks) |
 
-> **Litsentsi meeldetuletus:** Kontrollige alati mudeli litsentsi Hugging Face'is enne selle kasutamist. Mõned mudelid (näiteks Llama) nõuavad litsentsilepingu aktsepteerimist ja autentimist `huggingface-cli login` abil enne allalaadimist.
+> **Meeldetuletus litsentsi kohta:** Kontrolli alati enne mudeli kasutamist selle litsentsi Hugging Face'is. Mõne mudeli puhul (näiteks Llama) tuleb enne allalaadimist litsentsilepinguga nõustuda ja autentida käsuga `huggingface-cli login` .
 
 ---
 
 ## Mõisted: millal kasutada kohandatud mudeleid
 
 | Stsenaarium | Miks ise kompileerida? |
-|-------------|-----------------------|
-| **Mudelit kataloogis pole** | Foundry Local kataloog on kureeritud. Kui teie soovitud mudelit kataloogis ei ole, kompileerige see ise. |
-| **Peenhäälestatud mudelid** | Kui olete mudelit spetsiaalse domeeni andmete peal peenhäälestanud, peate kompileerima oma kaalud ise. |
-| **Erilised kvantiseerimisnõuded** | Võite soovida täpsus- või kvantiseerimisstrateegiat, mis erineb kataloogi vaikeseadetest. |
-| **Uuemad mudeli väljaanded** | Kui Hugging Face'is ilmub uus mudel, ei pruugi see veel Foundry Local kataloogis olla. Oma mudeli kompileerimine annab kohe juurdepääsu. |
-| **Uuringud ja eksperimendid** | Katsetage erinevaid mudeli arhitektuure, suurusi või konfiguratsioone lokaalselt enne tootmiskasutusele asumist. |
+|----------|----------------------|
+| **Vajalikku mudelit kataloogis pole** | Foundry Locali kataloog on kureeritud. Kui soovitud mudelit seal pole, kompileeri see ise. |
+| **Peenhäälestatud mudelid** | Kui oled mudelit valdkonnapõhiste andmetega peenhäälestanud, tuleb oma kaalud ise kompileerida. |
+| **Konkreetsed kvantimise nõuded** | Võid soovida täpsus- või kvantimisstrateegiat, mis erineb kataloogi vaikevalikust. |
+| **Uuemad mudeliversioonid** | Kui Hugging Face'is avaldatakse uus mudel, ei pruugi see veel Foundry Locali kataloogis olla. Ise kompileerides saad sellele kohe juurde pääseda. |
+| **Uurimine ja katsetamine** | Erinevate mudeliarhitektuuride, suuruste või konfiguratsioonide kohalik katsetamine enne tootmiskeskkonda sobiva valiku tegemist. |
 
 ---
 
 ## Kokkuvõte
 
-Selles laboris õppisite, kuidas:
+Selles laboris õppisid järgmist:
 
-| Samm | Mida tegite |
+| Samm | Tehtud toiming |
 |------|-------------|
-| 1 | Paigaldasite ONNX Runtime GenAI mudeli koostaja |
-| 2 | Kompileerisite mudeli `Qwen/Qwen3-0.6B` Hugging Face'ist optimeeritud ONNX mudeliks |
-| 3 | Lõite faili `inference_model.json` vestlusmustriga konfiguratsiooni jaoks |
-| 4 | Lisasite kompileeritud mudeli Foundry Local vahemällu |
-| 5 | Käivitasite kohandatud mudeli CLI kaudu interaktiivse vestluse |
-| 6 | Esitasite mudelile päringu OpenAI-kompatible REST API kaudu |
-| 7 | Ühendusite Pythonist, JavaScriptist ja C#-st OpenAI SDK abil |
-| 8 | Testisite kohandatud mudelit täielikult Foundry Local SDK-ga |
+| 1 | Paigaldasid ONNX Runtime GenAI mudeliehitaja |
+| 2 | Kompileerisid mudeli `Qwen/Qwen3-0.6B` Hugging Face'ist optimeeritud ONNX-mudeliks |
+| 3 | Lõid SDK vahemälust mudelite leidmiseks mudeli metaandmed |
+| 4 | Registreerisid kompileeritud mudeli CLI-ga |
+| 5 | Vestlesid kohandatud mudeliga CLI kaudu interaktiivselt |
+| 6 | Esitasid mudelile päringu OpenAI-ga ühilduva REST API kaudu |
+| 7 | Ühendasid Pythonist, JavaScriptist ja C-st# OpenAI SDK abil |
+| 8 | Tutvusid kohandatud mudelite praeguste SDK näidetega |
 
-Oluline on see, et **iga transformer-põhine mudel saab läbi Foundry Local käivitada**, kui see on kompileeritud ONNX formaati. OpenAI-kompatible API tähendab, et kogu teie olemasolev rakenduskood töötab muutusteta; peate vaid mudeli nime vahetama.
+Ühilduvad mudelid vajavad toetatud arhitektuuri, ONNX Runtime GenAI varasid ja sobivat konfiguratsiooni. OpenAI-ga ühilduv API võimaldab klientidel kasutada registreeritud mudelit kohaliku teenuse kaudu.
 
 ---
 
 ## Peamised järeldused
 
 | Mõiste | Üksikasjad |
-|--------|------------|
-| ONNX Runtime GenAI mudeli koostaja | Konverteerib Hugging Face mudelid ONNX formaati, lisades kvantiseerimise ühe käsuga |
-| ONNX formaat | Foundry Local nõuab ONNX mudeleid koos ONNX Runtime GenAI konfiguratsiooniga |
-| Vestlusmallid | Fail `inference_model.json` ütleb Foundry Localile, kuidas formatteerida antud mudeli küsimused |
-| Riistvarasihtmärgid | Kompileerige CPU, NVIDIA GPU (CUDA), DirectML (Windows GPU) või WebGPU jaoks sõltuvalt riistvarast |
-| Kvantiseerimine | Madalam täpsus (int4) vähendab suurust ja kiirendab, mõningate täpsustuskuludega; fp16 säilitab kõrge kvaliteedi GPU-del |
-| API ühilduvus | Kohandatud mudelid kasutavad sama OpenAI-kompatible API-d nagu sisseehitatud mudelid |
-| Foundry Local SDK | SDK haldab teenuse käivitust, lõpp-punkti leidmist ja mudelite laadimist automaatselt nii kataloogi kui ka kohandatud mudelite jaoks |
+|---------|--------|
+| ONNX Runtime GenAI mudeliehitaja | Teisendab Hugging Face'i mudelid ühe käsuga kvantimisega ONNX-vormingusse |
+| ONNX-vorming | Foundry Local vajab ONNX-mudeleid ja ONNX Runtime GenAI konfiguratsiooni |
+| Vestlusmallid | Mudeli tokeniseerija ja mall kirjeldavad, kuidas viipasid vormindada |
+| Riistvaraplatvormid | Kompileeri CPU, NVIDIA GPU (CUDA), DirectML-i (Windowsi GPU)või WebGPU jaoks, olenevalt riistvarast |
+| Kvantimine | Väiksem täpsus (int4) vähendab suurust ja parandab kiirust mõningase täpsuse arvelt; fp16 säilitab GPU-del kõrge kvaliteedi |
+| API ühilduvus | Kohandatud mudelid kasutavad sama OpenAI-ga ühilduvat API-t nagu sisseehitatud mudelid |
+| Foundry Local SDK | Kohandatud mudeli leidmiseks konfigureeri SDK vahemälu või kohalik kataloog |
 
 ---
 
-## Lisalugemine
+## Lisalugemist
 
 | Ressurss | Link |
 |----------|------|
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
-| Foundry Local kohandatud mudeli juhend | [Compile Models for Foundry Local](https://github.com/microsoft/Foundry-Local/blob/main/docs/how-to/compile-models-for-foundry-local.md) |
-| Qwen3 mudelifirma | [huggingface.co/Qwen](https://huggingface.co/Qwen) |
-| Olive dokumentatsioon | [microsoft.github.io/Olive](https://microsoft.github.io/Olive) |
+| Foundry Locali kohandatud mudeli juhend | [Mudelide kompileerimine Foundry Locali jaoks](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) |
+| Qwen3 mudeliperekond | [huggingface.co/Qwen](https://huggingface.co/Qwen) |
+| Olive'i dokumentatsioon | [microsoft.github.io/Olive](https://microsoft.github.io/Olive) |
 
 ---
 
 ## Järgmised sammud
 
-Jätkake [Osa 11: Tööriistade kutsumine kohalike mudelitega](part11-tool-calling.md) ja õppige, kuidas lubada oma kohalikud mudelid välisfunktsioonide käivitamist.
+Jätka [11. osa: tööriistade kutsumine kohalike mudelitega](part11-tool-calling.md) ja õpi, kuidas lubada kohalikel mudelitel väliseid funktsioone kutsuda.
 
-[← Osa 9: Whisperi kõnetuvastus](part9-whisper-voice-transcription.md) | [Osa 11: Tööriistade kutsumine →](part11-tool-calling.md)
+[← 9. osa: Whisperi kõne transkribeerimine](part9-whisper-voice-transcription.md) | [11. osa: tööriistade kutsumine →](part11-tool-calling.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Lahtiütlus**:
+See dokument on tõlgitud kasutades AI tõlketeenust [Co-op Translator](https://github.com/Azure/co-op-translator). Kuigi me püüdleme täpsuse poole, palun pange tähele, et automatiseeritud tõlgetes võib esineda vigu või ebatäpsusi. Originaaldokument selle emakeeles tuleks pidada autoriteetseks allikaks. Olulise teabe puhul soovitatakse kasutada professionaalset inimtõlget. Me ei vastuta selle tõlkega seotud eksimustest või valesti mõistmistest.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

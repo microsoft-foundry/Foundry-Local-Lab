@@ -1,111 +1,103 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Teil 11: Tool Calling mit lokalen Modellen
+# Teil 11: Tool-Aufrufe mit lokalen Modellen
 
-> **Ziel:** Ermöglichen Sie Ihrem lokalen Modell, externe Funktionen (Tools) aufzurufen, damit es Echtzeitdaten abrufen, Berechnungen durchführen oder mit APIs interagieren kann – alles privat auf Ihrem Gerät ausgeführt.
+> **Ziel:** Aktiviere dein lokales Modell, damit es externe Funktionen aufrufen kann (Tools) und so Echtzeitdaten abrufen, Berechnungen durchführen oder mit APIs interagieren kann – alles privat auf deinem Gerät.
 
-## Was ist Tool Calling?
+## Was sind Tool-Aufrufe?
 
-Tool Calling (auch bekannt als **Function Calling**) ermöglicht es einem Sprachmodell, die Ausführung von von Ihnen definierten Funktionen anzufordern. Statt eine Antwort zu erraten, erkennt das Modell, wann ein Tool hilfreich wäre, und gibt eine strukturierte Anfrage zurück, die Ihr Code ausführen soll. Ihre Anwendung führt die Funktion aus, sendet das Ergebnis zurück und das Modell integriert diese Information in seine endgültige Antwort.
+Tool-Aufrufe (auch bekannt als **Funktionsaufrufe**) ermöglichen es einem Sprachmodell, die Ausführung von Funktionen anzufordern, die du definierst. Anstatt eine Antwort zu erraten, erkennt das Modell, wann ein Tool hilfreich wäre, und gibt eine strukturierte Anfrage zurück, die dein Code ausführen kann. Deine Anwendung führt die Funktion aus, sendet das Ergebnis zurück, und das Modell bezieht diese Informationen in seine endgültige Antwort ein.
 
-![Tool-calling flow](../../../images/tool-calling-flow.svg)
+![Ablauf eines Tool-Aufrufs](../../../images/tool-calling-flow.svg)
 
-Dieses Muster ist entscheidend für den Aufbau von Agenten, die:
+Dieses Muster ist für die Entwicklung von Agenten unverzichtbar, die Folgendes können:
 
-- **Live-Daten abrufen** (Wetter, Aktienkurse, Datenbankabfragen)
-- **Exakte Berechnungen durchführen** (Mathematik, Einheitenumrechnungen)
-- **Aktionen ausführen** (E-Mails senden, Tickets erstellen, Datensätze aktualisieren)
+- **Aktuelle Daten abrufen** (Wetter, Aktienkurse, Datenbankabfragen)
+- **Präzise Berechnungen durchführen** (Mathematik, Einheitenumrechnungen)
+- **Aktionen ausführen** (E-Mails senden, Tickets erstellen, Einträge aktualisieren)
 - **Auf private Systeme zugreifen** (interne APIs, Dateisysteme)
 
 ---
 
-## Wie funktioniert Tool Calling?
+## So funktionieren Tool-Aufrufe
 
-Der Tool-Calling-Ablauf besteht aus vier Phasen:
+Der Ablauf eines Tool-Aufrufs umfasst vier Phasen:
 
 | Phase | Was passiert |
 |-------|-------------|
-| **1. Tools definieren** | Sie beschreiben verfügbare Funktionen mit JSON Schema – Name, Beschreibung und Parameter |
-| **2. Modell entscheidet** | Das Modell erhält Ihre Nachricht plus die Tool-Definitionen. Wenn ein Tool hilfreich wäre, gibt es eine `tool_calls`-Antwort anstelle einer Textantwort zurück |
-| **3. Lokal ausführen** | Ihr Code analysiert den Tool-Aufruf, führt die Funktion aus und sammelt das Ergebnis |
-| **4. Endgültige Antwort** | Sie senden das Tool-Ergebnis zurück an das Modell, das daraufhin seine endgültige Antwort generiert |
+| **1. Tools definieren** | Du beschreibst verfügbare Funktionen mithilfe von JSON Schema – Name, Beschreibung und Parameter |
+| **2. Das Modell entscheidet** | Das Modell erhält deine Nachricht sowie die Tool-Definitionen. Wenn ein Tool hilfreich wäre, gibt es eine `tool_calls` Antwort statt einer Textantwort |
+| **3. Lokal ausführen** | Dein Code verarbeitet den Tool-Aufruf, führt die Funktion aus und erfasst das Ergebnis |
+| **4. Endgültige Antwort** | Du sendest das Tool-Ergebnis an das Modell zurück, das daraufhin seine endgültige Antwort erstellt |
 
-> **Wichtig:** Das Modell führt niemals Code aus. Es *fordert nur an*, dass ein Tool aufgerufen wird. Ihre Anwendung entscheidet, ob diese Anforderung ausgeführt wird – so behalten Sie die volle Kontrolle.
+> **Wichtiger Punkt:** Das Modell führt niemals Code aus. Es *fordert lediglich an,* dass ein Tool aufgerufen wird. Deine Anwendung entscheidet, ob sie dieser Anfrage nachkommt – so behältst du die volle Kontrolle.
 
 ---
 
-## Welche Modelle unterstützen Tool Calling?
+## Welche Modelle unterstützen Tool-Aufrufe?
 
-Nicht jedes Modell unterstützt Tool Calling. Im aktuellen Foundry Local Katalog haben folgende Modelle Tool-Calling-Funktionalität:
+Nicht jedes Modell unterstützt Tool-Aufrufe. Der Katalog enthält Modelle wie `qwen2.5-0.5b`, `qwen3-0.6b` und `phi-4-mini` die diese Funktion unterstützen. Verfügbarkeit, Funktionen und Downloadgrößen können je nach Variante variieren und sich ändern, wenn der Katalog aktualisiert wird.
 
-| Modell | Größe | Tool Calling |
-|-------|------|:---:|
-| qwen2.5-0.5b | 822 MB | ✅ |
-| qwen2.5-1.5b | 1.8 GB | ✅ |
-| qwen2.5-7b | 6.3 GB | ✅ |
-| qwen2.5-14b | 11.3 GB | ✅ |
-| qwen2.5-coder-0.5b | 822 MB | ✅ |
-| qwen2.5-coder-1.5b | 1.8 GB | ✅ |
-| qwen2.5-coder-7b | 6.3 GB | ✅ |
-| qwen2.5-coder-14b | 11.3 GB | ✅ |
-| phi-4-mini | 4.6 GB | ✅ |
-| phi-3.5-mini | 2.6 GB | ❌ |
-| phi-4 | 10.4 GB | ❌ |
+Prüfe das Modell, das du verwenden möchtest:
 
-> **Tipp:** Für dieses Lab verwenden wir **qwen2.5-0.5b** – es ist klein (822 MB Download), schnell und bietet zuverlässige Tool-Calling-Unterstützung.
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+Achte auf `supportsToolCalling` und prüfe die ausgewählte Variante, bevor du ein Beispiel ausführst. In diesem Lab wird `qwen2.5-0.5b`verwendet; auch ein unterstütztes Modell kann einen unerwarteten Tool-Aufruf erzeugen oder auf einen Aufruf verzichten.
 
 ---
 
 ## Lernziele
 
-Am Ende dieses Labs können Sie:
+Am Ende dieses Labs kannst du:
 
-- Das Tool-Calling-Muster erklären und warum es für KI-Agenten wichtig ist
-- Tool-Schemas im OpenAI Function-Calling-Format definieren
-- Das Multi-Turn Tool-Calling-Konversationsmuster handhaben
+- das Muster der Tool-Aufrufe und seine Bedeutung für KI-Agenten erklären
+- Tool-Schemas im OpenAI-Format für Funktionsaufrufe definieren
+- den mehrstufigen Ablauf einer Unterhaltung mit Tool-Aufrufen handhaben
 - Tool-Aufrufe lokal ausführen und Ergebnisse an das Modell zurückgeben
-- Das richtige Modell für Tool-Calling-Szenarien auswählen
+- das passende Modell für Szenarien mit Tool-Aufrufen auswählen
 
 ---
 
 ## Voraussetzungen
 
-| Voraussetzung | Details |
+| Anforderung | Details |
 |-------------|---------|
-| **Foundry Local CLI** | Installiert und in Ihrem `PATH` ([Teil 1](part1-getting-started.md)) |
-| **Foundry Local SDK** | Python-, JavaScript- oder C#-SDK installiert ([Teil 2](part2-foundry-local-sdk.md)) |
-| **Ein Tool-Calling-Modell** | qwen2.5-0.5b (wird automatisch heruntergeladen) |
+| **Foundry Local CLI** | Installiert und auf deinem `PATH` ([Teil 1](part1-getting-started.md)) |
+| **Foundry Local SDK** | Python, JavaScript oder C# SDK installiert ([Teil 2](part2-foundry-local-sdk.md)) |
+| **Ein Modell mit Tool-Aufruf-Unterstützung** | qwen2.5-0.5b (wird automatisch heruntergeladen) |
 
 ---
 
 ## Übungen
 
-### Übung 1 — Den Tool-Calling-Fluss verstehen
+### Übung 1 — Den Ablauf eines Tool-Aufrufs verstehen
 
-Bevor Sie Code schreiben, studieren Sie dieses Sequenzdiagramm:
+Sieh dir zunächst dieses Sequenzdiagramm an, bevor du Code schreibst:
 
-![Tool-calling sequence diagram](../../../images/tool-calling-sequence.svg)
+![Sequenzdiagramm eines Tool-Aufrufs](../../../images/tool-calling-sequence.svg)
 
 **Wichtige Beobachtungen:**
 
-1. Sie definieren die Tools vorab als JSON Schema Objekte
-2. Die Antwort des Modells enthält `tool_calls` statt regulärem Inhalt
-3. Jeder Tool-Aufruf hat eine eindeutige `id`, auf die Sie beim Zurücksenden der Ergebnisse verweisen müssen
-4. Das Modell sieht alle vorherigen Nachrichten *plus* die Tool-Ergebnisse, wenn es die finale Antwort generiert
-5. Mehrere Tool-Aufrufe können in einer einzelnen Antwort enthalten sein
+1. Du definierst die Tools im Voraus als JSON-Schema-Objekte
+2. Die Antwort des Modells enthält `tool_calls` statt regulärer Inhalte
+3. Jeder Tool-Aufruf hat eine eindeutige `id` auf die du dich beziehen musst, wenn du Ergebnisse zurückgibst
+4. Das Modell sieht alle vorherigen Nachrichten *sowie* die Tool-Ergebnisse, wenn es die endgültige Antwort generiert
+5. Eine einzelne Antwort kann mehrere Tool-Aufrufe enthalten
 
-> **Diskussion:** Warum gibt das Modell Tool-Aufrufe zurück, anstatt Funktionen direkt auszuführen? Welche Sicherheitsvorteile ergeben sich daraus?
+> **Diskussion:** Warum gibt das Modell Tool-Aufrufe zurück, anstatt Funktionen direkt auszuführen? Welche Sicherheitsvorteile bietet das?
 
 ---
 
 ### Übung 2 — Tool-Schemas definieren
 
-Tools werden mit dem Standard OpenAI Function-Calling-Format definiert. Jedes Tool benötigt:
+Tools werden im standardisierten OpenAI-Format für Funktionsaufrufe definiert. Jedes Tool benötigt:
 
-- **`type`**: Immer `"function"`
-- **`function.name`**: Einen beschreibenden Funktionsnamen (z. B. `get_weather`)
-- **`function.description`**: Eine klare Beschreibung – das Modell nutzt diese, um zu entscheiden, wann das Tool aufzurufen ist
-- **`function.parameters`**: Ein JSON Schema Objekt, das die erwarteten Argumente beschreibt
+- **`type`**: immer `"function"`
+- **`function.name`**: Einen aussagekräftigen Funktionsnamen (z. B. `get_weather`)
+- **`function.description`**: Eine klare Beschreibung – anhand dieser entscheidet das Modell, wann das Tool aufgerufen wird
+- **`function.parameters`**: Ein JSON-Schema-Objekt, das die erwarteten Argumente beschreibt
 
 ```json
 {
@@ -127,16 +119,18 @@ Tools werden mit dem Standard OpenAI Function-Calling-Format definiert. Jedes To
 }
 ```
 
-> **Beste Praktiken für Tool-Beschreibungen:**
-> - Seien Sie spezifisch: "Aktuelles Wetter für eine Stadt abrufen" ist besser als "Wetter abrufen"
-> - Beschreiben Sie Parameter klar: Das Modell liest diese Beschreibungen, um die richtigen Werte einzusetzen
-> - Markieren Sie erforderliche vs optionale Parameter – das hilft dem Modell bei der Entscheidung, was es anfragen soll
+> **Bewährte Vorgehensweisen für Tool-Beschreibungen:**
+> - Sei konkret: „Das aktuelle Wetter für eine bestimmte Stadt abrufen“ ist besser als „Wetter abrufen“
+> - Beschreibe Parameter klar: Das Modell liest diese Beschreibungen, um die passenden Werte einzusetzen
+> - Kennzeichne erforderliche und optionale Parameter – das hilft dem Modell zu entscheiden, wonach es fragen soll
 
 ---
 
-### Übung 3 — Tool-Calling-Beispiele ausführen
+### Übung 3 — Beispiele für Tool-Aufrufe ausführen
 
-Jedes Sprachbeispiel definiert zwei Tools (`get_weather` und `get_population`), sendet eine Frage, die den Tool-Einsatz auslöst, führt das Tool lokal aus und sendet das Ergebnis für eine finale Antwort zurück.
+Jedes Sprachbeispiel definiert zwei Tools (`get_weather` und `get_population`), sendet eine Frage, die möglicherweise einen Tool-Aufruf auslöst, führt angeforderte Tools lokal aus und sendet das Ergebnis für eine endgültige Antwort zurück.
+
+Die Beispiel-Tools geben **simulierte Daten zurück**: Das Wetter ist fest codiert, und die Bevölkerungswerte stammen aus einer kleinen Nachschlagetabelle. Die Beispiele kontaktieren keinen Wetterdienst und rufen keine Live-Informationen ab. Ein Modell kann außerdem auf die Verwendung eines Tools verzichten, eine leere Antwort zurückgeben oder eine ungenaue endgültige Antwort geben. Vergleiche seine Antwort daher mit dem angezeigten Tool-Ergebnis. Eine als gewöhnlicher Text ausgegebene Funktionsanfrage ist kein strukturierter Tool-Aufruf und wird von den Beispielen nicht ausgeführt.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
@@ -159,22 +153,25 @@ pip install -r requirements.txt
 python foundry-local-tool-calling.py
 ```
 
+> **Fehlerbehebung:** Unter Windows kannst du, falls eine umgeleitete Ausgabe einen Fehler auslöst, `UnicodeEncodeError`ausführen `$env:PYTHONIOENCODING = "utf-8"` in PowerShell, bevor du das Beispiel startest.
+
 **Erwartete Ausgabe:**
 ```
-Starting Foundry Local service...
+Initializing Foundry Local...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({'city': 'London'})
+  Tool result: {"city": "London", "temperature": "18\u00b0C", "condition": "Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Code-Durchgang** (`python/foundry-local-tool-calling.py`):
+**Code-Erklärung** (`python/foundry-local-tool-calling.py`):
 
 ```python
-# Definieren Sie Werkzeuge als eine Liste von Funktionsschemata
+# Define tools as a list of function schemas
 tools = [
     {
         "type": "function",
@@ -192,7 +189,7 @@ tools = [
     }
 ]
 
-# Senden Sie mit Werkzeugen — das Modell kann tool_calls anstelle von Inhalt zurückgeben
+# Send with tools — the model may return tool_calls instead of content
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -200,9 +197,9 @@ response = client.chat.completions.create(
     tool_choice="auto",
 )
 
-# Überprüfen Sie, ob das Modell ein Werkzeug aufrufen möchte
+# Check if the model wants to call a tool
 if response.choices[0].message.tool_calls:
-    # Führen Sie das Werkzeug aus und senden Sie das Ergebnis zurück
+    # Execute the tool and send the result back
     ...
 ```
 
@@ -229,29 +226,26 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Code-Durchgang** (`javascript/foundry-local-tool-calling.mjs`):
+**Code-Erklärung** (`javascript/foundry-local-tool-calling.mjs`):
 
-Dieses Beispiel verwendet das native Foundry Local SDK `ChatClient` anstelle des OpenAI SDK und zeigt die bequeme Methode `createChatClient()`:
+Das Foundry Local SDK lädt das Modell und startet den lokalen Dienst. Das Beispiel übergibt `model.id` als `modelId` an eine Hilfsfunktion, die das OpenAI SDK verwendet, um die Nachrichten und Tool-Definitionen zu senden:
 
 ```javascript
-// Erhalte einen ChatClient direkt vom Modellobjekt
-const chatClient = model.createChatClient();
-
-// Senden mit Werkzeugen — ChatClient verarbeitet das OpenAI-kompatible Format
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// Überprüfe auf Werkzeugaufrufe
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // Führe Werkzeuge aus und sende Ergebnisse zurück
-    ...
-}
 ```
+
+Im übrigen Beispiel wird `assistantMessage.tool_calls`geprüft, jede angeforderte lokale Funktion ausgeführt und die Ergebnisse werden an das Modell zurückgesendet. Die Ausgabe hängt vom Modell und vom jeweiligen Durchlauf ab; prüfe die endgültige Antwort anhand des Tool-Ergebnisses.
 
 </details>
 
@@ -277,14 +271,15 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18\u00B0C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Code-Durchgang** (`csharp/ToolCalling.cs`):
+**Code-Erklärung** (`csharp/ToolCalling.cs`):
 
-C# verwendet den Hilfsaufruf `ChatTool.CreateFunctionTool`, um Tools zu definieren:
+C# verwendet den `ChatTool.CreateFunctionTool` Hilfsfunktion zum Definieren von Tools:
 
 ```csharp
 ChatTool getWeatherTool = ChatTool.CreateFunctionTool(
@@ -315,11 +310,11 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 
 ---
 
-### Übung 4 — Der Tool-Calling-Gesprächsfluss
+### Übung 4 — Der Ablauf einer Unterhaltung mit Tool-Aufrufen
 
-Das Verständnis der Nachrichtenstruktur ist entscheidend. Hier ist der komplette Ablauf, der das `messages`-Array in jeder Phase zeigt:
+Es ist entscheidend, die Nachrichtenstruktur zu verstehen. Hier ist der vollständige Ablauf mit dem `messages` Array in jeder Phase:
 
-**Phase 1 — Initiale Anfrage:**
+**Phase 1 — Erste Anfrage:**
 ```json
 [
   {"role": "system", "content": "You are a helpful assistant. Use the provided tools."},
@@ -327,7 +322,7 @@ Das Verständnis der Nachrichtenstruktur ist entscheidend. Hier ist der komplett
 ]
 ```
 
-**Phase 2 — Modell antwortet mit tool_calls (kein Inhalt):**
+**Phase 2 — Das Modell antwortet mit tool_calls (und nicht mit Inhalten):**
 ```json
 {
   "role": "assistant",
@@ -344,7 +339,7 @@ Das Verständnis der Nachrichtenstruktur ist entscheidend. Hier ist der komplett
 }
 ```
 
-**Phase 3 — Sie fügen die Assistenten-Nachricht UND das Tool-Ergebnis hinzu:**
+**Phase 3 — Du fügst die Assistentennachricht UND das Tool-Ergebnis hinzu:**
 ```json
 [
   {"role": "system", "content": "..."},
@@ -358,18 +353,18 @@ Das Verständnis der Nachrichtenstruktur ist entscheidend. Hier ist der komplett
 ]
 ```
 
-**Phase 4 — Modell erzeugt die finale Antwort mit dem Tool-Ergebnis.**
+**Phase 4 — Das Modell erstellt die endgültige Antwort anhand des Tool-Ergebnisses.**
 
-> **Wichtig:** Die `tool_call_id` in der Tool-Nachricht muss mit der `id` aus dem Tool-Aufruf übereinstimmen. So kann das Modell Ergebnisse mit Anfragen verbinden.
+> **Wichtig:** Das `tool_call_id` in der Tool-Nachricht muss mit dem `id` des Tool-Aufrufs übereinstimmen. So ordnet das Modell Ergebnisse den Anfragen zu.
 
 ---
 
 ### Übung 5 — Mehrere Tool-Aufrufe
 
-Ein Modell kann in einer einzigen Antwort mehrere Tool-Aufrufe anfordern. Versuchen Sie, die Benutzernachricht so zu ändern, dass mehrere Aufrufe ausgelöst werden:
+Ein Modell kann in einer einzelnen Antwort mehrere Tool-Aufrufe anfordern. Ändere die Nutzernachricht, um mehrere Aufrufe auszulösen:
 
 ```python
-# In Python — ändere die Benutzer-Nachricht:
+# In Python — change the user message:
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Use the provided tools to answer questions."},
     {"role": "user", "content": "What is the weather and population of London?"},
@@ -377,24 +372,24 @@ messages = [
 ```
 
 ```javascript
-// In JavaScript — ändere die Benutzermeldung:
+// In JavaScript — change the user message:
 const messages = [
   { role: "system", content: "You are a helpful assistant. Use the provided tools to answer questions." },
   { role: "user", content: "What is the weather and population of London?" },
 ];
 ```
 
-Das Modell sollte zwei `tool_calls` zurückgeben – einen für `get_weather` und einen für `get_population`. Ihr Code verarbeitet das bereits, da er alle Tool-Aufrufe durchläuft.
+Das Modell kann zwei `tool_calls` zurückgeben – einen für `get_weather` und einen für `get_population`. Das Beispiel verarbeitet mehrere Aufrufe, indem es sie der Reihe nach durchläuft. Das Modell könnte aber auch weniger Aufrufe ausführen oder direkt antworten.
 
-> **Probieren Sie es aus:** Ändern Sie die Benutzernachricht und führen Sie das Beispiel erneut aus. Ruft das Modell beide Tools auf?
+> **Probiere es aus:** Ändere die Nutzernachricht und führe das Beispiel erneut aus. Ruft das Modell beide Tools auf?
 
 ---
 
 ### Übung 6 — Eigenes Tool hinzufügen
 
-Erweitern Sie eines der Beispiele mit einem neuen Tool. Fügen Sie zum Beispiel ein `get_time` Tool hinzu:
+Erweitere eines der Beispiele um ein neues Tool. Füge zum Beispiel ein `get_time` Tool hinzu:
 
-1. Definieren Sie das Tool-Schema:
+1. Definiere das Tool-Schema:
 ```json
 {
   "type": "function",
@@ -415,67 +410,46 @@ Erweitern Sie eines der Beispiele mit einem neuen Tool. Fügen Sie zum Beispiel 
 }
 ```
 
-2. Fügen Sie die Ausführungslogik hinzu:
+2. Füge die Ausführungslogik hinzu:
 ```python
 # Python
 def execute_tool(name, arguments):
     if name == "get_time":
         city = arguments.get("city", "Unknown")
-        # In einer echten Anwendung eine Zeitzonenbibliothek verwenden
+        # In a real app, use a timezone library
         return json.dumps({"city": city, "time": "14:30 GMT"})
-    # ... vorhandene Werkzeuge ...
+    # ... existing tools ...
 ```
 
-3. Fügen Sie das Tool dem `tools`-Array hinzu und testen Sie mit: "Wie spät ist es in Tokio?"
+3. Füge das Tool zum `tools` Array hinzu und teste mit: „Wie spät ist es in Tokio?“
 
-> **Herausforderung:** Fügen Sie ein Tool hinzu, das eine Berechnung durchführt, z. B. `convert_temperature`, das zwischen Celsius und Fahrenheit umrechnet. Testen Sie mit: "Wandle 100°F in Celsius um."
+> **Herausforderung:** Füge ein Tool hinzu, das eine Berechnung durchführt, z. B. eines, `convert_temperature` das zwischen Celsius und Fahrenheit umrechnet. Teste es mit: „Rechne 100 °F in Celsius um.“
 
 ---
 
-### Übung 7 — Tool Calling mit dem SDK `ChatClient` (JavaScript)
+### Übung 7 — Lokale Clients für Tool-Aufrufe vergleichen
 
-Das JavaScript-Beispiel verwendet bereits das native SDK `ChatClient` anstelle des OpenAI SDK. Dies ist eine Komfortfunktion, die es überflüssig macht, einen OpenAI-Client selbst zu erstellen:
+Die Python- und JavaScript-Beispiele verwenden das OpenAI SDK mit dem lokalen REST-Endpunkt von Foundry Local. Das Foundry Local SDK bietet außerdem eine native Sitzungs-API, für die kein HTTP-Client erforderlich ist.
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// ChatClient wird direkt aus dem Modellobjekt erstellt
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// completeChat akzeptiert Werkzeuge als zweiten Parameter
-const response = await chatClient.completeChat(messages, tools);
-```
-
-Vergleichen Sie dies mit dem Python-Ansatz, der das OpenAI SDK explizit verwendet:
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-Beide Muster sind gültig. `ChatClient` ist bequemer; das OpenAI SDK bietet Zugriff auf die vollständige Palette der OpenAI-Parameter.
-
-> **Probieren Sie es aus:** Ändern Sie das JavaScript-Beispiel so, dass es das OpenAI SDK anstelle von `ChatClient` verwendet. Sie benötigen `import OpenAI from "openai"` und müssen den Client mit dem Endpunkt aus `manager.urls[0]` erstellen.
+Vergleiche die Anfrage- und Tool-Ergebnisschleife des Beispiels mit dem JavaScript-Beispiel unter [Tool-Aufrufe mit Foundry Local verwenden](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local). Bei beiden Ansätzen verarbeitet deine Anwendung die angeforderte Funktion und gibt ihr Ergebnis an das Modell zurück.
 
 ---
 
 ### Übung 8 — Verständnis von tool_choice
 
-Der Parameter `tool_choice` steuert, ob das Modell *muss* ein Tool verwenden oder frei wählen kann:
+Der Parameter `tool_choice` legt fest, wie das Modell Tools verwenden soll:
 
 | Wert | Verhalten |
 |-------|-----------|
-| `"auto"` | Modell entscheidet, ob ein Tool aufgerufen wird (Standard) |
-| `"none"` | Modell ruft keine Tools auf, auch wenn verfügbar |
-| `"required"` | Modell muss mindestens ein Tool aufrufen |
-| `{"type": "function", "function": {"name": "get_weather"}}` | Das Modell muss das angegebene Tool aufrufen |
+| `"auto"` | Das Modell entscheidet, ob ein Tool aufgerufen wird (Standard) |
+| `"none"` | Das Modell ruft keine Tools auf, selbst wenn welche bereitgestellt wurden |
+| `"required"` | Mindestens einen Tool-Aufruf anfordern (nach Möglichkeit) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | Das angegebene Tool anfordern (nach Möglichkeit) |
 
-Probieren Sie jede Option im Python-Beispiel aus:
+Probiere jede Option im Python-Beispiel aus:
 
 ```python
-# Erzwingen Sie, dass das Modell get_weather aufruft
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -484,35 +458,42 @@ response = client.chat.completions.create(
 )
 ```
 
-> **Hinweis:** Nicht alle `tool_choice`-Optionen werden von jedem Modell unterstützt. Wenn ein Modell `"required"` nicht unterstützt, ignoriert es die Einstellung und verhält sich wie `"auto"`.
+> **Hinweis:** Die Unterstützung variiert je nach Modell. Die Optionen `"required"` und „benannte Funktion“ werden nach Möglichkeit umgesetzt. Prüfe daher immer, ob die Antwort Tool-Aufrufe enthält, bevor du sie verarbeitest.
 
 ---
 
-## Häufige Fehlerquellen
+## Häufige Fallstricke
 
 | Problem | Lösung |
 |---------|----------|
-| Modell ruft niemals Tools auf | Stellen Sie sicher, dass Sie ein Tool-Calling-Modell verwenden (z. B. qwen2.5-0.5b). Prüfen Sie die Tabelle oben. |
-| `tool_call_id` stimmt nicht überein | Verwenden Sie immer die `id` aus der Tool-Call-Antwort, nicht einen festkodierten Wert |
-| Modell liefert fehlerhaftes JSON in `arguments` zurück | Kleinere Modelle produzieren gelegentlich ungültiges JSON. Packen Sie `JSON.parse()` in ein try/catch |
-| Modell ruft ein nicht vorhandenes Tool auf | Fügen Sie in Ihrer `execute_tool`-Funktion einen Standard-Handler hinzu |
-| Endlosschleife beim Tool-Calling | Setzen Sie eine maximale Anzahl an Durchläufen (z. B. 5), um unkontrollierte Schleifen zu verhindern |
+| Das Modell ruft niemals Tools auf | Prüfe, ob das Modell Tool-Aufrufe unterstützt, und versuche es mit einer Eingabeaufforderung, die eines der definierten Tools erfordert. |
+| `tool_call_id` stimmt nicht überein | Verwende immer die `id` aus der Tool-Aufruf-Antwort und keinen fest codierten Wert |
+| Das Modell gibt fehlerhaftes JSON in `arguments` | zurück. Kleinere Modelle erzeugen gelegentlich ungültiges JSON. Verwende einen try `JSON.parse()` catch/Block |
+| Das Modell ruft ein nicht vorhandenes Tool auf | Füge in deiner `execute_tool` Funktion |
+| Eine Endlosschleife bei Tool-Aufrufen | Lege eine maximale Anzahl von Durchläufen fest (z. B. 5) um Endlosschleifen zu verhindern |
 
 ---
 
-## Wichtige Erkenntnisse
+## Wichtigste Erkenntnisse
 
-1. **Tool Calling** erlaubt Modellen, die Ausführung von Funktionen anzufordern statt Antworten zu erraten
-2. Das Modell **führt niemals Code aus**; Ihre Anwendung entscheidet, was ausgeführt wird
-3. Tools werden als **JSON Schema**-Objekte definiert, die dem OpenAI Function-Calling-Format folgen
-4. Die Konversation verwendet ein **Multi-Turn-Muster**: Nutzer, dann Assistent (`tool_calls`), dann Tool (Ergebnisse), dann Assistent (finale Antwort)
-5. Verwenden Sie immer ein **Modell, das Tool Calling unterstützt** (Qwen 2.5, Phi-4-mini)
-6. Das SDK `createChatClient()` bietet eine bequeme Möglichkeit, Tool-Calling-Anfragen zu stellen, ohne einen OpenAI-Client selbst zu erstellen
-
----
-
-Fahren Sie fort mit [Teil 12: Aufbau einer Web-UI für den Zava Creative Writer](part12-zava-ui.md), um eine browserbasierte Benutzeroberfläche für die Multi-Agent-Pipeline mit Echtzeit-Streaming hinzuzufügen.
+1. **Tool-Aufrufe** ermöglichen es Modellen, die Ausführung von Funktionen anzufordern, anstatt Antworten zu erraten
+2. Das Modell **führt niemals Code aus**; deine Anwendung entscheidet, was ausgeführt wird
+3. Tools werden als **JSON-Schema** -Objekte im OpenAI-Format für Funktionsaufrufe definiert
+4. Die Unterhaltung folgt einem **mehrstufigen Muster**: Nutzer, dann Assistent (tool_calls), dann Tool (Ergebnisse), dann Assistent (endgültige Antwort)
+5. Prüfe immer, ob dein ausgewähltes **Modell und deine Variante Tool-Aufrufe unterstützen**.
+6. Verwende einen OpenAI-kompatiblen lokalen Endpunkt oder die native Sitzungs-API des SDK, um Anfragen für Tool-Aufrufe zu senden
 
 ---
 
-[← Teil 10: Eigene Modelle](part10-custom-models.md) | [Teil 12: Zava Writer UI →](part12-zava-ui.md)
+Weiter zu [Teil 12: Eine Web-UI für den Zava Creative Writer erstellen](part12-zava-ui.md) und ergänze die Multi-Agenten-Pipeline um eine browserbasierte Benutzeroberfläche mit Echtzeit-Streaming.
+
+---
+
+[← Teil 10: Benutzerdefinierte Modelle](part10-custom-models.md) | [Teil 12: Zava Writer UI →](part12-zava-ui.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Haftungsausschluss**:
+Dieses Dokument wurde mit dem KI-Übersetzungsdienst [Co-op Translator](https://github.com/Azure/co-op-translator) übersetzt. Obwohl wir uns um Genauigkeit bemühen, beachten Sie bitte, dass automatisierte Übersetzungen Fehler oder Ungenauigkeiten enthalten können. Das Originaldokument in seiner Ursprungssprache gilt als maßgebliche Quelle. Bei kritischen Informationen wird eine professionelle menschliche Übersetzung empfohlen. Wir übernehmen keine Haftung für Missverständnisse oder Fehlinterpretationen, die aus der Verwendung dieser Übersetzung entstehen.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

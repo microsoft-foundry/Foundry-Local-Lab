@@ -1,852 +1,366 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# ផ្នែកទី 9៖ ការបំលែងសំឡេងជាអត្ថបទជាមួយ Whisper និង Foundry Local
+# ផ្នែកទី 9៖ ការបម្លែងសំឡេងទៅជាអក្សរដោយប្រើ Whisper និង Foundry Local
 
-> **គោលបំណង៖** ប្រើម៉ូដែល OpenAI Whisper ដែលដំណើរការក្នុងម៉ាស៊ីនផ្ទាល់តាមរយៈ Foundry Local ដើម្បីបំលែងឯកសារសំឡេងជាអត្ថបទ - នៅលើឧបករណ៍ទាំងស្រុង មិនការពារការប្រើពពកទេ។
+> **គោលបំណង:** ប្រើម៉ូដែល Whisper ក្នុងម៉ាស៊ីនដើម្បីបម្លែងការថតសំឡេងទៅជាអក្សរ រួចប្រៀបធៀបប្រតិចារឹកជាមួយអ្វីដែលបាននិយាយ។
 
 ## ទិដ្ឋភាពទូទៅ
 
-Foundry Local មិនគ្រាន់តែសម្រាប់បង្កើតអត្ថបទទេ វាក៏គាំទ្រម៉ូដែល **បំលែងសំឡេងទៅអត្ថបទ** ផងដែរ។ ក្នុងមន្ទីរពិសោធន៍នេះ អ្នកនឹងប្រើម៉ូដែល **OpenAI Whisper Medium** ដើម្បីបំលែងឯកសារសំឡេងទាំងស្រុងនៅលើម៉ាស៊ីនរបស់អ្នក។ វាគឺល្អសម្រាប់ស្ថានការណ៍ដូចជាការបំលែងការហៅសេវាកម្មអតិថិជន Zava, ការថតវិច្ឆ័យផលិតផល, ឬសម័យផែនការនៃសិក្ខាសាលាដែលទិន្នន័យសំឡេងមិនត្រូវបានបញ្ជូនចេញពីឧបករណ៍របស់អ្នកបានទេ។
+នៅក្នុងលំហាត់មុនៗ អ្នកបានផ្ញើអត្ថបទទៅម៉ូដែលជជែក។ នៅទីនេះ អ្នកនឹងប្រើម៉ូដែលបម្លែងសំឡេងទៅជាអក្សរជំនួសវិញ៖ វាទទួលការថតសំឡេង ហើយត្រឡប់មកវិញនូវពាក្យដែលវាស្គាល់។
 
-
----
-
-## វិស័យសិក្សា
-
-នៅចុងបញ្ចប់នៃមន្ទីរពិសោធន៍នេះ អ្នកនឹងអាច:
-
-- យល់ពីម៉ូដែលបំលែងសំឡេងទៅអត្ថបទ Whisper និងសមត្ថភាពរបស់វា
-- ទាញយក និងដំណើរការម៉ូដែល Whisper តាមរយៈ Foundry Local
-- បំលែងឯកសារសំឡេងដោយប្រើ Foundry Local SDK ក្នុង Python, JavaScript, និង C#
-- បង្កើតសេវាកម្មបំលែងអត្ថបទសាមញ្ញដែលដំណើរការលើឧបករណ៍ទាំងស្រុង
-- យល់ពីភាពខុសគ្នារវាងម៉ូដែលជជែក/អត្ថបទ និងម៉ូដែលសំឡេងក្នុង Foundry Local
+ឧទាហរណ៍ Python, JavaScript និង C# ផ្ទុក `whisper-medium` តាមរយៈ Foundry Local ហើយបម្លែងឯកសារនៅលើឧបករណ៍របស់អ្នក។ ការដំណើរការលើកដំបូងអាចត្រូវការការតភ្ជាប់អ៊ីនធឺណិត ដើម្បីទាញយកភាពអាស្រ័យរបស់ SDK និងម៉ូដែល។
 
 ---
 
-## តម្រូវការមុនពេលចាប់ផ្តើម
+## គោលបំណងនៃការសិក្សា
 
-| តម្រូវការ | ព័ត៌មានលម្អិត |
-|-------------|---------|
-| **Foundry Local CLI** | ជំនាន់ **0.8.101 ឬខ្ពស់ជាងនេះ** (ម៉ូដែល Whisper អាចប្រើបានចាប់ពី v0.8.101 តទៅ) |
-| **ប្រព័ន្ធប្រតិបត្តិការ** | Windows 10/11 (x64 ឬ ARM64) |
-| **បរិវិសភាសា Runtime** | **Python 3.9+** និង/ឬ **Node.js 18+** និង/ឬ **.NET 9 SDK** ([ទាញយក .NET](https://dotnet.microsoft.com/download/dotnet/9.0)) |
-| **បានបញ្ចប់** | [ផ្នែកទី 1៖ ការចាប់ផ្តើម](part1-getting-started.md), [ផ្នែកទី 2៖ ជ្រៅជាំង Foundry Local SDK](part2-foundry-local-sdk.md), និង [ផ្នែកទី 3៖ SDKs និង APIs](part3-sdk-and-apis.md) |
+នៅចុងបញ្ចប់នៃលំហាត់នេះ អ្នកអាច៖
 
-> **ចំណាំ៖** ម៉ូដែល Whisper ត្រូវបានទាញយកតាមរយៈ **SDK** (មិនមែន CLI ទេ)។ CLI មិនគាំទ្រចំណុចបំលែងសំឡេង។ ពិនិត្យជំនាន់របស់អ្នកដោយ:
-> ```bash
-> foundry --version
-> ```
+- ពន្យល់ពីភាពខុសគ្នារវាងការបង្កើតចម្លើយដោយការជជែក និងការបម្លែងសំឡេងទៅជាអក្សរ។
+- រៀបចំម៉ូដែលសំឡេង ហើយដំណើរការឧទាហរណ៍បម្លែងសំឡេងទៅជាអក្សរជាភាសាដែលអ្នកជ្រើសរើស។
+- ប្រៀបធៀបប្រតិចារឹកជាមួយប្រភពដើម និងកំណត់អត្តសញ្ញាណកំហុសក្នុងការស្គាល់សំឡេង។
+- រៀបរាប់វិធីសាស្ត្រផ្សេងៗសម្រាប់សំឡេងវែងដែលឧទាហរណ៍ទាំងនេះប្រើ។
 
 ---
 
-## គំនិត៖ វិធីដែល Whisper ដំណើរការជាមួយ Foundry Local
+## តម្រូវការជាមុន
 
-ម៉ូដែល OpenAI Whisper គឺជាម៉ូដែលទូទៅសម្រាប់ការស្គាល់សំឡេងដែលបានបណ្តុះបណ្តាលលើទិន្នន័យសំឡេងផ្សេងៗច្រើន។ នៅពេលដំណើរការតាមរយៈ Foundry Local:
+បញ្ចប់ [ផ្នែកទី 2៖ សិក្សាស៊ីជម្រៅអំពី Foundry Local SDK](part2-foundry-local-sdk.md) និង [ផ្នែកទី 3៖ SDK និង API](part3-sdk-and-apis.md)។ ជ្រើសរើសបទសិក្សាភាសាមួយ ហើយត្រូវប្រាកដថាឧបករណ៍របស់អ្នកមានទំហំថាសគ្រប់គ្រាន់សម្រាប់ម៉ូដែល។
 
-- ម៉ូដែលដំណើរការ **ពេញលេញនៅលើ CPU របស់អ្នក** - គ្មាន GPU ត្រូវការ
-- សំឡេងមិនចេញពីឧបករណ៍អ្នកទេ - **ការការពារសម្ងាត់ពេញលេញ**
-- Foundry Local SDK គ្រប់គ្រងការទាញយកម៉ូដែល និងការគ្រប់គ្រងផ្ទុកតម្លើង
-- **JavaScript និង C#** ផ្តល់ `AudioClient` ដំណើរការជាស្រេចក្នុង SDK ដែលគ្រប់គ្រងដំណើរការបំលែងសំឡេងទាំងមូល — មិនចាំបាច់តំឡើង ONNX ដោយដៃ
-- **Python** ប្រើ SDK សម្រាប់ការគ្រប់គ្រងម៉ូដែល និង ONNX Runtime សម្រាប់ការព្យាករណ៍ដោយផ្ទាល់លើម៉ូដែល encoder/decoder ONNX
+| បទសិក្សា | បរិស្ថានដំណើរការ | ឧទាហរណ៍ |
+|-------|---------|--------|
+| Python | Python 3.11–3.14 សម្រាប់តម្រូវការសិក្ខាសាលា | `python/foundry-local-whisper.py` |
+| JavaScript | Node.js 22 ឬថ្មីជាងនេះ | `javascript/foundry-local-whisper.mjs` |
+| C# | .NET 10 SDK | `csharp/WhisperTranscription.cs` |
 
-### របៀបដំណើរការដំណាក់កាល (JavaScript និង C#) — SDK AudioClient
-
-1. **Foundry Local SDK** ទាញយក និងផ្ទុកម៉ូដែល Whisper
-2. `model.createAudioClient()` (JS) ឬ `model.GetAudioClientAsync()` (C#) បង្កើត `AudioClient`
-3. `audioClient.transcribe(path)` (JS) ឬ `audioClient.TranscribeAudioAsync(path)` (C#) គ្រប់គ្រងដំណើរការបំលែងទាំងមូល — ការរៀបចំសំឡេងជាមុន, encoder, decoder និងការបំលែងតួអក្សរ
-4. `AudioClient` បង្ហាញថាតម្លៃ `settings.language` (កំណត់តម្លៃជា `"en"` សម្រាប់ភាសាអង់គ្លេស) ដើម្បីផ្តល់ជំនួយក្នុងការបំលែងត្រឹមត្រូវ
-
-### របៀបដំណើរការដំណាក់កាល (Python) — ONNX Runtime
-
-1. **Foundry Local SDK** ទាញយក និងផ្ទុកឯកសារម៉ូដែល Whisper ONNX
-2. **ការរៀបចំសំឡេងជាមុន** បម្លែងសំឡេង WAV ទៅជាសញ្ញាមេឡស្ពត្ត្រូក្រាម (80 mel bins x 3000 frames)
-3. **Encoder** ដំណើរការសញ្ញាម៉េឡស្ពត្ត្រូក្រាម ហើយបង្កើតស្ថានភាពលាក់ និងតួសំខាន់/តម្លៃ cross-attention
-4. **Decoder** ដំណើរការដោយ autoregressive ផលិតតួអក្សរមួយៗតាមលំដាប់រហូតដល់បញ្ចប់ពាក្យ
-5. **Tokeniser** បំលែងអត្តសញ្ញាណតួអក្សរបញ្ចេញវិញទៅជាអត្ថបទអានបញ្ចេញ
-
-### ការបែងចែកម៉ូដែល Whisper
-
-| ឈ្មោះគូប្រូ | លេខម៉ូដែល | ឧបករណ៍ | ទំហំនៃម៉ូដែល | ការពិពណ៌នា |
-|-------|----------|--------|------|-------------|
-| `whisper-medium` | `openai-whisper-medium-cuda-gpu:1` | GPU | 1.53 GB | ល្បឿន GPU (CUDA) |
-| `whisper-medium` | `openai-whisper-medium-generic-cpu:1` | CPU | 3.05 GB | បង្កើតសម្រាប់ CPU (ណែនាំសម្រាប់ឧបករណ៍ភាគច្រើន) |
-
-> **ចំណាំ៖** ឃ្លាំងម៉ូដែល Whisper មិនបង្ហាញដោយលំនាំដទៃដូចម៉ូដែលជជែកទេ ផ្ទុយទៅវិញវាត្រូវបានចាត់តាំងក្រោមភារកិច្ច `automatic-speech-recognition`។ ប្រើ `foundry model info whisper-medium` ដើម្បីមើលព័ត៌មានលម្អិត។
+> **ចំណាំ:** ភាពអាចរកបានរបស់ម៉ូដែល ទំហំទាញយក និងផ្នែករឹងដែលត្រូវគ្នាអាចខុសគ្នា។ ឧទាហរណ៍ទាំងនេះស្នើសុំ `whisper-medium` ឈ្មោះកាត់; SDK ជ្រើសរើសជម្រើសម៉ូដែលដែលអាចប្រើបាន។ ឧទាហរណ៍ C# ក៏រកឃើញ ហើយប្រសិនបើចាំបាច់ ចុះឈ្មោះកម្មវិធីផ្តល់សមត្ថភាពដំណើរការផងដែរ។
 
 ---
 
-## ការប្រឡងរៀន
+## របៀបដែលការបម្លែងសំឡេងទៅជាអក្សរដំណើរការ
 
-### ការប្រឡងទី 0 - ទទួលបានឯកសារសំឡេងគំរូ
+សូមគិតថាម៉ូដែលនេះដូចជាអ្នកស្តាប់ម្នាក់ដែលកំពុងកត់ចំណាំ។ ការថតសំឡេងត្រូវបានបញ្ចូលទៅក្នុងម៉ូដែលសំឡេង ដែលបង្កើតប្រតិចារឹកជាអក្សរ។ ខុសពីឧទាហរណ៍ជជែក កិច្ចការនេះមិនចាប់ផ្តើមដោយសាររបស់អ្នកប្រើសម្រាប់ម៉ូដែលសន្ទនាទេ។
 
-មន្ទីរពិសោធន៍នេះមានឯកសារ WAV ត្រៀមរួចដែលផ្អែកលើសេណារីយ៉ូផលិតផល Zava DIY។ បង្កើតវាដោយស្គ្រីបបានរួច៖
+```text
+WAV file → prepare local Whisper model → transcribe → compare the text
+```
 
-```bash
-# ពីឫស repo - បង្កើត និងដំណើរការ .venv មុន
+ឧទាហរណ៍ទាំងនេះបង្កើតធាតុសំឡេងពីផ្លូវឯកសារ ហើយផ្ញើវាទៅកាន់ `AudioSession`ដើម។ ទាំងបីស្នើសុំឱ្យបម្លែងសំឡេងជាភាសាអង់គ្លេស។ C# ប្រើផ្នែកសំឡេងដែលបញ្ជូនជាបន្តបន្ទាប់នៅខាងក្នុង រួចបង្ហាញប្រតិចារឹកពេញលេញសម្រាប់ឯកសារ ឬផ្នែកនីមួយៗ។
+
+| ជំហាន | ឧទាហរណ៍ Python | ឧទាហរណ៍ JavaScript | C# ឧទាហរណ៍ |
+|------|---------------|-------------------|-----------|
+| ជ្រើសរើសម៉ូដែល | `manager.catalog.get_model()` | `catalog.getModel()` | `catalog.GetModelAsync()` |
+| រៀបចំវា | `model.download()` និង `model.load()` | `model.download()` និង `model.load()` | `model.DownloadAsync()` និង `model.LoadAsync()` |
+| បម្លែងសំឡេងទៅជាអក្សរ | `AudioSession.process_request()` | `session.processRequest()` | `AudioSession.ProcessStreamingRequestAsync()` |
+| អានអត្ថបទ | `transcription_text(response)` ដកស្រង់អត្ថបទពីធាតុក្នុងចម្លើយ | ស្វែងរក `speechResult` ធាតុ ហើយអាន `result.text` | ឧទាហរណ៍នេះភ្ជាប់តម្លៃ `SpeechSegmentItem.Text` ចូលគ្នា |
+
+> **ចំណាំ:** [ការណែនាំអំពីសំឡេងរបស់ Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-transcribe-audio) បង្ហាញពីសម័យសំឡេងដើម និងធាតុសំឡេង។ ឧទាហរណ៍ Python ក៏ដោះស្រាយអត្ថបទនៅក្នុង `MessageItem` ចម្លើយផងដែរ។
+
+---
+
+## លំហាត់ទី 1 - រៀបចំសំឡេង
+
+អ្នកអាចប្រើការថត WAV ខ្លីមួយរបស់អ្នក ឬបង្កើតការថត Zava ចំនួនប្រាំមួយរបស់សិក្ខាសាលា។ កម្មវិធីបង្កើតប្រើ `pyttsx3` និងសំឡេងបម្លែងអត្ថបទទៅជាសំឡេងរបស់ប្រព័ន្ធដែលបានដំឡើង។ ការរៀបចំ Windows ដែលបានចងក្រងជាឯកសារប្រើ SAPI5។ សំឡេងដែលបានបង្កើត និងលក្ខណៈសំឡេងអាស្រ័យលើម៉ាស៊ីន។
+
+ពីថត root របស់ឃ្លាំងកូដ បង្កើតបរិស្ថាន Python ហើយបង្កើតឯកសារ។ ប្រសិនបើអ្នកមានឯកសារ WAV សមស្របរួចហើយ អ្នកអាចរំលងជំហាននេះបាន។
+
+**Windows PowerShell:**
+```powershell
 python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install pyttsx3
+python samples\audio\generate_samples.py
+```
 
-# វីនដូ (PowerShell):
-.venv\Scripts\Activate.ps1
-# macOS:
+**macOS/Linux:**
+```bash
+python -m venv .venv
 source .venv/bin/activate
-
-pip install openai
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
-នេះបង្កើតឯកសារ WAV ប្រាំមួយនៅក្នុង `samples/audio/`៖
+> **ការដោះស្រាយបញ្ហា:** ត្រូវការម៉ាស៊ីននិយាយរបស់ប្រព័ន្ធ និងសំឡេងដែលដំណើរការ។ ប្រសិនបើការបង្កើតបរាជ័យ សូមប្រើឯកសារ PCM WAV ខ្លីផ្ទាល់ខ្លួនជំនួសវិញ។ កម្មវិធីបង្កើតនឹងរំលងឯកសារគំរូដែលមានទិន្នន័យរួចហើយ។
 
-| ឯកសារ | សេណារីយ៉ូ |
+ឯកសារត្រូវបានសរសេរទៅក្នុង `samples/audio/`:
+
+| ឯកសារ | ស្ថានការណ៍ |
 |------|----------|
-| `zava-customer-inquiry.wav` | អតិថិជនសួរអំពី **Zava ProGrip Cordless Drill** |
-| `zava-product-review.wav` | អតិថិជនវិភាគយក **Zava UltraSmooth Interior Paint** |
-| `zava-support-call.wav` | ការហៅជំនួយអំពី **Zava TitanLock Tool Chest** |
-| `zava-project-planning.wav` | DIYer ផែនការការកសាងឋានៈជាមួយ **Zava EcoBoard Composite Decking** |
-| `zava-workshop-setup.wav` | ដំណើរការសិក្ខាសាលាមួយប្រើប្រាស់ **ផលិតផល Zava ទាំងប្រាំ** |
-| `zava-full-project-walkthrough.wav` | ការបង្ហាញផ្ទះ garage ដែលកំពុងបំលែងប្រើប្រាស់ **ផលិតផល Zava ទាំងអស់** (~4 នាទី សម្រាប់តេស្តសំឡេងរយៈវែង) |
+| `zava-customer-inquiry.wav` | សំណួរអំពីខួងឥតខ្សែ |
+| `zava-product-review.wav` | ការពិនិត្យឡើងវិញអំពីថ្នាំលាបខាងក្នុង |
+| `zava-support-call.wav` | សំណើជំនួយអំពីប្រអប់ដាក់ឧបករណ៍ |
+| `zava-project-planning.wav` | ការរៀបចំគម្រោងធ្វើរានហាលឈើ |
+| `zava-workshop-setup.wav` | ការពិពណ៌នាអំពីសិក្ខាសាលា |
+| `zava-full-project-walkthrough.wav` | ការណែនាំអំពីការជួសជុលកែលម្អដែលវែងជាង |
 
-> **ជំនួយ៖** អ្នកអាចប្រើឯកសារដែលជាមូលដ្ឋានជា WAV/MP3/M4A របស់អ្នកផ្ទាល់ ឬថតសម្លេងដោយវីស Windows Voice Recorder។
+ពាក្យដែលគេរំពឹងទុកមាននៅក្នុង `samples/audio/generate_samples.py`។ សូមទុកវានៅជិតខ្លួន ដើម្បីពិនិត្យអ្វីដែលម៉ូដែលបានស្តាប់។
+
+### ស្វែងយល់អំពីឯកសារ WAV របស់អ្នក
+
+ឯកសារ WAV គឺជាធុងផ្ទុកសំឡេង។ **PCM** គឺជាវិធីមួយក្នុងការរក្សាទុកសំឡេងដែលមិនបានបង្ហាប់នៅក្នុងវា។ **អត្រាសំណាក** គឺជាចំនួនការវាស់សំឡេងក្នុងមួយវិនាទី៖ 16 kHz មានន័យថា 16,000 ការវាស់ក្នុងមួយវិនាទី។ **ម៉ូណូ** មានន័យថាឆានែលសំឡេងមួយ។
+
+សម្រាប់ការថតដំបូង សូមសាកល្បងឯកសារ PCM WAV ខ្លី ដែលនិយាយច្បាស់ មានអត្រា 16 kHz សំឡេងម៉ូណូ និង 16-bit។ នេះជាទិន្នន័យសាកល្បងដែលអាចអនុវត្តបាន មិនមែនជាការធានាថាត្រូវគ្នា ឬមានភាពត្រឹមត្រូវទេ។ ឧទាហរណ៍ទាំងនេះមិនប្តូរអត្រាសំណាកនៃទិន្នន័យបញ្ចូលរបស់អ្នកដោយច្បាស់លាស់ទេ។ Python អានឯកសារ PCM WAV ដោយប្រើ `wave` ម៉ូឌុលស្តង់ដារ។ JavaScript និង C# អានប្លុក RIFF របស់ WAV ដើម្បីរកទ្រង់ទ្រាយ និងទិន្នន័យសំឡេង រួមទាំងករណីមានប្លុកបន្ថែម។
+
+អ្នកអាចពិនិត្យលក្ខណៈសម្បត្តិរបស់ PCM WAV ដោយប្រើ `wave` ម៉ូឌុលស្តង់ដារ។ ពីថត root របស់ឃ្លាំងកូដ សូមប្តូរផ្លូវឧទាហរណ៍ទៅជាឯកសាររបស់អ្នក ប្រសិនបើចាំបាច់៖
+
+```bash
+python -c "import wave; w = wave.open('samples/audio/zava-customer-inquiry.wav', 'rb'); print('channels:', w.getnchannels(), 'rate:', w.getframerate(), 'Hz; sample width:', w.getsampwidth(), 'bytes; duration:', round(w.getnframes() / w.getframerate(), 1), 'seconds'); w.close()"
+```
+
+ពាក្យបញ្ជាដូចគ្នានេះដំណើរការក្នុង PowerShell ដែរ។ សូមរក្សាសញ្ញា / នៅក្នុងខ្សែអក្សរ Python។ សំណាក 16-bit មានទទឹងពីរបៃ។ ការពិនិត្យនេះរាយការណ៍លក្ខណៈសម្បត្តិមូលដ្ឋាន ប៉ុន្តែមិនធានាថាម៉ូដែលនឹងទទួលយក ឬបម្លែងសំឡេងបានត្រឹមត្រូវទេ។ ប្រសិនបើ `wave` មិនអាចបើកការថតរបស់អ្នកបាន សូមនាំចេញជា PCM WAV ដែលត្រូវគ្នា ហើយសាកល្បងម្តងទៀត។
 
 ---
 
-### ការប្រឡងទី 1 - ទាញយកម៉ូដែល Whisper តាម SDK
+## លំហាត់ទី 2 - ដំណើរការឧទាហរណ៍
 
-ដោយសារតែ CLI មិនសមហូរម៉ូដែល Whisper នៅក្នុងកំណែ Foundry Local ថ្មីៗ ត្រូវប្រើ **SDK** ដើម្បីទាញយក និងផ្ទុកម៉ូដែល។ ជ្រើសភាសារបស់អ្នក៖
+ឧទាហរណ៍នីមួយៗទទួលផ្លូវឯកសារមួយ។ បើមិនផ្ដល់ផ្លូវទេ វានឹងស្វែងរកឯកសារ `zava-*.wav` ទាំងអស់នៅក្នុង `samples/audio/`។ ចាប់ផ្តើមជាមួយការថតខ្លីមួយ ដើម្បីពិនិត្យលទ្ធផល មុនពេលសាកល្បងឯកសារវែងជាងនេះ។
 
-<details>
-<summary><b>🐍 Python</b></summary>
+### Python
 
-**ដំឡើង SDK៖**
+ដំឡើងតម្រូវការនៅក្នុងបរិស្ថាន Python ដែលអ្នកជ្រើសរើស រួចដំណើរការឧទាហរណ៍ពីថត root របស់ឃ្លាំងកូដ៖
+
 ```bash
-pip install foundry-local-sdk
+python -m pip install -r python/requirements.txt
+python python/foundry-local-whisper.py samples/audio/zava-customer-inquiry.wav
 ```
 
-```python
-from foundry_local import FoundryLocalManager
+ក្នុង PowerShell ផ្លូវដែលសមមូលប្រើសញ្ញា backslash៖
 
+```powershell
+python -m pip install -r python\requirements.txt
+python python\foundry-local-whisper.py samples\audio\zava-customer-inquiry.wav
+```
+
+កម្មវិធីទាញយកម៉ូដែលប្រសិនបើមិនទាន់មានក្នុងឃ្លាំងសម្ងាត់ ផ្ទុកវា បង្ហាញអត្ថបទដែលបានស្គាល់ ហើយបិទសម័យសំឡេងរបស់វា។ សម្រាប់ឯកសារដែលវែងជាង 30 វិនាទី វាបង្កើតផ្នែក PCM WAV បណ្ដោះអាសន្ន ហើយភ្ជាប់ប្រតិចារឹកចូលគ្នា។ វាលុបថតបណ្ដោះអាសន្ននៅពេលបរិបទផ្នែកបញ្ចប់ ហើយដកម៉ូដែលចេញ ព្រមទាំងបិទកម្មវិធីគ្រប់គ្រងនៅក្នុងប្លុក `finally` ។
+
+### JavaScript
+
+ដំឡើងភាពអាស្រ័យពីថត JavaScript រួចដំណើរការឧទាហរណ៍ពីថត root របស់ឃ្លាំងកូដ៖
+
+```bash
+cd javascript
+npm install
+cd ..
+node javascript/foundry-local-whisper.mjs samples/audio/zava-customer-inquiry.wav
+```
+
+សម្រាប់ PowerShell ប្រើពាក្យបញ្ជាដូចគ្នាជាមួយ `javascript\foundry-local-whisper.mjs` និង `samples\audio\zava-customer-inquiry.wav` នៅក្នុងពាក្យបញ្ជាចុងក្រោយ។
+
+ឧទាហរណ៍នេះបង្កើត `AudioSession`មួយ កំណត់ភាសាសំណើជា `"en"`ហើយបង្ហាញអត្ថបទរបស់ធាតុ `speechResult` ។ វាបិទសម័យ និងកម្មវិធីគ្រប់គ្រង ហើយដកម៉ូដែលចេញនៅក្នុង `finally`; វាមិនចាប់ផ្តើមសេវាបណ្ដាញទេ។
+
+### C#
+
+ដំណើរការគម្រោងដែលមានស្រាប់ពីថត root របស់ឃ្លាំងកូដ។ `whisper` ជ្រើសរើសលំហាត់នេះតាមរយៈកម្មវិធីបញ្ជូនពាក្យបញ្ជារបស់គម្រោង៖
+
+```bash
+dotnet run --project csharp -- whisper samples/audio/zava-customer-inquiry.wav
+```
+
+ផ្លូវដែលសមមូលក្នុង PowerShell គឺ៖
+
+```powershell
+dotnet run --project csharp -- whisper samples\audio\zava-customer-inquiry.wav
+```
+
+ឧទាហរណ៍នេះបង្កើត `AudioSession`ដើម កំណត់ភាសាទៅជា `"en"` តាមរយៈ `RequestOptions`ហើយបើកការបញ្ជូនជាបន្តបន្ទាប់។ វាប្រមូល `SpeechSegmentItem` អត្ថបទ មុនពេលបង្ហាញប្រតិចារឹក។ សម័យត្រូវបានបិទ ហើយម៉ូដែលត្រូវបានដកចេញបន្ទាប់ពីដំណើរការបានជោគជ័យ។
+
+> **ការដោះស្រាយបញ្ហា:** ប្រសិនបើម៉ូដែលមិនមានក្នុងកាតាឡុក ឬមិនអាចផ្ទុកបាន សូមពិនិត្យឧបករណ៍ បរិស្ថានដំណើរការ ទំហំថាស និងការដំឡើង Foundry Local របស់អ្នក។ ការទាញយកម៉ូដែលលើកដំបូងអាចចំណាយពេលច្រើននាទី។
+
+---
+
+## លំហាត់ទី 3 - តាមដានកូដ
+
+ឥឡូវនេះ សូមតាមដានការថតចាប់ពីការជ្រើសរើសម៉ូដែលរហូតដល់ប្រតិចារឹក។ អត្ថបទកូដខាងក្រោមជាដកស្រង់ពីឧទាហរណ៍ដែលមានស្រាប់ មិនមែនជាកម្មវិធីឯករាជ្យទេ។ ដំណើរការឯកសារក្នុងលំហាត់ទី 2 ដើម្បីរួមបញ្ចូលការរៀបចំ និងការសម្អាតធនធាន។
+
+### ចាប់ផ្តើមដោយម៉ូដែល
+
+នៅក្នុង Python ឈ្មោះកាត់គឺជាឈ្មោះងាយស្រួលប្រើសម្រាប់ស្វែងរកម៉ូដែលក្នុងកាតាឡុក៖
+
+```python
 alias = "whisper-medium"
-
-# ចាប់ផ្តើមសេវាកម្ម
-manager = FoundryLocalManager()
-manager.start_service()
-
-# ពិនិត្យព័ត៌មានបណ្ណាល័យ
-info = manager.get_model_info(alias)
-print(f"Model: {info.id}")
-print(f"Task:  {info.task}")
-
-# ពិនិត្យថាតើបានទុករក្សាទុករួចហើយឬនៅ
-cached = manager.list_cached_models()
-is_cached = any(m.id == info.id for m in cached) if info else False
-
-if is_cached:
-    print("Whisper model already downloaded.")
-else:
-    print("Downloading Whisper model (this may take several minutes)...")
-    manager.download_model(alias)
-    print("Download complete.")
-
-# ផ្ទុកម៉ូដែលទៅក្នុងអង្គចងចាំ
-manager.load_model(alias)
-print(f"Whisper model loaded. Endpoint: {manager.endpoint}")
+model = manager.catalog.get_model(alias)
 ```
 
-រក្សាទុកជា `download_whisper.py` ហើយបើកដំណើរការ៖
-```bash
-python download_whisper.py
-```
+ឧទាហរណ៍ពេញលេញពិនិត្យមើលថាម៉ូដែលបាត់ឬអត់ ទាញយកវាប្រសិនបើចាំបាច់ ហើយផ្ទុកវា។ ការរៀបចំនេះធ្វើឱ្យម៉ូដែលអាចប្រើបានសម្រាប់សម័យសំឡេង។
 
-</details>
+### បន្ថែមសំណើ
 
-<details>
-<summary><b>📘 JavaScript</b></summary>
-
-**ដំឡើង SDK៖**
-```bash
-npm install foundry-local-sdk
-```
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "whisper-medium";
-
-// បង្កើតអ្នកគ្រប់គ្រង និងចាប់ផ្តើមសេវាកម្ម
-FoundryLocalManager.create({ appName: "WhisperDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// ទាញយកម៉ូដែលពីកាតាឡុក
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.id}`);
-
-if (model.isCached) {
-  console.log("Whisper model already downloaded.");
-} else {
-  console.log("Downloading Whisper model (this may take several minutes)...");
-  await model.download();
-  console.log("Download complete.");
-}
-
-// ផ្ទុកម៉ូដែលចូលក្នុងចងចាំ
-await model.load();
-console.log(`Whisper model loaded. Service URL: ${manager.urls[0]}`);
-```
-
-រក្សាទុកជា `download-whisper.mjs` ហើយបើកដំណើរការ៖
-```bash
-node download-whisper.mjs
-```
-
-</details>
-
-<details>
-<summary><b>💜 C#</b></summary>
-
-**ដំឡើង SDK៖**
-```bash
-dotnet add package Microsoft.AI.Foundry.Local
-```
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "whisper-medium";
-
-// Start the service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-Console.WriteLine($"Model: {model.Id}");
-
-// Check if already cached
-var isCached = await model.IsCachedAsync(default);
-
-if (isCached)
-{
-    Console.WriteLine("Whisper model already downloaded.");
-}
-else
-{
-    Console.WriteLine("Downloading Whisper model (this may take several minutes)...");
-    await model.DownloadAsync(null, default);
-    Console.WriteLine("Download complete.");
-}
-
-// Load the model into memory
-await model.LoadAsync(default);
-Console.WriteLine($"Whisper model loaded: {model.Id}");
-```
-
-</details>
-
-> **ហេតុអ្វីប្រើ SDK មិនប្រើ CLI?** Foundry Local CLI មិនគាំទ្រការទាញយក ឬ បម្រើម៉ូដែល Whisper ដោយផ្ទាល់ទេ។ SDK ផ្តល់វិធីដែលទុកចិត្តបានសម្រាប់ទាញយក និងគ្រប់គ្រងម៉ូដែលសំឡេងតាមកម្មវិធី។ JavaScript និង C# SDK មាន `AudioClient` សរសេរជាស្រេចដែលគ្រប់គ្រងដំណើរការបំលែងទាំងមូល។ Python ប្រើ ONNX Runtime សម្រាប់ព្យាករណ៍ដល់ម៉ូដែលបានដាក់ក្នុង cache។
-
----
-
-### ការប្រឡងទី 2 - យល់ពី SDK Whisper
-
-ការបំលែងសំឡេងដោយ Whisper ប្រើវិធីខុសៗគ្នាតាមភាសា។ **JavaScript និង C#** ផ្តល់ `AudioClient` សរសេរជាស្រេចនៅក្នុង Foundry Local SDK ដែលគ្រប់គ្រងដំណើរការទាំងមូល (រៀបចំសំឡេងជាមុន, encoder, decoder, បំលែងតួអក្សរ) ក្នុងមុខងារតែមួយ។ **Python** ប្រើ Foundry Local SDK សម្រាប់គ្រប់គ្រងម៉ូដែល និង ONNX Runtime សម្រាប់ព្យាករណ៍ដោយផ្ទាល់លើម៉ូដែល encoder/decoder ONNX។
-
-| គ្រឿងផ្សំ | Python | JavaScript | C# |
-|-----------|--------|------------|----|
-| **កញ្ចប់ SDK** | `foundry-local-sdk`, `onnxruntime`, `transformers`, `librosa` | `foundry-local-sdk` | `Microsoft.AI.Foundry.Local` |
-| **គ្រប់គ្រងម៉ូដែល** | `FoundryLocalManager(alias)` | `FoundryLocalManager.create()` + `catalog.getModel()` | `FoundryLocalManager.CreateAsync()` + catalog |
-| **ដកស្រង់លក្ខណៈពិសេស** | `WhisperFeatureExtractor` + `librosa` | គ្រប់គ្រងដោយ SDK `AudioClient` | គ្រប់គ្រងដោយ SDK `AudioClient` |
-| **ព្យាករណ៍** | `ort.InferenceSession` (encoder + decoder) | `audioClient.transcribe()` | `audioClient.TranscribeAudioAsync()` |
-| **បំលែងតួអក្សរ** | `WhisperTokenizer` | គ្រប់គ្រងដោយ SDK `AudioClient` | គ្រប់គ្រងដោយ SDK `AudioClient` |
-| **កំណត់ភាសា** | កំណត់តាម `forced_ids` នៅក្នុង token decoder | `audioClient.settings.language = "en"` | `audioClient.Settings.Language = "en"` |
-| **ទិន្នន័យចូល** | ផ្លូវឯកសារ WAV | ផ្លូវឯកសារ WAV | ផ្លូវឯកសារ WAV |
-| **ទិន្នន័យចេញ** | ខ្សែអត្ថបទបំលែងវិញ | `result.text` | `result.Text` |
-
-> **សំខាន់៖** តែងតែបំលែងភាសានៅលើ `AudioClient` (ឧ. `"en"` សម្រាប់ភាសាអង់គ្លេស)។ មិនមានការកំណត់ភាសាបញ្ជាក់ សម្ភារម៉ូដែលអាចបង្កើតអក្សរមិនត្រឹមត្រូវដោយសារ​ព្យាយាមស្វ័យប្រវត្តិក្នុងការប្រាប់ភាសា។
-
-> **លំនាំ SDK៖** Python ប្រើ `FoundryLocalManager(alias)` ដើម្បីបើកដំណើរការ ហើយបន្ទាប់មក `get_cache_location()` ស្វែងរកឯកសារម៉ូដែល ONNX។ JavaScript និង C# ប្រើ `AudioClient` ដែលមានរួចក្នុង SDK — ទទួលបានតាម `model.createAudioClient()` (JS) ឬ `model.GetAudioClientAsync()` (C#) — ដែលគ្រប់គ្រងចូលដំណើរការបំលែង។ មើល [ផ្នែកទី 2៖ ជ្រៅជាំង Foundry Local SDK](part2-foundry-local-sdk.md) សម្រាប់ព័ត៌មានលម្អិត។
-
----
-
-### ការប្រឡងទី 3 - បង្កើតកម្មវិធីបំលែងអត្ថបទសាមញ្ញ
-
-ជ្រើសភាសារបស់អ្នក ហើយបង្កើតកម្មវិធីតូចមួយដើម្បីបំលែងឯកសារសំឡេងជាអត្ថបទ។
-
-> **ទ្រង់ទ្រាយសំឡេងគាំទ្រ៖** WAV, MP3, M4A។ ដើម្បីទទួលបានលទ្ធផលល្អបំផុត សូមប្រើឯកសារ WAV ដែលមានអត្រាសំឡេង 16kHz។
-
-<details>
-<summary><h3>ផ្នែក Python</h3></summary>
-
-#### ការតំឡើង
-
-```bash
-cd python
-python -m venv venv
-
-# បើកបរិវិស្វirtual:
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install foundry-local-sdk onnxruntime transformers librosa
-```
-
-#### កូដបំលែងអត្ថបទ
-
-បង្កើតឯកសារ `foundry-local-whisper.py`៖
+ឧទាហរណ៍ Python តំណាងឱ្យការថត ឬផ្នែកនីមួយៗជាធាតុសំឡេង។ អត្ថបទដកស្រង់នេះប្រើ `audio_path`:
 
 ```python
-import sys
-import os
-import numpy as np
-import onnxruntime as ort
-import librosa
-from transformers import WhisperFeatureExtractor, WhisperTokenizer
-from foundry_local import FoundryLocalManager
-
-model_alias = "whisper-medium"
-audio_file = sys.argv[1] if len(sys.argv) > 1 else "sample.wav"
-
-if not os.path.exists(audio_file):
-    print(f"Audio file not found: {audio_file}")
-    sys.exit(1)
-
-# ជំហានទី ១: Bootstrap - ចាប់ផ្តើមសេវាកម្ម​, ទាញយក, និងផ្ទុកម៉ូដែល
-print(f"Initialising Foundry Local with model: {model_alias}...")
-manager = FoundryLocalManager(model_alias)
-model_info = manager.get_model_info(model_alias)
-cache_location = manager.get_cache_location()
-
-# បង្កើតផ្លូវទៅរកឯកសារ ONNX ម៉ូដែលដែលបានរក្សាទុក
-model_dir = os.path.join(
-    cache_location, "Microsoft",
-    model_info.id.replace(":", "-"), "cpu-fp32"
-)
-
-# ជំហានទី ២: ផ្ទុកសម័យ ONNX និងកម្មវិធីចំណេញលក្ខណៈ
-encoder = ort.InferenceSession(
-    os.path.join(model_dir, "whisper-medium_encoder_fp32.onnx"),
-    providers=["CPUExecutionProvider"]
-)
-decoder = ort.InferenceSession(
-    os.path.join(model_dir, "whisper-medium_decoder_fp32.onnx"),
-    providers=["CPUExecutionProvider"]
-)
-fe = WhisperFeatureExtractor.from_pretrained(model_dir)
-tokenizer = WhisperTokenizer.from_pretrained(model_dir)
-
-# ជំហានទី ៣: ដកលក្ខណៈស្ពែគ្រូម៉ាហ្គ្រាម mel
-audio, _ = librosa.load(audio_file, sr=16000)
-features = fe(audio, sampling_rate=16000, return_tensors="np")
-input_features = features.input_features.astype(np.float32)
-
-# ជំហានទី ៤: រត់កម្មវិធីបង្កូរ
-enc_out = encoder.run(None, {"audio_features": input_features})
-# អត្ថផលដំបូងគឺស្ថានភាពលាក់; អ្វីដែលនៅសល់គឺគូ KV ការយកចិត្តទុកដាក់ឆ្លងកាត់
-cross_kv = {
-    f"past_key_cross_{i}": enc_out[1 + 2 * i]
-    for i in range(24)
-}
-cross_kv.update({
-    f"past_value_cross_{i}": enc_out[2 + 2 * i]
-    for i in range(24)
-})
-
-# ជំហានទី ៥: ការបកប្រែអូតោក្រេស៊ីវ
-initial_tokens = [50258, 50259, 50359, 50363]  # sot, en, សរសេរឡើងវិញ, គ្មានសញ្ញាអេល
-input_ids = np.array([initial_tokens], dtype=np.int32)
-
-# បង្ហាប់ផ្ទុក KV ការយកចិត្តទុកដាក់ផ្ទាល់ខ្លួនទទេ
-self_kv = {}
-for i in range(24):
-    self_kv[f"past_key_self_{i}"] = np.zeros((1, 16, 0, 64), dtype=np.float32)
-    self_kv[f"past_value_self_{i}"] = np.zeros((1, 16, 0, 64), dtype=np.float32)
-
-generated = []
-for _ in range(448):
-    feeds = {"input_ids": input_ids, **cross_kv, **self_kv}
-    outputs = decoder.run(None, feeds)
-    logits = outputs[0]
-    next_token = int(np.argmax(logits[0, -1, :]))
-
-    if next_token == 50257:  # បញ្ចប់អត្ថបទ
-        break
-    generated.append(next_token)
-
-    # ធ្វើបច្ចុប្បន្នភាពបង្ហាប់ KV ការយកចិត្តទុកដាក់ផ្ទាល់ខ្លួន
-    for i in range(24):
-        self_kv[f"past_key_self_{i}"] = outputs[1 + 2 * i]
-        self_kv[f"past_value_self_{i}"] = outputs[2 + 2 * i]
-    input_ids = np.array([[next_token]], dtype=np.int32)
-
-print(tokenizer.decode(generated, skip_special_tokens=True))
+audio_item = AudioItem.from_uri(os.path.abspath(audio_path))
+with Request().add_item(audio_item) as request:
+    # Process the request as shown below.
+    pass
 ```
 
-#### ដំណើរការ
+`AudioItem.from_uri()` ដើម្បីកំណត់ឯកសារដែលត្រូវបម្លែងសំឡេងទៅជាអក្សរ។ ឧទាហរណ៍ពេញលេញបង្កើត និងបិទសំណើនៅក្នុងកម្មវិធីគ្រប់គ្រងបរិបទ ដូចបង្ហាញខាងក្រោម។
 
-```bash
-# បកប្រែស្ថានភាពផលិតផល Zava
-python foundry-local-whisper.py ../samples/audio/zava-customer-inquiry.wav
+### ដំណើរការសំណើ
 
-# ឬសាកល្បងផ្សេងៗ:
-python foundry-local-whisper.py ../samples/audio/zava-product-review.wav
-python foundry-local-whisper.py ../samples/audio/zava-workshop-setup.wav
-```
-
-#### ចំណុចសំខាន់ Python
-
-| វិធីសាស្ត្រ | គោលបំណង |
-|--------|---------|
-| `FoundryLocalManager(alias)` | បើកដំណើរការ៖ ចាប់ផ្តើមសេវាកម្ម ទាញយក និងផ្ទុកម៉ូដែល |
-| `manager.get_cache_location()` | ទទួលផ្លូវទៅកាន់ឯកសារម៉ូដែល ONNX បានផ្ទុក |
-| `WhisperFeatureExtractor.from_pretrained()` | ផ្ទុកឧបករណ៍ដកលក្ខណៈពិសេស mel spectrogram |
-| `ort.InferenceSession()` | បង្កើតសម័យ ONNX Runtime សម្រាប់ encoder និង decoder |
-| `tokenizer.decode()` | បំលែង ID តួអក្សរបំលែងវិញទៅជាអត្ថបទ |
-
-</details>
-
-<details>
-<summary><h3>ផ្នែក JavaScript</h3></summary>
-
-#### ការតំឡើង
-
-```bash
-cd javascript
-npm install foundry-local-sdk onnxruntime-node
-```
-
-#### កូដបំលែងអត្ថបទ
-
-បង្កើតឯកសារ `foundry-local-whisper.mjs`៖
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-import fs from "node:fs";
-
-const modelAlias = "whisper-medium";
-const audioFile = process.argv[2] || "sample.wav";
-
-if (!fs.existsSync(audioFile)) {
-  console.error(`Audio file not found: ${audioFile}`);
-  process.exit(1);
-}
-
-// ជំហ៊ាន 1: Bootstrap - បង្កើតអ្នកគ្រប់គ្រង, ចាប់ផ្តើមសេវាកម្ម, និងផ្ទុកម៉ូដែល
-console.log(`Initialising Foundry Local with model: ${modelAlias}...`);
-FoundryLocalManager.create({ appName: "WhisperDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-
-if (!model.isCached) {
-  console.log("Downloading Whisper model...");
-  await model.download();
-}
-await model.load();
-
-// ជំហ៊ាន 2: បង្កើតអតិថិជនសម្លេង និងបកប្រែ
-const audioClient = model.createAudioClient();
-audioClient.settings.language = "en";
-
-console.log(`Transcribing: ${audioFile}`);
-const result = await audioClient.transcribe(audioFile);
-
-console.log("\n--- Transcription ---");
-console.log(result.text);
-console.log("---------------------");
-
-// សម្អាត
-await model.unload();
-```
-
-> **ចំណាំ៖** Foundry Local SDK ផ្តល់ `AudioClient` សរសេរជាស្រេចតាម `model.createAudioClient()` ដែលគ្រប់គ្រងដំណើរការ ONNX បំលែងទាំងមូល — មិនត្រូវនាំចូល `onnxruntime-node` ទេ។ តែងតែបំលែង `audioClient.settings.language = "en"` ដើម្បីធានាបំលែងអត្ថបទភាសាអង់គ្លេសបានត្រឹមត្រូវ។
-
-#### ដំណើរការ
-
-```bash
-# បញ្ចូលសេណារីយ៉ូផលិតផល Zava
-node foundry-local-whisper.mjs ../samples/audio/zava-customer-inquiry.wav
-
-# ឬព្យាយាមផ្សេងទៀត៖
-node foundry-local-whisper.mjs ../samples/audio/zava-support-call.wav
-node foundry-local-whisper.mjs ../samples/audio/zava-project-planning.wav
-```
-
-#### ចំណុចសំខាន់ JavaScript
-
-| វិធីសាស្ត្រ | គោលបំណង |
-|--------|---------|
-| `FoundryLocalManager.create({ appName })` | បង្កើតមេណេជ័រតែមួយ |
-| `await catalog.getModel(alias)` | ទទួលម៉ូដែលពីសារាងសកល |
-| `model.download()` / `model.load()` | ទាញយក និងផ្ទុកម៉ូដែល Whisper |
-| `model.createAudioClient()` | បង្កើត AudioClient សម្រាប់បំលែង |
-| `audioClient.settings.language = "en"` | កំណត់ភាសាបំលែង (ចាំបាច់សម្រាប់លទ្ធផលត្រឹមត្រូវ) |
-| `audioClient.transcribe(path)` | បំលែងឯកសារសំឡេង ហើយបានតម្លៃ `{ text, duration }` |
-
-</details>
-
-<details>
-<summary><h3>ផ្នែក C#</h3></summary>
-
-#### ការតំឡើង
-
-```bash
-mkdir whisper-demo
-cd whisper-demo
-dotnet new console --framework net9.0
-dotnet add package Microsoft.AI.Foundry.Local
-```
-
-> **ចំណាំ៖** ផ្នែក C# ប្រើកញ្ចប់ `Microsoft.AI.Foundry.Local` ដែលផ្តល់ `AudioClient` សរសេរជាស្រេចតាម `model.GetAudioClientAsync()`។ វាគ្រប់គ្រងដំណើរការបំលែងទាំងមូលនៅក្នុងកម្មវិធី — មិនចាំបាច់តំឡើង ONNX Runtime ផ្សេងទេ។
-
-#### កូដបំលែងអត្ថបទ
-
-ជំនួសមាតិកានៃ `Program.cs`៖
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// --- Configuration ---
-var modelAlias = "whisper-medium";
-var audioFile = args.Length > 0 ? args[0] : "sample.wav";
-
-if (!File.Exists(audioFile))
-{
-    Console.WriteLine($"Audio file not found: {audioFile}");
-    Console.WriteLine("Usage: dotnet run <path-to-audio-file>");
-    return;
-}
-
-// --- Step 1: Initialize Foundry Local ---
-Console.WriteLine("Initializing Foundry Local...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "WhisperDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// --- Step 2: Load the Whisper model ---
-Console.WriteLine($"Loading model: {modelAlias}...");
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(modelAlias, default);
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading model...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load model into memory
-Console.WriteLine("Loading model into memory...");
-await model.LoadAsync(default);
-
-// --- Step 3: Transcribe audio ---
-Console.WriteLine($"Transcribing: {audioFile}");
-
-var audioClient = await model.GetAudioClientAsync();
-audioClient.Settings.Language = "en";
-
-var result = await audioClient.TranscribeAudioAsync(audioFile);
-
-Console.WriteLine("\n--- Transcription ---");
-Console.WriteLine(result.Text);
-Console.WriteLine("---------------------");
-```
-
-#### ដំណើរការ
-
-```bash
-# បញ្ចូលសេចក្តីស្នើសុំ​ផលិតផល Zava
-dotnet run -- ..\samples\audio\zava-customer-inquiry.wav
-
-# ឬសាកល្បងវត្ថុផ្សេងទៀត:
-dotnet run -- ..\samples\audio\zava-product-review.wav
-dotnet run -- ..\samples\audio\zava-workshop-setup.wav
-```
-
-#### ចំណុចសំខាន់ C#
-
-| វិធីសាស្ត្រ | គោលបំណង |
-|--------|---------|
-| `FoundryLocalManager.CreateAsync(config)` | ចាប់ផ្តើម Foundry Local ជាមួយការកំណត់ |
-| `catalog.GetModelAsync(alias)` | ទទួលម៉ូដែលពីសារាងសកល |
-| `model.DownloadAsync()` | ទាញយកម៉ូដែល Whisper |
-| `model.GetAudioClientAsync()` | ទទួល AudioClient (មិនមែន ChatClient!) |
-| `audioClient.Settings.Language = "en"` | កំណត់ភាសាបំលែង (ចាំបាច់សម្រាប់លទ្ធផលត្រឹមត្រូវ) |
-| `audioClient.TranscribeAudioAsync(path)` | បំលែងឯកសារសំឡេង |
-| `result.Text` | អត្ថបទដែលបានបំលែង |
-
-
-> **C# ប្រឆាំង Python/JS:** អ្នកប្រើប្រាស់ SDK C# មាន `AudioClient` ដែលបង្កើតរួចជាស្រេចសម្រាប់ការបកប្រែអត្ថបទក្នុងដំណើរការនៅក្នុងកម្មវិធីតាមរយៈ `model.GetAudioClientAsync()`, ដូចជា SDK JavaScript ។ ភាសា Python ប្រើកម្មវិធី ONNX Runtime ដូចគ្នាសម្រាប់ធ្វើការសន្និដ្ឋានទៅលើម៉ូដែល encoder/decoder ដែលបានរក្សាទុករួច។
-
-</details>
-
----
-
-### ហាត់ប្រាណ 4 - បកប្រែឯកសារគំរូ Zava ទាំងអស់ជាក្រុម
-
-ឥឡូវនេះអ្នកមានកម្មវិធីបកប្រែដែលដំណើរការបាន សូមបកប្រែឯកសារគំរូ Zava ចំនួនប្រាំ និងប្រៀបធៀបទិន្នផល។
-
-<details>
-<summary><h3>ផ្លូវ Python</h3></summary>
-
-ឯកសារគំរូពេញ `python/foundry-local-whisper.py` មានសមត្ថភាពសម្រាប់បកប្រែជាផ្នែក។ ពេលដំណើរការដោយគ្មានអាគុយម៉ង់វា បកប្រែឯកសារ `zava-*.wav` ទាំងអស់នៅក្នុង `samples/audio/`៖
-
-```bash
-cd python
-python foundry-local-whisper.py
-```
-
-ឯកសារគំរូប្រើ `FoundryLocalManager(alias)` ដើម្បីចាប់ផ្តើម បន្ទាប់មកដំណើរការ ONNX សម័យ encoder និង decoder សម្រាប់ឯកសារនីមួយៗ។
-
-</details>
-
-<details>
-<summary><h3>ផ្លូវ JavaScript</h3></summary>
-
-ឯកសារគំរូពេញ `javascript/foundry-local-whisper.mjs` មានសមត្ថភាពសម្រាប់បកប្រែជាផ្នែក។ ពេលដំណើរការដោយគ្មានអាគុយម៉ង់វា បកប្រែឯកសារ `zava-*.wav` ទាំងអស់នៅក្នុង `samples/audio/`៖
-
-```bash
-cd javascript
-node foundry-local-whisper.mjs
-```
-
-ឯកសារគំរូប្រើ `FoundryLocalManager.create()` និង `catalog.getModel(alias)` ដើម្បីចាប់ផ្តើម SDK បន្ទាប់មកប្រើ `AudioClient` (ដែលមាន `settings.language = "en"`) សម្រាប់បកប្រែឯកសារនីមួយៗ។
-
-</details>
-
-<details>
-<summary><h3>ផ្លូវ C#</h3></summary>
-
-ឯកសារគំរូពេញ `csharp/WhisperTranscription.cs` មានសមត្ថភាពសម្រាប់បកប្រែជាផ្នែក។ ពេលដំណើរការដោយគ្មានអាគុយម៉ង់ឯកសារពិសេស វាបកប្រែឯកសារ `zava-*.wav` ទាំងអស់នៅក្នុង `samples/audio/`៖
-
-```bash
-cd csharp
-dotnet run whisper
-```
-
-ឯកសារគំរូប្រើ `FoundryLocalManager.CreateAsync()` និង `AudioClient` របស់ SDK (ដែលមាន `Settings.Language = "en"`) សម្រាប់បកប្រែអត្ថបទក្នុងដំណើរការ។
-
-</details>
-
-**អ្វីដែលត្រូវមើល:** ប្រៀបធៀបលទ្ធផលបកប្រែក្នុងការប្រៀបធៀបជាមួយអត្ថបទដើមក្នុង `samples/audio/generate_samples.py`។ Whisper ចាប់យកឈ្មោះផលិតផលដូចជា "Zava ProGrip" និងពាក្យបច្ចេកទេសដូចជា "brushless motor" ឬ "composite decking" មានភាពត្រឹមត្រូវប៉ុណ្ណា?
-
----
-
-### ហាត់ប្រាណ 5 - យល់ដឹងពីបែបបទកូដសំខាន់ៗ
-
-សិក្សាថាតើការបកប្រែ Whisper ខុសពីកិច្ចបញ្ចប់ជជែកនៅក្នុងភាសាទាំងបីយ៉ាងដូចម្តេច៖
-
-<details>
-<summary><b>Python - ភាពខុសប្លែកសំខាន់ពី Chat</b></summary>
+សម័យជាអ្នកគ្រប់គ្រងប្រតិបត្តិការបម្លែងសំឡេងទៅជាអក្សរ។ `audio_chunks()` កម្មវិធីគ្រប់គ្រងបរិបទផ្តល់ផ្លូវដើមសម្រាប់ឯកសារខ្លី ឬផ្លូវទៅកាន់ផ្នែកបណ្ដោះអាសន្នសម្រាប់ឯកសារវែង។ កម្មវិធីគ្រប់គ្រងបរិបទរបស់សំណើ និងចម្លើយនឹងបញ្ចេញធនធានរបស់វាបន្ទាប់ពីប្រើរួច៖
 
 ```python
-# បញ្ចប់ការជជែក (ផ្នែកទី 2-6):
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-stream = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "Hello"}],
-    stream=True,
-)
-
-# ការបម្លែងសំឡេងទៅអត្ថបទ (ផ្នែកនេះ):
-# ប្រើ ONNX Runtime ដោយផ្ទាល់ ជំនួសឱ្យម៉ូឌែល OpenAI client
-encoder = ort.InferenceSession(encoder_path, providers=["CPUExecutionProvider"])
-decoder = ort.InferenceSession(decoder_path, providers=["CPUExecutionProvider"])
-
-audio, _ = librosa.load("audio.wav", sr=16000)
-features = feature_extractor(audio, sampling_rate=16000, return_tensors="np")
-enc_out = encoder.run(None, {"audio_features": features.input_features})
-# ... រង្វិល decoder ដែលព្យួរ autoregressive ...
-print(tokenizer.decode(generated_tokens))
+with AudioSession(model) as session:
+    session.set_options(RequestOptions(additional_options={"language": "en"}))
+    parts = []
+    with audio_chunks(audio_path) as chunks:
+        for chunk in chunks:
+            with (
+                Request().add_item(AudioItem.from_uri(os.path.abspath(chunk))) as request,
+                session.process_request(request) as response,
+            ):
+                parts.append(transcription_text(response))
+    text = " ".join(part.strip() for part in parts if part.strip())
+print(text)
 ```
 
-**ចំណុចសំខាន់ ៖** ម៉ូដែលជជែកប្រើ API ដែលសមស្របជាមួយ OpenAI តាមរយៈ `manager.endpoint`។ Whisper ប្រើ SDK ដើម្បីស្វែងរកកំណត់ត្រាម៉ូដែល ONNX ទុករួច ហើយបន្ទាប់មកដំណើរការសន្និដ្ឋានដោយផ្ទាល់ជាមួយ ONNX Runtime។
+ជម្រើសសម័យស្នើសុំការបម្លែងសំឡេងជាភាសាអង់គ្លេស។ មុខងារជំនួយអានស៊ុម WAV ដោយប្រើ `wave` ហើយសម្អាតថតបណ្ដោះអាសន្ននៅពេលបរិបទបញ្ចប់ រួមទាំងករណីមានករណីលើកលែងក៏ដោយ។ មុខងារជំនួយរបស់ឧទាហរណ៍ `transcription_text()` ភ្ជាប់អត្ថបទពី `SpeechResultItem` និង `TextItem` ចម្លើយ ព្រមទាំង `TextItem` ផ្នែកនៅក្នុង `MessageItem`។ វាបង្កើតកំហុស ប្រសិនបើមិនមានធាតុអត្ថបទបម្លែងសំឡេងត្រឡប់មកវិញទេ។
 
-</details>
+### ប្រៀបធៀបសម័យ JavaScript
 
-<details>
-<summary><b>JavaScript - ភាពខុសប្លែកសំខាន់ពី Chat</b></summary>
+ឧទាហរណ៍ JavaScript ក៏ប្រើសម័យដើមដែរ។ អត្ថបទដកស្រង់នេះសន្មតថា `AudioSession`, `Request`និង `Item` ត្រូវបាននាំចូល ហើយម៉ូដែលត្រូវបានផ្ទុករួចហើយ៖
 
 ```javascript
-// ការសម្រួលជជែក (ផ្នែក 2-6):
-const client = new OpenAI({ baseURL: manager.urls[0] + "/v1", apiKey: "foundry-local" });
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "Hello" }],
-  stream: true,
-});
-
-// ការបំលែងសម្លេងទៅអត្ថបទ (ផ្នែកនេះ):
-// ប្រើ AudioClient ដែលបញ្ចូលក្នុង SDK
-const audioClient = model.createAudioClient();
-audioClient.settings.language = "en"; // ចូរតែងតាំងភាសាឲ្យបានសម្រេចលទ្ធផលល្អបំផុតតែងតាំងមែនជាបាន
-const result = await audioClient.transcribe("audio.wav");
-console.log(result.text);
+const session = new AudioSession(model);
+try {
+  const request = new Request()
+    .addItem(Item.audioFromUri(audioPath))
+    .setOptions({ additionalOptions: { language: "en" } });
+  const response = await session.processRequest(request);
+  const result = response.output.find(item => item.type === "speechResult");
+  if (!result) throw new Error("Audio session returned no transcription.");
+  console.log(result.text);
+} finally {
+  session.dispose();
+}
 ```
 
-**ចំណុចសំខាន់ ៖** ម៉ូដែលជជែកប្រើ API ដែលសមស្របជាមួយ OpenAI តាមរយៈ `manager.urls[0] + "/v1"`។ ការបកប្រែ Whisper ប្រើ `AudioClient` របស់ SDK ដែលទទួលបានពី `model.createAudioClient()`។ កំណត់ `settings.language` ដើម្បីជៀសវាងលទ្ធផលខូចពីការចាប់សញ្ញាអូតូម៉ាទិក។
+ឯកសារ `audioPath` យោងទៅឯកសារ WAV ខ្លីដើម ឬផ្នែកបណ្ដោះអាសន្នមួយក្នុងចំណោមផ្នែកទាំងនោះសម្រាប់ការថតវែង។ ឧទាហរណ៍ពេញលេញបង្កើតសម័យមួយ ហើយប្រើវាឡើងវិញសម្រាប់ឯកសារ ឬផ្នែកនីមួយៗ។
 
-</details>
+### ប្រៀបធៀបសម័យ C# សម័យ
 
-<details>
-<summary><b>C# - ភាពខុសប្លែកសំខាន់ពី Chat</b></summary>
-
-វិធីសាស្រ្ត C# ប្រើ `AudioClient` ដែលមាននៅក្នុង SDK សម្រាប់បកប្រែអត្ថបទក្នុងដំណើរការ៖
-
-**ការចាប់ផ្តើមម៉ូដែល៖**
+ឧទាហរណ៍ C# ក៏ប្រើសម័យដើមដែរ ប៉ុន្តែស្នើសុំលទ្ធផលបញ្ជូនជាបន្តបន្ទាប់។ មុខងារជំនួយរបស់វាប្រមូលផ្នែកនីមួយៗទៅក្នុងប្រតិចារឹក ជំនួសឱ្យការបង្ហាញផ្នែកទាំងនោះនៅពេលមកដល់។ អត្ថបទដកស្រង់នេះសន្មតថាសម័យត្រូវបានបង្កើតរួចហើយ និងបានបើកការបញ្ជូនជាបន្តបន្ទាប់៖
 
 ```csharp
-// 1. Create the manager with configuration
-await FoundryLocalManager.CreateAsync(
-    new Configuration
+using var request = new Request();
+request.AddItem(new AudioItem(audioPath));
+await using var response = audioSession.ProcessStreamingRequestAsync(request);
+var transcript = new System.Text.StringBuilder();
+await foreach (var item in response)
+{
+    using (item)
     {
-        AppName = "WhisperDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// 2. Get model from catalog, download, and load
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("whisper-medium", default);
-await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
+        if (item is SpeechSegmentItem segment)
+            transcript.Append(segment.Text);
+    }
+}
+using var finalResponse = await response.FinalResponse;
 ```
 
-**ការបកប្រែអត្ថបទ៖**
+មុខងារជំនួយពេញលេញត្រឡប់ `transcript.ToString()`។ ការបិទធាតុចម្លើយ ចម្លើយចុងក្រោយ និងសម័យ នឹងបញ្ចេញធនធានរបស់វា។
 
-```csharp
-// Get the audio client (not a chat client!)
-var audioClient = await model.GetAudioClientAsync();
-audioClient.Settings.Language = "en"; // Always set language for best results
+---
 
-// Transcribe - returns an object with a .Text property
-var response = await audioClient.TranscribeAudioAsync(filePath);
-Console.WriteLine(response.Text);
+## លំហាត់ទី 4 - ប្រៀបធៀបការថតខ្លី និងវែង
+
+ដំបូង សូមប្រៀបធៀបប្រតិចារឹកខ្លីជាមួយអត្ថបទក្នុងកម្មវិធីបង្កើត។ យកចិត្តទុកដាក់ជាពិសេសចំពោះឈ្មោះផលិតផល លេខ និងពាក្យបច្ចេកទេស។ លទ្ធផលម៉ូដែលអាចខុសគ្នា ដូច្នេះប្រតិចារឹកដែលស្តាប់ទៅសមហេតុផល មិនប្រាកដថាត្រឹមត្រូវទេ។
+
+ក្នុងការសាកល្បង Windows x64 ដោយប្រើ JavaScript SDK 2.5.0 ការថតខ្លីមួយបានបង្កើតអត្ថបទ ប៉ុន្តែស្គាល់ឈ្មោះផលិតផលខុស ហើយមិនបានត្រឡប់រយៈពេលសំឡេងទេ។ រយៈពេលដែលឧទាហរណ៍បង្ហាញគឺជាពេលវេលាដំណើរការ មិនមែនជារយៈពេលថតទេ។
+
+បន្ទាប់មក សាកល្បងការថតវែងជាងនេះ ហើយកត់សម្គាល់ភាពខុសគ្នារវាងការអនុវត្តនីមួយៗ៖
+
+| បទសិក្សា | វិធីសាស្ត្រសម្រាប់សំឡេងវែងក្នុងឃ្លាំងកូដ |
+|-------|---------------------------------------|
+| Python | ប្រើ `wave` ដើម្បីអានស៊ុម PCM WAV បង្កើតផ្នែកបណ្ដោះអាសន្នសម្រាប់ឯកសារដែលវែងជាង 30 វិនាទី ហើយភ្ជាប់ប្រតិចារឹករបស់វាចូលគ្នា។ |
+| JavaScript | ស្វែងរកប្លុកទ្រង់ទ្រាយ និងទិន្នន័យក្នុង PCM WAV បង្កើតផ្នែកបណ្ដោះអាសន្នសម្រាប់ឯកសារដែលវែងជាង 30 វិនាទី ហើយភ្ជាប់ប្រតិចារឹករបស់វាចូលគ្នា។ |
+| C# | ស្វែងរកប្លុកទ្រង់ទ្រាយ និងទិន្នន័យក្នុង PCM WAV ហើយប្រើផ្នែកបណ្ដោះអាសន្នរយៈពេល 30 វិនាទី មុននឹងភ្ជាប់លទ្ធផលចូលគ្នា។ |
+
+> **សំខាន់:** ការបែងចែកជាផ្នែកមិនធានាថានឹងបានប្រតិចារឹកពេញលេញទេ។ ក្នុងការសាកល្បង Windows x64 ឧទាហរណ៍ Python និង JavaScript `whisper-medium` បានដំណើរការដល់ចុងបញ្ចប់នៃការថតវែង ប៉ុន្តែបានរំលងអត្ថបទសំខាន់ៗនៅក្នុងនោះ។ ការប្រៀបធៀបរយៈពេល 15 វិនាទីទទួលបានផ្នែកច្រើនជាងមុនពីការថតនោះ ប៉ុន្តែខកខានពាក្យច្រើនជាងមុនក្នុងការថតពីរផ្សេងទៀត។ ពិនិត្យប្រតិចារឹកទាំងមូលជាមួយប្រភពដើម មិនមែនត្រឹមតែដើម និងចុងរបស់វាទេ។ លទ្ធផលអាចប្រែប្រួលទៅតាមម៉ូដែល និងឧបករណ៍។
+
+កម្មវិធីបែងចែកជាផ្នែករបស់ JavaScript និង C# គាំទ្រឯកសារ PCM WAV ដែលមិនបានបង្ហាប់ និងប្រើសំណាក 8-, 16-, 24- ឬ 32-bit។ វាបដិសេធទ្រង់ទ្រាយមិនត្រឹមត្រូវ ឬមិនគាំទ្រ។ ឧទាហរណ៍ក្នុងឃ្លាំងកូដទាំងនេះមិនបានបញ្ជាក់ថាគាំទ្រសំឡេងដែលបានបង្ហាប់ MP3 ឬ M4A ទេ។ ឧទាហរណ៍ទាំងបីសម្អាតឯកសារផ្នែកបណ្ដោះអាសន្នបន្ទាប់ពីដំណើរការ រួមទាំងករណីបម្លែងសំឡេងបរាជ័យផងដែរ។ ប្រើតែការថតដែលអ្នកមានសិទ្ធិដំណើរការប៉ុណ្ណោះ។
+
+### សាកល្បងឧទាហរណ៍ជាបាច់
+
+នៅពេលឯកសារខ្លីដំណើរការហើយ សូមដំណើរការឧទាហរណ៍ដែលអ្នកជ្រើសរើស **ដោយមិនផ្ដល់អាគុយម៉ង់ឯកសារ** ពីថត root របស់ឃ្លាំងកូដ។ វាស្វែងរកគ្រប់ឯកសារ `zava-*.wav` ទាំងអស់ រួមទាំងការណែនាំវែងជាងនេះ ប្រសិនបើមាន៖
+
+```bash
+# Choose one track:
+python python/foundry-local-whisper.py
+node javascript/foundry-local-whisper.mjs
+dotnet run --project csharp -- whisper
 ```
 
-**ចំណុចសំខាន់ ៖** C# ប្រើ `FoundryLocalManager.CreateAsync()` និងទទួលបាន `AudioClient` តាមផ្ទាល់ — មិនចាំបាច់តំឡើង ONNX Runtime ទេ។ កំណត់ `Settings.Language` ដើម្បីជៀសវាងលទ្ធផលខូចពីការចាប់សញ្ញាអូតូម៉ាទិក។
+ក្នុង PowerShell ប្រើ `python python\foundry-local-whisper.py` ឬ `node javascript\foundry-local-whisper.mjs`; ពាក្យបញ្ជា C# គឺដូចគ្នា។ ពាក្យបញ្ជាទាំងនេះអាចចំណាយពេលច្រើន៖ ដំណើរការតែបទសិក្សាដែលអ្នកចង់ស្វែងយល់ប៉ុណ្ណោះ។
 
-</details>
+### ប្រៀបធៀបជាមួយអ្វីដែលអ្នកបានឮ
 
-> **សង្ខេប៖** Python ប្រើ Foundry Local SDK សម្រាប់គ្រប់គ្រងម៉ូដែល និង ONNX Runtime សម្រាប់សន្និដ្ឋានផ្ទាល់លើម៉ូដែល encoder/decoder ។ JavaScript និង C# សុទ្ធតែងប្រើ `AudioClient` ដែលមាននៅក្នុង SDK សម្រាប់បកប្រែដោយបង្រួម — បង្កើត client, កំណត់ភាសា ហើយហៅ `transcribe()` / `TranscribeAudioAsync()`។ តែងតែបន្ថែមភាសាត្រឹមត្រូវលើ AudioClient ដើម្បីទទួលបានលទ្ធផលត្រឹមត្រូវ។
+1. ជ្រើសរើសគំរូខ្លីមួយ ហើយស្វែងរក `text` របស់វានៅក្នុង `samples/audio/generate_samples.py`។ អានអត្ថបទដើមពេលកំពុងស្តាប់ការថត។
+2. ប្រៀបធៀបប្រតិចារឹកជាមួយអត្ថបទនោះ។ កត់សម្គាល់ឈ្មោះផលិតផល លេខ ឬពាក្យបច្ចេកទេសមួយដែលម៉ូដែលស្គាល់បានត្រឹមត្រូវ និងមួយដែលវាស្គាល់មិនបាន។ ប្រសិនបើគ្មានកំហុស សូមសាកល្បងជាមួយការថតផ្សេងទៀត។
+3. ប្រសិនបើអ្នកបានកំណត់រចនាសម្ព័ន្ធបទសំឡេងភាសាផ្សេងទៀត សូមដំណើរការ **ឯកសារ WAV ដូចគ្នា** ជាមួយវា ហើយប្រៀបធៀបពាក្យ ឬខ្លឹមសារដែលបានរំលង។ ភាពខុសគ្នាអាចបណ្តាលមកពីផ្លូវសំណើ ឬប្រភេទម៉ូដែល។ នេះជាលំហាត់សង្កេត មិនមែនជាការធ្វើតេស្តភាពស្មើគ្នាទេ។
+4. ជាជម្រើស អាចធ្វើប្រតិចារឹក `zava-full-project-walkthrough.wav` ដោយចេតនា។ សង្កេតមើលសារចំណែកៗនៅក្នុងបទសំឡេងដែលអ្នកបានជ្រើសរើស បន្ទាប់មកពិនិត្យដើមប្រតិចារឹក ឈុតដែលហាក់ដូចជាព្រំដែន និងចុងបញ្ចប់ ដោយផ្ទៀងផ្ទាត់ជាមួយសំឡេងដើម។ បញ្ឈប់ហើយស៊ើបអង្កេត ប្រសិនបើដំណើរការបរាជ័យ។ លទ្ធផលដែលដំណើរការជោគជ័យ មិនមែនជាភស្តុតាងថាបានដំណើរការគ្រប់ផ្នែកនោះទេ។
 
----
+> **គន្លឹះ:** ចំណែកសំឡេងគឺជាផ្នែកខ្លីមួយនៃការថត។ សំណាកទាំងបីបំបែកសំឡេងវែងតាមចន្លោះថេរ 30 វិនាទី មិនមែនតាមព្រំដែនប្រយោគទេ ដូច្នេះពាក្យ ឬបរិបទនៅជិតកន្លែងបំបែកអាចត្រូវបានបាត់បង់ ឬកែប្រែ។
 
-### ហាត់ប្រាណ 6 - សាកល្បង
+### សំណួរដែលគួរពិចារណា
 
-សាកល្បងកែប្រែខាងក្រោមដើម្បីបំភ្លឺយល់ដឹងរបស់អ្នក៖
-
-1. **សាកល្បងឯកសារអូឌ្យ៉ូផ្សេងៗ** - ថតខ្លួនឯងនិយាយដោយប្រើកម្មវិធី Windows Voice Recorder, រក្សាទុកជា WAV ហើយបកប្រែវា
-
-2. **ប្រៀបធៀបម៉ូដែលផ្សេងៗ** - បើអ្នកមាន GPU NVIDIA សាកល្បងប្រភេទ CUDA៖
-   ```bash
-   foundry model download whisper-medium --device GPU
-   ```
-   ប្រៀបធៀបល្បឿនបកប្រែប្រឆាំងនឹងម៉ូដែល CPU ។
-
-3. **បន្ថែមទ្រង់ទ្រាយលទ្ធផលចេញ** - ភាសា JSON អាចបញ្ចុងដោយ៖
-   ```json
-   {
-     "text": "Welcome to Zava Home Improvement. I'd like to learn more about the ProGrip Cordless Drill.",
-     "language": "en",
-     "duration": 10.5
-   }
-   ```
-
-4. **បង្កើត REST API** - បង្រួមកូដបកប្រែរបស់អ្នកក្នុងម៉ាស៊ីនមេវែប៖
-
-   | ភាសា | ប្លាសទវ័រ | ឧទាហរណ៍ |
-   |----------|-----------|--------|
-   | Python | FastAPI | `@app.post("/v1/audio/transcriptions")` ជាមួយ `UploadFile` |
-   | JavaScript | Express.js | `app.post("/v1/audio/transcriptions")` ជាមួយ `multer` |
-   | C# | ASP.NET Minimal API | `app.MapPost("/v1/audio/transcriptions")` ជាមួយ `IFormFile` |
-
-5. **ចលនាផ្សេងជាច្រើនជំហានជាមួយការបកប្រែ** - បង្កប់ Whisper ជាមួយភ្នាក់ងារជជែកពីផ្នែក 4៖ បកប្រែអូឌ្យ៉ូជាមុន បន្ទាប់បញ្ជូនអត្ថបទទៅភ្នាក់ងារសម្រាប់វិភាគឬសេចក្ដីសង្ខេប។
+1. តើម៉ូដែលស្តាប់ពាក្យណាខុស ហើយអ្នកអាចពិនិត្យវាដោយរបៀបណា?
+2. តើព័ត៌មានអ្វីខ្លះអាចបាត់បង់ នៅពេលប្រយោគមួយឆ្លងកាត់ព្រំដែននៃចំណែកសំឡេង?
+3. ហេតុអ្វីបានជាប្រតិចារឹកអាចត្រូវការការត្រួតពិនិត្យដោយមនុស្ស មុននឹងចែករំលែក?
 
 ---
 
-## ឯកសារតំណល់ Audio API របស់ SDK
+## លំហាត់ទី 5 - ពិសោធន៍ និងដោះស្រាយបញ្ហា
 
-> **JavaScript AudioClient:**
-> - `model.createAudioClient()` — បង្កើតឧបករណ៍ `AudioClient` មួយ
-> - `audioClient.settings.language` — កំណត់ភាសាសម្រាប់ការបកប្រែ (ឧ. `"en"`)
-> - `audioClient.settings.temperature` — គ្រប់គ្រងភាពចៃដន្យ (ជាជម្រើស)
-> - `audioClient.transcribe(filePath)` — បកប្រែឯកសារ ត្រឡប់ `{ text, duration }`
-> - `audioClient.transcribeStreaming(filePath, callback)` — ផ្សាយបន្តផ្នែកបកប្រែតាម callback
->
-> **C# AudioClient:**
-> - `await model.GetAudioClientAsync()` — បង្កើត instance `OpenAIAudioClient`
-> - `audioClient.Settings.Language` — កំណត់ភាសាសម្រាប់ការបកប្រែ (ឧ. `"en"`)
-> - `audioClient.Settings.Temperature` — គ្រប់គ្រងភាពចៃដន្យ (ជាជម្រើស)
-> - `await audioClient.TranscribeAudioAsync(filePath)` — បកប្រែឯកសារ ត្រឡប់វត្ថុដែលមាន `.Text`
-> - `audioClient.TranscribeAudioStreamingAsync(filePath)` — ត្រឡប់ `IAsyncEnumerable` នៃផ្នែកបកប្រែ
+សាកល្បងកែប្រែធាតុបញ្ចូលបន្តិចបន្តួច ហើយសង្កេតលទ្ធផល។ បន្ទប់ស្ងាត់ ការនិយាយច្បាស់ និងការថតខ្លី ធ្វើឱ្យងាយស្រួលដឹងថាតើលំហូរការងារដំណើរការឬអត់។
 
-> **បញ្ជាក់:** តែងតែបន្ថែមភាសាមុនការបកប្រែ។ ពុំមានកំណត់ភាសា ម៉ូដែល Whisper ព្យាយាមចាប់សញ្ញាអូតូម៉ាទិក ដែលអាចបន្សល់ទិន្នផលខូច (តួរជំនួសតែមួយជំនួសអត្ថបទ)។
+1. **ថតប្រយោគខ្លីមួយ:** រក្សាទុកជា PCM WAV ដោយប្រើឧបករណ៍ថតដែលអ្នកប្រើជាប្រចាំ ពិនិត្យលក្ខណៈសម្បត្តិរបស់វាដូចក្នុងលំហាត់ទី 1 ហើយផ្តល់ផ្លូវឯកសាររបស់វាទៅឱ្យសំណាកមួយ។ ប្រៀបធៀបប្រតិចារឹកជាមួយប្រយោគរបស់អ្នក។
+2. **ប្តូរប្រធានបទ:** សាកល្បងសំណាក Zava ផ្សេង ឬការថតដែលអ្នកមានសិទ្ធិប្រើ។ ពិនិត្យថាតើឈ្មោះ និងលេខត្រូវបានស្គាល់បានទៀងទាត់ឬអត់។
+3. **ប្រើអត្ថបទក្នុងកិច្ចការជជែក:** បន្ទាប់ពីពិនិត្យប្រតិចារឹករកកំហុសរួច សូមបិទភ្ជាប់ផ្នែកខ្លីមួយទៅក្នុងសំណាកជជែកពីផ្នែកទី 3 ហើយស្នើសុំសេចក្តីសង្ខេប។ ប្រៀបធៀបសេចក្តីសង្ខេបជាមួយប្រតិចារឹក ព្រោះវាអាចបង្កើតកំហុសបន្ថែម។
 
----
+ប្រសិនបើលទ្ធផលមិនដូចការរំពឹងទុក សូមប្រើរោគសញ្ញាដើម្បីកំណត់ជំហានបន្ទាប់៖
 
-## ប្រៀបធៀប: ម៉ូដែល Chat ប្រៀបធៀបទៅ Whisper
-
-| មុខងារ | ម៉ូដែល Chat (ផ្នែក 3-7) | Whisper - Python | Whisper - JS / C# |
-|--------|------------------------|--------------------|--------------------|
-| **ប្រភេទភារកិច្ច** | `chat` | `automatic-speech-recognition` | `automatic-speech-recognition` |
-| **ទិន្នន័យបញ្ចូល** | សារអត្ថបទ (JSON) | ឯកសារអូឌ្យ៉ូ (WAV/MP3/M4A) | ឯកសារអូឌ្យ៉ូ (WAV/MP3/M4A) |
-| **លទ្ធផលចេញ** | អត្ថបទបង្កើត (ផ្សាយបន្ត) | អត្ថបទបកប្រែ (ពេញលេញ) | អត្ថបទបកប្រែ (ពេញលេញ) |
-| **កញ្ចប់ SDK** | `openai` + `foundry-local-sdk` | `foundry-local-sdk` + `onnxruntime` | `foundry-local-sdk` (JS) / `Microsoft.AI.Foundry.Local` (C#) |
-| **វិធីសាស្រ្ត API** | `client.chat.completions.create()` | ONNX Runtime ដោយផ្ទាល់ | `audioClient.transcribe()` (JS) / `audioClient.TranscribeAudioAsync()` (C#) |
-| **ការកំណត់ភាសា** | មិនមាន | នៅក្នុង prompt decoder | `audioClient.settings.language` (JS) / `audioClient.Settings.Language` (C#) |
-| **ការផ្សាយបន្ត** | មាន | មិនមាន | `transcribeStreaming()` (JS) / `TranscribeAudioStreamingAsync()` (C#) |
-| **អត្ថប្រយោជន៍ខាងភាពឯកជន** | កូដ/ទិន្នន័យនៅក្នុងស្រុក | ទិន្នន័យអូឌ្យ៉ូនៅក្នុងស្រុក | ទិន្នន័យអូឌ្យ៉ូនៅក្នុងស្រុក |
+| រោគសញ្ញា | អ្វីដែលត្រូវពិនិត្យ |
+|---------|---------------|
+| រកមិនឃើញឯកសារ ឬគ្មានសំណាក | ដំណើរការពីថតឫសរបស់ឃ្លាំងកូដ ពិនិត្យផ្លូវ និងកន្ទុយឯកសារ ឬបង្កើតឯកសារ WAV សំណាកនៅក្នុងលំហាត់ទី 1។ |
+| ការទាញយក ឬផ្ទុកម៉ូដែលបរាជ័យ | លទ្ធផល C# ក៏រាយការណ៍អំពីស្ថានភាពរៀបចំ execution provider ផងដែរ។ |
+| មិនអាចអាន ឬបំបែក WAV ជាចំណែកបាន | ពិនិត្យទ្រង់ទ្រាយ និងរយៈពេលរបស់វា។ នាំចេញជា PCM WAV ដែលមិនបានបង្ហាប់ ហើយសាកល្បងម្តងទៀត។ |
+| ប្រតិចារឹកទទេ ឬមិនត្រឹមត្រូវ | សាកល្បងការថតជាភាសាអង់គ្លេសដែលខ្លី និងច្បាស់ ពិនិត្យការកំណត់ភាសា ហើយប្រៀបធៀបជាមួយសំឡេងដើម។ Python រាយការណ៍កំហុស ប្រសិនបើការឆ្លើយតបរបស់វាមិនមានធាតុអត្ថបទប្រតិចារឹក។ |
+| លទ្ធផលវែងហាក់ដូចជាមិនពេញលេញ | ប្រៀបធៀបប្រតិចារឹកទាំងមូលជាមួយប្រភពដើម។ សាកល្បងការថតខ្លីជាង ឬផ្នែកខ្លីៗដែលរៀបចំដោយដៃ បន្ទាប់មកពិនិត្យលទ្ធផលទាំងនោះផងដែរ។ មិនមានការធានាថាផ្នែកខ្លីៗនឹងពេញលេញទេ។ |
 
 ---
 
-## ចំណុចសំខាន់ៗដែលយកទៅបង្រៀន
+## ចំណុចសំខាន់ៗ
 
-| គំនិត | អ្វីដែលអ្នកបានរៀន |
-|---------|-----------------|
-| **Whisper រត់លើឧបករណ៍** | ការបម្លែងសំលេងទៅអត្ថបទដំណើរការលើឧបករណ៍ដោយផ្ទាល់ ដែលល្អសម្រាប់បកប្រែការហៅ និងមតិយោបល់ពីអតិថិជន Zava នៅលើឧបករណ៍ |
-| **SDK AudioClient** | SDK ជាភាសា JavaScript និង C# ផ្តល់ `AudioClient` ដែលដំណើរការជារូបមន្តមួយសម្រាប់បកប្រែសំរាប់ការៅលើការហៅតែមួយ |
-| **ការកំណត់ភាសា** | តែងតែកំណត់ភាសា AudioClient (ឧ. `"en"`) — ប្រសិនបើមិនមាន វាបង្កើតលទ្ធផលខូចពីចាប់សញ្ញាអូតូម៉ាទិក |
-| **Python** | ប្រើ `foundry-local-sdk` សម្រាប់គ្រប់គ្រងម៉ូដែល + `onnxruntime` + `transformers` + `librosa` សម្រាប់សន្និដ្ឋានត្រង់ ONNX |
-| **JavaScript** | ប្រើ `foundry-local-sdk` ជាមួយ `model.createAudioClient()` — កំណត់ `settings.language` ហើយហៅ `transcribe()` |
-| **C#** | ប្រើ `Microsoft.AI.Foundry.Local` ជាមួយ `model.GetAudioClientAsync()` — កំណត់ `Settings.Language` ហើយហៅ `TranscribeAudioAsync()` |
-| **គាំទ្រការផ្សាយបន្ត** | SDK JS និង C# ផ្តល់ការគាំទ្រ `transcribeStreaming()` / `TranscribeAudioStreamingAsync()` សម្រាប់លទ្ធផលចេញជាផ្នែកៗ |
-| **ថាមពល CPU ត្រូវបង្កើតខ្ពស់** | ម៉ូដែល CPU (3.05 GB) អាចដំណើរការលើឧបករណ៍ Windows គ្រប់ប្រភេទដោយមិនចាំបាច់ GPU |
-| **ផ្តល់អធិប្បាយភាពឯកជនជាលំដាប់ដំបូង** | ថែរក្សាការប្រតិបត្តិការអតិថិជន និងទិន្នន័យក្រុមហ៊ុន Zava នៅលើឧបករណ៍ដោយផ្ទាល់ |
+អ្នកបានប្តូរពីប្រអប់បញ្ចូលអត្ថបទទៅជាធាតុបញ្ចូលសំឡេង ខណៈដែលការសន្និដ្ឋាននៅតែដំណើរការក្នុងមូលដ្ឋាន។ កាតាឡុកនៅតែជួយស្វែងរក និងផ្ទុកម៉ូដែល ប៉ុន្តែការធ្វើប្រតិចារឹកប្រើ API ជាក់លាក់សម្រាប់សំឡេង។
+
+ឧទាហរណ៍ក្នុងឃ្លាំងកូដប្រើផ្លូវសំណើសំឡេង និងការគ្រប់គ្រងឯកសារវែងខុសៗគ្នា។ សូមប្រៀបធៀបលទ្ធផលរបស់វា ជាជាងសន្មតថាភាពត្រឹមត្រូវ ឬវិសាលភាពដំណើរការស្មើគ្នា។
+
+| គោលគំនិត | អ្វីដែលគួរចងចាំ |
+|---------|------------------|
+| ការរៀបចំម៉ូដែល | ជ្រើសរើស ទាញយកបើចាំបាច់ និងផ្ទុក `whisper-medium`. |
+| ភាសា | សំណាកទាំងបីស្នើសុំជាភាសាអង់គ្លេស។ ត្រូវពិនិត្យលទ្ធផលជានិច្ច។ |
+| ការគ្រប់គ្រងសំឡេង | សំណាកទាំងបីបំបែក PCM WAV ដែលវែងជាងមុនជាចំណែកៗ។ Python ប្រើ `wave`ខណៈ JavaScript និង C# ស្វែងរកចំណែកទ្រង់ទ្រាយ RIFF និងទិន្នន័យ។ |
+| ការផ្ទៀងផ្ទាត់ | មិនទាន់បានបញ្ជាក់ពីភាពស្មើគ្នាក្នុងការដំណើរការសំឡេងវែង និងភាពត្រឹមត្រូវនៃការធ្វើប្រតិចារឹកទេ។ |
 
 ---
 
 ## ធនធាន
 
-| ធនធាន | តំណទៅកាន់ |
-|----------|------|
-| ឯកសារ Foundry Local | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| ឯកសារ SDK Foundry Local | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| ម៉ូដែល OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
-| វេបសាយ Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
+- [Microsoft Learn៖ ធ្វើប្រតិចារឹកឯកសារសំឡេងដោយប្រើ Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-transcribe-audio)
+- [Microsoft Learn៖ ធ្វើសមាហរណកម្មជាមួយ inference SDKs](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Foundry Local Python SDK](https://github.com/microsoft/Foundry-Local/tree/main/sdk/python)
+- [OpenAI Whisper](https://github.com/openai/whisper)
 
 ---
 
 ## ជំហានបន្ទាប់
 
-បន្តទៅ [ផ្នែកទី 10: ការប្រើម៉ូដែលតាមបំណង ឬ Hugging Face](part10-custom-models.md) ដើម្បីបង្កើតម៉ូដែលផ្ទាល់ខ្លួនពី Hugging Face និងដំណើរការ​ពួកវាតាមរយៈ Foundry Local។
+បន្តទៅ [ផ្នែកទី 10៖ ការប្រើម៉ូដែលផ្ទាល់ខ្លួន ឬ Hugging Face](part10-custom-models.md) ដើម្បីស្វែងយល់ពីរបៀបនាំយកម៉ូដែលផ្សេងមកប្រើក្នុង Foundry Local។
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**ការបដិសេធ**:
+ឯកសារនេះត្រូវបានបម្លែងភាសា ដោយប្រើសេវាបម្លែងភាសា AI [Co-op Translator](https://github.com/Azure/co-op-translator)។ ទោះយើងខ្ញុំមានក្តីប្រាថ្នាឱ្យបានច្បាស់លាស់ តែសូមយល់ដឹងថាការបម្លែងដោយស្វ័យប្រវត្តិក៏អាចមានកំហុសឬភាពមិនត្រឹមត្រូវ។ ឯកសារដើមជាភាសាទីតាំងគួរត្រូវបានគេប្រើជាប្រភពច្បាស់លាស់។ សម្រាប់ព័ត៌មានសំខាន់ៗ សូមណែនាំឱ្យប្រើប្រាស់ការប្រែដោយមនុស្សជំនាញ។ យើងខ្ញុំមិនទទួលខុសត្រូវចំពោះការយល់ច្រឡំ ឬការបកស្រាយខុសបន្ទាប់ពីការប្រើប្រាស់ការបម្លែងនេះនោះទេ។
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,304 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Časť 6: Viacagentové pracovné toky
+# 6. časť: Pracovné postupy s viacerými agentmi
 
-> **Cieľ:** Kombinovať niekoľko špecializovaných agentov do koordinovaných pipeline, ktoré rozdeľujú komplexné úlohy medzi spolupracujúcich agentov - všetko bežiace lokálne s Foundry Local.
+> **Cieľ:** Prepojiť špecializovaných agentov do sekvenčného pracovného postupu a porozumieť tomu, ako sa medzi nimi odovzdávajú informácie.
 
-## Prečo viac agentov?
+## Prečo používať viacero agentov?
 
-Jeden agent dokáže zvládnuť veľa úloh, ale komplexné pracovné toky profitujú zo **špecializácie**. Namiesto toho, aby jeden agent skúmal, písal a upravoval súčasne, rozdelíte prácu na zamerané úlohy:
+V 5. časti ste priradili jednému agentovi určitú rolu. Pracovný postup s viacerými agentmi rozdeľuje väčšiu úlohu na menšie roly: napríklad jeden agent navrhne poznámky, ďalší napíše návrh a tretí ho skontroluje.
 
-![Multi-Agent Workflow](../../../translated_images/sk/part6-multi-agent-flow.8814fb729ce55c93.webp)
+Vďaka tomuto rozdeleniu sa každý krok ľahšie kontroluje, výsledky však nie sú automaticky presné. Každý agent môže opakovať alebo zavádzať chyby, preto si dôležité tvrdenia overujte v dôveryhodných zdrojoch.
 
-| Vzor | Popis |
+![Pracovný postup s viacerými agentmi](../../../translated_images/sk/part6-multi-agent-flow.8814fb729ce55c93.webp)
+
+| Vzor | Opis |
 |---------|-------------|
-| **Sekvenčný** | Výstup Agenta A smeruje do Agenta B → Agenta C |
-| **Spätná väzba** | Evaluátor agent môže poslať prácu späť na revíziu |
-| **Zdieľaný kontext** | Všetci agenti používajú ten istý model/endpoint, ale rôzne inštrukcie |
-| **Typizovaný výstup** | Agenti produkujú štruktúrované výsledky (JSON) pre spoľahlivé odovzdávanie |
+| Sekvenčný | Výstup jedného kroku sa stáva vstupom ďalšieho. |
+| Spätnoväzbová slučka | Spätná väzba od hodnotiteľa spustí revíziu, ktorá podlieha pravidlu ukončenia. |
+| Zdieľaný model | Agenti používajú rovnaký lokálny model alebo koncový bod, ale odlišné pokyny. Tým sa automaticky nezdieľajú ich histórie konverzácií. |
+| Štruktúrované odovzdanie | Overená štruktúra, napríklad objekt JSON, môže uľahčiť spracovanie výstupov. |
 
 ---
 
 ## Cvičenia
 
-### Cvičenie 1 - Spustite viacagentový pipeline
+### Cvičenie 1 – Spustenie viacagentového procesu
 
-Workshop obsahuje kompletný Researcher → Writer → Editor pracovný tok.
+Ukážky používajú postup Výskumník → Autor → Editor. Vyberte si jazyk a spustite celú ukážku z koreňového adresára úložiska. Prvé stiahnutie modelu a poskytovateľa vykonávania môže chvíľu trvať.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Nastavenie:**
-```bash
+V prostredí Python 3.11–3.14 nastavte prostredie workshopu:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Spustenie:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**Čo sa stane:**
-1. **Researcher** dostane tému a vráti fakty v bodoch
-2. **Writer** vezme výskum a napíše blogový príspevok (3-4 odseky)
-3. **Editor** skontroluje článok z hľadiska kvality a vráti PRIJATÉ alebo ÚPRAVY
+V systéme macOS alebo Linux:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+Prečítajte si [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py). Vytvára tri objekty Agent Framework `Agent` pomocou jedného `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Nastavenie:**
 ```bash
 cd javascript
 npm install
-```
-
-**Spustenie:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**Ten istý trojstupňový pipeline** - Researcher → Writer → Editor.
+Prečítajte si [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs). Používa tri inštancie ručne napísaného `ChatAgent`, nie Microsoft Agent Framework. Inštancie zdieľajú klienta OpenAI nasmerovaného na lokálnu službu; tento obal pre viacerých agentov neuchováva históriu konverzácie.
+
+Použite Node.js 22 alebo novší, ako uvádza `package.json`.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Nastavenie:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Spustenie:**
-```bash
 dotnet run multi
 ```
 
-**Ten istý trojstupňový pipeline** - Researcher → Writer → Editor.
+Prečítajte si [`MultiAgent.cs`](../../../csharp/MultiAgent.cs). Používa `AsAIAgent()` na vytvorenie troch agentov Agent Framework z jedného lokálneho chatovacieho klienta OpenAI. Projekt je určený pre .NET 10.
 
 </details>
 
----
+**Očakávaný výsledok:** Program vypíše poznámky z výskumu, návrh článku a redakčný verdikt. Ukážka v Pythone používa `phi-4-mini`; ukážky v JavaScripte a jazyku C# používajú `phi-3.5-mini`. Výstup aj dostupnosť modelov sa líšia. V prípade potreby vyberte iný dostupný alias chatu.
 
-### Cvičenie 2 - Analýza pipeline
+### Cvičenie 2 – Sledovanie odovzdávania informácií
 
-Študujte, ako sú agenti definovaní a prepojení:
+V ukážke nájdite tieto tri volania a sledujte tok údajov:
 
-**1. Zdieľaný klient modelu**
+1. Agent **Výskumník** dostane tému a vytvorí poznámky.
+2. Agent **Autor** dostane tieto poznámky a pripraví návrh článku.
+3. Agent **Editor** dostane poznámky aj návrh a vytvorí verdikt.
 
-Všetci agenti zdieľajú ten istý Foundry Local model:
+V Pythone a JavaScripte sa pri odovzdávaní používa vlastnosť `.text`; v jazyku C# sa vracané objekty odpovedí interpolujú do nasledujúcej výzvy. Kód výslovne volá každého agenta v danom poradí. Hoci Python a jazyk C# používajú Agent Framework **agenti**, žiadna z týchto troch ukážok nevytvára pracovný postup Agent Framework: poradie krokov je zadané ručne v aplikačnom kóde.
 
-```python
-# Python - FoundryLocalClient rieši všetko
-from agent_framework_foundry_local import FoundryLocalClient
+**Očakávaný výsledok:** Dokážete presne určiť, aký text dostane každý agent. Výskumník v týchto ukážkach nemá nástroj na vyhľadávanie na webe: jeho „výskum“ sa generuje na základe existujúcich znalostí modelu, nejde o overené dôkazy. Editor môže porovnať návrh s poznámkami, no nedokáže nezávisle potvrdiť, že poznámky sú pravdivé.
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
+> **Tip:** Verdikt `ACCEPT` alebo `REVISE` je tu len vygenerovaný text. Ukážky ho vypíšu, ale neanalyzujú, neopakujú pokus ani nevynucujú pravidlá publikovania.
 
-```javascript
-// JavaScript - OpenAI SDK nasmerovaný na Foundry Local
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
+### Cvičenie 3 – Pridanie štvrtého agenta
 
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
+Rozšírte kópiu vybranej ukážky tak, že za volanie editora pridáte autora nadpisov. Zadajte mu pokyny, aby navrhol tri odlišné nadpisy, a odovzdajte mu návrh článku. Použite rovnaký spôsob vytvárania ako pri existujúcich agentoch: Python `Agent(client=client, ...)`JavaScript `new ChatAgent({ client, modelId: model.id, ... })`alebo jazyk C# `chatClient.AsAIAgent(...)`.
 
-**2. špecializované inštrukcie**
-
-Každý agent má jasne odlíšenú personu:
-
-| Agent | Inštrukcie (zhrnutie) |
-|-------|----------------------|
-| Researcher | "Poskytnite kľúčové fakty, štatistiky a pozadie. Usporiadajte ako odrážky." |
-| Writer | "Napíšte zaujímavý blogový príspevok (3-4 odseky) z prieskumných poznámok. Nevymýšľajte fakty." |
-| Editor | "Skontrolujte zrozumiteľnosť, gramatiku a faktickú konzistenciu. Rozsudok: PRIJATÉ alebo ÚPRAVY." |
-
-**3. Tok dát medzi agentmi**
-
-```python
-# Krok 1 - výstup od výskumníka sa stáva vstupom pre spisovateľa
-research_result = await researcher.run(f"Research: {topic}")
-
-# Krok 2 - výstup od spisovateľa sa stáva vstupom pre redaktora
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# Krok 3 - redaktor kontroluje výskum aj článok
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **Kľúčový postreh:** Každý agent dostáva kumulatívny kontext od predchádzajúcich agentov. Editor vidí pôvodný výskum aj návrh - to mu umožňuje kontrolovať faktickú konzistenciu.
-
----
-
-### Cvičenie 3 - Pridajte štvrtého agenta
-
-Rozšírte pipeline pridaním nového agenta. Vyberte si jeden:
-
-| Agent | Účel | Inštrukcie |
-|-------|---------|-------------|
-| **Fact-Checker** | Overovanie tvrdení v článku | `"Overujete faktické tvrdenia. Pre každé tvrdenie uveďte, či je podporené prieskumnými poznámkami. Vráťte JSON s overenými/neoverenými položkami."` |
-| **Headline Writer** | Vytváranie pútavých titulkov | `"Vygenerujte 5 možností titulkov pre článok. Štýly rôzne: informatívny, clickbait, otázka, zoznam, emocionálny."` |
-| **Social Media** | Vytváranie propagačných príspevkov | `"Vytvorte 3 príspevky na sociálne siete na propagáciu článku: jeden pre Twitter (280 znakov), jeden pre LinkedIn (profesionálny tón), jeden pre Instagram (neformálny so návrhmi emoji)."` |
+Zodpovedajúcu ukážku vložte po vypísaní verdiktu editora, ale pred vyčistenie prostriedkov. Úryvky používajú premenné, ktoré už ukážky vytvorili; nejde o samostatné programy.
 
 <details>
-<summary><strong>🐍 Python - pridanie Headline Writer</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# Po prijatí editorom vygenerujte nadpisy
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+Úryvok ponechajte v existujúcom bloku `try` aby klient zostal otvorený.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - pridanie Headline Writer</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# - pridanie Headline Writer</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
+**Očakávaný výsledok:** Nový krok vypíše návrhy nadpisov na základe návrhu článku. V existujúcom postupe sa spustí bez ohľadu na verdikt editora. Ak chcete, aby sa spustil iba po schválení, toto rozhodnutie výslovne implementujte a overte; nepredpokladajte, že textový verdikt je spoľahlivý.
+
+Namiesto toho môžete pridať „kontrolóra faktov“, ktorý porovnáva tvrdenia s poskytnutými poznámkami. Označujte ho ako **kontrolóra konzistentnosti** pokiaľ nemá prístup k nezávislým a dôveryhodným zdrojom.
+
+### Cvičenie 4 – Návrh pracovného postupu
+
+Vyberte si doménu a pred písaním kódu opíšte vstupy a výstupy každej roly:
+
+| Doména | Príklad postupu |
+|--------|------------------|
+| Kontrola kódu | Analyzátor → Recenzent → Sumarizátor |
+| Zákaznícka podpora | Klasifikátor → Respondér → Kontrolór kvality |
+| Vzdelávanie | Tvorca kvízu → Riešiteľ → Hodnotiteľ |
+| Analýza údajov | Interpretátor → Analytik → Reportér |
+
+1. Definujte tri roly a ich pokyny.
+2. Rozhodnite, ktoré informácie sa odovzdávajú jednotlivým krokom a čo sa stane, ak odpoveď chýba.
+3. Implementujte sekvenčnú verziu podľa ukážky pre váš jazyk.
+4. Voliteľne pridajte slučku revízií s maximálnym počtom pokusov a jasne definovaným výsledkom po dosiahnutí limitu.
+
+**Očakávaný výsledok:** Dokážete vysvetliť poradie volaní, kontext, ktorý dostane každá rola, a okamih, keď sa pracovný postup ukončí. Pridanie spätnej väzby je rozšírenie, nie funkcia, ktorá už je súčasťou ukážky.
+
 ---
 
-### Cvičenie 4 - Navrhnite vlastný pracovný tok
+## Vzory orchestrácie
 
-Navrhnite viacagentový pipeline pre inú oblasť. Tu je niekoľko nápadov:
+### Sekvenčný proces
 
-| Oblasť | Agenti | Tok |
-|--------|--------|------|
-| **Code Review** | Analyser → Reviewer → Summariser | Analyzovať štruktúru kódu → recenzovať chyby → vytvoriť súhrnnú správu |
-| **Zákaznícka podpora** | Classifier → Responder → QA | Kategorizovať tiket → navrhnúť odpoveď → skontrolovať kvalitu |
-| **Vzdelávanie** | Quiz Maker → Student Simulator → Grader | Vytvoriť kvíz → simulovať odpovede → ohodnotiť a vysvetliť |
-| **Analýza dát** | Interpreter → Analyst → Reporter | Interpretovať dátovú požiadavku → analyzovať vzory → napísať správu |
+![Sekvenčný proces](../../../translated_images/sk/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-**Kroky:**
-1. Definujte 3+ agentov s jasnými `inštrukciami`
-2. Rozhodnite o toku dát - čo každý agent prijíma a čo produkuje?
-3. Implementujte pipeline pomocou vzorov z cvičení 1-3
-4. Pridajte spätnú slučku, ak má agent hodnotiť prácu iného
+V sekvenčnom procese sa každá fáza spustí po predchádzajúcej. Ľahko sa ladí, pretože môžete skontrolovať každé odovzdanie informácií.
 
----
+### Spätnoväzbová slučka
 
-## Orkestrácia vzory
+![Spätnoväzbová slučka](../../../translated_images/sk/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-Tu sú orkestráciu vzory použiteľné v akomkoľvek multiagentovom systéme (podrobne prebrané v [Časti 7](part7-zava-creative-writer.md)):
-
-### Sekvenčný pipeline
-
-![Sequential Pipeline](../../../translated_images/sk/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
-
-Každý agent spracúva výstup predchádzajúceho. Jednoduché a predvídateľné.
-
-### Spätná väzba
-
-![Feedback Loop](../../../translated_images/sk/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
-
-Evaluátor agent môže spustiť opätovné spustenie predchádzajúcich fáz. Zava Writer to využíva: editor môže poslať spätnú väzbu výskumníkovi a spisovateľovi.
+Recenzent môže požiadať o ďalší pokus. Implementujte výslovné rozhodnutie, limit pokusov a spracovanie chýb; samotný verdikt modelu nie je spoľahlivý mechanizmus riadenia.
 
 ### Zdieľaný kontext
 
-![Shared Context](../../../translated_images/sk/part6-shared-context.63704188ab4995e4.webp)
+![Zdieľaný kontext](../../../translated_images/sk/part6-shared-context.63704188ab4995e4.webp)
 
-Všetci agenti zdieľajú jednu `foundry_config`, takže používajú ten istý model a endpoint.
+Zdieľaný klient alebo model zjednodušuje nastavenie, ale sám osebe nezdieľa históriu konverzácie. Ukážky odovzdávajú poznámky a návrh výslovne vo výzvach. Pri rozsiahlejších procesoch [sekvenčná orchestrácia Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) ponúka nástroje na tvorbu pracovných postupov; odovzdávanie konverzácie v nej sa líši od ručne napísaných výziev v týchto ukážkach, preto si pozrite príručku a nepredpokladajte, že sa správa rovnako.
 
 ---
 
 ## Kľúčové poznatky
 
-| Koncept | Čo ste sa naučili |
+| Pojem | Čo ste sa naučili |
 |---------|-----------------|
-| Špecializácia agenta | Každý agent robí jednu vec dobre s jasnými inštrukciami |
-| Prenášanie dát | Výstup jedného agenta sa stáva vstupom ďalšieho |
-| Spätné väzby | Evaluátor môže spôsobiť opakovanie pre vyššiu kvalitu |
-| Štruktúrovaný výstup | Odpovede v JSON formáte umožňujú spoľahlivú komunikáciu medzi agentmi |
-| Orkestrácia | Koordinátor riadi sekvenciu pipeline a spracovanie chýb |
-| Produkčné vzory | Použité v [Časti 7: Zava Creative Writer](part7-zava-creative-writer.md) |
+| Špecializácia | Pokyny priraďujú každému agentovi odlišnú rolu. |
+| Odovzdávanie | Aplikačný kód odovzdáva vybrané výstupy ďalším krokom. |
+| Orchestrácia | Ukážky volajú agentov postupne; nepoužívajú nástroj na tvorbu pracovných postupov v rámci frameworku. |
+| Overovanie | Vygenerované výskumné poznámky a redakčné verdikty vyžadujú nezávislé overenie. |
+| Spätná väzba | Opakovanie pokusov a podmienky ukončenia sa musia implementovať výslovne. |
 
----
+## Zdroje
+
+- [Integrácia Foundry Local pre Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [Integrácia OpenAI pre Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [Sekvenčná orchestrácia](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
 
 ## Ďalšie kroky
 
-Pokračujte do [Časti 7: Zava Creative Writer - záverečná aplikácia](part7-zava-creative-writer.md) a spoznajte produkčnú viacagentovú aplikáciu so 4 špecializovanými agentmi, streaming výstupom, vyhľadávaním produktov a spätnými väzbami - dostupnú v Pythone, JavaScripte a C#.
+Pokračujte na [7. časť: Tvorivý autor Zava](part7-zava-creative-writer.md) a preskúmajte rozsiahlejšiu aplikáciu s viacerými agentmi.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Vyhlásenie o zodpovednosti**:
+Tento dokument bol preložený pomocou AI prekladateľskej služby [Co-op Translator](https://github.com/Azure/co-op-translator). Hoci sa snažíme o presnosť, vezmite prosím na vedomie, že automatické preklady môžu obsahovať chyby alebo nepresnosti. Pôvodný dokument v jeho natívnom jazyku by mal byť považovaný za autoritatívny zdroj. Pre kritické informácie sa odporúča profesionálny ľudský preklad. Nie sme zodpovední za žiadne nedorozumenia alebo nesprávne interpretácie vyplývajúce z použitia tohto prekladu.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

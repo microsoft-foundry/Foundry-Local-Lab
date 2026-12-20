@@ -2,22 +2,22 @@
   <img src="https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg" alt="Foundry Local" width="280" />
 </p>
 
-# Bengkel Foundry Local - Bina Aplikasi AI Pada Peranti
+# Bengkel Foundry Local - Bina Aplikasi AI pada Peranti
 
-Satu bengkel amali untuk menjalankan model bahasa pada mesin anda sendiri dan membina aplikasi pintar dengan [Foundry Local](https://foundrylocal.ai) dan [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
+Bengkel amali untuk menjalankan model bahasa pada komputer anda sendiri dan membina aplikasi pintar dengan [Foundry Local](https://foundrylocal.ai) dan [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
 
-> **Apakah Foundry Local?** Foundry Local ialah runtime ringan yang membolehkan anda memuat turun, mengurus, dan menghidangkan model bahasa sepenuhnya pada perkakasan anda. Ia mendedahkan API **serasi OpenAI** supaya mana-mana alat atau SDK yang menggunakan OpenAI boleh disambungkan - tiada akaun awan diperlukan.
+> **Apakah Foundry Local?** Foundry Local ialah masa jalan ringan yang membolehkan anda memuat turun, mengurus dan menyediakan model bahasa sepenuhnya pada perkakasan anda. Ia menyediakan **API yang serasi dengan OpenAI** supaya sebarang alat atau SDK yang menyokong OpenAI boleh disambungkan - tanpa memerlukan akaun awan.
 
-### 🌐 Sokongan Pelbagai Bahasa
+### 🌐 Sokongan Berbilang Bahasa
 
 #### Disokong melalui Tindakan GitHub (Automatik & Sentiasa Terkini)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabic](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgarian](../bg/README.md) | [Burmese (Myanmar)](../my/README.md) | [Chinese (Simplified)](../zh-CN/README.md) | [Chinese (Traditional, Hong Kong)](../zh-HK/README.md) | [Chinese (Traditional, Macau)](../zh-MO/README.md) | [Chinese (Traditional, Taiwan)](../zh-TW/README.md) | [Croatian](../hr/README.md) | [Czech](../cs/README.md) | [Danish](../da/README.md) | [Dutch](../nl/README.md) | [Estonian](../et/README.md) | [Finnish](../fi/README.md) | [French](../fr/README.md) | [German](../de/README.md) | [Greek](../el/README.md) | [Hebrew](../he/README.md) | [Hindi](../hi/README.md) | [Hungarian](../hu/README.md) | [Indonesian](../id/README.md) | [Italian](../it/README.md) | [Japanese](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korean](../ko/README.md) | [Lithuanian](../lt/README.md) | [Malay](./README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian Pidgin](../pcm/README.md) | [Norwegian](../no/README.md) | [Persian (Farsi)](../fa/README.md) | [Polish](../pl/README.md) | [Portuguese (Brazil)](../pt-BR/README.md) | [Portuguese (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romanian](../ro/README.md) | [Russian](../ru/README.md) | [Serbian (Cyrillic)](../sr/README.md) | [Slovak](../sk/README.md) | [Slovenian](../sl/README.md) | [Spanish](../es/README.md) | [Swahili](../sw/README.md) | [Swedish](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkish](../tr/README.md) | [Ukrainian](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamese](../vi/README.md)
+[Arab](../ar/README.md) | [Benggali](../bn/README.md) | [Bulgaria](../bg/README.md) | [Burma (Myanmar)](../my/README.md) | [Cina (Ringkas)](../zh-CN/README.md) | [Cina (Tradisional, Hong Kong)](../zh-HK/README.md) | [Cina (Tradisional, Macau)](../zh-MO/README.md) | [Cina (Tradisional, Taiwan)](../zh-TW/README.md) | [Croatia](../hr/README.md) | [Czech](../cs/README.md) | [Denmark](../da/README.md) | [Belanda](../nl/README.md) | [Estonia](../et/README.md) | [Finland](../fi/README.md) | [Perancis](../fr/README.md) | [Jerman](../de/README.md) | [Yunani](../el/README.md) | [Ibrani](../he/README.md) | [Hindi](../hi/README.md) | [Hungary](../hu/README.md) | [Indonesia](../id/README.md) | [Itali](../it/README.md) | [Jepun](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korea](../ko/README.md) | [Lithuania](../lt/README.md) | [Melayu](./README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepal](../ne/README.md) | [Pidgin Nigeria](../pcm/README.md) | [Norway](../no/README.md) | [Parsi (Farsi)](../fa/README.md) | [Poland](../pl/README.md) | [Portugis (Brazil)](../pt-BR/README.md) | [Portugis (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romania](../ro/README.md) | [Rusia](../ru/README.md) | [Serbia (Siril)](../sr/README.md) | [Slovak](../sk/README.md) | [Slovenia](../sl/README.md) | [Sepanyol](../es/README.md) | [Swahili](../sw/README.md) | [Sweden](../sv/README.md) | [Tagalog (Filipina)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turki](../tr/README.md) | [Ukraine](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnam](../vi/README.md)
 
-> **Lebih suka Klon Secara Tempatan?**
+> **Lebih suka mengklon secara setempat?**
 >
-> Repositori ini merangkumi lebih 50 terjemahan bahasa yang secara signifikan meningkatkan saiz muat turun. Untuk klon tanpa terjemahan, gunakan sparse checkout:
+> Repositori ini merangkumi terjemahan dalam lebih 50 bahasa, yang meningkatkan saiz muat turun dengan ketara. Untuk mengklon tanpa terjemahan, gunakan daftar keluar jarang:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -33,59 +33,59 @@ Satu bengkel amali untuk menjalankan model bahasa pada mesin anda sendiri dan me
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Ini memberikan anda segala yang diperlukan untuk menyelesaikan kursus dengan muat turun yang lebih pantas.
+> Ini menyediakan semua yang anda perlukan untuk menamatkan kursus dengan muat turun yang jauh lebih pantas.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ---
 
 ## Objektif Pembelajaran
 
-Menjelang akhir bengkel ini anda akan dapat:
+Pada akhir bengkel ini, anda akan dapat:
 
 | # | Objektif |
 |---|-----------|
-| 1 | Pasang Foundry Local dan uruskan model menggunakan CLI |
-| 2 | Kuasai API Foundry Local SDK untuk pengurusan model secara programatik |
-| 3 | Sambungkan ke pelayan inferens tempatan menggunakan SDK Python, JavaScript, dan C# |
-| 4 | Bina saluran Penghasilan Ditambah Pencarian (RAG) yang kedudukan jawapan berdasarkan data anda sendiri |
-| 5 | Cipta ejen AI dengan arahan berterusan dan persona |
-| 6 | Orkestrasi aliran kerja multi-ejen dengan gelung maklum balas |
-| 7 | Terokai aplikasi capstone produksi - Zava Creative Writer |
-| 8 | Bina kerangka penilaian dengan set data emas dan penilaian LLM-sebagai-hakim |
-| 9 | Transkripsi audio dengan Whisper - pertuturan-ke-teks pada peranti menggunakan Foundry Local SDK |
-| 10 | Kompilasi dan jalankan model khusus atau Hugging Face dengan ONNX Runtime GenAI dan Foundry Local |
-| 11 | Benarkan model tempatan memanggil fungsi luaran dengan corak panggilan alat |
-| 12 | Bina UI berasaskan pelayar untuk Zava Creative Writer dengan penstriman masa nyata |
+| 1 | Memasang Foundry Local dan mengurus model dengan CLI |
+| 2 | Menguasai API SDK Foundry Local untuk pengurusan model secara terprogram |
+| 3 | Menyambung kepada pelayan inferens setempat menggunakan Python, JavaScript dan C# SDK |
+| 4 | Membina (RAG) saluran paip yang mengasaskan jawapan pada data anda sendiri |
+| 5 | Mencipta ejen AI dengan arahan dan persona yang kekal |
+| 6 | Mengatur aliran kerja berbilang ejen dengan gelung maklum balas |
+| 7 | Meneroka aplikasi projek akhir gred produksi - Zava Creative Writer |
+| 8 | Membina rangka kerja penilaian dengan set data rujukan dan pemarkahan LLM-as-judge |
+| 9 | Mentranskripsikan audio dengan Whisper - pertuturan kepada teks pada peranti menggunakan SDK Foundry Local |
+| 10 | Menyusun dan menjalankan model tersuai atau Hugging Face dengan ONNX Runtime GenAI dan Foundry Local |
+| 11 | Membolehkan model setempat memanggil fungsi luaran menggunakan corak pemanggilan alat |
+| 12 | Membina UI berasaskan pelayar untuk Zava Creative Writer dengan penstriman masa nyata |
 
 ---
 
 ## Prasyarat
 
-| Keperluan | Perincian |
+| Keperluan | Butiran |
 |-------------|---------|
-| **Perkakasan** | Minimum 8 GB RAM (16 GB disyorkan); CPU AVX2-mampu atau GPU yang disokong |
-| **Sistem Pengendalian** | Windows 10/11 (x64/ARM), Windows Server 2025, atau macOS 13+ |
-| **Foundry Local CLI** | Pasang melalui `winget install Microsoft.FoundryLocal` (Windows) atau `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Lihat [panduan mula](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) untuk butiran. |
-| **Runtime Bahasa** | **Python 3.9+** dan/atau **.NET 9.0+** dan/atau **Node.js 18+** |
+| **Perkakasan** | Keperluan berbeza mengikut model dan penyedia pelaksanaan; sediakan memori dan ruang cakera yang mencukupi untuk varian yang dipilih. |
+| **Sistem pengendalian** | Windows, macOS pada Apple silicon atau Linux yang disokong. Lihat [platform yang disokong](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
+| **CLI Foundry Local** | Pasang melalui `winget install Microsoft.FoundryLocal` (Windows) atau `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Lihat [rujukan CLI](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) dan [keluaran](https://github.com/microsoft/Foundry-Local/releases) untuk butiran pemasangan. |
+| **Masa jalan bahasa** | **Python 3.11–3.14**, **.SDK .NET 10**, atau **Node.js 22+**, bergantung pada trek pilihan anda |
 | **Git** | Untuk mengklon repositori ini |
 
 ---
 
-## Memulakan
+## Bermula
 
 ```bash
-# 1. Klon repositori
-git clone https://github.com/microsoft-foundry/foundry-local-lab.git
-cd foundry-local-lab
+# 1. Clone the repository
+git clone https://github.com/microsoft-foundry/Foundry-Local-Lab.git
+cd Foundry-Local-Lab
 
-# 2. Sahkan Foundry Local telah dipasang
-foundry model list              # Senaraikan model yang ada
-foundry model run phi-3.5-mini  # Mulakan sembang interaktif
+# 2. Verify Foundry Local is installed
+foundry model list              # List available models
+foundry run phi-3.5-mini        # Start an interactive chat
 
-# 3. Pilih laluan bahasa anda (rujuk makmal Bahagian 2 untuk tetapan penuh)
+# 3. Choose your language track (see Part 2 lab for full setup)
 ```
 
-| Bahasa | Mula Cepat |
+| Bahasa | Permulaan Pantas |
 |----------|-------------|
 | **Python** | `cd python && pip install -r requirements.txt && python foundry-local.py` |
 | **C#** | `cd csharp && dotnet run` |
@@ -95,26 +95,26 @@ foundry model run phi-3.5-mini  # Mulakan sembang interaktif
 
 ## Bahagian Bengkel
 
-### Bahagian 1: Memulakan dengan Foundry Local
+### Bahagian 1: Bermula dengan Foundry Local
 
 **Panduan makmal:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
 
-- Apakah Foundry Local dan bagaimana ia berfungsi
+- Apakah Foundry Local dan cara ia berfungsi
 - Memasang CLI pada Windows dan macOS
-- Meneroka model - senarai, muat turun, jalankan
+- Meneroka model - menyenaraikan, memuat turun, menjalankan
 - Memahami alias model dan port dinamik
 
 ---
 
-### Bahagian 2: Penyelaman Mendalam Foundry Local SDK
+### Bahagian 2: Mendalami SDK Foundry Local
 
 **Panduan makmal:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
 
-- Mengapa menggunakan SDK berbanding CLI untuk pembangunan aplikasi
-- Rujukan penuh API SDK untuk Python, JavaScript, dan C#
-- Pengurusan perkhidmatan, melayari katalog, kitaran hidup model (muat turun, muat, nyahmuat)
-- Corak mula cepat: bootstrap konstruktor Python, `init()` JavaScript, `CreateAsync()` C#
-- Metadata `FoundryModelInfo`, alias, dan pemilihan model optima perkakasan
+- Sebab menggunakan SDK berbanding CLI untuk pembangunan aplikasi
+- Corak SDK terkini untuk Python, JavaScript dan C#
+- Pengurusan perkhidmatan, penerokaan katalog, kitar hayat model (memuat turun, memuatkan, menyahmuat)
+- Corak mula pantas: Python `initialize()`, JavaScript `create()`, C# `CreateAsync()`
+- Metadata model, alias dan pemilihan varian yang bergantung pada perkakasan
 
 ---
 
@@ -122,14 +122,14 @@ foundry model run phi-3.5-mini  # Mulakan sembang interaktif
 
 **Panduan makmal:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
 
-- Menyambung ke Foundry Local dari Python, JavaScript, dan C#
-- Menggunakan Foundry Local SDK untuk mengurus perkhidmatan secara programatik
-- Penstriman penyelesaian sembang melalui API serasi OpenAI
-- Rujukan kaedah SDK untuk setiap bahasa
+- Menyambung kepada Foundry Local daripada Python, JavaScript dan C#
+- Menggunakan SDK Foundry Local untuk mengurus perkhidmatan secara terprogram
+- Penyiapan sembang penstriman melalui API yang serasi dengan OpenAI
+- Rujukan kaedah SDK bagi setiap bahasa
 
-**Contoh kod:**
+**Sampel kod:**
 
-| Bahasa | Fail | Penerangan |
+| Bahasa | Fail | Perihalan |
 |----------|------|-------------|
 | Python | `python/foundry-local.py` | Sembang penstriman asas |
 | C# | `csharp/BasicChat.cs` | Sembang penstriman dengan .NET |
@@ -137,17 +137,17 @@ foundry model run phi-3.5-mini  # Mulakan sembang interaktif
 
 ---
 
-### Bahagian 4: Penghasilan Ditambah Pencarian (RAG)
+### Bahagian 4: Penjanaan Terimbuh Carian (RAG)
 
 **Panduan makmal:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
 
-- Apakah RAG dan mengapa ia penting
-- Membina pangkalan pengetahuan dalam ingatan
-- Pencarian tumpang tindih kata kunci dengan pemarkahan
-- Menyusun arahan sistem berasaskan data
-- Menjalankan saluran RAG penuh pada peranti
+- Apakah RAG dan sebab ia penting
+- Membina pangkalan pengetahuan dalam memori
+- Carian berdasarkan pertindihan kata kunci dengan pemarkahan
+- Menggubah gesaan sistem yang berasaskan sumber
+- Menjalankan saluran paip RAG lengkap pada peranti
 
-**Contoh kod:**
+**Sampel kod:**
 
 | Bahasa | Fail |
 |----------|------|
@@ -163,12 +163,12 @@ foundry model run phi-3.5-mini  # Mulakan sembang interaktif
 
 - Apakah ejen AI (berbanding panggilan LLM mentah)
 - Corak `ChatAgent` dan Microsoft Agent Framework
-- Arahan sistem, persona, dan perbualan berbilang giliran
+- Arahan sistem, persona dan perbualan berbilang giliran
 - Output berstruktur (JSON) daripada ejen
 
-**Contoh kod:**
+**Sampel kod:**
 
-| Bahasa | Fail | Penerangan |
+| Bahasa | Fail | Perihalan |
 |----------|------|-------------|
 | Python | `python/foundry-local-with-agf.py` | Ejen tunggal dengan Agent Framework |
 | C# | `csharp/SingleAgent.cs` | Ejen tunggal (corak ChatAgent) |
@@ -176,41 +176,41 @@ foundry model run phi-3.5-mini  # Mulakan sembang interaktif
 
 ---
 
-### Bahagian 6: Aliran Kerja Multi-Ejen
+### Bahagian 6: Aliran Kerja Berbilang Ejen
 
 **Panduan makmal:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
 
-- Saluran multi-ejen: Penyelidik → Penulis → Penyunting
-- Orkestrasi berurutan dan gelung maklum balas
-- Konfigurasi berkongsi dan serah tangan berstruktur
-- Reka bentuk aliran kerja multi-ejen sendiri
+- Saluran paip berbilang ejen: Penyelidik → Penulis → Editor
+- Pengaturan berjujukan dan gelung maklum balas
+- Konfigurasi kongsi dan serahan berstruktur
+- Mereka bentuk aliran kerja berbilang ejen anda sendiri
 
-**Contoh kod:**
+**Sampel kod:**
 
-| Bahasa | Fail | Penerangan |
+| Bahasa | Fail | Perihalan |
 |----------|------|-------------|
-| Python | `python/foundry-local-multi-agent.py` | Saluran tiga ejen |
-| C# | `csharp/MultiAgent.cs` | Saluran tiga ejen |
-| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Saluran tiga ejen |
+| Python | `python/foundry-local-multi-agent.py` | Saluran paip tiga ejen |
+| C# | `csharp/MultiAgent.cs` | Saluran paip tiga ejen |
+| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Saluran paip tiga ejen |
 
 ---
 
-### Bahagian 7: Zava Creative Writer - Aplikasi Capstone
+### Bahagian 7: Zava Creative Writer - Aplikasi Projek Akhir
 
 **Panduan makmal:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
 
-- Aplikasi multi-ejen gaya produksi dengan 4 ejen khusus
-- Saluran berurutan dengan gelung maklum balas dipacu penilai
-- Output penstriman, carian katalog produk, serah tangan JSON berstruktur
-- Pelaksanaan penuh dalam Python (FastAPI), JavaScript (Node.js CLI), dan C# (konsol .NET)
+- Aplikasi berbilang ejen bergaya produksi dengan 4 ejen khusus
+- Saluran paip berjujukan dengan gelung maklum balas dipacu penilai
+- Output penstriman, carian katalog produk, serahan JSON berstruktur
+- Pelaksanaan lengkap dalam Python (FastAPI), JavaScript (CLI Node.js), dan C# (konsol .NET)
 
-**Contoh kod:**
+**Sampel kod:**
 
-| Bahasa | Direktori | Penerangan |
+| Bahasa | Direktori | Perihalan |
 |----------|-----------|-------------|
-| Python | `zava-creative-writer-local/src/api/` | Perkhidmatan web FastAPI dengan pengorkestrasi |
+| Python | `zava-creative-writer-local/src/api/` | Perkhidmatan web FastAPI dengan pengatur |
 | JavaScript | `zava-creative-writer-local/src/javascript/` | Aplikasi CLI Node.js |
-| C# | `zava-creative-writer-local/src/csharp/` | Aplikasi konsol .NET 9 |
+| C# | `zava-creative-writer-local/src/csharp/` | Aplikasi konsol .NET 10 |
 
 ---
 
@@ -218,39 +218,40 @@ foundry model run phi-3.5-mini  # Mulakan sembang interaktif
 
 **Panduan makmal:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
 
-- Bina kerangka penilaian sistematik untuk ejen AI menggunakan set data emas
-- Semakan berasaskan peraturan (panjang, liputan kata kunci, istilah dilarang) + penilaian LLM-sebagai-hakim
-- Perbandingan sebaris varian arahan dengan skor agregat
-- Memperluas corak ejen Penyunting Zava dari Bahagian 7 ke suite ujian luar talian
-- Laluan Python, JavaScript, dan C#
+- Bina rangka kerja penilaian sistematik untuk ejen AI menggunakan set data rujukan
+- Pemeriksaan berasaskan peraturan (panjang, liputan kata kunci, istilah terlarang) + pemarkahan LLM-as-judge
+- Perbandingan sebelah-menyebelah bagi varian gesaan dengan kad skor agregat
+- Memperluas corak ejen Zava Editor daripada Bahagian 7 menjadi suite ujian luar talian
+- Python, JavaScript dan C# trek
 
-**Contoh kod:**
+**Sampel kod:**
 
-| Bahasa | Fail | Penerangan |
+| Bahasa | Fail | Perihalan |
 |----------|------|-------------|
-| Python | `python/foundry-local-eval.py` | Kerangka penilaian |
-| C# | `csharp/AgentEvaluation.cs` | Kerangka penilaian |
-| JavaScript | `javascript/foundry-local-eval.mjs` | Kerangka penilaian |
+| Python | `python/foundry-local-eval.py` | Rangka kerja penilaian |
+| C# | `csharp/AgentEvaluation.cs` | Rangka kerja penilaian |
+| JavaScript | `javascript/foundry-local-eval.mjs` | Rangka kerja penilaian |
 
 ---
 
 ### Bahagian 9: Transkripsi Suara dengan Whisper
 
 **Panduan makmal:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
-- Transkripsi ucapan ke teks menggunakan OpenAI Whisper yang dijalankan secara setempat
-- Pemprosesan audio berpandukan privasi - audio tidak pernah meninggalkan peranti anda
-- Jejak Python, JavaScript, dan C# dengan `client.audio.transcriptions.create()` (Python/JS) dan `AudioClient.TranscribeAudioAsync()` (C#)
-- Merangkumi fail audio contoh bertema Zava untuk latihan praktikal
 
-**Contoh kod:**
+- Transkripsi pertuturan kepada teks menggunakan OpenAI Whisper yang dijalankan secara setempat
+- Pemprosesan audio yang mengutamakan privasi - audio tidak pernah meninggalkan peranti anda
+- Python, JavaScript dan C# trek; sampel JavaScript menggunakan `AudioSession`
+- Termasuk fail audio sampel bertema Zava untuk latihan amali
 
-| Bahasa | Fail | Penerangan |
+**Sampel kod:**
+
+| Bahasa | Fail | Perihalan |
 |----------|------|-------------|
 | Python | `python/foundry-local-whisper.py` | Transkripsi suara Whisper |
 | C# | `csharp/WhisperTranscription.cs` | Transkripsi suara Whisper |
 | JavaScript | `javascript/foundry-local-whisper.mjs` | Transkripsi suara Whisper |
 
-> **Nota:** Makmal ini menggunakan **Foundry Local SDK** untuk memuat turun dan memuatkan model Whisper secara program, kemudian menghantar audio ke titik akhir OpenAI yang serasi secara setempat untuk transkripsi. Model Whisper (`whisper`) disenaraikan dalam katalog Foundry Local dan dijalankan sepenuhnya pada peranti - tiada kunci API awan atau akses rangkaian diperlukan.
+> **Nota:** Sampel ini menggunakan Foundry Local SDK untuk memuat turun dan memuatkan model Whisper, kemudian membuat transkripsi menggunakan sesi atau klien audio natif. Semak katalog untuk melihat alias Whisper yang tersedia. Muat turun model memerlukan akses internet; inferens dijalankan secara setempat.
 
 ---
 
@@ -258,70 +259,70 @@ foundry model run phi-3.5-mini  # Mulakan sembang interaktif
 
 **Panduan makmal:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
 
-- Menyusun model Hugging Face ke format ONNX yang dioptimumkan menggunakan pembina model ONNX Runtime GenAI
-- Penyusunan khusus perkakasan (CPU, GPU NVIDIA, DirectML, WebGPU) dan kuantisasi (int4, fp16, bf16)
-- Membuat fail konfigurasi templat-bualan untuk Foundry Local
-- Menambah model yang disusun ke cache Foundry Local
-- Menjalankan model tersuai melalui CLI, REST API, dan OpenAI SDK
-- Contoh rujukan: penyusunan Qwen/Qwen3-0.6B dari awal hingga akhir
+- Menyusun model Hugging Face kepada format ONNX yang dioptimumkan menggunakan pembina model ONNX Runtime GenAI
+- Penyusunan khusus perkakasan (CPU, GPU NVIDIA, DirectML, WebGPU) dan pengkuantitian (int4, fp16, bf16)
+- Mencipta fail konfigurasi templat sembang untuk Foundry Local
+- Menambahkan model yang disusun ke cache Foundry Local
+- Menjalankan model tersuai melalui CLI, REST API dan OpenAI SDK
+- Contoh rujukan: menyusun Qwen/Qwen3-0.6B dari hujung ke hujung
 
 ---
 
-### Bahagian 11: Panggilan Alat dengan Model Setempat
+### Bahagian 11: Pemanggilan Alat dengan Model Setempat
 
 **Panduan makmal:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
 
-- Membolehkan model setempat memanggil fungsi luaran (panggilan alat/fungsi)
-- Mendefinisikan skema alat menggunakan format panggilan fungsi OpenAI
-- Mengendalikan aliran perbualan panggilan alat berbilang giliran
-- Melaksanakan panggilan alat secara setempat dan mengembalikan keputusan kepada model
-- Memilih model yang tepat untuk senario panggilan alat (Qwen 2.5, Phi-4-mini)
-- Menggunakan `ChatClient` natif SDK untuk panggilan alat (JavaScript)
+- Membolehkan model setempat memanggil fungsi luaran (alat/pemanggilan fungsi)
+- Mentakrifkan skema alat menggunakan format pemanggilan fungsi OpenAI
+- Mengendalikan aliran perbualan pemanggilan alat berbilang giliran
+- Melaksanakan panggilan alat secara setempat dan memulangkan hasil kepada model
+- Menyemak keupayaan model sebelum menggunakan pemanggilan alat
+- Menggunakan klien yang serasi dengan OpenAI untuk pemanggilan alat
 
-**Contoh kod:**
+**Sampel kod:**
 
-| Bahasa | Fail | Penerangan |
+| Bahasa | Fail | Perihalan |
 |----------|------|-------------|
-| Python | `python/foundry-local-tool-calling.py` | Panggilan alat dengan alat cuaca/populasi |
-| C# | `csharp/ToolCalling.cs` | Panggilan alat dengan .NET |
-| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Panggilan alat dengan ChatClient |
+| Python | `python/foundry-local-tool-calling.py` | Pemanggilan alat dengan alat cuaca/dan populasi |
+| C# | `csharp/ToolCalling.cs` | Pemanggilan alat dengan .NET |
+| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Pemanggilan alat dengan klien OpenAI |
 
 ---
 
-### Bahagian 12: Membangunkan UI Web untuk Penulis Kreatif Zava
+### Bahagian 12: Membina UI Web untuk Zava Creative Writer
 
 **Panduan makmal:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
 
-- Menambah antaramuka hadapan berasaskan penyemak imbas untuk Penulis Kreatif Zava
-- Menyajikan UI dikongsi dari Python (FastAPI), JavaScript (Node.js HTTP), dan C# (ASP.NET Core)
-- Menggunakan streaming NDJSON di penyemak imbas dengan Fetch API dan ReadableStream
-- Lencana status agen langsung dan penstriman teks artikel masa nyata
+- Menambahkan bahagian hadapan berasaskan pelayar kepada Zava Creative Writer
+- Menyediakan UI kongsi daripada Python (FastAPI), JavaScript (HTTP Node.js), dan C# (ASP.NET Core)
+- Menggunakan NDJSON penstriman dalam pelayar dengan Fetch API dan ReadableStream
+- Lencana status ejen langsung dan penstriman teks artikel masa nyata
 
-**Kod (UI dikongsi):**
+**Kod (UI kongsi):**
 
-| Fail | Penerangan |
+| Fail | Perihalan |
 |------|-------------|
-| `zava-creative-writer-local/ui/index.html` | Susun atur halaman |
-| `zava-creative-writer-local/ui/style.css` | Gaya |
-| `zava-creative-writer-local/ui/app.js` | Pembaca aliran dan logik kemaskini DOM |
+| `zava-creative-writer-local/ui/index.html` | Tataletak halaman |
+| `zava-creative-writer-local/ui/style.css` | Penggayaan |
+| `zava-creative-writer-local/ui/app.js` | Pembaca strim dan logik kemas kini DOM |
 
-**Penambahan backend:**
+**Penambahan bahagian belakang:**
 
-| Bahasa | Fail | Penerangan |
+| Bahasa | Fail | Perihalan |
 |----------|------|-------------|
-| Python | `zava-creative-writer-local/src/api/main.py` | Dikemas kini untuk menyajikan UI statik |
-| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Pelayan HTTP baru membalut pengaturcara |
-| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Projek API minimal ASP.NET Core baru |
+| Python | `zava-creative-writer-local/src/api/main.py` | Dikemas kini untuk menyediakan UI statik |
+| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Pelayan HTTP baharu yang membalut pengorkestra |
+| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Projek API minimal ASP.NET Core baharu |
 
 ---
 
-### Bahagian 13: Bengkel Lengkap
+### Bahagian 13: Bengkel Selesai
 
 **Panduan makmal:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
 
-- Ringkasan segala yang telah anda bina merentasi semua 12 bahagian
+- Ringkasan semua yang telah anda bina merentas kesemua 12 bahagian
 - Idea lanjut untuk memperluas aplikasi anda
-- Pautan ke sumber dan dokumentasi
+- Pautan kepada sumber dan dokumentasi
 
 ---
 
@@ -373,10 +374,10 @@ foundry model run phi-3.5-mini  # Mulakan sembang interaktif
 │       │   ├── server.mjs         # HTTP server with UI (Part 12)
 │       │   ├── foundryConfig.mjs
 │       │   └── package.json
-│       ├── csharp/                # .NET 9 console app
+│       ├── csharp/                # .NET 10 console app
 │       │   ├── Program.cs
 │       │   └── ZavaCreativeWriter.csproj
-│       └── csharp-web/            # .NET 9 web API (Part 12)
+│       └── csharp-web/            # .NET 10 web API (Part 12)
 │           ├── Program.cs
 │           └── ZavaCreativeWriterWeb.csproj
 ├── labs/                          # Step-by-step lab guides
@@ -411,10 +412,10 @@ foundry model run phi-3.5-mini  # Mulakan sembang interaktif
 |----------|------|
 | Laman web Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 | Katalog model | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
-| Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
+| GitHub Foundry Local | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
 | Panduan permulaan | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Rujukan SDK Foundry Local | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Rangka Kerja Ejen Microsoft | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
+| Rujukan Foundry Local SDK | [Microsoft Learn - Rujukan SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) |
+| Microsoft Agent Framework | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
 
@@ -422,7 +423,7 @@ foundry model run phi-3.5-mini  # Mulakan sembang interaktif
 
 ## Lesen
 
-Bahan bengkel ini disediakan untuk tujuan pendidikan.
+Projek ini dilesenkan di bawah [Lesen MIT](../../LICENSE).
 
 ---
 
@@ -431,6 +432,6 @@ Bahan bengkel ini disediakan untuk tujuan pendidikan.
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Penafian**:  
-Dokumen ini telah diterjemahkan menggunakan perkhidmatan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Walaupun kami berusaha untuk ketepatan, sila ambil perhatian bahawa terjemahan automatik mungkin mengandungi kesilapan atau ketidakakuratan. Dokumen asal dalam bahasa asalnya harus dianggap sebagai sumber yang sahih. Untuk maklumat penting, terjemahan profesional oleh manusia adalah disyorkan. Kami tidak bertanggungjawab atas sebarang salah faham atau salah tafsir yang timbul daripada penggunaan terjemahan ini.
+**Penafian**:
+Dokumen ini telah diterjemahkan menggunakan perkhidmatan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Walaupun kami berusaha untuk ketepatan, sila ambil maklum bahawa terjemahan automatik mungkin mengandungi kesilapan atau ketidaktepatan. Dokumen asal dalam bahasa asalnya harus dianggap sebagai sumber yang sahih. Untuk maklumat penting, terjemahan oleh manusia profesional adalah disyorkan. Kami tidak bertanggungjawab terhadap sebarang salah faham atau salah tafsir yang timbul daripada penggunaan terjemahan ini.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

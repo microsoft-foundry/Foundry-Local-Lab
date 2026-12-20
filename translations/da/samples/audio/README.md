@@ -1,35 +1,42 @@
-# Prøve lydfiler til del 7 - Whisper stemmetransskription
+# Eksempellydfiler til del 9: Whisper-stemmegenkendelse
 
-Disse WAV-filer er genereret med `pyttsx3` (Windows SAPI5 tekst-til-tale) og har tema omkring **Zava DIY produkter** fra Creative Writer-demoen.
+Disse WAV-filer bruger `pyttsx3` tekst-til-tale og er tematiseret omkring **Zava DIY-produkter** fra Creative Writer-demoen. De indtjekkede filer blev genereret på Windows med SAPI5.
 
-## Generer prøverne
+## Generér eksemplerne
 
-```bash
-# Fra repo-roden - kræver .venv med pyttsx3 installeret
-.venv\Scripts\Activate.ps1          # Windows
+Installér `pyttsx3` i dit Python-miljø, og kør derefter generatoren fra roden af repository'et:
+
+```powershell
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
-## Prøvefiler
+```bash
+python -m pip install pyttsx3
+python samples/audio/generate_samples.py
+```
 
-| Fil | Scenario | Varighed |
+Generatoren springer eksisterende filer, der ikke er tomme, over. Hvis du vil generere en prøve igen, skal du først flytte eller fjerne den specifikke WAV-fil, du vil erstatte. Nye WAV-filer ignoreres af Git; de seks eksisterende sporede prøver forbliver sporede.
+
+## Eksempelfiler
+
+| Fil | Scenarie | Varighed for indtjekket fil |
 |------|----------|----------|
-| `zava-customer-inquiry.wav` | Kunde, der spørger om **Zava ProGrip ledningsfri boremaskine** - drejningsmoment, batterilevetid, bæretaske | ~15 sek |
-| `zava-product-review.wav` | Kundeanmeldelse af **Zava UltraSmooth indvendig maling** - dækningsgrad, tørretid, lavt VOC | ~22 sek |
-| `zava-support-call.wav` | Supportopkald om **Zava TitanLock værktøjskasse** - reservnøgler, ekstra skuffeforinger | ~20 sek |
-| `zava-project-planning.wav` | Gør-det-selv person planlægger en baghave terrasse med **Zava EcoBoard komposit terrassebrædder** & BrightBeam lamper | ~25 sek |
-| `zava-workshop-setup.wav` | Gennemgang af et komplet værksted med **alle fem Zava produkter** | ~32 sek |
-| `zava-full-project-walkthrough.wav` | Udvidet gennemgang af garage-renovering med **alle Zava produkter** (til lang lyd test, se [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | ~4 min |
+| `zava-customer-inquiry.wav` | Kunde, der spørger til **Zava ProGrip Cordless Drill** – drejningsmoment, batterilevetid, bæretaske | 23,4 sek. |
+| `zava-product-review.wav` | Kunde, der anmelder **Zava UltraSmooth Interior Paint** – dækkeevne, tørretid, lavt VOC-indhold | 34,9 sek. |
+| `zava-support-call.wav` | Supportopkald om **Zava TitanLock Tool Chest** – ekstranøgler, ekstra skuffeindlæg | 30,6 sek. |
+| `zava-project-planning.wav` | Gør-det-selv-entusiast, der planlægger en terrasse i baghaven med **Zava EcoBoard Composite Decking** og BrightBeam-lys | 38,3 sek. |
+| `zava-workshop-setup.wav` | Gennemgang af et komplet værksted med **alle fem Zava-produkter** | 48,9 sek. |
+| `zava-full-project-walkthrough.wav` | Udvidet gennemgang af en garage-renovering med **alle Zava-produkter** (se [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | 251,8 sek. |
 
-## Noter
+## Bemærkninger
 
-- WAV-filer er **committed** til repoet (listet i `. For at oprette nye .wav-filer skal du køre scriptet ovenfor for at regenerere nye scripts eller ændre for at lave nye scripts.
-- Scriptet bruger **Microsoft David** (amerikansk engelsk) stemme ved 160 WPM for klare transskriptionsresultater.
-- Alle scenarier refererer til produkter fra [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
+- Scriptet foretrækker en installeret amerikansk-engelsk stemme eller stemmen David; hvis ingen af dem er tilgængelige, bruger det den første installerede stemme eller motorens standardstemme. Taletempoet indstilles til 160 ord i minuttet. Den genererede varighed og stemme afhænger af platformen og de installerede stemmer.
+- Alle scenarier henviser til produkter fra [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Ansvarsfraskrivelse**:  
-Dette dokument er blevet oversat ved brug af AI-oversættelsestjenesten [Co-op Translator](https://github.com/Azure/co-op-translator). Selvom vi stræber efter nøjagtighed, bedes du være opmærksom på, at automatiserede oversættelser kan indeholde fejl eller unøjagtigheder. Det oprindelige dokument på dets modersmål bør betragtes som den autoritative kilde. For kritisk information anbefales professionel menneskelig oversættelse. Vi påtager os intet ansvar for misforståelser eller fejltolkninger, der måtte opstå som følge af brugen af denne oversættelse.
+**Ansvarsfraskrivelse**:
+Dette dokument er blevet oversat ved hjælp af AI-oversættelsestjenesten [Co-op Translator](https://github.com/Azure/co-op-translator). Selvom vi bestræber os på nøjagtighed, skal du være opmærksom på, at automatiserede oversættelser kan indeholde fejl eller unøjagtigheder. Det originale dokument på dets oprindelige sprog bør betragtes som den autoritative kilde. For kritisk information anbefales professionel menneskelig oversættelse. Vi påtager os intet ansvar for misforståelser eller fejltolkninger, der opstår som følge af brugen af denne oversættelse.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

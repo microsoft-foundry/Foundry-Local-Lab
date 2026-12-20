@@ -4,57 +4,57 @@
 
 ## Overzicht
 
-Grote taalmodellen zijn krachtig, maar ze weten alleen wat er in hun trainingsdata stond. **Retrieval-Augmented Generation (RAG)** lost dit op door het model relevante context te geven bij het opvragen - gehaald uit je eigen documenten, databases of kennisbanken.
+Grote taalmodellen zijn krachtig, maar weten alleen wat er in hun trainingsgegevens stond. **Retrieval-Augmented Generation (RAG)** lost dit op door het model op het moment van de vraag relevante context te geven, afkomstig uit je eigen documenten, databases of kennisbanken.
 
-In deze lab ga je een volledige RAG-pijplijn bouwen die **helemaal op jouw apparaat draait** met Foundry Local. Geen clouddiensten, geen vectordatabases, geen embeddings-API - alleen lokale terugzoeking en een lokaal model.
+In dit practicum bouw je een volledige RAG-pijplijn die **volledig op je apparaat** draait met Foundry Local. Geen clouddiensten, geen vectordatabases, geen embeddings-API: alleen lokale zoekopdrachten en een lokaal model.
 
 ## Leerdoelen
 
-Aan het einde van deze lab kun je:
+Na afloop van dit practicum kun je:
 
 - Uitleggen wat RAG is en waarom het belangrijk is voor AI-toepassingen
-- Een lokale kennisbank bouwen uit tekstbestanden
-- Een eenvoudige terugzoekfunctie implementeren om relevante context te vinden
+- Een lokale kennisbank opbouwen op basis van tekstdocumenten
+- Een eenvoudige zoekfunctie implementeren om relevante context te vinden
 - Een systeemprompt samenstellen die het model baseert op opgehaalde feiten
-- De volledige Retrieve → Augment → Generate-pijplijn lokaal uitvoeren
-- De afwegingen begrijpen tussen eenvoudige trefwoordterugzoeking en vectorzoektocht
+- De volledige pijplijn Retrieve → Augment → Generate op het apparaat uitvoeren
+- De afwegingen begrijpen tussen eenvoudig zoeken op trefwoorden en zoeken met vectoren
 
 ---
 
 ## Vereisten
 
 - Voltooi [Deel 3: De Foundry Local SDK gebruiken met OpenAI](part3-sdk-and-apis.md)
-- Foundry Local CLI geïnstalleerd en `phi-3.5-mini` model gedownload
+- De Foundry Local CLI geïnstalleerd en `phi-3.5-mini` het model gedownload
 
 ---
 
 ## Concept: Wat is RAG?
 
-Zonder RAG kan een LLM alleen antwoorden vanuit zijn trainingsdata - die mogelijk verouderd, onvolledig of zonder jouw privé-informatie is:
+Zonder RAG kan een LLM alleen antwoorden op basis van zijn trainingsgegevens, die verouderd of onvolledig kunnen zijn of je privégegevens niet bevatten:
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-Met RAG **haal je eerst relevante documenten op, en vervolgens **verrijk je** je prompt met die context voordat je een antwoord **genereert**:
+Met RAG **haal je** eerst relevante documenten op en **vul je** de prompt aan met die context voordat het model een antwoord **genereert** :
 
-![RAG Pipeline](../../../translated_images/nl/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![RAG-pijplijn](../../../translated_images/nl/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-De belangrijke inzicht: **het model hoeft het antwoord niet te "weten"; het hoeft alleen de juiste documenten te lezen.**
+Het belangrijkste inzicht: **het model hoeft het antwoord niet te ‘kennen’; het hoeft alleen de juiste documenten te lezen.**
 
 ---
 
-## Lab Oefeningen
+## Practicumoefeningen
 
-### Oefening 1: Begrijp de Kennisbank
+### Oefening 1: De kennisbank begrijpen
 
-Open het RAG-voorbeeld voor jouw taal en bekijk de kennisbank:
+Open het RAG-voorbeeld voor jouw programmeertaal en bekijk de kennisbank:
 
 <details>
 <summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
 
-De kennisbank is een eenvoudige lijst van dictionaries met velden `title` en `content`:
+De kennisbank is een eenvoudige lijst met woordenboeken met velden `title` en `content` :
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,11 +73,11 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... meer vermeldingen
+    # ... more entries
 ]
 ```
 
-Elke invoer is een "stukje" kennis - een gericht stukje informatie over één onderwerp.
+Elke vermelding vertegenwoordigt een ‘chunk’ kennis: een gericht stukje informatie over één onderwerp.
 
 </details>
 
@@ -100,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... meer vermeldingen
+  // ... more entries
 ];
 ```
 
@@ -109,7 +109,7 @@ const KNOWLEDGE_BASE = [
 <details>
 <summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
 
-De kennisbank gebruikt een lijst van named tuples:
+De kennisbank gebruikt een lijst met benoemde tuples:
 
 ```csharp
 private static readonly List<(string Title, string Content)> KnowledgeBase =
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **In een echte toepassing** komt de kennisbank van bestanden op schijf, een database, een zoekindex of een API. Voor deze lab gebruiken we een lijst in het geheugen om het eenvoudig te houden.
+> **In een echte toepassing**, zou de kennisbank afkomstig zijn uit bestanden op schijf, een database, een zoekindex of een API. Voor dit practicum gebruiken we een lijst in het geheugen om het eenvoudig te houden.
 
 ---
 
-### Oefening 2: Begrijp de Terugzoekfunctie
+### Oefening 2: De ophaalfunctie begrijpen
 
-De terugzoekstap vindt de meest relevante stukken voor de vraag van een gebruiker. Dit voorbeeld gebruikt **trefwoord overlapping** - het tellen van hoeveel woorden in de vraag ook in elk stuk voorkomen:
+De ophaalstap zoekt de meest relevante chunks voor de vraag van een gebruiker. In dit voorbeeld wordt **overlap van trefwoorden** gebruikt: er wordt geteld hoeveel woorden uit de vraag ook in elke chunk voorkomen:
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -201,19 +201,19 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 
 </details>
 
-**Werking:**
-1. Verdeel de vraag in losse woorden
-2. Tel voor elk kennisstuk hoeveel van die woorden erin voorkomen
-3. Sorteer op overlapscore (hoogste eerst)
-4. Geef de top-k meest relevante stukken terug
+**Zo werkt het:**
+1. Splits de vraag op in afzonderlijke woorden
+2. Tel voor elke kennischunk hoeveel woorden uit de vraag erin voorkomen
+3. Sorteer op overlapscore (van hoog naar laag)
+4. Geef de top-k meest relevante chunks terug
 
-> **Afweging:** Trefwoord overlappen is simpel maar beperkt; het begrijpt geen synoniemen of betekenis. Productie RAG-systemen gebruiken doorgaans **embedding vectoren** en een **vectordatabase** voor semantisch zoeken. Maar trefwoord overlappen is een prima startpunt en vereist geen extra dependencies.
+> **Afweging:** Overlap van trefwoorden is eenvoudig, maar beperkt; synoniemen en betekenis worden niet begrepen. RAG-systemen voor productie gebruiken doorgaans **embeddingvectoren** en een **vectordatabase** voor semantisch zoeken. Overlap van trefwoorden is echter een uitstekend startpunt en vereist geen extra afhankelijkheden.
 
 ---
 
-### Oefening 3: Begrijp de Verrijkte Prompt
+### Oefening 3: De aangevulde prompt begrijpen
 
-De opgehaalde context wordt in de **systeem prompt** geïnjecteerd voordat deze naar het model gaat:
+De opgehaalde context wordt ingevoegd in de **systeemprompt** voordat deze naar het model wordt verzonden:
 
 ```python
 system_prompt = (
@@ -225,13 +225,13 @@ system_prompt = (
 ```
 
 Belangrijke ontwerpkeuzes:
-- **"ALLEEN de gegeven informatie"** - voorkomt dat het model feiten hallucineren die niet in de context staan
-- **"Als de context niet genoeg info bevat, geef dat aan"** - moedigt eerlijke "ik weet het niet" antwoorden aan
-- De context staat in het systeembericht zodat het alle antwoorden beïnvloedt
+- **"ALLEEN de verstrekte informatie"** — voorkomt dat het model feiten verzint die niet in de context staan
+- **"Als de context onvoldoende informatie bevat, moet je dat zeggen"** — moedigt eerlijke antwoorden als ‘Ik weet het niet’ aan
+- De context staat in het systeembericht, zodat deze alle antwoorden beïnvloedt
 
 ---
 
-### Oefening 4: Voer de RAG-pijplijn uit
+### Oefening 4: De RAG-pijplijn uitvoeren
 
 Voer het volledige voorbeeld uit:
 
@@ -253,12 +253,12 @@ cd csharp
 dotnet run rag
 ```
 
-Je zou drie dingen moeten zien geprint:
-1. **De gestelde vraag**
-2. **De opgehaalde context** - de gekozen stukken uit de kennisbank
-3. **Het antwoord** - gegenereerd door het model alleen met die context
+Je zou drie dingen moeten zien verschijnen:
+1. **De vraag** die wordt gesteld
+2. **De opgehaalde context** — de geselecteerde chunks uit de kennisbank
+3. **Het antwoord** — gegenereerd door het model met uitsluitend die context
 
-Voorbeeldoutput:
+Voorbeelduitvoer:
 ```
 Question: How do I install Foundry Local and what hardware does it support?
 
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-Merk op hoe het antwoord van het model **gegrond** is in de opgehaalde context - het noemt alleen feiten uit de kennisbankdocumenten.
+Let op hoe het antwoord van het model **is gebaseerd** op de opgehaalde context: het noemt alleen feiten uit de documenten van de kennisbank.
 
 ---
 
-### Oefening 5: Experimenteer en Breid Uit
+### Oefening 5: Experimenteren en uitbreiden
 
 Probeer deze aanpassingen om je begrip te verdiepen:
 
-1. **Verander de vraag** - vraag iets wat WEL in de kennisbank staat versus iets wat NIET staat:
+1. **Wijzig de vraag** — vraag iets wat WEL in de kennisbank staat en iets wat er NIET in staat:
    ```python
    question = "What programming languages does Foundry Local support?"  # ← In context
-   question = "How much does Foundry Local cost?"                       # ← Niet in context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Zegt het model correct "Ik weet het niet" als het antwoord niet in de context staat?
+   Zegt het model correct ‘Ik weet het niet’ wanneer het antwoord niet in de context staat?
 
-2. **Voeg een nieuw kennisstuk toe** - voeg een nieuwe invoer toe aan `KNOWLEDGE_BASE`:
+2. **Voeg een nieuwe kennischunk toe** — voeg een nieuwe vermelding toe aan `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Vraag daarna weer de prijsinformatie.
+   Stel nu de vraag over de prijzen opnieuw.
 
-3. **Verander `top_k`** - haal meer of minder stukken op:
+3. **Wijzig `top_k`** — haal meer of minder chunks op:
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Meer context
-   context_chunks = retrieve(question, top_k=1)  # Minder context
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
-   Hoe beïnvloedt de hoeveelheid context de kwaliteit van het antwoord?
+   Welke invloed heeft de hoeveelheid context op de kwaliteit van het antwoord?
 
-4. **Verwijder de grondingsinstructie** - verander de systeem prompt in gewoon "Je bent een behulpzame assistent." en kijk of het model begint feiten te hallucineren.
+4. **Verwijder de instructie om het antwoord op de context te baseren** — wijzig de systeemprompt in alleen ‘Je bent een behulpzame assistent.’ en kijk of het model feiten begint te verzinnen.
 
 ---
 
-## Diepgaande uitleg: Optimaliseren van RAG voor On-Device prestaties
+## Verdieping: RAG optimaliseren voor prestaties op het apparaat
 
-RAG lokaal draaien brengt beperkingen met zich mee die je in de cloud niet hebt: beperkte RAM, geen dedicated GPU (CPU/NPU uitvoering) en een klein contextvenster. De ontwerpkeuzes hieronder spelen direct in op deze beperkingen en zijn gebaseerd op patronen uit productiestijl lokale RAG-applicaties gebouwd met Foundry Local.
+RAG uitvoeren op het apparaat brengt beperkingen met zich mee die je niet in de cloud hebt: beperkt RAM-geheugen, geen aparte GPU (CPU/NPU-uitvoering), en een klein contextvenster voor het model. De ontwerpkeuzes hieronder pakken deze beperkingen rechtstreeks aan en zijn gebaseerd op patronen uit lokale RAG-toepassingen van productiekwaliteit die zijn gebouwd met Foundry Local.
 
-### Chunking Strategie: Vaste grootte sliding window
+### Chunkstrategie: schuivend venster met vaste grootte
 
-Chunking - hoe je documenten in stukken splitst - is één van de meest impactvolle beslissingen in elk RAG-systeem. Voor on-device scenario's is een **fixed-size sliding window met overlap** de aanbevolen startpunt:
+Chunking — documenten opsplitsen in kleinere stukken — is een van de keuzes met de grootste impact in elk RAG-systeem. Voor scenario's op het apparaat is een **schuivend venster met vaste grootte en overlap** een aanbevolen startpunt:
 
 | Parameter | Aanbevolen waarde | Waarom |
-|-----------|------------------|--------|
-| **Chunk grootte** | ~200 tokens | Houdt opgehaalde context compact, en laat ruimte in Phi-3.5 Mini's contextvenster voor systeem prompt, gesprekshistorie en gegenereerde output |
-| **Overlap** | ~25 tokens (12,5%) | Voorkomt informatieverlies bij chunk grenzen - belangrijk voor procedures en stap-voor-stap instructies |
-| **Tokenisatie** | Scheiden op witruimte | Geen dependencies, geen tokenizer bibliotheek nodig. Alle rekencapaciteit blijft bij het LLM |
+|-----------|------------------|-----|
+| **Chunkgrootte** | ~200 tokens | Houdt de opgehaalde context compact, zodat er in het contextvenster van Phi-3.5 Mini ruimte overblijft voor de systeemprompt, gespreksgeschiedenis en gegenereerde uitvoer |
+| **Overlap** | ~25 tokens (12.5%) | Voorkomt informatieverlies op grenzen tussen chunks — belangrijk voor procedures en stapsgewijze instructies |
+| **Tokenisatie** | Splitsen op witruimte | Geen afhankelijkheden, er is geen tokeniseringsbibliotheek nodig. Alle rekenbudget blijft beschikbaar voor de LLM |
 
-De overlap werkt als een schuivend venster: elk nieuw stuk begint 25 tokens vóór het vorige eindigde, zodat zinnen die over grenzen lopen in beide stukken voorkomen.
+De overlap werkt als een schuivend venster: elke nieuwe chunk begint 25 tokens vóór het einde van de vorige, zodat zinnen die over chunkgrenzen heen lopen in beide chunks staan.
 
-> **Waarom niet andere strategieën?**
-> - **Zinsgebaseerd splitsen** geeft onvoorspelbare chunkgroottes; sommige veiligheidsprocedures zijn lange zinnen die niet goed splitsen
-> - **Sectie-gebaseerd splitsen** (op `##` koppen) creëert zeer verschillende chunkgroottes - sommige te klein, andere te groot voor het contextvenster
-> - **Semantische chunking** (embedding-gebaseerde onderwerpdetectie) geeft de beste zoekkwaliteit, maar heeft een tweede model in geheugen nodig naast Phi-3.5 Mini - riskant op hardware met 8-16 GB gedeeld geheugen
+> **Waarom geen andere strategieën??**
+> - **Splitsen op zinnen** levert onvoorspelbare chunkgroottes op; sommige veiligheidsprocedures bestaan uit één lange zin die niet goed kan worden opgesplitst
+> - **Splitsen op basis van secties** (op `##` koppen) levert sterk uiteenlopende chunkgroottes op: sommige zijn te klein, andere te groot voor het contextvenster van het model
+> - **Semantische chunking** (detectie van onderwerpen op basis van embeddings) levert de beste zoekkwaliteit op, maar vereist een tweede model in het geheugen naast Phi-3.5 Mini — riskant op hardware met 8-16 GB gedeeld geheugen
 
-### Verbeterde terugzoeking: TF-IDF vectoren
+### Een stap verder met zoeken: TF-IDF-vectoren
 
-De trefwoord-overlap aanpak in deze lab werkt, maar als je betere terugzoeking wil zonder een embedding model toe te voegen, is **TF-IDF (Term Frequency-Inverse Document Frequency)** een uitstekend middenweg:
+De aanpak met overlap van trefwoorden in dit practicum werkt, maar als je beter wilt zoeken zonder een embeddingmodel toe te voegen, is **TF-IDF (Term Frequency-Inverse Document Frequency)** een uitstekend tussenalternatief:
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,105 +343,112 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-TF-IDF zet elk stuk om in een numerieke vector gebaseerd op hoe belangrijk elk woord is binnen dat stuk *ten opzichte van alle stukken*. Bij het opvragen wordt de vraag op dezelfde manier gevectoriseerd en vergeleken met cosine similarity. Je kunt dit implementeren met SQLite en puur JavaScript/Python - geen vectordatabase, geen embedding API.
+TF-IDF zet elke chunk om in een numerieke vector op basis van hoe belangrijk elk woord in die chunk is *ten opzichte van alle chunks*. Op het moment van de vraag wordt de vraag op dezelfde manier omgezet in een vector en vergeleken met cosinusovereenkomst. Je kunt dit implementeren met SQLite en puur JavaScript/of Python — geen vectordatabase en geen embeddings-API.
 
-> **Prestaties:** TF-IDF cosine similarity over vaste chunks bereikt typisch **~1ms terugzoektijd**, vergeleken met ~100-500ms als een embedding model elk verzoek codeert. Alle 20+ documenten kunnen in minder dan een seconde gechunked en geïndexeerd worden.
+> **Prestaties:** Cosinusovereenkomst met TF-IDF over chunks met een vaste grootte levert doorgaans **~een zoektijd van 1 ms**, op, vergeleken met ~100-500 ms wanneer een embeddingmodel elke vraag codeert. Alle 20+ documenten kunnen in minder dan een seconde worden opgedeeld in chunks en geïndexeerd.
 
-### Edge/Compact Modus voor Beperkte Apparaten
+### Edge/Compacte modus voor apparaten met beperkte mogelijkheden
 
-Bij draaien op zeer beperkte hardware (oudere laptops, tablets, veldapparaten) kun je het resourcegebruik verlagen door drie instellingen te verkleinen:
+Wanneer je werkt op zeer beperkte hardware (oudere laptops, tablets, veldapparaten), kun je het resourcegebruik verlagen door drie instellingen aan te passen:
 
-| Instelling | Standaardmodus | Edge/Compact Modus |
-|------------|----------------|--------------------|
-| **Systeem prompt** | ~300 tokens | ~80 tokens |
-| **Max output tokens** | 1024 | 512 |
-| **Opgehaalde stukken (top-k)** | 5 | 3 |
+| Instelling | Standaardmodus | Edge/Compacte modus |
+|---------|--------------|-------------------|
+| **Systeemprompt** | ~300 tokens | ~80 tokens |
+| **Maximaal aantal uitvoertokens** | 1024 | 512 |
+| **Opgehaalde chunks (top-k)** | 5 | 3 |
 
-Minder opgehaalde stukken betekent minder context voor het model om te verwerken, wat latentie en geheugendruk vermindert. Een kortere systeem prompt geeft meer ruimte in het contextvenster voor het antwoord zelf. Deze afweging is de moeite waard op apparaten waar elk token in het contextvenster telt.
+Minder opgehaalde chunks betekent minder context die het model moet verwerken, wat de latentie en geheugendruk verlaagt. Een kortere systeemprompt maakt meer ruimte vrij in het contextvenster voor het daadwerkelijke antwoord. Deze afweging is de moeite waard op apparaten waar elke token in het contextvenster telt.
 
-### Enkel model in geheugen
+### Eén model in het geheugen
 
-Een van de belangrijkste principes voor on-device RAG: **houd slechts één model geladen**. Gebruik je een embedding model voor terugzoeking *én* een taalmodel voor generatie, dan deel je beperkte NPU/RAM bronnen tussen twee modellen. Lichtgewicht terugzoeking (trefwoord overlap, TF-IDF) voorkomt dit volledig:
+Een van de belangrijkste principes voor RAG op het apparaat: **houd slechts één model geladen**. Als je een embeddingmodel gebruikt voor het ophalen *en* een taalmodel voor het genereren, verdeel je de beperkte NPU-/en RAM-bronnen over twee modellen. Lichtgewicht zoekmethoden (zoals overlap van trefwoorden en TF-IDF) voorkomen dit volledig:
 
-- Geen embedding model die concurreert met het LLM in geheugen
-- Snellere cold start - slechts één model laden
-- Voorspelbaar geheugengebruik - het LLM krijgt alle beschikbare bronnen
+- Geen embeddingmodel dat met de LLM om geheugen concurreert
+- Snellere koude start: er hoeft maar één model te worden geladen
+- Voorspelbaar geheugengebruik: de LLM krijgt alle beschikbare resources
 - Werkt op machines met slechts 8 GB RAM
 
-### SQLite als lokale vectordatabase
+### SQLite als lokale vectoropslag
 
-Voor kleine tot middelgrote documentverzamelingen (honderden tot lage duizenden chunks) is **SQLite snel genoeg** voor brute-force cosine similarity zoekopdrachten en voegt geen infrastructuur toe:
+Voor kleine tot middelgrote documentverzamelingen (van honderden tot enkele duizenden chunks), **is SQLite snel genoeg** voor brute-force zoeken op cosinusovereenkomst en voegt het geen infrastructuur toe:
 
-- Enkel `.db` bestand op schijf - geen serverproces, geen configuratie
-- Wordt meegeleverd bij elke grote taalruntime (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
-- Slaat documentstukjes en hun TF-IDF vectoren op in één tabel
-- Geen Pinecone, Qdrant, Chroma of FAISS nodig op deze schaal
+- Eén `.db` bestand op schijf — geen serverproces, geen configuratie
+- Inbegrepen bij elke belangrijke runtime voor programmeertalen (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
+- Slaat documentchunks en hun TF-IDF-vectoren samen op in één tabel
+- Op deze schaal heb je Pinecone, Qdrant, Chroma of FAISS niet nodig
 
 ### Prestatieoverzicht
 
-Deze ontwerpkeuzes leveren responsieve RAG op consumentenhardware:
+Deze ontwerpkeuzes zorgen samen voor responsieve RAG op hardware voor consumenten:
 
-| Metriek | On-Device Prestatie |
-|---------|---------------------|
-| **Terugzoeklatentie** | ~1ms (TF-IDF) tot ~5ms (trefwoord overlap) |
-| **Inname snelheid** | 20 documenten gechunked en geïndexeerd in < 1 seconde |
-| **Modellen in geheugen** | 1 (alleen LLM - geen embedding model) |
-| **Opslag overhead** | < 1 MB voor chunkjes + vectoren in SQLite |
-| **Cold start** | Enkel model laden, geen embedding runtime start |
-| **Hardware minimum** | 8 GB RAM, CPU-only (geen GPU nodig) |
+| Maatstaf | Prestaties op het apparaat |
+|--------|----------------------|
+| **Zoeklatentie** | ~1 ms (TF-IDF) tot ~5 ms (overlap van trefwoorden) |
+| **Invoersnelheid** | 20 documenten opgedeeld in chunks en geïndexeerd in < 1 seconde |
+| **Modellen in het geheugen** | 1 (Alleen de LLM — geen embeddingmodel) |
+| **Opslagoverhead** | < 1 MB voor chunks + vectoren in SQLite |
+| **Koude start** | Eén model laden, geen opstart van een embeddingruntime |
+| **Minimale hardwarevereisten** | 8 GB RAM, alleen CPU (geen GPU vereist) |
 
-> **Wanneer upgraden:** Als je naar honderden lange documenten schaalt, gemengde contenttypes (tabellen, code, proza), of semantisch begrip van queries nodig hebt, overweeg een embedding model toe te voegen en vector similarity search te gebruiken. Voor de meeste on-device gebruiksgevallen met gefocuste documenten biedt TF-IDF + SQLite uitstekende resultaten met minimale resources.
+> **Wanneer opschalen:** Als je opschaalt naar honderden lange documenten, gemengde inhoudstypen (tabellen, code, proza)of semantisch begrip van vragen nodig hebt, kun je overwegen een embeddingmodel toe te voegen en over te stappen op zoeken op basis van vectorovereenkomst. Voor de meeste gebruiksscenario's op het apparaat met gerichte documentverzamelingen levert TF-IDF + SQLite uitstekende resultaten met minimaal resourcegebruik.
 
 ---
 
-## Kernconcepten
+## Belangrijke concepten
 
 | Concept | Beschrijving |
 |---------|-------------|
-| **Terugzoeking** | Relevante documenten vinden uit een kennisbank op basis van de query van de gebruiker |
-| **Verrijking** | Opgehaalde documenten als context in de prompt invoegen |
-| **Generatie** | Het LLM produceert een antwoord dat gebaseerd is op de gegeven context |
-| **Chunking** | Grote documenten opdelen in kleinere, gerichte stukken |
-| **Gronding** | Het model beperken tot alleen de gegeven context te gebruiken (vermindert hallucinatie) |
-| **Top-k** | Het aantal meest relevante stukken om op te halen |
+| **Ophalen** | Relevante documenten uit een kennisbank vinden op basis van de vraag van de gebruiker |
+| **Aanvullen** | Opgehaalde documenten als context in de prompt invoegen |
+| **Genereren** | De LLM genereert een antwoord dat is gebaseerd op de verstrekte context |
+| **Chunking** | Grote documenten opsplitsen in kleinere, gerichte stukken |
+| **Antwoorden op context baseren** | Het model beperken tot het gebruik van uitsluitend de verstrekte context (vermindert hallucinaties) |
+| **Top-k** | Het aantal meest relevante chunks dat wordt opgehaald |
 
 ---
 
-## RAG in productie versus deze lab
+## RAG in productie versus dit practicum
 
-| Aspect | Deze lab | On-Device geoptimaliseerd | Cloudproductie |
-|--------|----------|---------------------------|---------------|
-| **Kennisbank** | In geheugen lijst | Bestanden op schijf, SQLite | Database, zoekindex |
-| **Terugzoeking** | Trefwoord overlapping | TF-IDF + cosine similarity | Vector embeddings + similarity search |
-| **Embeddings** | Niet nodig | Niet nodig - TF-IDF vectoren | Embedding model (lokaal of cloud) |
-| **Vectordatabase** | Niet nodig | SQLite (enkel `.db` bestand) | FAISS, Chroma, Azure AI Search, etc. |
-| **Chunking** | Handmatig | Fixed-size sliding window (~200 tokens, 25-token overlap) | Semantisch of recursief chunking |
-| **Modellen in geheugen** | 1 (LLM) | 1 (LLM) | 2+ (embedding + LLM) |
-| **Ophaaltijd** | ~5ms | ~1ms | ~100-500ms |
+| Aspect | Dit practicum | Geoptimaliseerd voor het apparaat | Productie in de cloud |
+|--------|----------|--------------------|-----------------|
+| **Kennisbank** | Lijst in het geheugen | Bestanden op schijf, SQLite | Database, zoekindex |
+| **Zoeken** | Overlap van trefwoorden | TF-IDF + cosinusovereenkomst | Vector-embeddings + zoeken op overeenkomst |
+| **Embeddings** | Niet nodig | Niet nodig — TF-IDF-vectoren | Embeddingmodel (lokaal of in de cloud) |
+| **Vectoropslag** | Niet nodig | SQLite (één `.db` bestand) | FAISS, Chroma, Azure AI Search, enz. |
+| **Chunking** | Handmatig | Schuivend venster met vaste grootte (~200 tokens, overlap van 25 tokens) | Semantische of recursieve chunking |
+| **Modellen in het geheugen** | 1 (LLM) | 1 (LLM) | 2+ (embedding + LLM) |
+| **Ophaallatentie** | ~5 ms | ~1 ms | ~100-500 ms |
 | **Schaal** | 5 documenten | Honderden documenten | Miljoenen documenten |
 
-De patronen die je hier leert (ophalen, aanvullen, genereren) zijn hetzelfde op elke schaal. De ophaalmethode verbetert, maar de algehele architectuur blijft identiek. De middelste kolom laat zien wat haalbaar is op het apparaat zelf met lichte technieken, vaak de gulden middenweg voor lokale toepassingen waar je cloud-schaal inruilt voor privacy, offline mogelijkheden, en nul vertraging naar externe diensten.
+De patronen die je hier leert (ophalen, aanvullen, genereren) zijn op elke schaal hetzelfde. De ophaalmethode wordt beter, maar de algehele architectuur blijft identiek. De middelste kolom laat zien wat haalbaar is op het apparaat met lichtgewicht technieken; vaak is dit de ideale keuze voor lokale toepassingen waarbij je cloudcapaciteit inruilt voor privacy, offline mogelijkheden en geen latentie naar externe services.
 
 ---
 
-## Belangrijkste punten
+## Belangrijkste inzichten
 
 | Concept | Wat je hebt geleerd |
-|---------|---------------------|
-| RAG-patroon | Ophalen + Aanvullen + Genereren: geef het model de juiste context en het kan vragen over je data beantwoorden |
-| Op apparaat | Alles draait lokaal zonder cloud-API's of abonnementen op vectordatabases |
-| Grondslag-instructies | Systeemprompt-beperkingen zijn cruciaal om hallucinaties te voorkomen |
-| Zoekwoordoverlap | Een eenvoudige maar effectieve startpunt voor ophalen |
-| TF-IDF + SQLite | Een lichte upgrade die ophalen onder 1ms houdt zonder een embeddingmodel |
-| Eén model in geheugen | Vermijd het laden van een embeddingmodel naast de LLM op beperkte hardware |
-| Chunkgrootte | Ongeveer 200 tokens met overlap balanceren ophaalnauwkeurigheid en efficiëntie van de contextvenster |
-| Edge/compact-modus | Gebruik minder chunks en kortere prompts voor zeer beperkte apparaten |
-| Universeel patroon | Dezelfde RAG-architectuur werkt voor elke datasoort: documenten, databases, API’s of wiki’s |
+|---------|------------------|
+| RAG-patroon | Ophalen + aanvullen + genereren: geef het model de juiste context en het kan vragen over je gegevens beantwoorden |
+| Op het apparaat | Alles wordt lokaal uitgevoerd, zonder cloud-API's of abonnementen op vectordatabases |
+| Instructies voor onderbouwing | Beperkingen in de systeemprompt zijn cruciaal om hallucinaties te voorkomen |
+| Overlap van trefwoorden | Een eenvoudig maar effectief beginpunt voor het ophalen van informatie |
+| TF-IDF + SQLite | Een lichtgewicht upgradepad dat het ophalen van informatie onder 1 ms houdt, zonder embeddingmodel |
+| Eén model in het geheugen | Laad geen embeddingmodel naast het LLM op hardware met beperkte middelen |
+| Chunkgrootte | Ongeveer 200 tokens met overlap biedt een goede balans tussen ophaalnauwkeurigheid en efficiënt gebruik van het contextvenster |
+| Edge/compacte modus | Gebruik minder chunks en kortere prompts voor apparaten met zeer beperkte middelen |
+| Universeel patroon | Dezelfde RAG-architectuur werkt voor elke gegevensbron: documenten, databases, API's of wiki's |
 
-> **Wil je een volledige on-device RAG-toepassing zien?** Bekijk [Gas Field Local RAG](https://github.com/leestott/local-rag), een productie-achtige offline RAG-agent gebouwd met Foundry Local en Phi-3.5 Mini die deze optimalisatiepatronen demonstreert met een echte documentenset.
+> **Wil je een complete RAG-toepassing op het apparaat zien?** Bekijk [Gas Field Local RAG](https://github.com/leestott/local-rag), een productiegerichte offline RAG-agent gebouwd met Foundry Local en Phi-3.5 Mini die deze optimalisatiepatronen demonstreert met een documentenset uit de praktijk.
 
 ---
 
 ## Volgende stappen
 
-Ga verder naar [Deel 5: AI-agents bouwen](part5-single-agents.md) om te leren hoe je intelligente agents bouwt met persona’s, instructies, en meerbeurten-gesprekken met behulp van het Microsoft Agent Framework.
+Ga verder naar [Deel 5: AI-agenten bouwen](part5-single-agents.md) om te leren hoe je intelligente agenten bouwt met persona's, instructies en gesprekken met meerdere beurten met behulp van het Microsoft Agent Framework.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Disclaimer**:
+Dit document is vertaald met behulp van de AI vertaaldienst [Co-op Translator](https://github.com/Azure/co-op-translator). Hoewel we streven naar nauwkeurigheid, dient u er rekening mee te houden dat geautomatiseerde vertalingen fouten of onnauwkeurigheden kunnen bevatten. Het originele document in de oorspronkelijke taal moet worden beschouwd als de gezaghebbende bron. Voor kritieke informatie wordt professionele menselijke vertaling aanbevolen. Wij zijn niet aansprakelijk voor eventuele misverstanden of verkeerde interpretaties die voortvloeien uit het gebruik van deze vertaling.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

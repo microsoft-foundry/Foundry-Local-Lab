@@ -1,304 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Bölüm 6: Çoklu Ajan İş Akışları
+# Bölüm 6&#58; Çok Etmenli İş Akışları
 
-> **Amaç:** Birden fazla uzmanlaşmış ajanı, işbirliği yapan ajanlar arasında karmaşık görevleri bölen koordine edilmiş boru hatlarında birleştirin - hepsi Foundry Local ile yerel olarak çalışıyor.
+> **Amaç:** Uzmanlaşmış etmenleri yerel ve sıralı bir iş akışında birleştirin ve bilgilerin aralarında nasıl aktarıldığını anlayın&#46;
 
-## Neden Çoklu Ajan?
+## Neden Çok Etmenli?
 
-Tek bir ajan birçok görevi yerine getirebilir, ancak karmaşık iş akışları **Uzmanlaşmadan** faydalanır. Bir ajanın aynı anda araştırma yapmaya, yazmaya ve düzenlemeye çalışması yerine işi odaklanmış rollere bölersiniz:
+5&#46; Bölümde tek bir etkene bir rol verdiniz&#46; Çok etmenli bir iş akışı, daha büyük bir görevi daha küçük rollere böler&#58; örneğin bir etmen notlar önerir, diğeri taslak yazar, üçüncüsü de gözden geçirir&#46;
 
-![Çoklu Ajan İş Akışı](../../../translated_images/tr/part6-multi-agent-flow.8814fb729ce55c93.webp)
+Bu ayrım her adımı incelemeyi kolaylaştırır, ancak sonuçları kendiliğinden doğru hâle getirmez&#46; Her etmen hataları yineleyebilir veya yeni hatalar ekleyebilir; bu nedenle önemli iddiaları güvenilir kaynaklarla doğrulayın&#46;
+
+![Çok Etmenli İş Akışı](../../../translated_images/tr/part6-multi-agent-flow.8814fb729ce55c93.webp)
 
 | Desen | Açıklama |
 |---------|-------------|
-| **Sıralı** | Ajan A'nın çıktısı Ajan B'ye → Ajan C'ye beslenir |
-| **Geri bildirim döngüsü** | Bir değerlendirici ajan işi revizyon için geri gönderebilir |
-| **Paylaşılan bağlam** | Tüm ajanlar aynı model/endpoint'i kullanır, ancak farklı talimatlar alır |
-| **Tiplenmiş çıktı** | Ajanlar, güvenilir teslimatlar için yapılandırılmış sonuçlar (JSON) üretir |
+| Sıralı | Bir adımın çıktısı sonraki adımın girdisi olur&#46; |
+| Geri bildirim döngüsü | Değerlendiricinin geri bildirimi, bir durdurma kuralına tabi olarak yeniden düzenlemeyi tetikler&#46; |
+| Paylaşılan model | Etmenler aynı yerel modeli veya uç noktayı, ancak farklı talimatlarla kullanır&#46; Bu, konuşma geçmişlerinin otomatik olarak paylaşılacağı anlamına gelmez&#46; |
+| Yapılandırılmış devir | JSON nesnesi gibi doğrulanmış bir yapı, çıktıların işlenmesini kolaylaştırabilir&#46; |
 
 ---
 
 ## Alıştırmalar
 
-### Alıştırma 1 - Çoklu Ajan Boru Hattını Çalıştır
+### Alıştırma 1 &#45; Çok Etmenli İşlem Hattını Çalıştırın
 
-Atölye tam bir Araştırmacı → Yazar → Editör iş akışını içerir.
+Örneklerde Araştırmacı → Yazar → Editör sıralaması kullanılır&#46; Bir dil seçin ve deponun kök dizininden örneğin tamamını çalıştırın&#46; İlk model ve yürütme sağlayıcısı indirmeleri zaman alabilir&#46;
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Kurulum:**
-```bash
+Python 3&#46;11–3&#46;14 ile atölye ortamını kurun&#58;
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Çalıştırma:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**Ne olur:**
-1. **Araştırmacı** bir konu alır ve madde maddeleri gerçekleri döner
-2. **Yazar** araştırmayı alır ve bir blog yazısı taslağı hazırlar (3-4 paragraf)
-3. **Editör** makaleyi kalite açısından inceler ve KABUL veya REVİZE döner
+macOS veya Linux&#39;ta&#58;
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+Okuyun [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py)&#46; Bu, tek bir `Agent` kullanarak üç Agent Framework `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Kurulum:**
 ```bash
 cd javascript
 npm install
-```
-
-**Çalıştırma:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**Aynı üç aşamalı boru hattı** - Araştırmacı → Yazar → Editör.
+Okuyun [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs)&#46; Microsoft Agent Framework yerine örnekte elle yazılmış `ChatAgent`uygulamasının üç örneğini kullanır&#46; Örnekler, yerel hizmeti hedefleyen bir OpenAI istemcisini paylaşır; bu çok etmenli sarmalayıcı konuşma geçmişini saklamaz&#46;
+
+Atölyenin `package.json`.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Kurulum:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Çalıştırma:**
-```bash
 dotnet run multi
 ```
 
-**Aynı üç aşamalı boru hattı** - Araştırmacı → Yazar → Editör.
+Okuyun [`MultiAgent.cs`](../../../csharp/MultiAgent.cs)&#46; Yerel bir OpenAI sohbet istemcisinden üç Agent Framework etmeni oluşturmak için `AsAIAgent()` kullanır&#46; Proje &#46;NET 10&#39;u hedefler&#46;
 
 </details>
 
----
+**Beklenen sonuç:** Program araştırma notlarını, bir taslağı ve editoryal bir kararı yazdırır&#46; Python örneği `phi-4-mini`kullanır; JavaScript ve C# örnekleri ise `phi-3.5-mini`kullanır&#46; Çıktı ve model kullanılabilirliği değişiklik gösterebilir&#46; Gerekirse kullanılabilir başka bir sohbet diğer adı seçin&#46;
 
-### Alıştırma 2 - Boru Hattının Anatomisi
+### Alıştırma 2 &#45; Devirleri İzleyin
 
-Ajanların nasıl tanımlandığını ve bağlandığını inceleyin:
+Örneğinizdeki şu üç çağrıyı bulun ve verileri izleyin&#58;
 
-**1. Paylaşılan model istemcisi**
+1. “ **Araştırmacı** konuyu alır ve notlar üretir&#46;
+2. “ **Yazar** bu notları alır ve bir makale taslağı hazırlar&#46;
+3. “ **Editör** hem notları hem de taslağı alır ve bir karar üretir&#46;
 
-Tüm ajanlar aynı Foundry Local modelini paylaşır:
+Python ve JavaScript&#39;te devirlerde önceki sonucun `.text`özelliği kullanılır; C# dönen yanıt nesnelerini sonraki isteme yerleştirir&#46; Kod her etmeni açıkça sırayla çağırır&#46; Python ve C# Agent Framework **etmenlerini**, kullansa da bu üç örnekten hiçbiri Agent Framework iş akışı oluşturmaz&#58; sıralama, uygulama kodunda elle yazılmıştır&#46;
 
-```python
-# Python - FoundryLocalClient her şeyi yönetir
-from agent_framework_foundry_local import FoundryLocalClient
+**Beklenen sonuç:** Her etmenin tam olarak hangi metni aldığını belirleyebilirsiniz&#46; Bu örneklerde Araştırmacının web arama aracı yoktur&#58; “araştırması” doğrulanmış kanıt değil, modelin mevcut bilgisinden üretilir&#46; Editör taslağı notlarla karşılaştırabilir, ancak notların doğruluğunu bağımsız olarak saptayamaz&#46;
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
+> **İpucu:** “ `ACCEPT` ” veya “ `REVISE` ” kararı burada yalnızca üretilmiş bir metindir&#46; Örnekler bunu yazdırır; metni ayrıştırmaz, yeniden denemez veya yayın kurallarını uygulamaz&#46;
 
-```javascript
-// JavaScript - Foundry Local'a işaret eden OpenAI SDK
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
+### Alıştırma 3 &#45; Dördüncü Bir Etmen Ekleyin
 
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
+Seçtiğiniz örneğin bir kopyasını genişletip editör çağrısından sonra bir başlık yazarı ekleyin&#46; Üç farklı başlık önermesini söyleyen talimatlar verin ve taslağı bu etkene aktarın&#46; Mevcut etmenlerle aynı oluşturma düzenini kullanın&#58; Python&#39;da `Agent(client=client, ...)`, JavaScript&#39;te `new ChatAgent({ client, modelId: model.id, ... })`veya C&#39;de# `chatClient.AsAIAgent(...)`.
 
-**2. uzmanlaşmış talimatlar**
-
-Her ajanın farklı bir kişiliği vardır:
-
-| Ajan | Talimatlar (özet) |
-|-------|----------------------|
-| Araştırmacı | "Önemli gerçekler, istatistikler ve arka plan bilgisi verin. Madde işaretleri halinde düzenleyin." |
-| Yazar | "Araştırma notlarından etkileyici bir blog yazısı yazın (3-4 paragraf). Gerçekleri uydurmayın." |
-| Editör | "Açıklık, dilbilgisi ve gerçek tutarlılığını gözden geçirin. Karar: KABUL veya REVİZE." |
-
-**3. Ajanlar arasındaki veri akışı**
-
-```python
-# 1. Adım - araştırmacıdan çıkan sonuç yazarın girdisi olur
-research_result = await researcher.run(f"Research: {topic}")
-
-# 2. Adım - yazardan çıkan sonuç editörün girdisi olur
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# 3. Adım - editör hem araştırmayı hem makaleyi inceler
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **Ana fikir:** Her ajan, önceki ajanlardan gelen birikimli bağlamı alır. Editör hem orijinal araştırmayı hem de taslağı görür - bu, gerçek tutarlılığını kontrol etmesini sağlar.
-
----
-
-### Alıştırma 3 - Dördüncü Bir Ajan Ekleyin
-
-Boru hattına yeni bir ajan ekleyin. Birini seçin:
-
-| Ajan | Amaç | Talimatlar |
-|-------|---------|-------------|
-| **Gerçek Kontrolcüsü** | Makaledeki iddiaları doğrula | `"Faktual iddiaları doğrularsınız. Her iddia için, araştırma notları tarafından desteklenip desteklenmediğini belirtin. Doğrulanmış/doğrulanmamış öğelerle JSON döndürün."` |
-| **Başlık Yazarı** | Çekici başlıklar oluştur | `"Makale için 5 başlık seçeneği üretin. Stil çeşitlendirin: bilgilendirici, tıklama tuzağı, soru, liste, duygusal."` |
-| **Sosyal Medya** | Promosyon gönderileri oluştur | `"Bu makaleyi tanıtan 3 sosyal medya gönderisi oluşturun: biri Twitter için (280 karakter), biri LinkedIn için (profesyonel ton), biri Instagram için (rahat, emoji önerileriyle)."` |
+Editörün kararı yazdırıldıktan sonra, temizlikten önce ilgili örneği ekleyin&#46; Bu parçacıklar örneklerde zaten oluşturulmuş değişkenleri kullanır; tek başlarına çalıştırılabilen programlar değildir&#46;
 
 <details>
-<summary><strong>🐍 Python - Başlık Yazarı ekleme</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# Editör kabul ettikten sonra, başlıklar oluşturun
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+Parçacığı mevcut `try` bloğunun içinde tutun; böylece istemci açık kalır&#46;
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - Başlık Yazarı ekleme</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# - Başlık Yazarı ekleme</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
+**Beklenen sonuç:** Yeni adım, taslağa dayalı başlık önerilerini yazdırır&#46; Mevcut sıralamada bu adım, editörün kararından bağımsız olarak çalışır&#46; Yalnızca kabul edildiğinde çalışmasını istiyorsanız, metinsel bir kararın güvenilir olduğunu varsaymak yerine bu kararı açıkça uygulayın ve doğrulayın&#46;
+
+Bunun yerine, iddiaları sağlanan notlarla karşılaştıran bir “bilgi denetleyicisi” ekleyebilirsiniz&#46; Bağımsız ve güvenilir kaynaklara erişimi yoksa onu bir **tutarlılık denetleyicisi** olarak tanımlayın&#46;
+
+### Alıştırma 4 &#45; Bir İş Akışı Tasarlayın
+
+Kod yazmadan önce bir alan seçin ve her rolün girdileriyle çıktılarını açıklayın&#58;
+
+| Alan | Örnek sıralama |
+|--------|------------------|
+| Kod incelemesi | Çözümleyici → İnceleyici → Özetleyici |
+| Müşteri desteği | Sınıflandırıcı → Yanıtlayıcı → Kalite denetleyicisi |
+| Eğitim | Sınav hazırlayıcı → Yanıtlayıcı → Notlandırıcı |
+| Veri analizi | Yorumlayıcı → Analist → Raporlayıcı |
+
+1. Üç rol ve talimatlarını tanımlayın&#46;
+2. Her adıma hangi bilgilerin aktarılacağına ve yanıt eksikse ne yapılacağına karar verin&#46;
+3. Diliniz için örneği kullanarak sıralı bir sürüm uygulayın&#46;
+4. İsteğe bağlı olarak, en fazla deneme sayısı ve sınıra ulaşıldığında ne olacağını belirten bir geri bildirim döngüsü ekleyin&#46;
+
+**Beklenen sonuç:** Çağrıların sırasını, her rolün aldığı bağlamı ve iş akışının ne zaman durduğunu açıklayabilirsiniz&#46; Geri bildirim döngüsü eklemek bir genişletmedir; örnekte zaten bulunan bir özellik değildir&#46;
+
 ---
 
-### Alıştırma 4 - Kendi İş Akışınızı Tasarlayın
+## Düzenleme Desenleri
 
-Farklı bir alan için çoklu ajan boru hattı tasarlayın. İşte bazı fikirler:
+### Sıralı İşlem Hattı
 
-| Alan | Ajanlar | Akış |
-|--------|--------|------|
-| **Kod İncelemesi** | Analizci → İnceleyen → Özetleyici | Kod yapısını analiz et → sorunları incele → özet rapor oluştur |
-| **Müşteri Desteği** | Sınıflandırıcı → Yanıtlayıcı → Kalite Kontrol | Talebi sınıflandır → yanıt taslağı oluştur → kaliteyi kontrol et |
-| **Eğitim** | Sınav Hazırlayıcı → Öğrenci Simülatörü → Notlayıcı | Sınav oluştur → cevapları simüle et → notlandır ve açıkla |
-| **Veri Analizi** | Yorumlayıcı → Analist → Muhabir | Veri isteğini yorumla → desenleri analiz et → rapor yaz |
+![Sıralı İşlem Hattı](../../../translated_images/tr/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-**Adımlar:**
-1. Farklı `talimatlar`a sahip 3+ ajan tanımlayın
-2. Veri akışına karar verin - her ajan ne alır ve ne üretir?
-3. Alıştırma 1-3’teki desenleri kullanarak boru hattını uygulayın
-4. Eğer bir ajan diğerinin işini değerlendirecekse bir geri bildirim döngüsü ekleyin
-
----
-
-## Orkestrasyon Desenleri
-
-Her çoklu ajan sistemi için geçerli olan orkestrasyon desenleri (derinlemesine [Bölüm 7](part7-zava-creative-writer.md)da incelenmiştir):
-
-### Sıralı Boru Hattı
-
-![Sıralı Boru Hattı](../../../translated_images/tr/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
-
-Her ajan, öncekinin çıktısını işler. Basit ve öngörülebilir.
+Sıralı bir işlem hattında her aşama bir önceki aşamadan sonra çalışır&#46; Her devir incelenebildiğinden hata ayıklamak kolaydır&#46;
 
 ### Geri Bildirim Döngüsü
 
 ![Geri Bildirim Döngüsü](../../../translated_images/tr/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-Bir değerlendirici ajan, önceki aşamaların yeniden çalıştırılmasını tetikleyebilir. Zava Yazar bunu kullanır: editör, araştırmacı ve yazara geri bildirim gönderebilir.
+Bir inceleyici yeni bir deneme isteyebilir&#46; Açık bir karar, deneme sınırı ve hata işleme uygulayın; yalnızca modelin kararına güvenmek sağlam bir denetim mekanizması değildir&#46;
 
 ### Paylaşılan Bağlam
 
 ![Paylaşılan Bağlam](../../../translated_images/tr/part6-shared-context.63704188ab4995e4.webp)
 
-Tüm ajanlar tek bir `foundry_config` paylaşır, böylece aynı model ve endpoint kullanılır.
+Paylaşılan bir istemci veya model kurulum işini azaltır, ancak kendi başına konuşma geçmişini paylaşmaz&#46; Örnekler notları ve taslağı istemlerde açıkça aktarır&#46; Daha büyük işlem hatları için [Agent Framework sıralı düzenlemesi](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) iş akışı oluşturucuları sağlar; konuşma aktarımları elle yazılmış bu istemlerden farklıdır&#46; Bu nedenle aynı davranışı varsaymak yerine kılavuza bakın&#46;
 
 ---
 
-## Temel Çıkarımlar
+## Önemli Çıkarımlar
 
 | Kavram | Öğrendikleriniz |
 |---------|-----------------|
-| Ajan Uzmanlaşması | Her ajan odaklanmış talimatlarla bir işi iyi yapar |
-| Veri teslimleri | Bir ajanın çıktısı diğerinin girdisi olur |
-| Geri bildirim döngüleri | Bir değerlendirici daha yüksek kalite için yeniden denemeleri tetikleyebilir |
-| Yapılandırılmış çıktı | JSON biçimindeki yanıtlar güvenilir ajanlar arası iletişim sağlar |
-| Orkestrasyon | Bir koordinatör boru hattı sırasını ve hata yönetimini yönetir |
-| Üretim desenleri | [Bölüm 7: Zava Creative Writer](part7-zava-creative-writer.md)da uygulandı |
+| Uzmanlaşma | Talimatlar her etkene farklı bir rol verir&#46; |
+| Devirler | Uygulama kodu, seçilen çıktıları sonraki adımlara aktarır&#46; |
+| Düzenleme | Örnekler etmenleri sırayla çağırır; bir çerçeve iş akışı oluşturucusu kullanmaz&#46; |
+| Doğrulama | Üretilen araştırma ve editoryal kararlar bağımsız kontroller gerektirir&#46; |
+| Geri bildirim | Yeniden denemeler ve durdurma koşulları açıkça uygulanmalıdır&#46; |
 
----
+## Kaynaklar
+
+- [Agent Framework için Foundry Local tümleştirmesi](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [Agent Framework için OpenAI tümleştirmesi](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [Sıralı düzenleme](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
 
 ## Sonraki Adımlar
 
-[Part 7: Zava Creative Writer - Capstone Application](part7-zava-creative-writer.md) bölümüne devam ederek, 4 uzman ajan, akışlı çıktı, ürün araması ve geri bildirim döngüleri içeren üretim tarzı çoklu ajan uygulamasını Python, JavaScript ve C# dillerinde keşfedin.
+Şuraya devam edin&#58; [Bölüm 7&#58; Zava Yaratıcı Yazar](part7-zava-creative-writer.md) daha büyük bir çok etmenli uygulamayı keşfetmek için&#46;
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Feragatname**:
+Bu belge, AI çeviri hizmeti [Co-op Translator](https://github.com/Azure/co-op-translator) kullanılarak çevrilmiştir. Doğruluk için çaba sarf etsek de, otomatik çevirilerin hata veya yanlışlık içerebileceğini lütfen unutmayınız. Orijinal belge, kendi dilinde yetkili kaynak olarak kabul edilmelidir. Kritik bilgiler için profesyonel insan çevirisi önerilir. Bu çevirinin kullanımı sonucu ortaya çıkabilecek yanlış anlamalardan veya yanlış yorumlamalardan sorumlu değiliz.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,81 +1,89 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Sehemu ya 7: Mwandishi wa Ubunifu wa Zava - Ombi la Capstone
+# Sehemu ya 7: Zava Creative Writer - Programu ya Kuhitimisha
 
-> **Lengo:** Chunguza programu ya mtindo wa uzalishaji yenye mawakala wengi ambapo mawakala wanne maalum wanashirikiana kuzalisha makala za ubora wa jarida kwa Zava Retail DIY - ikiwa inafanya kazi kabisa kwenye kifaa chako kwa kutumia Foundry Local.
+> **Lengo:** Chunguza programu ya mawakala wengi ambapo mawakala wanne waliobobea hushirikiana kuandika makala za Zava Retail DIY kwa kutumia modeli ya ndani.
 
-Hii ni **labu ya capstone** ya warsha. Inakutanisha yote uliyojifunza - muingiliano wa SDK (Sehemu ya 3), upatikanaji kutoka kwa data ya ndani (Sehemu ya 4), sifa za mawakala (Sehemu ya 5), na upangaji wa mawakala wengi (Sehemu ya 6) - kuwa programu kamili inapatikana kwa **Python**, **JavaScript**, na **C#**.
+Hii ndiyo **zoezi la kuhitimisha** la warsha. Linajumuisha kila kitu ulichojifunza - ujumuishaji wa SDK (Sehemu ya 3), urejeshaji kutoka kwa data ya ndani (Sehemu ya 4), haiba za mawakala (Sehemu ya 5), na upangaji wa mawakala wengi (Sehemu ya 6) - katika programu kamili inayopatikana kwa **Python**, **JavaScript**, na **C#**.
 
 ---
 
-## Utachunguza Nini
+## Mambo Utakayochunguza
 
-| Dhana | Mahali katika Mwandishi wa Zava |
+| Dhana | Mahali katika Zava Writer |
 |---------|----------------------------|
-| Upakiaji wa mfano kwa hatua 4 | Moduli ya usanidi wa pamoja huanzisha Foundry Local |
-| Upatikanaji wa mtindo wa RAG | Wakala wa bidhaa anatafuta katika katalogi ya ndani |
-| Utaalamu wa wakala | Wakala 4 wenye maagizo tofauti ya mfumo |
-| Utoaji wa mtiririko | Mwandishi hutolewa tokeni kwa wakati halisi |
-| Mikabidhiano iliyopangwa | Mtafiti → JSON, Mhariri → uamuzi wa JSON |
-| Mzunguko wa maoni | Mhariri anaweza kuzindua utekelezaji tena (jaribu tena mara 2 kwa maksimumi) |
+| Maandalizi ya modeli | Usanidi wa pamoja huchagua, kupakua na kupakia modeli ya ndani |
+| Urejeshaji wa mtindo wa RAG | Wakala wa bidhaa hutafuta katika katalogi ya ndani |
+| Utaalamu wa Mawakala | Mawakala 4 wenye vidokezo tofauti vya mfumo |
+| Matokeo ya mtiririko | Writer hutoa tokeni kwa wakati halisi |
+| Makabidhiano yaliyopangwa | Researcher → JSON, Editor → uamuzi wa JSON |
+| Mizunguko ya maoni | Editor anaweza kuomba marekebisho yasiyozidi mawili |
 
 ---
 
-## Mabadiliko ya Msingi
+## Muundo
 
-Mwandishi wa Ubunifu wa Zava hutumia **mfululizo wa mistari wenye maoni yanayoongozwa na mthibiti**. Matumizi yote ya lugha tatu huifuata usanifu sawa:
+Zava Creative Writer hutumia **mchakato wa hatua kwa hatua wenye maoni yanayoongozwa na mkaguzi**. Utekelezaji katika lugha zote tatu hufuata muundo uleule:
 
-![Zava Creative Writer Architecture](../../../translated_images/sw/part7-zava-architecture.6abd0d700b667bf6.webp)
+![Muundo wa Zava Creative Writer](../../../translated_images/sw/part7-zava-architecture.6abd0d700b667bf6.webp)
 
 ### Mawakala Wanne
 
-| Wakala | Ingizo | Utokaji | Kusudi |
+| Wakala | Ingizo | Matokeo | Lengo |
 |-------|-------|--------|---------|
-| **Mtafiti** | Mada + maoni ya hiari | `{"web": [{url, name, description}, ...]}` | Hukusanya utafiti wa msingi kupitia LLM |
-| **Utafutaji Bidhaa** | Muktadha wa bidhaa | Orodha ya bidhaa zinazolingana | Maswali yaliyoandaliwa na LLM + utafutaji wa maneno muhimu dhidi ya katalogi ya ndani |
-| **Mwandishi** | Utafiti + bidhaa + kazi + maoni | Nakala inayotiririka (katika sehemu za `---`) | Hutoa makala ya ubora wa jarida kwa wakati halisi |
-| **Mhariri** | Makala + maoni ya mwandishi | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Hukagua ubora, huanzisha jaribio tena ikiwa inahitajika |
+| **Researcher** | Mada + maoni ya hiari | `{"web": [{url, name, description}, ...]}` | Hukusanya utafiti wa usuli kupitia LLM |
+| **Utafutaji wa Bidhaa** | Mfuatano wa muktadha wa bidhaa | Orodha ya bidhaa zinazolingana | Hoja za utafutaji zilizozalishwa na LLM + utafutaji wa maneno muhimu katika katalogi ya ndani |
+| **Writer** | Utafiti + bidhaa + kazi + maoni | Maandishi ya makala yanayotiririshwa (iliyogawanywa kwenye `---`) | Huandika makala ya ubora wa jarida kwa wakati halisi |
+| **Editor** | Makala + maoni binafsi ya writer | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Hukagua ubora, huanzisha jaribio jipya inapohitajika |
 
-### Mtiririko wa Mfululizo
+### Mtiririko wa Mchakato
 
-1. **Mtafiti** anapokea mada na kutengeneza noti za utafiti zilizosimbwa (JSON)
-2. **Utafutaji Bidhaa** hufanya maswali kwa katalogi ya bidhaa ya ndani kwa kutumia maneno ya utafutaji yaliyozalishwa na LLM
-3. **Mwandishi** huunganisha utafiti + bidhaa + kazi kuwa nakala inayotiririka, akiweka maoni ya mwandishi baada ya kiganjani `---`
-4. **Mhariri** hukagua makala na kurudisha hukumu ya JSON:
-   - `"accept"` → mfululizo unakamilika
-   - `"revise"` → maoni hurudishwa kwa Mtafiti na Mwandishi (jaribu tena mara 2 kwa maksimumi)
+1. **Researcher** hupokea mada na kutoa madokezo ya utafiti yaliyopangwa (JSON)
+2. **Utafutaji wa Bidhaa** hutafuta kwenye katalogi ya bidhaa za ndani kwa kutumia maneno ya utafutaji yaliyotolewa na LLM
+3. **Writer** huchanganya utafiti + bidhaa + kazi na kuwa makala inayotiririshwa, kisha huongeza maoni binafsi baada ya `---` kitenganishi
+4. **Editor** hukagua makala na kurudisha uamuzi wa JSON:
+   - `"accept"` → mchakato hukamilika
+   - `"revise"` → maoni hutumwa tena kwa Researcher na Writer (majaribio mapya yasiyozidi 2)
+
+> **Muhimu:** Researcher huzalisha madokezo kwa kutumia modeli; hatafuti kwenye wavuti wala kuthibitisha vyanzo. Kagua ukweli wote na marejeo kabla ya kutumia makala. Uamuzi wa Editor pia huzalishwa na modeli na hauhakikishi ubora.
+
+Ikiwa Editor atarudisha JSON batili au uamuzi usiotambulika, mchakato huripoti hitilafu badala ya kukubali makala.
 
 ---
 
-## Mahitaji
+## Masharti ya Awali
 
-- Maliza [Sehemu ya 6: Mifumo ya Kazi ya Mawakala Wengi](part6-multi-agent-workflows.md)
-- Saa ya amri ya Foundry Local CLI imewekwa na mfano `phi-3.5-mini` umepakuliwa
+- Kamilisha [Sehemu ya 6: Mitiririko ya Kazi ya Mawakala Wengi](part6-multi-agent-workflows.md)
+- Kifaa kinachotumika na nafasi ya kutosha kwenye diski kwa ajili ya `phi-3.5-mini` modeli, ambayo sampuli hupakua ikihitajika
+- Python 3.11–3.14 kwa huduma ya Python; Node.js 22 au toleo la baadaye kwa JavaScript; au .NET 10 SDK kwa C##
 
 ---
 
 ## Mazoezi
 
-### Zoezi 1 - Endesha Mwandishi wa Ubunifu wa Zava
+### Zoezi la 1 - Endesha Zava Creative Writer
 
-Chagua lugha yako na endesha programu:
+Chagua lugha yako na uendeshe programu:
 
 <details>
-<summary><strong>🐍 Python - Huduma ya Mtandao ya FastAPI</strong></summary>
+<summary><strong>🐍 Python - Huduma ya Wavuti ya FastAPI</strong></summary>
 
-Toleo la Python linaendesha kama **huduma ya mtandao** kwa API ya REST, ikionyesha jinsi ya kujenga huduma ya nyuma ya uzalishaji.
+Toleo la Python huendeshwa kama **huduma ya wavuti** yenye API ya REST. Ni mfano wa warsha, si mfumo wa nyuma ulioimarishwa kwa matumizi ya uzalishaji.
 
-**Andaa:**
+**Usanidi (macOS/Linux):**
 ```bash
 cd zava-creative-writer-local/src/api
 python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
 source venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-pip install -r requirements.txt
+**Usanidi (Windows PowerShell):**
+```powershell
+cd zava-creative-writer-local\src\api
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 **Endesha:**
@@ -83,9 +91,9 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-**Jaribu:**
+**Ijaribu kutoka kwenye terminal nyingine (bash):**
 ```bash
-curl -X POST http://localhost:8000/api/article \
+curl --no-buffer -X POST http://localhost:8000/api/article \
   -H "Content-Type: application/json" \
   -d '{
     "research": "DIY home improvement trends",
@@ -94,16 +102,26 @@ curl -X POST http://localhost:8000/api/article \
   }'
 ```
 
-Jibu linatiririka kama ujumbe za JSON zenye alama mpya kuonyesha maendeleo ya kila wakala.
+**Ijaribu kutoka kwenye terminal nyingine (PowerShell):**
+```powershell
+$body = @{
+    research = "DIY home improvement trends"
+    products = "power tools and paints"
+    assignment = "Write an article about weekend renovation projects for DIY enthusiasts"
+} | ConvertTo-Json
+Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/article -ContentType "application/json" -Body $body
+```
+
+Kiolesura hutangaza `text/event-stream` lakini hutoa JSON iliyotenganishwa kwa mistari mipya badala ya Server-Sent Events. PowerShell inaweza kuhifadhi majibu kabla ya kuyaonyesha. Marekebisho ya Editor na rekodi za tathmini ya mwisho huonekana kila moja kwenye mstari wake wa JSON.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript - CLI ya Node.js</strong></summary>
 
-Toleo la JavaScript linaendesha kama **programu ya CLI**, likichapisha maendeleo ya wakala na makala moja kwa moja kwa console.
+Toleo la JavaScript huendeshwa kama **programu ya CLI**, inayoonyesha maendeleo ya mawakala na makala moja kwa moja kwenye koni.
 
-**Andaa:**
+**Usanidi:**
 ```bash
 cd zava-creative-writer-local/src/javascript
 npm install
@@ -115,19 +133,19 @@ node main.mjs
 ```
 
 Utaona:
-1. Upakiaji wa mfano wa Foundry Local (na baa ya maendeleo ikiwa inapakua)
-2. Kila wakala anatekelezwa kwa mpangilio na ujumbe wa hali
-3. Nakala hutiririka kwa console kwa wakati halisi
-4. Uamuzi wa mhariri wa kukubali/kurekebisha
+1. Hali ya upakuaji na upakiaji wa modeli ya Foundry Local
+2. Kila wakala akitekelezwa kwa mfuatano pamoja na ujumbe wa hali
+3. Makala ikitiririshwa kwenye koni kwa wakati halisi
+4. uamuzi wa kukubali/au kurekebisha wa Editor
 
 </details>
 
 <details>
-<summary><strong>💜 C# - Programu ya Console ya .NET</strong></summary>
+<summary><strong>💜 C# - Programu ya Koni ya .NET</strong></summary>
 
-Toleo la C# linaendesha kama **programu ya console ya .NET** yenye mfululizo sawa na utoaji wa mtiririko.
+Toleo la C# huendeshwa kama programu ya koni ya **.NET** yenye mchakato na matokeo ya mtiririko yaleyale.
 
-**Andaa:**
+**Usanidi:**
 ```bash
 cd zava-creative-writer-local/src/csharp
 dotnet restore
@@ -138,81 +156,74 @@ dotnet restore
 dotnet run
 ```
 
-Muundo wa matokeo ni sawa na toleo la JavaScript - ujumbe za hali za wakala, nakala inayotiririka, na hukumu ya mhariri.
+Muundo uleule wa matokeo kama toleo la JavaScript - ujumbe wa hali ya mawakala, makala inayotiririshwa na uamuzi wa Editor.
 
 </details>
 
 ---
 
-### Zoezi 2 - Chunguza Muundo wa Kificho
+### Zoezi la 2 - Chunguza Muundo wa Msimbo
 
-Kila utekelezaji wa lugha una vipengele vya mantiki sawa. Linganisha miundo:
+Utekelezaji katika kila lugha una vipengele vilevile vya kimantiki. Linganisha miundo:
 
 **Python** (`src/api/`):
-| Faili | Kusudi |
+| Faili | Lengo |
 |------|---------|
-| `foundry_config.py` | Meneja wa pamoja wa Foundry Local, mfano, na mteja (uanzishaji wa hatua 4) |
-| `orchestrator.py` | Uratibu wa mfululizo na mzunguko wa maoni |
-| `main.py` | Mifumo ya FastAPI (`POST /api/article`) |
-| `agents/researcher/researcher.py` | Utafiti wa LLM na utokaji wa JSON |
-| `agents/product/product.py` | Maswali yaliyozalishwa na LLM + utafutaji wa maneno |
-| `agents/writer/writer.py` | Uzalishaji wa nakala kwa mtiririko |
-| `agents/editor/editor.py` | Uamuzi wa kukubali/kurekebisha kwa JSON |
+| `foundry_config.py` | Kidhibiti cha pamoja cha Foundry Local, modeli na mteja |
+| `orchestrator.py` | Uratibu wa mchakato wenye mzunguko wa maoni |
+| `main.py` | Miisho ya FastAPI (`POST /api/article`) |
+| `agents/researcher/researcher.py` | Utafiti unaotegemea LLM wenye matokeo ya JSON |
+| `agents/product/product.py` | Hoja za utafutaji zilizozalishwa na LLM + utafutaji wa maneno muhimu |
+| `agents/writer/writer.py` | Uzalishaji wa makala kwa mtiririko |
+| `agents/editor/editor.py` | Uamuzi wa kukubali/au kurekebisha unaotumia JSON |
 
 **JavaScript** (`src/javascript/`):
-| Faili | Kusudi |
+| Faili | Lengo |
 |------|---------|
-| `foundryConfig.mjs` | Usaidizi wa usanidi wa Foundry Local (uanzishaji wa hatua 4 na baa ya maendeleo) |
-| `main.mjs` | Orchestrator + hatua ya kuingia ya CLI |
-| `researcher.mjs` | Wakala wa utafiti wa LLM |
-| `product.mjs` | Uzalishaji wa maswali ya LLM + utafutaji wa maneno |
-| `writer.mjs` | Uzalishaji wa nakala kwa mtiririko (mzalishaji async) |
-| `editor.mjs` | Uamuzi wa JSON wa kukubali/kurekebisha |
+| `foundryConfig.mjs` | Usanidi wa pamoja wa Foundry Local na hali ya upakuaji |
+| `main.mjs` | Kiratibu + sehemu ya kuingilia ya CLI |
+| `researcher.mjs` | Wakala wa utafiti unaotegemea LLM |
+| `product.mjs` | Uzalishaji wa hoja za LLM + utafutaji wa maneno muhimu |
+| `writer.mjs` | Uzalishaji wa makala kwa mtiririko (generator isiyosawazishwa) |
+| `editor.mjs` | Uamuzi wa kukubali wa JSON/au kurekebisha |
 | `products.mjs` | Data ya katalogi ya bidhaa |
 
 **C#** (`src/csharp/`):
-| Faili | Kusudi |
+| Faili | Lengo |
 |------|---------|
-| `Program.cs` | Mfululizo kamili: upakiaji wa mfano, mawakala, orchestrator, mzunguko wa maoni |
-| `ZavaCreativeWriter.csproj` | Mradi wa .NET 9 na Foundry Local + vifurushi vya OpenAI |
+| `Program.cs` | Mchakato kamili: upakiaji wa modeli, mawakala, kiratibu, mzunguko wa maoni |
+| `ZavaCreativeWriter.csproj` | Mradi wa .NET 10 wenye vifurushi vya Foundry Local + OpenAI |
 
-> **Kumbuka ya muundo:** Python huunganisha kila wakala kwenye faili/jalada lake mwenyewe (zuri kwa timu kubwa). JavaScript hutumia moduli moja kwa kila wakala (zuri kwa miradi ya kati). C# huhifadhi kila kitu kwenye faili moja na kazi za ndani (zuri kwa mifano iliyojaa). Katika uzalishaji, chagua mtindo unaofaa tamaduni za timu yako.
+> **Dokezo la usanifu:** Python hutenganisha kila wakala katika faili yake/saraka (inafaa kwa timu kubwa). JavaScript hutumia moduli moja kwa kila wakala (inafaa kwa miradi ya ukubwa wa kati). C# huweka kila kitu katika faili moja na kutumia vitendaji vya ndani (inafaa kwa mifano inayojitosheleza). Katika uzalishaji, chagua muundo unaolingana na desturi za timu yako.
 
 ---
 
-### Zoezi 3 - Fuata Usaidizi wa Usaidizi wa Pamoja
+### Zoezi la 3 - Fuatilia Usanidi wa Pamoja
 
-Kila wakala katika mfululizo hutumia mteja mmoja wa mfano wa Foundry Local. Chunguza jinsi hii yetu kwa kila lugha:
+Kila wakala katika mchakato hutumia mteja mmoja wa modeli ya Foundry Local. Chunguza jinsi hili linavyosanidiwa katika kila lugha:
 
 <details>
 <summary><strong>🐍 Python - foundry_config.py</strong></summary>
 
 ```python
-from foundry_local import FoundryLocalManager
+import openai
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 MODEL_ALIAS = "phi-3.5-mini"
-
-# Hatua ya 1: Unda meneja na anzisha huduma ya Foundry Local
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Hatua ya 2: Angalia ikiwa mfano tayari umepakuliwa
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(MODEL_ALIAS)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if not is_cached:
-    manager.download_model(MODEL_ALIAS)
-
-# Hatua ya 3: Pakia mfano kwenye kumbukumbu
-manager.load_model(MODEL_ALIAS)
-model_id = manager.get_model_info(MODEL_ALIAS).id
-
-# Mteja wa OpenAI anayeshirikiwa
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
+FoundryLocalManager.initialize(Configuration(app_name="zava-creative-writer"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model(MODEL_ALIAS)
+if model is None:
+    raise RuntimeError(f"Model not found in catalog: {MODEL_ALIAS}")
+if not model.is_cached:
+    model.download()
+model.load()
+manager.start_web_service()
+model_id = model.id
+client = openai.OpenAI(base_url=f"{manager.urls[0]}/v1", api_key="not-required")
 ```
 
-Mawakala wote huleta `from foundry_config import client, model_id`.
+Dondoo hili linaonyesha jinsi jina la utani linavyogeuka kuwa modeli iliyopakiwa na mteja wa ndani wa HTTP. Mawakala wote huingiza `client` na `model_id`; faili kamili pia hushughulikia usanidi ulioshindwa na hufunga mteja, huduma, modeli na kidhibiti wakati wa kuzima.
 
 </details>
 
@@ -223,11 +234,11 @@ Mawakala wote huleta `from foundry_config import client, model_id`.
 import { FoundryLocalManager } from "foundry-local-sdk";
 import { OpenAI } from "openai";
 
-FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const MODEL_ALIAS = "phi-3.5-mini";
+const manager = FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
+manager.startWebService();
 
-// Angalia cache → pakua → pakia (mfumo mpya wa SDK)
+// Check cache → download → load (new SDK pattern)
 const catalog = manager.catalog;
 const model = await catalog.getModel(MODEL_ALIAS);
 if (!model.isCached) {
@@ -241,12 +252,12 @@ const modelId = model.id;
 export { client, modelId };
 ```
 
-Mawakala wote huleta `{ client, modelId } from "./foundryConfig.mjs"`.
+Dondoo hili huanzisha huduma na kuandaa modeli kabla ya kuunda mteja. Mawakala wote huingiza `{ client, modelId } from "./foundryConfig.mjs"`.
 
 </details>
 
 <details>
-<summary><strong>💜 C# - juu ya Program.cs</strong></summary>
+<summary><strong>💜 C# - mwanzo wa Program.cs</strong></summary>
 
 ```csharp
 await FoundryLocalManager.CreateAsync(
@@ -256,6 +267,7 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+// The full sample discovers and, if needed, registers execution providers here.
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);
@@ -272,19 +284,19 @@ var chatClient = new OpenAIClient(key, new OpenAIClientOptions
 }).GetChatClient(catalogModel.Id);
 ```
 
-`chatClient` hupitishwa kwa kazi zote za wakala katika faili hiyo hiyo.
+Vitendaji vya mawakala hutumia `chatClient` ya pamoja katika faili hilohilo. Sampuli kamili pia hutambua watoa huduma za utekelezaji, ambao ni vipengele vya wakati wa utekelezaji vinavyoweza kuwezesha kuongeza kasi kwa kutumia maunzi.
 
 </details>
 
-> **Mfumo muhimu:** Muundo wa upakiaji mfano (anzisha huduma → angalia cache → pakua → pakua) huhakikisha mtumiaji anaona maendeleo wazi na mfano unapakuliwa mara moja tu. Hii ni mbinu bora kwa programu yoyote ya Foundry Local.
+> **Mwelekeo Muhimu:** Chagua modeli, ipakue ikihitajika, kisha ipakie kabla ya kutuma maombi. Sampuli ya Python huanzisha huduma yake ya wavuti baada ya kupakia modeli; sampuli za JavaScript na C# huanzisha huduma zao kwanza. Kila moja hutumia URL ya huduma iliyokabidhiwa kwa nguvu.
 
 ---
 
-### Zoezi 4 - Elewa Mzunguko wa Maoni
+### Zoezi la 4 - Elewa Mzunguko wa Maoni
 
-Mzunguko wa maoni ndio unaofanya mfululizo huu kuwa "mwerevu" - Mhariri anaweza kurudisha kazi kwa marekebisho. Fuata mantiki:
+Mzunguko wa maoni ndio unaoufanya mchakato huu uwe "mahiri" - Editor anaweza kurudisha kazi ili irekebishwe. Fuatilia mantiki:
 
-```
+```text
 Orchestrator:
   1. researcher.research(topic, "No Feedback")    ← first pass
   2. product.findProducts(productContext)
@@ -300,84 +312,83 @@ Orchestrator:
 ```
 
 **Maswali ya kuzingatia:**
-- Kwa nini kiwango cha jaribio tena kimewekwa kuwa 2? Nini kinatokea ikiwa utaongeza?
-- Kwa nini mtafiti anapata `researchFeedback` lakini mwandishi anapata `editorFeedback`?
-- Nini kitakachotokea ikiwa mhariri hata kurudi pendekeza "rekebisha"?
+- Kwa nini kikomo cha majaribio mapya kimewekwa kuwa 2? Nini kitatokea ukikiongeza?
+- Kwa nini Researcher hupokea `researchFeedback` lakini Writer hupokea `editorFeedback`?
+- Nini kitatokea ikiwa Editor atasema "rekebisha" kila mara?
 
 ---
 
-### Zoezi 5 - Badilisha Wakala Mmoja
+### Zoezi la 5 - Rekebisha Wakala
 
-Jaribu kubadilisha tabia ya wakala mmoja na uchunguzi jinsi inavyoathiri mfululizo:
+Jaribu kubadilisha tabia ya wakala mmoja na uangalie jinsi inavyoathiri mchakato:
 
-| Marekebisho | Halli ya kubadilisha |
+| Marekebisho | Cha kubadilisha |
 |-------------|----------------|
-| **Mhariri mkali zaidi** | Badilisha maagizo ya mfumo ya mhariri kusisitiza kutaka angalau marekebisho moja kila wakati |
-| **Makala ndefu zaidi** | Badilisha maagizo ya mwandishi kutoka "maneno 800-1000" kuwa "maneno 1500-2000" |
-| **Bidhaa tofauti** | Ongeza au badilisha bidhaa katika katalogi ya bidhaa |
-| **Mada mpya ya utafiti** | Badilisha `researchContext` ya default hadi somo tofauti |
-| **Mtafiti wa JSON tu** | Fanya mtafiti arudishe vitu 10 badala ya 3-5 |
+| **Editor mkali zaidi** | Badilisha kidokezo cha mfumo cha Editor ili kila mara aombe angalau marekebisho moja |
+| **Makala ndefu zaidi** | Badilisha kidokezo cha Writer kutoka "maneno 800-1000" hadi "maneno 1500-2000" |
+| **Bidhaa tofauti** | Ongeza au rekebisha bidhaa katika katalogi ya bidhaa |
+| **Mada mpya ya utafiti** | Badilisha chaguomsingi `researchContext` kuwa mada tofauti |
+| **Researcher anayetoa JSON pekee** | Fanya Researcher arudishe vipengee 10 badala ya 3-5 |
 
-> **Ushauri:** Kwa kuwa lugha zote tatu zina usanifu sawa, unaweza kufanya marekebisho sawa kwa lugha yoyote unayojisikia vizuri zaidi.
+> **Kidokezo:** Kwa kuwa lugha zote tatu hutekeleza usanifu uleule, unaweza kufanya marekebisho yale yale katika lugha unayoimudu zaidi.
 
 ---
 
-### Zoezi 6 - Ongeza Wakala wa Tano
+### Zoezi la 6 - Ongeza Wakala wa Tano
 
-Ungeweza kupanua mfululizo na wakala mpya. Mifano:
+Panua mchakato kwa kuongeza wakala mpya. Baadhi ya mawazo:
 
-| Wakala | Mahali katika mfululizo | Kusudi |
+| Wakala | Mahali katika mchakato | Lengo |
 |-------|-------------------|---------|
-| **Msheria wa Tathmini ya Ukweli** | Baada ya Mwandishi, kabla ya Mhariri | Thibitisha madai dhidi ya data ya utafiti |
-| **Mboreshaji wa SEO** | Baada ya Mhariri kukubali | Ongeza maelezo ya meta, maneno muhimu, slug |
-| **Mchoraji** | Baada ya Mhariri kukubali | Tengenezwa maelezo ya picha kwa makala |
-| **Mtafsiri** | Baada ya Mhariri kukubali | Tafsiri makala kwa lugha nyingine |
+| **Mkaguzi wa Ukweli** | Baada ya Writer, kabla ya Editor | Thibitisha madai kwa kutumia data ya utafiti |
+| **Kiboresha SEO** | Baada ya Editor kukubali | Ongeza maelezo ya meta, maneno muhimu na slug |
+| **Mchoraji** | Baada ya Editor kukubali | Tengeneza vidokezo vya picha za makala |
+| **Mtafsiri** | Baada ya Editor kukubali | Tafsiri makala katika lugha nyingine |
 
 **Hatua:**
-1. Andika maagizo ya mfumo kwa wakala huyo
-2. Tengeneza kazi ya wakala (sawa na muundo uliopo kwenye lugha yako)
-3. Iweke kwenye orchestrator mahali sahihi
-4. Sasisha matokeo/kumbukumbu kuonyesha mchango wa wakala mpya
+1. Andika kidokezo cha mfumo cha wakala
+2. Unda kitendaji cha wakala (kinacholingana na muundo uliopo katika lugha yako)
+3. Kiweke kwenye kiratibu mahali panapofaa
+4. Sasisha/kumbukumbu za matokeo ili zionyeshe mchango wa wakala mpya
 
 ---
 
-## Jinsi Foundry Local na Mfumo wa Wakala Hufanya Kazi Pamoja
+## Jinsi Foundry Local na Mawakala Wanavyofanya Kazi Pamoja
 
-Programu hii inaonyesha mtindo uliopendekezwa wa kujenga mifumo ya mawakala wengi kwa kutumia Foundry Local:
+Programu hii hutumia miito ya kawaida ya chat na vidokezo mahususi kuunda mawakala waliobobea. Upangaji huratibiwa ndani ya programu, hautolewi na mfumo wa mawakala:
 
-| Tabaka | Kipengele | Nafasi |
-|-------|-----------|-------|
-| **Runtime** | Foundry Local | Hupakua, kudhibiti, na kuhudumia mfano ndani ya kifaa |
-| **Mteja** | OpenAI SDK | Hutatua mazungumzo ya chat kwa sehemu ya ndani |
-| **Wakala** | Amri ya mfumo + simu ya chat | tabia maalum kupitia maagizo maalum |
-| **Mratibu** | Mratibu wa mfululizo | Hudhibiti mtiririko wa data, mpangilio, na mizunguko ya maoni |
-| **Mfumo** | Microsoft Agent Framework | Hutoa abstraction ya `ChatAgent` na mifumo |
+| Tabaka | Kipengele | Jukumu |
+|-------|-----------|------|
+| **Mazingira ya utekelezaji** | Foundry Local | Hupakua, hudhibiti na kutoa modeli ndani ya kifaa |
+| **Mteja** | OpenAI SDK | Hutuma ukamilishaji wa chat kwenye kiolesura cha ndani |
+| **Wakala** | Kidokezo cha mfumo + mwito wa chat | tabia maalum kupitia maagizo mahususi |
+| **Kiratibu** | Mratibu wa mchakato | Hudhibiti mtiririko wa data, mpangilio na mizunguko ya maoni |
 
-Nafasi muhimu: **Foundry Local hubadilisha backend ya wingu, si usanifu wa programu.** Mifumo sawa ya mawakala, mbinu za upangaji, na mikabidhiano iliyopangwa inayofanya kazi na mifano inayohudumiwa na wingu hufanya kazi sawa na mifano ya ndani — unalazimika tu kuishia mteja kwenye huduma ya ndani badala ya huduma ya Azure.
+Jambo kuu la kuelewa: mawazo yale yale mapana ya uratibu yanaweza kutumiwa na kiolesura cha ndani. Uwezo wa modeli, ubora wa matokeo na API zinazotumika vinaweza kutofautiana na huduma ya wingu. Kwa mbinu tofauti inayotumia mfumo wa mawakala, tazama [Foundry Local pamoja na Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 ---
 
-## Vidokezo Muhimu
+## Mambo Muhimu ya Kukumbuka
 
-| Dhana | Uliyofahamu |
+| Dhana | Ulichojifunza |
 |---------|-----------------|
-| Muundo wa uzalishaji | Jinsi ya kuunda programu ya wakala wengi na usanidi wa pamoja na mawakala tofauti |
-| Upakiaji wa mfano kwa hatua 4 | Mbinu bora ya kuanzisha Foundry Local na mwelekeo wa maendeleo unaoonekana |
-| Utaalamu wa wakala | Kila wakala kati ya 4 ana maagizo maalum na muundo wa utokaji wa kipekee |
-| Uzalishaji wa mtiririko | Mwandishi huzalisha tokeni kwa wakati halisi, kuruhusu UI zenye majibu ya haraka |
-| Mizunguko ya maoni | Jaribio tena linaloendeshwa na mhariri huboresha ubora bila ushawishi wa mtu |
-| Mifumo ya lugha mbalimbali | Usanifu sawa hufanya kazi katika Python, JavaScript, na C# |
-| Moja kwa moja = tayarisha kwa uzalishaji | Foundry Local hudumisha API inayolingana na OpenAI inayotumika katika mazingira ya wingu |
+| Usanifu wa programu | Jinsi ya kupanga mfano wa mawakala wengi wenye usanidi wa pamoja na mawakala tofauti |
+| Maandalizi ya modeli | Jinsi ya kuchagua, kuweka akiba, kupakia na kuunganisha kwenye modeli |
+| Utaalamu wa Mawakala | Kila mmoja wa mawakala 4 ana maagizo mahususi na umbizo maalum la matokeo |
+| Uzalishaji wa mtiririko | Writer hutoa tokeni kwa wakati halisi, hivyo kuwezesha violesura vinavyojibu haraka |
+| Mizunguko ya maoni | Jaribio jipya linaloanzishwa na Editor linaweza kuomba marekebisho, lakini matokeo bado yanahitaji kukaguliwa |
+| Miundo ya lugha mbalimbali | Muundo uleule hufanya kazi katika Python, JavaScript na C# |
+| API ya ndani | Foundry Local hutoa kiolesura kinachooana na OpenAI kwa uelekezaji wa modeli ndani ya kifaa |
 
 ---
 
 ## Hatua Inayofuata
 
-Endelea kwa [Sehemu ya 8: Maendeleo Yanayoongozwa na Tathmini](part8-evaluation-led-development.md) kujenga mfumo wa tathmini uliosimamiwa kwa wakala wako, ukitumia seti za dhahabu, ukaguzi wa msingi wa sheria, na alama za hakimu wa LLM.
+Endelea hadi [Sehemu ya 8: Uendelezaji Unaoongozwa na Tathmini](part8-evaluation-led-development.md) ili kujenga mfumo wa tathmini wa kimfumo kwa mawakala wako, kwa kutumia seti za data za marejeo, ukaguzi unaotegemea kanuni na ukadiriaji wa LLM kama mwamuzi.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Kiasi cha Majukumu**:  
-Hati hii imetafsiriwa kwa kutumia huduma ya utafsiri wa AI [Co-op Translator](https://github.com/Azure/co-op-translator). Wakati tunajitahidi kwa usahihi, tafadhali fahamu kuwa tafsiri za moja kwa moja zinaweza kuwa na makosa au ukosefu wa usahihi. Hati ya asili katika lugha yake halisi inapaswa kuzingatiwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu yenye ubinadamu inashauriwa. Hatuwajibiki kwa kutoelewana au tafsiri potofu zinazotokana na matumizi ya tafsiri hii.
+**Kionyozo**:
+Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kupata usahihi, tafadhali fahamu kwamba tafsiri za kiotomatiki zinaweza kuwa na makosa au upungufu wa usahihi. Hati ya asili katika lugha yake halisi inapaswa kuchukuliwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu inayofanywa na binadamu inapendekezwa. Hatutojibu kwa kuelewa vibaya au tafsiri potofu zinazotokea kutokana na matumizi ya tafsiri hii.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

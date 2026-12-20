@@ -1,538 +1,194 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Bölüm 5: Agent Çerçevesi ile Yapay Zeka Ajanları Oluşturma
+# 5&#46; Bölüm&#58; Agent Framework ile Yapay Zekâ Ajanları Oluşturma
 
-> **Amaç:** Foundry Local üzerinden çalışan yerel bir modelle güçlendirilmiş, kalıcı talimatları ve tanımlı bir kişiliği olan ilk yapay zeka ajanınızı oluşturun.
+> **Amaç:** Talimatları ve tanımlı bir rolü olan, yerel bir Foundry Local modeliyle desteklenen bir ajan oluşturun&#46;
 
-## Yapay Zeka Ajanı Nedir?
+## Yapay Zekâ Ajanı Nedir?
 
-Bir yapay zeka ajanı, bir dil modelini davranışını, kişiliğini ve kısıtlamalarını tanımlayan **sistem talimatlarıyla** sarar. Tek bir sohbet tamamlama çağrısından farklı olarak, bir ajan şunları sağlar:
+3&#46; Bölüm&#39;de bir modele istem gönderdiniz&#46; Bir ajan, bu modelin etrafına talimatlar ve görevleri yürütme yöntemi ekler&#58; örneğin, ondan yardımcı bir kod inceleyicisi gibi davranmasını isteyebilirsiniz&#46; Bazı ajanlar araçları da kullanabilir veya konuşma geçmişini koruyabilir; ancak bu özelliklerin yapılandırılması gerekir ve yalnızca “ajan” sözcüğünün kullanılması bunları garanti etmez&#46;
 
-- **Kişilik** - tutarlı bir kimlik ("Sen yardımcı bir kod inceleyicisin")
-- **Bellek** - dönüşler arasındaki konuşma geçmişi
-- **Uzmanlaşma** - iyi hazırlanmış talimatlarla yönlendirilen odaklanmış davranış
+Bu laboratuvarda bir ajan çalıştıracak, rolünü değiştirecek ve turlar arasında bağlamın nasıl taşınacağını keşfedeceksiniz&#46; Yanıtı yine model ürettiğinden önemli sonuçları kontrol edin&#46;
 
-![ChatAgent Pattern](../../../translated_images/tr/part5-agent-pattern.36289d1421169525.webp)
+![ChatAgent Kalıbı](../../../translated_images/tr/part5-agent-pattern.36289d1421169525.webp)
 
----
+## Microsoft Agent Framework
 
-## Microsoft Agent Çerçevesi
+[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) farklı model sağlayıcıları için ajan soyutlamaları sunar&#46; Python, Foundry Local tümleştirmesini kullanır&#46; C# yerel hizmete yönlendirilmiş, OpenAI ile uyumlu genel bir sohbet istemcisini sarmalar; çerçevenin [Foundry Local tümleştirme kılavuzunda](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) şu anda yerel bir &#46;NET sağlayıcısı listelenmiyor&#46; JavaScript örneği bunun yerine OpenAI istemcisinin etrafında küçük, **elle yazılmış** `ChatAgent` bir sarmalayıcı uygular; bu, Agent Framework tümleştirmesi değildir&#46;
 
-**Microsoft Agent Framework** (AGF), farklı model arka uçlarıyla çalışan standart bir ajan soyutlaması sağlar. Bu atölyede, Foundry Local ile eşleştiriyoruz, böylece her şey bilgisayarınızda çalışır - bulut gerektirmez.
-
-| Kavram | Açıklama |
-|---------|-------------|
-| `FoundryLocalClient` | Python: servis başlatma, model indirme/yükleme işlemlerini gerçekleştirir ve ajanlar oluşturur |
-| `client.as_agent()` | Python: Foundry Local istemcisinden bir ajan oluşturur |
-| `AsAIAgent()` | C#: `ChatClient` üzerine genişletme metodu - bir `AIAgent` oluşturur |
-| `instructions` | Ajanın davranışını şekillendiren sistem istemi |
-| `name` | İnsan tarafından okunabilir etiket, çok ajanlı senaryolarda faydalı |
-| `agent.run(prompt)` / `RunAsync()` | Kullanıcı mesajı gönderir ve ajanın yanıtını döner |
-
-> **Not:** Agent Framework'ün Python ve .NET SDK'ları vardır. JavaScript için, OpenAI SDK'yı doğrudan kullanarak aynı deseni yansıtan hafif bir `ChatAgent` sınıfı uyguladık.
+| Kavram | Bu atölyede |
+|---------|------------------|
+| İstemci | Ajanı yerel bir modele bağlar&#46; |
+| Talimatlar | Rolü ve istenen davranışı açıklar&#46; |
+| Çalıştırma | Bir görev gönderir ve yanıt alır&#46; |
+| Oturum veya geçmiş | Açıkça yeniden kullanıldığında önceki turları taşır&#46; |
 
 ---
 
-## Egzersizler
+## Alıştırmalar
 
-### Egzersiz 1 - Ajan Desenini Anlamak
+### Alıştırma 1 &#45; Ajan Kalıbını Anlama
 
-Kod yazmadan önce, bir ajanın temel bileşenlerini inceleyin:
+Bir ajan, model istemcisini talimatlarla ve çağrıyla bir araya getirir&#46; Talimatlar kullanıcı mesajından farklıdır&#58; ajanın devam eden rolünü tanımlarken kullanıcı mesajı bu çalıştırma için bir görev verir&#46;
 
-1. **Model istemcisi** - Foundry Local'ın OpenAI uyumlu API'sine bağlanır
-2. **Sistem talimatları** - "kişilik" istemi
-3. **Çalıştırma döngüsü** - kullanıcı girdisi gönder, çıktı al
+Bir kod inceleyicisini düşünün&#46; Talimatları yapıcı geri bildirim vermesini isteyebilir; kullanıcının mesajı ise incelenecek kodu sağlar&#46; Talimatlar bunun yerine kısa bir özet istemiş olsaydı yanıt nasıl değişirdi?
 
-> **Düşünün:** Sistem talimatları normal bir kullanıcı mesajından nasıl farklıdır? Değiştirirseniz ne olur?
+### Alıştırma 2 &#45; Tek Ajan Örneğini Çalıştırma
 
----
-
-### Egzersiz 2 - Tek Ajan Örneğini Çalıştırma
+Bir dil seçin&#46; İlk çalıştırma bir modeli ve yürütme sağlayıcılarını indirebilir; bu nedenle yeterli zaman ve disk alanı ayırın&#46; Örneklerde farklı takma adlar kullanılır&#58; Python `phi-4-mini`kullanırken JavaScript ve C# ise `phi-3.5-mini`kullanır&#46; Bir takma ad kullanılamıyorsa şu bölümden uyumlu bir sohbet modeli seçin&#58; `foundry model list`.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Gereksinimler:**
-```bash
+Python 3&#46;11–3&#46;14 kullanın&#46; Atölye ortamını ayarlamak için depo kök dizininden&#58;
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Çalıştır:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
 
-**Kod incelemesi** (`python/foundry-local-with-agf.py`):
+macOS veya Linux&#39;ta&#58;
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    alias = "phi-4-mini"
-
-    # FoundryLocalClient hizmet başlatma, model indirme ve yüklemeyi yönetir
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # Sistem talimatlarıyla bir ajan oluştur
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # Akışsız: tamamlanmış cevabı bir kerede al
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # Akış: sonuçları oluşturuldukça al
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
 
-**Önemli noktalar:**
-- `FoundryLocalClient(model_id=alias)` servis başlatma, indirme ve model yüklemeyi tek adımda yapar
-- `client.as_agent()` sistem talimatları ve isim ile bir ajan oluşturur
-- `agent.run()` hem akışsız hem de akışlı modları destekler
-- `pip install agent-framework-foundry-local --pre` ile kurulum yapılır
+dosyasını okuyun&#46; Bu dosya [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py)öğesini içe aktarır `Agent` öğesinden `agent_framework` ve `FoundryLocalClient` öğesinden `agent_framework.foundry`oluşturur `FoundryLocalClient(model=alias)`ve bunu şuraya geçirir&#58; `Agent(client=client, ...)`&#46; Ardından `result.text`yazdırır; sonra akış hâlindeki bir yanıt için `agent.run(..., stream=True)` kullanır&#46; İstemci modeli ve yerel HTTP hizmetini hazırlar; örnek, kapanış sırasında istemcisini ve yöneticisini kapatır&#46; Şuraya bakın&#58; [resmî Foundry Local tümleştirmesi](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Gereksinimler:**
 ```bash
 cd javascript
 npm install
-```
-
-**Çalıştır:**
-```bash
 node foundry-local-with-agent.mjs
 ```
 
-**Kod incelemesi** (`javascript/foundry-local-with-agent.mjs`):
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // Çok turlu etkileşimler için konuşma geçmişini saklayın
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-
-**Önemli noktalar:**
-- JavaScript kendi `ChatAgent` sınıfını Python AGF desenini yansıtacak şekilde oluşturur
-- `this.history` çok dönüşlü destek için konuşma dönüşlerini saklar
-- Açık `startWebService()` → önbellek kontrolü → `model.download()` → `model.load()` tam görünürlük sağlar
+Node&#46;js 22 veya üzerini kullanın&#46; Şunu okuyun&#58; [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` Web hizmetini başlatan yöneticiyi döndürür&#46; Örnek modeli yükler ve bulunan URL ile `/v1`kullanarak bir OpenAI istemcisi oluşturur&#46; Örneğin kendi `ChatAgent` öğesi talimatları, kaydedilmiş geçmişi ve kullanıcı mesajını gönderir; her turu bellekteki bir dizide saklar&#46;
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Gereksinimler:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Çalıştır:**
-```bash
 dotnet run agent
 ```
 
-**Kod incelemesi** (`csharp/SingleAgent.cs`):
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-
-**Önemli noktalar:**
-- `AsAIAgent()` `Microsoft.Agents.AI.OpenAI`'den gelen bir genişletme metodudur - özel `ChatAgent` sınıfı gerekmez
-- `RunAsync()` tam yanıtı döner; `RunStreamingAsync()` token token akış sağlar
-- `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3` ile kurulum yapılır
+dosyasını okuyun [`SingleAgent.cs`](../../../csharp/SingleAgent.cs)&#46; Örnek yürütme sağlayıcılarını ve bir modeli hazırlar, yerel bir hizmet başlatır ve bir OpenAI `ChatClient` istemcisini bulunan URL&#39;ye yönlendirir&#46; `AsAIAgent()` bu istemciyi bir Agent Framework `AIAgent`. `RunAsync()` olarak sarar ve bir yanıt döndürür; `RunStreamingAsync()` güncellemeler sağlar&#46; Proje &#46;NET 10&#39;u hedefler ve `Microsoft.Agents.AI.OpenAI` 1&#46;28&#46;0 sürümüne başvurur&#46; Daha yeni sürümler için şuraya bakın&#58; [Agent Framework sürüm notları](https://github.com/microsoft/agent-framework/releases) ve [resmî OpenAI tümleştirmesi](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**Beklenen sonuç:** Python ve C# tam bir fıkra ve akış hâlinde bir yanıt yazdırır&#46; JavaScript örneği tek bir tam yanıt yazdırır&#46; İfade biçimi modele ve çalıştırmaya göre değişir&#46;
 
-### Egzersiz 3 - Kişiliği Değiştirin
+> **Sorun giderme:** Model bulunamazsa veya yüklenmezse 1–2&#46; Bölümlerde kullanılabilir takma adları ve donanımı kontrol edin&#46; Eski SDK&#39;lardan alınan örnekleri karıştırmak yerine seçilen projenin bildirim dosyasındaki bağımlılık sürümlerini kontrol edin&#46;
 
-Ajanın `instructions` talimatlarını değiştirerek farklı bir kişilik oluşturun. Her birini deneyin ve çıktının nasıl değiştiğine bakın:
+### Alıştırma 3 &#45; Kişiliği Değiştirme
 
-| Kişilik | Talimatlar |
-|---------|-------------|
-| Kod İnceleyici | `"Sen uzman bir kod inceleyicisin. Okunabilirlik, performans ve doğruluk odaklı yapıcı geri bildirim ver."` |
-| Seyahat Rehberi | `"Sen dost canlısı bir seyahat rehberisin. Gidecek yerler, aktiviteler ve yerel mutfaklar için kişiselleştirilmiş önerilerde bulun."` |
-| Sokratik Eğitmen | `"Sen bir Sokratik eğitmensin. Kesin cevaplar verme - bunun yerine öğrenciyi düşünceli sorularla yönlendir."` |
-| Teknik Yazar | `"Sen teknik yazarsın. Kavramları açık ve öz bir şekilde açıkla. Örnekler kullan. Jargondan kaçın."` |
+Talimatlar, ajanın yanıtını şekillendirmeye yardımcı olur&#46; Seçtiğiniz örnekteki `instructions` metni aşağıdaki rollerden biriyle değiştirerek deneyin&#58;
 
-**Deneyin:**
-1. Yukarıdaki tablodan bir kişilik seçin
-2. Koddaki `instructions` dizisini değiştirin
-3. Kullanıcı istemini buna göre ayarlayın (örneğin, kod inceleyiciye bir fonksiyonu incelemesini söyleyin)
-4. Örneği tekrar çalıştırın ve çıktıyı karşılaştırın
+| Kişilik | Örnek talimatlar |
+|---------|----------------------|
+| Kod inceleyicisi | “Okunabilirlik ve doğruluk hakkında yapıcı geri bildirim ver&#46;” |
+| Seyahat rehberi | “Ziyaretçilere yönelik etkinlikler öner ve her seçimi kısaca açıkla&#46;” |
+| Sokratik eğitmen | “Yanıtı hemen vermek yerine sorularla öğrenene rehberlik et&#46;” |
+| Teknik yazar | “Teknik fikirleri açıkça anlat ve kısa bir örnek ekle&#46;” |
 
-> **İpucu:** Bir ajanın kalitesi talimatlara bağlıdır. Özel ve iyi yapılandırılmış talimatlar, belirsiz olanlardan daha iyi sonuç verir.
+1. Kullanıcı istemini role uyacak şekilde değiştirin&#46;
+2. Örneği yeniden çalıştırın ve yanıtı ilk yanıtla karşılaştırın&#46;
+3. Talimatları daha belirgin hâle getirin ve bir kez daha deneyin&#46;
 
----
+**Beklenen sonuç:** Talimat, doğru veya kurallara uygun bir çıktı alınacağını garanti etmese de yanıt yeni rolü yansıtmalıdır&#46;
 
-### Egzersiz 4 - Çok Dönüşlü Konuşma Ekleme
+### Alıştırma 4 &#45; Turlar Arasında Bağlamı Taşıma
 
-Örneği çok dönüşlü sohbet döngüsünü destekleyecek şekilde genişletin, böylece ajanla karşılıklı bir konuşma yapabilirsiniz.
+Bir ajanın talimatları, bağımsız çağrıların aynı konuşmayı paylaşacağı anlamına gelmez&#46; Bir **oturum** bir konuşmanın bağlamını tutar; her iki çağrıda da aynı oturumu yeniden kullanın&#46; Atölyedeki Python ve C# tek ajan örnekleri ortak bir oturum geçirmez; bu nedenle iki çağrıları bir bellek gösterimi olarak sunulmamalıdır&#46; Bu alıştırma için çağrıları değiştirmeden önce ajanın talimatlarını “Yardımcı bir asistansın” olarak değiştirin&#46;
 
-<details>
-<summary><strong>🐍 Python - çok dönüşlü döngü</strong></summary>
+Python örneğinde, `agent`oluşturduktan sonra, akışsız ve akışlı gösterim bloklarını `try` içinde aşağıdakilerle değiştirin&#58;
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+C# örneğinde, `joker`oluşturduktan sonra, `var prompt` akışlı çıktıya kadar olan kodu şununla değiştirin&#58;
 
-<details>
-<summary><strong>📦 JavaScript - çok dönüşlü döngü</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+Bunlar bağımsız dosyalar değil, mevcut örnek yöntemlerine eklemelerdir&#46; JavaScript&#39;teki tek ajan örneği zaten `this.history`öğesini korur&#46; Mevcut `agent.run()` çağrısını ve yazdırma ifadesini, temizlemeden önce şununla değiştirin&#58;
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// (Egzersiz 2'den ChatAgent sınıfını yeniden kullan)
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+Her iki çağrı da aynı ajan örneğini kullanır&#46; Geçmiş yalnızca bellektedir ve işlem sona erdiğinde kaybolur&#46;
 
-<details>
-<summary><strong>💜 C# - çok dönüşlü döngü</strong></summary>
+**Beklenen sonuç:** İkinci yanıt, ilk turdaki adı kullanabilir&#46; Kullanmazsa iletileri veya oturumu inceleyip yeniden deneyin; üretilen yanıtlar belirlenimci değildir&#46; Şuraya bakın&#58; [Agent Framework konuşmaları ve belleği](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### Alıştırma 5 &#45; Yapılandırılmış Çıktı İsteme
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-Ajanın önceki dönüşleri nasıl hatırladığını fark edin - takip sorusu sorun ve bağlamın sürdüğünü görün.
-
----
-
-### Egzersiz 5 - Yapılandırılmış Çıktı
-
-Ajana her zaman belirli bir formatta (örneğin JSON) yanıt vermesini söyleyin ve sonucu ayrıştırın:
-
-<details>
-<summary><strong>🐍 Python - JSON çıktısı</strong></summary>
+Ajandan, şu alanları içeren bir JSON nesnesi döndürmesini isteyin&#58; `sentiment` ve `summary` kısa bir cümle için alanlarını ekleyin&#46; Aşağıdaki Python alıştırması mevcut tek ajan örneğini temel alır&#58; içe aktarmalarının yanına `import json` ekleyin, ajan talimatlarını `Return only JSON with string fields sentiment and summary.`olarak değiştirin ve içindeki gösterim çağrılarını `try` şununla değiştirin&#58;
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+JavaScript veya C#kullanıyorsanız, talimatlarda da aynı değişikliği yapın ve örneğin döndürdüğü metni sırasıyla `JSON.parse` veya `System.Text.Json.JsonDocument.Parse`ile kullanın&#46; Ayrıştırma hatalarını ele alın ve bu alanları kullanmadan önce ikisinin de mevcut olduğunu ve metin içerdiğini kontrol edin&#46; Örneği birkaç kez çalıştırın; doğrulama başarısız olursa ham yanıtları karşılaştırın&#46;
 
-<details>
-<summary><strong>💜 C# - JSON çıktısı</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **Not:** Küçük yerel modeller her zaman mükemmel geçerli JSON üretemeyebilir. Güvenilirliği artırmak için talimatlarda bir örnek vermek ve beklenen format konusunda çok açık olmak yardımcı olur.
+**Beklenen sonuç:** Kullanışlı bir JSON nesnesi elde edebilirsiniz; ancak yalnızca talimatlar bir şemayı zorunlu kılmaz veya geçerli bir yanıtı garanti etmez&#46; Bir modelin kendi bildirdiği güven düzeyini asla kalibre edilmiş bir olasılık olarak değerlendirmeyin&#46; Desteklenen yapılandırılmış çıktı seçenekleri için şuraya bakın&#58; [Agent Framework yapılandırılmış çıktı kılavuzu](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
-## Temel Çıkarımlar
+## Önemli Noktalar
 
 | Kavram | Öğrendikleriniz |
 |---------|-----------------|
-| Ajan vs. ham LLM çağrısı | Bir ajan modeli talimatlar ve bellekle sarmalar |
-| Sistem talimatları | Ajan davranışını kontrol etmek için en önemli araç |
-| Çok dönüşlü konuşma | Ajanlar birden fazla kullanıcı etkileşiminde bağlam taşıyabilir |
-| Yapılandırılmış çıktı | Talimatlar çıktı formatını (JSON, markdown vb.) zorlayabilir |
-| Yerel yürütme | Her şey Foundry Local ile cihaz üzerinde çalışır - bulut gerektirmez |
-
----
+| Rol | Talimatlar davranışı yönlendirir ancak garanti etmez&#46; |
+| Çerçeve ve özel kod | Python ve C# Agent Framework&#39;ü kullanır; JavaScript kendi sarmalayıcısını uygular&#46; |
+| Konuşma | Bağlamı taşımak için bir oturumu yeniden kullanın veya geçmişi açıkça saklayın&#46; |
+| Yapılandırılmış çıktı | JSON istenmiş olsa bile model çıktısını ayrıştırıp doğrulayın&#46; |
+| Yerel yürütme | Foundry Local modeli cihazda çalıştırır; ilk indirmeler için internet bağlantısı gerekir&#46; |
 
 ## Sonraki Adımlar
 
-**[Bölüm 6: Çoklu Ajan İş Akışları](part6-multi-agent-workflows.md)** içinde, her bir ajanının uzmanlaşmış bir rolü olan birden fazla ajanı koordine pipeline’da birleştireceksiniz.
+Şununla devam edin&#58; [6&#46; Bölüm&#58; Çok Ajanlı İş Akışları](part6-multi-agent-workflows.md) uzmanlaşmış ajanları bir işlem hattında birleştirmek için&#46;
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Feragatname**:
+Bu belge, AI çeviri hizmeti [Co-op Translator](https://github.com/Azure/co-op-translator) kullanılarak çevrilmiştir. Doğruluk için çaba sarf etsek de, otomatik çevirilerin hata veya yanlışlık içerebileceğini lütfen unutmayınız. Orijinal belge, kendi dilinde yetkili kaynak olarak kabul edilmelidir. Kritik bilgiler için profesyonel insan çevirisi önerilir. Bu çevirinin kullanımı sonucu ortaya çıkabilecek yanlış anlamalardan veya yanlış yorumlamalardan sorumlu değiliz.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

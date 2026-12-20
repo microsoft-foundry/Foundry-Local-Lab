@@ -1,60 +1,50 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 第11部分：使用本地模型進行工具調用
+# 第 11 部分：以本機模型呼叫工具
 
-> **目標：** 使你的本地模型能夠調用外部函數（工具），以檢索實時數據、執行計算或與API交互——所有這些都在你的裝置上私密運行。
+> **目標:** 讓本機模型呼叫外部函式 (工具) 以便擷取即時資料、進行計算或與 API 互動——所有操作均在你的裝置上私密執行。
 
-## 什麼是工具調用？
+## 甚麼是工具呼叫？
 
-工具調用（亦稱為<strong>函數調用</strong>）讓語言模型請求執行你定義的函數。模型不再猜測答案，而是在判斷工具有用時返回一個結構化請求，由你的代碼執行該工具。你的應用程式執行函數，回傳結果，模型將該信息融入最終回應中。
+工具呼叫 (又稱 <strong>函式呼叫</strong>) 讓語言模型要求執行你所定義的函式。模型不會猜測答案，而是能識別何時需要使用工具，並傳回結構化要求，供你的程式執行。你的應用程式會執行函式、傳回結果，然後由模型將該資訊納入最終回覆。
 
-![Tool-calling flow](../../../images/tool-calling-flow.svg)
+![工具呼叫流程](../../../images/tool-calling-flow.svg)
 
-這一模式對構建能夠：
+這種模式對建立以下類型的代理至關重要：
 
-- <strong>查詢實時數據</strong>（天氣、股價、資料庫查詢）
-- <strong>執行精確計算</strong>（數學、單位轉換）
-- <strong>採取行動</strong>（發送電郵、創建工單、更新記錄）
-- <strong>訪問私有系統</strong>（內部API、檔案系統）
-
-的代理至關重要。
+- <strong>查詢即時資料</strong> (天氣、股價、資料庫查詢)
+- <strong>進行精確計算</strong> (數學、單位換算)
+- <strong>採取行動</strong> (傳送電郵、建立工單、更新記錄)
+- <strong>存取私人系統</strong> (內部 API、檔案系統)
 
 ---
 
-## 工具調用如何運作
+## 工具呼叫如何運作
 
-工具調用流程分為四個階段：
+工具呼叫流程分為四個階段：
 
-| 階段 | 發生了什麼 |
+| 階段 | 發生的事情 |
 |-------|-------------|
-| **1. 定義工具** | 使用 JSON Schema 描述可用函數——名稱、描述及參數 |
-| **2. 模型決定** | 模型接收用戶訊息及工具定義。若工具有用，回傳 `tool_calls` 而非文字答案 |
-| **3. 本地執行** | 你的代碼解析工具調用，執行函數並收集結果 |
-| **4. 最終答案** | 將工具結果返回給模型，模型據此產生最終回應 |
+| **1. 定義工具** | 使用 JSON Schema 描述可用函式——名稱、描述及參數 |
+| **2. 模型作出決定** | 模型會收到你的訊息及工具定義。如果工具能提供幫助，便會傳回 `tool_calls` 回覆，而非文字答案 |
+| **3. 在本機執行** | 你的程式會解析工具呼叫、執行函式並收集結果 |
+| **4. 最終答案** | 你會將工具結果傳回模型，由模型產生最終回覆 |
 
-> **關鍵點：** 模型本身不執行程式碼，它只<em>請求</em>調用工具。由你的應用程式決定是否執行此請求——這樣你擁有完全控制權。
+> **重點:** 模型不會執行程式碼，只會 <em>要求</em> 呼叫工具。你的應用程式會決定是否接受該要求——這讓你完全掌握控制權。
 
 ---
 
-## 哪些模型支持工具調用？
+## 哪些模型支援工具呼叫？
 
-並非所有模型都支持工具調用。目前 Foundry Local 目錄中，以下模型具備工具調用能力：
+並非所有模型都支援工具呼叫。型錄中包括一些宣稱具備此功能的模型，例如 `qwen2.5-0.5b`, `qwen3-0.6b` 和 `phi-4-mini` 。不同變體的可用性、功能及下載大小可能有所不同，並會隨型錄更新而變更。
 
-| 模型 | 大小 | 工具調用 |
-|-------|------|:---:|
-| qwen2.5-0.5b | 822 MB | ✅ |
-| qwen2.5-1.5b | 1.8 GB | ✅ |
-| qwen2.5-7b | 6.3 GB | ✅ |
-| qwen2.5-14b | 11.3 GB | ✅ |
-| qwen2.5-coder-0.5b | 822 MB | ✅ |
-| qwen2.5-coder-1.5b | 1.8 GB | ✅ |
-| qwen2.5-coder-7b | 6.3 GB | ✅ |
-| qwen2.5-coder-14b | 11.3 GB | ✅ |
-| phi-4-mini | 4.6 GB | ✅ |
-| phi-3.5-mini | 2.6 GB | ❌ |
-| phi-4 | 10.4 GB | ❌ |
+請檢查你打算使用的模型：
 
-> **提示：** 本實驗使用 **qwen2.5-0.5b** — 體積小（822 MB下載），速度快，並且對工具調用支持穩定。
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+尋找 `supportsToolCalling` 並在執行範例前檢查所選的變體。本實驗使用 `qwen2.5-0.5b`；即使是支援的模型，也可能產生意料之外的工具呼叫，或選擇不呼叫工具。
 
 ---
 
@@ -62,52 +52,52 @@
 
 完成本實驗後，你將能夠：
 
-- 解釋工具調用模式及其對AI代理的重要性
-- 使用 OpenAI 函數調用格式定義工具架構
-- 處理多回合工具調用對話流程
-- 本地執行工具調用並將結果返回給模型
-- 為工具調用場景選擇合適的模型
+- 說明工具呼叫模式及其對 AI 代理的重要性
+- 使用 OpenAI 函式呼叫格式定義工具結構描述
+- 處理多輪工具呼叫對話流程
+- 在本機執行工具呼叫，並將結果傳回模型
+- 為工具呼叫情境選擇合適的模型
 
 ---
 
 ## 先決條件
 
-| 要求 | 詳細資訊 |
+| 要求 | 詳情 |
 |-------------|---------|
-| **Foundry Local CLI** | 安裝並加入你的 `PATH` ([第1部分](part1-getting-started.md)) |
-| **Foundry Local SDK** | 已安裝 Python、JavaScript 或 C# SDK ([第2部分](part2-foundry-local-sdk.md)) |
-| <strong>具工具調用能力的模型</strong> | qwen2.5-0.5b（將自動下載） |
+| **Foundry Local CLI** | 已安裝並在你的 `PATH` ([第 1 部分](part1-getting-started.md)) |
+| **Foundry Local SDK** | Python、JavaScript 或 C# 已安裝 SDK ([第 2 部分](part2-foundry-local-sdk.md)) |
+| <strong>支援工具呼叫的模型</strong> | qwen2.5-0.5b (將會自動下載) |
 
 ---
 
 ## 練習
 
-### 練習1 — 了解工具調用流程
+### 練習 1 — 了解工具呼叫流程
 
-在寫代碼前，研究此序列圖：
+編寫程式碼前，先研讀此序列圖：
 
-![Tool-calling sequence diagram](../../../images/tool-calling-sequence.svg)
+![工具呼叫序列圖](../../../images/tool-calling-sequence.svg)
 
-**關鍵觀察點：**
+**重點觀察:**
 
-1. 你提前用 JSON Schema 物件定義工具
-2. 模型回應包含 `tool_calls` 代替一般內容
-3. 每個工具調用有唯一 `id`，你須在回傳結果時引用
-4. 模型在生成最終答案時，看到所有前面訊息<em>及</em>工具結果
-5. 單次回應中可有多個工具調用
+1. 你會預先將工具定義為 JSON Schema 物件
+2. 模型的回覆會包含 `tool_calls` 而非一般內容
+3. 每個工具呼叫都有唯一的 `id` 你必須在傳回結果時引用它
+4. 模型會看到所有先前的訊息 <em>以及</em> 工具結果，再產生最終答案
+5. 單一回覆中可以包含多個工具呼叫
 
-> **討論：** 為何模型回傳工具調用而非直接執行函數？這帶來哪些安全優勢？
+> **討論:** 為甚麼模型會傳回工具呼叫，而不是直接執行函式？這樣做有甚麼安全優勢？
 
 ---
 
-### 練習2 — 定義工具架構
+### 練習 2 — 定義工具結構描述
 
-工具使用標準 OpenAI 函數調用格式定義。每個工具需包含：
+工具使用標準 OpenAI 函式呼叫格式定義。每個工具都需要：
 
-- **`type`**：永遠為 `"function"`
-- **`function.name`**：描述性函數名稱（如 `get_weather`）
-- **`function.description`**：清晰描述—模型用此判斷何時調用工具
-- **`function.parameters`**：描述預期參數的 JSON Schema 物件
+- **`type`**: 必須提供 `"function"`
+- **`function.name`**: 具描述性的函式名稱 (例如 `get_weather`)
+- **`function.description`**: 清晰的描述——模型會用它來決定何時呼叫工具
+- **`function.parameters`**: 描述預期參數的 JSON Schema 物件
 
 ```json
 {
@@ -129,54 +119,59 @@
 }
 ```
 
-> **工具描述最佳實踐：**
-> - 具體明確："取得指定城市的當前天氣" 比 "取得天氣" 好
-> - 清楚描述參數：模型根據此補全合適參數值
-> - 標明必填與選填參數——幫助模型判斷需詢問哪些資料
+> **撰寫工具描述的最佳做法:**
+> - 具體明確：「取得指定城市的目前天氣」比「取得天氣」更好
+> - 清楚描述參數：模型會讀取這些描述，以填入正確的值
+> - 標明必填與選填參數——這有助模型決定要詢問甚麼
 
 ---
 
-### 練習3 — 運行工具調用範例
+### 練習 3 — 執行工具呼叫範例
 
-每種語言範例定義兩個工具（`get_weather` 和 `get_population`），發送觸發工具使用的問題，於本地執行工具，並將結果返回以獲最終答案。
+每個語言範例都會定義兩個工具 (`get_weather` 和 `get_population`)，傳送一個可能觸發工具使用的問題，在本機執行任何被要求的工具，然後將結果傳回以取得最終答案。
+
+範例工具會傳回 <strong>模擬資料</strong>: 天氣資料是硬編碼的，而人口數值來自小型查詢表。它們不會連接天氣服務或擷取即時資訊。模型亦可能選擇不使用工具、傳回空白回覆，或給出不準確的最終答案，因此請將模型答案與顯示的工具結果作比較。以一般文字列印的函式要求並非結構化工具呼叫，範例不會執行它。
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**先決條件：**
+**先決條件:**
 ```bash
 cd python
 python -m venv venv
 
-# Windows（PowerShell）：
+# Windows (PowerShell):
 venv\Scripts\Activate.ps1
-# macOS / Linux：
+# macOS / Linux:
 source venv/bin/activate
 
 pip install -r requirements.txt
 ```
 
-**運行：**
+**執行:**
 ```bash
 python foundry-local-tool-calling.py
 ```
 
-**預期輸出：**
+> **疑難排解:** 在 Windows 上，如果重新導向輸出時出現 `UnicodeEncodeError`，請在啟動範例前於 PowerShell 執行 `$env:PYTHONIOENCODING = "utf-8"` 。
+
+**預期輸出:**
 ```
-Starting Foundry Local service...
+Initializing Foundry Local...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({'city': 'London'})
+  Tool result: {"city": "London", "temperature": "18\u00b0C", "condition": "Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-<strong>程式碼解說</strong>（`python/foundry-local-tool-calling.py`）：
+<strong>程式碼講解</strong> (`python/foundry-local-tool-calling.py`):
 
 ```python
-# 將工具定義為函數結構的列表
+# Define tools as a list of function schemas
 tools = [
     {
         "type": "function",
@@ -194,7 +189,7 @@ tools = [
     }
 ]
 
-# 使用工具發送 — 模型可能返回 tool_calls 而非內容
+# Send with tools — the model may return tool_calls instead of content
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -202,9 +197,9 @@ response = client.chat.completions.create(
     tool_choice="auto",
 )
 
-# 檢查模型是否想調用工具
+# Check if the model wants to call a tool
 if response.choices[0].message.tool_calls:
-    # 執行工具並將結果返回
+    # Execute the tool and send the result back
     ...
 ```
 
@@ -213,65 +208,62 @@ if response.choices[0].message.tool_calls:
 <details>
 <summary><strong>🟨 JavaScript (Node.js)</strong></summary>
 
-**先決條件：**
+**先決條件:**
 ```bash
 cd javascript
 npm install
 ```
 
-**運行：**
+**執行:**
 ```bash
 node foundry-local-tool-calling.mjs
 ```
 
-**預期輸出：**
+**預期輸出:**
 ```
 Starting Foundry Local service...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-<strong>程式碼解說</strong>（`javascript/foundry-local-tool-calling.mjs`）：
+<strong>程式碼講解</strong> (`javascript/foundry-local-tool-calling.mjs`):
 
-此範例使用 Foundry Local SDK 的原生 `ChatClient`，而非 OpenAI SDK，展示了 `createChatClient()` 方法的方便性：
+Foundry Local SDK 會載入模型並啟動本機服務。範例會將 `model.id` 作為 `modelId` 傳遞給輔助函式，由該函式使用 OpenAI SDK 傳送訊息和工具定義：
 
 ```javascript
-// 從模型物件直接獲取 ChatClient
-const chatClient = model.createChatClient();
-
-// 使用工具發送 — ChatClient 處理與 OpenAI 相容的格式
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// 檢查工具呼叫
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // 執行工具並將結果發送回去
-    ...
-}
 ```
+
+範例其餘部分會檢查 `assistantMessage.tool_calls`、執行每個被要求的本機函式，並將結果傳回模型。輸出會因模型和執行次數而異；請根據工具結果核實最終答案。
 
 </details>
 
 <details>
 <summary><strong>🟦 C# (.NET)</strong></summary>
 
-**先決條件：**
+**先決條件:**
 ```bash
 cd csharp
 dotnet restore
 ```
 
-**運行：**
+**執行:**
 ```bash
 dotnet run toolcall
 ```
 
-**預期輸出：**
+**預期輸出:**
 ```
 Starting Foundry Local service...
 Loading model: qwen2.5-0.5b...
@@ -279,14 +271,15 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18\u00B0C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-<strong>程式碼解說</strong>（`csharp/ToolCalling.cs`）：
+<strong>程式碼講解</strong> (`csharp/ToolCalling.cs`):
 
-C# 使用 `ChatTool.CreateFunctionTool` 輔助工具來定義工具：
+C# 使用 `ChatTool.CreateFunctionTool` 輔助函式來定義工具：
 
 ```csharp
 ChatTool getWeatherTool = ChatTool.CreateFunctionTool(
@@ -317,11 +310,11 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 
 ---
 
-### 練習4 — 工具調用對話流程
+### 練習 4 — 工具呼叫對話流程
 
-理解訊息結構至關重要。以下展示各階段的完整 `messages` 陣列：
+了解訊息結構至關重要。以下是完整流程，展示各階段的 `messages` 陣列：
 
-**階段1 — 初始請求：**
+**階段 1 — 初始要求:**
 ```json
 [
   {"role": "system", "content": "You are a helpful assistant. Use the provided tools."},
@@ -329,7 +322,7 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 ]
 ```
 
-**階段2 — 模型以 tool_calls 回應（非內容）：**
+**階段 2 — 模型以 tool_calls 回覆 tool_calls (而非內容):**
 ```json
 {
   "role": "assistant",
@@ -346,7 +339,7 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 }
 ```
 
-**階段3 — 你新增助理訊息及工具結果：**
+**階段 3 — 加入助理訊息及工具結果:**
 ```json
 [
   {"role": "system", "content": "..."},
@@ -360,18 +353,18 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 ]
 ```
 
-**階段4 — 模型使用工具結果產生最終答案。**
+**階段 4 — 模型使用工具結果產生最終答案.**
 
-> **重要：** 工具訊息中的 `tool_call_id` 必須與工具調用中的 `id` 相符。這是模型將結果與請求關聯的方式。
+> **重要:** 工具訊息中的 `tool_call_id` 必須與工具呼叫中的 `id` 相符。模型正是藉此將結果與要求配對。
 
 ---
 
-### 練習5 — 多重工具調用
+### 練習 5 — 多個工具呼叫
 
-模型可在單次回應中請求多個工具調用。試著更改用戶訊息以觸發多次調用：
+模型可以在單一回覆中要求多個工具呼叫。試著修改使用者訊息以觸發多個呼叫：
 
 ```python
-# 在 Python — 更改用戶訊息:
+# In Python — change the user message:
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Use the provided tools to answer questions."},
     {"role": "user", "content": "What is the weather and population of London?"},
@@ -379,24 +372,24 @@ messages = [
 ```
 
 ```javascript
-// 在 JavaScript — 更改用戶訊息：
+// In JavaScript — change the user message:
 const messages = [
   { role: "system", content: "You are a helpful assistant. Use the provided tools to answer questions." },
   { role: "user", content: "What is the weather and population of London?" },
 ];
 ```
 
-模型應回傳兩個 `tool_calls`——一個是 `get_weather`，另一個是 `get_population`。你的程式碼已涵蓋這種情況，因為它會迴圈處理所有工具調用。
+模型可能會傳回兩個 `tool_calls` ——一個用於 `get_weather` ，另一個用於 `get_population`。範例會透過迴圈處理多個呼叫，但模型可能選擇較少的呼叫，或直接回答。
 
-> **試試看：** 修改用戶訊息再運行範例。模型會同時調用兩個工具嗎？
+> **試試看:** 修改使用者訊息並再次執行範例。模型會呼叫兩個工具嗎？
 
 ---
 
-### 練習6 — 添加你自己的工具
+### 練習 6 — 加入自己的工具
 
-擴充其中一個範例，新增工具。例如，添加 `get_time` 工具：
+在其中一個範例中加入新工具。例如，加入一個 `get_time` 工具：
 
-1. 定義工具架構：
+1. 定義工具結構描述：
 ```json
 {
   "type": "function",
@@ -417,67 +410,46 @@ const messages = [
 }
 ```
 
-2. 新增執行邏輯：
+2. 加入執行邏輯：
 ```python
 # Python
 def execute_tool(name, arguments):
     if name == "get_time":
         city = arguments.get("city", "Unknown")
-        # 喺一個真實應用程式入面，使用時區函式庫
+        # In a real app, use a timezone library
         return json.dumps({"city": city, "time": "14:30 GMT"})
-    # ... 現有嘅工具 ...
+    # ... existing tools ...
 ```
 
-3. 將工具加入 `tools` 陣列，並測試："東京現在幾點？"
+3. 將工具加入 `tools` 陣列，並使用以下問題測試：「東京現在幾點？」
 
-> **挑戰：** 添加一個計算工具，如 `convert_temperature`，可執行攝氏與華氏間轉換。用語句測試："將100°F轉為攝氏是多少？"
+> **挑戰:** 加入一個可進行計算的工具，例如 `convert_temperature` 用來進行攝氏與華氏換算的工具。使用以下問題測試：「將 100°F 轉換為攝氏度。」
 
 ---
 
-### 練習7 — 使用 SDK 的 ChatClient 進行工具調用（JavaScript）
+### 練習 7 — 比較本機工具呼叫用戶端
 
-JavaScript 範例已用 SDK 原生的 `ChatClient`，而非 OpenAI SDK。這為方便起見，無需自行建立 OpenAI 客戶端：
+Python 和 JavaScript 範例會透過 Foundry Local 的本機 REST 端點使用 OpenAI SDK。Foundry Local SDK 亦提供原生工作階段 API，無需 HTTP 用戶端。
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// ChatClient 是直接從模型對象創建的
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// completeChat 接受工具作為第二個參數
-const response = await chatClient.completeChat(messages, tools);
-```
-
-與 Python 範例明確使用 OpenAI SDK 相比：
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-兩種方式都有效。`ChatClient` 更方便；OpenAI SDK 提供完整參數選項。
-
-> **試試看：** 將 JavaScript 範例改用 OpenAI SDK 替代 `ChatClient`。你須加入 `import OpenAI from "openai"` 並用 `manager.urls[0]` 建立客戶端。
+比較範例中的要求與工具結果迴圈，以及 JavaScript 範例 [使用 Foundry Local 進行工具呼叫](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local)。在兩種方式中，你的應用程式都會處理被要求執行的函式，並將結果傳回模型。
 
 ---
 
-### 練習8 — 理解 tool_choice
+### 練習 8 — 了解 tool_choice
 
-`tool_choice` 參數控制模型是否<em>必須</em>使用工具或可自由選擇：
+此 `tool_choice` 參數用來指定模型應如何使用工具：
 
 | 值 | 行為 |
 |-------|-----------|
-| `"auto"` | 模型決定是否調用工具（預設） |
-| `"none"` | 模型不會調用任何工具，即使提供了 |
-| `"required"` | 模型必須至少調用一個工具 |
-| `{"type": "function", "function": {"name": "get_weather"}}` | 模型必須調用指定工具 |
+| `"auto"` | 由模型決定是否呼叫工具 (預設) |
+| `"none"` | 即使提供了工具，模型也不會呼叫任何工具 |
+| `"required"` | 至少要求一次工具呼叫 (盡力而為) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | 要求呼叫指定工具 (盡力而為) |
 
-嘗試在 Python 範例中使用各種選項：
+在 Python 範例中試用各個選項：
 
 ```python
-# 強制模型調用 get_weather
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -486,35 +458,42 @@ response = client.chat.completions.create(
 )
 ```
 
-> **注意：** 並非所有模型均支持每種 `tool_choice` 選項。若模型不支持 `"required"`，可能會忽略設定並採用 `"auto"` 行為。
+> **注意:** 支援情況因模型而異。 `"required"` 及指定函式選項均屬盡力而為，因此在處理回覆前，務必檢查其中是否包含工具呼叫。
 
 ---
 
-## 常見陷阱
+## 常見問題
 
 | 問題 | 解決方法 |
 |---------|----------|
-| 模型從不調用工具 | 確保使用具工具調用能力的模型（如 qwen2.5-0.5b）。查看上述表格。 |
-| `tool_call_id` 不匹配 | 始終使用工具調用回應中的 `id`，避免硬編碼 |
-| 模型在 `arguments` 中返回格式錯誤的 JSON | 較小模型偶爾輸出無效 JSON。在使用 `JSON.parse()` 時實施 try/catch |
-| 模型調用不存在的工具 | 在你的 `execute_tool` 函式中加入預設處理器 |
-| 工具調用無限循環 | 設定最大回合數（例如5）以防止失控迴圈 |
+| 模型從未呼叫工具 | 檢查模型是否具備工具呼叫功能，並嘗試使用需要其中一個已定義工具的提示。 |
+| `tool_call_id` 不相符 | 務必使用工具呼叫回覆中的 `id` ，不要使用硬編碼值 |
+| 模型在 `arguments` | 中傳回格式錯誤的 JSON `JSON.parse()` 小型模型偶爾會產生無效 JSON。請使用 try/catch |
+| 模型呼叫不存在的工具 | 在你的 `execute_tool` 函式中加入預設處理程序 |
+| 工具呼叫無限循環 | 設定最多執行輪數 (例如 5) 以防止陷入無限循環 |
 
 ---
 
-## 重要摘要
+## 重點摘要
 
-1. <strong>工具調用</strong>讓模型請求函數執行，而非猜答案
-2. 模型<strong>不執行代碼</strong>；由應用程式決定執行內容
-3. 工具使用遵循 OpenAI 函數調用格式的<strong>JSON Schema</strong>物件定義
-4. 對話遵循<strong>多回合模式</strong>：用戶 → 助理（tool_calls）→ 工具（結果）→ 助理（最終答案）
-5. 請始終使用<strong>支持工具調用的模型</strong>（Qwen 2.5、Phi-4-mini）
-6. SDK 的 `createChatClient()` 提供無需建立 OpenAI 客戶端即可方便調用工具的方式
-
----
-
-繼續閱讀 [第12部分：為 Zava 創意寫手打造 Web UI](part12-zava-ui.md)，為多代理管線增加瀏覽器前端，即時串流展示。
+1. <strong>工具呼叫</strong> 讓模型要求執行函式，而非猜測答案
+2. 模型 <strong>永遠不會執行程式碼</strong>; 由你的應用程式決定執行甚麼
+3. 工具會定義為 **JSON Schema** 物件，並遵循 OpenAI 函式呼叫格式
+4. 對話採用 <strong>多輪模式</strong>: 使用者，然後助理 (tool_calls)，接着是工具 (結果)，再由助理提供 (最終答案)
+5. 務必確認你選擇的 <strong>模型及變體支援工具呼叫</strong>.
+6. 使用 OpenAI 相容的本機端點或 SDK 的原生工作階段 API 傳送工具呼叫要求
 
 ---
 
-[← 第10部分：自訂模型](part10-custom-models.md) | [第12部分：Zava Writer UI →](part12-zava-ui.md)
+繼續前往 [第 12 部分：為 Zava Creative Writer 建立網頁介面](part12-zava-ui.md) 為多代理流程加入支援即時串流的瀏覽器前端。
+
+---
+
+[← 第 10 部分：自訂模型](part10-custom-models.md) | [第 12 部分：Zava Writer 介面 →](part12-zava-ui.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**免責聲明**：
+本文件使用 AI 翻譯服務 [Co-op Translator](https://github.com/Azure/co-op-translator) 進行翻譯。雖然我們力求準確，但請注意，自動翻譯可能包含錯誤或不準確之處。原始文件的母語版本應被視為權威來源。對於重要資訊，建議尋求專業人工翻譯。我們不對因使用本翻譯而引起的任何誤解或曲解承擔責任。
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

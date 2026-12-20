@@ -2,22 +2,22 @@
   <img src="https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg" alt="Foundry Local" width="280" />
 </p>
 
-# Hội Thảo Foundry Local - Xây Dựng Ứng Dụng AI Trên Thiết Bị
+# Hội thảo Foundry Local - Xây dựng ứng dụng AI trên thiết bị
 
-Một hội thảo thực hành về chạy các mô hình ngôn ngữ trên máy của bạn và xây dựng các ứng dụng thông minh với [Foundry Local](https://foundrylocal.ai) và [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
+Hội thảo thực hành về cách chạy mô hình ngôn ngữ trên máy tính của bạn và xây dựng ứng dụng thông minh với [Foundry Local](https://foundrylocal.ai) và [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
 
-> **Foundry Local là gì?** Foundry Local là một runtime nhẹ cho phép bạn tải xuống, quản lý và phục vụ các mô hình ngôn ngữ hoàn toàn trên phần cứng của bạn. Nó cung cấp một **API tương thích với OpenAI** để bất kỳ công cụ hoặc SDK nào hỗ trợ OpenAI đều có thể kết nối - không cần tài khoản đám mây.
+> **Foundry Local là gì?** Foundry Local là một môi trường chạy gọn nhẹ cho phép bạn tải xuống, quản lý và cung cấp mô hình ngôn ngữ hoàn toàn trên phần cứng của mình. Công cụ này cung cấp một **API tương thích với OpenAI** để mọi công cụ hoặc SDK hỗ trợ OpenAI đều có thể kết nối — không cần tài khoản đám mây.
 
-### 🌐 Hỗ Trợ Đa Ngôn Ngữ
+### 🌐 Hỗ trợ nhiều ngôn ngữ
 
-#### Hỗ trợ qua GitHub Action (Tự động & Luôn Cập Nhật)
+#### Được hỗ trợ thông qua GitHub Action (Tự động và luôn được cập nhật)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Tiếng Ả Rập](../ar/README.md) | [Tiếng Bengal](../bn/README.md) | [Tiếng Bulgaria](../bg/README.md) | [Tiếng Miến Điện (Myanmar)](../my/README.md) | [Tiếng Trung (Giản Thể)](../zh-CN/README.md) | [Tiếng Trung (Phồn Thể, Hong Kong)](../zh-HK/README.md) | [Tiếng Trung (Phồn Thể, Macau)](../zh-MO/README.md) | [Tiếng Trung (Phồn Thể, Đài Loan)](../zh-TW/README.md) | [Tiếng Croatia](../hr/README.md) | [Tiếng Séc](../cs/README.md) | [Tiếng Đan Mạch](../da/README.md) | [Tiếng Hà Lan](../nl/README.md) | [Tiếng Estonia](../et/README.md) | [Tiếng Phần Lan](../fi/README.md) | [Tiếng Pháp](../fr/README.md) | [Tiếng Đức](../de/README.md) | [Tiếng Hy Lạp](../el/README.md) | [Tiếng Do Thái](../he/README.md) | [Tiếng Hindi](../hi/README.md) | [Tiếng Hungary](../hu/README.md) | [Tiếng Indonesia](../id/README.md) | [Tiếng Ý](../it/README.md) | [Tiếng Nhật](../ja/README.md) | [Tiếng Kannada](../kn/README.md) | [Tiếng Khmer](../km/README.md) | [Tiếng Hàn](../ko/README.md) | [Tiếng Lithuania](../lt/README.md) | [Tiếng Mã Lai](../ms/README.md) | [Tiếng Malayalam](../ml/README.md) | [Tiếng Marathi](../mr/README.md) | [Tiếng Nepal](../ne/README.md) | [Pidgin Nigeria](../pcm/README.md) | [Tiếng Na Uy](../no/README.md) | [Tiếng Ba Tư (Farsi)](../fa/README.md) | [Tiếng Ba Lan](../pl/README.md) | [Tiếng Bồ Đào Nha (Brazil)](../pt-BR/README.md) | [Tiếng Bồ Đào Nha (Bồ Đào Nha)](../pt-PT/README.md) | [Tiếng Punjabi (Gurmukhi)](../pa/README.md) | [Tiếng Romania](../ro/README.md) | [Tiếng Nga](../ru/README.md) | [Tiếng Serbia (Chữ Cyrillic)](../sr/README.md) | [Tiếng Slovakia](../sk/README.md) | [Tiếng Slovenia](../sl/README.md) | [Tiếng Tây Ban Nha](../es/README.md) | [Tiếng Swahili](../sw/README.md) | [Tiếng Thụy Điển](../sv/README.md) | [Tiếng Tagalog (Philippines)](../tl/README.md) | [Tiếng Tamil](../ta/README.md) | [Tiếng Telugu](../te/README.md) | [Tiếng Thái](../th/README.md) | [Tiếng Thổ Nhĩ Kỳ](../tr/README.md) | [Tiếng Ukraina](../uk/README.md) | [Tiếng Urdu](../ur/README.md) | [Tiếng Việt](./README.md)
+[Tiếng Ả Rập](../ar/README.md) | [Tiếng Bengal](../bn/README.md) | [Tiếng Bulgaria](../bg/README.md) | [Tiếng Miến Điện (Myanmar)](../my/README.md) | [Tiếng Trung (Giản thể)](../zh-CN/README.md) | [Tiếng Trung (Phồn thể, Hồng Kông)](../zh-HK/README.md) | [Tiếng Trung (Phồn thể, Ma Cao)](../zh-MO/README.md) | [Tiếng Trung (Phồn thể, Đài Loan)](../zh-TW/README.md) | [Tiếng Croatia](../hr/README.md) | [Tiếng Séc](../cs/README.md) | [Tiếng Đan Mạch](../da/README.md) | [Tiếng Hà Lan](../nl/README.md) | [Tiếng Estonia](../et/README.md) | [Tiếng Phần Lan](../fi/README.md) | [Tiếng Pháp](../fr/README.md) | [Tiếng Đức](../de/README.md) | [Tiếng Hy Lạp](../el/README.md) | [Tiếng Do Thái](../he/README.md) | [Tiếng Hindi](../hi/README.md) | [Tiếng Hungary](../hu/README.md) | [Tiếng Indonesia](../id/README.md) | [Tiếng Ý](../it/README.md) | [Tiếng Nhật](../ja/README.md) | [Tiếng Kannada](../kn/README.md) | [Tiếng Khmer](../km/README.md) | [Tiếng Hàn](../ko/README.md) | [Tiếng Litva](../lt/README.md) | [Tiếng Mã Lai](../ms/README.md) | [Tiếng Malayalam](../ml/README.md) | [Tiếng Marathi](../mr/README.md) | [Tiếng Nepal](../ne/README.md) | [Tiếng Pidgin Nigeria](../pcm/README.md) | [Tiếng Na Uy](../no/README.md) | [Tiếng Ba Tư (Farsi)](../fa/README.md) | [Tiếng Ba Lan](../pl/README.md) | [Tiếng Bồ Đào Nha (Brazil)](../pt-BR/README.md) | [Tiếng Bồ Đào Nha (Bồ Đào Nha)](../pt-PT/README.md) | [Tiếng Punjab (Chữ Gurmukhi)](../pa/README.md) | [Tiếng Romania](../ro/README.md) | [Tiếng Nga](../ru/README.md) | [Tiếng Serbia (Chữ Kirin)](../sr/README.md) | [Tiếng Slovak](../sk/README.md) | [Tiếng Slovenia](../sl/README.md) | [Tiếng Tây Ban Nha](../es/README.md) | [Tiếng Swahili](../sw/README.md) | [Tiếng Thụy Điển](../sv/README.md) | [Tiếng Tagalog (Tiếng Filipino)](../tl/README.md) | [Tiếng Tamil](../ta/README.md) | [Tiếng Telugu](../te/README.md) | [Tiếng Thái](../th/README.md) | [Tiếng Thổ Nhĩ Kỳ](../tr/README.md) | [Tiếng Ukraina](../uk/README.md) | [Tiếng Urdu](../ur/README.md) | [Tiếng Việt](./README.md)
 
-> **Muốn Clone về máy?**
+> **Muốn sao chép về máy cục bộ??**
 >
-> Kho lưu trữ này bao gồm hơn 50 bản dịch ngôn ngữ, làm tăng đáng kể kích thước tải xuống. Để clone mà không có bản dịch, hãy dùng sparse checkout:
+> Kho lưu trữ này bao gồm bản dịch sang hơn 50 ngôn ngữ, làm tăng đáng kể dung lượng tải xuống. Để sao chép mà không tải bản dịch, hãy dùng sparse checkout:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -33,59 +33,59 @@ Một hội thảo thực hành về chạy các mô hình ngôn ngữ trên má
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Cách này cung cấp mọi thứ bạn cần để hoàn thành khoá học với tốc độ tải xuống nhanh hơn nhiều.
+> Cách này cung cấp mọi thứ bạn cần để hoàn thành khóa học với tốc độ tải xuống nhanh hơn nhiều.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ---
 
-## Mục Tiêu Học Tập
+## Mục tiêu học tập
 
-Kết thúc hội thảo, bạn sẽ có khả năng:
+Sau khi hoàn thành hội thảo này, bạn sẽ có thể:
 
-| # | Mục Tiêu |
+| # | Mục tiêu |
 |---|-----------|
-| 1 | Cài đặt Foundry Local và quản lý mô hình với CLI |
-| 2 | Thành thạo API Foundry Local SDK để quản lý mô hình lập trình |
-| 3 | Kết nối tới máy chủ suy luận cục bộ bằng SDK Python, JavaScript, và C# |
-| 4 | Xây dựng pipeline Retrieval-Augmented Generation (RAG) lấy câu trả lời dựa trên dữ liệu của riêng bạn |
-| 5 | Tạo các tác nhân AI với hướng dẫn và nhân cách cố định |
-| 6 | Điều phối các workflow đa tác nhân với vòng phản hồi |
-| 7 | Khám phá ứng dụng capstone sản xuất - Zava Creative Writer |
-| 8 | Xây dựng framework đánh giá với bộ dữ liệu vàng và chấm điểm LLM-as-judge |
-| 9 | Ghi âm chuyển đổi giọng nói sang chữ viết với Whisper - trên thiết bị dùng Foundry Local SDK |
-| 10 | Biên dịch và chạy các mô hình tùy chỉnh hoặc Hugging Face với ONNX Runtime GenAI và Foundry Local |
-| 11 | Cho phép các mô hình cục bộ gọi hàm bên ngoài với mẫu tool-calling |
-| 12 | Xây dựng giao diện trình duyệt cho Zava Creative Writer với truyền dữ liệu thời gian thực |
+| 1 | Cài đặt Foundry Local và quản lý mô hình bằng CLI |
+| 2 | Nắm vững API SDK Foundry Local để quản lý mô hình theo cách lập trình |
+| 3 | Kết nối với máy chủ suy luận cục bộ bằng Python, JavaScript và C# SDK |
+| 4 | Xây dựng quy trình Tạo sinh tăng cường truy xuất (RAG) để tạo câu trả lời dựa trên dữ liệu của riêng bạn |
+| 5 | Tạo tác nhân AI với chỉ dẫn và tính cách nhất quán |
+| 6 | Điều phối quy trình làm việc đa tác nhân với các vòng phản hồi |
+| 7 | Khám phá ứng dụng tổng kết thực tế - Zava Creative Writer |
+| 8 | Xây dựng khung đánh giá với bộ dữ liệu chuẩn và chấm điểm bằng LLM làm giám khảo |
+| 9 | Chép lời âm thanh bằng Whisper - chuyển giọng nói thành văn bản ngay trên thiết bị bằng SDK Foundry Local |
+| 10 | Biên dịch và chạy mô hình tùy chỉnh hoặc mô hình Hugging Face bằng ONNX Runtime GenAI và Foundry Local |
+| 11 | Cho phép mô hình cục bộ gọi các hàm bên ngoài bằng mẫu gọi công cụ |
+| 12 | Xây dựng giao diện người dùng trên trình duyệt cho Zava Creative Writer với khả năng truyền dữ liệu theo thời gian thực |
 
 ---
 
-## Yêu Cầu Tiền Đề
+## Điều kiện tiên quyết
 
-| Yêu Cầu | Chi Tiết |
+| Yêu cầu | Chi tiết |
 |-------------|---------|
-| **Phần cứng** | Tối thiểu 8 GB RAM (khuyên dùng 16 GB); CPU hỗ trợ AVX2 hoặc GPU được hỗ trợ |
-| **Hệ điều hành** | Windows 10/11 (x64/ARM), Windows Server 2025, hoặc macOS 13 trở lên |
-| **CLI Foundry Local** | Cài đặt qua `winget install Microsoft.FoundryLocal` (Windows) hoặc `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Xem hướng dẫn [bắt đầu](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) để biết chi tiết. |
-| **Runtime ngôn ngữ** | **Python 3.9+** và/hoặc **.NET 9.0+** và/hoặc **Node.js 18+** |
-| **Git** | Để clone kho lưu trữ này |
+| **Phần cứng** | Yêu cầu thay đổi tùy theo mô hình và nhà cung cấp thực thi; hãy đảm bảo đủ bộ nhớ và dung lượng ổ đĩa cho biến thể đã chọn. |
+| **Hệ điều hành** | Windows, macOS trên máy dùng Apple silicon hoặc Linux được hỗ trợ. Xem [các nền tảng được hỗ trợ](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
+| **CLI Foundry Local** | Cài đặt qua `winget install Microsoft.FoundryLocal` (Windows) hoặc `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Xem [tài liệu tham khảo CLI](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) và [các bản phát hành](https://github.com/microsoft/Foundry-Local/releases) để biết chi tiết cài đặt. |
+| **Môi trường chạy ngôn ngữ** | **Python 3.11–3.14**, **.SDK .NET 10**, hoặc **Node.js 22+**, tùy theo lộ trình bạn chọn |
+| **Git** | Để sao chép kho lưu trữ này |
 
 ---
 
-## Bắt Đầu
+## Bắt đầu
 
 ```bash
-# 1. Sao chép kho lưu trữ
-git clone https://github.com/microsoft-foundry/foundry-local-lab.git
-cd foundry-local-lab
+# 1. Clone the repository
+git clone https://github.com/microsoft-foundry/Foundry-Local-Lab.git
+cd Foundry-Local-Lab
 
-# 2. Xác minh rằng Foundry Local đã được cài đặt
-foundry model list              # Liệt kê các mô hình có sẵn
-foundry model run phi-3.5-mini  # Bắt đầu một cuộc trò chuyện tương tác
+# 2. Verify Foundry Local is installed
+foundry model list              # List available models
+foundry run phi-3.5-mini        # Start an interactive chat
 
-# 3. Chọn ngôn ngữ bạn muốn (xem Phần 2 phòng thí nghiệm để thiết lập đầy đủ)
+# 3. Choose your language track (see Part 2 lab for full setup)
 ```
 
-| Ngôn ngữ | Khởi Đầu Nhanh |
+| Ngôn ngữ | Bắt đầu nhanh |
 |----------|-------------|
 | **Python** | `cd python && pip install -r requirements.txt && python foundry-local.py` |
 | **C#** | `cd csharp && dotnet run` |
@@ -93,41 +93,41 @@ foundry model run phi-3.5-mini  # Bắt đầu một cuộc trò chuyện tươn
 
 ---
 
-## Phần Hội Thảo
+## Các phần của workshop
 
-### Phần 1: Bắt Đầu với Foundry Local
+### Phần 1: Bắt đầu với Foundry Local
 
-**Hướng dẫn lab:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
+**Hướng dẫn thực hành:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
 
-- Foundry Local là gì và cách nó hoạt động
+- Foundry Local là gì và cách hoạt động
 - Cài đặt CLI trên Windows và macOS
-- Khám phá các mô hình - liệt kê, tải xuống, chạy
-- Hiểu về bí danh mô hình và cổng động
+- Khám phá mô hình - liệt kê, tải xuống, chạy
+- Tìm hiểu bí danh mô hình và cổng động
 
 ---
 
-### Phần 2: Tìm Hiểu Sâu về Foundry Local SDK
+### Phần 2: Tìm hiểu sâu về SDK Foundry Local
 
-**Hướng dẫn lab:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
+**Hướng dẫn thực hành:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
 
-- Tại sao sử dụng SDK thay vì CLI để phát triển ứng dụng
-- Tham khảo API SDK đầy đủ cho Python, JavaScript và C#
-- Quản lý dịch vụ, duyệt danh mục, vòng đời mô hình (tải xuống, tải vào, gỡ bỏ)
-- Mẫu khởi động nhanh: Python constructor bootstrap, JavaScript `init()`, C# `CreateAsync()`
-- Metadata `FoundryModelInfo`, bí danh và lựa chọn mô hình tối ưu phần cứng
+- Tại sao nên dùng SDK thay vì CLI khi phát triển ứng dụng
+- Các mẫu SDK hiện tại cho Python, JavaScript và C#
+- Quản lý dịch vụ, duyệt danh mục, vòng đời mô hình (tải xuống, tải, dỡ tải)
+- Các mẫu bắt đầu nhanh: Python `initialize()`, JavaScript `create()`, C# `CreateAsync()`
+- Siêu dữ liệu mô hình, bí danh và lựa chọn biến thể phụ thuộc vào phần cứng
 
 ---
 
 ### Phần 3: SDK và API
 
-**Hướng dẫn lab:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
+**Hướng dẫn thực hành:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
 
-- Kết nối tới Foundry Local từ Python, JavaScript và C#
-- Sử dụng Foundry Local SDK để quản lý dịch vụ lập trình
-- Truyền phát trò chuyện hoàn thành qua API tương thích OpenAI
-- Tham khảo phương thức SDK cho từng ngôn ngữ
+- Kết nối với Foundry Local từ Python, JavaScript và C#
+- Sử dụng SDK Foundry Local để quản lý dịch vụ theo cách lập trình
+- Truyền phát các lượt hoàn tất trò chuyện qua API tương thích OpenAI
+- Tài liệu tham khảo về phương thức SDK cho từng ngôn ngữ
 
-**Ví dụ code:**
+**Mẫu mã:**
 
 | Ngôn ngữ | Tệp | Mô tả |
 |----------|------|-------------|
@@ -137,17 +137,17 @@ foundry model run phi-3.5-mini  # Bắt đầu một cuộc trò chuyện tươn
 
 ---
 
-### Phần 4: Retrieval-Augmented Generation (RAG)
+### Phần 4: Tạo sinh tăng cường truy xuất (RAG)
 
-**Hướng dẫn lab:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
+**Hướng dẫn thực hành:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
 
 - RAG là gì và tại sao nó quan trọng
 - Xây dựng cơ sở tri thức trong bộ nhớ
-- Tìm kiếm chồng lặp từ khoá với chấm điểm
-- Soạn prompt hệ thống có căn cứ
-- Chạy pipeline RAG đầy đủ trên thiết bị
+- Truy xuất dựa trên mức độ trùng khớp từ khóa kèm tính điểm
+- Tạo lời nhắc hệ thống có căn cứ
+- Chạy quy trình RAG hoàn chỉnh trên thiết bị
 
-**Ví dụ code:**
+**Mẫu mã:**
 
 | Ngôn ngữ | Tệp |
 |----------|------|
@@ -157,16 +157,16 @@ foundry model run phi-3.5-mini  # Bắt đầu một cuộc trò chuyện tươn
 
 ---
 
-### Phần 5: Xây Dựng Các Tác Nhân AI
+### Phần 5: Xây dựng tác nhân AI
 
-**Hướng dẫn lab:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
+**Hướng dẫn thực hành:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
 
-- Tác nhân AI là gì (so với gọi LLM thô)
+- Tác nhân AI là gì (so với một lệnh gọi LLM thuần túy)
 - Mẫu `ChatAgent` và Microsoft Agent Framework
-- Hướng dẫn hệ thống, nhân cách, và hội thoại đa lượt
+- Chỉ dẫn hệ thống, vai trò và hội thoại nhiều lượt
 - Đầu ra có cấu trúc (JSON) từ các tác nhân
 
-**Ví dụ code:**
+**Mẫu mã:**
 
 | Ngôn ngữ | Tệp | Mô tả |
 |----------|------|-------------|
@@ -176,156 +176,157 @@ foundry model run phi-3.5-mini  # Bắt đầu một cuộc trò chuyện tươn
 
 ---
 
-### Phần 6: Workflow Đa Tác Nhân
+### Phần 6: Quy trình đa tác nhân
 
-**Hướng dẫn lab:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
+**Hướng dẫn thực hành:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
 
-- Pipeline đa tác nhân: Nhà nghiên cứu → Người viết → Biên tập viên
-- Điều phối tuần tự và vòng phản hồi
-- Cấu hình chung và bàn giao có cấu trúc
-- Thiết kế workflow đa tác nhân riêng của bạn
+- Quy trình đa tác nhân: Nhà nghiên cứu → Người viết → Biên tập viên
+- Điều phối tuần tự và vòng lặp phản hồi
+- Cấu hình dùng chung và bàn giao có cấu trúc
+- Thiết kế quy trình đa tác nhân của riêng bạn
 
-**Ví dụ code:**
+**Mẫu mã:**
 
 | Ngôn ngữ | Tệp | Mô tả |
 |----------|------|-------------|
-| Python | `python/foundry-local-multi-agent.py` | Pipeline ba tác nhân |
-| C# | `csharp/MultiAgent.cs` | Pipeline ba tác nhân |
-| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Pipeline ba tác nhân |
+| Python | `python/foundry-local-multi-agent.py` | Quy trình gồm ba tác nhân |
+| C# | `csharp/MultiAgent.cs` | Quy trình gồm ba tác nhân |
+| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Quy trình gồm ba tác nhân |
 
 ---
 
-### Phần 7: Zava Creative Writer - Ứng Dụng Capstone
+### Phần 7: Zava Creative Writer - Ứng dụng tổng kết
 
-**Hướng dẫn lab:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
+**Hướng dẫn thực hành:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
 
-- Ứng dụng đa tác nhân kiểu sản xuất với 4 tác nhân chuyên biệt
-- Pipeline tuần tự với vòng phản hồi do người đánh giá dẫn dắt
+- Ứng dụng đa tác nhân theo phong cách sản xuất với 4 tác nhân chuyên biệt
+- Quy trình tuần tự với vòng lặp phản hồi do bộ đánh giá điều khiển
 - Đầu ra truyền phát, tìm kiếm danh mục sản phẩm, bàn giao JSON có cấu trúc
-- Triển khai đầy đủ bằng Python (FastAPI), JavaScript (Node.js CLI), và C# (console .NET)
+- Triển khai đầy đủ bằng Python (FastAPI), JavaScript (CLI Node.js), và C# (ứng dụng bảng điều khiển .NET)
 
-**Ví dụ code:**
+**Mẫu mã:**
 
 | Ngôn ngữ | Thư mục | Mô tả |
 |----------|-----------|-------------|
 | Python | `zava-creative-writer-local/src/api/` | Dịch vụ web FastAPI với bộ điều phối |
 | JavaScript | `zava-creative-writer-local/src/javascript/` | Ứng dụng CLI Node.js |
-| C# | `zava-creative-writer-local/src/csharp/` | Ứng dụng console .NET 9 |
+| C# | `zava-creative-writer-local/src/csharp/` | Ứng dụng bảng điều khiển .NET 10 |
 
 ---
 
-### Phần 8: Phát Triển Dựa Trên Đánh Giá
+### Phần 8: Phát triển dựa trên đánh giá
 
-**Hướng dẫn lab:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
+**Hướng dẫn thực hành:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
 
-- Xây dựng framework đánh giá hệ thống cho các tác nhân AI với bộ dữ liệu vàng
-- Kiểm tra dựa trên luật (độ dài, phủ từ khoá, từ cấm) + chấm điểm LLM-as-judge
-- So sánh song song các biến thể prompt với bảng điểm tổng hợp
-- Mở rộng mẫu tác nhân Zava Editor từ Phần 7 thành bộ kiểm thử offline
-- Các track Python, JavaScript và C#
+- Xây dựng khuôn khổ đánh giá có hệ thống cho tác nhân AI bằng các bộ dữ liệu chuẩn
+- Các bước kiểm tra dựa trên quy tắc (độ dài, mức độ bao phủ từ khóa, thuật ngữ bị cấm) + chấm điểm bằng LLM làm giám khảo
+- So sánh song song các biến thể lời nhắc bằng bảng điểm tổng hợp
+- Mở rộng mẫu tác nhân Zava Editor từ Phần 7 thành bộ kiểm thử ngoại tuyến
+- Python, JavaScript và C# lộ trình
 
-**Ví dụ code:**
+**Mẫu mã:**
 
 | Ngôn ngữ | Tệp | Mô tả |
 |----------|------|-------------|
-| Python | `python/foundry-local-eval.py` | Framework đánh giá |
-| C# | `csharp/AgentEvaluation.cs` | Framework đánh giá |
-| JavaScript | `javascript/foundry-local-eval.mjs` | Framework đánh giá |
+| Python | `python/foundry-local-eval.py` | Khuôn khổ đánh giá |
+| C# | `csharp/AgentEvaluation.cs` | Khuôn khổ đánh giá |
+| JavaScript | `javascript/foundry-local-eval.mjs` | Khuôn khổ đánh giá |
 
 ---
 
-### Phần 9: Chuyển Đổi Giọng Nói Sang Văn Bản với Whisper
+### Phần 9: Phiên âm giọng nói với Whisper
 
-**Hướng dẫn lab:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
-- Chuyển giọng nói thành văn bản sử dụng OpenAI Whisper chạy cục bộ  
-- Xử lý âm thanh ưu tiên bảo mật - âm thanh không bao giờ rời khỏi thiết bị của bạn  
-- Các track Python, JavaScript và C# với `client.audio.transcriptions.create()` (Python/JS) và `AudioClient.TranscribeAudioAsync()` (C#)  
-- Bao gồm các file âm thanh mẫu chủ đề Zava để thực hành trực tiếp  
+**Hướng dẫn thực hành:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
 
-**Ví dụ mã nguồn:**  
+- Phiên âm giọng nói thành văn bản bằng OpenAI Whisper chạy cục bộ
+- Xử lý âm thanh ưu tiên quyền riêng tư - âm thanh không bao giờ rời khỏi thiết bị của bạn
+- Python, JavaScript và C# lộ trình; mẫu JavaScript sử dụng `AudioSession`
+- Bao gồm các tệp âm thanh mẫu theo chủ đề Zava để thực hành trực tiếp
 
-| Ngôn ngữ | File | Mô tả |  
-|----------|------|-------------|  
-| Python | `python/foundry-local-whisper.py` | Chuyển giọng nói bằng Whisper |  
-| C# | `csharp/WhisperTranscription.cs` | Chuyển giọng nói bằng Whisper |  
-| JavaScript | `javascript/foundry-local-whisper.mjs` | Chuyển giọng nói bằng Whisper |  
+**Mẫu mã:**
 
-> **Lưu ý:** Phòng lab này sử dụng **Foundry Local SDK** để lập trình tải xuống và nạp mô hình Whisper, sau đó gửi âm thanh tới điểm cuối tương thích OpenAI cục bộ để chuyển đổi thành văn bản. Mô hình Whisper (`whisper`) được liệt kê trong danh mục Foundry Local và chạy hoàn toàn trên thiết bị - không cần khóa API đám mây hoặc truy cập mạng.  
+| Ngôn ngữ | Tệp | Mô tả |
+|----------|------|-------------|
+| Python | `python/foundry-local-whisper.py` | Phiên âm giọng nói Whisper |
+| C# | `csharp/WhisperTranscription.cs` | Phiên âm giọng nói Whisper |
+| JavaScript | `javascript/foundry-local-whisper.mjs` | Phiên âm giọng nói Whisper |
 
----
-
-### Phần 10: Sử dụng Mô hình Tuỳ chỉnh hoặc Hugging Face  
-
-**Hướng dẫn lab:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)  
-
-- Biên dịch các mô hình Hugging Face sang định dạng ONNX tối ưu bằng trình xây dựng mô hình ONNX Runtime GenAI  
-- Biên dịch theo phần cứng cụ thể (CPU, NVIDIA GPU, DirectML, WebGPU) và lượng tử hoá (int4, fp16, bf16)  
-- Tạo file cấu hình mẫu chat cho Foundry Local  
-- Thêm mô hình đã biên dịch vào bộ nhớ đệm Foundry Local  
-- Chạy các mô hình tùy chỉnh qua CLI, REST API và OpenAI SDK  
-- Ví dụ tham khảo: biên dịch Qwen/Qwen3-0.6B đầu cuối  
+> **Lưu ý:** Các ví dụ sử dụng Foundry Local SDK để tải xuống và tải mô hình Whisper, sau đó phiên âm bằng các phiên âm thanh gốc hoặc máy khách. Hãy xem danh mục để biết các bí danh Whisper hiện có. Việc tải mô hình xuống cần có kết nối Internet; quá trình suy luận chạy cục bộ.
 
 ---
 
-### Phần 11: Gọi Công cụ với Mô hình Cục bộ  
+### Phần 10: Sử dụng mô hình tùy chỉnh hoặc mô hình Hugging Face
 
-**Hướng dẫn lab:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)  
+**Hướng dẫn thực hành:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
 
-- Cho phép mô hình cục bộ gọi các hàm bên ngoài (gọi công cụ/hàm)  
-- Định nghĩa schema công cụ theo định dạng gọi hàm OpenAI  
-- Xử lý luồng hội thoại gọi công cụ đa lượt  
-- Thực thi gọi công cụ cục bộ và trả kết quả cho mô hình  
-- Chọn mô hình phù hợp cho các kịch bản gọi công cụ (Qwen 2.5, Phi-4-mini)  
-- Sử dụng `ChatClient` có sẵn trong SDK để gọi công cụ (JavaScript)  
-
-**Ví dụ mã nguồn:**  
-
-| Ngôn ngữ | File | Mô tả |  
-|----------|------|-------------|  
-| Python | `python/foundry-local-tool-calling.py` | Gọi công cụ với công cụ thời tiết/dân số |  
-| C# | `csharp/ToolCalling.cs` | Gọi công cụ với .NET |  
-| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Gọi công cụ với ChatClient |  
+- Biên dịch mô hình Hugging Face sang định dạng ONNX được tối ưu hóa bằng trình tạo mô hình ONNX Runtime GenAI
+- Biên dịch theo phần cứng cụ thể (CPU, GPU NVIDIA, DirectML, WebGPU) và lượng tử hóa (int4, fp16, bf16)
+- Tạo tệp cấu hình mẫu chat cho Foundry Local
+- Thêm mô hình đã biên dịch vào bộ nhớ đệm Foundry Local
+- Chạy mô hình tùy chỉnh qua CLI, REST API và OpenAI SDK
+- Ví dụ tham khảo: biên dịch Qwen/Qwen3-0.6B từ đầu đến cuối
 
 ---
 
-### Phần 12: Xây dựng Giao diện Web cho Zava Creative Writer  
+### Phần 11: Gọi công cụ bằng mô hình cục bộ
 
-**Hướng dẫn lab:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)  
+**Hướng dẫn thực hành:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
 
-- Thêm front end chạy trên trình duyệt cho Zava Creative Writer  
-- Phục vụ UI dùng chung từ Python (FastAPI), JavaScript (Node.js HTTP), và C# (ASP.NET Core)  
-- Tiêu thụ streaming NDJSON trên trình duyệt với Fetch API và ReadableStream  
-- Biểu tượng trạng thái tác vụ và phát trực tiếp văn bản bài viết ở thời gian thực  
+- Cho phép mô hình cục bộ gọi các hàm bên ngoài (công cụ/gọi hàm)
+- Định nghĩa lược đồ công cụ theo định dạng gọi hàm của OpenAI
+- Xử lý luồng hội thoại gọi công cụ nhiều lượt
+- Thực thi lệnh gọi công cụ cục bộ và trả kết quả cho mô hình
+- Kiểm tra khả năng của mô hình trước khi sử dụng tính năng gọi công cụ
+- Sử dụng máy khách tương thích với OpenAI để gọi công cụ
 
-**Mã nguồn (UI dùng chung):**  
+**Mã mẫu:**
 
-| File | Mô tả |  
-|------|-------------|  
-| `zava-creative-writer-local/ui/index.html` | Bố cục trang |  
-| `zava-creative-writer-local/ui/style.css` | Định kiểu |  
-| `zava-creative-writer-local/ui/app.js` | Đọc stream và logic cập nhật DOM |  
-
-**Bổ sung backend:**  
-
-| Ngôn ngữ | File | Mô tả |  
-|----------|------|-------------|  
-| Python | `zava-creative-writer-local/src/api/main.py` | Cập nhật để phục vụ UI tĩnh |  
-| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Server HTTP mới bao bọc orchestrator |  
-| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Dự án API minimal ASP.NET Core mới |  
+| Ngôn ngữ | Tệp | Mô tả |
+|----------|------|-------------|
+| Python | `python/foundry-local-tool-calling.py` | Gọi công cụ thời tiết/công cụ dân số |
+| C# | `csharp/ToolCalling.cs` | Gọi công cụ bằng .NET |
+| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Gọi công cụ bằng máy khách OpenAI |
 
 ---
 
-### Phần 13: Hoàn tất Workshop  
+### Phần 12: Xây dựng giao diện web cho Zava Creative Writer
 
-**Hướng dẫn lab:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)  
+**Hướng dẫn thực hành:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
 
-- Tóm tắt tất cả những gì bạn đã xây dựng trong 12 phần  
-- Ý tưởng mở rộng ứng dụng  
-- Liên kết tới tài nguyên và tài liệu  
+- Thêm giao diện người dùng trên trình duyệt cho Zava Creative Writer
+- Phục vụ giao diện người dùng dùng chung từ Python (FastAPI), JavaScript (Node.js HTTP), và C# (ASP.NET Core)
+- Tiếp nhận NDJSON dạng luồng trong trình duyệt bằng Fetch API và ReadableStream
+- Huy hiệu trạng thái tác tử trực tiếp và nội dung bài viết được truyền theo thời gian thực
+
+**Mã (giao diện người dùng dùng chung):**
+
+| Tệp | Mô tả |
+|------|-------------|
+| `zava-creative-writer-local/ui/index.html` | Bố cục trang |
+| `zava-creative-writer-local/ui/style.css` | Tạo kiểu |
+| `zava-creative-writer-local/ui/app.js` | Logic đọc luồng và cập nhật DOM |
+
+**Bổ sung cho phần phụ trợ:**
+
+| Ngôn ngữ | Tệp | Mô tả |
+|----------|------|-------------|
+| Python | `zava-creative-writer-local/src/api/main.py` | Đã cập nhật để phục vụ giao diện người dùng tĩnh |
+| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Máy chủ HTTP mới bọc quanh bộ điều phối |
+| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Dự án API tối giản ASP.NET Core mới |
 
 ---
 
-## Cấu trúc dự án  
+### Phần 13: Hoàn thành hội thảo
+
+**Hướng dẫn thực hành:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
+
+- Tóm tắt mọi nội dung bạn đã xây dựng trong 12 phần
+- Các ý tưởng khác để mở rộng ứng dụng của bạn
+- Liên kết đến tài nguyên và tài liệu
+
+---
+
+## Cấu trúc dự án
 
 ```
 ├── python/                        # Python examples
@@ -373,10 +374,10 @@ foundry model run phi-3.5-mini  # Bắt đầu một cuộc trò chuyện tươn
 │       │   ├── server.mjs         # HTTP server with UI (Part 12)
 │       │   ├── foundryConfig.mjs
 │       │   └── package.json
-│       ├── csharp/                # .NET 9 console app
+│       ├── csharp/                # .NET 10 console app
 │       │   ├── Program.cs
 │       │   └── ZavaCreativeWriter.csproj
-│       └── csharp-web/            # .NET 9 web API (Part 12)
+│       └── csharp-web/            # .NET 10 web API (Part 12)
 │           ├── Program.cs
 │           └── ZavaCreativeWriterWeb.csproj
 ├── labs/                          # Step-by-step lab guides
@@ -402,35 +403,35 @@ foundry model run phi-3.5-mini  # Bắt đầu một cuộc trò chuyện tươn
 ├── LICENSE                        # MIT licence
 └── README.md
 ```
-  
----
-
-## Tài nguyên  
-
-| Tài nguyên | Liên kết |  
-|----------|------|  
-| Trang web Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |  
-| Danh mục mô hình | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |  
-| Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |  
-| Hướng dẫn bắt đầu | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |  
-| Tham khảo SDK Foundry Local | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |  
-| Microsoft Agent Framework | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |  
-| OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |  
-| ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |  
 
 ---
 
-## Giấy phép  
+## Tài nguyên
 
-Tài liệu workshop này được cung cấp cho mục đích giáo dục.  
+| Tài nguyên | Liên kết |
+|----------|------|
+| Trang web Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
+| Danh mục mô hình | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
+| Foundry Local trên GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
+| Hướng dẫn bắt đầu | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
+| Tài liệu tham khảo Foundry Local SDK | [Microsoft Learn - Tài liệu tham khảo SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) |
+| Microsoft Agent Framework | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
+| OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
+| ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
 
 ---
 
-**Chúc bạn xây dựng thành công! 🚀**
+## Giấy phép
+
+Dự án này được cấp phép theo [giấy phép MIT](../../LICENSE).
+
+---
+
+**Chúc bạn xây dựng vui vẻ!! 🚀**
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Từ chối trách nhiệm**:  
-Tài liệu này đã được dịch bằng dịch vụ dịch thuật AI [Co-op Translator](https://github.com/Azure/co-op-translator). Mặc dù chúng tôi cố gắng đảm bảo độ chính xác, xin lưu ý rằng bản dịch tự động có thể chứa lỗi hoặc không chính xác. Tài liệu gốc bằng ngôn ngữ bản địa vẫn được coi là nguồn đáng tin cậy. Đối với các thông tin quan trọng, khuyến nghị sử dụng dịch vụ dịch thuật chuyên nghiệp của con người. Chúng tôi không chịu trách nhiệm về bất kỳ sự hiểu nhầm hoặc diễn giải sai nào phát sinh từ việc sử dụng bản dịch này.
+**Tuyên bố miễn trừ trách nhiệm**:
+Tài liệu này đã được dịch bằng dịch vụ dịch thuật AI [Co-op Translator](https://github.com/Azure/co-op-translator). Mặc dù chúng tôi cố gắng đảm bảo độ chính xác, xin lưu ý rằng bản dịch tự động có thể chứa lỗi hoặc sai sót. Tài liệu gốc bằng ngôn ngữ gốc nên được coi là nguồn tin chính thức. Đối với thông tin quan trọng, nên sử dụng dịch vụ dịch thuật chuyên nghiệp bởi con người. Chúng tôi không chịu trách nhiệm về bất kỳ hiểu lầm hoặc giải thích sai nào phát sinh từ việc sử dụng bản dịch này.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

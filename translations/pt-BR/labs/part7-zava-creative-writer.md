@@ -1,56 +1,61 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Parte 7: Zava Creative Writer - Aplicação Capstone
+# Parte 7: Zava Creative Writer - Aplicativo final
 
-> **Objetivo:** Explore uma aplicação multi-agente em estilo de produção onde quatro agentes especializados colaboram para produzir artigos de qualidade para revista para Zava Retail DIY - rodando inteiramente no seu dispositivo com Foundry Local.
+> **Objetivo:** Explore um aplicativo multiagente no qual quatro agentes especializados colaboram para redigir artigos para a Zava Retail DIY usando um modelo local.
 
-Este é o **laboratório capstone** do workshop. Ele reúne tudo que você aprendeu - integração SDK (Parte 3), recuperação de dados locais (Parte 4), personas de agentes (Parte 5), e orquestração multi-agente (Parte 6) - em uma aplicação completa disponível em **Python**, **JavaScript**, e **C#**.
+Este é o **laboratório final** do workshop. Ele reúne tudo o que você aprendeu: integração com o SDK (Parte 3), recuperação de dados locais (Parte 4), personas de agentes (Parte 5)e orquestração multiagente (Parte 6) em um aplicativo completo disponível em **Python**, **JavaScript**, e **C#**.
 
 ---
 
-## O Que Você Vai Explorar
+## O que você vai explorar
 
-| Conceito | Onde no Zava Writer |
-|---------|----------------------|
-| Carregamento do modelo em 4 etapas | Módulo de configuração compartilhada inicia Foundry Local |
-| Recuperação estilo RAG | Agente de produto busca em catálogo local |
-| Especialização de agentes | 4 agentes com prompts de sistema distintos |
-| Saída em streaming | Writer entrega tokens em tempo real |
+| Conceito | Onde aparece no Zava Writer |
+|---------|----------------------------|
+| Preparação do modelo | A configuração compartilhada seleciona, baixa e carrega um modelo local |
+| Recuperação no estilo RAG | O agente de produtos pesquisa um catálogo local |
+| Especialização dos agentes | 4 agentes com prompts de sistema distintos |
+| Saída em streaming | O Writer gera tokens em tempo real |
 | Transferências estruturadas | Pesquisador → JSON, Editor → decisão em JSON |
-| Ciclos de feedback | Editor pode acionar reexecução (máximo 2 tentativas) |
+| Ciclos de feedback | O Editor pode solicitar até duas revisões |
 
 ---
 
 ## Arquitetura
 
-O Zava Creative Writer usa um **pipeline sequencial com feedback conduzido pelo avaliador**. As três implementações de linguagem seguem a mesma arquitetura:
+O Zava Creative Writer usa um **pipeline sequencial com feedback orientado por avaliador**. As implementações nas três linguagens seguem a mesma arquitetura:
 
-![Zava Creative Writer Architecture](../../../translated_images/pt-BR/part7-zava-architecture.6abd0d700b667bf6.webp)
+![Arquitetura do Zava Creative Writer](../../../translated_images/pt-BR/part7-zava-architecture.6abd0d700b667bf6.webp)
 
-### Os Quatro Agentes
+### Os quatro agentes
 
-| Agente | Entrada | Saída | Propósito |
-|-------|---------|-------|-----------|
-| **Pesquisador** | Tópico + feedback opcional | `{"web": [{url, name, description}, ...]}` | Coleta pesquisa de fundo via LLM |
-| **Busca de Produto** | String de contexto do produto | Lista de produtos correspondentes | Consultas geradas por LLM + busca por palavra-chave no catálogo local |
-| **Writer** | Pesquisa + produtos + tarefa + feedback | Texto do artigo em streaming (dividido em `---`) | Elabora um artigo estilo revista em tempo real |
-| **Editor** | Artigo + auto-feedback do escritor | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Revisa qualidade, aciona nova tentativa se necessário |
+| Agente | Entrada | Saída | Finalidade |
+|-------|-------|--------|---------|
+| **Pesquisador** | Tópico + feedback opcional | `{"web": [{url, name, description}, ...]}` | Reúne informações de contexto por meio de um LLM |
+| **Pesquisa de produtos** | String de contexto do produto | Lista de produtos correspondentes | Consultas geradas por LLM + pesquisa por palavras-chave no catálogo local |
+| **Writer** | Pesquisa + produtos + tarefa + feedback | Texto do artigo em streaming (dividido em `---`) | Redige um artigo com qualidade de revista em tempo real |
+| **Editor** | Artigo + autoavaliação do Writer | `{"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}` | Avalia a qualidade e inicia uma nova tentativa se necessário |
 
-### Fluxo do Pipeline
+### Fluxo do pipeline
 
-1. **Pesquisador** recebe o tópico e produz notas de pesquisa estruturadas (JSON)
-2. **Busca de Produto** consulta o catálogo local usando termos de busca gerados por LLM
-3. **Writer** combina pesquisa + produtos + tarefa em um artigo streaming, adicionando auto-feedback após um separador `---`
-4. **Editor** revisa o artigo e retorna um veredito JSON:
-   - `"accept"` → pipeline finaliza
-   - `"revise"` → feedback é enviado de volta ao Pesquisador e Writer (máximo 2 tentativas)
+1. **O Pesquisador** recebe o tópico e produz notas de pesquisa estruturadas (JSON)
+2. **A Pesquisa de produtos** consulta o catálogo local de produtos usando termos de pesquisa gerados por LLM
+3. **O Writer** combina pesquisa + produtos + tarefa em um artigo em streaming, acrescentando sua autoavaliação após um `---` separador
+4. **O Editor** avalia o artigo e retorna um parecer em JSON:
+   - `"accept"` → o pipeline é concluído
+   - `"revise"` → o feedback é enviado de volta ao Pesquisador e ao Writer (no máximo 2 novas tentativas)
+
+> **Importante:** O Pesquisador gera notas usando o modelo; ele não pesquisa na web nem verifica fontes. Confira todos os fatos e citações antes de usar um artigo. O parecer do Editor também é gerado pelo modelo e não garante qualidade.
+
+Se o Editor retornar um JSON inválido ou uma decisão não reconhecida, o pipeline informará um erro em vez de considerar o artigo aprovado.
 
 ---
 
 ## Pré-requisitos
 
-- Completar [Parte 6: Fluxos de Trabalho Multi-Agente](part6-multi-agent-workflows.md)
-- Foundry Local CLI instalado e modelo `phi-3.5-mini` baixado
+- Conclua a [Parte 6: Fluxos de trabalho multiagente](part6-multi-agent-workflows.md)
+- Um dispositivo compatível e espaço em disco suficiente para o `phi-3.5-mini` modelo, que os exemplos baixam se necessário
+- Python 3.11–3.14 para o serviço Python; Node.js 22 ou posterior para JavaScript; ou o SDK do .NET 10 para C##
 
 ---
 
@@ -58,24 +63,27 @@ O Zava Creative Writer usa um **pipeline sequencial com feedback conduzido pelo 
 
 ### Exercício 1 - Execute o Zava Creative Writer
 
-Escolha sua linguagem e execute a aplicação:
+Escolha sua linguagem e execute o aplicativo:
 
 <details>
 <summary><strong>🐍 Python - Serviço Web FastAPI</strong></summary>
 
-A versão Python roda como um **serviço web** com API REST, demonstrando como construir um backend de produção.
+A versão em Python é executada como um **serviço Web** local com uma API REST. É um exemplo de workshop, não um back-end reforçado para produção.
 
-**Configuração:**
+**Configuração (macOS/Linux):**
 ```bash
 cd zava-creative-writer-local/src/api
 python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
 source venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-pip install -r requirements.txt
+**Configuração (Windows PowerShell):**
+```powershell
+cd zava-creative-writer-local\src\api
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 **Executar:**
@@ -83,9 +91,9 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-**Testar:**
+**Teste em outro terminal (bash):**
 ```bash
-curl -X POST http://localhost:8000/api/article \
+curl --no-buffer -X POST http://localhost:8000/api/article \
   -H "Content-Type: application/json" \
   -d '{
     "research": "DIY home improvement trends",
@@ -94,14 +102,24 @@ curl -X POST http://localhost:8000/api/article \
   }'
 ```
 
-A resposta é transmitida como mensagens JSON separadas por nova linha, mostrando o progresso de cada agente.
+**Teste em outro terminal (PowerShell):**
+```powershell
+$body = @{
+    research = "DIY home improvement trends"
+    products = "power tools and paints"
+    assignment = "Write an article about weekend renovation projects for DIY enthusiasts"
+} | ConvertTo-Json
+Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/article -ContentType "application/json" -Body $body
+```
+
+O endpoint declara `text/event-stream` mas emite JSON delimitado por novas linhas em vez de Server-Sent Events. O PowerShell pode armazenar a resposta em buffer. As revisões do Editor e os registros da avaliação final aparecem cada um em sua própria linha JSON.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - CLI Node.js</strong></summary>
+<summary><strong>📦 JavaScript - CLI do Node.js</strong></summary>
 
-A versão JavaScript roda como uma **aplicação CLI**, imprimindo o progresso dos agentes e o artigo diretamente no console.
+A versão em JavaScript é executada como um **aplicativo de CLI**, que imprime diretamente no console o progresso dos agentes e o artigo.
 
 **Configuração:**
 ```bash
@@ -115,17 +133,17 @@ node main.mjs
 ```
 
 Você verá:
-1. Carregamento do modelo Foundry Local (com barra de progresso se estiver baixando)
-2. Cada agente executando em sequência com mensagens de status
-3. O artigo transmitido para o console em tempo real
-4. Decisão do editor sobre aceitar ou revisar
+1. O status do download e do carregamento do modelo do Foundry Local
+2. Cada agente executando em sequência, com mensagens de status
+3. O artigo sendo transmitido para o console em tempo real
+4. A decisão de aprovação ou/revisão do Editor
 
 </details>
 
 <details>
-<summary><strong>💜 C# - Aplicação Console .NET</strong></summary>
+<summary><strong>💜 C# - Aplicativo de console .NET</strong></summary>
 
-A versão C# roda como uma **aplicação console .NET** com o mesmo pipeline e saída em streaming.
+A versão em C# é executada como um aplicativo de console **.NET** com o mesmo pipeline e saída em streaming.
 
 **Configuração:**
 ```bash
@@ -138,81 +156,74 @@ dotnet restore
 dotnet run
 ```
 
-Mesmo padrão de saída da versão JavaScript - mensagens de status dos agentes, artigo em streaming, e veredito do editor.
+O mesmo padrão de saída da versão em JavaScript: mensagens de status dos agentes, artigo em streaming e parecer do Editor.
 
 </details>
 
 ---
 
-### Exercício 2 - Estude a Estrutura do Código
+### Exercício 2 - Estude a estrutura do código
 
-Cada implementação de linguagem tem os mesmos componentes lógicos. Compare as estruturas:
+A implementação de cada linguagem tem os mesmos componentes lógicos. Compare as estruturas:
 
 **Python** (`src/api/`):
-| Arquivo | Propósito |
-|---------|-----------|
-| `foundry_config.py` | Gerenciador Foundry Local, modelo e cliente compartilhados (inicialização em 4 etapas) |
-| `orchestrator.py` | Coordenação do pipeline com loop de feedback |
-| `main.py` | Endpoints FastAPI (`POST /api/article`) |
-| `agents/researcher/researcher.py` | Pesquisa via LLM com saída JSON |
-| `agents/product/product.py` | Geração de consultas LLM + busca por palavra-chave |
+| Arquivo | Finalidade |
+|------|---------|
+| `foundry_config.py` | Gerenciador compartilhado do Foundry Local, modelo e cliente |
+| `orchestrator.py` | Coordenação do pipeline com ciclo de feedback |
+| `main.py` | Endpoints do FastAPI (`POST /api/article`) |
+| `agents/researcher/researcher.py` | Pesquisa baseada em LLM com saída em JSON |
+| `agents/product/product.py` | Consultas geradas por LLM + pesquisa por palavras-chave |
 | `agents/writer/writer.py` | Geração de artigo em streaming |
-| `agents/editor/editor.py` | Decisão accept/revise baseada em JSON |
+| `agents/editor/editor.py` | Decisão de aprovação ou/revisão baseada em JSON |
 
 **JavaScript** (`src/javascript/`):
-| Arquivo | Propósito |
-|---------|-----------|
-| `foundryConfig.mjs` | Configuração Foundry Local compartilhada (inicialização em 4 etapas com barra de progresso) |
-| `main.mjs` | Orquestrador + ponto de entrada CLI |
-| `researcher.mjs` | Agente de pesquisa via LLM |
-| `product.mjs` | Geração de consultas LLM + busca por palavra-chave |
+| Arquivo | Finalidade |
+|------|---------|
+| `foundryConfig.mjs` | Configuração compartilhada do Foundry Local e status do download |
+| `main.mjs` | Orquestrador + ponto de entrada da CLI |
+| `researcher.mjs` | Agente de pesquisa baseado em LLM |
+| `product.mjs` | Geração de consultas por LLM + pesquisa por palavras-chave |
 | `writer.mjs` | Geração de artigo em streaming (gerador assíncrono) |
-| `editor.mjs` | Decisão accept/revise JSON |
+| `editor.mjs` | Aprovação em JSON/decisão de revisão |
 | `products.mjs` | Dados do catálogo de produtos |
 
 **C#** (`src/csharp/`):
-| Arquivo | Propósito |
-|---------|-----------|
-| `Program.cs` | Pipeline completo: carregamento de modelo, agentes, orquestrador, loop de feedback |
-| `ZavaCreativeWriter.csproj` | Projeto .NET 9 com Foundry Local + pacotes OpenAI |
+| Arquivo | Finalidade |
+|------|---------|
+| `Program.cs` | Pipeline completo: carregamento do modelo, agentes, orquestrador e ciclo de feedback |
+| `ZavaCreativeWriter.csproj` | Projeto do .NET 10 com pacotes do Foundry Local + OpenAI |
 
-> **Nota de design:** Python separa cada agente em seu próprio arquivo/diretório (bom para equipes grandes). JavaScript usa um módulo por agente (bom para projetos médios). C# mantém tudo em um único arquivo com funções locais (bom para exemplos auto-contidos). Em produção, escolha o padrão que combina com as convenções da sua equipe.
+> **Observação de design:** Python separa cada agente em seu próprio arquivo/diretório (bom para equipes maiores). JavaScript usa um módulo por agente (bom para projetos de médio porte). C# mantém tudo em um único arquivo com funções locais (bom para exemplos autocontidos). Em produção, escolha o padrão que se encaixa nas convenções da sua equipe.
 
 ---
 
-### Exercício 3 - Acompanhe a Configuração Compartilhada
+### Exercício 3 - Analise a configuração compartilhada
 
-Cada agente no pipeline compartilha um único cliente Foundry Local para o modelo. Estude como isso está configurado em cada linguagem:
+Todos os agentes do pipeline compartilham um único cliente de modelo do Foundry Local. Veja como isso é configurado em cada linguagem:
 
 <details>
 <summary><strong>🐍 Python - foundry_config.py</strong></summary>
 
 ```python
-from foundry_local import FoundryLocalManager
+import openai
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
 MODEL_ALIAS = "phi-3.5-mini"
-
-# Passo 1: Crie o gerenciador e inicie o serviço Foundry Local
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Passo 2: Verifique se o modelo já está baixado
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(MODEL_ALIAS)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if not is_cached:
-    manager.download_model(MODEL_ALIAS)
-
-# Passo 3: Carregue o modelo na memória
-manager.load_model(MODEL_ALIAS)
-model_id = manager.get_model_info(MODEL_ALIAS).id
-
-# Cliente OpenAI compartilhado
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
+FoundryLocalManager.initialize(Configuration(app_name="zava-creative-writer"))
+manager = FoundryLocalManager.instance
+model = manager.catalog.get_model(MODEL_ALIAS)
+if model is None:
+    raise RuntimeError(f"Model not found in catalog: {MODEL_ALIAS}")
+if not model.is_cached:
+    model.download()
+model.load()
+manager.start_web_service()
+model_id = model.id
+client = openai.OpenAI(base_url=f"{manager.urls[0]}/v1", api_key="not-required")
 ```
 
-Todos os agentes importam `from foundry_config import client, model_id`.
+Este trecho mostra como o alias se transforma em um modelo carregado e em um cliente HTTP local. Todos os agentes importam `client` e `model_id`; o arquivo completo também trata falhas de configuração e fecha o cliente, o serviço, o modelo e o gerenciador durante o encerramento.
 
 </details>
 
@@ -223,11 +234,11 @@ Todos os agentes importam `from foundry_config import client, model_id`.
 import { FoundryLocalManager } from "foundry-local-sdk";
 import { OpenAI } from "openai";
 
-FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const MODEL_ALIAS = "phi-3.5-mini";
+const manager = FoundryLocalManager.create({ appName: "ZavaCreativeWriter" });
+manager.startWebService();
 
-// Verificar cache → baixar → carregar (novo padrão SDK)
+// Check cache → download → load (new SDK pattern)
 const catalog = manager.catalog;
 const model = await catalog.getModel(MODEL_ALIAS);
 if (!model.isCached) {
@@ -241,12 +252,12 @@ const modelId = model.id;
 export { client, modelId };
 ```
 
-Todos os agentes importam `{ client, modelId } from "./foundryConfig.mjs"`.
+Este trecho inicia o serviço e prepara um modelo antes de construir o cliente. Todos os agentes importam `{ client, modelId } from "./foundryConfig.mjs"`.
 
 </details>
 
 <details>
-<summary><strong>💜 C# - topo do Program.cs</strong></summary>
+<summary><strong>💜 C# - início de Program.cs</strong></summary>
 
 ```csharp
 await FoundryLocalManager.CreateAsync(
@@ -256,6 +267,7 @@ await FoundryLocalManager.CreateAsync(
         Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
     }, NullLogger.Instance, default);
 var manager = FoundryLocalManager.Instance;
+// The full sample discovers and, if needed, registers execution providers here.
 await manager.StartWebServiceAsync(default);
 
 var catalog = await manager.GetCatalogAsync(default);
@@ -272,19 +284,19 @@ var chatClient = new OpenAIClient(key, new OpenAIClientOptions
 }).GetChatClient(catalogModel.Id);
 ```
 
-O `chatClient` é então passado para todas as funções dos agentes no mesmo arquivo.
+As funções dos agentes usam o `chatClient` compartilhado no mesmo arquivo. O exemplo completo também descobre provedores de execução, que são componentes de tempo de execução capazes de habilitar a aceleração de hardware.
 
 </details>
 
-> **Padrão chave:** O padrão de carregamento do modelo (iniciar serviço → checar cache → baixar → carregar) garante que o usuário veja progresso claro e o modelo seja baixado apenas uma vez. Esta é uma boa prática para qualquer aplicação Foundry Local.
+> **Padrão principal:** Selecione um modelo, baixe-o se necessário e carregue-o antes de enviar solicitações. O exemplo em Python inicia o serviço Web após o carregamento; os exemplos em JavaScript e C# iniciam seus serviços primeiro. Cada um usa a URL do serviço atribuída dinamicamente.
 
 ---
 
-### Exercício 4 - Entenda o Loop de Feedback
+### Exercício 4 - Entenda o ciclo de feedback
 
-O ciclo de feedback é o que torna este pipeline "inteligente" - o Editor pode enviar o trabalho de volta para revisão. Acompanhe a lógica:
+O ciclo de feedback é o que torna esse pipeline "inteligente": o Editor pode devolver o trabalho para revisão. Acompanhe a lógica:
 
-```
+```text
 Orchestrator:
   1. researcher.research(topic, "No Feedback")    ← first pass
   2. product.findProducts(productContext)
@@ -299,85 +311,84 @@ Orchestrator:
     9. retryCount++
 ```
 
-**Perguntas para refletir:**
-- Por que o limite de tentativas é 2? O que acontece se aumentar?
-- Por que o pesquisador recebe `researchFeedback` e o writer recebe `editorFeedback`?
-- O que ocorreria se o editor sempre solicitasse "revise"?
+**Perguntas para considerar:**
+- Por que o limite de novas tentativas é 2? O que acontece se você aumentá-lo?
+- Por que o Pesquisador recebe `researchFeedback` mas o Writer recebe `editorFeedback`?
+- O que aconteceria se o Editor sempre dissesse "revisar"?
 
 ---
 
-### Exercício 5 - Modifique um Agente
+### Exercício 5 - Modifique um agente
 
-Tente alterar o comportamento de um agente e observe como isso afeta o pipeline:
+Experimente alterar o comportamento de um agente e observe como isso afeta o pipeline:
 
-| Modificação | O que mudar |
-|-------------|-------------|
-| **Editor mais rigoroso** | Altere o prompt de sistema do editor para sempre solicitar pelo menos uma revisão |
-| **Artigos mais longos** | Altere o prompt do writer de "800-1000 palavras" para "1500-2000 palavras" |
+| Modificação | O que alterar |
+|-------------|----------------|
+| **Editor mais rigoroso** | Altere o prompt de sistema do Editor para que ele sempre solicite pelo menos uma revisão |
+| **Artigos mais longos** | Altere o prompt do Writer de "800-1000 palavras" para "1500-2000 palavras" |
 | **Produtos diferentes** | Adicione ou modifique produtos no catálogo de produtos |
-| **Novo tema de pesquisa** | Altere o `researchContext` padrão para um assunto diferente |
-| **Pesquisador só JSON** | Faça o pesquisador retornar 10 itens em vez de 3-5 |
+| **Novo tópico de pesquisa** | Altere o valor padrão de `researchContext` para outro assunto |
+| **Pesquisador somente com JSON** | Faça o Pesquisador retornar 10 itens em vez de 3 a 5 |
 
-> **Dica:** Como as três linguagens implementam a mesma arquitetura, você pode fazer a mesma modificação na linguagem que se sentir mais confortável.
+> **Dica:** Como as três linguagens implementam a mesma arquitetura, você pode fazer a mesma modificação na linguagem com a qual se sentir mais à vontade.
 
 ---
 
-### Exercício 6 - Adicione um Quinto Agente
+### Exercício 6 - Adicione um quinto agente
 
-Estenda o pipeline com um novo agente. Algumas ideias:
+Amplie o pipeline com um novo agente. Algumas ideias:
 
-| Agente | Onde no pipeline | Propósito |
-|--------|------------------|-----------|
-| **Verificador de Fatos** | Após o Writer, antes do Editor | Verificar afirmações contra os dados de pesquisa |
-| **Otimização SEO** | Após aceitação do Editor | Adicionar meta descrição, palavras-chave, slug |
-| **Ilustrador** | Após aceitação do Editor | Gerar prompts de imagem para o artigo |
-| **Tradutor** | Após aceitação do Editor | Traduzir o artigo para outro idioma |
+| Agente | Posição no pipeline | Finalidade |
+|-------|-------------------|---------|
+| **Verificador de fatos** | Após o Writer e antes do Editor | Verificar afirmações com base nos dados da pesquisa |
+| **Otimizador de SEO** | Após a aprovação do Editor | Adicionar meta descrição, palavras-chave e slug |
+| **Ilustrador** | Após a aprovação do Editor | Gerar prompts de imagem para o artigo |
+| **Tradutor** | Após a aprovação do Editor | Traduzir o artigo para outro idioma |
 
-**Passos:**
+**Etapas:**
 1. Escreva o prompt de sistema do agente
 2. Crie a função do agente (seguindo o padrão existente na sua linguagem)
-3. Insira-o no orquestrador no ponto correto
-4. Atualize a saída/log para mostrar a contribuição do novo agente
+3. Insira-o no orquestrador no ponto adequado
+4. Atualize o registro/da saída para mostrar a contribuição do novo agente
 
 ---
 
-## Como o Foundry Local e o Agent Framework Trabalham Juntos
+## Como o Foundry Local e os agentes trabalham juntos
 
-Esta aplicação demonstra o padrão recomendado para construir sistemas multi-agente com Foundry Local:
+Este aplicativo usa chamadas de chat comuns e prompts específicos para criar agentes especializados. A orquestração é escrita no aplicativo, não fornecida por uma estrutura de agentes:
 
-| Camada | Componente | Papel |
-|--------|------------|-------|
-| **Runtime** | Foundry Local | Baixa, gerencia e serve o modelo localmente |
-| **Cliente** | SDK OpenAI | Envia completions de chat ao endpoint local |
-| **Agente** | Prompt de sistema + chamada de chat | comportamento especializado por instruções focadas |
-| **Orquestrador** | Coordenador do pipeline | Gerencia fluxo de dados, sequência e ciclos de feedback |
-| **Framework** | Microsoft Agent Framework | Fornece a abstração `ChatAgent` e padrões |
+| Camada | Componente | Função |
+|-------|-----------|------|
+| **Ambiente de execução** | Foundry Local | Baixa, gerencia e disponibiliza o modelo localmente |
+| **Cliente** | SDK do OpenAI | Envia conclusões de chat para o endpoint local |
+| **Agente** | Prompt de sistema + chamada de chat | comportamento especializado por meio de instruções específicas |
+| **Orquestrador** | Coordenador do pipeline | Gerencia o fluxo de dados, o sequenciamento e os ciclos de feedback |
 
-O insight chave: **Foundry Local substitui o backend na nuvem, não a arquitetura da aplicação.** Os mesmos padrões de agente, estratégias de orquestração e transferências estruturadas que funcionam com modelos hospedados na nuvem funcionam exatamente iguais com modelos locais — você só aponta o cliente para o endpoint local em vez de um endpoint Azure.
-
----
-
-## Principais Lições
-
-| Conceito | O Que Você Aprendeu |
-|----------|---------------------|
-| Arquitetura de produção | Como estruturar uma aplicação multi-agente com configuração compartilhada e agentes separados |
-| Carregamento do modelo em 4 etapas | Melhor prática para inicializar Foundry Local com progresso visível ao usuário |
-| Especialização de agentes | Cada um dos 4 agentes tem instruções focadas e um formato específico de saída |
-| Geração em streaming | Writer produz tokens em tempo real, habilitando UIs responsivas |
-| Ciclos de feedback | Reexecução guiada pelo editor melhora qualidade sem intervenção humana |
-| Padrões multi-linguagem | Mesma arquitetura funciona em Python, JavaScript e C# |
-| Local = pronto para produção | Foundry Local serve a mesma API compatível com OpenAI usada em implantações na nuvem |
+A principal conclusão: as mesmas ideias gerais de orquestração podem ser usadas com um endpoint local. Os recursos do modelo, a qualidade da saída e as APIs compatíveis podem ser diferentes dos de um serviço na nuvem. Para uma abordagem separada baseada em estrutura, consulte [Foundry Local com o Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 ---
 
-## Próximo Passo
+## Principais aprendizados
 
-Continue para [Parte 8: Desenvolvimento Guiado por Avaliação](part8-evaluation-led-development.md) para construir uma estrutura sistemática de avaliação para seus agentes, usando conjuntos de dados de referência, verificações baseadas em regras e pontuação com LLM como juiz.
+| Conceito | O que você aprendeu |
+|---------|-----------------|
+| Arquitetura do aplicativo | Como estruturar um exemplo multiagente com configuração compartilhada e agentes separados |
+| Preparação do modelo | Como selecionar, armazenar em cache, carregar e conectar-se a um modelo |
+| Especialização dos agentes | Cada um dos 4 agentes tem instruções específicas e um formato de saída próprio |
+| Geração em streaming | O Writer gera tokens em tempo real, permitindo interfaces responsivas |
+| Ciclos de feedback | As novas tentativas orientadas pelo Editor podem solicitar revisões, mas a saída ainda precisa ser revisada |
+| Padrões entre linguagens | A mesma arquitetura funciona em Python, JavaScript e C# |
+| API local | O Foundry Local fornece um endpoint compatível com OpenAI para inferência local |
+
+---
+
+## Próxima etapa
+
+Continue para [Parte 8: Desenvolvimento orientado por avaliação](part8-evaluation-led-development.md) para criar uma estrutura sistemática de avaliação para seus agentes, usando conjuntos de dados de referência, verificações baseadas em regras e pontuação por LLM como juiz.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Aviso Legal**:  
-Este documento foi traduzido usando o serviço de tradução automática [Co-op Translator](https://github.com/Azure/co-op-translator). Embora nos esforcemos pela precisão, esteja ciente de que traduções automatizadas podem conter erros ou imprecisões. O documento original em sua língua nativa deve ser considerado a fonte autorizada. Para informações críticas, recomenda-se tradução profissional feita por humanos. Não nos responsabilizamos por quaisquer mal-entendidos ou interpretações incorretas decorrentes do uso desta tradução.
+**Aviso Legal**:
+Este documento foi traduzido usando o serviço de tradução por IA [Co-op Translator](https://github.com/Azure/co-op-translator). Embora nos esforcemos pela precisão, por favor, esteja ciente de que traduções automatizadas podem conter erros ou imprecisões. O documento original em seu idioma nativo deve ser considerado a fonte autorizada. Para informações críticas, recomenda-se tradução profissional humana. Não nos responsabilizamos por quaisquer mal-entendidos ou interpretações incorretas decorrentes do uso desta tradução.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

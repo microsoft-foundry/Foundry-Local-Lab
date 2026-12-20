@@ -2,69 +2,66 @@
 
 # Osa 3: Foundry Local SDK:n käyttö OpenAI:n kanssa
 
+> **Tavoite:** Yhdistä paikalliseen malliin ja tarkastele virtaavaa vastausta.
+
 ## Yleiskatsaus
 
-Osassa 1 käytit Foundry Local CLI:tä mallien interaktiiviseen käyttöön. Osassa 2 tutustuit SDK:n täydelliseen API-pinta-alaan. Nyt opit, kuinka **integroida Foundry Local sovelluksiisi** SDK:n ja OpenAI-yhteensopivan API:n avulla.
+Osassa 2 opit, miten Foundry Local SDK valmistelee mallin. Tässä harjoituksessa esität sille kysymyksen natiivin istunnon tai OpenAI-yhteensopivan asiakkaan kautta.
 
-Foundry Local tarjoaa SDK:t kolmelle kielelle. Valitse sinulle tutuin - käsitteet ovat identtiset kaikilla kolmella.
+SDK hallitsee **hallintatasoa**: eli mallin etsimistä, lataamista ja lataamista käyttöön. Tietotasolla **tietotaso**, OpenAI-asiakas voi lähettää keskustelupyynnön valinnaiseen paikalliseen verkkopalveluun, kun taas natiivi istunto toimii prosessin sisällä. Valitse Python, JavaScript tai C#.
+
+![SDK:n arkkitehtuuri](../../../translated_images/fi/part3-sdk-architecture.9925e51f20a277e5.webp)
 
 ## Oppimistavoitteet
 
-Tämän harjoituksen lopuksi osaat:
+Tämän harjoituksen päätteeksi osaat:
 
-- Asentaa Foundry Local SDK:n valitsemallesi kielelle (Python, JavaScript tai C#)
-- Alustaa `FoundryLocalManager`:n käynnistääksesi palvelun, tarkistaa välimuistin, ladata ja ladata mallin
-- Yhdistää paikalliseen malliin OpenAI SDK:n avulla
-- Lähettää chat-täydennyksiä ja käsitellä striimattuja vastauksia
-- Ymmärtää dynaamisen porttiarkkitehtuurin
+- Valmistella mallin Foundry Local SDK:lla.
+- Kuvailla valinnaista verkkopalvelua ja sen paikallista URL-osoitetta.
+- Lähettää keskustelun täydennyspyynnön natiivin istunnon tai OpenAI SDK -asiakasohjelman avulla.
+- Selittää, miten virtaava vastaus eroaa täydellisen vastauksen vastaanottamisesta.
+- Vertailla prosessin sisäistä natiivia keskustelua OpenAI-yhteensopivaan HTTP-käyttöön.
 
 ---
 
 ## Edellytykset
 
-Suorita ensin [Osa 1: Foundry Local - Aloitusopas](part1-getting-started.md) ja [Osa 2: Foundry Local SDK Syväluotaus](part2-foundry-local-sdk.md).
+Suorita [osa 1](part1-getting-started.md) ja [osa 2](part2-foundry-local-sdk.md). Asenna valitsemaasi kehityspolkua varten Python 3.11–3.14, Node.js 22 tai uudempi tai .NET 10 SDK. Python-versioalue kattaa myös työpajan vaatimuksissa olevan Agent Framework -riippuvuuden.
 
-Asenna **yksi** seuraavista kieliajoista:
-- **Python 3.9+** - [python.org/downloads](https://www.python.org/downloads/)
-- **Node.js 18+** - [nodejs.org](https://nodejs.org/)
-- **.NET 9.0+** - [dot.net/download](https://dotnet.microsoft.com/download)
+C# -projekti kohdistuu .NET 10:een. Katso [.NETin elinkaari](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
 
----
-
-## Käsite: Miten SDK toimii
-
-Foundry Local SDK hallinnoi **ohjaustasoa** (palvelun käynnistys, mallien lataus), kun taas OpenAI SDK hoitaa **datatason** (kehotteiden lähetys, täydennysten vastaanotto).
-
-![SDK Architecture](../../../translated_images/fi/part3-sdk-architecture.9925e51f20a277e5.webp)
+Tarvitset Internet-yhteyden ensimmäisiä paketti- ja mallilatauksia varten. Mallien saatavuus ja laitteistotuki vaihtelevat; käytä `foundry model list` nähdäksesi laitteellesi saatavilla olevat aliakset.
 
 ---
 
 ## Harjoitukset
 
-### Harjoitus 1: Ympäristön asennus
+### Harjoitus 1: Ympäristön määrittäminen
+
+Käytä valitsemaasi esimerkkiä vastaavaa riippuvuusluetteloa. Näin asennettu rajapinta ja esimerkki pysyvät yhteensopivina sen sijaan, että SDK:n eri sukupolvia sekoitettaisiin.
 
 <details>
 <summary><b>🐍 Python</b></summary>
 
-```bash
+Luo ja aktivoi virtuaaliympäristö repositorion juuresta käsin:
+
+```powershell
 cd python
-python -m venv venv
-
-# Aktivoi virtuaaliympäristö:
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# Windows (Komentokehote):
-venv\Scripts\activate.bat
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-`requirements.txt` asentaa:
-- `foundry-local-sdk` - Foundry Local SDK (tuodaan nimellä `foundry_local`)
-- `openai` - OpenAI Python SDK
-- `agent-framework` - Microsoft Agent Framework (käytössä myöhemmissä osissa)
+macOS- tai Linux-järjestelmässä:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Nykyinen Foundry-paketti on `foundry-local-sdk`, ja se tuodaan nimellä `foundry_local_sdk`; `openai` tarjoaa asiakkaan. Vanha `foundry_local` tuonti ja `FoundryLocalManager(alias)` bootstrap ovat vanhoja rajapintoja. Katso [siirto-opas](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -76,9 +73,7 @@ cd javascript
 npm install
 ```
 
-`package.json` asentaa:
-- `foundry-local-sdk` - Foundry Local SDK
-- `openai` - OpenAI Node.js SDK
+Projekti asentaa `foundry-local-sdk` ja `openai`. Sen `package.json` määrittää SDK-version: tarkista se ennen kuin käytät toisesta julkaisusta peräisin olevaa esimerkkiä.
 
 </details>
 
@@ -91,443 +86,108 @@ dotnet restore
 dotnet build
 ```
 
-`csharp.csproj` käyttää:
-- `Microsoft.AI.Foundry.Local` - Foundry Local SDK (NuGet)
-- `OpenAI` - OpenAI C# SDK (NuGet)
-
-> **Projektirakenne:** C#-projekti käyttää komentorivireititintä `Program.cs`:ssä, joka ohjaa eri esimerkkitiedostoihin. Suorita `dotnet run chat` (tai pelkkä `dotnet run`) tähän osaan. Muut osat käyttävät `dotnet run rag`, `dotnet run agent` ja `dotnet run multi`.
+Projekti käyttää Foundry Local- ja OpenAI NuGet -paketteja. Käytä uudessa projektissa [nykyistä SDK-projektin määritystä](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) ja sen alustakohtaisia ohjeita suorituspalvelun valintaan. Vanhat projektitiedostot, joissa viitataan `0.9.x` WinML-pakettiin, ovat vanhentuneita; älä yhdistä niiden asetuksia nykyisiin SDK-ohjeisiin siirtämättä ensin projektia.
 
 </details>
 
----
+### Harjoitus 2: Virtaavan keskustelun täydennyksen suorittaminen
 
-### Harjoitus 2: Perus chat-täydennys
+Avaa valitsemasi kehityspolun täydellinen esimerkki ja käy nämä vaiheet läpi ennen sen suorittamista:
 
-Avaa perus chat-esimerkki valitsemallesi kielelle ja tutustu koodiin. Jokainen skripti noudattaa samaa kolmen vaiheen kaavaa:
-
-1. **Käynnistä palvelu** - `FoundryLocalManager` käynnistää Foundry Local -ympäristön
-2. **Lataa ja aktivoi malli** - tarkista välimuisti, lataa tarvittaessa, lataa muistiin
-3. **Luo OpenAI-asiakas** - yhdistä paikalliseen päätepisteeseen ja lähetä striimattu chat-täydennys
+1. **Alusta hallintaohjelma** ja hae malli aliaksen perusteella sen luettelosta.
+2. **Lataa malli ja ota se käyttöön** niin, että se on valmis päättelyyn.
+3. **Valitse pyynnön käsittelytapa:** Python ja C# käyttävät paikallista verkkopalvelua ja OpenAI-asiakasohjelmaa. JavaScript luo natiivin `ChatSession`, joten se ei käynnistä verkkopalvelua.
+4. **Lähetä keskustelun täydennyspyyntö** käyttöön otettua mallia käyttäen. Tulosta jokainen tekstiosa sen saapuessa ja siivoa lopuksi resurssit.
 
 <details>
 <summary><b>🐍 Python - <code>python/foundry-local.py</code></b></summary>
 
-```python
-import sys
-import openai
-from foundry_local import FoundryLocalManager
+Lue [`foundry-local.py`](../../../python/foundry-local.py)ja suorita sitten tiedosto `python` hakemistosta:
 
-alias = "phi-3.5-mini"
-
-# Vaihe 1: Luo FoundryLocalManager ja käynnistä palvelu
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Vaihe 2: Tarkista, onko malli jo ladattu
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(alias)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if is_cached:
-    print(f"Model already downloaded: {alias}")
-else:
-    print(f"Downloading model: {alias} (this may take several minutes)...")
-    manager.download_model(alias)
-    print(f"Download complete: {alias}")
-
-# Vaihe 3: Lataa malli muistiin
-print(f"Loading model: {alias}...")
-manager.load_model(alias)
-
-# Luo OpenAI-asiakasosoituksella paikalliseen Foundry-palveluun
-client = openai.OpenAI(
-    base_url=manager.endpoint,   # Dynaaminen portti - älä koskaan kovakoodaa!
-    api_key=manager.api_key
-)
-
-# Generoi suoratoistava chat-päätös
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-**Suorita:**
 ```bash
 python foundry-local.py
 ```
+
+Etsi kohdat `Configuration`, `FoundryLocalManager.initialize`, `manager.catalog.get_model`, ja `model.download()` / `model.load()`. Sen jälkeen, kun `manager.start_web_service()`, esimerkki muodostaa OpenAI-perus-URL-osoitteen kohteesta `manager.urls[0]`. API-avain on paikkamerkki tätä paikallista päätepistettä varten.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript - <code>javascript/foundry-local.mjs</code></b></summary>
 
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
+Lue [`foundry-local.mjs`](../../../javascript/foundry-local.mjs)ja suorita sitten tiedosto `javascript` hakemistosta:
 
-const alias = "phi-3.5-mini";
-
-// Vaihe 1: Käynnistä Foundry Local -palvelu
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Vaihe 2: Tarkista, onko malli jo ladattu
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (model.isCached) {
-  console.log(`Model already downloaded: ${alias}`);
-} else {
-  console.log(`Downloading model: ${alias} (this may take several minutes)...`);
-  await model.download();
-  console.log(`Download complete: ${alias}`);
-}
-
-// Vaihe 3: Lataa malli muistiin
-console.log(`Loading model: ${alias}...`);
-await model.load();
-console.log(`Model loaded: ${model.id}`);
-
-// Luo OpenAI-asiakas, joka osoittaa paikalliseen Foundry-palveluun
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",   // Dynaaminen portti - älä koskaan kovakoodaa!
-  apiKey: "foundry-local",
-});
-
-// Luo suoratoistava chat-vastaus
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-**Suorita:**
 ```bash
 node foundry-local.mjs
 ```
+
+Hallintaohjelma on kohteen `FoundryLocalManager.create()`palautusarvo. Esimerkki hakee ja ottaa mallin käyttöön kohteen `manager.catalog`kautta ja luo sitten `ChatSession` ja `Request`. Sen `for await` silmukka tulostaa kohteesta `processStreamingRequest()`saapuvat tekstialkiot. Istunto, malli ja hallintaohjelma siivotaan kohdassa `finally`.
 
 </details>
 
 <details>
 <summary><b>💜 C# - <code>csharp/BasicChat.cs</code></b></summary>
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
+Lue [`BasicChat.cs`](../../../csharp/BasicChat.cs). Repositorion reititin suorittaa tämän esimerkin `csharp` hakemistosta:
 
-var alias = "phi-3.5-mini";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// Step 3: Check if the model is already downloaded
-var isCached = await model.IsCachedAsync(default);
-
-if (isCached)
-{
-    Console.WriteLine($"Model already downloaded: {alias}");
-}
-else
-{
-    Console.WriteLine($"Downloading model: {alias} (this may take several minutes)...");
-    await model.DownloadAsync(null, default);
-    Console.WriteLine($"Download complete: {alias}");
-}
-
-// Step 4: Load the model into memory
-Console.WriteLine($"Loading model: {alias}...");
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-Console.WriteLine($"Endpoint: {manager.Urls[0]}");
-
-// Create OpenAI client pointing to the LOCAL Foundry service
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")  // Dynamic port - never hardcode!
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Stream a chat completion
-var completionUpdates = chatClient.CompleteChatStreaming("What is the golden ratio?");
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-**Suorita:**
 ```bash
 dotnet run chat
 ```
 
+Käy läpi kohdan `CreateAsync`, luettelosta haun, lataamisen ja käyttöönoton sekä OpenAI `ChatClient` -kutsun. Katso toinen ajantasainen esimerkki [virallisesta C# -verkkopalveluesimerkistä](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server).
+
 </details>
 
----
+Sinun pitäisi nähdä vastaus kysymykseen kultaisesta leikkauksesta. Tarkka sanamuoto vaihtelee. Ensimmäisellä käyttökerralla mallin tai suorituspalvelujen lataaminen voi kestää; jos alias ei ole saatavilla, valitse luettelosta jokin toinen keskustelumalli.
+
+> **Vianmääritys:** Jos OpenAI-asiakas ei saa yhteyttä, tarkista, että verkkopalvelu käynnistyi ennen URL-osoitteen lukemista ja että asiakas käyttää kyseistä URL-osoitetta sekä `/v1`. Älä käytä arvattua porttia. Vertaa nykyisiä määritys- ja suorituspalvelun rekisteröintiohjeita [virallisiin integrointiesimerkkeihin](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
+
+Jos Windowsissa uudelleenohjattu Python-tuloste aiheuttaa poikkeuksen `UnicodeEncodeError`, määritä `$env:PYTHONIOENCODING = "utf-8"` PowerShellissä ennen esimerkin suorittamista. Mallien vastaukset voivat sisältää merkkejä, joita päätteen oletusmerkistö ei kata.
 
 ### Harjoitus 3: Kokeile kehotteita
 
-Kun perusesimerkki toimii, kokeile muuttaa koodia:
+Kun esimerkki toimii, muuta yhtä asiaa kerrallaan ja vertaile tuloksia:
 
-1. **Muuta käyttäjäviestiä** - kokeile erilaisia kysymyksiä
-2. **Lisää järjestelmäkehotus** - määritä mallille persoona
-3. **Sammuta striimaus** - aseta `stream=False` ja tulosta koko vastaus kerralla
-4. **Kokeile eri mallia** - vaihda alias `phi-3.5-mini` toiseen malliin komennolla `foundry model list`
+1. Muuta käyttäjän kysymystä. Mitä tietoja malli tarvitsee vastatakseen siihen?
+2. Lisää järjestelmäviesti, joka määrittää avustajan roolin, ja säilytä sitten sama käyttäjän kysymys.
+3. Kokeile täydennystä ilman virtausta: asiakas palauttaa koko vastauksen sen sijaan, että tulostaisi saapuvat tekstiosat. Seuraa kielen [integrointiopasta](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) ja käytössä olevan SDK:n ohjeita.
+4. Vaihda alias toiseen saatavilla olevaan keskustelumalliin. Vertaa vastausaikaa ja laatua, älä pelkästään latauksen kokoa.
 
-<details>
-<summary><b>🐍 Python</b></summary>
+Alias on lyhyt nimi, jota käytetään mallin hakuun luettelosta; `model.id` tunnistaa valitun muunnelman. HTTP-asiakkaat käyttävät tätä tunnusta pyynnöissään, kun taas JavaScriptin natiivi istunto luodaan mallin oliosta.
 
-```python
-# Lisää järjestelmäkehote - anna mallille persoonallisuus:
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[
-        {"role": "system", "content": "You are a pirate. Answer everything in pirate speak."},
-        {"role": "user", "content": "What is the golden ratio?"}
-    ],
-    stream=True,
-)
+### Harjoitus 4: Kokeile natiivia keskustelua
 
-# Tai poista suoratoisto käytöstä:
-response = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=False,
-)
-print(response.choices[0].message.content)
-```
+Yllä olevat Python- ja C# -esimerkit käyttävät paikallista HTTP-päätepistettä. JavaScript-esimerkki käyttää natiivia keskustelua, joka toimii prosessin sisällä eikä edellytä kyseisen päätepisteen käynnistämistä. Tämä on hyödyllistä, kun sovelluksesi ei tarvitse ulkoista HTTP-asiakasohjelmaa.
 
-</details>
-
-<details>
-<summary><b>📘 JavaScript</b></summary>
-
-```javascript
-// Lisää järjestelmäkehotus – anna mallille persoonallisuus:
-const stream = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [
-    { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-    { role: "user", content: "What is the golden ratio?" },
-  ],
-  stream: true,
-});
-
-// Tai poista suoratoisto käytöstä:
-const response = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: false,
-});
-console.log(response.choices[0].message.content);
-```
-
-</details>
-
-<details>
-<summary><b>💜 C#</b></summary>
-
-```csharp
-// Add a system prompt - give the model a persona:
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a pirate. Answer everything in pirate speak."),
-        new UserChatMessage("What is the golden ratio?")
-    }
-);
-
-// Or turn off streaming:
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
----
-
-### SDK-metodit
-
-<details>
-<summary><b>🐍 Python SDK -metodit</b></summary>
-
-| Metodi | Tarkoitus |
-|--------|-----------|
-| `FoundryLocalManager()` | Luo hallintainstanssi |
-| `manager.start_service()` | Käynnistä Foundry Local -palvelu |
-| `manager.list_cached_models()` | Listaa laitteelle ladatut mallit |
-| `manager.get_model_info(alias)` | Hae mallin ID ja metatiedot |
-| `manager.download_model(alias, progress_callback=fn)` | Lataa malli ja tilaa etenemispalautetta |
-| `manager.load_model(alias)` | Lataa malli muistiin |
-| `manager.endpoint` | Hae dynaaminen päätepisteen URL |
-| `manager.api_key` | Hae API-avain (paikallinen paikkamerkki) |
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript SDK -metodit</b></summary>
-
-| Metodi | Tarkoitus |
-|--------|-----------|
-| `FoundryLocalManager.create({ appName })` | Luo hallintainstanssi |
-| `FoundryLocalManager.instance` | Singleton-palvelun pääsy |
-| `await manager.startWebService()` | Käynnistä Foundry Local -palvelu |
-| `await manager.catalog.getModel(alias)` | Hae malli luettelosta |
-| `model.isCached` | Tarkista onko malli ladattu |
-| `await model.download()` | Lataa malli |
-| `await model.load()` | Lataa malli muistiin |
-| `model.id` | Hae mallin ID OpenAI-kutsuja varten |
-| `manager.urls[0] + "/v1"` | Hae dynaaminen päätepisteen URL |
-| `"foundry-local"` | API-avain (paikallinen paikkamerkki) |
-
-</details>
-
-<details>
-<summary><b>💜 C# SDK -metodit</b></summary>
-
-| Metodi | Tarkoitus |
-|--------|-----------|
-| `FoundryLocalManager.CreateAsync(config)` | Luo ja alusta hallintainstanssi |
-| `manager.StartWebServiceAsync()` | Käynnistä Foundry Local -webpalvelu |
-| `manager.GetCatalogAsync()` | Hae malliluettelo |
-| `catalog.ListModelsAsync()` | Listaa kaikki käytettävissä olevat mallit |
-| `catalog.GetModelAsync(alias)` | Hae malli alias-nimellä |
-| `model.IsCachedAsync()` | Tarkista, onko malli ladattu |
-| `model.DownloadAsync()` | Lataa malli |
-| `model.LoadAsync()` | Lataa malli muistiin |
-| `manager.Urls[0]` | Hae dynaaminen päätepisteen URL |
-| `new ApiKeyCredential("foundry-local")` | API-avain vahvistus paikalliselle |
-
-</details>
-
----
-
-### Harjoitus 4: Natiivin ChatClientin käyttö (vaihtoehto OpenAI SDK:lle)
-
-Harjoituksissa 2 ja 3 käytit OpenAI SDK:ta chat-täydennyksiin. JavaScript- ja C#-SDK:t tarjoavat myös **natiivin ChatClientin**, joka poistaa kokonaan tarpeen OpenAI SDK:lle.
-
-<details>
-<summary><b>📘 JavaScript - <code>model.createChatClient()</code></b></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel(alias);
-if (!model.isCached) await model.download();
-await model.load();
-
-// Ei tarvetta OpenAI-importille — hae asiakas suoraan mallista
-const chatClient = model.createChatClient();
-
-// Ei-suoratoistoinen täydennys
-const response = await chatClient.completeChat([
-  { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// Suoratoistoinen täydennys (käyttää callback-kuviota)
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "What is the golden ratio?" }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
-    }
-  }
-);
-console.log();
-```
-
-> **Huom:** ChatClientin `completeStreamingChat()` käyttää **callback-mallia**, ei asynkronista iteraattoria. Anna toinen argumentti funktiona.
-
-</details>
-
-<details>
-<summary><b>💜 C# - <code>model.GetChatClientAsync()</code></b></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// No OpenAI NuGet needed — get a client directly from the model
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it like a standard OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **Milloin käyttää kumpaa:**
-> | Tapa | Parhaiten sopiva |
-> |------|------------------|
-> | OpenAI SDK | Täydellinen parametrien hallinta, tuotantosovellukset, olemassa oleva OpenAI-koodi |
-> | Natiivi ChatClient | Nopeaan prototypointiin, vähemmän riippuvuuksia, yksinkertaisempi käyttöönotto |
+SDK-sukupolvet tarjoavat erilaiset rajapinnat. JavaScript-paketti 2.5.0 tukee `ChatSession`-toimintoa; sen vanhempi suora `ChatClient` on vanhentunut. Opas [natiiviin keskusteluun](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) esittelee natiivit istunnot. Käytä valitsemaasi rajapintaa vastaavaa täydellistä esimerkkiä ja riippuvuusversioita.
 
 ---
 
 ## Keskeiset opit
 
 | Käsite | Mitä opit |
-|---------|-----------|
-| Ohjaustaso | Foundry Local SDK hoitaa palvelun käynnistyksen ja mallien latauksen |
-| Datataso | OpenAI SDK hoitaa chat-täydennykset ja striimauksen |
-| Dynaamiset portit | Käytä aina SDK:ta päätepisteen löytämiseen; älä koskaan kovakoodaa URL:ia |
-| Monikielisyys | Sama koodikuvio toimii Pythonissa, JavaScriptissä ja C#:ssa |
-| OpenAI-yhteensopivuus | Täysi OpenAI API -yhteensopivuus tarkoittaa, että olemassa oleva OpenAI-koodi toimii vähäisillä muutoksilla |
-| Natiivi ChatClient | `createChatClient()` (JS) / `GetChatClientAsync()` (C#) tarjoaa vaihtoehdon OpenAI SDK:lle |
+|---------|------------------|
+| Hallintataso | Foundry Local valmistelee ja hallitsee mallia. |
+| Tietotaso | Päättelyasiakas lähettää kehotteen ja vastaanottaa vastauksen. |
+| Dynaaminen päätepiste | Lue palvelun URL-osoite käynnistyksen jälkeen ja käytä sitä kohteen `/v1`. |
+| Virtaava vastaus | Vastaus saapuu osissa yhden kokonaisen viestin sijaan. |
+| Yhteensopivuus | Foundry Local tukee OpenAI-yhteensopivia rajapintoja; yksittäiset ominaisuudet ja mallit voivat vaihdella. |
+| Natiivi keskustelu | Prosessin sisäinen päättely on vaihtoehto paikalliselle HTTP-asiakasohjelmalle. |
+
+## Resurssit
+
+- [SDK:n ajantasainen viiteopas](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [SDK:n siirto-opas](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [OpenAI-yhteensopiva päättelyintegraatio](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Natiivit keskustelun täydennykset](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
+
+## Seuraavat vaiheet
+
+Jatka [osaan 4: RAG-sovelluksen rakentaminen](part4-rag-fundamentals.md) oppimaan, miten paikallisen mallin vastaukset ankkuroidaan omiin asiakirjoihisi.
 
 ---
 
-## Seuraavat askeleet
-
-Jatka [Osa 4: RAG-sovelluksen rakentaminen](part4-rag-fundamentals.md) oppiaksesi, miten rakennetaan kokonaan laitteellasi pyörivä Retrieval-Augmented Generation -putki.
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Vastuuvapauslauseke**:
+Tämä asiakirja on käännetty käyttämällä tekoälypohjaista käännöspalvelua [Co-op Translator](https://github.com/Azure/co-op-translator). Vaikka pyrimme tarkkuuteen, otathan huomioon, että automaattiset käännökset saattavat sisältää virheitä tai epätarkkuuksia. Alkuperäinen asiakirja sen alkuperäiskielellä on virallinen lähde. Tärkeissä asioissa suositellaan ammattimaista ihmiskäännöstä. Emme ole vastuussa tämän käännöksen käytöstä aiheutuvista väärinymmärryksistä tai tulkinnoista.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

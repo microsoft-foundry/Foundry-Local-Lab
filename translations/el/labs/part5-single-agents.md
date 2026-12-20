@@ -1,538 +1,194 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Μέρος 5: Δημιουργία Πράκτορων Τεχνητής Νοημοσύνης με το Πλαίσιο Πράκτορα
+# Μέρος 5: Δημιουργία agent AI με το Agent Framework
 
-> **Στόχος:** Δημιουργήστε τον πρώτο σας πράκτορα ΤΝ με μόνιμες οδηγίες και ορισμένη προσωπικότητα, εκτελούμενο με ένα τοπικό μοντέλο μέσω του Foundry Local.
+> **Στόχος:** Δημιουργήστε έναν agent με οδηγίες και καθορισμένο ρόλο, ο οποίος υποστηρίζεται από ένα τοπικό μοντέλο Foundry Local.
 
-## Τι είναι ο Πράκτορας Τεχνητής Νοημοσύνης;
+## Τι είναι ένας agent AI;
 
-Ένας πράκτορας ΤΝ περιτυλίγει ένα γλωσσικό μοντέλο με **συστημικές οδηγίες** που ορίζουν τη συμπεριφορά, την προσωπικότητα και τους περιορισμούς του. Σε αντίθεση με μια απλή κλήση συνομιλίας, ένας πράκτορας παρέχει:
+Στο Μέρος 3 στείλατε ένα prompt σε ένα μοντέλο. Ένας agent προσθέτει οδηγίες και έναν τρόπο εκτέλεσης εργασιών γύρω από αυτό το μοντέλο: για παράδειγμα, μπορείτε να του ζητήσετε να ενεργεί ως χρήσιμος αξιολογητής κώδικα. Ορισμένοι agent μπορούν επίσης να χρησιμοποιούν εργαλεία ή να διατηρούν το ιστορικό συνομιλίας, αλλά αυτές οι δυνατότητες πρέπει να ρυθμιστούν· δεν εξασφαλίζονται απλώς και μόνο επειδή πρόκειται για «agent».
 
-- **Προσωπικότητα** - μια συνεπής ταυτότητα ("Είσαι ένας βοηθητικός κριτικός κώδικα")
-- **Μνήμη** - ιστορικό συνομιλίας σε πολλές ανταλλαγές
-- **Εξειδίκευση** - εστιασμένη συμπεριφορά καθοδηγούμενη από καλοσχεδιασμένες οδηγίες
+Σε αυτό το εργαστήριο θα εκτελέσετε έναν agent, θα αλλάξετε τον ρόλο του και θα εξερευνήσετε πώς να μεταφέρετε το πλαίσιο από τη μία σειρά μηνυμάτων στην επόμενη. Το μοντέλο εξακολουθεί να δημιουργεί την απάντηση, οπότε ελέγχετε τα σημαντικά αποτελέσματα.
 
-![ChatAgent Pattern](../../../translated_images/el/part5-agent-pattern.36289d1421169525.webp)
+![Μοτίβο ChatAgent](../../../translated_images/el/part5-agent-pattern.36289d1421169525.webp)
 
----
+## Το Microsoft Agent Framework
 
-## Το Πλαίσιο Πράκτορα της Microsoft
+[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) παρέχει αφαιρέσεις agent για διαφορετικούς παρόχους μοντέλων. Η Python χρησιμοποιεί την ενσωμάτωσή του με το Foundry Local. Η C# περιβάλλει έναν γενικό πελάτη συνομιλίας συμβατό με το OpenAI, ο οποίος δείχνει στην τοπική υπηρεσία· ο [οδηγός ενσωμάτωσης του Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) δεν περιλαμβάνει επί του παρόντος εγγενή πάροχο .NET. Το παράδειγμα JavaScript υλοποιεί αντί γι’ αυτό ένα μικρό **χειροποίητο** `ChatAgent` γύρω από τον πελάτη OpenAI· δεν αποτελεί ενσωμάτωση του Agent Framework.
 
-Το **Πλαίσιο Πράκτορα της Microsoft** (AGF) παρέχει μια τυπική αφαίρεση πράκτορα που λειτουργεί με διαφορετικά υποκείμενα μοντέλα. Σε αυτό το εργαστήριο το συνδυάζουμε με το Foundry Local ώστε όλα να εκτελούνται στη μηχανή σας - χωρίς ανάγκη σύννεφου.
-
-| Έννοια | Περιγραφή |
-|---------|-------------|
-| `FoundryLocalClient` | Python: διαχειρίζεται την εκκίνηση υπηρεσίας, λήψη/φορτωμα μοντέλου και δημιουργεί πράκτορες |
-| `client.as_agent()` | Python: δημιουργεί έναν πράκτορα από τον πελάτη Foundry Local |
-| `AsAIAgent()` | C#: μέθοδος επέκτασης στο `ChatClient` - δημιουργεί έναν `AIAgent` |
-| `instructions` | Συστημικό prompt που διαμορφώνει τη συμπεριφορά του πράκτορα |
-| `name` | Ετικέτα αναγνώσιμη από άνθρωπο, χρήσιμη σε σενάρια με πολλούς πράκτορες |
-| `agent.run(prompt)` / `RunAsync()` | Στέλνει μήνυμα χρήστη και επιστρέφει την απάντηση του πράκτορα |
-
-> **Σημείωση:** Το Πλαίσιο Πράκτορα έχει SDK για Python και .NET. Για JavaScript υλοποιούμε μια ελαφριά κλάση `ChatAgent` που ακολουθεί το ίδιο μοτίβο χρησιμοποιώντας απευθείας το SDK της OpenAI.
+| Έννοια | Σε αυτό το εργαστήριο |
+|---------|------------------|
+| Πελάτης | Συνδέει τον agent με ένα τοπικό μοντέλο. |
+| Οδηγίες | Περιγράφουν τον ρόλο και την επιθυμητή συμπεριφορά. |
+| Εκτέλεση | Στέλνει μια εργασία και λαμβάνει απάντηση. |
+| Συνεδρία ή ιστορικό | Μεταφέρει προηγούμενες σειρές μηνυμάτων όταν επαναχρησιμοποιείται ρητά. |
 
 ---
 
 ## Ασκήσεις
 
-### Άσκηση 1 - Κατανόηση του Μοτίβου Πράκτορα
+### Άσκηση 1 - Κατανόηση του μοτίβου agent
 
-Πριν γράψετε κώδικα, μελετήστε τα βασικά στοιχεία ενός πράκτορα:
+Ένας agent συνδυάζει έναν πελάτη μοντέλου με οδηγίες και μια κλήση. Οι οδηγίες διαφέρουν από το μήνυμα του χρήστη: περιγράφουν τον διαρκή ρόλο του agent, ενώ το μήνυμα του χρήστη τού αναθέτει μια εργασία για αυτήν την εκτέλεση.
 
-1. **Πελάτης μοντέλου** - συνδέεται με το OpenAI-συμβατό API του Foundry Local
-2. **Συστημικές οδηγίες** - το prompt «προσωπικότητας»
-3. **Βρόχος εκτέλεσης** - στείλτε είσοδο χρήστη, λάβετε έξοδο
+Σκεφτείτε έναν αξιολογητή κώδικα. Οι οδηγίες του θα μπορούσαν να ζητούν εποικοδομητική ανατροφοδότηση· το μήνυμα του χρήστη παρέχει τον κώδικα προς αξιολόγηση. Πώς θα μπορούσε να αλλάξει η απάντηση αν οι οδηγίες ζητούσαν αντί γι’ αυτό μια σύντομη περίληψη;
 
-> **Σκεφτείτε το:** Πώς διαφέρουν οι συστημικές οδηγίες από ένα κανονικό μήνυμα χρήστη; Τι συμβαίνει αν τις αλλάξετε;
+### Άσκηση 2 - Εκτέλεση του παραδείγματος ενός agent
 
----
-
-### Άσκηση 2 - Εκτέλεση Παραδείγματος Μονού Πράκτορα
+Επιλέξτε μία γλώσσα. Η πρώτη εκτέλεση μπορεί να κατεβάσει ένα μοντέλο και παρόχους εκτέλεσης, οπότε υπολογίστε τον απαραίτητο χρόνο και χώρο στον δίσκο. Τα δείγματα χρησιμοποιούν διαφορετικά ψευδώνυμα: η Python χρησιμοποιεί `phi-4-mini`· η JavaScript και η C# χρησιμοποιούν `phi-3.5-mini`. Αν κάποιο ψευδώνυμο δεν είναι διαθέσιμο, επιλέξτε ένα συμβατό μοντέλο συνομιλίας από `foundry model list`.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Προαπαιτούμενα:**
-```bash
+Χρησιμοποιήστε Python 3.11–3.14. Από τον ριζικό κατάλογο του αποθετηρίου, ρυθμίστε το περιβάλλον του εργαστηρίου:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Εκτέλεση:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
 
-**Ανάλυση κώδικα** (`python/foundry-local-with-agf.py`):
+Σε macOS ή Linux:
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    alias = "phi-4-mini"
-
-    # Το FoundryLocalClient χειρίζεται την εκκίνηση της υπηρεσίας, τη λήψη μοντέλου και τη φόρτωση
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # Δημιουργήστε έναν πράκτορα με οδηγίες συστήματος
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # Μη ροή: λάβετε την πλήρη απάντηση ταυτόχρονα
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # Ροή: λάβετε τα αποτελέσματα καθώς παράγονται
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
 
-**Σημεία κλειδιά:**
-- `FoundryLocalClient(model_id=alias)` διαχειρίζεται εκκίνηση υπηρεσίας, λήψη και φόρτωση μοντέλου σε ένα βήμα
-- `client.as_agent()` δημιουργεί πράκτορα με συστημικές οδηγίες και όνομα
-- `agent.run()` υποστηρίζει λειτουργίες μη ροής και ροής (streaming)
-- Εγκατάσταση μέσω `pip install agent-framework-foundry-local --pre`
+Διαβάστε [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py). Εισάγει `Agent` από `agent_framework` και `FoundryLocalClient` από `agent_framework.foundry`, δημιουργεί `FoundryLocalClient(model=alias)`, και το μεταβιβάζει στο `Agent(client=client, ...)`. Εκτυπώνει `result.text`, έπειτα χρησιμοποιεί `agent.run(..., stream=True)` για ροή απάντησης. Ο πελάτης προετοιμάζει το μοντέλο και την τοπική υπηρεσία HTTP· το δείγμα κλείνει τον πελάτη και τον διαχειριστή κατά τον τερματισμό. Δείτε την [επίσημη ενσωμάτωση του Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Προαπαιτούμενα:**
 ```bash
 cd javascript
 npm install
-```
-
-**Εκτέλεση:**
-```bash
 node foundry-local-with-agent.mjs
 ```
 
-**Ανάλυση κώδικα** (`javascript/foundry-local-with-agent.mjs`):
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // Κράτησε το ιστορικό συνομιλίας για αλληλεπιδράσεις πολλαπλών γύρων
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-
-**Σημεία κλειδιά:**
-- Η JavaScript υλοποιεί τη δική της κλάση `ChatAgent` που μιμείται το μοτίβο AGF της Python
-- `this.history` αποθηκεύει τις ανταλλαγές συνομιλίας για υποστήριξη πολλαπλών γύρων
-- Η ρητή κλήση `startWebService()` → έλεγχος cache → `model.download()` → `model.load()` παρέχει πλήρη ορατότητα
+Χρησιμοποιήστε Node.js 22 ή νεότερη έκδοση. Διαβάστε [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` επιστρέφει τον διαχειριστή, ο οποίος εκκινεί την υπηρεσία web. Το δείγμα φορτώνει το μοντέλο και δημιουργεί έναν πελάτη OpenAI χρησιμοποιώντας τη διεύθυνση URL που εντοπίστηκε και το `/v1`. Το δικό του `ChatAgent` στέλνει τις οδηγίες, το αποθηκευμένο ιστορικό και το μήνυμα του χρήστη· αποθηκεύει κάθε σειρά μηνυμάτων σε έναν πίνακα στη μνήμη.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Προαπαιτούμενα:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Εκτέλεση:**
-```bash
 dotnet run agent
 ```
 
-**Ανάλυση κώδικα** (`csharp/SingleAgent.cs`):
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-
-**Σημεία κλειδιά:**
-- Το `AsAIAgent()` είναι μέθοδος επέκτασης από το `Microsoft.Agents.AI.OpenAI` - δεν απαιτείται προσαρμοσμένη κλάση `ChatAgent`
-- `RunAsync()` επιστρέφει ολόκληρη την απάντηση· `RunStreamingAsync()` ροή (stream) token ανά token
-- Εγκατάσταση μέσω `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3`
+Διαβάστε [`SingleAgent.cs`](../../../csharp/SingleAgent.cs). Το δείγμα προετοιμάζει παρόχους εκτέλεσης και ένα μοντέλο, εκκινεί μια τοπική υπηρεσία και δημιουργεί έναν πελάτη OpenAI `ChatClient` που δείχνει στη διεύθυνση URL που εντοπίστηκε. `AsAIAgent()` περιβάλλει αυτόν τον πελάτη ως Agent Framework `AIAgent`. `RunAsync()` επιστρέφει μια απάντηση· το `RunStreamingAsync()` παράγει ενημερώσεις. Το έργο στοχεύει στο .NET 10 και αναφέρεται στην έκδοση `Microsoft.Agents.AI.OpenAI` 1.28.0. Για νεότερες εκδόσεις, ελέγξτε τις [σημειώσεις έκδοσης του Agent Framework](https://github.com/microsoft/agent-framework/releases) και την [επίσημη ενσωμάτωση του OpenAI](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**Αναμενόμενο αποτέλεσμα:** Η Python και η C# εκτυπώνουν ένα ολοκληρωμένο αστείο και μια απάντηση σε ροή. Το παράδειγμα JavaScript εκτυπώνει μία ολοκληρωμένη απάντηση. Η διατύπωση διαφέρει ανάλογα με το μοντέλο και την εκτέλεση.
 
-### Άσκηση 3 - Αλλαγή Προσωπικότητας
+> **Αντιμετώπιση προβλημάτων:** Αν το μοντέλο δεν εντοπίζεται ή δεν φορτώνεται, ελέγξτε τα διαθέσιμα ψευδώνυμα και το υλικό που αναφέρεται στα Μέρη 1–2. Ελέγξτε τις εκδόσεις εξαρτήσεων στο δηλωτικό αρχείο του επιλεγμένου έργου αντί να συνδυάζετε παραδείγματα από παλαιότερα SDK.
 
-Τροποποιήστε τις `instructions` του πράκτορα ώστε να δημιουργήσετε διαφορετική προσωπικότητα. Δοκιμάστε κάθε μία και παρατηρήστε πώς αλλάζει η έξοδος:
+### Άσκηση 3 - Αλλαγή της περσόνας
 
-| Προσωπικότητα | Οδηγίες |
-|---------|-------------|
-| Κριτικός Κώδικα | `"Είσαι ένας έμπειρος κριτικός κώδικα. Παρέχε εποικοδομητικά σχόλια εστιασμένα στην αναγνωσιμότητα, απόδοση και ορθότητα."` |
-| Τουριστικός Οδηγός | `"Είσαι ένας φιλικός τουριστικός οδηγός. Δώσε εξατομικευμένες προτάσεις για προορισμούς, δραστηριότητες και τοπική κουζίνα."` |
-| Σωκρατικός Δάσκαλος | `"Είσαι σωκρατικός δάσκαλος. Μη δίνεις ποτέ άμεσες απαντήσεις - καθοδήγησε τον μαθητή με στοχαστικές ερωτήσεις."` |
-| Τεχνικός Συγγραφέας | `"Είσαι τεχνικός συγγραφέας. Εξήγησε έννοιες καθαρά και συνοπτικά. Χρησιμοποίησε παραδείγματα. Απόφυγε τον τεχνικό ιδιωματισμό."` |
+Οι οδηγίες βοηθούν να διαμορφωθεί η απάντηση ενός agent. Δοκιμάστε έναν από τους ακόλουθους ρόλους αντικαθιστώντας το `instructions` κείμενο στο δείγμα που επιλέξατε:
 
-**Δοκιμάστε το:**
-1. Επιλέξτε μια προσωπικότητα από τον παραπάνω πίνακα
-2. Αντικαταστήστε το string `instructions` στον κώδικα
-3. Προσαρμόστε το prompt χρήστη ανάλογα (π.χ. ζητήστε από τον κριτικό κώδικα να αξιολογήσει μια συνάρτηση)
-4. Εκτελέστε ξανά το παράδειγμα και συγκρίνετε την έξοδο
+| Περσόνα | Παράδειγμα οδηγιών |
+|---------|----------------------|
+| Αξιολογητής κώδικα | «Δώστε εποικοδομητική ανατροφοδότηση σχετικά με την αναγνωσιμότητα και την ορθότητα.» |
+| Ταξιδιωτικός οδηγός | «Προτείνετε δραστηριότητες σε έναν επισκέπτη και εξηγήστε εν συντομία κάθε επιλογή.» |
+| Σωκρατικός δάσκαλος | «Καθοδηγήστε τον μαθητή με ερωτήσεις αντί να δώσετε αμέσως την απάντηση.» |
+| Τεχνικός συντάκτης | «Εξηγήστε με σαφήνεια τις τεχνικές ιδέες και συμπεριλάβετε ένα σύντομο παράδειγμα.» |
 
-> **Συμβουλή:** Η ποιότητα ενός πράκτορα εξαρτάται πολύ από τις οδηγίες. Συγκεκριμένες, καλά δομημένες οδηγίες παράγουν καλύτερα αποτελέσματα από ασαφείς.
+1. Αλλάξτε το prompt του χρήστη ώστε να ταιριάζει στον ρόλο.
+2. Εκτελέστε ξανά το παράδειγμα και συγκρίνετε την απάντηση με την αρχική.
+3. Κάντε τις οδηγίες πιο συγκεκριμένες και δοκιμάστε άλλη μία φορά.
 
----
+**Αναμενόμενο αποτέλεσμα:** Η απάντηση θα πρέπει να αντανακλά τον νέο ρόλο, αν και μια οδηγία δεν εγγυάται σωστό ή συμμορφούμενο αποτέλεσμα.
 
-### Άσκηση 4 - Προσθήκη Πολλαπλών Γύρων Συνομιλίας
+### Άσκηση 4 - Μεταφορά πλαισίου μεταξύ σειρών μηνυμάτων
 
-Επεκτείνετε το παράδειγμα ώστε να υποστηρίζει έναν βρόχο συνομιλίας με πολλούς γύρους για να έχετε αλληλεπιδραστική συζήτηση με τον πράκτορα.
+Οι οδηγίες ενός agent δεν σημαίνουν αυτομάτως ότι ανεξάρτητες κλήσεις μοιράζονται μια συνομιλία. Μια **συνεδρία** διατηρεί το πλαίσιο μιας συνομιλίας· επαναχρησιμοποιήστε την και στις δύο κλήσεις. Τα δείγματα ενός agent του εργαστηρίου για Python και C# δεν μεταβιβάζουν κοινή συνεδρία, επομένως οι δύο κλήσεις τους δεν πρέπει να παρουσιάζονται ως επίδειξη μνήμης. Για αυτήν την άσκηση, αλλάξτε τις οδηγίες του agent σε «Είστε ένας χρήσιμος βοηθός» πριν αντικαταστήσετε τις κλήσεις.
 
-<details>
-<summary><strong>🐍 Python - βρόχος πολλαπλών γύρων</strong></summary>
+Στο δείγμα Python, αφού δημιουργήσετε το `agent`, αντικαταστήστε τα μπλοκ επίδειξης χωρίς ροή και με ροή μέσα στο `try` με τα εξής:
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+Στο δείγμα C# , αφού δημιουργήσετε το `joker`, αντικαταστήστε τον κώδικα από το `var prompt` έως και την έξοδο ροής με τα εξής:
 
-<details>
-<summary><strong>📦 JavaScript - βρόχος πολλαπλών γύρων</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+Αυτές είναι προσθήκες στις υπάρχουσες μεθόδους του δείγματος, όχι αυτόνομα αρχεία. Στη JavaScript, το δείγμα ενός agent διατηρεί ήδη το `this.history`. Αντικαταστήστε την υπάρχουσα κλήση `agent.run()` και την εντολή εκτύπωσης, πριν από τον καθαρισμό, με τα εξής:
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// (επανάχρηση της κλάσης ChatAgent από την Άσκηση 2)
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+Και οι δύο κλήσεις χρησιμοποιούν την ίδια παρουσία agent. Το ιστορικό του υπάρχει μόνο στη μνήμη και χάνεται όταν τερματίζεται η διεργασία.
 
-<details>
-<summary><strong>💜 C# - βρόχος πολλαπλών γύρων</strong></summary>
+**Αναμενόμενο αποτέλεσμα:** Η δεύτερη απάντηση μπορεί να χρησιμοποιήσει το όνομα από την πρώτη σειρά μηνυμάτων. Αν δεν το κάνει, ελέγξτε τα μηνύματα ή τη συνεδρία και δοκιμάστε ξανά· οι απαντήσεις που δημιουργούνται δεν είναι ντετερμινιστικές. Δείτε τις [συνομιλίες και τη μνήμη του Agent Framework](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### Άσκηση 5 - Αίτημα δομημένης εξόδου
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-Παρατηρήστε πώς ο πράκτορας θυμάται τους προηγούμενους γύρους - κάντε μια ερώτηση παρακολούθησης και δείτε να διατηρείται το πλαίσιο.
-
----
-
-### Άσκηση 5 - Δομημένη Έξοδος
-
-Δώστε εντολή στον πράκτορα να απαντά πάντα με συγκεκριμένη μορφή (π.χ. JSON) και κάντε ανάλυση του αποτελέσματος:
-
-<details>
-<summary><strong>🐍 Python - έξοδος JSON</strong></summary>
+Ζητήστε από τον agent να επιστρέψει ένα αντικείμενο JSON με πεδία `sentiment` και `summary` για μια σύντομη πρόταση. Η ακόλουθη άσκηση Python βασίζεται στο υπάρχον δείγμα ενός agent: προσθέστε `import json` κοντά στις εισαγωγές του, αλλάξτε τις οδηγίες του agent σε `Return only JSON with string fields sentiment and summary.`και αντικαταστήστε τις κλήσεις επίδειξης μέσα στο `try` με τα εξής:
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+Στη JavaScript ή τη C#, εφαρμόστε την ίδια αλλαγή στις οδηγίες και χρησιμοποιήστε το κείμενο που επιστρέφει το δείγμα με `JSON.parse` ή `System.Text.Json.JsonDocument.Parse`, αντίστοιχα. Χειριστείτε τα σφάλματα ανάλυσης και ελέγξτε ότι υπάρχουν και τα δύο πεδία και ότι περιέχουν συμβολοσειρές πριν τα χρησιμοποιήσετε. Εκτελέστε το παράδειγμα αρκετές φορές και συγκρίνετε τις αρχικές απαντήσεις αν αποτύχει η επικύρωση.
 
-<details>
-<summary><strong>💜 C# - έξοδος JSON</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **Σημείωση:** Τα μικρά τοπικά μοντέλα ενδέχεται να μην παράγουν πάντα τέλεια έγκυρο JSON. Μπορείτε να βελτιώσετε την αξιοπιστία περιλαμβάνοντας ένα παράδειγμα στις οδηγίες και να είστε πολύ σαφείς σχετικά με τη μορφή.
+**Αναμενόμενο αποτέλεσμα:** Μπορεί να λάβετε ένα χρήσιμο αντικείμενο JSON, αλλά οι οδηγίες από μόνες τους δεν επιβάλλουν σχήμα ούτε εγγυώνται έγκυρη απάντηση. Μην αντιμετωπίζετε ποτέ τη δηλωμένη από το ίδιο το μοντέλο βεβαιότητά του ως βαθμονομημένη πιθανότητα. Για τις υποστηριζόμενες επιλογές δομημένης εξόδου, δείτε τον [οδηγό δομημένης εξόδου του Agent Framework](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
-## Βασικά Συμπεράσματα
+## Βασικά συμπεράσματα
 
-| Έννοια | Τι Μάθατε |
+| Έννοια | Τι μάθατε |
 |---------|-----------------|
-| Πράκτορας έναντι απλής κλήσης LLM | Ένας πράκτορας περιτυλίγει ένα μοντέλο με οδηγίες και μνήμη |
-| Συστημικές οδηγίες | Ο πιο σημαντικός μοχλός για τον έλεγχο της συμπεριφοράς πράκτορα |
-| Συνομιλία πολλαπλών γύρων | Οι πράκτορες μπορούν να διατηρούν το πλαίσιο σε πολλαπλές αλληλεπιδράσεις |
-| Δομημένη έξοδος | Οι οδηγίες μπορούν να επιβάλλουν τη μορφή εξόδου (JSON, markdown κτλ.) |
-| Τοπική εκτέλεση | Όλα εκτελούνται τοπικά μέσω του Foundry Local - χωρίς σύννεφο |
+| Ρόλος | Οι οδηγίες καθοδηγούν τη συμπεριφορά, αλλά δεν την εγγυώνται. |
+| Framework και προσαρμοσμένος κώδικας | Η Python και η C# χρησιμοποιούν το Agent Framework· η JavaScript υλοποιεί το δικό της περιτύλιγμα. |
+| Συνομιλία | Επαναχρησιμοποιήστε μια συνεδρία ή διατηρήστε ρητά το ιστορικό για να μεταφέρετε το πλαίσιο. |
+| Δομημένη έξοδος | Αναλύστε και επικυρώστε την έξοδο του μοντέλου, ακόμη κι όταν ζητείται JSON. |
+| Τοπική εκτέλεση | Το Foundry Local εκτελεί το μοντέλο στη συσκευή· οι αρχικές λήψεις απαιτούν σύνδεση. |
+
+## Επόμενα βήματα
+
+Συνεχίστε στο [Μέρος 6: Ροές εργασίας πολλαπλών agent](part6-multi-agent-workflows.md) για να συνδέσετε εξειδικευμένους agent σε μια διοχέτευση.
 
 ---
 
-## Επόμενα Βήματα
-
-Στο **[Μέρος 6: Ροές Εργασίας με Πολλούς Πράκτορες](part6-multi-agent-workflows.md)**, θα συνδυάσετε πολλούς πράκτορες σε ένα συντονισμένο pipeline όπου κάθε πράκτορας έχει εξειδικευμένο ρόλο.
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Αποποίηση ευθυνών**:
+Αυτό το έγγραφο έχει μεταφραστεί χρησιμοποιώντας την υπηρεσία μετάφρασης με τεχνητή νοημοσύνη [Co-op Translator](https://github.com/Azure/co-op-translator). Ενώ επιδιώκουμε την ακρίβεια, παρακαλούμε να έχετε υπόψη ότι οι αυτοματοποιημένες μεταφράσεις ενδέχεται να περιέχουν λάθη ή ανακρίβειες. Το πρωτότυπο έγγραφο στη μητρική του γλώσσα πρέπει να θεωρείται η αυθεντική πηγή. Για κρίσιμες πληροφορίες, συνιστάται επαγγελματική ανθρώπινη μετάφραση. Δεν φέρουμε ευθύνη για τυχόν παρεξηγήσεις ή λανθασμένες ερμηνείες που προκύπτουν από τη χρήση αυτής της μετάφρασης.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

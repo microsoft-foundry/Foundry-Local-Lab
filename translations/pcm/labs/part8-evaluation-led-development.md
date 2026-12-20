@@ -1,54 +1,54 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Part 8: Evaluation-Led Development wit Foundry Local
+# Part 8: Development Wey Evaluation Lead wit Foundry Local
 
-> **Goal:** Build plenti evaluation framework weh go dey test an score your AI agents chook chook, wen di same local model be di agent wey dem dey test an di judge too, so dat you fit dey try prompt wit confidence before you send am out.
+> **Goal:** Build evaluation framework wey dey test and score your AI agents systematically, using the same local model as both the agent wey dem dey test and the judge, so you fit improve prompts wit confidence before you release am.
 
-## Why Evaluation-Led Development?
+## Why Make Evaluation Lead Development?
 
-When you dey build AI agents, "e look like say e correct" no good reach. **Evaluation-led development** dey treat agent outputs like code: you go write tests first, measure quality, an only send am out when di scores reach one level.
+When you dey build AI agents, “e look almost correct” no reach. **Development wey evaluation lead** dey treat agent outputs like code: you go write tests first, measure quality, and only release am when scores reach a threshold.
 
-Inside Zava Creative Writer (Part 7), di **Editor agent** don already dey act like light evaluator; e dey decide whether na ACCEPT or REVISE. Dis lab go turn dat pattern to become one evaluation framework wey you fit run for any agent or pipeline.
+For the Zava Creative Writer (Part 7), the **Editor agent** don already dey act like small evaluator; e dey decide ACCEPT or REVISE. This lab go turn that pattern into evaluation framework wey you fit repeat and use for any agent or pipeline.
 
 | Problem | Solution |
 |---------|----------|
-| Prompt changes slyly spoil quality | **Golden dataset** go catch di wahala dem |
-| "E work for one example" bias | **Plenti test cases** go show di edge cases dem |
-| Subjective quality check | **Rule-based + LLM-as-judge scoring** go bring numbers |
-| No way to compare prompt variants | **Side-by-side eval runs** wit total scores |
+| Prompt changes fit spoil quality without anybody notice | **Golden dataset** dey catch regressions |
+| Bias say “e work for one example” | **Many test cases** dey show edge cases |
+| People dey judge quality anyhow | **Rule-based + LLM-as-judge scoring** dey give numbers |
+| No way to compare prompt versions | **Side-by-side eval runs** wit total scores |
 
 ---
 
-## Key Concepts
+## Key Ideas
 
 ### 1. Golden Datasets
 
-A **golden dataset** na correct set of test cases wey get di expected outputs wey dem know well well. Each test case get:
+A **golden dataset** na collection of test cases wey person don choose carefully, wit known expected outputs. Each test case get:
 
-- **Input**: Di prompt or question to send to di agent
-- **Expected output**: Wetin di correct or better response suppose get (keywords, structure, facts)
-- **Category**: Group dem for reporting (like "factual accuracy", "tone", "completeness")
+- **Input**: The prompt or question wey you go send to the agent
+- **Expected output**: Wetin correct or high-quality response suppose contain (keywords, structure, facts)
+- **Category**: Grouping wey dem go use for reporting (for example, “factual accuracy”, “tone”, “completeness”)
 
 ### 2. Rule-Based Checks
 
-Fast, sure checks wey no need LLM:
+Fast checks wey dey give the same result and no need LLM:
 
 | Check | Wetin E Dey Test |
-|-------|------------------|
-| **Length bounds** | Response no too short (lazy) or too long (run on) |
-| **Required keywords** | Response mention wetin suppose dey or correct entities |
-| **Format validation** | JSON fit parse; Markdown headers dey inside |
-| **Forbidden content** | No fake brand names or competitor talk |
+|-------|--------------|
+| **Length limits** | Response no too short (lazy) or too long (and full of unnecessary talk) |
+| **Keywords wey dem require** | Response mention the terms or entities wey dem expect |
+| **Format validation** | JSON fit parse, Markdown headers dey present |
+| **Content wey dem no allow** | No made-up brand names, no mention of competitors |
 
 ### 3. LLM-as-Judge
 
-Use di **same local model** to grade im own output (or output from different prompt style). Di judge go get:
+Use the **same local model** to mark the outputs wey e produce (or outputs from another prompt version). The judge go receive:
 
-- Di original question
-- Di agent output
-- Di grading guideline
+- The original question
+- The agent response
+- The marking criteria
 
-E go give back organized score. Dis na di same Editor pattern from Part 7 but e dey run for all test cases.
+Then e go return score wey get clear structure. This dey follow the Editor pattern for Part 7, but dem dey use am systematically across test suite.
 
 ### 4. Eval-Driven Iteration Loop
 
@@ -56,13 +56,14 @@ E go give back organized score. Dis na di same Editor pattern from Part 7 but e 
 
 ---
 
-## Prerequisites
+## Wetin You Need Before You Start
 
 | Requirement | Details |
 |-------------|---------|
-| **Foundry Local CLI** | Installed wit model wey you don download |
-| **Language runtime** | **Python 3.9+** and/or **Node.js 18+** and/or **.NET 9+ SDK** |
-| **Completed** | [Part 5: Single Agents](part5-single-agents.md) and [Part 6: Multi-Agent Workflows](part6-multi-agent-workflows.md) |
+| **Foundry Local SDK** | The samples dey use the SDK directly; you no need install Foundry Local CLI if you no want. Dem go download `phi-3.5-mini` if e never dey cached, so make sure internet dey and disk space plenty enough for the first run. |
+| **Platform wey dem support** | Windows 11, version 24H2 (build 26100) or newer; the SDK still dey support macOS and Linux for architectures wey dem support. See the [Foundry Local SDK reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) for platform details. |
+| **Language runtime** | Use the runtime for the track wey you choose: **Python 3.11–3.14**, **Node.js 22 or newer**, or the **.NET 10 SDK**. |
+| **Don Finish** | [Part 5: Single Agents](part5-single-agents.md) and [Part 6: Multi-Agent Workflows](part6-multi-agent-workflows.md) |
 
 ---
 
@@ -70,7 +71,7 @@ E go give back organized score. Dis na di same Editor pattern from Part 7 but e 
 
 ### Exercise 1 - Run the Evaluation Framework
 
-Dis workshop get complete evaluation example wey go test Foundry Local agent against golden dataset about Zava DIY questions.
+The workshop get complete evaluation sample wey dey test Foundry Local agent against golden dataset of questions about Zava DIY.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
@@ -93,13 +94,13 @@ pip install -r requirements.txt
 python foundry-local-eval.py
 ```
 
-**Wetin go happen:**
-1. E go connect to Foundry Local an load di model
-2. E go define golden dataset wit 5 test cases (Zava product questions)
-3. E go run two prompt styles for each test case
+**Wetin Go Happen:**
+1. E go connect to Foundry Local and load the model
+2. E go define golden dataset wey get 5 test cases (questions about Zava products)
+3. E go run two prompt versions against every test case
 4. E go score each response wit **rule-based checks** (length, keywords, format)
-5. E go score each response wit **LLM-as-judge** (di same model grade quality 1-5)
-6. E go print scorecard wey compare both prompt variants
+5. E go score each response wit **LLM-as-judge** (the same model go mark quality from 1 to 5)
+6. E go print scorecard wey dey compare both prompt versions
 
 </details>
 
@@ -117,7 +118,7 @@ npm install
 node foundry-local-eval.mjs
 ```
 
-**Same evaluation process:** golden dataset, two prompt runs, rule-based + LLM scoring, scorecard.
+**Same evaluation pipeline:** golden dataset, two prompt runs, rule-based + LLM scoring, scorecard.
 
 </details>
 
@@ -135,7 +136,7 @@ dotnet restore
 dotnet run eval
 ```
 
-**Same evaluation process:** golden dataset, two prompt runs, rule-based + LLM scoring, scorecard.
+**Same evaluation pipeline:** golden dataset, two prompt runs, rule-based + LLM scoring, scorecard.
 
 </details>
 
@@ -143,7 +144,7 @@ dotnet run eval
 
 ### Exercise 2 - Understand the Golden Dataset
 
-Look the test cases inside di evaluation example. Each test case get:
+Check the test cases wey dey inside the evaluation sample. Every test case get:
 
 ```
 {
@@ -153,18 +154,18 @@ Look the test cases inside di evaluation example. Each test case get:
 }
 ```
 
-**Questions make you reason:**
-1. Why di expected values na **keywords** no be full sentence?
-2. How many test cases you need to get correct evaluation?
-3. Which categories you go add for your own app?
+**Questions to Think About:**
+1. Why the expected values be **keywords** instead of full sentences?
+2. How many test cases you need make evaluation reliable?
+3. Which categories you go add for your own application?
 
 ---
 
 ### Exercise 3 - Understand Rule-Based vs LLM-as-Judge Scoring
 
-Di evaluation framework dey use **two scoring layers**:
+The evaluation framework dey use **two layers of scoring**:
 
-#### Rule-Based Checks (fast, sure)
+#### Rule-Based Checks (fast, dey give the same result)
 
 ```
 ✓ Length: 50-500 words       → 1 point
@@ -174,9 +175,9 @@ Di evaluation framework dey use **two scoring layers**:
 Rule score: 0.58 / 1.0
 ```
 
-#### LLM-as-Judge (soft, quality-based)
+#### LLM-as-Judge (detailed, based on quality)
 
-Di same local model dey judge wit structured criteria:
+The same local model go act as judge wit rubric wey get clear structure:
 
 ```
 Rate this response on a scale of 1-5:
@@ -191,23 +192,23 @@ Reasoning: The response correctly identifies all necessary tools
 and provides practical advice, but could include safety equipment.
 ```
 
-**Questions make you reason:**
+**Questions to Think About:**
 1. When you go trust rule-based checks pass LLM-as-judge?
-2. Fit model judge e own output well? Wetin be di limits?
-3. How e take compare to Editor agent pattern from Part 7?
+2. Model fit judge its own output well every time? Wetin be the limits?
+3. How this compare wit the Editor agent pattern from Part 7?
 
 ---
 
-### Exercise 4 - Compare Prompt Variants
+### Exercise 4 - Compare Prompt Versions
 
-Di example run **two prompt styles** for di same test cases:
+The sample dey run **two prompt versions** against the same test cases:
 
-| Variant | System Prompt Style |
+| Version | Style of System Prompt |
 |---------|-------------------|
-| **Baseline** | Simple: "You be helpful assistant" |
-| **Specialised** | Detailed: "You be Zava DIY expert wey dey recommend specific products an dey provide step-by-step aid" |
+| **Basic** | General: “You are a helpful assistant” |
+| **Specialised** | Detailed: “You are a Zava DIY expert who recommends specific products and provides step-by-step guidance” |
 
-After you run am, you go see scorecard like dis:
+After you run am, you go see scorecard like this:
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
@@ -220,67 +221,76 @@ After you run am, you go see scorecard like dis:
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
+These numbers na examples, no be results wey you suppose expect. If the judge return JSON number from 1 to 5 instead of the object wey dem request, the samples go save the score without the reasoning. Dem go still flag response wey no be JSON but get one labelled score or score for the first line. Any other invalid response go stop the evaluation instead of making up score. If one run finish, e no mean say later run go finish or produce the same scores. Scores no prove say facts correct, so check the responses and compare dem wit references wey you trust.
+
 **Exercises:**
-1. Run evaluation an write down scores for each variant
-2. Change di specialised prompt to make am more specific. Di score go better?
-3. Add third prompt variant and compare all three.
-4. Try change model alias (like `phi-4-mini` vs `phi-3.5-mini`) an compare results.
+1. Run the evaluation and write down the score for each version
+2. Make the specialised prompt even more specific. The score improve?
+3. Add third prompt version and compare all three.
+4. Try changing the model alias (for example `phi-4-mini` against `phi-3.5-mini`) and compare the results.
 
 ---
 
-### Exercise 5 - Apply Evaluation to Your Own Agent
+### Exercise 5 - Use Evaluation for Your Own Agent
 
-Use di evaluation framework as template for your own agents:
+Use the evaluation framework as template for your own agents:
 
-1. **Define golden dataset**: write 5 to 10 test cases wit expected keywords.
-2. **Write your system prompt**: di instructions for your agent you want test.
-3. **Run eval**: get baseline scores.
-4. **Iterate**: adjust di prompt, run again, an compare.
-5. **Set threshold**: e.g. "no send unless combined score pass 0.75".
+1. **Define your golden dataset**: write 5 to 10 test cases wit expected keywords.
+2. **Write your system prompt**: the agent instructions wey you wan test.
+3. **Run the eval**: get baseline scores.
+4. **Improve am**: adjust the prompt, run am again, and compare.
+5. **Set a threshold**: for example, “no release if combined score below 0.75”.
 
 ---
 
 ### Exercise 6 - Connection to the Zava Editor Pattern
 
-Look again di Zava Creative Writer Editor agent (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
+Look back at the Editor agent for Zava Creative Writer (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
 
 ```python
-# Di editor na LLM wey dey be judge for production:
+# The editor is an LLM-as-judge in production:
 {"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}
 ```
 
-Dis na **same idea** wit Part 8 LLM-as-judge, but e dey inside production pipeline no be offline test suite. Both pattern:
+This na the **same idea** as Part 8 LLM-as-judge, but dem don put am inside production pipeline instead of offline test suite. Both patterns:
 
-- Dey use structured JSON output from di model.
-- Apply quality rules inside system prompt.
-- Make pass/fail decision.
+- Use structured JSON output from the model.
+- Use quality criteria wey dem define inside the system prompt.
+- Make pass/or fail decision.
 
-**Difference:** Editor dey run for production (each time request). Evaluation framework dey run for development (before you send).
+**The difference:** The editor dey run for production (for every request). The evaluation framework dey run during development (before you release am).
 
 ---
 
-## Key Takeaways
+## Key Things to Remember
 
-| Concept | Takeaway |
+| Idea | Wetin You Go Take Away |
 |---------|----------|
-| **Golden datasets** | Prepare test cases early; na your regression test for AI |
-| **Rule-based checks** | Fast, sure, catch obvious wahala (length, keywords, format) |
-| **LLM-as-judge** | Soft quality scoring with same local model |
-| **Prompt comparison** | Run many variants for same test suite to find best one |
-| **On-device advantage** | All evaluation dey run local: no API cost, no rate limit, no data waka go anywhere |
-| **Eval-before-ship** | Set quality level an hold release if score no reach |
+| **Golden datasets** | Choose test cases early; dem na your regression tests for AI |
+| **Rule-based checks** | Fast, dey give the same result, and dey catch obvious failures (length, keywords, format) |
+| **LLM-as-judge** | Detailed quality scoring using the same local model |
+| **Prompt comparison** | Run many versions against the same test suite so you fit choose the best one |
+| **On-device advantage** | All evaluation runs happen locally: no API cost, no rate limit, no data comot from your machine |
+| **Eval-before-ship** | Set quality thresholds and block releases based on evaluation scores |
 
 ---
 
 ## Next Steps
 
-- **Scale up**: Add more test cases an categories to your golden dataset.
-- **Automate**: Add evaluation join to your CI/CD pipeline.
-- **Advanced judges**: Use big model as judge while you test smaller model output.
-- **Track over time**: Save evaluation results to compare prompt and model versions.
+- **Make am bigger**: Add more test cases and categories to your golden dataset.
+- **Automate am**: Put evaluation inside your CI/CD pipeline.
+- **Advanced judges**: Use bigger model as judge while you dey test output from smaller model.
+- **Track am over time**: Save evaluation results so you fit compare prompt and model versions.
 
 ---
 
 ## Next Lab
 
-Continue go [Part 9: Voice Transcription wit Whisper](part9-whisper-voice-transcription.md) to explore on-device speech-to-text wit Foundry Local SDK.
+Continue to [Part 9: Voice Transcription with Whisper](part9-whisper-voice-transcription.md) to learn about speech-to-text on-device using the Foundry Local SDK.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Disclaimer**:
+Dis document don translate wit AI translation service [Co-op Translator](https://github.com/Azure/co-op-translator). Even tho we dey try make am correct, abeg make you know say automated translation fit get errors or mistakes. Di original document for dia own language na im be di correct source. For important info, make person wey sabi human translation do am. We no go responsible for any misunderstanding or wrong understanding wey fit happen because of dis translation.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

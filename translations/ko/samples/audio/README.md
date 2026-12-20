@@ -1,28 +1,42 @@
-# 파트 7 샘플 오디오 파일 - Whisper 음성 전사
+# 파트 9: Whisper 음성 전사를 위한 샘플 오디오 파일
 
-이 WAV 파일들은 `pyttsx3`(Windows SAPI5 음성 합성)를 사용하여 생성되었으며 Creative Writer 데모의 <strong>Zava DIY 제품</strong>을 주제로 합니다.
+이 WAV 파일은 `pyttsx3` 텍스트 음성 변환을 사용하며 다음을 주제로 합니다 **Zava DIY 제품** Creative Writer 데모에서 가져왔습니다. 저장소에 포함된 파일은 Windows에서 SAPI5를 사용해 생성했습니다.
 
 ## 샘플 생성
 
-```bash
-# 저장소 루트에서 - pyttsx3가 설치된 .venv 필요
-.venv\Scripts\Activate.ps1          # 윈도우즈
+Python 환경에 `pyttsx3` 을 설치한 다음, 저장소 루트에서 생성기를 실행하세요:
+
+```powershell
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
+```bash
+python -m pip install pyttsx3
+python samples/audio/generate_samples.py
+```
+
+생성기는 내용이 있는 기존 파일을 건너뜁니다. 샘플을 다시 생성하려면 먼저 교체하려는 특정 WAV 파일을 이동하거나 삭제하세요. 새 WAV 파일은 Git에서 무시되며, 이미 추적 중인 기존 샘플 6개는 계속 추적됩니다.
+
 ## 샘플 파일
 
-| 파일 | 시나리오 | 길이 |
+| 파일 | 시나리오 | 저장소에 포함된 파일의 길이 |
 |------|----------|----------|
-| `zava-customer-inquiry.wav` | 고객이 <strong>Zava ProGrip 무선 드릴</strong>에 대해 문의함 - 토크, 배터리 수명, 휴대용 케이스 | 약 15초 |
-| `zava-product-review.wav` | 고객이 <strong>Zava UltraSmooth 실내 페인트</strong>를 리뷰함 - 커버력, 건조 시간, 저휘발성 유기화합물 | 약 22초 |
-| `zava-support-call.wav` | **Zava TitanLock 공구함** 지원 콜 - 교체 키, 추가 서랍 라이너 | 약 20초 |
-| `zava-project-planning.wav` | DIY 사용자가 <strong>Zava EcoBoard 복합 데크재</strong>와 BrightBeam 조명으로 뒷마당 데크 계획 | 약 25초 |
-| `zava-workshop-setup.wav` | <strong>5가지 Zava 제품 모두</strong>를 활용한 완전한 작업장 구성 안내 | 약 32초 |
-| `zava-full-project-walkthrough.wav` | 모든 Zava 제품을 사용한 확장된 차고 리노베이션 안내 (장시간 오디오 테스트용, [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517) 참고) | 약 4분 |
+| `zava-customer-inquiry.wav` | 다음 제품에 대해 문의하는 고객: **Zava ProGrip Cordless Drill** - 토크, 배터리 수명, 휴대용 케이스 | 23.4초 |
+| `zava-product-review.wav` | 다음 제품을 평가하는 고객: **Zava UltraSmooth Interior Paint** - 도포 면적, 건조 시간, 낮은 VOC | 34.9초 |
+| `zava-support-call.wav` | 다음 제품에 관한 지원 통화: **Zava TitanLock Tool Chest** - 교체용 열쇠, 추가 서랍 라이너 | 30.6초 |
+| `zava-project-planning.wav` | 다음 제품으로 뒷마당 데크를 계획하는 DIY 작업자: **Zava EcoBoard Composite Decking** 및 BrightBeam 조명 | 38.3초 |
+| `zava-workshop-setup.wav` | 다섯 가지 Zava 제품을 모두 사용한 **완벽한 작업장 둘러보기** | 48.9초 |
+| `zava-full-project-walkthrough.wav` | 다음 제품을 사용하는 확장형 차고 리모델링 둘러보기: **모든 Zava 제품** (장시간 오디오 테스트용으로는 [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | 251.8초 |
 
-## 참고사항
+## 참고
 
-- WAV 파일들은 레포에 <strong>커밋</strong>되어 있습니다(목록은 `. 에서 확인). 새 .wav 파일 생성 시 위 스크립트를 실행하여 새 스크립트를 다시 생성하거나 수정하세요.
-- 스크립트는 명료한 전사 결과를 위해 160 WPM 속도의 **Microsoft David**(미국 영어) 음성을 사용합니다.
-- 모든 시나리오는 [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json) 에서 참조한 제품을 기반으로 합니다.
+- 스크립트는 설치된 미국 영어 음성이나 David 음성을 우선 사용하며, 둘 다 사용할 수 없으면 설치된 첫 번째 음성 또는 엔진 기본 음성을 사용합니다. 말하기 속도는 분당 160단어로 설정됩니다. 생성된 오디오의 길이와 음성은 플랫폼과 설치된 음성에 따라 달라집니다.
+- 모든 시나리오는 다음의 제품을 참조합니다 [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**면책 조항**:
+이 문서는 AI 번역 서비스 [Co-op Translator](https://github.com/Azure/co-op-translator)를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역은 오류나 부정확한 부분이 있을 수 있음을 유의하시기 바랍니다. 원본 문서의 원어본이 권위 있는 자료로 간주되어야 합니다. 중요한 정보의 경우, 전문가의 인간 번역을 권장합니다. 이 번역 사용으로 인해 발생하는 오해나 잘못된 해석에 대해 당사는 책임을 지지 않습니다.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

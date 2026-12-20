@@ -1,77 +1,83 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 第12部分：为Zava创意写作器构建Web UI
+# 第 12 部分：为 Zava 创意写作器构建 Web UI
 
-> **目标：** 为Zava创意写作器添加基于浏览器的前端，以便您可以实时观看多代理管道的运行，实时显示代理状态徽章和流式输出的文章文本，所有内容均由单个本地Web服务器提供。
+> **目标:** 为 Zava 创意写作器添加基于浏览器的前端，让你能够实时查看多智能体流水线的运行情况，包括实时智能体状态徽章和流式文章文本，所有内容均由单个本地 Web 服务器提供。
 
-在[第7部分](part7-zava-creative-writer.md)中，您以<strong>CLI应用程序</strong>（JavaScript，C#）和<strong>无头API</strong>（Python）的形式探索了Zava创意写作器。在本实验中，您将为每个后端连接一个共享的<strong>原生HTML/CSS/JavaScript</strong>前端，使用户能够通过浏览器而非终端与管道交互。
+在 [第 7 部分](part7-zava-creative-writer.md) 中，你将 Zava 创意写作器作为 **CLI 应用程序** (JavaScript、C#) 以及 **无头 API** (Python)进行了探索。在本实验中，你将把一个共享的 **原生 HTML/CSS/JavaScript** 前端连接到每个后端，让用户能够通过浏览器而不是终端与流水线交互。
 
 ---
 
-## 您将学到什么
+## 你将学到什么
 
-| 目标 | 描述 |
+| 目标 | 说明 |
 |-----------|-------------|
-| 从后端提供静态文件 | 在API路由旁挂载HTML/CSS/JS目录 |
-| 在浏览器中使用流式NDJSON | 使用Fetch API和`ReadableStream`读取以换行符分隔的JSON |
-| 统一的流协议 | 确保Python、JavaScript和C#后端发出相同消息格式 |
-| 渐进式UI更新 | 逐个令牌地更新代理状态徽章和文章文本流 |
-| 为CLI应用添加HTTP层 | 将现有协调器逻辑包裹在Express风格服务器（JS）或ASP.NET Core最小API（C#）中 |
+| 从后端提供静态文件 | 将 HTML/CSS/目录挂载到 API 路由旁边 |
+| 在浏览器中处理流式 NDJSON | 使用 Fetch API 和 `ReadableStream` 读取以换行符分隔的 JSON |
+| 流式消息 | 比较各后端的进度消息及其已知差异 |
+| 渐进式 UI 更新 | 更新智能体状态徽章，并逐个 token 流式显示文章文本 |
+| 为 CLI 应用添加 HTTP 层 | 将现有的编排器逻辑封装到 Express 风格的服务器或 ASP.NET Core 最小 API 中 (JS) 或 ASP.NET Core 最小 API (C#) |
 
 ---
 
 ## 架构
 
-UI是共享的静态文件集（`index.html`，`style.css`，`app.js`），由三种后端共用。每个后端暴露相同的两个路由：
+UI 是一组静态文件 (`index.html`, `style.css`, `app.js`) ，由所有三个后端共享。每个后端都公开相同的两个路由：
 
-![Zava UI架构——共享前端和三个后端](../../../images/part12-architecture.svg)
+![Zava UI 架构——由三个后端共享的前端](../../../images/part12-architecture.svg)
 
-| 路由 | 方法 | 目的 |
+| 路由 | 方法 | 用途 |
 |-------|--------|---------|
-| `/` | GET | 提供静态UI |
-| `/api/article` | POST | 运行多代理管道并流式传输NDJSON |
+| `/` | GET | 提供静态 UI |
+| `/api/article` | POST | 运行多智能体流水线并流式传输进度消息 |
 
-前端发送JSON请求体，并将响应读取为换行分隔的JSON消息流。每条消息均包含一个`type`字段，UI据此更新相应面板：
+前端发送 JSON 请求体，并将响应作为以换行符分隔的 JSON (NDJSON)进行读取。它会处理带有 `type` 字段的对象行，以更新相应面板，并忽略其他 JSON 行：
+
+请求体包含 `research`, `products`和 `assignment` 字符串字段。尽管各后端将响应媒体类型设为 `text/event-stream`，但它们并未使用服务器发送事件（Server-Sent Events）的帧格式 (`data:` 行和空行分隔符).
+
+Python 后端会将每条进度消息和最终评估数组分别输出到独立的 JSON 行中。尚未验证这三个后端的行为是否完全一致。
 
 | 消息类型 | 含义 |
 |-------------|---------|
-| `message` | 状态更新（例如“开始研究员代理任务...”） |
-| `researcher` | 研究结果已准备好 |
-| `marketing` | 产品搜索结果已准备好 |
-| `writer` | 写作器开始或完成（包含`{ start: true }`或`{ complete: true }`） |
-| `partial` | 写作器流式传输的单个令牌（包含`{ text: "..." }`） |
-| `editor` | 编辑器判决已准备好 |
+| `message` | 状态更新 (例如，“正在启动研究员智能体任务……”) |
+| `researcher` | 研究结果已就绪 |
+| `marketing` | 产品搜索结果已就绪 |
+| `writer` | Writer 已启动或已完成 (包含 `{ start: true }` 或 `{ complete: true }`) |
+| `partial` | 来自 Writer 的单个流式 token (包含 `{ text: "..." }`) |
+| `editor` | 编辑器评审结果已就绪 |
 | `error` | 发生错误 |
 
 ![浏览器中的消息类型路由](../../../images/part12-message-types.svg)
 
-![流式序列——浏览器到后端通信](../../../images/part12-streaming-sequence.svg)
+![流式传输顺序——浏览器与后端之间的通信](../../../images/part12-streaming-sequence.svg)
 
 ---
 
 ## 先决条件
 
-- 完成[第7部分：Zava创意写作器](part7-zava-creative-writer.md)
-- 安装Foundry Local CLI并下载`phi-3.5-mini`模型
-- 使用现代网页浏览器（Chrome，Edge，Firefox或Safari）
+- 完成 [第 7 部分：Zava 创意写作器](part7-zava-creative-writer.md)
+- 受支持的 Foundry Local 平台：Windows 11，版本 24H2 (内部版本 26100) 或更高版本，或者 macOS/或受支持架构上的 Linux。有关平台详情，请参阅 [Foundry Local SDK 参考](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) 。
+- 计划运行的后端所需的运行时： **Python 3.11–3.14**, **Node.js 22 或更高版本**, 或 **..NET 10 SDK**.
+- 互联网连接和足够的磁盘空间，以供首次运行使用。每个后端都会使用 SDK 下载 `phi-3.5-mini` （如果尚未缓存）；无需安装 Foundry Local CLI 或预先下载模型。
+- 现代 Web 浏览器 (Chrome、Edge、Firefox 或 Safari)
 
 ---
 
-## 共享UI
+## 共享 UI
 
-在修改任何后端代码之前，先花点时间探索三种语言版本都将使用的前端。文件位于`zava-creative-writer-local/ui/`：
+在修改任何后端代码之前，先花点时间了解三个语言分支都会使用的前端。文件位于 `zava-creative-writer-local/ui/`:
 
-| 文件 | 目的 |
+| 文件 | 用途 |
 |------|---------|
-| `index.html` | 页面布局：输入表单、代理状态徽章、文章输出区域、可折叠详细面板 |
-| `style.css` | 带有状态徽章颜色状态（等待、运行、完成、错误）的最小样式 |
-| `app.js` | Fetch调用、`ReadableStream`行读取器及DOM更新逻辑 |
+| `index.html` | 页面布局：输入表单、智能体状态徽章、文章输出区域、可折叠的详细信息面板 |
+| `style.css` | 简洁的样式，包含不同颜色状态的状态徽章 (等待中、运行中、已完成、出错) |
+| `app.js` | Fetch 调用、 `ReadableStream` 行读取器和 DOM 更新逻辑 |
 
-> **提示：** 直接在浏览器中打开`index.html`预览布局。尚无后端支持，功能无法正常，但可查看结构。
+> **提示:** 直接在浏览器中打开 `index.html` ，即可预览布局。由于尚无后端，目前无法使用任何功能，但你可以查看页面结构。
 
-### 流读取器如何工作
+### 流读取器的工作原理
 
-`app.js`中的关键函数按块读取响应体，并在换行符处拆分：
+以下摘录自 `app.js` ，它会逐块读取响应正文，并按换行符边界进行拆分：
 
 ```javascript
 async function readStream(response) {
@@ -84,33 +90,40 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // 保留不完整的尾随行
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-
-每条解析的消息都会发送到`handleMessage()`，后者根据`msg.type`更新相关DOM元素。
+每条解析后的消息都会分派到 `handleMessage()`，该函数会根据 `msg.type`更新相关的 DOM 元素。查看 `app.js` 中的完整函数，了解它如何处理流结束后的剩余缓冲区。
 
 ---
 
 ## 练习
 
-### 练习1：使用UI运行Python后端
+### 练习 1：使用 UI 运行 Python 后端
 
-Python（FastAPI）版本已经有流式API端点。唯一变化是将`ui/`文件夹挂载为静态文件。
+Python (FastAPI) 版本已经有一个流式 API 端点。唯一需要做的改动是将 `ui/` 目录作为静态文件挂载。
 
-**1.1** 进入Python API目录并安装依赖：
+**1.1** 进入 Python API 目录并安装依赖项：
 
 ```bash
 cd zava-creative-writer-local/src/api
@@ -132,28 +145,29 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** 在浏览器中打开`http://localhost:8000`。您应看到带有三个文本字段和“生成文章”按钮的Zava创意写作器UI。
+**1.3** 在浏览器中打开 `http://localhost:8000`。你应该会看到 Zava 创意写作器 UI，其中包含三个文本字段和一个“生成文章”按钮。
 
-**1.4** 保持默认值，点击<strong>生成文章</strong>。观察代理状态徽章从“等待”变为“运行”，再变为“完成”，同时文章文本逐令牌流式传入输出区域。
+**1.4** 点击 <strong>生成文章</strong> 并使用默认值。观察智能体状态变化以及输出面板中的文章文本。如果编辑器要求修改，Writer 和编辑器会再次运行。
 
-> **故障排除：** 若页面显示JSON响应而非UI，请确认您运行的是已挂载静态文件的更新版`main.py`。`/api/article`端点路径未变，静态文件挂载为除该路径外的所有路由提供UI。
+如果编辑器返回无效 JSON 或无法识别的决策，后端会发送错误，而不会擅自认定文章已获批准。
 
-**工作原理：** 更新后的`main.py`底部添加了如此一行：
+> **故障排除:** 如果页面显示的是 JSON 响应而非 UI，请确保运行的是已更新的 `main.py` （该版本会挂载静态文件）。 `/api/article` 端点仍在原路径上正常工作；静态文件挂载会在其他所有路由上提供 UI。
+
+**工作原理:** 更新后的 `main.py` 会在文件末尾添加一行：
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-
-这会将`zava-creative-writer-local/ui/`中的所有文件作为静态资源提供，并将`index.html`设为默认文档。`/api/article` POST路由注册在静态挂载之前，优先级更高。
+这会将 `zava-creative-writer-local/ui/` 中的所有文件作为静态资源提供，并将 `index.html` 设为默认文档。 `/api/article` POST 路由在静态文件挂载之前注册，因此优先级更高。
 
 ---
 
-### 练习2：为JavaScript版本添加Web服务器
+### 练习 2：为 JavaScript 版本添加 Web 服务器
 
-JavaScript版本当前是CLI应用（`main.mjs`）。新增文件`server.mjs`，将同样的代理模块封装在HTTP服务器后，并提供共享UI。
+JavaScript 版本目前是一个 CLI 应用程序 (`main.mjs`)。新增的文件 `server.mjs`会将相同的智能体模块封装在 HTTP 服务器后，并提供共享 UI。
 
-**2.1** 进入JavaScript目录并安装依赖：
+**2.1** 进入 JavaScript 目录并安装依赖项：
 
 ```bash
 cd zava-creative-writer-local/src/javascript
@@ -165,7 +179,7 @@ cd zava-creative-writer-local\src\javascript
 npm install
 ```
 
-**2.2** 启动Web服务器：
+**2.2** 启动 Web 服务器：
 
 ```bash
 node server.mjs
@@ -175,7 +189,7 @@ node server.mjs
 node server.mjs
 ```
 
-您应看到：
+你应该会看到：
 
 ```
 Starting Foundry Local service...
@@ -186,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** 在浏览器中打开`http://localhost:3000`，点击<strong>生成文章</strong>。UI在JavaScript后端表现完全相同。
+**2.3** 在浏览器中打开 `http://localhost:3000` 并点击 <strong>生成文章</strong>. JavaScript 后端提供相同的 UI；请将其状态消息与 Python 后端进行比较。
 
-**学习代码：** 打开`server.mjs`，注意关键模式：
+**研读代码:** 打开 `server.mjs` 并留意以下关键模式：
 
-- <strong>静态文件服务</strong>使用Node.js内置的`http`、`fs`和`path`模块，无需外部框架。
-- <strong>目录遍历保护</strong>对请求路径进行规范化，并验证其仍位于`ui/`目录内。
-- <strong>NDJSON流式传输</strong>使用`sendLine()`助手，对每个对象序列化，删除内部换行符，并追加尾部换行。
-- <strong>代理协调</strong>重用现有的`researcher.mjs`，`product.mjs`，`writer.mjs`和`editor.mjs`模块，未做修改。
+- <strong>静态文件服务</strong> 使用 Node.js 内置的 `http`, `fs`和 `path` 模块，无需外部框架。
+- <strong>路径遍历保护</strong> 会规范化请求路径，并验证路径仍位于 `ui/` 目录内。
+- **NDJSON 流式传输** 使用一个 `sendLine()` 辅助函数，将每个对象序列化、移除内部换行符，并在末尾追加换行符。
+- <strong>智能体编排</strong> 原样复用现有的 `researcher.mjs`, `product.mjs`, `writer.mjs`和 `editor.mjs` 模块。
 
 <details>
-<summary>server.mjs关键摘录</summary>
+<summary>server.mjs 中的关键代码摘录</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// 研究员
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// 作家（流媒体）
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -218,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### 练习3：为C#版本添加最小API
+### 练习 3：为 C# 版本添加最小 API
 
-C#版本当前是控制台应用。新增项目`csharp-web`，使用ASP.NET Core最小API将同一管道作为Web服务暴露。
+C# 版本目前是一个控制台应用程序。新项目 `csharp-web`使用 ASP.NET Core 最小 API，将同一条流水线公开为 Web 服务。
 
-**3.1** 进入C# Web项目并还原包：
+**3.1** 进入 C# Web 项目并还原程序包：
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -234,7 +248,7 @@ cd zava-creative-writer-local\src\csharp-web
 dotnet restore
 ```
 
-**3.2** 运行Web服务器：
+**3.2** 运行 Web 服务器：
 
 ```bash
 dotnet run
@@ -244,7 +258,7 @@ dotnet run
 dotnet run
 ```
 
-您应看到：
+你应该会看到：
 
 ```
 Starting Foundry Local service...
@@ -255,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**3.3** 在浏览器中打开`http://localhost:5000`，点击<strong>生成文章</strong>。
+**3.3** 在浏览器中打开 `http://localhost:5000` 并点击 <strong>生成文章</strong>.
 
-**学习代码：** 打开`csharp-web`目录下的`Program.cs`，留意：
+**研读代码:** 打开 `Program.cs` 目录中的 `csharp-web` ，并留意以下内容：
 
-- 项目文件使用`Microsoft.NET.Sdk.Web`而非`Microsoft.NET.Sdk`，以支持ASP.NET Core。
-- 静态文件通过`UseDefaultFiles`和`UseStaticFiles`指向共享`ui/`目录。
-- `/api/article`端点直接向`HttpContext.Response`写入NDJSON行，每行写入后即时刷新以实现实时流。
-- 所有代理逻辑（`RunResearcher`，`RunProductSearch`，`RunEditor`，`BuildWriterMessages`）与控制台版本相同。
+- 项目文件使用 `Microsoft.NET.Sdk.Web` 而不是 `Microsoft.NET.Sdk`，这样即可添加 ASP.NET Core 支持。
+- 静态文件通过 `UseDefaultFiles` 提供，并且 `UseStaticFiles` 指向共享的 `ui/` 目录。
+- 端点会将 NDJSON 行直接写入 `/api/article` ，并在每行写入后刷新，以实现实时流式传输。 `HttpContext.Response` 所有智能体逻辑
+- 与控制台版本相同。 (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) csharp-web 中的关键代码摘录
 
 <details>
-<summary>csharp-web/Program.cs关键摘录</summary>
+<summary>Program.cs/练习 4：探索智能体状态徽章</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -300,33 +314,33 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ---
 
-### 练习4：查看代理状态徽章
+### 既然你已经了解了 UI，接下来看看前端如何更新状态徽章。实际进度取决于后端、模型和流是否成功完成。
 
-既然UI可用，看看前端如何更新状态徽章。
+在编辑器中打开
 
-**4.1** 在编辑器中打开`zava-creative-writer-local/ui/app.js`。
+**4.1** 。 `zava-creative-writer-local/ui/app.js` 找到
 
-**4.2** 找到`handleMessage()`函数。注意它如何映射消息类型到DOM更新：
+**4.2** 函数。注意它如何将消息类型映射到 DOM 更新： `handleMessage()` 消息类型
 
-| 消息类型 | UI动作 |
+| UI 操作 | 包含“researcher”的消息 |
 |-------------|-----------|
-| 含“researcher”的`message` | 将研究员徽章设置为“运行中” |
-| `researcher` | 将研究员徽章设置为“完成”，填充研究结果面板 |
-| `marketing` | 将产品搜索徽章设置为“完成”，填充产品匹配面板 |
-| 带`data.start`的`writer` | 将写作器徽章设置为“运行中”，清空文章输出 |
-| `partial` | 将文本令牌追加到文章输出 |
-| 带`data.complete`的`writer` | 将写作器徽章设置为“完成” |
-| `editor` | 将编辑器徽章设置为“完成”，填充编辑器反馈面板 |
+| `message` 将 Researcher 徽章设为“运行中” | 将 Researcher 徽章设为“已完成”，并填充 Research Results 面板 |
+| `researcher` | 将 Product Search 徽章设为“已完成”，并填充 Product Matches 面板 |
+| `marketing` | 包含 |
+| `writer` 时 `data.start` | 将 Writer 徽章设为“运行中”，并清空文章输出 |
+| `partial` | 将 token 文本追加到文章输出中 |
+| `writer` 包含 `data.complete` | 时，将 Writer 徽章设为“已完成” |
+| `editor` | 将 Editor 徽章设为“已完成”，并填充 Editor Feedback 面板 |
 
-**4.3** 打开文章下方的“研究结果”、“产品匹配”和“编辑器反馈”可折叠面板，查看每个代理产生的原始JSON。
+**4.3** 展开文章下方的“Research Results”、“Product Matches”和“Editor Feedback”面板，查看每个智能体生成的原始 JSON。
 
 ---
 
-### 练习5：自定义UI（拓展）
+### 练习 5：自定义 UI (进阶)
 
-尝试以下一个或多个增强：
+尝试进行以下一项或多项改进：
 
-**5.1 添加字数统计。** 写作器完成后，在输出面板下方显示文章字数。您可以在`handleMessage`中，当`type === "writer"`且`data.complete`为真时计算：
+**5.1 添加字数统计.** Writer 完成后，在输出面板下方显示文章字数。你可以在 `handleMessage` 中计算字数，条件是 `type === "writer"` 和 `data.complete` 均为 true：
 
 ```javascript
 case "writer":
@@ -338,48 +352,55 @@ case "writer":
   break;
 ```
 
+**5.2 添加重试指示器.** 编辑器要求修改时，流水线会重新运行。在状态面板中显示“第 1 次修订”或“第 2 次修订”横幅。监听包含“Revision”的 `message` 类型，并更新一个新的 DOM 元素。
 
-**5.2 添加重试指示。** 当编辑器请求修订时，管道会重新运行。在状态面板显示“修订1”或“修订2”横幅。监听包含“Revision”的`message`类型，更新新DOM元素。
-
-**5.3 深色模式。** 添加切换按钮和对`<body>`的`.dark`类。在`style.css`中使用`body.dark`选择器覆盖背景色、文字色和面板颜色。
+**5.3 深色模式.** 添加切换按钮，并在 `.dark` 中添加一个 `<body>`类。通过 `style.css` 中的 `body.dark` 选择器覆盖背景、文本和面板颜色。
 
 ---
 
 ## 总结
 
-| 您做了什么 | 如何实现 |
+| 完成的工作 | 方法 |
 |-------------|-----|
-| 从Python后端提供UI | 使用FastAPI中的`StaticFiles`挂载`ui/`文件夹 |
-| 为JavaScript版本添加HTTP服务器 | 使用Node.js内置`http`模块创建`server.mjs` |
-| 为C#版本添加Web API | 创建ASP.NET Core最小API的新`csharp-web`项目 |
-| 在浏览器中消费流式NDJSON | 使用`fetch()`配合`ReadableStream`，逐行解析JSON |
-| 实时更新UI | 根据消息类型映射DOM更新（徽章、文字、可折叠面板） |
+| 从 Python 后端提供 UI | 在 FastAPI 中使用 `ui/` 目录和 `StaticFiles` 进行挂载 |
+| 为 JavaScript 版本添加 HTTP 服务器 | 使用内置 Node.js `server.mjs` 模块创建 `http` 模块 |
+| 为 C# 变体添加了 Web API | 创建了一个新的 `csharp-web` 项目，使用 ASP.NET Core 最小 API |
+| 在浏览器中使用流式 NDJSON | 使用了 `fetch()` 配合 `ReadableStream` 和逐行 JSON 解析 |
+| 实时更新了 UI | 将消息类型映射为 DOM 更新 (徽章、文本、可折叠面板) |
 
 ---
 
-## 关键要点
+## 要点总结
 
-1. 一个<strong>共享的静态前端</strong>可以配合任何遵循相同流协议的后端使用，凸显OpenAI兼容API模式的价值。
-2. <strong>换行分隔的JSON（NDJSON）</strong>是一种简单的流格式，能原生支持浏览器`ReadableStream` API。
-3. <strong>Python版本</strong>最少改动，因为已有FastAPI端点；JavaScript和C#版本需要一个轻量级HTTP包装层。
-4. 保持UI作为<strong>原生HTML/CSS/JS</strong>避免构建工具、框架依赖及给研讨会学习者带来的额外复杂度。
-5. 同一套代理模块（研究员、产品、写作器、编辑器）无修改复用，仅传输层发生变化。
+1. 一个 <strong>共享的静态前端</strong> 可以与任何使用相同流式协议的后端配合使用，这进一步体现了 OpenAI 兼容 API 模式的价值。
+2. **换行符分隔的 JSON (NDJSON)** 是一种简单直接的流式格式，可在浏览器 `ReadableStream` API 中原生使用。
+3. 这个 **Python 变体** 改动最少，因为它已经有一个 FastAPI 端点；JavaScript 和 C# 变体则需要一个轻量的 HTTP 包装层。
+4. 将 UI 保持为 **原生 HTML/CSS/JS** 可以避免构建工具、框架依赖以及给研讨会学员带来的额外复杂性。
+5. 相同的代理模块 (研究员、产品经理、撰稿人、编辑) 无需修改即可重复使用；只有传输层发生变化。
 
 ---
 
-## 进一步阅读
+## 延伸阅读
 
 | 资源 | 链接 |
 |----------|------|
-| MDN：使用Readable Streams | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
-| FastAPI静态文件 | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
-| ASP.NET Core静态文件 | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
-| NDJSON规范 | [ndjson.org](https://ndjson.org) |
+| MDN：使用可读流 | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
+| FastAPI 静态文件 | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
+| ASP.NET Core 静态文件 | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
+| NDJSON 规范 | [ndjson.org](https://ndjson.org) |
 | Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 
 ---
 
-继续前往[第13部分：研讨会总结](part13-workshop-complete.md)，回顾您在本研讨会中构建的所有内容。
+继续阅读 [第 13 部分：研讨会结束](part13-workshop-complete.md) 查看本研讨会中你构建的所有内容的总结。
 
 ---
-[← 第11部分：工具调用](part11-tool-calling.md) | [第13部分：工作坊完成 →](part13-workshop-complete.md)
+
+[← 第 11 部分：工具调用](part11-tool-calling.md) | [第 13 部分：研讨会结束 →](part13-workshop-complete.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**免责声明**：
+本文件由 AI 翻译服务 [Co-op Translator](https://github.com/Azure/co-op-translator) 翻译完成。尽管我们力求准确，但请注意，自动翻译可能包含错误或不准确之处。原始语言版文件应视为权威来源。对于重要信息，建议使用专业人工翻译。我们对因使用本翻译而产生的任何误解或误释不承担责任。
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

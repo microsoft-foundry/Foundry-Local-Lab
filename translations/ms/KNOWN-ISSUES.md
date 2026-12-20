@@ -1,98 +1,100 @@
-# Isu Dikenali — Bengkel Tempatan Foundry
+# Isu Diketahui — Bengkel Foundry Local
 
-Isu yang dihadapi semasa membina dan menguji bengkel ini pada peranti **Snapdragon X Elite (ARM64)** yang menjalankan Windows, dengan Foundry Local SDK v0.9.0, CLI v0.8.117, dan .NET SDK 10.0.
+Isu yang ditemui semasa membina dan menguji bengkel ini pada peranti **Snapdragon X Elite (ARM64)** yang menjalankan Windows, dengan Foundry Local SDK v0.9.0, CLI v0.8.117 dan .NET SDK 10.0.
 
-> **Disahkan terakhir:** 2026-03-11
+> **Pengesahan perkakasan terakhir:** 2026-03-11. Laporan ini menerangkan versi yang disenaraikan di bawah dan mungkin tidak menggambarkan SDK semasa. Isu ini belum disahkan semula pada perkakasan Snapdragon selepas migrasi SDK. Sampel JavaScript semasa menggunakan SDK 2.5.0.
+
+Pada Windows, jalankan `.\validate-npu-workaround.ps1` dari akar repositori untuk membina dan menguji sampel C# Sampel mungkin memuat turun model. Skrip merekodkan sebarang petunjuk log yang berkaitan dengan NPU, tetapi petunjuk itu sahaja tidak membuktikan perkakasan yang digunakan untuk menjalankan inferens.
 
 ---
 
-## 1. CPU Snapdragon X Elite Tidak Dikenal oleh ONNX Runtime
+## 1. CPU Snapdragon X Elite Tidak Dikenali oleh ONNX Runtime
 
-**Status:** Terbuka  
-**Keterukan:** Amaran (tidak menyekat)  
-**Komponen:** ONNX Runtime / cpuinfo  
-**Penghasilan Semula:** Setiap permulaan perkhidmatan Foundry Local pada perkakasan Snapdragon X Elite
+**Status:** Laporan huluan terdahulu [microsoft/Foundry-Local#492](https://github.com/microsoft/Foundry-Local/issues/492) telah ditutup; tingkah laku semasa belum disahkan semula
+**Keterukan:** Amaran (tidak menyekat)
+**Komponen:** ONNX Runtime / cpuinfo
+**Penghasilan semula terdahulu:** Setiap permulaan perkhidmatan Foundry Local pada peranti Snapdragon X Elite yang diuji
 
-Setiap kali perkhidmatan Foundry Local bermula, dua amaran dikeluarkan:
+Dengan SDK terdahulu, setiap permulaan perkhidmatan Foundry Local mengeluarkan dua amaran:
 
 ```
 Error in cpuinfo: Unknown chip model name 'Snapdragon(R) X Elite - X1E78100 - Qualcomm(R) Oryon(TM) CPU'.
 Please add new Windows on Arm SoC/chip support to arm/windows/init.c!
 onnxruntime cpuid_info warning: Unknown CPU vendor. cpuinfo_vendor value: 0
 ```
-  
-**Kesan:** Amaran adalah secara kosmetik — inferens berfungsi dengan betul. Walau bagaimanapun, ia muncul setiap kali dijalankan dan boleh mengelirukan peserta bengkel. Perpustakaan ONNX Runtime cpuinfo perlu dikemas kini untuk mengenali teras CPU Qualcomm Oryon.
 
-**Yang dijangka:** Snapdragon X Elite harus dikenali sebagai CPU ARM64 yang disokong tanpa mengeluarkan mesej tahap kesilapan.
+**Kesan terdahulu:** Inferens berfungsi walaupun terdapat amaran. Gabungan SDK dan peranti semasa belum diperiksa.
+
+**Jangkaan:** Snapdragon X Elite sepatutnya dikenal pasti sebagai CPU ARM64 yang disokong tanpa mengeluarkan mesej tahap ralat.
 
 ---
 
-## 2. NullReferenceException SingleAgent pada Larian Pertama
+## 2. Pengecualian NullReferenceException dalam SingleAgent pada Larian Pertama
 
-**Status:** Terbuka (berselang-seli)  
-**Keterukan:** Kritikal (runtuh)  
-**Komponen:** Foundry Local C# SDK + Microsoft Agent Framework  
-**Penghasilan Semula:** Jalankan `dotnet run agent` — runtuh sejurus selepas model dimuatkan
+**Status:** Laporan huluan terdahulu [microsoft/Foundry-Local#496](https://github.com/microsoft/Foundry-Local/issues/496) telah ditutup; tingkah laku semasa belum disahkan semula
+**Keterukan:** Kritikal (ranap)
+**Komponen:** Foundry Local C# SDK + Microsoft Agent Framework
+**Penghasilan semula terdahulu:** Dengan versi yang disenaraikan di bawah, `dotnet run agent` ranap sejurus selepas pemuatan model.
 
 ```
 System.NullReferenceException: Object reference not set to an instance of an object.
    at Examples.SingleAgent.RunAsync() in SingleAgent.cs:line 37
 ```
-  
-**Konteks:** Baris 37 memanggil `model.IsCachedAsync(default)`. Runtuhan berlaku pada larian pertama agen selepas `foundry service stop` yang baru. Larian seterusnya dengan kod yang sama berjaya.
 
-**Kesan:** Berselang-seli — mencadangkan masalah perlumbaan dalam inisialisasi perkhidmatan SDK atau pertanyaan katalog. Panggilan `GetModelAsync()` mungkin kembali sebelum perkhidmatan siap sepenuhnya.
+**Konteks:** Dalam versi terdahulu, baris 37 memanggil `model.IsCachedAsync(default)`. Ranap berlaku pada larian pertama selepas perkhidmatan dihentikan. Larian seterusnya dengan kod yang sama berjaya. Sampel dan arahan CLI telah berubah sejak itu; versi semasa masih perlu disahkan pada perkakasan.
 
-**Yang dijangka:** `GetModelAsync()` harus sama ada menyekat sehingga perkhidmatan siap atau mengembalikan mesej ralat yang jelas jika perkhidmatan belum selesai inisialisasi.
+**Kesan:** Berlaku sekali-sekala — menunjukkan kemungkinan keadaan perlumbaan dalam pemulaan perkhidmatan atau pertanyaan katalog SDK. Panggilan `GetModelAsync()` mungkin kembali sebelum perkhidmatan benar-benar sedia.
+
+**Jangkaan:** `GetModelAsync()` sepatutnya sama ada menunggu sehingga perkhidmatan sedia atau memulangkan mesej ralat yang jelas jika perkhidmatan belum selesai dimulakan.
 
 ---
 
-## 3. SDK C# Memerlukan RuntimeIdentifier Secara Eksplisit
+## 3. C# SDK Memerlukan RuntimeIdentifier yang Dinyatakan Secara Jelas
 
-**Status:** Terbuka — dikesan dalam [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497)  
-**Keterukan:** Kekurangan dokumentasi  
-**Komponen:** Pek NuGet `Microsoft.AI.Foundry.Local`  
-**Penghasilan Semula:** Cipta projek .NET 8+ tanpa `<RuntimeIdentifier>` dalam `.csproj`
+**Status:** Laporan huluan terdahulu [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497) telah ditutup. Pada Windows x64, salinan sampel yang menggunakan SDK 2.5.0 berjaya dibina dan menjalankan sembang dengan model cache tanpa RID yang dinyatakan secara jelas. ARM64 dan macOS masih belum disahkan.
+**Keterukan:** Kekurangan dokumentasi
+**Komponen:** `Microsoft.AI.Foundry.Local` Pakej NuGet
+**Penghasilan semula terdahulu:** Cipta projek .NET 8+ tanpa `<RuntimeIdentifier>` dalam `.csproj`
 
-Pembinaan gagal dengan:
+Binaan gagal dengan:
 
 ```
 NETSDK1047: Assets file doesn't have a target for 'net8.0/win-arm64'.
 ```
-  
-**Punca utama:** Keperluan RID dijangka — SDK menghantar binari asli (P/Invoke ke dalam `Microsoft.AI.Foundry.Local.Core` dan ONNX Runtime), jadi .NET perlu mengetahui perpustakaan khusus platform mana yang hendak diselesaikan.
 
-Ini didokumentasikan dalam MS Learn ([Cara menggunakan salinan sembang asli](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp)), di mana arahan jalankan menunjukkan:
+**Konteks terdahulu:** SDK terdahulu menyertakan binari natif dan memerlukan aset khusus platform diselesaikan. Pemeriksaan Windows x64 di atas tidak membuktikan sama ada penyelesaian yang sama diperlukan pada platform lain atau dengan versi SDK lain.
+
+Perkara ini didokumenkan di MS Learn ([Cara menggunakan pelengkapan sembang natif](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp)), dengan arahan larian yang menunjukkan:
 
 ```bash
 dotnet run -r:win-x64
 dotnet run -r:win-arm64
 ```
-  
-Walau bagaimanapun, pengguna mesti mengingati bendera `-r` setiap kali, yang mudah terlupa.
 
-**Penyelewengan:** Tambah fallback pengesanan automatik ke `.csproj` supaya `dotnet run` berfungsi tanpa sebarang bendera:
+Walau bagaimanapun, pengguna perlu mengingati bendera `-r` setiap kali, dan perkara ini mudah terlupa.
+
+**Penyelesaian sementara:** Tambahkan pengganti automatik dengan pengesanan pada `.csproj` supaya `dotnet run` berfungsi tanpa sebarang bendera:
 
 ```xml
 <PropertyGroup Condition="'$(RuntimeIdentifier)'==''">
   <RuntimeIdentifier>$(NETCoreSdkRuntimeIdentifier)</RuntimeIdentifier>
 </PropertyGroup>
 ```
-  
-`$(NETCoreSdkRuntimeIdentifier)` adalah sifat MSBuild terbina dalam yang menyelesaikan RID mesin hos secara automatik. Projek ujian SDK sendiri sudah menggunakan corak ini. Bendera `-r` eksplisit masih dihormati apabila diberikan.
 
-> **Nota:** `.csproj` bengkel termasuk fallback ini supaya `dotnet run` berfungsi secara terus pada mana-mana platform.
+`$(NETCoreSdkRuntimeIdentifier)` ialah sifat MSBuild terbina dalam yang diselesaikan secara automatik kepada RID mesin hos. Projek ujian SDK sendiri sudah menggunakan corak ini. Bendera `-r` yang dinyatakan secara jelas tetap digunakan jika diberikan.
 
-**Yang dijangka:** Templat `.csproj` dalam dokumen MS Learn harus memasukkan corak pengesanan automatik ini supaya pengguna tidak perlu mengingati bendera `-r`.
+> **Nota:** Bengkel ini `.csproj` menyertakan pengganti ini supaya `dotnet run` terus berfungsi tanpa konfigurasi tambahan pada mana-mana platform.
+
+**Jangkaan:** Templat `.csproj` dalam dokumentasi MS Learn sepatutnya menyertakan corak pengesanan automatik ini supaya pengguna tidak perlu mengingati bendera `-r` .
 
 ---
 
-## 4. JavaScript Whisper — Transkripsi Audio Mengembalikan Output Kosong/Binari
+## 4. Whisper JavaScript — Transkripsi Audio Mengembalikan Output Kosong/Binari
 
-**Status:** Terbuka (regresi — menjadi lebih teruk sejak laporan awal)  
-**Keterukan:** Besar  
-**Komponen:** Pelaksanaan JavaScript Whisper (`foundry-local-whisper.mjs`) / `model.createAudioClient()`  
-**Penghasilan Semula:** Jalankan `node foundry-local-whisper.mjs` — semua fail audio mengembalikan output kosong atau binari bukannya transkripsi teks
+**Status:** Output kosong terdahulu/output binari itu tidak dapat dihasilkan semula pada Windows x64 dengan JavaScript SDK 1.2.4 dan model cache; `whisper-tiny`fail WAV pendek yang berbeza menghasilkan teks dengan beberapa ralat pengecaman dan melaporkan tempoh sifar untuk rakaman sepanjang 23.4 saat. Pemeriksaan SDK 2.5.0 pada fail pendek `AudioSession` juga memulangkan teks, tetapi tersalah mengecam nama produk dan tidak memulangkan tempoh. Fail asal yang digunakan dalam laporan terdahulu masih belum disahkan.
+**Keterukan:** Utama
+**Komponen:** Pelaksanaan Whisper JavaScript (`foundry-local-whisper.mjs`) / `AudioSession`
+**Penghasilan semula terdahulu:** Dengan JavaScript SDK v0.9.x, `node foundry-local-whisper.mjs` memulangkan output kosong atau binari dan bukannya transkripsi teks.
 
 ```
 ============================================================
@@ -101,71 +103,41 @@ File: zava-product-description.wav
 �
 (1.2s)
 ```
-  
-Pada mulanya hanya fail audio ke-5 mengembalikan kosong; mulai v0.9.x, semua 5 fail mengembalikan satu bait (`\ufffd`) bukannya teks yang ditranskripsikan. Pelaksanaan Python Whisper menggunakan OpenAI SDK menyalin fail yang sama dengan betul.
 
-**Yang dijangka:** `createAudioClient()` harus mengembalikan transkripsi teks yang sepadan dengan pelaksanaan Python/C#.
+Pada asalnya hanya fail audio ke-5 yang memulangkan output kosong; pada v0.9.x, kesemua 5 fail memulangkan satu bait (`\ufffd`) dan bukannya teks yang ditranskripsikan. Dalam pemeriksaan x64 yang lebih baharu, `zava-customer-inquiry.wav` menghasilkan transkrip yang tidak kosong tanpa aksara pengganti, walaupun nama produk tersalah dikenal pasti. Fail terdahulu `zava-product-description.wav` tidak terdapat dalam lekapan ujian semasa.
+
+**Jangkaan:** `AudioSession` sepatutnya memulangkan transkripsi teks yang boleh digunakan. Bandingkan nama dan butiran lain dengan rakaman; ketepatan mungkin berbeza mengikut model dan trek.
 
 ---
 
-## 5. SDK C# Hanya Menghantar net8.0 — Tiada Sasaran Rasmi .NET 9 atau .NET 10
+## 5. C Terdahulu# Rangka Kerja Sasaran SDK 0.9.0
 
-**Status:** Terbuka  
-**Keterukan:** Kekurangan dokumentasi  
-**Komponen:** Pek NuGet `Microsoft.AI.Foundry.Local` v0.9.0  
+**Status:** Pemerhatian SDK 0.9.0 terdahulu; laporan huluan berkaitan [microsoft/Foundry-Local#499](https://github.com/microsoft/Foundry-Local/issues/499) telah ditutup
+**Keterukan:** Kekurangan dokumentasi
+**Komponen:** `Microsoft.AI.Foundry.Local` Pakej NuGet v0.9.0
 **Arahan pemasangan:** `dotnet add package Microsoft.AI.Foundry.Local`
 
-Pek NuGet hanya menghantar satu kerangka sasaran:
+Pakej NuGet hanya menyertakan satu rangka kerja sasaran:
 
 ```
 lib/
   net8.0/
     Microsoft.AI.Foundry.Local.dll
 ```
-  
-Tiada TFM `net9.0` atau `net10.0` disertakan. Berbeza dengan pek teman `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) yang menghantar `net8.0`, `net9.0`, `net10.0`, `net472`, dan `netstandard2.0`.
+
+Tiada `net9.0` atau `net10.0` TFM disertakan. Sebaliknya, pakej iringan `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) menyertakan `net8.0`, `net9.0`, `net10.0`, `net472`, dan `netstandard2.0`.
 
 ### Ujian Keserasian
 
-| Kerangka Sasaran | Bina | Jalankan | Nota |
+| Rangka Kerja Sasaran | Bina | Jalankan | Nota |
 |-----------------|-------|-----|-------|
 | net8.0 | ✅ | ✅ | Disokong secara rasmi |
-| net9.0 | ✅ | ✅ | Dibina melalui keserasian hadapan — digunakan dalam sampel bengkel |
-| net10.0 | ✅ | ✅ | Dibina dan dijalankan melalui keserasian hadapan dengan runtime .NET 10.0.3 |
+| net9.0 | ✅ | ✅ | Dibina melalui keserasian ke hadapan — digunakan dalam sampel bengkel |
+| net10.0 | ✅ | ✅ | Dibina dan dijalankan melalui keserasian ke hadapan dengan runtime .NET 10.0.3 |
 
-Pemasangan net8.0 pada runtime yang lebih baru melalui mekanisme keserasian hadapan .NET, jadi binaan berjaya. Walau bagaimanapun, ini tidak didokumentasi dan belum diuji oleh pasukan SDK.
+Pemasangan net8.0 dimuatkan pada runtime yang lebih baharu melalui mekanisme keserasian ke hadapan .NET, maka binaan berjaya. Walau bagaimanapun, perkara ini tidak didokumenkan dan tidak diuji oleh pasukan SDK.
 
-### Mengapa Sampel Menyasarkan net9.0
-
-1. **.NET 9 adalah keluaran stabil terkini** — kebanyakan peserta bengkel akan memasangnya  
-2. **Keserasian hadapan berfungsi** — pemasangan net8.0 dalam pek NuGet berjalan pada runtime .NET 9 tanpa isu  
-3. **.NET 10 (pra-tonton/RC)** terlalu baru untuk disasarkan dalam bengkel yang perlu berfungsi untuk semua
-
-**Yang dijangka:** Keluaran SDK akan datang harus mempertimbangkan untuk menambah TFM `net9.0` dan `net10.0` bersama `net8.0` untuk menepati corak yang digunakan oleh `Microsoft.Agents.AI.OpenAI` dan untuk menyediakan sokongan yang disahkan untuk runtime yang lebih baru.
-
----
-
-## 6. Penstriman JavaScript ChatClient Menggunakan Callbacks, Bukan Async Iterators
-
-**Status:** Terbuka  
-**Keterukan:** Kekurangan dokumentasi  
-**Komponen:** `foundry-local-sdk` JavaScript v0.9.x — `ChatClient.completeStreamingChat()`
-
-`ChatClient` yang dikembalikan oleh `model.createChatClient()` menyediakan kaedah `completeStreamingChat()`, tetapi ia menggunakan **corak callback** dan bukan mengembalikan iterable async:
-
-```javascript
-// ❌ Ini TIDAK berfungsi — menyebabkan ralat "stream is not async iterable"
-for await (const chunk of chatClient.completeStreamingChat(messages)) { ... }
-
-// ✅ Corak betul — berikan callback
-await chatClient.completeStreamingChat(messages, (chunk) => {
-  process.stdout.write(chunk.choices?.[0]?.delta?.content ?? "");
-});
-```
-  
-**Kesan:** Pembangun yang biasa dengan corak iterasi async OpenAI SDK (`for await`) akan menghadapi ralat mengelirukan. Callback mesti fungsi yang sah atau SDK melempar "Callback must be a valid function."
-
-**Yang dijangka:** Dokumentasi corak callback dalam rujukan SDK. Alternatifnya, sokong corak iterable async untuk konsistensi dengan OpenAI SDK.
+Pakej SDK 2.5.0 yang dipasang mengandungi `net8.0`, `net9.0` dan `netstandard2.0` pemasangan. Bengkel ini menyasarkan .NET 10; ketiga-tiga projek berjaya dibina pada Windows x64, tetapi tingkah laku runtime semasa pada peranti ARM64 terdahulu belum disahkan semula. Jadual ini hanya merekodkan ujian terdahulu.
 
 ---
 
@@ -188,6 +160,6 @@ await chatClient.completeStreamingChat(messages, (chunk) => {
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Penafian**:  
-Dokumen ini telah diterjemahkan menggunakan perkhidmatan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Walaupun kami berusaha untuk ketepatan, sila ambil perhatian bahawa terjemahan automatik mungkin mengandungi kesilapan atau ketidaktepatan. Dokumen asal dalam bahasa asalnya harus dianggap sebagai sumber yang sahih. Untuk maklumat yang kritikal, terjemahan profesional oleh manusia adalah disyorkan. Kami tidak bertanggungjawab terhadap sebarang salah faham atau salah tafsir yang timbul daripada penggunaan terjemahan ini.
+**Penafian**:
+Dokumen ini telah diterjemahkan menggunakan perkhidmatan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Walaupun kami berusaha untuk ketepatan, sila ambil maklum bahawa terjemahan automatik mungkin mengandungi kesilapan atau ketidaktepatan. Dokumen asal dalam bahasa asalnya harus dianggap sebagai sumber yang sahih. Untuk maklumat penting, terjemahan oleh manusia profesional adalah disyorkan. Kami tidak bertanggungjawab terhadap sebarang salah faham atau salah tafsir yang timbul daripada penggunaan terjemahan ini.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

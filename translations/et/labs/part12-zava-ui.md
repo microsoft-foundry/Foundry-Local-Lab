@@ -1,77 +1,83 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Osa 12: Veebi kasutajaliidese loomine Zava Creative Writer’ile
+# Osa 12: Zava Creative Writeri veebiliidese loomine
 
-> **Eesmärk:** Lisada brauseripõhine kasutajaliides Zava Creative Writer’ile, et saaksite jälgida mitme agendi torujuhtme tööd reaalajas, koos elavate agendi staatuse märkide ja voogedastatud artikli tekstiga, kõik serveeritud ühest kohalikust veebiserverist.
+> **Eesmärk:** Lisage Zava Creative Writerile brauseripõhine kasutajaliides, et saaksite jälgida mitme agendiga töövoo käivitamist reaalajas: agentide olekumärgid ja voogedastatav artikli tekst kuvatakse ühes kohalikus veebiserveris.
 
-Osa 7-s ([Part 7](part7-zava-creative-writer.md)) uurisite Zava Creative Writer’it kui **CLI rakendust** (JavaScript, C#) ja **peata API-d** (Python). Selles laboris ühendate jagatud **vanilla HTML/CSS/JavaScript** kasutajaliidese iga backendiga, nii et kasutajad saavad torujuhtmega suhelda brauseri kaudu mitte terminali kaudu.
+Osa [7](part7-zava-creative-writer.md) tutvusite Zava Creative Writeriga kui **CLI-rakendusega** (JavaScript, C#) ja **peata API-ga** (Python). Selles laboris ühendate ühise **tavalise HTML-i/CSS-i/JavaScripti** kasutajaliidese iga taustaprogrammiga, et kasutajad saaksid töövooga suhelda brauseri, mitte terminali kaudu.
 
 ---
 
-## Mida õpid
+## Mida õpite
 
 | Eesmärk | Kirjeldus |
 |-----------|-------------|
-| Staatiliste failide serveerimine backendist | Paiguta HTML/CSS/JS kataloog API marsruudi kõrvale |
-| Streaming NDJSON tarbimine brauseris | Kasuta Fetch API-t koos `ReadableStream`-iga, et lugeda reavahemärgiga eraldatud JSON-i |
-| Ühtne streaming protokoll | Kindlusta, et Python-, JavaScript- ja C#-backendid väljastavad sama sõnumiformaadi |
-| Progressiivsed kasutajaliidese uuendused | Uuenda agendi staatuse märke ja voogedasta artikli teksti sõniti |
-| HTTP kihi lisamine CLI rakendusele | Pakenda olemasolev orkestreerimisloogika Expressi tüüpi serverisse (JS) või ASP.NET Core minimaalsete API-dega (C#) |
+| Staatiliste failide esitamine taustaprogrammist | HTML-i/CSS-i/JS-i kataloogi ühendamine API marsruudi kõrvale |
+| NDJSON-voo kasutamine brauseris | Fetch API kasutamine koos `ReadableStream` reavahetustega eraldatud JSON-i lugemiseks |
+| Voogedastatavad sõnumid | Taustaprogrammide edenemissõnumite ja teadaolevate erinevuste võrdlemine |
+| Kasutajaliidese järkjärguline värskendamine | Agentide olekumärkide värskendamine ja artikli teksti voogedastamine tokenhaaval |
+| HTTP-kihi lisamine CLI-rakendusele | Olemasoleva orkestreerimisloogika pakkimine Expressi-laadse serveri sisse (JS) või ASP.NET Core'i minimaalne API (C#) |
 
 ---
 
 ## Arhitektuur
 
-Kasutajaliides koosneb ühest staatiliste failide komplektist (`index.html`, `style.css`, `app.js`), mida jagavad kõik kolm backendit. Iga backend pakub samu kahte marsruuti:
+Kasutajaliides koosneb ühest staatiliste failide komplektist (`index.html`, `style.css`, `app.js`) mida kasutavad kõik kolm taustaprogrammi. Iga taustaprogramm pakub samu kahte marsruuti:
 
-![Zava UI arhitektuur — jagatud kasutajaliides kolme backendiga](../../../images/part12-architecture.svg)
+![Zava kasutajaliidese arhitektuur — ühine kasutajaliides kolme taustaprogrammiga](../../../images/part12-architecture.svg)
 
 | Marsruut | Meetod | Eesmärk |
 |-------|--------|---------|
-| `/` | GET | Serveerib staatilist kasutajaliidest |
-| `/api/article` | POST | Käivitab mitme agendi torujuhtme ja voogedastab NDJSON-i |
+| `/` | GET | Esitab staatilise kasutajaliidese |
+| `/api/article` | POST | Käivitab mitme agendiga töövoo ja voogedastab edenemissõnumeid |
 
-Kasutajaliides saadab JSON keha ja loeb vastust kui reavahemärgiga eraldatud JSON sõnumite voogu. Igal sõnumil on `type` väli, mida UI kasutab õige paneeli uuendamiseks:
+Kasutajaliides saadab JSON-keha ja loeb vastust reavahetustega eraldatud JSON-ina (NDJSON). See töötleb objektiridu, millel on `type` väli õige paneeli värskendamiseks, ning eirab muid JSON-ridu:
 
-| Sõnumitüüp | Tähendus |
+Päringu keha sisaldab `research`, `products`, ja `assignment` string-välju. Kuigi taustaprogrammid määravad vastuse meediatüübiks `text/event-stream`, ei kasuta need Server-Sent Events vormingut (`data:` ridu ja tühjade ridade eraldajaid).
+
+Pythoni taustaprogramm väljastab iga edenemissõnumi ja lõpliku hindamistulemuste massiivi eraldi JSON-reana. Kolme taustaprogrammi käitumise identsust pole kontrollitud.
+
+| Sõnumi tüüp | Tähendus |
 |-------------|---------|
-| `message` | Staatuse uuendus (nt "Algab uurija agendi ülesanne...") |
+| `message` | Olekuvärskendus (nt „Uurija agendi ülesande käivitamine...”) |
 | `researcher` | Uurimistulemused on valmis |
-| `marketing` | Toote otsingu tulemused on valmis |
-| `writer` | Kirjutaja alustas või lõpetas (sisaldab `{ start: true }` või `{ complete: true }`) |
-| `partial` | Kirjutajalt voogedastatud üksiku tokeni osa (sisaldab `{ text: "..." }`) |
+| `marketing` | Tooteotsingu tulemused on valmis |
+| `writer` | Kirjutaja käivitati või lõpetas (sisaldab `{ start: true }` või `{ complete: true }`) |
+| `partial` | Kirjutaja üks voogedastatud token (sisaldab `{ text: "..." }`) |
 | `editor` | Toimetaja otsus on valmis |
-| `error` | Ilmnes viga |
+| `error` | Midagi läks valesti |
 
-![Sõnumite tüüpide marsruutimine brauseris](../../../images/part12-message-types.svg)
+![Sõnumitüübi marsruutimine brauseris](../../../images/part12-message-types.svg)
 
-![Voogedastuse jada — brauseri ja backend’i kommunikatsioon](../../../images/part12-streaming-sequence.svg)
+![Voogedastuse järjestus — brauseri ja taustaprogrammi suhtlus](../../../images/part12-streaming-sequence.svg)
 
 ---
 
 ## Eeltingimused
 
-- Lõpetatud [Osa 7: Zava Creative Writer](part7-zava-creative-writer.md)
-- Foundry Local CLI installitud ja mudel `phi-3.5-mini` alla laetud
-- Moodne veebibrauser (Chrome, Edge, Firefox või Safari)
+- Läbitud [Osa 7: Zava Creative Writer](part7-zava-creative-writer.md)
+- Toetatud Foundry Locali platvorm: Windows 11, versioon 24H2 (järk 26100) või uuem, või macOS/või toetatud arhitektuuriga Linux. Vaadake [Foundry Local SDK viitedokumentatsiooni](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) platvormide üksikasjade kohta.
+- Käivitatava taustaprogrammi käituskeskkond: **Python 3.11–3.14**, **Node.js 22 või uuem**, või **.NET 10 SDK**.
+- Internetiühendus ja piisavalt kettaruumi esimeseks käivituseks. Iga taustaprogramm kasutab SDK-d allalaadimiseks `phi-3.5-mini` kui see pole juba vahemällu salvestatud; Foundry Locali CLI installimine ega mudeli eellaadimine pole vajalik.
+- Kaasaegne veebibrauser (Chrome, Edge, Firefox või Safari)
 
 ---
 
-## Jagatud kasutajaliides
+## Ühine kasutajaliides
 
-Enne backend koodi puudutamist vaata üle kasutajaliides, mida kasutavad kõik kolm programmeerimiskeelt. Failid asuvad kataloogis `zava-creative-writer-local/ui/`:
+Enne taustaprogrammi koodi muutmist uurige veidi kasutajaliidest, mida kasutavad kõigi kolme keele juhised. Failid asuvad kataloogis `zava-creative-writer-local/ui/`:
 
 | Fail | Eesmärk |
 |------|---------|
-| `index.html` | Lehe paigutus: sisendi vorm, agendi staatuse märgised, artikli väljundala, kokkuvolditavad detailipaneelid |
-| `style.css` | Minimaalne stiil koos staatuse märkide värvi seisunditega (ootab, töötab, valmis, viga) |
-| `app.js` | Fetch-kõne, `ReadableStream` reaalaja ridade lugemine ja DOM-i uuendamise loogika |
+| `index.html` | Lehe paigutus: sisestusvorm, agentide olekumärgid, artikli väljundiala ja ahendatavad üksikasjapaneelid |
+| `style.css` | Minimaalne kujundus olekumärgi värvitoimingutega (ootel, käib, valmis, viga) |
+| `app.js` | Fetchi kutse, `ReadableStream` ridade lugeja ja DOM-i värskendamise loogika |
 
-> **Vihje:** Ava `index.html` otse brauseris, et vaadata paigutust. Midagi ei tööta veel, sest backend puudub, kuid saad struktuuri näha.
+> **Nõuanne:** Avage `index.html` otse brauseris, et paigutuse eelvaadet vaadata. Midagi veel ei tööta, kuna taustaprogrammi pole, kuid näete struktuuri.
 
-### Kuidas voolulugeja töötab
+### Kuidas voo lugeja töötab
 
-Oluline funktsioon `app.js`-is loeb vastuse keha tükikaupa ja lõikab selle reavahede kohalt:
+Järgnev väljavõte failist `app.js` loeb vastuse keha osade kaupa ja jagab selle reavahetuste kohalt:
 
 ```javascript
 async function readStream(response) {
@@ -84,32 +90,40 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // säilita puudulik järgneva rea lõpp
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-Iga töödeldud sõnum saadetakse `handleMessage()`-le, mis uuendab vastavaid DOM elemente lähtudes `msg.type` väärtusest.
+Iga parsitud sõnum saadetakse funktsioonile `handleMessage()`, mis värskendab asjakohast DOM-i elementi vastavalt väärtusele `msg.type`. Vaadake tervet funktsiooni failis `app.js` et näha, kuidas see käsitleb voo lõppemise järel allesjäänud puhvrit.
 
 ---
 
 ## Harjutused
 
-### Harjutus 1: Käivita Python backend koos UI-ga
+### Harjutus 1: käivitage Pythoni taustaprogramm koos kasutajaliidesega
 
-Python (FastAPI) variandil on juba olemas streaming API lõpp-punkt. Ainus muudatus on `ui/` kausta staatiliste failidena sidumine.
+Pythoni (FastAPI) variandil on voogedastusega API lõpp-punkt juba olemas. Ainus muudatus on kataloogi ühendamine staatiliste failidena. `ui/` kausta
 
-**1.1** Liigu Python API kataloogi ja paigalda sõltuvused:
+**1.1** Liikuge Pythoni API kataloogi ja installige sõltuvused:
 
 ```bash
 cd zava-creative-writer-local/src/api
@@ -121,7 +135,7 @@ cd zava-creative-writer-local\src\api
 pip install -r requirements.txt
 ```
 
-**1.2** Käivita server:
+**1.2** Käivitage server:
 
 ```bash
 uvicorn main:app --reload --port 8000
@@ -131,27 +145,29 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** Ava brauseris `http://localhost:8000`. Näed Zava Creative Writer kasutajaliidest, kus on kolm tekstivälja ja nupp "Generate Article".
+**1.3** Avage brauseris aadress `http://localhost:8000`. Näete Zava Creative Writeri kasutajaliidest kolme tekstivälja ja nupuga „Generate Article”.
 
-**1.4** Vajuta **Generate Article** kasutades vaikeseadeid. Jälgi, kuidas agendi staatuse märgid muutuvad "Ootamisest" "Töötavaks" ja lõpuks "Valmis", kui iga agent ülesande lõpetab ning toodud artikli tekst voogedastatakse väljundpaneeli sõniti.
+**1.4** Klõpsake nuppu **Generate Article** vaikeväärtustega. Jälgige agentide oleku muutumist ja artikli teksti väljundpaneelil. Kui toimetaja palub muudatust, käivituvad kirjutaja ja toimetaja uuesti.
 
-> **Rikkefikseerimine:** Kui lehel kuvatakse JSON vastus UI asemel, veendu, et jooksutad uuendatud `main.py` faili, mis monteerib staatilised failid. `/api/article` lõpp-punkt töötab endiselt algsel teel; staatiliste failide monteerimine serveerib UI-d kõigil teistel marsruutidel.
+Kui toimetaja tagastab vigase JSON-i või tundmatu otsuse, saadab taustaprogramm vea ega eelda, et artikkel on heaks kiidetud.
 
-**Kuidas see töötab:** Uuendatud `main.py` lisab ühe rea lehe lõppu:
+> **Tõrkeotsing:** Kui lehel kuvatakse kasutajaliidese asemel JSON-vastus, veenduge, et käivitate uuendatud `main.py` versiooni, mis ühendab staatilised failid. Lõpp-punkt `/api/article` töötab endiselt algsel teel; staatiliste failide ühendus esitab kasutajaliidese kõigil muudel marsruutidel.
+
+**Kuidas see töötab:** Uuendatud `main.py` lisab allossa ühe rea:
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-See serveerib kõiki faile kataloogist `zava-creative-writer-local/ui/` staatiliste varadena, vaikimisi dokumendiks on `index.html`. `/api/article` POST marsruut on registreeritud staatiliste failide monteerimisest eespool, nii et sellel on kõrgem prioriteet.
+See esitab kõik failid kataloogist `zava-creative-writer-local/ui/` staatiliste varadena, kusjuures `index.html` on vaikeleht. Marsruut `/api/article` POST registreeritakse enne staatiliste failide ühendamist, seega on sellel eesõigus.
 
 ---
 
-### Harjutus 2: Lisa veebiserver JavaScript variandile
+### Harjutus 2: lisage JavaScripti variandile veebiserver
 
-JavaScript variant on hetkel CLI rakendus (`main.mjs`). Uus fail `server.mjs` pakub samu agendi mooduleid HTTP serveri taga ja serveerib jagatud kasutajaliidest.
+JavaScripti variant on praegu CLI-rakendus (`main.mjs`). Uus fail `server.mjs`pakib samad agendimoodulid HTTP-serveri taha ja esitab ühise kasutajaliidese.
 
-**2.1** Liigu JavaScript kataloogi ja paigalda sõltuvused:
+**2.1** Liikuge JavaScripti kataloogi ja installige sõltuvused:
 
 ```bash
 cd zava-creative-writer-local/src/javascript
@@ -163,7 +179,7 @@ cd zava-creative-writer-local\src\javascript
 npm install
 ```
 
-**2.2** Käivita veebiserver:
+**2.2** Käivitage veebiserver:
 
 ```bash
 node server.mjs
@@ -173,7 +189,7 @@ node server.mjs
 node server.mjs
 ```
 
-Peaksid nägema:
+Peaksite nägema:
 
 ```
 Starting Foundry Local service...
@@ -184,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** Ava brauseris `http://localhost:3000` ja vajuta **Generate Article**. Sama kasutajaliides töötab takkaotsa JavaScript backendiga.
+**2.3** Avage `http://localhost:3000` brauseris ja klõpsake nuppu **Generate Article**. JavaScripti taustaprogramm esitab sama kasutajaliidese; võrrelge selle olekusõnumeid Pythoni taustaprogrammi omadega.
 
-**Õpi koodi:** Ava `server.mjs` ja pane tähele peamisi mustreid:
+**Tutvuge koodiga:** Avage `server.mjs` ja pange tähele olulisi mustreid:
 
-- **Staatiliste failide serveerimine** kasutab Node.js sisseehitatud `http`, `fs` ja `path` mooduleid ilma välise raamistiku vajaduseta.
-- **Teekondade kaitse** normaliseerib nõutud tee ja kontrollib, et see jääb `ui/` kataloogi sisse.
-- **NDJSON voogedastus** kasutab abifunktsiooni `sendLine()`, mis serialiseerib iga objekti, eemaldab sisemised reavahed ja lisab lõpus reavahe.
-- **Agendi orkestreerimine** taaskasutab muutmata olemasolevaid `researcher.mjs`, `product.mjs`, `writer.mjs` ja `editor.mjs` mooduleid.
+- **Staatiliste failide esitamine** kasutab Node.js-i sisseehitatud mooduleid `http`, `fs`, ja `path` mooduleid, ilma et oleks vaja välist raamistikku.
+- **Teekondade läbimise kaitse** normaliseerib päringus oleva tee ja kontrollib, et see jääb `ui/` kataloogi piiresse.
+- **NDJSON-i voogedastus** kasutab `sendLine()` abifunktsiooni, mis serialiseerib iga objekti, eemaldab sisemised reavahetused ja lisab lõppu reavahetuse.
+- **Agentide orkestreerimine** kasutab olemasolevaid `researcher.mjs`, `product.mjs`, `writer.mjs`, ja `editor.mjs` mooduleid muutmata kujul.
 
 <details>
-<summary>Oluline lõik server.mjs-st</summary>
+<summary>Oluline väljavõte failist server.mjs</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// Teadur
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// Kirjutaja (voogedastus)
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -216,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### Harjutus 3: Lisa minimaalne API C# variandile
+### Harjutus 3: lisage C# variandile minimaalne API
 
-C# variant on praegu konsoolirakendus. Uus projekt `csharp-web` kasutab ASP.NET Core minimaalsete API-dega, et avaldada sama torujuhe veeniteenusena.
+C# variant on praegu konsoolirakendus. Uus projekt `csharp-web`kasutab ASP.NET Core'i minimaalseid API-sid sama töövoo veebiteenusena avaldamiseks.
 
-**3.1** Liigu C# veebiprojekti kataloogi ja taasta paketid:
+**3.1** Liikuge C# veebiprojekti ja taastage paketid:
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -232,7 +248,7 @@ cd zava-creative-writer-local\src\csharp-web
 dotnet restore
 ```
 
-**3.2** Käivita veebiserver:
+**3.2** Käivitage veebiserver:
 
 ```bash
 dotnet run
@@ -242,7 +258,7 @@ dotnet run
 dotnet run
 ```
 
-Peaksid nägema:
+Peaksite nägema:
 
 ```
 Starting Foundry Local service...
@@ -253,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**3.3** Ava brauseris `http://localhost:5000` ja vajuta **Generate Article**.
+**3.3** Avage `http://localhost:5000` brauseris ja klõpsake nuppu **Generate Article**.
 
-**Õpi koodi:** Ava kataloogis `csharp-web` fail `Program.cs` ja pane tähele:
+**Tutvuge koodiga:** Avage `Program.cs` kataloogis `csharp-web` ja pange tähele järgmist:
 
-- Projekti fail kasutab `Microsoft.NET.Sdk.Web` asemel `Microsoft.NET.Sdk`, mis lisab ASP.NET Core toe.
-- Staatilisi faile serveeritakse `UseDefaultFiles` ja `UseStaticFiles` abil, viidates jagatud `ui/` kataloogile.
-- `/api/article` lõpp-punkt kirjutab otse NDJSON ridu `HttpContext.Response`-i ja loputab iga rea järel reaalaja voogedastuseks.
-- Kõik agendi loogikad (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) on samad mis konsooliversioonis.
+- Projektifail kasutab `Microsoft.NET.Sdk.Web` selle asemel `Microsoft.NET.Sdk`, mis lisab ASP.NET Core'i toe.
+- Staatilisi faile esitatakse funktsiooni `UseDefaultFiles` kaudu ning `UseStaticFiles` on suunatud ühisele `ui/` kataloogile.
+- Lõpp-punkt `/api/article` kirjutab NDJSON-read otse voogu `HttpContext.Response` ja tühjendab selle pärast iga rida, et tagada reaalajas voogedastus.
+- Kogu agentide loogika (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) on sama nagu konsooliversioonis.
 
 <details>
-<summary>Oluline lõik failist csharp-web/Program.cs</summary>
+<summary>Oluline väljavõte failist csharp-web/Program.cs</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -298,33 +314,33 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ---
 
-### Harjutus 4: Uuri agendi staatuse märke
+### Harjutus 4: uurige agentide olekumärke
 
-Kui sul on töötav UI, vaata, kuidas kasutajaliides uuendab staatuse märke.
+Nüüd, kui olete kasutajaliidesega tutvunud, vaadake, kuidas kasutajaliides olekumärke värskendab. Tegelik edenemine sõltub sellest, kas taustaprogramm, mudel ja voog töötavad edukalt lõpuni.
 
-**4.1** Ava `zava-creative-writer-local/ui/app.js` oma tekstiredaktoris.
+**4.1** Avage `zava-creative-writer-local/ui/app.js` redaktoris.
 
-**4.2** Leia funktsioon `handleMessage()`. Pane tähele, kuidas see seob sõnumitüübid DOM-i uuendustega:
+**4.2** Leidke funktsioon `handleMessage()` . Pange tähele, kuidas see seostab sõnumitüübid DOM-i värskendustega:
 
-| Sõnumitüüp | Kasutajaliidese tegevus |
-|-------------|-------------------------|
-| `message`, mis sisaldab "researcher" | Määrab uurija märgise olekuks "Töötav" |
-| `researcher` | Määrab uurija märgise olekuks "Valmis" ja täidab Uurimistulemuste paneeli |
-| `marketing` | Määrab toote otsingu märgise olekuks "Valmis" ja täidab Toote vaste paneeli |
-| `writer` koos `data.start`-iga | Määrab kirjutaja märgise olekuks "Töötav" ja tühjendab artikli väljundi |
+| Sõnumi tüüp | Kasutajaliidese toiming |
+|-------------|-----------|
+| `message` sisaldab „researcher” | Määrab uurija märgi väärtuseks „Käib” |
+| `researcher` | Määrab uurija märgi väärtuseks „Valmis” ja täidab uurimistulemuste paneeli |
+| `marketing` | Määrab tooteotsingu märgi väärtuseks „Valmis” ja täidab tootevastete paneeli |
+| `writer` koos `data.start` | Määrab kirjutaja märgi väärtuseks „Käib” ja tühjendab artikli väljundi |
 | `partial` | Lisab tokeni teksti artikli väljundisse |
-| `writer` koos `data.complete`-ga | Määrab kirjutaja märgise olekuks "Valmis" |
-| `editor` | Määrab toimetaja märgise olekuks "Valmis" ja täidab Toimetaja tagasiside paneeli |
+| `writer` koos `data.complete` | Määrab kirjutaja märgi väärtuseks „Valmis” |
+| `editor` | Määrab toimetaja märgi väärtuseks „Valmis” ja täidab toimetaja tagasiside paneeli |
 
-**4.3** Ava artikli all olevad kokkuvolditavad paneelid "Research Results", "Product Matches" ja "Editor Feedback", et vaadata iga agendi loodud tooret JSON-it.
+**4.3** Avage artikli all ahendatavad paneelid „Uurimistulemused”, „Tootevasted” ja „Toimetaja tagasiside”, et uurida iga agendi loodud töötlemata JSON-i.
 
 ---
 
-### Harjutus 5: Kohanda kasutajaliidest (täiendav)
+### Harjutus 5: kohandage kasutajaliidest (Lisaväljakutse)
 
-Proovi mõnda järgmistest täiustustest:
+Proovige üht või mitut järgmistest täiendustest:
 
-**5.1 Lisa sõnade arv.** Pärast kirjutaja lõpetamist näita artikli sõnade arvu väljundpaneeli all. See arvutus käib `handleMessage`-is juhul, kui `type === "writer"` ja `data.complete` on tõene:
+**5.1 Lisage sõnade arv.** Pärast kirjutaja töö lõpetamist kuvage väljundpaneeli all artikli sõnade arv. Saate selle arvutada funktsioonis `handleMessage` kui `type === "writer"` ja `data.complete` on tõesed:
 
 ```javascript
 case "writer":
@@ -336,47 +352,55 @@ case "writer":
   break;
 ```
 
-**5.2 Lisa korduse indikaator.** Kui toimetaja nõuab redigeerimist, käivitatakse torujuhe uuesti. Näita staatuse paneelil bännerit "Revision 1" või "Revision 2". Kuula `message` tüüpi sõnumeid, mis sisaldavad "Revision" ja uuenda uue DOM elemendiga.
+**5.2 Lisage korduskatse indikaator.** Kui toimetaja palub muudatust, käivitatakse töövoog uuesti. Kuvage olekupaneelil bänner „Revision 1” või „Revision 2”. Kuulake tüüpi `message` mis sisaldab „Revision”, ja värskendage uut DOM-i elementi.
 
-**5.3 Tume režiim.** Lisa lülitunud nupp ja `.dark` klass `<body>` elemendile. Muuda `style.css`-is tausta, teksti ja paneelide värve `body.dark` valija abil.
+**5.3 Tume režiim.** Lisage lülitusnupp ja klass `.dark` elemendile `<body>`. Muutke faili `style.css` sees tausta, teksti ja paneelide värve, kasutades `body.dark` valijat.
 
 ---
 
 ## Kokkuvõte
 
-| Mida tegid | Kuidas |
-|-------------|--------|
-| Serveerisid UI Python backendi kaudu | Paigutasid `ui/` kausta FastAPI `StaticFiles`-iga |
-| Lisasingi HTTP serveri JavaScript variandile | Lood server.mjs Node.js sisseehitatud http mooduli abil |
-| Lisasingi veebipõhise API C# variandile | Lood uue `csharp-web` projekti ASP.NET Core minimaalsete API-dega |
-| Tarbisid voogedastatud NDJSON-i brauseris | Kasutasid `fetch()` koos `ReadableStream` ja joon-joonelise JSON parsingu abil |
-| Uuendasid UI-d reaalajas | Kaardistasid sõnumitüübid DOM uuendusteks (märgised, tekst, kokkuvolditavad paneelid) |
+| Mida tegite | Kuidas |
+|-------------|-----|
+| Esitasite kasutajaliidese Pythoni taustaprogrammist | Ühendasite kataloogi `ui/` funktsiooniga `StaticFiles` FastAPI-s |
+| Lisate JavaScripti variandile HTTP-serveri | Lõite `server.mjs` Node.js-i sisseehitatud moodulit kasutades `http` mooduli |
+| Lisati veebi-API C# variandile | Loodi uus `csharp-web` projekt ASP.NET Core’i minimaalsete API-dega |
+| Brauseris kasutati voogedastusega NDJSON-i | Kasutati `fetch()` koos `ReadableStream` ja JSON-i reahaaval parsimisega |
+| Kasutajaliidest uuendati reaalajas | Sõnumitüübid vastendati DOM-i uuendustega (märgised, tekst ja ahendatavad paneelid) |
 
 ---
 
-## Peamised järeldused
+## Peamised tähelepanekud
 
-1. **Jagatud staatiline kasutajaliides** toimib mis tahes backendiga, mis räägib sama streaming-protokolli, tugevdades OpenAI-ga ühilduva API mustri väärtust.
-2. **Reavahemärgiga eraldatud JSON (NDJSON)** on lihtne streaming formaat, mis töötab brauseri `ReadableStream` API-ga natiivselt.
-3. **Python variant** vajas vähimat muutmist, kuna sellel oli juba FastAPI lõpp-punkt; JavaScript ja C# variandid vajasid õhukest HTTP kesta.
-4. Kasutajaliides säilitati **vanilla HTML/CSS/JS** kujul, vältides ehitusvahendeid, raamistiku sõltuvusi ja lisakompleksust töötubade õppijatele.
-5. Samad agendi moodulid (Researcher, Product, Writer, Editor) taaskasutati muutmata; muutus oli ainult transpordi kihis.
+1. Ühine **staatiline kasutajaliides** saab töötada mis tahes taustsüsteemiga, mis kasutab sama voogedastusprotokolli, kinnitades OpenAI-ga ühilduva API-mustri väärtust.
+2. **Reavahetusega eraldatud JSON (NDJSON)** on lihtne voogvorming, mis töötab brauseri `ReadableStream` API-ga.
+3. See **Pythoni variant** vajas kõige vähem muudatusi, sest sellel oli juba FastAPI lõpp-punkt; JavaScripti ja C# variandid vajasid kerget HTTP-ümbrist.
+4. Kasutajaliidese hoidmine **puhtas HTML-is/CSS-is/JS-is** väldib ehitustööriistu, raamistikusõltuvusi ja töötoas osalejate jaoks lisakeerukust.
+5. Samu agendimooduleid (Uurija, tootejuht, kirjutaja, toimetaja) kasutatakse muutmata kujul; muutub ainult transpordikiht.
 
 ---
 
-## Täiendav lugemine
+## Lisalugemist
 
 | Ressurss | Link |
 |----------|------|
-| MDN: Readable Stream’i kasutamine | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
-| FastAPI Staatilised failid | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
-| ASP.NET Core Staatilised failid | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
-| NDJSON spetsifikatsioon | [ndjson.org](https://ndjson.org) |
+| MDN: loetavate voogude kasutamine | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
+| FastAPI staatilised failid | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
+| ASP.NET Core’i staatilised failid | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
+| NDJSON-i spetsifikatsioon | [ndjson.org](https://ndjson.org) |
 | Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 
 ---
 
-Jätka [Osa 13: Töötoa lõpetamine](part13-workshop-complete.md), et saada kokkuvõte kõigest, mida selle töötoa jooksul ehitasid.
+Jätka jaotisega [13. osa: töötuba on lõppenud](part13-workshop-complete.md) et saada kokkuvõte kõigest, mida oled selle töötoa jooksul loonud.
 
 ---
-[← Osa 11: Tööriista kutsumine](part11-tool-calling.md) | [Osa 13: Töötuba lõpetatud →](part13-workshop-complete.md)
+
+[← 11. osa: tööriistade kasutamine](part11-tool-calling.md) | [13. osa: töötuba on lõppenud →](part13-workshop-complete.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Lahtiütlus**:
+See dokument on tõlgitud kasutades AI tõlketeenust [Co-op Translator](https://github.com/Azure/co-op-translator). Kuigi me püüdleme täpsuse poole, palun pange tähele, et automatiseeritud tõlgetes võib esineda vigu või ebatäpsusi. Originaaldokument selle emakeeles tuleks pidada autoriteetseks allikaks. Olulise teabe puhul soovitatakse kasutada professionaalset inimtõlget. Me ei vastuta selle tõlkega seotud eksimustest või valesti mõistmistest.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

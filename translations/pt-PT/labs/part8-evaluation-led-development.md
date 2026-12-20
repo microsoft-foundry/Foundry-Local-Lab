@@ -1,76 +1,77 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Parte 8: Desenvolvimento Orientado por Avaliação com Foundry Local
+# Parte 8: Desenvolvimento orientado por avaliação com Foundry Local
 
-> **Objetivo:** Construir uma estrutura de avaliação que teste e pontue sistematicamente os seus agentes de IA, usando o mesmo modelo local tanto como agente em teste como juiz, para que possa iterar nos prompts com confiança antes de lançar.
+> **Objetivo:** Crie uma estrutura de avaliação que teste e classifique sistematicamente os seus agentes de IA, utilizando o mesmo modelo local tanto como agente em avaliação como juiz, para poder iterar nos prompts com confiança antes de os publicar.
 
-## Porquê o Desenvolvimento Orientado por Avaliação?
+## Porquê o desenvolvimento orientado por avaliação?
 
-Ao construir agentes de IA, "parece estar bem" não é suficiente. O **desenvolvimento orientado por avaliação** trata as saídas dos agentes como código: escreve testes primeiro, mede a qualidade, e só lança quando as pontuações atingem um limiar.
+Ao criar agentes de IA, «parece estar certo» não é suficiente. **O desenvolvimento orientado por avaliação** trata os resultados dos agentes como código: começa por escrever testes, mede a qualidade e só publica quando as pontuações atingem um limiar.
 
-No Zava Creative Writer (Parte 7), o **agente Editor** já atua como um avaliador leve; decide ACEITAR ou REVISAR. Este laboratório formaliza esse padrão numa estrutura de avaliação repetível que pode aplicar a qualquer agente ou pipeline.
+Na (Parte 7), o **agente Editor** já funciona como avaliador simples; decide entre ACCEPT e REVISE. Este laboratório formaliza esse padrão numa estrutura de avaliação repetível, que pode aplicar a qualquer agente ou pipeline.
 
 | Problema | Solução |
 |---------|----------|
-| Alterações nos prompts quebram silenciosamente a qualidade | **Conjunto de dados golden** detecta regressões |
-| Viés de “funciona num exemplo” | **Múltiplos casos de teste** revelam casos extremos |
-| Avaliação de qualidade subjetiva | **Pontuações baseadas em regras + LLM como juiz** fornecem números |
-| Nenhuma forma de comparar variantes de prompt | **Execuções de avaliação lado a lado** com pontuações agregadas |
+| As alterações aos prompts prejudicam a qualidade sem que se note | **Um conjunto de dados de referência** deteta regressões |
+| Enviesamento de «funciona num exemplo» | **Vários casos de teste** revelam casos-limite |
+| Avaliação subjetiva da qualidade | **Pontuação baseada em regras + LLM como juiz** fornece valores numéricos |
+| Não há forma de comparar variantes de prompts | **Execuções de avaliação lado a lado** com pontuações agregadas |
 
 ---
 
-## Conceitos-Chave
+## Conceitos-chave
 
-### 1. Conjuntos de Dados Golden
+### 1. Conjuntos de dados de referência
 
-Um **conjunto de dados golden** é um conjunto curado de casos de teste com saídas esperadas conhecidas. Cada caso de teste inclui:
+Um **conjunto de dados de referência** é um conjunto selecionado de casos de teste com resultados esperados conhecidos. Cada caso de teste inclui:
 
-- **Entrada**: O prompt ou pergunta a enviar ao agente
-- **Saída esperada**: O que uma resposta correta ou de alta qualidade deve conter (palavras-chave, estrutura, factos)
-- **Categoria**: Agrupamento para relatórios (ex. "precisão factual", "tom", "completude")
+- **Entrada**: O prompt ou a pergunta a enviar ao agente
+- **Resultado esperado**: O que uma resposta correta ou de elevada qualidade deve incluir (palavras-chave, estrutura, factos)
+- **Categoria**: Agrupamento para relatórios (por exemplo, «precisão factual», «tom», «completude»)
 
-### 2. Verificações Baseadas em Regras
+### 2. Verificações baseadas em regras
 
 Verificações rápidas e determinísticas que não requerem um LLM:
 
 | Verificação | O que testa |
-|-------------|-------------|
-| **Limites de comprimento** | Resposta não muito curta (preguiçosa) ou demasiado longa (divaga) |
-| **Palavras-chave obrigatórias** | Resposta menciona termos ou entidades esperados |
-| **Validação de formato** | JSON é analisável, cabeçalhos Markdown estão presentes |
-| **Conteúdo proibido** | Sem nomes de marcas alucinados, sem menções a concorrentes |
+|-------|--------------|
+| **Limites de comprimento** | A resposta não é demasiado curta (superficial) nem demasiado longa (prolixa) |
+| **Palavras-chave obrigatórias** | A resposta menciona os termos ou entidades esperados |
+| **Validação do formato** | O JSON é analisável e os cabeçalhos Markdown estão presentes |
+| **Conteúdo proibido** | Sem nomes de marcas inventados nem menções a concorrentes |
 
-### 3. LLM como Juiz
+### 3. LLM como juiz
 
-Utilize o **mesmo modelo local** para avaliar as suas próprias saídas (ou saídas de uma variante de prompt diferente). O juiz recebe:
+Utilize o **mesmo modelo local** para classificar os resultados que gera (ou os resultados de uma variante diferente do prompt). O juiz recebe:
 
-- A questão original
+- A pergunta original
 - A resposta do agente
 - Os critérios de avaliação
 
-E devolve uma pontuação estruturada. Isto espelha o padrão do Editor da Parte 7 mas aplicado de forma sistemática numa suíte de testes.
+E devolve uma pontuação estruturada. Isto reproduz o padrão do Editor da Parte 7, mas aplicado sistematicamente a um conjunto de testes.
 
-### 4. Ciclo de Iteração Orientado por Avaliação
+### 4. Ciclo de iteração orientado pela avaliação
 
-![Eval-driven iteration loop](../../../images/eval-loop-flowchart.svg)
+![Ciclo de iteração orientado pela avaliação](../../../images/eval-loop-flowchart.svg)
 
 ---
 
 ## Pré-requisitos
 
 | Requisito | Detalhes |
-|-----------|----------|
-| **CLI Foundry Local** | Instalada com um modelo descarregado |
-| **Runtime de linguagem** | **Python 3.9+** e/ou **Node.js 18+** e/ou **.NET 9+ SDK** |
-| **Concluído** | [Parte 5: Agentes Individuais](part5-single-agents.md) e [Parte 6: Fluxos de Trabalho Multi-Agente](part6-multi-agent-workflows.md) |
+|-------------|---------|
+| **SDK do Foundry Local** | Os exemplos utilizam diretamente o SDK; a instalação da CLI do Foundry Local é opcional. Os exemplos transferem `phi-3.5-mini` se ainda não estiverem em cache, por isso, na primeira execução, permita o acesso à Internet e disponibilize espaço em disco suficiente. |
+| **Plataforma suportada** | Windows 11, versão 24H2 (compilação 26100) ou posterior; o SDK também suporta macOS e Linux em arquiteturas suportadas. Consulte a [referência do SDK do Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) para obter informações sobre as plataformas. |
+| **Ambiente de execução da linguagem** | Utilize o ambiente de execução da faixa que escolheu: **Python 3.11–3.14**, **Node.js 22 ou posterior**, ou o **.NET 10 SDK**. |
+| **Concluídas as** | [Parte 5: Agentes individuais](part5-single-agents.md) e a [Parte 6: Fluxos de trabalho multiagente](part6-multi-agent-workflows.md) |
 
 ---
 
-## Exercícios do Laboratório
+## Exercícios do laboratório
 
-### Exercício 1 - Execute a Estrutura de Avaliação
+### Exercício 1 - Executar a estrutura de avaliação
 
-O workshop inclui um exemplo completo de avaliação que testa um agente Foundry Local contra um conjunto de dados golden de perguntas relacionadas com Zava DIY.
+O workshop inclui um exemplo completo de avaliação que testa um agente do Foundry Local com um conjunto de dados de referência de perguntas sobre bricolage da Zava.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
@@ -88,18 +89,18 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**Executar:**
+**Execução:**
 ```bash
 python foundry-local-eval.py
 ```
 
 **O que acontece:**
 1. Liga-se ao Foundry Local e carrega o modelo
-2. Define um conjunto de dados golden com 5 casos de teste (perguntas sobre produtos Zava)
-3. Executa duas variantes de prompt contra cada caso de teste
-4. Avalia cada resposta com **verificações baseadas em regras** (comprimento, palavras-chave, formato)
-5. Avalia cada resposta com **LLM como juiz** (o mesmo modelo pontua qualidade 1-5)
-6. Imprime uma tabela comparativa das variantes de prompt
+2. Define um conjunto de dados de referência com 5 casos de teste (perguntas sobre produtos Zava)
+3. Executa duas variantes do prompt para cada caso de teste
+4. Classifica cada resposta com **verificações baseadas em regras** (comprimento, palavras-chave, formato)
+5. Classifica cada resposta com **um LLM como juiz** (o mesmo modelo avalia a qualidade de 1 a 5)
+6. Apresenta um quadro de pontuações que compara ambas as variantes do prompt
 
 </details>
 
@@ -112,12 +113,12 @@ cd javascript
 npm install
 ```
 
-**Executar:**
+**Execução:**
 ```bash
 node foundry-local-eval.mjs
 ```
 
-**Mesma pipeline de avaliação:** conjunto de dados golden, execuções duplas de prompt, pontuação baseada em regras + LLM, tabela de pontuações.
+**O mesmo pipeline de avaliação:** conjunto de dados de referência, duas execuções de prompts, pontuação baseada em regras + LLM e quadro de pontuações.
 
 </details>
 
@@ -130,20 +131,20 @@ cd csharp
 dotnet restore
 ```
 
-**Executar:**
+**Execução:**
 ```bash
 dotnet run eval
 ```
 
-**Mesma pipeline de avaliação:** conjunto de dados golden, execuções duplas de prompt, pontuação baseada em regras + LLM, tabela de pontuações.
+**O mesmo pipeline de avaliação:** conjunto de dados de referência, duas execuções de prompts, pontuação baseada em regras + LLM e quadro de pontuações.
 
 </details>
 
 ---
 
-### Exercício 2 - Compreender o Conjunto de Dados Golden
+### Exercício 2 - Compreender o conjunto de dados de referência
 
-Examine os casos de teste definidos no exemplo de avaliação. Cada caso de teste tem:
+Analise os casos de teste definidos no exemplo de avaliação. Cada caso de teste tem:
 
 ```
 {
@@ -154,17 +155,17 @@ Examine os casos de teste definidos no exemplo de avaliação. Cada caso de test
 ```
 
 **Perguntas a considerar:**
-1. Porque é que os valores esperados são **palavras-chave** em vez de frases completas?
-2. Quantos casos de teste são necessários para uma avaliação fiável?
-3. Que categorias adicionaria para a sua própria aplicação?
+1. Por que razão os valores esperados são **palavras-chave** em vez de frases completas?
+2. De quantos casos de teste precisa para obter uma avaliação fiável?
+3. Que categorias acrescentaria à sua própria aplicação?
 
 ---
 
-### Exercício 3 - Compreender a Pontuação Baseada em Regras vs LLM como Juiz
+### Exercício 3 - Compreender a pontuação baseada em regras e a pontuação com LLM como juiz
 
-A estrutura de avaliação usa **duas camadas de pontuação**:
+A estrutura de avaliação utiliza **duas camadas de pontuação**:
 
-#### Verificações Baseadas em Regras (rápidas, determinísticas)
+#### Verificações baseadas em regras (rápidas e determinísticas)
 
 ```
 ✓ Length: 50-500 words       → 1 point
@@ -174,9 +175,9 @@ A estrutura de avaliação usa **duas camadas de pontuação**:
 Rule score: 0.58 / 1.0
 ```
 
-#### LLM como Juiz (nuanciada, qualitativa)
+#### LLM como juiz (subjetivo e qualitativo)
 
-O mesmo modelo local atua como juiz com um rubrica estruturada:
+O mesmo modelo local atua como juiz, seguindo uma grelha de avaliação estruturada:
 
 ```
 Rate this response on a scale of 1-5:
@@ -192,22 +193,22 @@ and provides practical advice, but could include safety equipment.
 ```
 
 **Perguntas a considerar:**
-1. Quando confiaria mais nas verificações baseadas em regras do que no LLM como juiz?
-2. Pode um modelo avaliar fiavelmente a sua própria saída? Quais são as limitações?
-3. Como se compara isto ao padrão do agente Editor da Parte 7?
+1. Em que situações confiaria mais nas verificações baseadas em regras do que num LLM como juiz?
+2. Um modelo consegue avaliar de forma fiável os próprios resultados? Quais são as limitações?
+3. Como se compara isto com o padrão do agente Editor da Parte 7?
 
 ---
 
-### Exercício 4 - Comparar Variantes de Prompt
+### Exercício 4 - Comparar variantes de prompts
 
-O exemplo executa **duas variantes de prompt** contra os mesmos casos de teste:
+O exemplo executa **duas variantes do prompt** com os mesmos casos de teste:
 
-| Variante | Estilo de Prompt do Sistema |
-|----------|-----------------------------|
-| **Base** | Genérico: "Você é um assistente prestável" |
-| **Especializado** | Detalhado: "Você é um especialista Zava DIY que recomenda produtos específicos e fornece orientação passo a passo" |
+| Variante | Estilo do prompt de sistema |
+|---------|-------------------|
+| **Base** | Genérico: «És um assistente prestável» |
+| **Especializada** | Detalhada: «És um especialista em bricolage da Zava que recomenda produtos específicos e fornece orientações passo a passo» |
 
-Após a execução, verá uma tabela pontuadora como:
+Após a execução, verá um quadro de pontuações semelhante a este:
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
@@ -220,74 +221,76 @@ Após a execução, verá uma tabela pontuadora como:
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
+Estes valores são ilustrativos e não correspondem a resultados esperados. Se o juiz devolver um número JSON entre 1 e 5 em vez do objeto solicitado, os exemplos registam a pontuação sem justificação. Também assinalam uma resposta que não esteja em JSON e contenha uma pontuação identificada por um rótulo ou na primeira linha. As restantes respostas inválidas interrompem a avaliação, em vez de inventarem uma pontuação. A conclusão de uma execução não garante que uma execução posterior termine ou produza as mesmas pontuações. As pontuações não provam a precisão factual, por isso, analise as respostas e compare-as com fontes de referência fiáveis.
+
 **Exercícios:**
-1. Execute a avaliação e anote as pontuações para cada variante
-2. Modifique o prompt especializado para ser ainda mais específico. A pontuação melhora?
-3. Adicione uma terceira variante de prompt e compare as três.
-4. Experimente mudar o alias do modelo (ex. `phi-4-mini` vs `phi-3.5-mini`) e compare resultados.
+1. Execute a avaliação e registe as pontuações de cada variante
+2. Torne o prompt especializado ainda mais específico. A pontuação melhora?
+3. Adicione uma terceira variante do prompt e compare as três.
+4. Experimente alterar o alias do modelo (por exemplo, `phi-4-mini` em vez de `phi-3.5-mini`) e compare os resultados.
 
 ---
 
-### Exercício 5 - Aplique a Avaliação ao Seu Próprio Agente
+### Exercício 5 - Aplicar a avaliação ao seu próprio agente
 
-Use a estrutura de avaliação como modelo para os seus próprios agentes:
+Utilize a estrutura de avaliação como modelo para os seus próprios agentes:
 
-1. **Defina o seu conjunto de dados golden**: escreva 5 a 10 casos de teste com palavras-chave esperadas.
-2. **Escreva o seu prompt do sistema**: as instruções do agente que pretende testar.
-3. **Execute a avaliação**: obtenha pontuações base.
-4. **Itere**: ajuste o prompt, execute novamente e compare.
-5. **Defina um limiar**: ex. "não lançar abaixo de 0.75 de pontuação combinada".
+1. **Defina o seu conjunto de dados de referência**: escreva 5 a 10 casos de teste com as palavras-chave esperadas.
+2. **Escreva o seu prompt de sistema**: as instruções do agente que pretende testar.
+3. **Execute a avaliação**: obtenha as pontuações de referência.
+4. **Itere**: ajuste o prompt, volte a executar e compare.
+5. **Defina um limiar**: por exemplo, «não publicar se a pontuação combinada for inferior a 0,75».
 
 ---
 
-### Exercício 6 - Ligação ao Padrão Editor do Zava
+### Exercício 6 - Ligação ao padrão do Editor da Zava
 
 Reveja o agente Editor do Zava Creative Writer (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
 
 ```python
-# O editor é um LLM-como-juiz em produção:
+# The editor is an LLM-as-judge in production:
 {"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}
 ```
 
-Este é o **mesmo conceito** do LLM como juiz da Parte 8, mas embutido na pipeline de produção em vez de numa suíte de testes offline. Ambos os padrões:
+Este é o **mesmo conceito** do LLM como juiz da Parte 8, mas integrado no pipeline de produção em vez de num conjunto de testes offline. Ambos os padrões:
 
-- Usam output JSON estruturado do modelo.
-- Aplicam critérios de qualidade definidos no prompt do sistema.
-- Tomam uma decisão de passar/falhar.
+- Utilizam resultados JSON estruturados do modelo.
+- Aplicam critérios de qualidade definidos no prompt de sistema.
+- Tomam uma decisão de aprovação/ou reprovação.
 
-**A diferença:** O editor corre em produção (a cada pedido). A estrutura de avaliação corre em desenvolvimento (antes de lançar).
+**A diferença:** O Editor é executado em produção (em cada pedido). A estrutura de avaliação é executada durante o desenvolvimento (antes da publicação).
 
 ---
 
-## Conclusões-Chave
+## Principais conclusões
 
 | Conceito | Conclusão |
-|----------|------------|
-| **Conjuntos de dados golden** | Curar casos de teste cedo; são os seus testes de regressão para IA |
-| **Verificações baseadas em regras** | Rápidas, determinísticas, capturam falhas óbvias (comprimento, palavras-chave, formato) |
-| **LLM como juiz** | Pontuação qualitativa nuanciada usando o mesmo modelo local |
-| **Comparação de prompts** | Execute múltiplas variantes no mesmo conjunto de testes para escolher a melhor |
-| **Vantagem local** | Toda a avaliação corre localmente: sem custos de API, sem limites de taxa, sem dados a sair da sua máquina |
-| **Avaliação antes do lançamento** | Defina limiares de qualidade e bloqueie lançamentos com base nas pontuações de avaliação |
+|---------|----------|
+| **Conjuntos de dados de referência** | Prepare os casos de teste desde o início; são os seus testes de regressão para IA |
+| **Verificações baseadas em regras** | Rápidas, determinísticas e capazes de detetar falhas óbvias (comprimento, palavras-chave, formato) |
+| **LLM como juiz** | Pontuação qualitativa diferenciada com o mesmo modelo local |
+| **Comparação de prompts** | Execute várias variantes com o mesmo conjunto de testes para escolher a melhor |
+| **Vantagem da execução no dispositivo** | Todas as avaliações são executadas localmente: sem custos de API, sem limites de taxa e sem os dados saírem do seu computador |
+| **Avaliar antes de publicar** | Defina limiares de qualidade e condicione as publicações às pontuações da avaliação |
 
 ---
 
-## Próximos Passos
+## Próximos passos
 
-- **Escalar**: Adicione mais casos de teste e categorias ao seu conjunto de dados golden.
-- **Automatizar**: Integre a avaliação no seu pipeline CI/CD.
-- **Juízes avançados**: Use um modelo maior como juiz enquanto testa a saída de um modelo menor.
-- **Monitorizar ao longo do tempo**: Guarde os resultados da avaliação para comparar versões de prompt e modelo.
+- **Aumente a escala**: Adicione mais casos de teste e categorias ao seu conjunto de dados de referência.
+- **Automatize**: Integre a avaliação no seu pipeline de/CI/CD.
+- **Juízes avançados**: Utilize um modelo maior como juiz enquanto testa os resultados de um modelo mais pequeno.
+- **Acompanhe ao longo do tempo**: Guarde os resultados da avaliação para os comparar entre versões dos prompts e dos modelos.
 
 ---
 
-## Próximo Laboratório
+## Próximo laboratório
 
-Continue para [Parte 9: Transcrição de Voz com Whisper](part9-whisper-voice-transcription.md) para explorar fala para texto local usando o Foundry Local SDK.
+Continue para a [Parte 9: Transcrição de voz com Whisper](part9-whisper-voice-transcription.md) para explorar a conversão de voz em texto no dispositivo com o SDK do Foundry Local.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Aviso Legal**:  
-Este documento foi traduzido utilizando o serviço de tradução automática [Co-op Translator](https://github.com/Azure/co-op-translator). Embora nos esforcemos pela precisão, por favor tenha em consideração que as traduções automáticas podem conter erros ou imprecisões. O documento original no seu idioma nativo deve ser considerado a fonte autorizada. Para informações críticas, é recomendada a tradução profissional humana. Não nos responsabilizamos por quaisquer mal-entendidos ou interpretações incorretas resultantes da utilização desta tradução.
+**Aviso Legal**:
+Este documento foi traduzido utilizando o serviço de tradução automática [Co-op Translator](https://github.com/Azure/co-op-translator). Embora nos esforcemos pela precisão, esteja ciente de que traduções automáticas podem conter erros ou imprecisões. O documento original na sua língua nativa deve ser considerado a fonte autorizada. Para informações críticas, recomenda-se tradução profissional humana. Não nos responsabilizamos por quaisquer mal-entendidos ou interpretações incorretas resultantes da utilização desta tradução.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

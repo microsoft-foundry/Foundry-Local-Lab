@@ -1,311 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Poglavje 6: Večagentni delovni poteki
+# 6. del: večagentski poteki dela
 
-> **Cilj:** Združiti več specializiranih agentov v usklajene tokove, ki delijo kompleksne naloge med sodelujoče agente - vsi lokalno z Foundry Local.
+> **Cilj:** Povežite specializirane agente v lokalni, zaporedni potek dela in spoznajte, kako se informacije prenašajo med njimi.
 
-## Zakaj več agentov?
+## Zakaj večagentni pristop?
 
-En sam agent lahko opravi veliko nalog, a kompleksni delovni poteki imajo koristi od **specializacije**. Namesto da bi en agent hkrati raziskoval, pisal in urejal, delo razdelite na osredotočene vloge:
+V 5. delu ste agentu določili vlogo. Večagentni potek dela razdeli večjo nalogo na manjše vloge: na primer, en agent pripravi zapiske, drugi napiše osnutek, tretji pa ga pregleda.
 
-![Multi-Agent Workflow](../../../translated_images/sl/part6-multi-agent-flow.8814fb729ce55c93.webp)
+Takšna razdelitev olajša pregled vsakega koraka, vendar rezultatov ne naredi samodejno zanesljivih. Vsak agent lahko ponovi ali vnese napake, zato pomembne trditve preverite v zanesljivih virih.
+
+![Večagentni potek dela](../../../translated_images/sl/part6-multi-agent-flow.8814fb729ce55c93.webp)
 
 | Vzorec | Opis |
-|--------|------|
-| **Zaporedni** | Izhod Agenta A gre v Agenta B → Agenta C |
-| **Zanka povratnih informacij** | Agent ocenjevalec lahko delo pošlje nazaj v revizijo |
-| **Skupni kontekst** | Vsi agenti uporabljajo isti model/endpoint, a različna navodila |
-| **Tipiziran izhod** | Agenti proizvajajo strukturirane rezultate (JSON) za zanesljive predaje |
+|---------|-------------|
+| Zaporedni | Izhod enega koraka postane vhod za naslednjega. |
+| Povratna zanka | Povratne informacije ocenjevalca sprožijo popravek, pri čemer velja pravilo za ustavitev. |
+| Skupni model | Agenti uporabljajo isti lokalni model ali končno točko, vendar različna navodila. S tem se njihove zgodovine pogovorov ne delijo samodejno. |
+| Strukturirana predaja | Preverjena struktura, kot je objekt JSON, lahko olajša obdelavo izhodov. |
 
 ---
 
 ## Vaje
 
-### Vaja 1 - Zaženite večagentni tok
+### Vaja 1 – Zaženite večagentni cevovod
 
-Delavnica vključuje popoln delovni potek Raziskovalec → Pisec → Urednik.
+Primeri uporabljajo zaporedje Raziskovalec → Pisec → Urednik. Izberite jezik in zaženite celoten primer iz korenske mape repozitorija. Prenosi modela in ponudnika izvajanja ob prvi uporabi lahko trajajo nekaj časa.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Nastavitev:**
-```bash
+Za Python 3.11–3.14 nastavite okolje delavnice:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Zaženi:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**Kaj se zgodi:**
-1. **Raziskovalec** prejme temo in vrne ključne dejstvo v alinejah
-2. **Pisec** vzame raziskavo in pripravi osnutek bloga (3-4 odstavki)
-3. **Urednik** pregleda članek glede kakovosti in vrne SPREJEM ali POPRAVEK
+V sistemu macOS ali Linux:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+Preberite [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py). Ustvari tri objekte Agent Framework `Agent` z uporabo enega `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Nastavitev:**
 ```bash
 cd javascript
 npm install
-```
-
-**Zaženi:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**Enaka trilinijska cevovod** - Raziskovalec → Pisec → Urednik.
+Preberite [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs). Uporablja tri primerke ročno napisanega `ChatAgent`, ne Microsoft Agent Framework. Primerki si delijo odjemalca OpenAI, usmerjenega na lokalno storitev; ta večagentni ovoj ne ohranja zgodovine pogovorov.
+
+Uporabite Node.js 22 ali novejši, kot določa delavnica v `package.json`.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Nastavitev:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Zaženi:**
-```bash
 dotnet run multi
 ```
 
-**Enaka trilinijska cevovod** - Raziskovalec → Pisec → Urednik.
+Preberite [`MultiAgent.cs`](../../../csharp/MultiAgent.cs). Uporablja `AsAIAgent()` za ustvarjanje treh agentov Agent Framework iz enega lokalnega odjemalca za klepet OpenAI. Projekt cilja na .NET 10.
 
 </details>
 
----
+**Pričakovani rezultat:** Program izpiše raziskovalne zapiske, osnutek in uredniško oceno. Primer Python uporablja `phi-4-mini`; primer JavaScript in C# uporabljata `phi-3.5-mini`. Izhod in razpoložljivost modelov se lahko razlikujeta. Po potrebi izberite drug razpoložljiv vzdevek za klepet.
 
-### Vaja 2 - Anatomija cevovoda
+### Vaja 2 – Sledite predajam
 
-Preučite, kako so agenti definirani in povezani:
+V svojem primeru poiščite te tri klice in sledite podatkom:
 
-**1. Skupni model klient**
+1. Agent **Raziskovalec** prejme temo in pripravi zapiske.
+2. Agent **Pisec** prejme te zapiske in pripravi osnutek članka.
+3. Agent **Urednik** prejme zapiske in osnutek ter pripravi oceno.
 
-Vsi agenti uporabljajo isti Foundry Local model:
+V Pythonu in JavaScriptu se pri predajah uporablja lastnost `.text`prejšnjega rezultata; C# vrnjene odzivne objekte vstavi v naslednji poziv. Koda izrecno pokliče vsakega agenta po vrsti. Čeprav Python in C# uporabljata Agent Framework **agente**, noben od teh treh primerov ne uporablja gradnika potekov dela Agent Framework: zaporedje je določeno v ročno napisani aplikacijski kodi.
 
-```python
-# Python - FoundryLocalClient upravlja vse
-from agent_framework_foundry_local import FoundryLocalClient
+**Pričakovani rezultat:** Znate natančno določiti, katero besedilo prejme posamezen agent. Raziskovalec v teh primerih nima orodja za spletno iskanje: njegovo »raziskovanje« temelji na obstoječem znanju modela in ne na preverjenih dokazih. Urednik lahko osnutek primerja z zapiski, ne more pa neodvisno ugotoviti, ali so zapiski resnični.
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
+> **Namig:** Ocena `ACCEPT` ali `REVISE` je tukaj zgolj ustvarjeno besedilo. Primeri ga izpišejo, ne razčlenijo, ne poskusijo znova in ne uveljavljajo pravil za objavo.
 
-```javascript
-// JavaScript - OpenAI SDK usmerjen na Foundry Local
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
+### Vaja 3 – Dodajte četrtega agenta
 
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
+Razširite kopijo izbranega primera tako, da za klicem urednika dodate pisca naslovov. Naročite mu, naj predlaga tri različne naslove, in mu posredujte osnutek. Uporabite enak vzorec za ustvarjanje kot pri obstoječih agentih: Python `Agent(client=client, ...)`, JavaScript `new ChatAgent({ client, modelId: model.id, ... })`ali C# `chatClient.AsAIAgent(...)`.
 
-**2. specializirana navodila**
-
-Vsak agent ima svojo persona:
-
-| Agent | Navodila (povzetek) |
-|-------|---------------------|
-| Raziskovalec | "Podajte ključna dejstva, statistike in ozadje. Organizirajte jih kot alineje." |
-| Pisec | "Napiši privlačen blog (3-4 odstavke) na podlagi raziskovalnih zapiskov. Ne izmišljaj dejstev." |
-| Urednik | "Preglej jasnost, slovnico in dejansko skladnost. Razsodba: SPREJEM ali POPRAVEK." |
-
-**3. Pretok podatkov med agenti**
-
-```python
-# Korak 1 - izhod raziskovalca postane vhod za pisca
-research_result = await researcher.run(f"Research: {topic}")
-
-# Korak 2 - izhod pisca postane vhod za urednika
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# Korak 3 - urednik pregleda tako raziskavo kot članek
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **Ključni vpogled:** Vsak agent prejme kumulativni kontekst od prejšnjih agentov. Urednik vidi tako izvirno raziskavo kot osnutek - to omogoča preverjanje dejanske skladnosti.
-
----
-
-### Vaja 3 - Dodaj četrtega agenta
-
-Razširite cevovod z dodajanjem novega agenta. Izberite enega:
-
-| Agent | Namen | Navodila |
-|-------|-------|----------|
-| **Preverjevalec dejstev** | Preveri trditve v članku | `"Preveri dejanske trditve. Za vsako navedbo potrdi, ali jo podpirajo raziskovalni zapiski. Vrni JSON s potrjenimi/nepotrjenimi elementi."` |
-| **Pisec naslovov** | Ustvari privlačne naslove | `"Ustvari 5 možnosti za naslov članka. Različni stili: informativen, kliktalen, vprašalni, seznam, čustven."` |
-| **Družbena omrežja** | Ustvari promocijske objave | `"Ustvari 3 objave za družbena omrežja za promocijo tega članka: eno za Twitter (280 znakov), eno za LinkedIn (profesionalni ton), eno za Instagram (sproščen ton in predlogi emoji)." `|
+Ustrezni primer vstavite za izpisom urednikove ocene, vendar pred čiščenjem. Ti izseki uporabljajo spremenljivke, ki so jih primeri že ustvarili; niso samostojni programi.
 
 <details>
-<summary><strong>🐍 Python - dodajanje pisca naslovov</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# Ko urednik sprejme, ustvari naslove
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+Izsek naj ostane znotraj obstoječega bloka `try` , da bo odjemalec še vedno odprt.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - dodajanje pisca naslovov</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# - dodajanje pisca naslovov</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
----
+**Pričakovani rezultat:** Novi korak izpiše predloge naslovov na podlagi osnutka. V obstoječem zaporedju se ta korak izvede ne glede na urednikovo oceno. Če želite, da se izvede le ob odobritvi, to odločitev izrecno implementirajte in preverite, namesto da bi predpostavljali, da je besedilna ocena zanesljiva.
 
-### Vaja 4 - Oblikujte svoj lasten delovni potek
+Namesto tega lahko dodate »preverjevalnik dejstev«, ki trditve primerja s posredovanimi zapiski. Opišite ga kot **preverjevalnik doslednosti** razen če ima dostop do neodvisnih in zaupanja vrednih virov.
 
-Oblikujte večagentni cevovod za drugo področje. Tukaj je nekaj idej:
+### Vaja 4 – Načrtujte potek dela
 
-| Področje | Agenti | Tok |
-|----------|--------|-----|
-| **Pregled kode** | Analitik → Recenzent → Povzetkar | Analiza kode → pregledovanje napak → izdelava povzetka |
-| **Podpora strankam** | Razvrščevalec → Odgovorec → Kontrola kakovosti | Razvrsti tiket → pripravi odgovor → preveri kakovost |
-| **Izobraževanje** | Ustvarjalec kvizov → Simulator študenta → Ocenevalec | Ustvari kviz → simuliraj odgovore → oceni in obrazloži |
-| **Analiza podatkov** | Interpret → Analitik → Poročevalec | Interpretiraj zahtevo po podatkih → analizira vzorce → napiši poročilo |
+Izberite področje in pred pisanjem kode opišite vhode in izhode posamezne vloge:
 
-**Koraki:**
-1. Določite 3+ agente z jasno razlikujočimi se `navodili`
-2. Odločite o pretoku podatkov - kaj vsak agent prejme in ustvari?
-3. Implementirajte cevovod z vzorci iz vaj 1-3
-4. Dodajte zanko povratnih informacij, če naj en agent ocenjuje drugega
+| Področje | Primer zaporedja |
+|--------|------------------|
+| Pregled kode | Analitik → Pregledovalec → Povzemalnik |
+| Podpora strankam | Klasifikator → Odgovarjalec → Preverjevalnik kakovosti |
+| Izobraževanje | Sestavljalec kvizov → Reševalec → Ocenjevalec |
+| Analiza podatkov | Tolmač → Analitik → Poročevalec |
+
+1. Določite tri vloge in njihova navodila.
+2. Odločite se, katere informacije se posredujejo posameznemu koraku in kaj se zgodi, če odziv manjka.
+3. Implementirajte zaporedno različico z uporabo primera za svoj jezik.
+4. Po želji dodajte zanko za popravljanje z največjim številom poskusov in jasno opredeljenim izidom, ko je omejitev dosežena.
+
+**Pričakovani rezultat:** Znate pojasniti vrstni red klicev, kontekst, ki ga prejme vsaka vloga, in trenutek, ko se potek dela ustavi. Dodajanje povratne zanke je nadgradnja, ne pa že obstoječa funkcija v primeru.
 
 ---
 
 ## Vzorci orkestracije
 
-Tukaj so vzorci orkestracije, ki veljajo za vsak večagentni sistem (podrobno opisani v [Poglavju 7](part7-zava-creative-writer.md)):
-
 ### Zaporedni cevovod
 
-![Sequential Pipeline](../../../translated_images/sl/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
+![Zaporedni cevovod](../../../translated_images/sl/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-Vsak agent obdeluje izhod prejšnjega. Preprosto in predvidljivo.
+V zaporednem cevovodu se vsaka stopnja izvede za prejšnjo. Odpravljanje napak je preprosto, saj lahko pregledate vsako predajo.
 
-### Zanka povratnih informacij
+### Povratna zanka
 
-![Feedback Loop](../../../translated_images/sl/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
+![Povratna zanka](../../../translated_images/sl/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-Agent ocenjevalec lahko sproži ponovni zagon zgodnejših faz. Zava Pisec to uporablja: urednik lahko pošlje povratne informacije raziskovalcu in piscu.
+Pregledovalec lahko zahteva nov poskus. Implementirajte izrecno odločitev, omejitev števila poskusov in obravnavo napak; sama ocena modela ni zanesljiv mehanizem za nadzor.
 
 ### Skupni kontekst
 
-![Shared Context](../../../translated_images/sl/part6-shared-context.63704188ab4995e4.webp)
+![Skupni kontekst](../../../translated_images/sl/part6-shared-context.63704188ab4995e4.webp)
 
-Vsi agenti uporabljajo en sam `foundry_config`, zato uporabljajo isti model in endpoint.
+Skupni odjemalec ali model prihrani nastavitev, vendar sam po sebi ne deli zgodovine pogovorov. Primeri izrecno posredujejo zapiske in osnutek v pozivih. Za večje cevovode [zaporedna orkestracija Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) ponuja gradnike potekov dela; predaje pogovorov v njem se razlikujejo od teh ročno napisanih pozivov, zato si oglejte vodnik in ne predpostavljajte enakega delovanja.
 
 ---
 
 ## Ključne ugotovitve
 
-| Koncept | Kaj ste se naučili |
-|---------|--------------------|
-| Specializacija agentov | Vsak agent opravlja eno stvar dobro s ciljno usmerjenimi navodili |
-| Predaja podatkov | Izhod enega agenta postane vhod za naslednjega |
-| Zanke povratnih informacij | Agent ocenjevalec lahko sproži ponovitev za boljšo kakovost |
-| Strukturiran izhod | Odgovori v JSON formatu omogočajo zanesljivo komunikacijo med agenti |
-| Orkestracija | Koordinator upravlja zaporedje cevovoda in obravnavo napak |
-| Vzorci produkcije | Uporabljeno v [Poglavju 7: Zava Creative Writer](part7-zava-creative-writer.md) |
+| Pojem | Kaj ste se naučili |
+|---------|-----------------|
+| Specializacija | Navodila vsakemu agentu dodelijo posebno vlogo. |
+| Predaje | Aplikacijska koda posreduje izbrane izhode poznejšim korakom. |
+| Orkestracija | Primeri agente kličejo zaporedno; ne uporabljajo gradnika potekov dela ogrodja. |
+| Preverjanje | Raziskovalne rezultate in uredniške ocene, ki jih ustvari model, je treba neodvisno preveriti. |
+| Povratne informacije | Ponovne poskuse in pogoje za ustavitev je treba izrecno implementirati. |
 
----
+## Viri
+
+- [Integracija Foundry Local za Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [Integracija OpenAI za Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [Zaporedna orkestracija](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
 
 ## Naslednji koraki
 
-Nadaljujte na [Poglavje 7: Zava Creative Writer - Capstone Application](part7-zava-creative-writer.md), da raziščete večagentno aplikacijo v produkcijskem slogu s 4 specializiranimi agenti, pretakanjem izhoda, iskanjem izdelkov in zankami povratnih informacij - na voljo v Pythonu, JavaScriptu in C#.
+Nadaljujte na [7. del: Zava, ustvarjalni pisec](part7-zava-creative-writer.md) in spoznajte obsežnejšo večagentno aplikacijo.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Omejitev odgovornosti**:  
-Ta dokument je bil preveden z uporabo AI prevajalske storitve [Co-op Translator](https://github.com/Azure/co-op-translator). Čeprav si prizadevamo za natančnost, vas prosimo, da upoštevate, da lahko avtomatizirani prevodi vsebujejo napake ali netočnosti. Izvirni dokument v izvorni jezik je treba obravnavati kot avtoritativni vir. Za ključne informacije je priporočljiv strokovni človeški prevod. Nismo odgovorni za morebitne nesporazume ali napačne interpretacije, ki izhajajo iz uporabe tega prevoda.
+**Omejitev odgovornosti**:
+Ta dokument je bil preveden z uporabo AI prevajalske storitve [Co-op Translator](https://github.com/Azure/co-op-translator). Čeprav si prizadevamo za natančnost, vas prosimo, da upoštevate, da avtomatizirani prevodi lahko vsebujejo napake ali netočnosti. Izvirni dokument v njegovem izvirnem jeziku je treba obravnavati kot avtoritativni vir. Za kritične informacije je priporočljiv strokovni človeški prevod. Ne odgovarjamo za morebitna nesporazume ali napačne interpretacije, ki izhajajo iz uporabe tega prevoda.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

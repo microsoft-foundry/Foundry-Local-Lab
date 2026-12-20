@@ -1,44 +1,43 @@
-# 1. del: Začetek z Foundry Local
+# 1. del: Uvod v Foundry Local
 
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
 ## Kaj je Foundry Local?
 
-[Foundry Local](https://foundrylocal.ai) vam omogoča, da izvajate odprtokodne jezikovne modele AI **natančno na vašem računalniku** – brez internetne povezave, brez stroškov oblaka in z popolno zasebnostjo podatkov. To:
+[Foundry Local](https://foundrylocal.ai) omogoča izvajanje modelov umetne inteligence **neposredno v vašem računalniku**, brez naročnine na Azure. Za začetni prenos modelov in ponudnikov izvajanja je potrebna internetna povezava; po nastavitvi sklepanje poteka lokalno. Omogoča:
 
-- **Prenese in zažene modele lokalno** z avtomatsko optimizacijo za strojno opremo (GPU, CPU ali NPU)
-- **Nudi API, združljiv z OpenAI**, da lahko uporabljate znane SDK-je in orodja
-- **Ne zahteva naročnine na Azure** ali prijave – samo namestite in začnite graditi
+- **Prenese in izvaja modele lokalno** s samodejno optimizacijo za strojno opremo (GPU, CPU ali NPU)
+- **Ponuja API, združljiv z OpenAI** zato lahko uporabljate znane SDK-je in orodja
+- **Ne zahteva naročnine na Azure** ali registracije – samo namestite in začnite razvijati
 
-Predstavljajte si, da imate svojo lastno zasebno AI, ki teče povsem na vaši napravi.
+Predstavljajte si, da imate svojo zasebno umetno inteligenco, ki v celoti deluje v vašem računalniku.
 
-## Cilji učenja
+## Učni cilji
 
-Na koncu te vaje boste znali:
+Ob koncu te vaje boste znali:
 
-- Namestiti Foundry Local CLI na svoj operacijski sistem
-- Razumeti, kaj so aliasi modelov in kako delujejo
-- Prenesti in zagnati svoj prvi lokalni AI model
-- Poslati sporočilo v klepet lokalnemu modelu preko ukazne vrstice
-- Razumeti razliko med lokalnimi in v oblaku gostovanimi AI modeli
+- Namestiti CLI Foundry Local v svojem operacijskem sistemu
+- Razumeti, kaj so vzdevki modelov in kako delujejo
+- Prenesti in zagnati svoj prvi lokalni model umetne inteligence
+- Iz ukazne vrstice poslati klepetalno sporočilo lokalnemu modelu
+- Razumeti razliko med lokalnimi modeli umetne inteligence in modeli, ki gostujejo v oblaku
 
 ---
 
-## Pogoji
+## Predpogoji
 
 ### Sistemske zahteve
 
-| Zahteva | Minimalno | Priporočeno |
-|---------|-----------|-------------|
-| **RAM** | 8 GB | 16 GB |
-| **Diskovni prostor** | 5 GB (za modele) | 10 GB |
-| **CPU** | 4 jedra | 8+ jeder |
-| **GPU** | Izbirno | NVIDIA s CUDA 11.8+ |
-| **OS** | Windows 10/11 (x64/ARM), Windows Server 2025, macOS 13+ | - |
+| Zahteva | Najmanj | Priporočeno |
+|-------------|---------|-------------|
+| **RAM** | Odvisno od modela | 8 GB ali več za primere v delavnici |
+| **Prostor na disku** | Odvisno od modela in ponudnika izvajanja | 10 GB prostega prostora za prenose v delavnici |
+| **CPU / GPU / NPU** | Podprta naprava in ponudnik izvajanja | Oglejte si [navodila za strojno opremo](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli#execution-providers) za svojo napravo |
+| **OS** | Windows, macOS v računalnikih Apple silicon ali podprti Linux | Oglejte si [informacije o platformah](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported) |
 
-> **Opomba:** Foundry Local samodejno izbere najboljšo različico modela za vašo strojno opremo. Če imate NVIDIA GPU, uporabi pospešek CUDA. Če imate Qualcomm NPU, uporabi to. V nasprotnem primeru uporabi optimizirano CPU različico.
+> **Opomba:** Vzdevek izbere različico, ki je na voljo za vašo strojno opremo. Razpoložljivost ponudnikov CPU, GPU in NPU je odvisna od vaše naprave, gonilnikov in modela.
 
-### Namestitev Foundry Local CLI
+### Namestitev CLI-ja Foundry Local
 
 **Windows** (PowerShell):
 ```powershell
@@ -51,7 +50,7 @@ brew tap microsoft/foundrylocal
 brew install foundrylocal
 ```
 
-> **Opomba:** Trenutno Foundry Local podpira le Windows in macOS. Linux trenutno ni podprt.
+**Linux:** Oglejte si [izdaje Foundry Local](https://github.com/microsoft/Foundry-Local/releases) za razpoložljive pakete za Linux in zahteve platforme.
 
 Preverite namestitev:
 ```bash
@@ -60,44 +59,33 @@ foundry --version
 
 ---
 
-## Laboratorijske vaje
+## Vaje
 
 ### Vaja 1: Raziščite razpoložljive modele
 
-Foundry Local vključuje katalog vnaprej optimiziranih odprtokodnih modelov. Naštejte jih:
+Foundry Local vključuje katalog predhodno optimiziranih odprtokodnih modelov. Izpišite jih:
 
 ```bash
 foundry model list
 ```
 
-Videli boste modele, kot so:
-- `phi-3.5-mini` - Microsoftov model s 3,8 milijardami parametrov (hiter, dobra kakovost)
-- `phi-4-mini` - novejši, zmogljivejši Phi model
-- `phi-4-mini-reasoning` - Phi model z verigo mišljenja (`<think>` oznake)
-- `phi-4` - Microsoftov največji Phi model (10,4 GB)
-- `qwen2.5-0.5b` - zelo majhen in hiter (primeren za naprave z nizkimi viri)
-- `qwen2.5-7b` - močan splošni model s podporo klicanju orodij
-- `qwen2.5-coder-7b` - optimiziran za generiranje kode
-- `deepseek-r1-7b` - močan model za razmišljanje
-- `gpt-oss-20b` - velik odprtokodni model (licenca MIT, 12,5 GB)
-- `whisper-base` - pretvorba govora v besedilo (383 MB)
-- `whisper-large-v3-turbo` - natančna pretvorba besedila (9 GB)
+Katalog vključuje klepetalne modele, kot sta `phi-3.5-mini`, `phi-4-mini`, `qwen2.5-0.5b` in `qwen3-0.6b`, ter govorne modele, kot sta `whisper-base` in `whisper-large-v3-turbo`. Razpoložljivost, velikost prenosa in podprte funkcije se razlikujejo glede na različico modela. Z ukazoma `foundry model info <alias>` in `foundry model list --variants` preglejte trenutni katalog.
 
-> **Kaj je alias modela?** Aliasi, kot je `phi-3.5-mini`, so bližnjice. Ko uporabite alias, Foundry Local samodejno prenese najboljšo različico za vašo specifično strojno opremo (CUDA za NVIDIA GPU, drugače optimizirano za CPU). Nikoli vam ni treba skrbeti za izbiro ustrezne različice.
+> **Kaj je vzdevek modela?** Vzdevek, kot je `phi-3.5-mini` je kratko ime modela. Foundry Local izbere različico, ki je na voljo za vašo strojno opremo; če potrebujete različico za določeno napravo, navedite ID različice.
 
 ### Vaja 2: Zaženite svoj prvi model
 
-Prenesite in začnite interaktivno klepetati z modelom:
+Prenesite model in začnite klepetati z njim interaktivno:
 
 ```bash
-foundry model run phi-3.5-mini
+foundry run phi-3.5-mini
 ```
 
-Prvič ko to zaženete, bo Foundry Local:
-1. Prepoznal vašo strojno opremo
+Ob prvem zagonu bo Foundry Local:
+1. Zaznal vašo strojno opremo
 2. Prenesel optimalno različico modela (to lahko traja nekaj minut)
 3. Naložil model v pomnilnik
-4. Začel interaktiven klepet
+4. Zagnal interaktivno klepetalno sejo
 
 Poskusite mu zastaviti nekaj vprašanj:
 ```
@@ -106,17 +94,17 @@ You: Can you explain it as if I were 10 years old?
 You: Write a haiku about mathematics
 ```
 
-Za izhod vpišite `exit` ali pritisnite `Ctrl+C`.
+Vnesite `exit` ali pritisnite `Ctrl+C` za izhod.
 
-### Vaja 3: Predhodno prenesite model
+### Vaja 3: Vnaprej prenesite model
 
-Če želite model prenesti, ne da bi začeli klepet:
+Če želite prenesti model, ne da bi začeli klepet:
 
 ```bash
 foundry model download phi-3.5-mini
 ```
 
-Preverite, kateri modeli so že preneseni na vaš računalnik:
+Preverite, kateri modeli so že preneseni v vaš računalnik:
 
 ```bash
 foundry cache list
@@ -124,36 +112,36 @@ foundry cache list
 
 ### Vaja 4: Razumite arhitekturo
 
-Foundry Local teče kot **lokalna HTTP storitev**, ki zagotavlja REST API, združljiv z OpenAI. To pomeni:
+SDK lahko izvaja sklepanje v vaši aplikaciji ali pa omogoči neobvezno **lokalno storitev HTTP** z REST API-jem, združljivim z OpenAI. Za primere v tej delavnici, ki uporabljajo storitev:
 
-1. Storitev se zažene na **dinamičnem pristanišču** (vsakič na drugem pristanišču)
-2. Za odkrivanje dejanskega URL-ja uporabite SDK
-3. Za pogovor lahko uporabite **katero koli** knjižnico odjemalca, združljivo z OpenAI
+1. Zaženite lokalno storitev, ko odjemalec potrebuje dostop HTTP.
+2. Odkrijte njeno končno točko, namesto da bi predpostavljali vrata. Uporabite `foundry server status` za storitev CLI ali informacije o končni točki storitve, ki jo upravlja SDK.
+3. Za pošiljanje zahtev na to končno točko uporabite združljivo odjemalsko knjižnico.
 
-![Foundry Local Architecture](../../../translated_images/sl/part1-architecture.f6887b84d23f9e1d.webp)
+![Arhitektura Foundry Local](../../../translated_images/sl/part1-architecture.f6887b84d23f9e1d.webp)
 
-> **Pomembno:** Foundry Local vsakič ob zagonu dodeli **dinamično pristanišče**. Nikoli ne vnesite trde kode za številko pristanišča, kot je `localhost:5272`. Vedno uporabite SDK za odkritje trenutnega URL-ja (npr. `manager.endpoint` v Pythonu ali `manager.urls[0]` v JavaScriptu).
+> **Pomembno:** Lokalna storitev lahko uporablja dinamična ali konfigurirana vrata. Pred pošiljanjem zahtev preverite njeno trenutno končno točko; ne predpostavljajte, da se vrata iz primera ujemajo z vašim računalnikom.
 
 ---
 
 ## Ključne ugotovitve
 
-| Koncept | Kaj ste se naučili |
-|---------|--------------------|
-| AI na napravi | Foundry Local izvaja modele povsem na vaši napravi brez oblaka, brez API ključev in brez stroškov |
-| Aliasi modelov | Aliasi, kot je `phi-3.5-mini`, samodejno izberejo najboljšo različico za vašo opremo |
-| Dinamična pristanišča | Storitev teče na dinamičnem pristanišču; vedno uporabite SDK za odkrivanje točne poti |
-| CLI in SDK | Z modeli lahko komunicirate preko CLI (`foundry model run`) ali programsko preko SDK |
+| Pojem | Kaj ste se naučili |
+|---------|------------------|
+| Umetna inteligenca v napravi | Sklepanje poteka v vaši napravi; za začetni prenos modelov in ponudnikov izvajanja je potreben dostop do interneta |
+| Vzdevki modelov | Vzdevki, kot je `phi-3.5-mini` samodejno izberejo najprimernejšo različico za vašo strojno opremo |
+| Vrata storitve | Preverite končno točko storitve, namesto da bi predpostavljali vrata |
+| CLI in SDK | Uporabite CLI (`foundry run`) ali SDK; storitev HTTP v SDK-ju ni obvezna |
 
 ---
 
 ## Naslednji koraki
 
-Nadaljujte na [2. del: Podroben vpogled v Foundry Local SDK](part2-foundry-local-sdk.md), da obvladate SDK API za upravljanje modelov, storitev in predpomnjenja programsko.
+Nadaljujte na [2. del: Podrobna obravnava SDK-ja Foundry Local](part2-foundry-local-sdk.md) in osvojite API SDK-ja za programsko upravljanje modelov, storitev in predpomnjenja.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Omejitev odgovornosti**:  
-Ta dokument je bil preveden z uporabo storitve za strojno prevajanje AI [Co-op Translator](https://github.com/Azure/co-op-translator). Čeprav si prizadevamo za natančnost, vas opozarjamo, da samodejni prevodi lahko vsebujejo napake ali netočnosti. Izvirni dokument v njegovem izvorno jeziku velja za avtoritativni vir. Za kritične informacije priporočamo strokovni človeški prevod. Ne odgovarjamo za morebitne nesporazume ali napačne interpretacije, ki izhajajo iz uporabe tega prevoda.
+**Omejitev odgovornosti**:
+Ta dokument je bil preveden z uporabo AI prevajalske storitve [Co-op Translator](https://github.com/Azure/co-op-translator). Čeprav si prizadevamo za natančnost, vas prosimo, da upoštevate, da avtomatizirani prevodi lahko vsebujejo napake ali netočnosti. Izvirni dokument v njegovem izvirnem jeziku je treba obravnavati kot avtoritativni vir. Za kritične informacije je priporočljiv strokovni človeški prevod. Ne odgovarjamo za morebitna nesporazume ali napačne interpretacije, ki izhajajo iz uporabe tega prevoda.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

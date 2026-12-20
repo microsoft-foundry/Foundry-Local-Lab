@@ -1,35 +1,42 @@
-# Arquivos de Áudio de Exemplo para a Parte 7 - Transcrição de Voz Whisper
+# Arquivos de áudio de amostra para a Parte 9: transcrição de voz com Whisper
 
-Esses arquivos WAV foram gerados usando `pyttsx3` (texto para fala SAPI5 do Windows) e têm como tema os **produtos Zava DIY** do demo Creative Writer.
+Esses arquivos WAV usam `pyttsx3` síntese de fala e têm como tema **produtos Zava para faça você mesmo** da demonstração Creative Writer. Os arquivos incluídos no repositório foram gerados no Windows usando SAPI5.
 
-## Gerar os exemplos
+## Gerar as amostras
 
-```bash
-# A partir da raiz do repositório - requer o .venv com pyttsx3 instalado
-.venv\Scripts\Activate.ps1          # Windows
+Instale `pyttsx3` em seu ambiente Python e execute o gerador a partir da raiz do repositório:
+
+```powershell
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
-## Arquivos de exemplo
+```bash
+python -m pip install pyttsx3
+python samples/audio/generate_samples.py
+```
 
-| Arquivo | Cenário | Duração |
+O gerador ignora arquivos existentes que não estejam vazios. Para gerar novamente uma amostra, primeiro mova ou remova o arquivo WAV específico que deseja substituir. Novos arquivos WAV são ignorados pelo Git; as seis amostras existentes e rastreadas continuam sendo rastreadas.
+
+## Arquivos de amostra
+
+| Arquivo | Cenário | Duração dos arquivos incluídos no repositório |
 |------|----------|----------|
-| `zava-customer-inquiry.wav` | Cliente perguntando sobre a **Furadeira Sem Fio Zava ProGrip** - torque, duração da bateria, estojo de transporte | ~15 seg |
-| `zava-product-review.wav` | Cliente avaliando a **Tinta Interior Zava UltraSmooth** - cobertura, tempo de secagem, baixo VOC | ~22 seg |
-| `zava-support-call.wav` | Chamada de suporte sobre o **Baú de Ferramentas Zava TitanLock** - chaves de reposição, forros extras para gavetas | ~20 seg |
-| `zava-project-planning.wav` | Amador fazendo planos para um deck no quintal com **Deck Composto Zava EcoBoard** e luzes BrightBeam | ~25 seg |
-| `zava-workshop-setup.wav` | Apresentação de uma oficina completa usando **todos os cinco produtos Zava** | ~32 seg |
-| `zava-full-project-walkthrough.wav` | Apresentação estendida da reforma da garagem usando **todos os produtos Zava** (para teste com áudio longo, veja [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | ~4 min |
+| `zava-customer-inquiry.wav` | Cliente perguntando sobre a **furadeira sem fio Zava ProGrip** - torque, duração da bateria, estojo de transporte | 23,4 s |
+| `zava-product-review.wav` | Cliente avaliando a **tinta para interiores Zava UltraSmooth** - cobertura, tempo de secagem, baixo teor de VOC | 34,9 s |
+| `zava-support-call.wav` | Ligação de suporte sobre o **baú de ferramentas Zava TitanLock** - chaves de reposição, revestimentos extras para gavetas | 30,6 s |
+| `zava-project-planning.wav` | Entusiasta de faça você mesmo planejando um deck no quintal com **deck composto Zava EcoBoard** e luzes BrightBeam | 38,3 s |
+| `zava-workshop-setup.wav` | Visão geral de uma oficina completa usando **todos os cinco produtos Zava** | 48,9 s |
+| `zava-full-project-walkthrough.wav` | Visão geral detalhada de uma reforma de garagem usando **todos os produtos Zava** (para testes com áudio longo, consulte [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | 251,8 s |
 
-## Notas
+## Observações
 
-- Os arquivos WAV estão **comprometidos** no repositório (listados em `. Para criar novos arquivos .wav, execute o script acima para regenerar novos scripts ou modifique para criar novos scripts.
-- O script usa a voz **Microsoft David** (inglês americano) em 160 PPM para resultados claros de transcrição.
-- Todos os cenários fazem referência a produtos de [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
+- O script dá preferência a uma voz instalada em inglês dos EUA ou à voz David; se nenhuma estiver disponível, usa a primeira voz instalada ou a voz padrão do mecanismo. Ele define a velocidade da fala em 160 palavras por minuto. A duração gerada e a voz dependem da plataforma e das vozes instaladas.
+- Todos os cenários fazem referência a produtos da [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Aviso Legal**:  
-Este documento foi traduzido usando o serviço de tradução por IA [Co-op Translator](https://github.com/Azure/co-op-translator). Embora nos esforcemos pela precisão, por favor, esteja ciente de que traduções automáticas podem conter erros ou imprecisões. O documento original em seu idioma nativo deve ser considerado a fonte autorizada. Para informações críticas, é recomendada a tradução profissional humana. Não nos responsabilizamos por quaisquer mal-entendidos ou interpretações incorretas decorrentes do uso desta tradução.
+**Aviso Legal**:
+Este documento foi traduzido usando o serviço de tradução por IA [Co-op Translator](https://github.com/Azure/co-op-translator). Embora nos esforcemos pela precisão, por favor, esteja ciente de que traduções automatizadas podem conter erros ou imprecisões. O documento original em seu idioma nativo deve ser considerado a fonte autorizada. Para informações críticas, recomenda-se tradução profissional humana. Não nos responsabilizamos por quaisquer mal-entendidos ou interpretações incorretas decorrentes do uso desta tradução.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

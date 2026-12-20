@@ -1,850 +1,366 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 9부: Whisper와 Foundry Local을 사용한 음성 전사
+# 파트 9: Whisper와 Foundry Local을 사용한 음성 받아쓰기
 
-> **목표:** Foundry Local을 통해 로컬에서 실행되는 OpenAI Whisper 모델을 사용하여 오디오 파일을 전사 - 완전한 온디바이스 처리, 클라우드 불필요.
+> **목표:** 로컬 Whisper 모델을 사용해 녹음 파일을 텍스트로 변환한 다음, 받아쓴 내용을 실제 발화와 비교합니다.
 
 ## 개요
 
-Foundry Local은 텍스트 생성뿐만 아니라 **음성-텍스트 변환** 모델도 지원합니다. 이 실습에서는 **OpenAI Whisper Medium** 모델을 사용하여 오디오 파일을 완전히 내장된 장치에서 전사합니다. 이는 Zava 고객 서비스 통화, 제품 리뷰 녹음, 작업장 기획 세션 등 오디오 데이터가 장치를 벗어나지 않아야 하는 시나리오에 이상적입니다.
+이전 실습에서는 채팅 모델에 텍스트를 입력했습니다. 여기서는 대신 음성-텍스트 모델을 사용합니다. 이 모델은 녹음 파일을 입력받아 인식한 단어를 반환합니다.
 
+Python, JavaScript 및 C# 예제는 `whisper-medium` 를 통해 로드되며 장치에서 파일을 받아씁니다. 처음 실행할 때는 SDK 종속 항목과 모델을 다운로드하기 위해 인터넷 연결이 필요할 수 있습니다.
 
 ---
 
 ## 학습 목표
 
-이 실습을 마치면 다음을 할 수 있습니다:
+이 실습을 마치면 다음을 할 수 있습니다.
 
-- Whisper 음성-텍스트 변환 모델과 그 기능 이해
-- Foundry Local을 사용하여 Whisper 모델 다운로드 및 실행
-- Foundry Local SDK를 통한 Python, JavaScript 및 C#에서 오디오 파일 전사
-- 온전히 온디바이스에서 실행되는 간단한 전사 서비스 구축
-- Foundry Local에서 채팅/텍스트 모델과 오디오 모델 간 차이점 이해
-
----
-
-## 사전 요구 사항
-
-| 요구 사항 | 상세 내용 |
-|-------------|---------|
-| **Foundry Local CLI** | 버전 **0.8.101 이상** (Whisper 모델은 v0.8.101 이상에서 사용 가능) |
-| <strong>운영체제</strong> | Windows 10/11 (x64 또는 ARM64) |
-| **언어 런타임** | **Python 3.9+** 및/또는 **Node.js 18+** 및/또는 **.NET 9 SDK** ([.NET 다운로드](https://dotnet.microsoft.com/download/dotnet/9.0)) |
-| **완료된 학습** | [1부: 시작하기](part1-getting-started.md), [2부: Foundry Local SDK 심층 탐구](part2-foundry-local-sdk.md), [3부: SDK 및 API](part3-sdk-and-apis.md) |
-
-> **참고:** Whisper 모델은 <strong>SDK</strong>를 통해 다운로드해야 합니다 (CLI가 아닙니다). CLI는 오디오 전사 엔드포인트를 지원하지 않습니다. 버전을 확인하려면:
-> ```bash
-> foundry --version
-> ```
+- 채팅 생성과 음성-텍스트 변환의 차이를 설명합니다.
+- 오디오 모델을 준비하고 선택한 언어로 받아쓰기 예제를 실행합니다.
+- 받아쓴 내용과 원본을 비교하고 인식 오류를 찾아냅니다.
+- 예제에서 사용하는 장시간 오디오 처리 방법의 차이를 설명합니다.
 
 ---
 
-## 개념: Whisper가 Foundry Local과 작동하는 방식
+## 사전 준비 사항
 
-OpenAI Whisper 모델은 다양한 오디오 데이터셋으로 훈련된 범용 음성 인식 모델입니다. Foundry Local을 통해 실행할 때:
+다음 과정을 완료하세요. [파트 2: Foundry Local SDK 자세히 살펴보기](part2-foundry-local-sdk.md) 및 [파트 3: SDK 및 API](part3-sdk-and-apis.md). 한 가지 언어 트랙을 선택하고 장치에 모델을 위한 충분한 디스크 공간이 있는지 확인하세요.
 
-- 모델이 <strong>전적으로 CPU에서 실행</strong>되며 GPU는 필요 없음
-- 오디오는 장치를 벗어나지 않음 - **완전한 프라이버시**
-- Foundry Local SDK가 모델 다운로드 및 캐시 관리를 처리
-- **JavaScript 및 C#** SDK 내장 `AudioClient`는 전사 파이프라인 전체를 자동으로 처리 — 수동 ONNX 설정 불필요
-- <strong>Python</strong>은 SDK로 모델 관리를, ONNX Runtime으로 인코더/디코더 ONNX 모델에 직접 추론 수행
+| 트랙 | 런타임 | 예제 |
+|-------|---------|--------|
+| Python | 워크숍 요구 사항에 맞는 Python 3.11–3.14 | `python/foundry-local-whisper.py` |
+| JavaScript | Node.js 22 이상 | `javascript/foundry-local-whisper.mjs` |
+| C# | .NET 10 SDK | `csharp/WhisperTranscription.cs` |
 
-### 파이프라인 작동 방식 (JavaScript 및 C#) — SDK AudioClient
-
-1. <strong>Foundry Local SDK</strong>가 Whisper 모델 다운로드 및 캐시 저장
-2. `model.createAudioClient()` (JS) 또는 `model.GetAudioClientAsync()` (C#)가 `AudioClient` 생성
-3. `audioClient.transcribe(path)` (JS) 또는 `audioClient.TranscribeAudioAsync(path)` (C#)가 내부적으로 전체 파이프라인 처리 — 오디오 전처리, 인코더, 디코더, 토큰 디코딩
-4. `AudioClient`는 정확한 전사를 위한 `"en"`(영어) 설정이 가능한 `settings.language` 속성 제공
-
-### 파이프라인 작동 방식 (Python) — ONNX Runtime
-
-1. <strong>Foundry Local SDK</strong>가 Whisper ONNX 모델 파일 다운로드 및 캐시 저장
-2. **오디오 전처리**: WAV 오디오를 멜 스펙트로그램(80 멜 빈 x 3000 프레임)으로 변환
-3. <strong>인코더</strong>: 멜 스펙트로그램을 처리해 히든 스테이트와 크로스 어텐션 키/값 텐서 생성
-4. <strong>디코더</strong>: 오토리그레시브 방식으로 한 번에 한 토큰씩 생성, 텍스트 종료 토큰까지 반복
-5. <strong>토크나이저</strong>: 출력 토큰 ID를 읽을 수 있는 텍스트로 디코딩
-
-### Whisper 모델 종류
-
-| 별칭 | 모델 ID | 장치 | 크기 | 설명 |
-|-------|----------|--------|------|-------------|
-| `whisper-medium` | `openai-whisper-medium-cuda-gpu:1` | GPU | 1.53 GB | GPU 가속(CUDA) |
-| `whisper-medium` | `openai-whisper-medium-generic-cpu:1` | CPU | 3.05 GB | CPU 최적화(대부분 장치에 권장) |
-
-> **참고:** 기본적으로 목록에 표시되는 채팅 모델과 달리, Whisper 모델은 `automatic-speech-recognition` 작업 아래에 분류됩니다. 세부 정보는 `foundry model info whisper-medium` 명령어로 확인하세요.
+> **참고:** 모델 제공 여부, 다운로드 크기 및 호환 하드웨어는 달라질 수 있습니다. 예제는 `whisper-medium` 별칭을 요청하며, SDK가 사용 가능한 변형을 선택합니다. C# 예제는 실행 공급자도 검색하고 필요한 경우 등록합니다.
 
 ---
 
-## 실습 문제
+## 받아쓰기 작동 방식
 
-### 연습 0 - 샘플 오디오 파일 받기
+모델을 메모하는 청자라고 생각해 보세요. 녹음 파일이 음성 모델에 입력되면 모델이 텍스트로 된 받아쓰기 결과를 생성합니다. 채팅 예제와 달리 이 작업은 대화형 모델에 보내는 사용자 메시지로 시작하지 않습니다.
 
-이 실습은 Zava DIY 제품 시나리오 기반의 미리 작성된 WAV 파일을 포함합니다. 포함된 스크립트로 생성하세요:
+```text
+WAV file → prepare local Whisper model → transcribe → compare the text
+```
 
-```bash
-# 저장소 루트에서 - 먼저 .venv를 생성하고 활성화하세요
+예제는 파일 경로에서 오디오 항목을 생성하고 이를 네이티브 `AudioSession`에 전달합니다. 세 예제 모두 영어 받아쓰기를 요청합니다. C# 는 내부적으로 스트리밍 음성 세그먼트를 처리한 다음 각 파일 또는 청크의 완성된 받아쓰기 결과를 출력합니다.
+
+| 단계 | Python 예제 | JavaScript 예제 | C# 예제 |
+|------|---------------|-------------------|-----------|
+| 모델 선택 | `manager.catalog.get_model()` | `catalog.getModel()` | `catalog.GetModelAsync()` |
+| 준비 | `model.download()` 및 `model.load()` | `model.download()` 및 `model.load()` | `model.DownloadAsync()` 및 `model.LoadAsync()` |
+| 받아쓰기 | `AudioSession.process_request()` | `session.processRequest()` | `AudioSession.ProcessStreamingRequestAsync()` |
+| 텍스트 읽기 | `transcription_text(response)` 응답 항목에서 텍스트를 추출합니다 | 항목을 찾고 `speechResult` 를 읽습니다 `result.text` | 예제는 `SpeechSegmentItem.Text` 값을 결합합니다 |
+
+> **참고:** [Microsoft Learn 오디오 안내](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-transcribe-audio) 에서는 네이티브 오디오 세션과 오디오 항목을 보여 줍니다. Python 예제는 `MessageItem` 응답 내부의 텍스트도 처리합니다.
+
+---
+
+## 연습 1 - 오디오 준비
+
+직접 만든 짧은 WAV 녹음 파일을 사용하거나 워크숍용 Zava 녹음 파일 6개를 생성할 수 있습니다. 생성기는 `pyttsx3` 와 설치된 시스템 텍스트 음성 변환 음성을 사용합니다. 문서에 나온 Windows 설정은 SAPI5를 사용합니다. 생성된 음성과 오디오 특성은 장치에 따라 다릅니다.
+
+저장소 루트에서 Python 환경을 만들고 파일을 생성합니다. 적절한 WAV 파일이 이미 있다면 이 단계를 건너뛰어도 됩니다.
+
+**Windows PowerShell:**
+```powershell
 python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install pyttsx3
+python samples\audio\generate_samples.py
+```
 
-# 윈도우 (PowerShell):
-.venv\Scripts\Activate.ps1
-# macOS:
+**macOS/Linux:**
+```bash
+python -m venv .venv
 source .venv/bin/activate
-
-pip install openai
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
-다음 6개의 WAV 파일이 `samples/audio/`에 생성됩니다:
+> **문제 해결:** 작동하는 시스템 음성 엔진과 음성이 필요합니다. 생성에 실패하면 직접 만든 짧은 PCM WAV 파일을 대신 사용하세요. 생성기는 내용이 있는 기존 샘플 파일을 건너뜁니다.
+
+파일은 다음 위치에 기록됩니다. `samples/audio/`:
 
 | 파일 | 시나리오 |
 |------|----------|
-| `zava-customer-inquiry.wav` | 고객이 <strong>Zava ProGrip 무선 드릴</strong>에 대해 문의 |
-| `zava-product-review.wav` | 고객이 **Zava UltraSmooth 인테리어 페인트** 리뷰 |
-| `zava-support-call.wav` | **Zava TitanLock 공구함** 관련 지원 통화 |
-| `zava-project-planning.wav` | DIY 사용자가 <strong>Zava EcoBoard 합성 데크재</strong>로 데크 계획 |
-| `zava-workshop-setup.wav` | <strong>다섯 개 Zava 제품 모두</strong>를 이용한 작업장 둘러보기 |
-| `zava-full-project-walkthrough.wav` | <strong>모든 Zava 제품</strong>을 활용한 확장된 차고 리노베이션 체험 (~4분, 장시간 오디오 테스트용) |
+| `zava-customer-inquiry.wav` | 무선 드릴에 관한 질문 |
+| `zava-product-review.wav` | 실내용 페인트 후기 |
+| `zava-support-call.wav` | 공구함에 관한 지원 요청 |
+| `zava-project-planning.wav` | 데크 공사 계획 |
+| `zava-workshop-setup.wav` | 작업장 설명 |
+| `zava-full-project-walkthrough.wav` | 더 긴 리모델링 안내 |
 
-> **팁:** 직접 WAV/MP3/M4A 파일을 사용하거나 Windows 음성 녹음기로 녹음해도 됩니다.
+예상 발화 내용은 `samples/audio/generate_samples.py`에 있습니다. 모델이 무엇을 인식했는지 확인할 수 있도록 준비해 두세요.
+
+### WAV 파일 이해하기
+
+WAV 파일은 오디오 컨테이너입니다. **PCM** 은 컨테이너 안에 압축되지 않은 사운드를 저장하는 한 가지 방식입니다. **샘플링 레이트** 는 초당 사운드 측정 횟수입니다. 16 kHz는 초당 16,000회 측정한다는 뜻입니다. <strong>모노</strong> 는 오디오 채널이 하나라는 뜻입니다.
+
+처음 테스트할 때는 짧고 또렷하게 말한 16 kHz, 모노, 16비트 PCM WAV를 사용해 보세요. 이는 실용적인 테스트 입력일 뿐, 호환성이나 정확성을 보장하지는 않습니다. 예제는 입력을 명시적으로 리샘플링하지 않습니다. Python은 표준 `wave` 모듈을 사용해 PCM WAV 파일을 읽습니다. JavaScript와 C# 는 WAV의 RIFF 청크를 읽어 형식과 오디오 데이터를 찾으며, 추가 청크가 있는 경우도 처리합니다.
+
+Python 표준 `wave` 모듈을 사용해 PCM WAV의 속성을 검사할 수 있습니다. 저장소 루트에서 필요한 경우 예제 경로를 자신의 파일 경로로 바꾸어 실행하세요.
+
+```bash
+python -c "import wave; w = wave.open('samples/audio/zava-customer-inquiry.wav', 'rb'); print('channels:', w.getnchannels(), 'rate:', w.getframerate(), 'Hz; sample width:', w.getsampwidth(), 'bytes; duration:', round(w.getnframes() / w.getframerate(), 1), 'seconds'); w.close()"
+```
+
+PowerShell에서도 같은 명령을 사용할 수 있습니다. Python 문자열 안에는 슬래시를 그대로 사용하세요. 16비트 샘플의 너비는 2바이트입니다. 이 검사로 기본 속성을 확인할 수 있지만, 모델이 오디오를 받아들이거나 정확하게 받아쓸지는 보장하지 않습니다. 만약 `wave` 에서 녹음 파일을 열 수 없다면 호환되는 PCM WAV로 내보낸 후 다시 시도하세요.
 
 ---
 
-### 연습 1 - SDK를 사용해 Whisper 모델 다운로드
+## 연습 2 - 예제 실행
 
-최신 Foundry Local 버전에서 Whisper 모델과 CLI 간 호환성 문제 때문에, 모델 다운로드 및 로드는 <strong>SDK</strong>를 사용하세요. 언어를 선택하세요:
+각 예제는 파일 경로 하나를 인수로 받습니다. 경로를 지정하지 않으면 `zava-*.wav` 의 모든 파일을 찾습니다 `samples/audio/`. 결과를 확인한 다음 더 긴 파일을 시도할 수 있도록 짧은 녹음부터 시작하세요.
 
-<details>
-<summary><b>🐍 Python</b></summary>
+### Python
 
-**SDK 설치:**
+선택한 Python 환경에 요구 사항을 설치한 다음 저장소 루트에서 예제를 실행합니다.
+
 ```bash
-pip install foundry-local-sdk
+python -m pip install -r python/requirements.txt
+python python/foundry-local-whisper.py samples/audio/zava-customer-inquiry.wav
 ```
 
-```python
-from foundry_local import FoundryLocalManager
+PowerShell에서는 이에 해당하는 경로에 백슬래시를 사용합니다.
 
+```powershell
+python -m pip install -r python\requirements.txt
+python python\foundry-local-whisper.py samples\audio\zava-customer-inquiry.wav
+```
+
+프로그램은 모델이 캐시되어 있지 않으면 다운로드하고, 모델을 로드한 뒤 인식된 텍스트를 출력하고 오디오 세션을 닫습니다. 30초보다 긴 파일은 임시 PCM WAV 청크를 생성하고 받아쓰기 결과를 결합합니다. 청크 컨텍스트가 종료되면 임시 디렉터리를 정리하고, `finally` 블록에서 모델을 언로드하고 관리자를 닫습니다.
+
+### JavaScript
+
+JavaScript 디렉터리에서 종속 항목을 설치한 다음 저장소 루트에서 예제를 실행합니다.
+
+```bash
+cd javascript
+npm install
+cd ..
+node javascript/foundry-local-whisper.mjs samples/audio/zava-customer-inquiry.wav
+```
+
+PowerShell에서는 같은 명령을 사용하되 `javascript\foundry-local-whisper.mjs` 와 `samples\audio\zava-customer-inquiry.wav` 를 마지막 명령에 사용합니다.
+
+예제는 `AudioSession`를 생성하고 요청 언어를 `"en"`로 설정한 다음 `speechResult` 항목의 텍스트를 출력합니다. 세션과 관리자를 정리하고 `finally`에서 모델을 언로드합니다. 웹 서비스를 시작하지는 않습니다.
+
+### C#
+
+저장소 루트에서 기존 프로젝트를 실행합니다. `whisper` 는 프로젝트의 명령 라우터에서 이 실습을 선택합니다.
+
+```bash
+dotnet run --project csharp -- whisper samples/audio/zava-customer-inquiry.wav
+```
+
+PowerShell에서 이에 해당하는 경로는 다음과 같습니다.
+
+```powershell
+dotnet run --project csharp -- whisper samples\audio\zava-customer-inquiry.wav
+```
+
+예제는 네이티브 `AudioSession`를 생성하고 언어를 `"en"` 로 설정하며, `RequestOptions`을 통해 스트리밍을 활성화합니다. 받아쓰기 결과를 출력하기 전에 `SpeechSegmentItem` 텍스트를 수집합니다. 처리가 성공적으로 끝나면 세션을 정리하고 모델을 언로드합니다.
+
+> **문제 해결:** 카탈로그에서 모델을 찾을 수 없거나 모델을 로드할 수 없다면 장치, 런타임, 디스크 공간 및 Foundry Local 설치를 확인하세요. 첫 모델 다운로드는 몇 분 정도 걸릴 수 있습니다.
+
+---
+
+## 연습 3 - 코드 추적
+
+이제 모델 선택부터 받아쓰기 결과까지 녹음 파일이 처리되는 과정을 따라가 보세요. 아래 코드 조각은 기존 예제에서 발췌한 것이며 독립 실행 프로그램이 아닙니다. 설정 및 정리 절차를 포함하려면 연습 2의 파일을 실행하세요.
+
+### 모델로 시작하기
+
+Python에서 별칭은 카탈로그에서 모델을 찾는 데 사용하는 알기 쉬운 이름입니다.
+
+```python
 alias = "whisper-medium"
-
-# 서비스를 시작합니다
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 카탈로그 정보를 확인합니다
-info = manager.get_model_info(alias)
-print(f"Model: {info.id}")
-print(f"Task:  {info.task}")
-
-# 이미 캐시되었는지 확인합니다
-cached = manager.list_cached_models()
-is_cached = any(m.id == info.id for m in cached) if info else False
-
-if is_cached:
-    print("Whisper model already downloaded.")
-else:
-    print("Downloading Whisper model (this may take several minutes)...")
-    manager.download_model(alias)
-    print("Download complete.")
-
-# 모델을 메모리에 로드합니다
-manager.load_model(alias)
-print(f"Whisper model loaded. Endpoint: {manager.endpoint}")
+model = manager.catalog.get_model(alias)
 ```
 
-`download_whisper.py`로 저장 후 실행:
-```bash
-python download_whisper.py
-```
+전체 예제는 모델을 찾을 수 없으면 확인한 후 필요한 경우 다운로드하고 로드합니다. 이렇게 준비하면 오디오 세션에서 모델을 사용할 수 있습니다.
 
-</details>
+### 요청 추가하기
 
-<details>
-<summary><b>📘 JavaScript</b></summary>
-
-**SDK 설치:**
-```bash
-npm install foundry-local-sdk
-```
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "whisper-medium";
-
-// 매니저를 생성하고 서비스를 시작합니다
-FoundryLocalManager.create({ appName: "WhisperDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// 카탈로그에서 모델을 가져옵니다
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.id}`);
-
-if (model.isCached) {
-  console.log("Whisper model already downloaded.");
-} else {
-  console.log("Downloading Whisper model (this may take several minutes)...");
-  await model.download();
-  console.log("Download complete.");
-}
-
-// 모델을 메모리에 로드합니다
-await model.load();
-console.log(`Whisper model loaded. Service URL: ${manager.urls[0]}`);
-```
-
-`download-whisper.mjs`로 저장 후 실행:
-```bash
-node download-whisper.mjs
-```
-
-</details>
-
-<details>
-<summary><b>💜 C#</b></summary>
-
-**SDK 설치:**
-```bash
-dotnet add package Microsoft.AI.Foundry.Local
-```
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "whisper-medium";
-
-// Start the service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-Console.WriteLine($"Model: {model.Id}");
-
-// Check if already cached
-var isCached = await model.IsCachedAsync(default);
-
-if (isCached)
-{
-    Console.WriteLine("Whisper model already downloaded.");
-}
-else
-{
-    Console.WriteLine("Downloading Whisper model (this may take several minutes)...");
-    await model.DownloadAsync(null, default);
-    Console.WriteLine("Download complete.");
-}
-
-// Load the model into memory
-await model.LoadAsync(default);
-Console.WriteLine($"Whisper model loaded: {model.Id}");
-```
-
-</details>
-
-> **왜 CLI가 아닌 SDK인가요?** Foundry Local CLI는 Whisper 모델 직접 다운로드 또는 서빙을 지원하지 않습니다. SDK는 오디오 모델을 프로그래밍 방식으로 안정적으로 다운로드하고 관리할 수 있는 방법을 제공합니다. JavaScript와 C# SDK는 내장된 `AudioClient`를 제공하여 전체 전사 파이프라인을 처리합니다. Python은 캐시된 모델 파일에 대해 ONNX Runtime을 사용해 직접 추론합니다.
-
----
-
-### 연습 2 - Whisper SDK 이해하기
-
-Whisper 전사는 언어에 따라 접근 방식이 다릅니다. <strong>JavaScript 및 C#</strong>는 Foundry Local SDK 내장 `AudioClient`를 통해 오디오 전처리, 인코더, 디코더, 토크 디코딩을 단일 메서드 호출로 처리합니다. <strong>Python</strong>은 SDK로 모델을 관리하고 ONNX Runtime을 사용해 인코더/디코더 ONNX 모델에 직접 추론합니다.
-
-| 구성요소 | Python | JavaScript | C# |
-|-----------|--------|------------|----|
-| **SDK 패키지** | `foundry-local-sdk`, `onnxruntime`, `transformers`, `librosa` | `foundry-local-sdk` | `Microsoft.AI.Foundry.Local` |
-| **모델 관리** | `FoundryLocalManager(alias)` | `FoundryLocalManager.create()` + `catalog.getModel()` | `FoundryLocalManager.CreateAsync()` + catalog |
-| **특징 추출** | `WhisperFeatureExtractor` + `librosa` | SDK `AudioClient` 내장 처리 | SDK `AudioClient` 내장 처리 |
-| <strong>추론</strong> | `ort.InferenceSession` (인코더 + 디코더) | `audioClient.transcribe()` | `audioClient.TranscribeAudioAsync()` |
-| **토큰 디코딩** | `WhisperTokenizer` | SDK `AudioClient` 내장 처리 | SDK `AudioClient` 내장 처리 |
-| **언어 설정** | 디코더 토큰의 `forced_ids`로 설정 | `audioClient.settings.language = "en"` | `audioClient.Settings.Language = "en"` |
-| <strong>입력</strong> | WAV 파일 경로 | WAV 파일 경로 | WAV 파일 경로 |
-| <strong>출력</strong> | 디코딩된 텍스트 문자열 | `result.text` | `result.Text` |
-
-> **중요:** 항상 `AudioClient`에서 언어를 설정하세요(예: 영어는 `"en"`). 명시적 언어 설정 없이는 모델이 언어를 자동 감지하려 시도해 출력이 엉망이 될 수 있습니다.
-
-> **SDK 패턴:** Python은 `FoundryLocalManager(alias)`로 부트스트랩 후 `get_cache_location()`으로 ONNX 모델 위치 확인. JavaScript와 C#은 SDK 내장 `AudioClient` — `model.createAudioClient()`(JS) 또는 `model.GetAudioClientAsync()`(C#) — 를 사용해 전체 전사 파이프라인 처리. 자세한 내용은 [2부: Foundry Local SDK 심층 탐구](part2-foundry-local-sdk.md) 참조.
-
----
-
-### 연습 3 - 간단한 전사 앱 만들기
-
-언어 트랙을 선택해 오디오 파일을 전사하는 최소 애플리케이션을 만드세요.
-
-> **지원 오디오 포맷:** WAV, MP3, M4A. 최상의 결과를 위해 16kHz 샘플링 WAV 파일 사용 권장.
-
-<details>
-<summary><h3>Python 트랙</h3></summary>
-
-#### 설정
-
-```bash
-cd python
-python -m venv venv
-
-# 가상 환경 활성화:
-# 윈도우 (파워셸):
-venv\Scripts\Activate.ps1
-# 맥OS:
-source venv/bin/activate
-
-pip install foundry-local-sdk onnxruntime transformers librosa
-```
-
-#### 전사 코드
-
-`foundry-local-whisper.py` 파일 생성:
+Python 예제는 녹음 파일이나 청크를 오디오 항목으로 나타냅니다. 이 코드 조각은 선택한 `audio_path`:
 
 ```python
-import sys
-import os
-import numpy as np
-import onnxruntime as ort
-import librosa
-from transformers import WhisperFeatureExtractor, WhisperTokenizer
-from foundry_local import FoundryLocalManager
-
-model_alias = "whisper-medium"
-audio_file = sys.argv[1] if len(sys.argv) > 1 else "sample.wav"
-
-if not os.path.exists(audio_file):
-    print(f"Audio file not found: {audio_file}")
-    sys.exit(1)
-
-# 1단계: 부트스트랩 - 서비스 시작, 모델 다운로드 및 로드
-print(f"Initialising Foundry Local with model: {model_alias}...")
-manager = FoundryLocalManager(model_alias)
-model_info = manager.get_model_info(model_alias)
-cache_location = manager.get_cache_location()
-
-# 캐시된 ONNX 모델 파일 경로 생성
-model_dir = os.path.join(
-    cache_location, "Microsoft",
-    model_info.id.replace(":", "-"), "cpu-fp32"
-)
-
-# 2단계: ONNX 세션 및 특징 추출기 로드
-encoder = ort.InferenceSession(
-    os.path.join(model_dir, "whisper-medium_encoder_fp32.onnx"),
-    providers=["CPUExecutionProvider"]
-)
-decoder = ort.InferenceSession(
-    os.path.join(model_dir, "whisper-medium_decoder_fp32.onnx"),
-    providers=["CPUExecutionProvider"]
-)
-fe = WhisperFeatureExtractor.from_pretrained(model_dir)
-tokenizer = WhisperTokenizer.from_pretrained(model_dir)
-
-# 3단계: 멜 스펙트로그램 특징 추출
-audio, _ = librosa.load(audio_file, sr=16000)
-features = fe(audio, sampling_rate=16000, return_tensors="np")
-input_features = features.input_features.astype(np.float32)
-
-# 4단계: 인코더 실행
-enc_out = encoder.run(None, {"audio_features": input_features})
-# 첫 번째 출력은 히든 상태이며, 나머지는 크로스-어텐션 KV 쌍입니다
-cross_kv = {
-    f"past_key_cross_{i}": enc_out[1 + 2 * i]
-    for i in range(24)
-}
-cross_kv.update({
-    f"past_value_cross_{i}": enc_out[2 + 2 * i]
-    for i in range(24)
-})
-
-# 5단계: 자기회귀 디코딩
-initial_tokens = [50258, 50259, 50359, 50363]  # sot, en, 필사, 타임스탬프 없음
-input_ids = np.array([initial_tokens], dtype=np.int32)
-
-# 빈 자기어텐션 KV 캐시
-self_kv = {}
-for i in range(24):
-    self_kv[f"past_key_self_{i}"] = np.zeros((1, 16, 0, 64), dtype=np.float32)
-    self_kv[f"past_value_self_{i}"] = np.zeros((1, 16, 0, 64), dtype=np.float32)
-
-generated = []
-for _ in range(448):
-    feeds = {"input_ids": input_ids, **cross_kv, **self_kv}
-    outputs = decoder.run(None, feeds)
-    logits = outputs[0]
-    next_token = int(np.argmax(logits[0, -1, :]))
-
-    if next_token == 50257:  # 텍스트 끝
-        break
-    generated.append(next_token)
-
-    # 자기어텐션 KV 캐시 업데이트
-    for i in range(24):
-        self_kv[f"past_key_self_{i}"] = outputs[1 + 2 * i]
-        self_kv[f"past_value_self_{i}"] = outputs[2 + 2 * i]
-    input_ids = np.array([[next_token]], dtype=np.int32)
-
-print(tokenizer.decode(generated, skip_special_tokens=True))
+audio_item = AudioItem.from_uri(os.path.abspath(audio_path))
+with Request().add_item(audio_item) as request:
+    # Process the request as shown below.
+    pass
 ```
 
-#### 실행
+`AudioItem.from_uri()` 를 사용해 받아쓸 파일을 지정합니다. 전체 예제는 다음에 나오는 것처럼 컨텍스트 관리자로 요청을 생성하고 닫습니다.
 
-```bash
-# Zava 제품 시나리오 필기
-python foundry-local-whisper.py ../samples/audio/zava-customer-inquiry.wav
+### 요청 처리하기
 
-# 또는 다른 것을 시도해보세요:
-python foundry-local-whisper.py ../samples/audio/zava-product-review.wav
-python foundry-local-whisper.py ../samples/audio/zava-workshop-setup.wav
-```
-
-#### 주요 Python 포인트
-
-| 메서드 | 용도 |
-|--------|---------|
-| `FoundryLocalManager(alias)` | 부트스트랩: 서비스 시작, 모델 다운로드 및 로드 |
-| `manager.get_cache_location()` | 캐시된 ONNX 모델 파일 경로 가져오기 |
-| `WhisperFeatureExtractor.from_pretrained()` | 멜 스펙트로그램 특징 추출기 로드 |
-| `ort.InferenceSession()` | 인코더 및 디코더용 ONNX Runtime 세션 생성 |
-| `tokenizer.decode()` | 출력 토큰 ID를 텍스트로 변환 |
-
-</details>
-
-<details>
-<summary><h3>JavaScript 트랙</h3></summary>
-
-#### 설정
-
-```bash
-cd javascript
-npm install foundry-local-sdk onnxruntime-node
-```
-
-#### 전사 코드
-
-`foundry-local-whisper.mjs` 파일 생성:
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-import fs from "node:fs";
-
-const modelAlias = "whisper-medium";
-const audioFile = process.argv[2] || "sample.wav";
-
-if (!fs.existsSync(audioFile)) {
-  console.error(`Audio file not found: ${audioFile}`);
-  process.exit(1);
-}
-
-// 1단계: 부트스트랩 - 매니저 생성, 서비스 시작 및 모델 로드
-console.log(`Initialising Foundry Local with model: ${modelAlias}...`);
-FoundryLocalManager.create({ appName: "WhisperDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-
-if (!model.isCached) {
-  console.log("Downloading Whisper model...");
-  await model.download();
-}
-await model.load();
-
-// 2단계: 오디오 클라이언트를 생성하고 텍스트로 변환
-const audioClient = model.createAudioClient();
-audioClient.settings.language = "en";
-
-console.log(`Transcribing: ${audioFile}`);
-const result = await audioClient.transcribe(audioFile);
-
-console.log("\n--- Transcription ---");
-console.log(result.text);
-console.log("---------------------");
-
-// 정리
-await model.unload();
-```
-
-> **참고:** Foundry Local SDK는 `model.createAudioClient()`를 통해 내장된 `AudioClient`를 제공하며, ONNX 추론 파이프라인 전체를 내부적으로 처리하므로 `onnxruntime-node` 임포트가 필요 없습니다. 항상 `audioClient.settings.language = "en"`을 설정해 정확한 영어 전사를 보장하세요.
-
-#### 실행
-
-```bash
-# Zava 제품 시나리오를 전사하기
-node foundry-local-whisper.mjs ../samples/audio/zava-customer-inquiry.wav
-
-# 또는 다른 것을 시도해 보세요:
-node foundry-local-whisper.mjs ../samples/audio/zava-support-call.wav
-node foundry-local-whisper.mjs ../samples/audio/zava-project-planning.wav
-```
-
-#### 주요 JavaScript 포인트
-
-| 메서드 | 용도 |
-|--------|---------|
-| `FoundryLocalManager.create({ appName })` | 매니저 싱글톤 생성 |
-| `await catalog.getModel(alias)` | 카탈로그에서 모델 가져오기 |
-| `model.download()` / `model.load()` | Whisper 모델 다운로드 및 로드 |
-| `model.createAudioClient()` | 전사용 오디오 클라이언트 생성 |
-| `audioClient.settings.language = "en"` | 전사 언어 설정 (정확한 출력 위해 필수) |
-| `audioClient.transcribe(path)` | 오디오 파일 전사, `{ text, duration }` 반환 |
-
-</details>
-
-<details>
-<summary><h3>C# 트랙</h3></summary>
-
-#### 설정
-
-```bash
-mkdir whisper-demo
-cd whisper-demo
-dotnet new console --framework net9.0
-dotnet add package Microsoft.AI.Foundry.Local
-```
-
-> **참고:** C# 트랙은 `Microsoft.AI.Foundry.Local` 패키지 사용, `model.GetAudioClientAsync()`로 내장 `AudioClient` 제공. 별도의 ONNX Runtime 설정 없이도 전체 전사 파이프라인 처리.
-
-#### 전사 코드
-
-`Program.cs` 내용을 교체:
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// --- Configuration ---
-var modelAlias = "whisper-medium";
-var audioFile = args.Length > 0 ? args[0] : "sample.wav";
-
-if (!File.Exists(audioFile))
-{
-    Console.WriteLine($"Audio file not found: {audioFile}");
-    Console.WriteLine("Usage: dotnet run <path-to-audio-file>");
-    return;
-}
-
-// --- Step 1: Initialize Foundry Local ---
-Console.WriteLine("Initializing Foundry Local...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "WhisperDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// --- Step 2: Load the Whisper model ---
-Console.WriteLine($"Loading model: {modelAlias}...");
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(modelAlias, default);
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading model...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load model into memory
-Console.WriteLine("Loading model into memory...");
-await model.LoadAsync(default);
-
-// --- Step 3: Transcribe audio ---
-Console.WriteLine($"Transcribing: {audioFile}");
-
-var audioClient = await model.GetAudioClientAsync();
-audioClient.Settings.Language = "en";
-
-var result = await audioClient.TranscribeAudioAsync(audioFile);
-
-Console.WriteLine("\n--- Transcription ---");
-Console.WriteLine(result.Text);
-Console.WriteLine("---------------------");
-```
-
-#### 실행
-
-```bash
-# Zava 제품 시나리오를 필기하세요
-dotnet run -- ..\samples\audio\zava-customer-inquiry.wav
-
-# 또는 다른 것을 시도해 보세요:
-dotnet run -- ..\samples\audio\zava-product-review.wav
-dotnet run -- ..\samples\audio\zava-workshop-setup.wav
-```
-
-#### 주요 C# 포인트
-
-| 메서드 | 용도 |
-|--------|---------|
-| `FoundryLocalManager.CreateAsync(config)` | Foundry Local 초기화 및 설정 적용 |
-| `catalog.GetModelAsync(alias)` | 카탈로그에서 모델 가져오기 |
-| `model.DownloadAsync()` | Whisper 모델 다운로드 |
-| `model.GetAudioClientAsync()` | AudioClient 가져오기 (ChatClient 아님!) |
-| `audioClient.Settings.Language = "en"` | 전사 언어 설정 (정확한 출력에 필수) |
-| `audioClient.TranscribeAudioAsync(path)` | 오디오 파일 전사 |
-| `result.Text` | 전사된 텍스트 |
-> **C# vs Python/JS:** C# SDK는 JavaScript SDK와 유사하게 `model.GetAudioClientAsync()`를 통해 프로세스 내 전사 기능을 제공하는 내장 `AudioClient`를 제공합니다. Python은 ONNX Runtime을 직접 사용하여 캐시된 인코더/디코더 모델에 대해 추론을 수행합니다.
-
-</details>
-
----
-
-### Exercise 4 - 모든 Zava 샘플 일괄 전사하기
-
-작동하는 전사 앱이 준비되었으니, 다섯 개의 Zava 샘플 파일을 모두 전사한 후 결과를 비교해 보세요.
-
-<details>
-<summary><h3>Python 트랙</h3></summary>
-
-전체 샘플 `python/foundry-local-whisper.py`는 이미 일괄 전사를 지원합니다. 인수 없이 실행하면 `samples/audio/` 내의 모든 `zava-*.wav` 파일을 전사합니다:
-
-```bash
-cd python
-python foundry-local-whisper.py
-```
-
-이 샘플은 `FoundryLocalManager(alias)`로 부트스트랩한 후 각 파일에 대해 인코더와 디코더 ONNX 세션을 실행합니다.
-
-</details>
-
-<details>
-<summary><h3>JavaScript 트랙</h3></summary>
-
-전체 샘플 `javascript/foundry-local-whisper.mjs`는 이미 일괄 전사를 지원합니다. 인수 없이 실행하면 `samples/audio/` 내의 모든 `zava-*.wav` 파일을 전사합니다:
-
-```bash
-cd javascript
-node foundry-local-whisper.mjs
-```
-
-이 샘플은 `FoundryLocalManager.create()`와 `catalog.getModel(alias)`를 사용해 SDK를 초기화한 후, `AudioClient`(설정에서 `language = "en"`)를 사용하여 각 파일을 전사합니다.
-
-</details>
-
-<details>
-<summary><h3>C# 트랙</h3></summary>
-
-전체 샘플 `csharp/WhisperTranscription.cs`는 이미 일괄 전사를 지원합니다. 특정 파일 인수 없이 실행하면 `samples/audio/` 내의 모든 `zava-*.wav` 파일을 전사합니다:
-
-```bash
-cd csharp
-dotnet run whisper
-```
-
-이 샘플은 `FoundryLocalManager.CreateAsync()`와 SDK의 `AudioClient`(설정에서 `Settings.Language = "en"`)를 사용해 프로세스 내 전사를 수행합니다.
-
-</details>
-
-**포인트:** `samples/audio/generate_samples.py`의 원문과 전사 결과를 비교해 보세요. "Zava ProGrip" 같은 제품명과 "brushless motor", "composite decking" 같은 기술 용어를 Whisper가 얼마나 정확하게 포착하는지 확인하세요.
-
----
-
-### Exercise 5 - 주요 코드 패턴 이해하기
-
-Whisper 전사와 채팅 완성(Chat Completion)이 세 언어에서 어떻게 다른지 공부해 보세요:
-
-<details>
-<summary><b>Python - 채팅과의 주요 차이점</b></summary>
+세션은 받아쓰기 작업을 담당합니다. `audio_chunks()` 컨텍스트 관리자는 짧은 파일의 원래 경로를, 긴 파일의 경우 임시 청크 경로를 제공합니다. 요청 및 응답 컨텍스트 관리자는 사용 후 리소스를 해제합니다.
 
 ```python
-# 채팅 완료 (2-6부):
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-stream = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "Hello"}],
-    stream=True,
-)
-
-# 오디오 전사 (이번 부):
-# OpenAI 클라이언트 대신 ONNX Runtime 직접 사용
-encoder = ort.InferenceSession(encoder_path, providers=["CPUExecutionProvider"])
-decoder = ort.InferenceSession(decoder_path, providers=["CPUExecutionProvider"])
-
-audio, _ = librosa.load("audio.wav", sr=16000)
-features = feature_extractor(audio, sampling_rate=16000, return_tensors="np")
-enc_out = encoder.run(None, {"audio_features": features.input_features})
-# ... 자기 회귀 디코더 루프 ...
-print(tokenizer.decode(generated_tokens))
+with AudioSession(model) as session:
+    session.set_options(RequestOptions(additional_options={"language": "en"}))
+    parts = []
+    with audio_chunks(audio_path) as chunks:
+        for chunk in chunks:
+            with (
+                Request().add_item(AudioItem.from_uri(os.path.abspath(chunk))) as request,
+                session.process_request(request) as response,
+            ):
+                parts.append(transcription_text(response))
+    text = " ".join(part.strip() for part in parts if part.strip())
+print(text)
 ```
 
-**핵심 인사이트:** 채팅 모델은 `manager.endpoint`를 통해 OpenAI 호환 API를 사용합니다. Whisper는 SDK를 통해 캐시된 ONNX 모델 파일을 위치시키고 ONNX Runtime으로 직접 추론을 수행합니다.
+세션 옵션은 영어 받아쓰기를 요청합니다. 도우미는 WAV 프레임을 읽을 때 `wave` 를 사용하고 예외가 발생하는 경우를 포함해 컨텍스트가 종료되면 임시 디렉터리를 정리합니다. 예제의 `transcription_text()` 도우미는 `SpeechResultItem` 및 `TextItem` 응답과 `TextItem` 안의 `MessageItem`텍스트를 결합합니다. 받아쓰기 텍스트 항목이 반환되지 않으면 오류를 발생시킵니다.
 
-</details>
+### JavaScript 세션 비교하기
 
-<details>
-<summary><b>JavaScript - 채팅과의 주요 차이점</b></summary>
+JavaScript 예제도 네이티브 세션을 사용합니다. 이 코드 조각은 `AudioSession`, `Request`및 `Item` 를 가져왔고 모델이 이미 로드되어 있다고 가정합니다.
 
 ```javascript
-// 채팅 완료 (2-6부):
-const client = new OpenAI({ baseURL: manager.urls[0] + "/v1", apiKey: "foundry-local" });
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "Hello" }],
-  stream: true,
-});
-
-// 오디오 전사 (이 부):
-// SDK의 내장 AudioClient 사용
-const audioClient = model.createAudioClient();
-audioClient.settings.language = "en"; // 최상의 결과를 위해 항상 언어 설정
-const result = await audioClient.transcribe("audio.wav");
-console.log(result.text);
+const session = new AudioSession(model);
+try {
+  const request = new Request()
+    .addItem(Item.audioFromUri(audioPath))
+    .setOptions({ additionalOptions: { language: "en" } });
+  const response = await session.processRequest(request);
+  const result = response.output.find(item => item.type === "speechResult");
+  if (!result) throw new Error("Audio session returned no transcription.");
+  console.log(result.text);
+} finally {
+  session.dispose();
+}
 ```
 
-**핵심 인사이트:** 채팅 모델은 `manager.urls[0] + "/v1"`를 통해 OpenAI 호환 API를 사용합니다. Whisper 전사는 SDK의 `AudioClient`를 통해 수행하며, `model.createAudioClient()`에서 얻습니다. 자동 감지로 인한 깨진 출력을 막으려면 `settings.language`를 설정하세요.
+는 `audioPath` 짧은 원본 WAV 파일 또는 긴 녹음의 임시 청크 중 하나를 가리킵니다. 전체 예제는 세션 하나를 생성하고 각 파일 또는 청크에 재사용합니다.
 
-</details>
+### C# 세션 비교하기
 
-<details>
-<summary><b>C# - 채팅과의 주요 차이점</b></summary>
-
-C# 접근법은 SDK 내장 `AudioClient`를 사용하여 프로세스 내 전사를 수행합니다:
-
-**모델 초기화:**
+C# 예제도 네이티브 세션을 사용하지만 스트리밍 결과를 요청합니다. 도우미는 세그먼트가 도착하는 즉시 출력하는 대신 각 세그먼트를 받아쓰기 결과에 모읍니다. 이 코드 조각은 세션이 이미 생성되고 스트리밍이 활성화되어 있다고 가정합니다.
 
 ```csharp
-// 1. Create the manager with configuration
-await FoundryLocalManager.CreateAsync(
-    new Configuration
+using var request = new Request();
+request.AddItem(new AudioItem(audioPath));
+await using var response = audioSession.ProcessStreamingRequestAsync(request);
+var transcript = new System.Text.StringBuilder();
+await foreach (var item in response)
+{
+    using (item)
     {
-        AppName = "WhisperDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// 2. Get model from catalog, download, and load
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("whisper-medium", default);
-await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
+        if (item is SpeechSegmentItem segment)
+            transcript.Append(segment.Text);
+    }
+}
+using var finalResponse = await response.FinalResponse;
 ```
 
-**전사:**
+전체 도우미는 `transcript.ToString()`를 반환합니다. 응답 항목, 최종 응답 및 세션을 정리하면 해당 리소스가 해제됩니다.
 
-```csharp
-// Get the audio client (not a chat client!)
-var audioClient = await model.GetAudioClientAsync();
-audioClient.Settings.Language = "en"; // Always set language for best results
+---
 
-// Transcribe - returns an object with a .Text property
-var response = await audioClient.TranscribeAudioAsync(filePath);
-Console.WriteLine(response.Text);
+## 연습 4 - 짧은 녹음과 긴 녹음 비교
+
+먼저 짧은 녹음의 받아쓰기 결과를 생성기에 있는 텍스트와 비교하세요. 제품명, 숫자 및 기술 용어에 특히 주의를 기울이세요. 모델 출력은 달라질 수 있으므로 그럴듯한 결과가 반드시 정확한 것은 아닙니다.
+
+JavaScript SDK 2.5.0을 사용한 Windows x64 테스트에서 짧은 녹음은 텍스트로 변환되었지만 제품명이 잘못 인식되었고 오디오 길이는 반환되지 않았습니다. 예제에서 출력한 경과 시간은 녹음 길이가 아니라 처리 시간입니다.
+
+그런 다음 더 긴 녹음을 시도하고 구현 방식의 차이를 살펴보세요.
+
+| 트랙 | 저장소에서 사용하는 장시간 오디오 처리 방식 |
+|-------|---------------------------------------|
+| Python | 를 사용해 PCM WAV 프레임을 읽고, 30초보다 긴 파일에는 임시 청크를 기록한 뒤 받아쓰기 결과를 결합합니다. `wave` JavaScript |
+| 는 | PCM WAV에서 형식 및 데이터 청크를 찾고, 30초보다 긴 파일에는 임시 청크를 기록한 뒤 받아쓰기 결과를 결합합니다. |
+| C# | 는 PCM WAV에서 형식 및 데이터 청크를 찾고 임시 30초 청크를 사용한 뒤 결과를 결합합니다. |
+
+> **중요:** 청크 분할이 완전한 받아쓰기 결과를 보장하지는 않습니다. Windows x64 테스트에서 Python 및 JavaScript `whisper-medium` 예제는 긴 녹음의 끝까지 처리했지만 중간의 상당 부분을 누락했습니다. 15초 단위로 비교했을 때 해당 녹음에서는 더 많은 내용을 복구했지만, 다른 녹음 두 개에서는 더 많은 단어를 놓쳤습니다. 시작과 끝뿐 아니라 전체 받아쓰기 결과를 원본과 비교하세요. 결과는 모델과 장치에 따라 다를 수 있습니다.
+
+JavaScript 및 C# 청크 분할기는 8비트, 16비트, 24비트 또는 32비트 샘플의 비압축 PCM WAV 파일을 지원하며, 형식이 잘못되었거나 지원되지 않으면 거부합니다. 이 저장소의 예제에서는 압축 오디오, MP3 및 M4A를 지원하는 것으로 확인되지 않았습니다. 세 예제 모두 받아쓰기가 실패한 경우를 포함해 처리 후 임시 청크 파일을 정리합니다. 처리 권한이 있는 녹음만 사용하세요.
+
+### 일괄 처리 예제 시도하기
+
+짧은 파일이 정상 작동하면 선택한 예제를 **파일 인수 없이** 저장소 루트에서 실행하세요. 그러면 `zava-*.wav` 파일을 모두 찾으며, 있는 경우 더 긴 안내 녹음도 포함됩니다.
+
+```bash
+# Choose one track:
+python python/foundry-local-whisper.py
+node javascript/foundry-local-whisper.mjs
+dotnet run --project csharp -- whisper
 ```
 
-**핵심 인사이트:** C#는 `FoundryLocalManager.CreateAsync()`를 사용하고 `AudioClient`를 직접 획득하므로 ONNX Runtime 설정이 필요 없습니다. 자동 감지로 인한 깨진 출력을 막으려면 `Settings.Language`를 설정하세요.
+PowerShell에서는 `python python\foundry-local-whisper.py` 또는 `node javascript\foundry-local-whisper.mjs`를 사용하세요. C# 명령은 동일합니다. 이 명령을 실행하는 데 상당한 시간이 걸릴 수 있으므로 살펴보려는 트랙만 실행하세요.
 
-</details>
+### 들은 내용과 비교하기
 
-> **요약:** Python은 모델 관리를 위해 Foundry Local SDK를, 캐시된 인코더/디코더 모델에 대해 직접 추론하려 ONNX Runtime을 사용합니다. JavaScript와 C#은 둘 다 SDK 내장 `AudioClient`를 이용해 간소화된 전사를 지원합니다 — 클라이언트를 생성하고, 언어를 설정한 뒤 `transcribe()` / `TranscribeAudioAsync()`를 호출하세요. 항상 정확한 결과를 위해 AudioClient의 언어 속성을 설정하세요.
+1. 짧은 샘플을 골라 해당 샘플의 `text` 을 `samples/audio/generate_samples.py`에서 찾으세요. 녹음을 들으면서 원문을 읽어 보세요.
+2. 대본을 해당 텍스트와 비교하세요. 모델이 올바르게 인식한 제품명, 숫자 또는 기술 용어 하나와 놓친 항목 하나를 확인하세요. 실수가 없다면 다른 녹음으로 시도해 보세요.
+3. 다른 언어 트랙이 구성되어 있다면 **동일한 WAV** 파일도 해당 트랙으로 실행하고 누락된 부분과 표현을 비교하세요. 차이는 요청 경로나 모델 변형에서 비롯될 수 있습니다. 이는 관찰을 위한 연습이지 동등성 테스트가 아닙니다.
+4. 선택적으로 `zava-full-project-walkthrough.wav` 명시적으로 전사해 보세요. 선택한 트랙에서 청크 메시지가 나타나는지 살펴본 다음, 원본과 대조해 시작 부분, 경계로 보이는 부분, 끝부분을 확인하세요. 처리가 실패하면 중단하고 원인을 조사하세요. 출력이 성공적으로 나왔다고 해서 전체가 처리되었다는 뜻은 아닙니다.
 
----
+> **팁:** 청크는 녹음의 짧은 구간입니다. 세 가지 샘플은 모두 문장 경계가 아니라 고정된 30초 경계에서 긴 오디오를 분할하므로, 분할 지점 근처의 단어나 맥락이 누락되거나 달라질 수 있습니다.
 
-### Exercise 6 - 실험해 보기
+### 생각해 볼 질문
 
-다음 변경을 시도해 보며 이해를 깊게 하세요:
-
-1. **다른 오디오 파일 시도하기** - Windows 음성 녹음기를 사용해 자신의 음성을 녹음하고 WAV로 저장한 뒤 전사해 보세요
-
-2. **모델 변형 비교하기** - NVIDIA GPU가 있다면 CUDA 변형을 시도해 보세요:
-   ```bash
-   foundry model download whisper-medium --device GPU
-   ```
-   CPU 변형과 전사 속도를 비교하세요.
-
-3. **출력 포맷 추가하기** - JSON 응답에 포함할 수 있습니다:
-   ```json
-   {
-     "text": "Welcome to Zava Home Improvement. I'd like to learn more about the ProGrip Cordless Drill.",
-     "language": "en",
-     "duration": 10.5
-   }
-   ```
-
-4. **REST API 구축하기** - 전사 코드를 웹 서버에 래핑하세요:
-
-   | 언어 | 프레임워크 | 예시 |
-   |----------|-----------|--------|
-   | Python | FastAPI | `@app.post("/v1/audio/transcriptions")`와 함께 `UploadFile` 사용 |
-   | JavaScript | Express.js | `app.post("/v1/audio/transcriptions")`와 함께 `multer` 사용 |
-   | C# | ASP.NET Minimal API | `app.MapPost("/v1/audio/transcriptions")`와 함께 `IFormFile` 사용 |
-
-5. **다중 턴 전사 연동** - Part 4의 채팅 에이전트와 Whisper를 결합하세요: 먼저 오디오를 전사한 뒤 텍스트를 에이전트로 전달해 분석 또는 요약을 수행합니다.
+1. 모델이 잘못 들은 단어는 무엇이며, 어떻게 확인할 수 있을까요?
+2. 문장이 청크 경계를 넘을 때 어떤 정보가 손실될 수 있을까요?
+3. 대본을 공유하기 전에 사람의 검토가 필요할 수 있는 이유는 무엇일까요?
 
 ---
 
-## SDK Audio API 참조
+## 연습 5 - 실험 및 문제 해결
 
-> **JavaScript AudioClient:**
-> - `model.createAudioClient()` — `AudioClient` 인스턴스 생성
-> - `audioClient.settings.language` — 전사 언어 설정 (예: `"en"`)
-> - `audioClient.settings.temperature` — 랜덤성 조절 (선택 사항)
-> - `audioClient.transcribe(filePath)` — 파일 전사, `{ text, duration }` 반환
-> - `audioClient.transcribeStreaming(filePath, callback)` — 콜백으로 전사 청크 스트리밍
->
-> **C# AudioClient:**
-> - `await model.GetAudioClientAsync()` — `OpenAIAudioClient` 인스턴스 생성
-> - `audioClient.Settings.Language` — 전사 언어 설정 (예: `"en"`)
-> - `audioClient.Settings.Temperature` — 랜덤성 조절 (선택 사항)
-> - `await audioClient.TranscribeAudioAsync(filePath)` — 파일 전사, `.Text` 포함 객체 반환
-> - `audioClient.TranscribeAudioStreamingAsync(filePath)` — 전사 청크의 `IAsyncEnumerable` 반환
+입력을 조금 변경하고 결과를 관찰해 보세요. 조용한 공간, 또렷한 발화, 짧은 녹음은 파이프라인이 제대로 작동하는지 확인하기 쉽게 해 줍니다.
 
-> **팁:** 전사 전 항상 언어 속성을 설정하세요. 설정하지 않으면 Whisper 모델이 자동 감지를 시도하며, 텍스트 대신 단일 대체 문자로 출력이 깨질 수 있습니다.
+1. **짧은 문장 녹음하기:** 평소 사용하는 녹음 도구로 PCM WAV 파일을 저장하고, 연습 1에서처럼 속성을 확인한 다음, 해당 경로를 샘플 하나에 전달하세요. 생성된 대본을 실제 말한 문장과 비교하세요.
+2. **주제 바꾸기:** 다른 Zava 샘플이나 권한이 있는 본인의 녹음으로 시도해 보세요. 이름과 숫자가 안정적으로 인식되는지 확인하세요.
+3. **채팅 작업에 텍스트 사용하기:** 대본의 오류를 검토한 다음, 일부 내용을 3부의 채팅 샘플에 붙여 넣고 요약을 요청하세요. 요약을 대본과 비교하세요. 요약 과정에서 추가 오류가 생길 수 있습니다.
 
----
+예상한 결과가 나오지 않으면 증상을 바탕으로 다음 단계를 좁혀 보세요:
 
-## 비교: 채팅 모델 vs Whisper
-
-| 항목 | 채팅 모델 (파트 3-7) | Whisper - Python | Whisper - JS / C# |
-|--------|------------------------|--------------------|--------------------|
-| **작업 유형** | `chat` | `automatic-speech-recognition` | `automatic-speech-recognition` |
-| <strong>입력</strong> | 텍스트 메시지 (JSON) | 오디오 파일 (WAV/MP3/M4A) | 오디오 파일 (WAV/MP3/M4A) |
-| <strong>출력</strong> | 생성된 텍스트 (스트리밍) | 전사된 텍스트 (완료) | 전사된 텍스트 (완료) |
-| **SDK 패키지** | `openai` + `foundry-local-sdk` | `foundry-local-sdk` + `onnxruntime` | `foundry-local-sdk` (JS) / `Microsoft.AI.Foundry.Local` (C#) |
-| **API 메서드** | `client.chat.completions.create()` | ONNX Runtime 직접 호출 | `audioClient.transcribe()` (JS) / `audioClient.TranscribeAudioAsync()` (C#) |
-| **언어 설정** | 해당 없음 | 디코더 프롬프트 토큰 | `audioClient.settings.language` (JS) / `audioClient.Settings.Language` (C#) |
-| <strong>스트리밍</strong> | 가능 | 불가능 | `transcribeStreaming()` (JS) / `TranscribeAudioStreamingAsync()` (C#) |
-| **프라이버시 이점** | 코드/데이터가 로컬 유지 | 오디오 데이터가 로컬 유지 | 오디오 데이터가 로컬 유지 |
+| 증상 | 확인할 사항 |
+|---------|---------------|
+| 파일을 찾을 수 없거나 샘플이 없음 | 저장소 루트에서 실행하고, 경로와 확장자를 확인하거나, 연습 1에서 샘플 WAV 파일을 생성하세요. |
+| 모델 다운로드 또는 로드 실패 | 최초 다운로드를 위한 연결 상태, 사용 가능한 디스크 공간, 런타임 버전 및 장치 지원을 확인하세요. C# # 출력에는 실행 공급자 설정 상태도 표시됩니다. |
+| WAV를 읽거나 청크로 나눌 수 없음 | 파일 형식과 길이를 확인하세요. 압축되지 않은 PCM WAV로 내보낸 뒤 다시 시도하세요. |
+| 대본이 비어 있거나 정확하지 않음 | 짧고 또렷한 영어 녹음으로 시도하고, 언어 설정을 확인한 다음 원본과 비교하세요. 응답에 전사 텍스트 항목이 없으면 Python에서 오류를 보고합니다. |
+| 긴 출력이 불완전해 보임 | 전체 대본을 원본과 비교하세요. 더 짧은 녹음이나 직접 준비한 짧은 구간으로 시도한 다음, 해당 결과도 검토하세요. 짧은 구간이라고 해서 반드시 완전한 것은 아닙니다. |
 
 ---
 
-## 주요 요점
+## 핵심 요점
 
-| 개념 | 학습 내용 |
-|---------|-----------------|
-| **Whisper 온디바이스** | 음성-텍스트 변환이 완전히 로컬에서 실행되어 Zava 고객 통화 및 제품 리뷰를 온디바이스 전사에 적합함 |
-| **SDK AudioClient** | JavaScript 및 C# SDK는 단일 호출로 전체 전사 파이프라인을 처리하는 내장 `AudioClient`를 제공함 |
-| **언어 설정** | 항상 AudioClient의 언어(예: `"en"`)를 설정해야 하며, 설정하지 않으면 자동 감지로 깨진 출력이 생길 수 있음 |
-| **Python** | `foundry-local-sdk`로 모델 관리, `onnxruntime` + `transformers` + `librosa`로 ONNX 직접 추론 수행 |
-| **JavaScript** | `foundry-local-sdk`에서 `model.createAudioClient()` 사용 — `settings.language` 설정 후 `transcribe()` 호출 |
-| **C#** | `Microsoft.AI.Foundry.Local`에서 `model.GetAudioClientAsync()` 사용 — `Settings.Language` 설정 후 `TranscribeAudioAsync()` 호출 |
-| **스트리밍 지원** | JS 및 C# SDK는 청크 단위 출력용 `transcribeStreaming()` / `TranscribeAudioStreamingAsync()`도 제공 |
-| **CPU 최적화** | CPU 버전(3.05 GB)은 GPU 없이도 모든 Windows 기기에서 작동함 |
-| **프라이버시 우선** | Zava 고객 상호작용 및 독점 제품 데이터를 온디바이스에 안전하게 보관하기에 적합함 |
+추론을 로컬에서 수행하면서 텍스트 프롬프트에서 오디오 입력으로 전환했습니다. 카탈로그는 여전히 모델을 찾고 로드하는 데 유용하지만, 전사에는 오디오 전용 API를 사용합니다.
+
+저장소 예제들은 서로 다른 오디오 요청 경로와 긴 파일 처리 방식을 사용합니다. 정확도나 처리 범위가 동등하다고 가정하지 말고 결과를 비교하세요.
+
+| 개념 | 기억할 점 |
+|---------|------------------|
+| 모델 준비 | 선택하고, 필요한 경우 다운로드한 다음 로드하기 `whisper-medium`. |
+| 언어 | 세 가지 샘플 모두 영어를 요청합니다. 항상 출력을 검토하세요. |
+| 오디오 처리 | 세 가지 모두 긴 PCM WAV를 청크로 나눕니다. Python은 `wave`을 사용하고, JavaScript와 C# #는 RIFF 형식 청크와 데이터 청크를 찾습니다. |
+| 검증 | 긴 오디오의 동등성과 전사 정확도는 확인되지 않았습니다. |
 
 ---
 
-## 참고 자료
+## 자료
 
-| 자료 | 링크 |
-|----------|------|
-| Foundry Local 문서 | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Foundry Local SDK 참조 | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| OpenAI Whisper 모델 | [github.com/openai/whisper](https://github.com/openai/whisper) |
-| Foundry Local 웹사이트 | [foundrylocal.ai](https://foundrylocal.ai) |
+- [Microsoft Learn: Foundry Local로 오디오 파일 전사하기](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-transcribe-audio)
+- [Microsoft Learn: 추론 SDK와 통합하기](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Foundry Local Python SDK](https://github.com/microsoft/Foundry-Local/tree/main/sdk/python)
+- [OpenAI Whisper](https://github.com/openai/whisper)
 
 ---
 
 ## 다음 단계
 
-[Part 10: Using Custom or Hugging Face Models](part10-custom-models.md)로 진행하여 Hugging Face에서 직접 모델을 컴파일하고 Foundry Local에서 실행해 보세요.
+계속해서 [10부: 사용자 지정 모델 또는 Hugging Face 모델 사용하기](part10-custom-models.md) 다른 모델을 Foundry Local에 가져오는 방법을 알아보세요.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**면책 조항**:
+이 문서는 AI 번역 서비스 [Co-op Translator](https://github.com/Azure/co-op-translator)를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역은 오류나 부정확한 부분이 있을 수 있음을 유의하시기 바랍니다. 원본 문서의 원어본이 권위 있는 자료로 간주되어야 합니다. 중요한 정보의 경우, 전문가의 인간 번역을 권장합니다. 이 번역 사용으로 인해 발생하는 오해나 잘못된 해석에 대해 당사는 책임을 지지 않습니다.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

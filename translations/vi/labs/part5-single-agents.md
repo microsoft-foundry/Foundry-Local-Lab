@@ -1,538 +1,194 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Phần 5: Xây dựng các đại lý AI với Khung đại lý
+# Phần 5: Xây dựng tác tử AI bằng Agent Framework
 
-> **Mục tiêu:** Xây dựng đại lý AI đầu tiên của bạn với hướng dẫn liên tục và chân dung cá nhân được xác định, được hỗ trợ bởi mô hình tại chỗ qua Foundry Local.
+> **Mục tiêu:** Xây dựng một tác tử có hướng dẫn và vai trò xác định, chạy bằng mô hình Foundry Local cục bộ.
 
-## Đại lý AI là gì?
+## Tác tử AI là gì?
 
-Một đại lý AI bọc lấy một mô hình ngôn ngữ với **hướng dẫn hệ thống** xác định hành vi, tính cách và giới hạn của nó. Không giống như một cuộc gọi hoàn thành trò chuyện đơn lẻ, một đại lý cung cấp:
+Ở Phần 3, bạn đã gửi lời nhắc đến một mô hình. Tác tử bổ sung hướng dẫn và cách thực hiện tác vụ bằng mô hình đó; chẳng hạn, bạn có thể yêu cầu tác tử đóng vai trò người đánh giá mã hữu ích. Một số tác tử cũng có thể sử dụng công cụ hoặc duy trì lịch sử hội thoại, nhưng các khả năng đó cần được cấu hình; từ “tác tử” không đảm bảo rằng chúng có sẵn.
 
-- **Chân dung cá nhân** - một danh tính nhất quán ("Bạn là một người đánh giá mã hữu ích")
-- **Bộ nhớ** - lịch sử cuộc hội thoại qua các lượt
-- **Chuyên môn hóa** - hành vi tập trung được điều khiển bởi các hướng dẫn được xây dựng kỹ lưỡng
+Trong bài thực hành này, bạn sẽ chạy một tác tử, thay đổi vai trò của nó và tìm hiểu cách duy trì ngữ cảnh giữa các lượt. Mô hình vẫn tạo ra câu trả lời, vì vậy hãy kiểm tra các kết quả quan trọng.
 
-![ChatAgent Pattern](../../../translated_images/vi/part5-agent-pattern.36289d1421169525.webp)
+![Mẫu ChatAgent](../../../translated_images/vi/part5-agent-pattern.36289d1421169525.webp)
 
----
+## Microsoft Agent Framework
 
-## Khung đại lý Microsoft
+[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) cung cấp các lớp trừu tượng cho tác tử để dùng với nhiều nhà cung cấp mô hình khác nhau. Python sử dụng tích hợp Foundry Local. C# bọc một ứng dụng trò chuyện tương thích với OpenAI chung, trỏ đến dịch vụ cục bộ; [hướng dẫn tích hợp Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) hiện chưa liệt kê nhà cung cấp .NET gốc. Thay vào đó, ví dụ JavaScript tự triển khai một **thủ công** `ChatAgent` dựa trên ứng dụng khách OpenAI; đây không phải là tích hợp với Agent Framework.
 
-**Khung đại lý Microsoft** (AGF) cung cấp một trừu tượng chuẩn cho đại lý hoạt động trên các backend mô hình khác nhau. Trong hội thảo này, chúng ta kết hợp nó với Foundry Local để mọi thứ chạy trên máy của bạn - không cần đám mây.
-
-| Khái niệm | Mô tả |
-|---------|-------------|
-| `FoundryLocalClient` | Python: xử lý khởi động dịch vụ, tải xuống/tải mô hình và tạo đại lý |
-| `client.as_agent()` | Python: tạo đại lý từ client Foundry Local |
-| `AsAIAgent()` | C#: phương thức mở rộng trên `ChatClient` - tạo `AIAgent` |
-| `instructions` | Lời nhắc hệ thống định hình hành vi của đại lý |
-| `name` | Nhãn dễ đọc cho người dùng, hữu ích trong kịch bản đa đại lý |
-| `agent.run(prompt)` / `RunAsync()` | Gửi tin nhắn người dùng và nhận phản hồi của đại lý |
-
-> **Chú ý:** Khung đại lý có SDK Python và .NET. Với JavaScript, chúng tôi triển khai lớp `ChatAgent` nhẹ mô phỏng cùng mẫu sử dụng trực tiếp SDK OpenAI.
+| Khái niệm | Trong buổi thực hành này |
+|---------|------------------|
+| Ứng dụng khách | Kết nối tác tử với mô hình cục bộ. |
+| Hướng dẫn | Mô tả vai trò và hành vi mong muốn. |
+| Chạy | Gửi tác vụ và nhận phản hồi. |
+| Phiên hoặc lịch sử | Mang theo các lượt trước khi được tái sử dụng rõ ràng. |
 
 ---
 
 ## Bài tập
 
-### Bài tập 1 - Hiểu mẫu đại lý
+### Bài tập 1 - Tìm hiểu mẫu tác tử
 
-Trước khi viết mã, hãy nghiên cứu các thành phần chính của một đại lý:
+Tác tử kết hợp ứng dụng khách mô hình với hướng dẫn và một lần gọi. Hướng dẫn khác với tin nhắn của người dùng: hướng dẫn mô tả vai trò xuyên suốt của tác tử, còn tin nhắn của người dùng giao cho tác tử một nhiệm vụ trong lần chạy này.
 
-1. **Client mô hình** - kết nối với API tương thích OpenAI của Foundry Local
-2. **Hướng dẫn hệ thống** - lời nhắc "chân dung cá nhân"
-3. **Vòng chạy** - gửi đầu vào người dùng, nhận đầu ra
+Hãy xem xét một người đánh giá mã. Hướng dẫn có thể yêu cầu đưa ra phản hồi mang tính xây dựng; tin nhắn của người dùng cung cấp mã cần đánh giá. Câu trả lời có thể thay đổi thế nào nếu hướng dẫn thay vào đó yêu cầu một bản tóm tắt ngắn?
 
-> **Suy nghĩ:** Hướng dẫn hệ thống khác với tin nhắn người dùng thông thường như thế nào? Chuyện gì xảy ra nếu bạn thay đổi chúng?
+### Bài tập 2 - Chạy ví dụ một tác tử
 
----
-
-### Bài tập 2 - Chạy ví dụ đại lý đơn lẻ
+Chọn một ngôn ngữ. Lần chạy đầu tiên có thể tải xuống mô hình và các nhà cung cấp thực thi, vì vậy hãy dành đủ thời gian và dung lượng ổ đĩa. Các mẫu sử dụng những bí danh khác nhau: Python dùng `phi-4-mini`; JavaScript và C# dùng `phi-3.5-mini`. Nếu không có bí danh này, hãy chọn một mô hình trò chuyện tương thích từ `foundry model list`.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Yêu cầu trước:**
-```bash
+Sử dụng Python 3.11–3.14. Từ thư mục gốc của kho lưu trữ, thiết lập môi trường thực hành:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Chạy:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
 
-**Giới thiệu mã** (`python/foundry-local-with-agf.py`):
+Trên macOS hoặc Linux:
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    alias = "phi-4-mini"
-
-    # FoundryLocalClient xử lý việc khởi động dịch vụ, tải mô hình và nạp mô hình
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # Tạo một đại lý với các hướng dẫn hệ thống
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # Không truyền dữ liệu trực tiếp: nhận phản hồi hoàn chỉnh ngay lập tức
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # Truyền dữ liệu trực tiếp: nhận kết quả ngay khi chúng được tạo ra
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
 
-**Điểm chính:**
-- `FoundryLocalClient(model_id=alias)` xử lý khởi động dịch vụ, tải và nạp mô hình trong một bước
-- `client.as_agent()` tạo đại lý với hướng dẫn hệ thống và tên
-- `agent.run()` hỗ trợ cả chế độ không streaming và streaming
-- Cài đặt qua `pip install agent-framework-foundry-local --pre`
+Đọc [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py). Tệp này nhập `Agent` từ `agent_framework` và `FoundryLocalClient` từ `agent_framework.foundry`, tạo `FoundryLocalClient(model=alias)`, rồi truyền đối tượng đó cho `Agent(client=client, ...)`. Tệp in ra `result.text`, sau đó dùng `agent.run(..., stream=True)` để nhận phản hồi dạng luồng. Ứng dụng khách chuẩn bị mô hình và dịch vụ HTTP cục bộ; mẫu đóng ứng dụng khách và trình quản lý khi tắt. Xem [hướng dẫn tích hợp Foundry Local chính thức](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Yêu cầu trước:**
 ```bash
 cd javascript
 npm install
-```
-
-**Chạy:**
-```bash
 node foundry-local-with-agent.mjs
 ```
 
-**Giới thiệu mã** (`javascript/foundry-local-with-agent.mjs`):
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // Giữ lịch sử cuộc trò chuyện cho các tương tác đa lượt
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-
-**Điểm chính:**
-- JavaScript tự xây dựng lớp `ChatAgent` mô phỏng mẫu AGF của Python
-- `this.history` lưu trữ lượt hội thoại để hỗ trợ đa lượt
-- Thao tác rõ ràng `startWebService()` → kiểm tra cache → `model.download()` → `model.load()` để có tầm nhìn đầy đủ
+Sử dụng Node.js 22 trở lên. Đọc [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` trả về trình quản lý, trình quản lý này khởi chạy dịch vụ web. Mẫu tải mô hình và tạo ứng dụng khách OpenAI bằng URL được phát hiện cùng với `/v1`. Phương thức `ChatAgent` của ứng dụng khách gửi hướng dẫn, lịch sử đã lưu và tin nhắn của người dùng; phương thức này lưu từng lượt vào một mảng trong bộ nhớ.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Yêu cầu trước:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Chạy:**
-```bash
 dotnet run agent
 ```
 
-**Giới thiệu mã** (`csharp/SingleAgent.cs`):
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-
-**Điểm chính:**
-- `AsAIAgent()` là phương thức mở rộng từ `Microsoft.Agents.AI.OpenAI` - không cần lớp `ChatAgent` tùy chỉnh
-- `RunAsync()` trả về đáp ứng đầy đủ; `RunStreamingAsync()` streaming token từng token
-- Cài đặt qua `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3`
+Đọc [`SingleAgent.cs`](../../../csharp/SingleAgent.cs). Mẫu chuẩn bị các nhà cung cấp thực thi và một mô hình, khởi chạy dịch vụ cục bộ, rồi tạo một ứng dụng khách OpenAI `ChatClient` trỏ đến URL được phát hiện của dịch vụ đó. `AsAIAgent()` bọc ứng dụng khách đó thành một tác tử Agent Framework `AIAgent`. `RunAsync()` trả về một phản hồi; `RunStreamingAsync()` trả về các bản cập nhật. Dự án nhắm đến .NET 10 và tham chiếu `Microsoft.Agents.AI.OpenAI` 1.28.0. Với các bản phát hành mới hơn, hãy xem [ghi chú phát hành Agent Framework](https://github.com/microsoft/agent-framework/releases) và [tích hợp OpenAI chính thức](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**Kết quả mong đợi:** Python và C# in ra một câu chuyện cười hoàn chỉnh và một phản hồi dạng luồng. Ví dụ JavaScript in ra một phản hồi hoàn chỉnh. Cách diễn đạt thay đổi tùy theo mô hình và lần chạy.
 
-### Bài tập 3 - Thay đổi chân dung cá nhân
+> **Khắc phục sự cố:** Nếu không tìm thấy hoặc không tải được mô hình, hãy kiểm tra các bí danh hiện có và phần cứng trong Phần 1–2. Kiểm tra phiên bản phụ thuộc trong tệp kê khai của dự án đã chọn, thay vì trộn lẫn các ví dụ từ SDK cũ.
 
-Sửa đổi `instructions` của đại lý để tạo chân dung khác. Thử từng chân dung và quan sát sự thay đổi đầu ra:
+### Bài tập 3 - Thay đổi tính cách
 
-| Chân dung | Hướng dẫn |
-|---------|-------------|
-| Người đánh giá mã | `"Bạn là một chuyên gia đánh giá mã. Cung cấp phản hồi xây dựng tập trung vào khả năng đọc, hiệu suất và độ chính xác."` |
-| Hướng dẫn viên du lịch | `"Bạn là một hướng dẫn viên du lịch thân thiện. Đưa ra khuyên nhủ cá nhân hóa về điểm đến, hoạt động và ẩm thực địa phương."` |
-| Gia sư Socratic | `"Bạn là một gia sư Socratic. Không bao giờ đưa câu trả lời trực tiếp - thay vào đó, hướng dẫn học sinh bằng các câu hỏi suy nghĩ."` |
-| Nhà viết kỹ thuật | `"Bạn là một nhà viết kỹ thuật. Giải thích các khái niệm rõ ràng và cô đọng. Dùng ví dụ. Tránh biệt ngữ."` |
+Hướng dẫn giúp định hình phản hồi của tác tử. Hãy thử một trong các vai trò sau bằng cách thay thế phần `instructions` văn bản trong mẫu bạn chọn:
 
-**Thử:**
-1. Chọn một chân dung từ bảng trên
-2. Thay chuỗi `instructions` trong mã
-3. Điều chỉnh lời nhắc người dùng cho phù hợp (ví dụ yêu cầu người đánh giá mã xem xét một hàm)
-4. Chạy lại ví dụ và so sánh kết quả
+| Tính cách | Ví dụ về hướng dẫn |
+|---------|----------------------|
+| Người đánh giá mã | “Đưa ra phản hồi mang tính xây dựng về khả năng đọc và tính chính xác.” |
+| Hướng dẫn viên du lịch | “Đề xuất hoạt động cho khách tham quan và giải thích ngắn gọn từng lựa chọn.” |
+| Gia sư Socrates | “Hướng dẫn người học bằng câu hỏi thay vì đưa ra câu trả lời ngay lập tức.” |
+| Người viết tài liệu kỹ thuật | “Giải thích rõ ràng các ý tưởng kỹ thuật và kèm một ví dụ ngắn.” |
 
-> **Mẹo:** Chất lượng đại lý phụ thuộc lớn vào hướng dẫn. Hướng dẫn cụ thể, cấu trúc tốt mang lại kết quả tốt hơn hướng dẫn mơ hồ.
+1. Thay đổi lời nhắc của người dùng cho phù hợp với vai trò.
+2. Chạy lại ví dụ và so sánh câu trả lời với bản ban đầu.
+3. Làm cho hướng dẫn cụ thể hơn rồi thử thêm một lần nữa.
 
----
+**Kết quả mong đợi:** Phản hồi phải thể hiện vai trò mới, dù hướng dẫn không đảm bảo đầu ra chính xác hoặc tuân thủ yêu cầu.
 
-### Bài tập 4 - Thêm hội thoại đa lượt
+### Bài tập 4 - Duy trì ngữ cảnh giữa các lượt
 
-Mở rộng ví dụ để hỗ trợ vòng trò chuyện nhiều lượt giúp bạn có thể trao đổi qua lại với đại lý.
+Hướng dẫn của tác tử không tự động khiến các lần gọi độc lập chia sẻ một cuộc hội thoại. Một **phiên** lưu giữ ngữ cảnh cho một cuộc hội thoại; hãy tái sử dụng phiên đó cho cả hai lần gọi. Các mẫu một tác tử trong bài thực hành này dành cho Python và C# không truyền một phiên dùng chung, vì vậy không nên trình bày hai lần gọi của chúng như một minh họa về bộ nhớ. Trong bài tập này, hãy đổi hướng dẫn của tác tử thành “Bạn là một trợ lý hữu ích” trước khi thay thế các lần gọi.
 
-<details>
-<summary><strong>🐍 Python - vòng đa lượt</strong></summary>
+Trong mẫu Python, sau khi tạo `agent`, hãy thay các khối minh họa không phát trực tuyến và phát trực tuyến bên trong `try` bằng đoạn sau:
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+Trong mẫu C# , sau khi tạo `joker`, hãy thay đoạn mã từ `var prompt` đến hết phần xuất dữ liệu dạng luồng bằng đoạn sau:
 
-<details>
-<summary><strong>📦 JavaScript - vòng đa lượt</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+Đây là phần bổ sung bên trong các phương thức mẫu hiện có, không phải các tệp độc lập. Trong JavaScript, mẫu một tác tử đã lưu giữ sẵn `this.history`. Hãy thay lời gọi `agent.run()` hiện có và câu lệnh in, trước phần dọn dẹp, bằng đoạn sau:
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// (tái sử dụng lớp ChatAgent từ Bài tập 2)
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+Cả hai lần gọi đều sử dụng cùng một thể hiện tác tử. Lịch sử chỉ nằm trong bộ nhớ và sẽ mất khi tiến trình kết thúc.
 
-<details>
-<summary><strong>💜 C# - vòng đa lượt</strong></summary>
+**Kết quả mong đợi:** Phản hồi thứ hai có thể sử dụng tên được nêu ở lượt đầu tiên. Nếu không, hãy kiểm tra các tin nhắn hoặc phiên rồi thử lại; câu trả lời do mô hình tạo ra không mang tính xác định. Xem [các cuộc hội thoại và bộ nhớ của Agent Framework](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### Bài tập 5 - Yêu cầu đầu ra có cấu trúc
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-Chú ý cách đại lý nhớ các lượt trước - hỏi câu tiếp theo và quan sát ngữ cảnh được bảo lưu.
-
----
-
-### Bài tập 5 - Đầu ra cấu trúc
-
-Yêu cầu đại lý luôn phản hồi theo định dạng cụ thể (ví dụ JSON) và phân tích kết quả:
-
-<details>
-<summary><strong>🐍 Python - đầu ra JSON</strong></summary>
+Yêu cầu tác tử trả về một đối tượng JSON có các trường `sentiment` và `summary` cho một câu ngắn. Bài tập Python sau đây dựa trên mẫu một tác tử hiện có: thêm `import json` gần các câu lệnh nhập, đổi hướng dẫn của tác tử thành `Return only JSON with string fields sentiment and summary.`, rồi thay các lời gọi minh họa bên trong `try` bằng đoạn sau:
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+Trong JavaScript hoặc C#, áp dụng thay đổi tương tự cho hướng dẫn và dùng văn bản trả về từ mẫu cùng với `JSON.parse` hoặc `System.Text.Json.JsonDocument.Parse`, tương ứng. Xử lý lỗi phân tích cú pháp và kiểm tra xem cả hai trường có tồn tại, đồng thời chứa chuỗi, trước khi sử dụng. Chạy ví dụ vài lần và so sánh phản hồi thô nếu bước xác thực thất bại.
 
-<details>
-<summary><strong>💜 C# - đầu ra JSON</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **Chú ý:** Các mô hình nhỏ tại chỗ có thể không luôn tạo ra JSON hợp lệ hoàn hảo. Bạn có thể cải thiện độ tin cậy bằng cách bao gồm ví dụ trong hướng dẫn và mô tả rất rõ ràng về định dạng mong muốn.
+**Kết quả mong đợi:** Bạn có thể nhận được một đối tượng JSON hữu ích, nhưng chỉ riêng hướng dẫn không thể thực thi một lược đồ hoặc đảm bảo phản hồi hợp lệ. Đừng bao giờ coi mức độ tự tin do mô hình tự báo cáo là một xác suất đã được hiệu chuẩn. Để biết các tùy chọn đầu ra có cấu trúc được hỗ trợ, hãy xem [hướng dẫn đầu ra có cấu trúc của Agent Framework](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
-## Những điểm chính cần ghi nhớ
+## Điểm chính cần nhớ
 
-| Khái niệm | Bạn đã học gì |
+| Khái niệm | Điều bạn đã học |
 |---------|-----------------|
-| Đại lý so với cuộc gọi LLM thô | Đại lý gói mô hình với hướng dẫn và bộ nhớ |
-| Hướng dẫn hệ thống | Đòn bẩy quan trọng nhất để kiểm soát hành vi đại lý |
-| Hội thoại đa lượt | Đại lý có thể giữ ngữ cảnh qua nhiều tương tác người dùng |
-| Đầu ra cấu trúc | Hướng dẫn có thể bắt buộc định dạng đầu ra (JSON, markdown, v.v.) |
-| Thực thi tại chỗ | Mọi thứ chạy trên thiết bị qua Foundry Local - không cần đám mây |
+| Vai trò | Hướng dẫn định hướng hành vi nhưng không đảm bảo hành vi đó. |
+| Framework và mã tùy chỉnh | Python và C# sử dụng Agent Framework; JavaScript tự triển khai trình bao bọc. |
+| Cuộc hội thoại | Tái sử dụng một phiên hoặc lưu giữ lịch sử một cách rõ ràng để duy trì ngữ cảnh. |
+| Đầu ra có cấu trúc | Phân tích cú pháp và xác thực đầu ra của mô hình, ngay cả khi đã yêu cầu JSON. |
+| Thực thi cục bộ | Foundry Local chạy mô hình trên thiết bị; cần kết nối mạng để tải xuống lần đầu. |
+
+## Các bước tiếp theo
+
+Tiếp tục đến [Phần 6: Quy trình làm việc nhiều tác tử](part6-multi-agent-workflows.md) để kết nối các tác tử chuyên biệt thành một quy trình.
 
 ---
 
-## Bước tiếp theo
-
-Trong **[Phần 6: Quy trình làm việc đa đại lý](part6-multi-agent-workflows.md)**, bạn sẽ kết hợp nhiều đại lý vào một quy trình phối hợp, trong đó mỗi đại lý có vai trò chuyên môn hóa riêng.
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Tuyên bố miễn trừ trách nhiệm**:
+Tài liệu này đã được dịch bằng dịch vụ dịch thuật AI [Co-op Translator](https://github.com/Azure/co-op-translator). Mặc dù chúng tôi cố gắng đảm bảo độ chính xác, xin lưu ý rằng bản dịch tự động có thể chứa lỗi hoặc sai sót. Tài liệu gốc bằng ngôn ngữ gốc nên được coi là nguồn tin chính thức. Đối với thông tin quan trọng, nên sử dụng dịch vụ dịch thuật chuyên nghiệp bởi con người. Chúng tôi không chịu trách nhiệm về bất kỳ hiểu lầm hoặc giải thích sai nào phát sinh từ việc sử dụng bản dịch này.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

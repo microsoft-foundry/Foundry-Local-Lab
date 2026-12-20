@@ -1,47 +1,47 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Bahagi 4: Paggawa ng RAG na Aplikasyon gamit ang Foundry Local
+# Bahagi 4: Pagbuo ng RAG Application gamit ang Foundry Local
 
 ## Pangkalahatang-ideya
 
-Malalaking Modelong Pangwika ay makapangyarihan, ngunit nalalaman lamang nila ang nasa kanilang datos ng pagsasanay. Nilulutas ito ng **Retrieval-Augmented Generation (RAG)** sa pamamagitan ng pagbibigay sa modelo ng kaugnay na konteksto sa oras ng query - hango mula sa iyong sariling mga dokumento, database, o mga base ng kaalaman.
+Makapangyarihan ang malalaking modelo ng wika, pero ang alam lang nila ay ang nasa kanilang datos ng pagsasanay. **Retrieval-Augmented Generation (RAG)** nilulutas ito sa pamamagitan ng pagbibigay sa modelo ng nauugnay na konteksto sa oras ng pagtatanong—kinukuha mula sa sarili mong mga dokumento, database, o knowledge base.
 
-Sa lab na ito, gagawa ka ng kompletong RAG pipeline na tumatakbo **nang buo sa iyong aparato** gamit ang Foundry Local. Walang serbisyong cloud, walang vector database, walang embeddings API - lokal lamang na retrieval at lokal na modelo.
+Sa lab na ito, bubuo ka ng kumpletong pipeline ng RAG na tumatakbo **nang buo sa iyong device** gamit ang Foundry Local. Walang serbisyo sa cloud, vector database, o API para sa embedding—lokal na retrieval at lokal na modelo lamang.
 
 ## Mga Layunin sa Pagkatuto
 
-Pagkatapos ng lab na ito, magagawa mo nang:
+Sa pagtatapos ng lab na ito, magagawa mong:
 
-- Ipaliwanag kung ano ang RAG at bakit ito mahalaga para sa mga aplikasyon ng AI
-- Bumuo ng lokal na base ng kaalaman mula sa mga tekstong dokumento
-- Ipatupad ang simpleng retrieval function upang makahanap ng kaugnay na konteksto
-- Bumuo ng system prompt na naglalagay ng batayan ang modelo sa mga nakuha na datos
-- Patakbuhin ang buong Retrieve → Augment → Generate pipeline sa aparato
-- Maunawaan ang mga kalakasan at kahinaan ng simpleng keyword retrieval kumpara sa vector search
+- Ipaliwanag kung ano ang RAG at kung bakit ito mahalaga para sa mga AI application
+- Bumuo ng lokal na knowledge base mula sa mga tekstong dokumento
+- Magpatupad ng simpleng function ng retrieval para maghanap ng nauugnay na konteksto
+- Bumuo ng system prompt na ibinabatay ang modelo sa mga nakuhang impormasyon
+- Patakbuhin sa device ang buong pipeline na Retrieve → Augment → Generate
+- Unawain ang mga kapalit sa pagitan ng simpleng retrieval batay sa keyword at vector search
 
 ---
 
 ## Mga Kinakailangan
 
-- Makumpleto ang [Bahagi 3: Paggamit ng Foundry Local SDK kasama ang OpenAI](part3-sdk-and-apis.md)
-- Naka-install ang Foundry Local CLI at na-download ang `phi-3.5-mini` na modelo
+- Kumpletuhin ang [Bahagi 3: Paggamit ng Foundry Local SDK kasama ng OpenAI](part3-sdk-and-apis.md)
+- Naka-install ang Foundry Local CLI at `phi-3.5-mini` na-download ang modelo
 
 ---
 
 ## Konsepto: Ano ang RAG?
 
-Kung walang RAG, makakasagot lang ang LLM mula sa datos ng pagsasanay nito - na maaaring lipas, hindi kumpleto, o kulang ang iyong pribadong impormasyon:
+Kung walang RAG, masasagot lang ng LLM ang mga tanong batay sa datos ng pagsasanay nito—na maaaring luma, kulang, o walang pribado mong impormasyon:
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-Sa RAG, **kinukuha** muna ang kaugnay na mga dokumento, saka **pinapalawak** ang prompt gamit ang kontekstong iyon bago **gumawa** ng tugon:
+Sa RAG, **kinukuha mo muna** ang mga nauugnay na dokumento, saka **dinadagdagan** ang prompt ng kontekstong iyon bago **bumuo** ng sagot:
 
-![RAG Pipeline](../../../translated_images/tl/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![Pipeline ng RAG](../../../translated_images/tl/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-Ang mahalagang pananaw: **hindi kailangang "malaman" ng modelo ang sagot; kailangang mabasa lang nito ang tamang mga dokumento.**
+Ang mahalagang punto: **hindi kailangang "alam" ng modelo ang sagot; kailangan lang nitong basahin ang mga tamang dokumento.**
 
 ---
 
@@ -49,12 +49,12 @@ Ang mahalagang pananaw: **hindi kailangang "malaman" ng modelo ang sagot; kailan
 
 ### Ehersisyo 1: Unawain ang Knowledge Base
 
-Buksan ang RAG na halimbawa para sa iyong wika at suriin ang knowledge base:
+Buksan ang halimbawa ng RAG para sa wika mo at suriin ang knowledge base:
 
 <details>
 <summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
 
-Ang knowledge base ay simpleng listahan ng mga diksyunaryo na may `title` at `content` na mga patlang:
+Isa lamang simpleng listahan ng mga dictionary na may mga field na `title` at `content` :
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,18 +73,18 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... higit pang mga entry
+    # ... more entries
 ]
 ```
 
-Ang bawat entry ay kumakatawan sa isang "chunk" ng kaalaman - isang nakasentro na piraso ng impormasyon tungkol sa isang paksa.
+Ang bawat entry ay kumakatawan sa isang "tipak" ng kaalaman—isang nakatuong impormasyon tungkol sa isang paksa.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript: <code>javascript/foundry-local-rag.mjs</code></b></summary>
 
-Gumagamit ang knowledge base ng parehong istruktura bilang array ng mga object:
+Ginagamit ng knowledge base ang kaparehong estruktura gaya ng array ng mga object:
 
 ```javascript
 const KNOWLEDGE_BASE = [
@@ -100,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... higit pang mga tala
+  // ... more entries
 ];
 ```
 
@@ -109,7 +109,7 @@ const KNOWLEDGE_BASE = [
 <details>
 <summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
 
-Gumagamit ang knowledge base ng listahan ng mga named tuples:
+Gumagamit ang knowledge base ng listahan ng mga pinangalanang tuple:
 
 ```csharp
 private static readonly List<(string Title, string Content)> KnowledgeBase =
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **Sa totoong aplikasyon**, ang knowledge base ay nagmumula sa mga file sa disk, database, index sa paghahanap, o API. Sa lab na ito, gumagamit tayo ng in-memory list para maging simple.
+> **Sa totoong application,**, maaaring manggaling ang knowledge base sa mga file sa disk, database, search index, o API. Para sa lab na ito, gumagamit tayo ng listahang nasa memorya para mapanatiling simple ang mga bagay.
 
 ---
 
-### Ehersisyo 2: Unawain ang Retrieval Function
+### Ehersisyo 2: Unawain ang Function ng Retrieval
 
-Hinahanap ng hakbang ng retrieval ang pinaka-kaugnay na mga chunk para sa tanong ng user. Ginagamit ng halimbawang ito ang **keyword overlap** - bibilangin kung ilang salita sa query ang lumalabas din sa bawat chunk:
+Hinahanap ng hakbang ng retrieval ang mga tipak na pinakanauugnay sa tanong ng user. Gumagamit ang halimbawang ito ng **pagkakatugma ng mga keyword** —binibilang kung ilang salita sa query ang lumilitaw din sa bawat tipak:
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -202,18 +202,18 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 </details>
 
 **Paano ito gumagana:**
-1. Hatiin ang query sa mga indibidwal na salita
-2. Para sa bawat knowledge chunk, bilangin kung ilang salita sa query ang lumalabas dito
-3. I-sort ayon sa score ng overlap (pinakamataas muna)
-4. Ibalik ang top-k na pinaka-kaugnay na mga chunk
+1. Hatiin ang query sa magkakahiwalay na salita
+2. Para sa bawat tipak ng kaalaman, bilangin kung ilang salita sa query ang lumilitaw dito
+3. Pagbukud-bukurin ayon sa iskor ng pagkakatugma (pinakamataas muna)
+4. Ibalik ang nangungunang k pinakanauugnay na tipak
 
-> **Palitan ng timbang:** Simple lang ang keyword overlap pero limitado; hindi nito naiintindihan ang mga kasingkahulugan o kahulugan. Karaniwang gumagamit ang mga produksyong RAG system ng **embedding vectors** at **vector database** para sa semantic search. Gayunpaman, mahusay na panimulang punto ang keyword overlap at hindi nangangailangan ng dagdag na dependencies.
+> **Kapalit:** Simple pero limitado ang pagkakatugma ng mga keyword; hindi nito nauunawaan ang mga kasingkahulugan o kahulugan. Karaniwang gumagamit ang mga production RAG system ng **mga embedding vector** at isang **vector database** para sa semantic search. Gayunman, magandang panimulang hakbang ang pagkakatugma ng mga keyword at hindi ito nangangailangan ng karagdagang dependency.
 
 ---
 
-### Ehersisyo 3: Unawain ang Augmented Prompt
+### Ehersisyo 3: Unawain ang Pinalawak na Prompt
 
-Ini-inject ang nakuha na konteksto sa **system prompt** bago ito ipadala sa modelo:
+Isinasama ang nakuhang konteksto sa **system prompt** bago ito ipadala sa modelo:
 
 ```python
 system_prompt = (
@@ -224,16 +224,16 @@ system_prompt = (
 )
 ```
 
-Mga susi sa disenyo:
-- **"ONLY the information provided"** - pinipigilan ang modelo na mag-hallucinate ng mga katotohanang wala sa konteksto
-- **"If the context does not contain enough information, say so"** - hinihikayat ang tapat na sagot na "Hindi ko alam"
-- Nilalagay ang konteksto sa system message kaya hinuhubog nito ang lahat ng tugon
+Mahahalagang desisyon sa disenyo:
+- **"ANG impormasyong ibinigay LAMANG"** —pinipigilan nito ang modelo na mag-imbento ng mga impormasyong wala sa konteksto
+- **"Kung walang sapat na impormasyon sa konteksto, sabihin ito"** —hinihikayat nito ang tapat na mga sagot na "Hindi ko alam"
+- Inilalagay ang konteksto sa system message para maimpluwensiyahan nito ang lahat ng sagot
 
 ---
 
-### Ehersisyo 4: Patakbuhin ang RAG Pipeline
+### Ehersisyo 4: Patakbuhin ang Pipeline ng RAG
 
-Patakbuhin ang kompletong halimbawa:
+Patakbuhin ang kumpletong halimbawa:
 
 **Python:**
 ```bash
@@ -253,10 +253,10 @@ cd csharp
 dotnet run rag
 ```
 
-Makikita mo ang tatlong bagay na naka-print:
+Dapat mong makitang naka-print ang tatlong bagay na ito:
 1. **Ang tanong** na itinatanong
-2. **Ang nakuha na konteksto** - ang mga chunks na pinili mula sa knowledge base
-3. **Ang sagot** - ginawang ng modelo gamit lamang ang kontekstong iyon
+2. **Ang nakuhang konteksto** —ang mga tipak na pinili mula sa knowledge base
+3. **Ang sagot** —na binuo ng modelo gamit lamang ang kontekstong iyon
 
 Halimbawang output:
 ```
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-Pansinin kung paano ang sagot ng modelo ay **nakabatay** sa nakuha na konteksto - nabanggit nito ang mga katotohanan lamang mula sa mga dokumento ng knowledge base.
+Pansinin kung paano **nakabatay** ang sagot ng modelo sa nakuhang konteksto—mga impormasyon lang mula sa mga dokumento ng knowledge base ang binabanggit nito.
 
 ---
 
-### Ehersisyo 5: Subukan at Palawakin
+### Ehersisyo 5: Mag-eksperimento at Magpalawak
 
-Subukan ang mga pagbabago na ito upang lalong maunawaan:
+Subukan ang mga pagbabagong ito para mas mapalalim ang iyong pag-unawa:
 
-1. **Baguhin ang tanong** - itanong ang isang bagay na NASA knowledge base kumpara sa isang bagay na HINDI NASA knowledge base:
+1. **Baguhin ang tanong** —magtanong tungkol sa isang bagay na NASA knowledge base kumpara sa isang bagay na WALA RITO:
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← Sa konteksto
-   question = "How much does Foundry Local cost?"                       # ← Hindi sa konteksto
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Nagsasabi ba ang modelo ng tama na "Hindi ko alam" kapag wala ang sagot sa konteksto?
+   Tama bang sinasabi ng modelo na "Hindi ko alam" kapag wala sa konteksto ang sagot?
 
-2. **Magdagdag ng bagong knowledge chunk** - magdagdag ng bagong entry sa `KNOWLEDGE_BASE`:
+2. **Magdagdag ng bagong tipak ng kaalaman** —magdagdag ng bagong entry sa `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Ulitin ang pagtatanong sa presyo.
+   Itanong muli ang tanong tungkol sa presyo.
 
-3. **Baguhin ang `top_k`** - kumuha ng higit o kakaunti pang mga chunk:
+3. **Baguhin ang `top_k`** —kunin ang mas marami o mas kaunting tipak:
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Mas maraming konteksto
-   context_chunks = retrieve(question, top_k=1)  # Mas kaunting konteksto
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
    Paano naaapektuhan ng dami ng konteksto ang kalidad ng sagot?
 
-4. **Alisin ang grounding instruction** - baguhin ang system prompt sa "You are a helpful assistant." at tingnan kung magsisimulang mag-hallucinate ng mga katotohanan ang modelo.
+4. **Alisin ang tagubilin sa pagbatay** —palitan ang system prompt ng "Isa kang matulunging assistant." lamang at tingnan kung magsisimulang mag-imbento ng impormasyon ang modelo.
 
 ---
 
-## Malalim na Pag-aaral: Pag-optimize ng RAG para sa On-Device Performance
+## Mas Malalim na Pagtalakay: Pag-optimize ng RAG para sa Performance sa Device
 
-Ang pagpapatakbo ng RAG sa aparato ay may mga limitasyon na wala sa cloud: limitadong RAM, walang dedikadong GPU (CPU/NPU execution), at maliit na context window ng modelo. Direktang tinutugunan ng mga desisyong disenyo sa ibaba ang mga limitasyong ito at batay sa mga pattern mula sa mga produksyong lokal na RAG na aplikasyon gamit ang Foundry Local.
+May mga limitasyon ang pagpapatakbo ng RAG sa device na wala sa cloud: limitadong RAM, walang nakalaang GPU (CPU/pagpapatakbo sa NPU), at maliit na window ng konteksto ng modelo. Direktang tinutugunan ng mga desisyon sa disenyo sa ibaba ang mga limitasyong ito at nakabatay ang mga ito sa mga padron mula sa mga lokal na RAG application na ginawa gamit ang Foundry Local at kahawig ng mga nasa aktuwal na production.
 
-### Estratehiya sa Chunking: Fixed-Size Sliding Window
+### Estratehiya sa Paghiwa-hiwa: Sliding Window na Nakapirmi ang Laki
 
-Ang chunking - kung paano mo hahatiin ang mga dokumento sa mga bahagi - ay isa sa pinaka-mahalagang desisyon sa anumang RAG system. Para sa mga on-device na scenario, ang **fixed-size sliding window na may overlap** ang inirerekomendang panimulang punto:
+Ang paghiwa-hiwa—kung paano mo hinahati ang mga dokumento sa mas maliliit na bahagi—ay isa sa mga desisyong may pinakamalaking epekto sa anumang RAG system. Para sa mga sitwasyong tumatakbo sa device, **inirerekomenda bilang panimulang hakbang ang sliding window na nakapirmi ang laki at may overlap** :
 
-| Parameter | Inirerekomendang Halaga | Bakit |
-|-----------|-------------------------|-------|
-| **Chunk size** | ~200 tokens | Pinapanatiling compact ang nakuha na konteksto, nag-iiwan ng puwang sa Phi-3.5 Mini na context window para sa system prompt, kasaysayan ng pag-uusap, at output na ginawa |
-| **Overlap** | ~25 tokens (12.5%) | Pinipigilan ang pagkawala ng impormasyon sa boundary ng chunks - mahalaga para sa mga pamamaraan at hakbang-hakbang na tagubilin |
-| **Tokenization** | Paghati sa whitespace | Walang dependencies, hindi kailangan ng tokenizer library. Lahat ng budget sa compute ay para sa LLM |
+| Parameter | Inirerekomendang Halaga | Dahilan |
+|-----------|------------------|-----|
+| **Laki ng tipak** | ~200 token | Pinananatiling maikli ang nakuhang konteksto, kaya may puwang sa window ng konteksto ng Phi-3.5 Mini para sa system prompt, kasaysayan ng pag-uusap, at nabuong output |
+| **Overlap** | ~25 token (12.5%) | Pinipigilan ang pagkawala ng impormasyon sa mga hangganan ng tipak—mahalaga para sa mga pamamaraan at sunod-sunod na tagubilin |
+| **Tokenization** | Paghahati batay sa whitespace | Walang dependency na kailangan at hindi kailangan ng library para sa tokenizer. Nananatili sa LLM ang buong badyet sa pagkukuwenta |
 
-Gumagana ang overlap tulad ng sliding window: bawat bagong chunk ay nagsisimula 25 tokens bago matapos ang naunang chunk, kaya ang mga pangungusap na sumasaklaw sa chunk boundaries ay lumalabas sa parehong chunks.
+Gumagana ang overlap na parang sliding window: nagsisimula ang bawat bagong tipak nang 25 token bago matapos ang nauna, kaya lumilitaw sa parehong tipak ang mga pangungusap na tumatawid sa hangganan.
 
-> **Bakit hindi ibang mga estratehiya?**
-> - **Sentence-based splitting** ay nagreresulta sa hindi pantay-pantay na laki ng chunks; may mga safety procedure na isang mahabang pangungusap kaya hindi ito maghihiwalay nang maganda
-> - **Section-aware splitting** (sa mga pamagat na `##`) ay naglilikha ng malalaking pagkakaiba sa laki ng chunks - may mga masyadong maliit, may mga masyadong malaki para sa window ng modelo
-> - **Semantic chunking** (embedding-based na pagtuklas ng paksa) ang pinakamaganda para sa kalidad ng retrieval, pero nangangailangan ng pangalawang modelo sa memorya kasabay ng Phi-3.5 Mini - delikado sa hardware na may 8-16 GB na shared memory
+> **Bakit hindi gumamit ng ibang estratehiya?**
+> - **Paghahati batay sa pangungusap** ay nagbubunga ng mga tipak na hindi tiyak ang laki; may mga pamamaraang pangkaligtasan na iisang mahabang pangungusap lang at hindi mahahati nang maayos
+> - **Paghahati na may kamalayan sa mga seksyon** (batay sa `##` mga heading) ay lumilikha ng mga tipak na lubhang magkakaiba ang laki—may napakaliit at may napakalaki para sa window ng konteksto ng modelo
+> - **Semantic chunking** (pagtukoy sa paksa batay sa embedding) ay nagbibigay ng pinakamahusay na kalidad ng retrieval, pero nangangailangan ng pangalawang modelong nakalagay sa memorya kasabay ng Phi-3.5 Mini—mapanganib ito sa hardware na may 8–16 GB na pinagsasaluhang memorya
 
-### Pagsulong ng Retrieval: TF-IDF Vector
+### Pag-angat ng Antas ng Retrieval: Mga TF-IDF Vector
 
-Gumagana ang keyword overlap approach sa lab na ito, pero kung gusto mo ng mas mahusay na retrieval nang hindi nagdadagdag ng embedding model, **TF-IDF (Term Frequency-Inverse Document Frequency)** ay mahusay na gitnang opsyon:
+Gumagana ang paraan ng pagkakatugma ng keyword sa lab na ito, pero kung gusto mo ng mas mahusay na retrieval nang hindi nagdaragdag ng embedding model, **TF-IDF (Term Frequency-Inverse Document Frequency)** ay napakahusay na gitnang opsyon:
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,112 +343,112 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-Kinokonvert ng TF-IDF ang bawat chunk sa numerikong vector batay sa kahalagahan ng bawat salita sa loob ng chunk *na kaugnay sa lahat ng chunks*. Sa query time, vine-vectorize din ang tanong ng ganitong paraan at inihahambing gamit ang cosine similarity. Maaari mong ipatupad ito gamit ang SQLite at purong JavaScript/Python - walang vector database, walang embedding API.
+Ginagawang numerikong vector ng TF-IDF ang bawat tipak batay sa kahalagahan ng bawat salita sa loob nito *kumpara sa lahat ng tipak*. Sa oras ng query, ginagawang vector sa parehong paraan ang tanong at inihahambing gamit ang cosine similarity. Maipatutupad mo ito gamit ang SQLite at purong JavaScript/o Python—walang vector database o embedding API.
 
-> **Performance:** Karaniwang nakakamit ng TF-IDF cosine similarity sa fixed-size chunks ang **~1ms retrieval**, kumpara sa ~100-500ms kapag embedding model ang nag-encode ng bawat query. Ang lahat ng 20+ na dokumento ay maaaring i-chunk at i-index sa loob ng isang segundo.
+> **Performance:** Karaniwang nakakamit ng cosine similarity ng TF-IDF sa mga tipak na nakapirmi ang laki ang **~1ms na retrieval**, kumpara sa ~100–500ms kapag nag-e-encode ng bawat query ang isang embedding model. Mahahati at mai-index ang lahat ng mahigit 20 dokumento nang wala pang isang segundo.
 
-### Edge/Compact Mode para sa Limitadong Device
+### Edge/Compact Mode para sa mga Device na may Limitadong Kakayahan
 
-Kapag tumatakbo sa hardware na may mahigpit na limitasyon (matatandang laptop, tablet, mga field device), maaari mong bawasan ang paggamit ng resources sa pamamagitan ng pagtweake ng tatlong setting:
+Kapag tumatakbo sa hardware na lubhang limitado ang kakayahan (mga lumang laptop, tablet, at device na ginagamit sa field), mababawasan mo ang paggamit ng mga resource sa pamamagitan ng pagpapaliit sa tatlong parameter:
 
 | Setting | Standard Mode | Edge/Compact Mode |
-|---------|---------------|-------------------|
-| **System prompt** | ~300 tokens | ~80 tokens |
-| **Max output tokens** | 1024 | 512 |
-| **Retrieved chunks (top-k)** | 5 | 3 |
+|---------|--------------|-------------------|
+| **System prompt** | ~300 token | ~80 token |
+| **Pinakamaraming output token** | 1024 | 512 |
+| **Mga nakuhang tipak (top-k)** | 5 | 3 |
 
-Ang mas kakaunti retrieved chunks ay nangangahulugan ng mas kaunting konteksto para iproseso ng modelo, na nagpapababa ng latency at memory pressure. Ang mas maikling system prompt ay naglalaan ng mas maraming bahagi ng context window para sa aktwal na sagot. Sulit ang palitan na ito sa mga aparato kung saan mahalaga ang bawat token ng context window.
+Kapag mas kaunti ang nakuhang tipak, mas kaunti ang kontekstong kailangang iproseso ng modelo, kaya nababawasan ang latency at bigat sa memorya. Kapag mas maikli ang system prompt, mas malaking bahagi ng window ng konteksto ang naiiwan para sa mismong sagot. Sulit ang kapalit na ito sa mga device kung saan mahalaga ang bawat token ng window ng konteksto.
 
-### Isang Modelo Lang sa Memorya
+### Iisang Modelo sa Memorya
 
-Isa sa pinakamahalagang prinsipyo para sa on-device RAG: **panatilihin lang ang isang modelo na naka-load**. Kung gumagamit ka ng embedding model para sa retrieval *at* language model para sa pagbuo, hinahati mo ang limitadong NPU/RAM resources sa dalawang modelo. Iniiwasan ito ng magaan na retrieval (keyword overlap, TF-IDF):
+Isa sa pinakamahahalagang prinsipyo para sa RAG na tumatakbo sa device: **isa lang ang panatilihing naka-load na modelo**. Kung gagamit ka ng embedding model para sa retrieval *at* language model para sa pagbuo ng sagot, paghahati-hatian ng dalawang modelo ang limitadong resource ng NPU/at RAM. Iniiwasan ito nang tuluyan ng magaang retrieval (gamit ang pagkakatugma ng keyword o TF-IDF) :
 
-- Walang embedding model na nakikipagkumpetensiya sa LLM para sa memorya
-- Mas mabilis ang cold start - isang modelo lang ang iloload
-- Predictable ang paggamit ng memorya - lahat ng magagamit na resources ay para sa LLM
-- Gumagana sa mga makina na may 8 GB RAM lang
+- Walang embedding model na nakikipag-agawan sa LLM para sa memorya
+- Mas mabilis na cold start—iisa lang ang kailangang i-load na modelo
+- Nahuhulaang paggamit ng memorya—nakukuha ng LLM ang lahat ng magagamit na resource
+- Gumagana sa mga makinang may 8 GB RAM lamang
 
 ### SQLite bilang Lokal na Vector Store
 
-Para sa maliit hanggang katamtamang koleksyon ng dokumento (daang hanggang ilang libong chunks), **mabilis ang SQLite** para sa brute-force cosine similarity search at walang dagdag na infrastructure:
+Para sa maliliit hanggang katamtamang koleksiyon ng dokumento (mula ilang daan hanggang ilang libong tipak), **sapat na ang bilis ng SQLite** para sa brute-force na paghahanap gamit ang cosine similarity at wala itong idinadagdag na imprastraktura:
 
-- Isang `.db` file lang sa disk - walang server process, walang configuration
-- Kasama na sa bawat pangunahing wika na runtime (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
-- Nag-iimbak ng mga document chunk kasama ang kanilang TF-IDF vectors sa isang table
-- Hindi kailangan ng Pinecone, Qdrant, Chroma, o FAISS sa ganitong scale
+- Iisang `.db` file sa disk—walang server process o kailangang i-configure
+- Kasama ito sa lahat ng pangunahing language runtime (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
+- Nag-iimbak ng mga tipak ng dokumento at ng mga TF-IDF vector ng mga ito sa iisang talahanayan
+- Hindi kailangan ang Pinecone, Qdrant, Chroma, o FAISS para sa ganitong laki
 
 ### Buod ng Performance
 
-Pinagsasama ang mga desisyong disenyo para maghatid ng tumutugon na RAG sa hardware ng consumer:
+Pinagsasama-sama ng mga pagpiling ito sa disenyo ang mabilis at tumutugong RAG sa pangkaraniwang hardware:
 
-| Sukatan | Performance On-Device |
-|---------|----------------------|
-| **Retrieval latency** | ~1ms (TF-IDF) hanggang ~5ms (keyword overlap) |
-| **Bilis ng ingestion** | 20 dokumento na na-chunk at na-index sa <1 segundo |
-| **Bilang ng modelo sa memorya** | 1 (LLM lang - walang embedding model) |
-| **Storage overhead** | <1 MB para sa chunks + vectors sa SQLite |
-| **Cold start** | Isang modelo lang ang iloload, walang embedding runtime startup |
-| **Minimum hardware** | 8 GB RAM, CPU lang (walang GPU na kailangan) |
+| Sukatan | Performance sa Device |
+|--------|----------------------|
+| **Latency ng retrieval** | ~1ms (TF-IDF) hanggang ~5ms (pagkakatugma ng keyword) |
+| **Bilis ng pag-ingest** | Nahati at nai-index ang 20 dokumento sa loob ng < 1 segundo |
+| **Mga modelong nasa memorya** | 1 (LLM lamang—walang embedding model) |
+| **Dagdag na storage** | < 1 MB para sa mga tipak at vector sa SQLite |
+| **Cold start** | Pag-load ng iisang modelo, walang pagsisimula ng embedding runtime |
+| **Pinakamababang kailangan sa hardware** | 8 GB RAM, CPU lamang (hindi kailangan ng GPU) |
 
-> **Kailan mag-upgrade:** Kapag lumaki ang koleksyon sa daan-daang mahahabang dokumento, halo-halong uri ng nilalaman (tables, code, prosa), o kailangan ng mas semantic na pag-unawa ng mga query, isaalang-alang ang pagdagdag ng embedding model at paglipat sa vector similarity search. Para sa karamihan ng mga on-device na gamit na may nakatuon na set ng dokumento, naghahatid ang TF-IDF + SQLite ng mahusay na resulta na may minimal na paggamit ng resources.
+> **Kailan dapat mag-upgrade:** Kung lalawak ang sistema mo sa daan-daang mahahabang dokumento, halo-halong uri ng nilalaman (mga talahanayan, code, at prosa), o kailangan mo ng semantikong pag-unawa sa mga query, isaalang-alang ang pagdaragdag ng embedding model at paglipat sa vector similarity search. Para sa karamihan ng paggamit sa device na may nakatuong hanay ng mga dokumento, napakahusay ng resulta ng TF-IDF + SQLite habang kaunti lamang ang ginagamit na resource.
 
 ---
 
-## Mga Pangunahing Konsepto
+## Mahahalagang Konsepto
 
 | Konsepto | Paglalarawan |
-|----------|--------------|
-| **Retrieval** | Paghahanap ng kaugnay na dokumento mula sa knowledge base batay sa query ng user |
-| **Augmentation** | Pagsingit ng mga nakuha na dokumento sa prompt bilang konteksto |
-| **Generation** | Gumagawa ang LLM ng sagot na nakabatay sa ibinigay na konteksto |
-| **Chunking** | Paghahati ng malalaking dokumento sa mas maliit at nakatuon na bahagi |
-| **Grounding** | Paghihigpit sa modelo na gamitin lamang ang ibinigay na konteksto (binabawasan ang hallucination) |
-| **Top-k** | Ang bilang ng pinaka-kaugnay na chunks na kukunin |
+|---------|-------------|
+| **Retrieval** | Paghahanap ng mga nauugnay na dokumento sa knowledge base batay sa query ng user |
+| **Augmentation** | Pagsasama ng mga nakuhang dokumento sa prompt bilang konteksto |
+| **Generation** | Bumubuo ang LLM ng sagot na nakabatay sa ibinigay na konteksto |
+| **Chunking** | Paghahati ng malalaking dokumento sa mas maliliit at nakatuong bahagi |
+| **Grounding** | Paglilimita sa modelo upang gamitin lamang ang ibinigay na konteksto (nagpapababa sa pag-iimbento ng impormasyon) |
+| **Top-k** | Ang bilang ng pinakanauugnay na tipak na kukunin |
 
 ---
 
-## RAG sa Produksyon kumpara sa Lab na Ito
+## RAG sa Production kumpara sa Lab na Ito
 
-| Aspekto | Lab na Ito | On-Device na na-optimize | Produksyon sa Cloud |
-|---------|------------|--------------------------|---------------------|
-| **Knowledge base** | In-memory list | Mga file sa disk, SQLite | Database, search index |
-| **Retrieval** | Keyword overlap | TF-IDF + cosine similarity | Vector embeddings + similarity search |
-| **Embeddings** | Wala | Wala - TF-IDF vectors | Embedding model (lokal o cloud) |
-| **Vector store** | Wala | SQLite (isang `.db` file) | FAISS, Chroma, Azure AI Search, atbp. |
-| **Chunking** | Manual | Fixed-size sliding window (~200 tokens, 25-token overlap) | Semantic o recursive chunking |
-| **Models sa memorya** | 1 (LLM) | 1 (LLM) | 2+ (embedding + LLM) |
-| **Retrieval latency** | ~5ms | ~1ms | ~100-500ms |
-| **Scale** | 5 documents | Hundreds of documents | Millions of documents |
+| Aspeto | Lab na Ito | Na-optimize para sa Device | Cloud Production |
+|--------|----------|--------------------|-----------------|
+| **Knowledge base** | Listahang nasa memorya | Mga file sa disk, SQLite | Database, search index |
+| **Retrieval** | Pagkakatugma ng keyword | TF-IDF + cosine similarity | Mga vector embedding + similarity search |
+| **Mga embedding** | Hindi kailangan | Wala—mga TF-IDF vector | Embedding model (lokal o cloud) |
+| **Vector store** | Hindi kailangan | SQLite (iisang `.db` file) | FAISS, Chroma, Azure AI Search, atbp. |
+| **Chunking** | Manuwal | Sliding window na nakapirmi ang laki (~200 token, 25-token na overlap) | Semantic o recursive na chunking |
+| **Mga modelong nasa memorya** | 1 (LLM) | 1 (LLM) | 2+ (embedding + LLM) |
+| **Latency ng retrieval** | ~5ms | ~1ms | ~100-500ms |
+| **Saklaw** | 5 dokumento | Daan-daang dokumento | Milyun-milyong dokumento |
 
-Ang mga pattern na natutunan mo dito (retrieve, augment, generate) ay pareho sa anumang sukat. Ang paraan ng retrieval ay bumubuti, ngunit ang pangkalahatang arkitektura ay nananatiling pareho. Ipinapakita ng gitnang kolum kung ano ang nakakamit on-device gamit ang magagaan na mga teknika, na madalas na tamang-tama para sa lokal na mga aplikasyon kung saan pinapalitan mo ang cloud-scale para sa privacy, kakayahang offline, at zero latency sa mga external na serbisyo.
+Ang mga pattern na matututuhan mo rito (kunin, dagdagan, buuin) ay pareho sa anumang lawak. Mas napapahusay ang paraan ng retrieval, pero nananatiling pareho ang kabuuang arkitektura. Ipinapakita ng gitnang column kung ano ang makakamit sa mismong device gamit ang magagaan na teknik—madalas, ito ang pinakamainam para sa mga lokal na application kung saan ipinagpapalit mo ang lawak ng cloud para sa privacy, kakayahang gumana offline, at walang latency mula sa mga panlabas na serbisyo.
 
 ---
 
-## Key Takeaways
+## Mahahalagang Punto
 
-| Concept | What You Learned |
+| Konsepto | Mga Natutuhan Mo |
 |---------|------------------|
-| RAG pattern | Retrieve + Augment + Generate: bigyan ang modelo ng tamang konteksto at makasasagot ito sa mga tanong tungkol sa iyong data |
-| On-device | Lahat ay tumatakbo lokal na walang cloud APIs o mga subscription sa vector database |
-| Grounding instructions | Kritikal ang mga system prompt constraints para maiwasan ang hallucination |
-| Keyword overlap | Isang simpleng pero epektibong panimulang punto para sa retrieval |
-| TF-IDF + SQLite | Isang magaan na upgrade path na nagpapanatili ng retrieval sa ilalim ng 1ms nang walang embedding model |
-| One model in memory | Iwasang mag-load ng embedding model kasama ang LLM sa limitadong hardware |
-| Chunk size | Mga humigit-kumulang 200 token na may overlap ang nagbabalanse ng retrieval precision at context window efficiency |
-| Edge/compact mode | Gumamit ng mas kaunting chunks at mas maiikling prompts para sa mga sobrang limitadong device |
-| Universal pattern | Ang parehong RAG na arkitektura ay gumagana para sa anumang pinanggagalingan ng data: mga dokumento, databases, APIs, o wikis |
+| Pattern ng RAG | Kunin + Dagdagan + Bumuo: ibigay sa modelo ang tamang konteksto para masagot nito ang mga tanong tungkol sa iyong data |
+| Sa mismong device | Lokal na tumatakbo ang lahat, nang walang mga cloud API o subscription sa vector database |
+| Mga tagubilin para sa paglalapat ng konteksto | Napakahalaga ng mga limitasyon sa system prompt para maiwasan ang mga halusinasyon |
+| Pagkakatugma ng mga keyword | Isang simple pero epektibong panimula sa retrieval |
+| TF-IDF + SQLite | Isang magaan na opsyon sa pag-upgrade na nagpapanatili sa latency ng retrieval na mas mababa sa 1ms nang walang embedding model |
+| Isang modelong nasa memorya | Iwasang mag-load ng embedding model kasabay ng LLM sa hardware na may limitadong kakayahan |
+| Laki ng chunk | Binabalanse ng humigit-kumulang 200 token na may overlap ang katumpakan ng retrieval at kahusayan ng context window |
+| Edge/compact mode | Gumamit ng mas kaunting chunk at mas maiikling prompt para sa mga device na may mahigpit na limitasyon |
+| Pangkalahatang pattern | Gumagana ang parehong arkitektura ng RAG sa anumang pinagmumulan ng data: mga dokumento, database, API, o wiki |
 
-> **Nais mo bang makita ang isang buong on-device RAG application?** Tingnan ang [Gas Field Local RAG](https://github.com/leestott/local-rag), isang production-style offline RAG agent na ginawa gamit ang Foundry Local at Phi-3.5 Mini na nagpapakita ng mga pattern ng optimisasyon gamit ang totoong set ng dokumento.
+> **Gusto mo bang makakita ng kumpletong RAG application na tumatakbo sa mismong device?** Tingnan ang [Gas Field Local RAG](https://github.com/leestott/local-rag), isang offline na RAG agent na pang-produksiyon, binuo gamit ang Foundry Local at Phi-3.5 Mini, na nagpapakita ng mga pattern na ito ng pag-optimize gamit ang isang dokumentong mula sa totoong mundo.
 
 ---
 
-## Next Steps
+## Mga Susunod na Hakbang
 
-Magpatuloy sa [Part 5: Building AI Agents](part5-single-agents.md) upang matutunan kung paano bumuo ng mga intelligent agents na may personas, mga tagubilin, at mga multi-turn na pag-uusap gamit ang Microsoft Agent Framework.
+Magpatuloy sa [Bahagi 5: Pagbuo ng mga AI Agent](part5-single-agents.md) upang matutuhan kung paano bumuo ng mga matatalinong agent na may mga persona, tagubilin, at maraming-palitang pag-uusap gamit ang Microsoft Agent Framework.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Pagtatanggol**:  
-Ang dokumentong ito ay isinalin gamit ang AI translation service na [Co-op Translator](https://github.com/Azure/co-op-translator). Bagamat nagsusumikap kaming maging tumpak, pakatandaan na ang mga awtomatikong salin ay maaaring maglaman ng mga error o di-katumpakan. Ang orihinal na dokumento sa kanyang sariling wika ang dapat ituring na pinagmumulan ng katotohanan. Para sa mahahalagang impormasyon, inirerekomenda ang propesyonal na pagsasalin ng tao. Hindi kami mananagot sa anumang hindi pagkakaunawaan o maling interpretasyon na nagmumula sa paggamit ng salin na ito.
+**Pagtatanggi**:
+Ang dokumentong ito ay isinalin gamit ang serbisyo ng AI translation na [Co-op Translator](https://github.com/Azure/co-op-translator). Bagama't nagsusumikap kami para sa katumpakan, pakatandaan na ang awtomatikong pagsasalin ay maaaring maglaman ng mga pagkakamali o hindi pagkakatugma. Ang orihinal na dokumento sa orihinal nitong wika ang dapat ituring na pangunahing sanggunian. Para sa mahahalagang impormasyon, inirerekomenda ang propesyonal na pagsasalin ng tao. Hindi kami mananagot sa anumang maling pagkakaintindi o maling interpretasyon na nagmula sa paggamit ng pagsasaling ito.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

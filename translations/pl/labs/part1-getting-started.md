@@ -1,26 +1,26 @@
-# Część 1: Pierwsze kroki z Foundry Local
+# Część 1: Wprowadzenie do Foundry Local
 
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
 ## Czym jest Foundry Local?
 
-[Foundry Local](https://foundrylocal.ai) pozwala uruchamiać otwarte modele językowe AI **bezpośrednio na twoim komputerze** – nie jest potrzebny internet, brak kosztów chmury i pełna prywatność danych. Oferuje:
+[Foundry Local](https://foundrylocal.ai) pozwala uruchamiać modele AI **bezpośrednio na komputerze**, bez subskrypcji platformy Azure. Połączenie z internetem jest potrzebne do początkowego pobrania modeli i dostawców środowiska wykonawczego; po skonfigurowaniu wnioskowanie odbywa się lokalnie. Usługa:
 
-- **Pobieranie i uruchamianie modeli lokalnie** z automatyczną optymalizacją pod sprzęt (GPU, CPU lub NPU)
-- **Zapewnianie OpenAI-kompatybilnego API**, aby korzystać ze znanych SDK i narzędzi
-- **Nie wymaga subskrypcji Azure** ani rejestracji – wystarczy zainstalować i zacząć tworzyć
+- **Pobiera i uruchamia modele lokalnie** z automatyczną optymalizacją pod kątem sprzętu (GPU, CPU lub NPU)
+- **Udostępnia interfejs API zgodny z OpenAI** dzięki czemu możesz korzystać ze znanych zestawów SDK i narzędzi
+- **Nie wymaga subskrypcji platformy Azure** ani rejestracji — wystarczy zainstalować i zacząć tworzyć
 
-Pomyśl o tym jak o własnym, prywatnym AI, które działa całkowicie na twoim urządzeniu.
+Możesz wyobrazić sobie tę usługę jako własną prywatną AI, działającą w całości na Twoim komputerze.
 
-## Cele nauki
+## Cele edukacyjne
 
-Pod koniec tego laboratorium będziesz potrafił:
+Po ukończeniu tego laboratorium będziesz umieć:
 
-- Zainstalować Foundry Local CLI na swoim systemie operacyjnym
+- Zainstalować interfejs CLI Foundry Local w swoim systemie operacyjnym
 - Zrozumieć, czym są aliasy modeli i jak działają
-- Pobrać i uruchomić swój pierwszy lokalny model AI
-- Wysłać wiadomość do lokalnego modelu z poziomu linii poleceń
-- Zrozumieć różnicę między lokalnymi a chmurowymi modelami AI
+- Pobrać i uruchomić pierwszy lokalny model AI
+- Wysłać wiadomość czatu do lokalnego modelu z wiersza poleceń
+- Zrozumieć różnicę między lokalnymi modelami AI a modelami hostowanymi w chmurze
 
 ---
 
@@ -30,123 +30,118 @@ Pod koniec tego laboratorium będziesz potrafił:
 
 | Wymaganie | Minimum | Zalecane |
 |-------------|---------|-------------|
-| **RAM** | 8 GB | 16 GB |
-| **Miejsce na dysku** | 5 GB (dla modeli) | 10 GB |
-| **CPU** | 4 rdzenie | 8+ rdzeni |
-| **GPU** | Opcjonalne | NVIDIA z CUDA 11.8+ |
-| **System operacyjny** | Windows 10/11 (x64/ARM), Windows Server 2025, macOS 13+ | - |
+| **Pamięć RAM** | Zależy od modelu | Co najmniej 8 GB na potrzeby przykładów z warsztatów |
+| **Miejsce na dysku** | Zależy od modelu i dostawcy środowiska wykonawczego | 10 GB wolnego miejsca na pliki pobierane podczas warsztatów |
+| **CPU / GPU / NPU** | Obsługiwane urządzenie i dostawca środowiska wykonawczego | Zapoznaj się z [wskazówkami dotyczącymi sprzętu](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli#execution-providers) dla Twojego urządzenia |
+| **System operacyjny** | Windows, macOS na komputerach z układami Apple silicon lub obsługiwany system Linux | Zobacz [informacje o platformach](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported) |
 
-> **Uwaga:** Foundry Local automatycznie wybiera najlepszy wariant modelu dla twojego sprzętu. Jeśli masz GPU NVIDIA, używa przyspieszenia CUDA. Jeśli masz Qualcomm NPU, używa go. W przeciwnym razie korzysta z zoptymalizowanego wariantu CPU.
+> **Uwaga:** Alias wybiera wariant dostępny dla Twojego sprzętu. Dostępność dostawców CPU, GPU i NPU zależy od urządzenia, sterowników i modelu.
 
-### Instalacja Foundry Local CLI
+### Instalowanie interfejsu CLI Foundry Local
 
-**Windows** (PowerShell):  
+**Windows** (PowerShell):
 ```powershell
 winget install Microsoft.FoundryLocal
 ```
-  
-**macOS** (Homebrew):  
+
+**macOS** (Homebrew):
 ```bash
 brew tap microsoft/foundrylocal
 brew install foundrylocal
 ```
-  
-> **Uwaga:** Foundry Local obecnie obsługuje tylko Windows i macOS. Linux nie jest obecnie wspierany.
 
-Sprawdź instalację:  
+**Linux:** Zobacz [wydania Foundry Local](https://github.com/microsoft/Foundry-Local/releases) aby sprawdzić dostępne pakiety dla systemu Linux i wymagania dotyczące platformy.
+
+Sprawdź, czy instalacja się powiodła:
 ```bash
 foundry --version
 ```
-  
+
 ---
 
 ## Ćwiczenia laboratoryjne
 
-### Ćwiczenie 1: Poznaj dostępne modele
+### Ćwiczenie 1: przegląd dostępnych modeli
 
-Foundry Local zawiera katalog wstępnie zoptymalizowanych modeli open-source. Wyświetl ich listę:
+Foundry Local zawiera katalog wstępnie zoptymalizowanych modeli open source. Wyświetl ich listę:
 
 ```bash
 foundry model list
 ```
-  
-Zobaczysz modele takie jak:  
-- `phi-3.5-mini` – model Microsoft o 3.8 mld parametrów (szybki, dobra jakość)  
-- `phi-4-mini` – nowszy, bardziej zdolny model Phi  
-- `phi-4-mini-reasoning` – model Phi z rozumowaniem łańcuchowym (`<think>` tagi)  
-- `phi-4` – największy model Phi Microsoftu (10.4 GB)  
-- `qwen2.5-0.5b` – bardzo mały i szybki (dobry dla urządzeń o niskich zasobach)  
-- `qwen2.5-7b` – silny model ogólnego przeznaczenia z obsługą wywołań narzędzi  
-- `qwen2.5-coder-7b` – zoptymalizowany do generowania kodu  
-- `deepseek-r1-7b` – mocny model rozumowania  
-- `gpt-oss-20b` – duży model open-source (licencja MIT, 12.5 GB)  
-- `whisper-base` – transkrypcja mowy na tekst (383 MB)  
-- `whisper-large-v3-turbo` – transkrypcja o wysokiej dokładności (9 GB)  
 
-> **Co to jest alias modelu?** Aliasy takie jak `phi-3.5-mini` to skróty. Korzystając z aliasu, Foundry Local automatycznie pobiera najlepszy wariant dopasowany do twojego sprzętu (CUDA dla GPU NVIDIA, w przeciwnym razie zoptymalizowany CPU). Nigdy nie musisz martwić się wyborem odpowiedniego wariantu.
+Katalog zawiera modele czatu, takie jak `phi-3.5-mini`, `phi-4-mini`, `qwen2.5-0.5b` i `qwen3-0.6b`, oraz modele mowy, takie jak `whisper-base` i `whisper-large-v3-turbo`. Dostępność, rozmiar pobieranych plików i obsługiwane funkcje różnią się w zależności od wariantu modelu. Użyj `foundry model info <alias>` i `foundry model list --variants` , aby wyświetlić aktualny katalog.
 
-### Ćwiczenie 2: Uruchom swój pierwszy model
+> **Czym jest alias modelu?** Alias, taki jak `phi-3.5-mini` to krótka nazwa modelu. Foundry Local wybiera wariant dostępny dla Twojego sprzętu; jeśli potrzebujesz konkretnego urządzenia, podaj identyfikator wariantu.
 
-Pobierz i zacznij rozmawiać z modelem interaktywnie:
+### Ćwiczenie 2: uruchomienie pierwszego modelu
+
+Pobierz model i rozpocznij interaktywną rozmowę:
 
 ```bash
-foundry model run phi-3.5-mini
+foundry run phi-3.5-mini
 ```
-  
-Za pierwszym razem Foundry Local:  
-1. Wykryje twój sprzęt  
-2. Pobierze optymalny wariant modelu (to może potrwać kilka minut)  
-3. Załaduje model do pamięci  
-4. Uruchomi interaktywną sesję czatu  
 
-Spróbuj zadać kilka pytań:  
+Przy pierwszym uruchomieniu Foundry Local:
+1. Wykryje Twój sprzęt
+2. Pobierze optymalny wariant modelu (może to potrwać kilka minut)
+3. Załaduje model do pamięci
+4. Uruchomi interaktywną sesję czatu
+
+Spróbuj zadać mu kilka pytań:
 ```
 You: What is the golden ratio?
 You: Can you explain it as if I were 10 years old?
 You: Write a haiku about mathematics
 ```
-  
-Wpisz `exit` lub naciśnij `Ctrl+C`, aby zakończyć.
 
-### Ćwiczenie 3: Wcześniejsze pobranie modelu
+Wpisz `exit` lub naciśnij `Ctrl+C` aby zakończyć.
 
-Jeśli chcesz pobrać model bez rozpoczęcia czatu:
+### Ćwiczenie 3: wstępne pobranie modelu
+
+Jeśli chcesz pobrać model bez rozpoczynania czatu:
 
 ```bash
 foundry model download phi-3.5-mini
 ```
-  
-Sprawdź, które modele są już pobrane na twoim komputerze:
+
+Sprawdź, które modele zostały już pobrane na Twój komputer:
 
 ```bash
 foundry cache list
 ```
-  
-### Ćwiczenie 4: Zrozumienie architektury
 
-Foundry Local działa jako **lokalna usługa HTTP**, która udostępnia OpenAI-kompatybilne REST API. Oznacza to:
+### Ćwiczenie 4: poznaj architekturę
 
-1. Usługa startuje na **dynamicznym porcie** (innym przy każdym uruchomieniu)  
-2. Używasz SDK, aby odkryć właściwy adres URL punktu końcowego  
-3. Możesz używać **dowolnej** biblioteki klienckiej kompatybilnej z OpenAI, aby się z nią łączyć  
+SDK może wykonywać wnioskowanie w Twojej aplikacji lub udostępniać opcjonalną **lokalną usługę HTTP** z interfejsem REST API zgodnym z OpenAI. W przykładach z tego warsztatu, które korzystają z usługi:
+
+1. Uruchom usługę lokalną, jeśli klient wymaga dostępu przez HTTP.
+2. Wykryj jej punkt końcowy zamiast zakładać konkretny port. Użyj `foundry server status` w przypadku usługi CLI albo informacji o punkcie końcowym dostępnych w SDK dla usługi zarządzanej przez SDK.
+3. Użyj zgodnej biblioteki klienta, aby wysyłać żądania do tego punktu końcowego.
 
 ![Architektura Foundry Local](../../../translated_images/pl/part1-architecture.f6887b84d23f9e1d.webp)
 
-> **Ważne:** Foundry Local przydziela **dynamiczny port** za każdym razem, gdy się uruchamia. Nigdy nie twardo koduj numeru portu jak `localhost:5272`. Zawsze korzystaj z SDK do poznania aktualnego adresu URL (np. `manager.endpoint` w Pythonie lub `manager.urls[0]` w JavaScript).
+> **Ważne:** Usługa lokalna może korzystać z dynamicznego portu lub portu skonfigurowanego. Przed wysłaniem żądań sprawdź jej aktualny punkt końcowy; nie zakładaj, że przykładowy port będzie taki sam na Twoim komputerze.
 
 ---
 
-## Kluczowe wnioski
+## Najważniejsze informacje
 
-| Pojęcie | Czego się nauczyłeś |
-|---------|---------------------|
-| AI na urządzeniu | Foundry Local uruchamia modele całkowicie na twoim urządzeniu bez chmury, kluczy API i kosztów |
-| Aliasy modeli | Aliasy jak `phi-3.5-mini` automatycznie wybierają najlepszy wariant dla twojego sprzętu |
-| Dynamiczne porty | Usługa działa na dynamicznym porcie; zawsze używaj SDK do odkrycia punktu końcowego |
-| CLI i SDK | Możesz komunikować się z modelami przez CLI (`foundry model run`) lub programowo przez SDK |
+| Pojęcie | Czego się dowiedziałeś |
+|---------|------------------|
+| AI na urządzeniu | Wnioskowanie odbywa się na Twoim urządzeniu; początkowe pobranie modeli i dostawców wymaga dostępu do internetu |
+| Aliasy modeli | Aliasy takie jak `phi-3.5-mini` automatycznie wybierają najlepszy wariant dla Twojego sprzętu |
+| Porty usług | Sprawdź punkt końcowy usługi, zamiast zakładać konkretny port |
+| CLI i SDK | Skorzystaj z interfejsu CLI (`foundry run`) lub SDK; usługa HTTP SDK jest opcjonalna |
 
 ---
 
 ## Następne kroki
 
-Kontynuuj do [Część 2: Szczegółowa analiza Foundry Local SDK](part2-foundry-local-sdk.md), aby poznać API SDK do zarządzania modelami, usługami i pamięcią podręczną programowo.
+Przejdź do [Część 2: szczegółowe omówienie SDK Foundry Local](part2-foundry-local-sdk.md) aby opanować interfejs API SDK do programowego zarządzania modelami, usługami i buforowaniem.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Zastrzeżenie**:
+Niniejszy dokument został przetłumaczony za pomocą usługi tłumaczenia AI [Co-op Translator](https://github.com/Azure/co-op-translator). Choć dążymy do dokładności, prosimy pamiętać, że automatyczne tłumaczenia mogą zawierać błędy lub niedokładności. Oryginalny dokument w jego języku źródłowym należy uznawać za autorytatywne źródło. W przypadku informacji krytycznych zalecane jest skorzystanie z profesjonalnego tłumaczenia wykonanego przez człowieka. Nie ponosimy odpowiedzialności za jakiekolwiek nieporozumienia lub błędne interpretacje wynikające z użycia tego tłumaczenia.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

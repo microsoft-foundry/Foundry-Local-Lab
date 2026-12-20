@@ -1,111 +1,103 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Del 11: Tool Calling med Lokale Modeller
+# Del 11: Værktøjskald med lokale modeller
 
-> **Mål:** Gør din lokale model i stand til at kalde eksterne funktioner (værktøjer), så den kan hente realtidsdata, udføre beregninger eller interagere med API’er — alt sammen kørende privat på din enhed.
+> **Mål:** Gør det muligt for din lokale model at kalde eksterne funktioner (værktøjer) så den kan hente data i realtid, udføre beregninger eller interagere med API'er — alt sammen privat på din enhed.
 
-## Hvad er Tool Calling?
+## Hvad er værktøjskald?
 
-Tool calling (også kendt som **function calling**) giver et sprogmodel mulighed for at anmode om udførelse af funktioner, som du definerer. I stedet for at gætte et svar, genkender modellen, hvornår et værktøj ville hjælpe, og returnerer en struktureret anmodning til at få din kode til at udføre funktionen. Din applikation kører funktionen, sender resultatet tilbage, og modellen inkorporerer denne information i sit endelige svar.
+Værktøjskald (også kendt som **funktionskald**) lader en sprogmodel anmode om udførelse af funktioner, du definerer. I stedet for at gætte på et svar genkender modellen, hvornår et værktøj kan være nyttigt, og returnerer en struktureret anmodning, som din kode kan udføre. Din applikation kører funktionen, sender resultatet tilbage, og modellen indarbejder oplysningerne i sit endelige svar.
 
-![Tool-calling flow](../../../images/tool-calling-flow.svg)
+![Værktøjskaldsforløb](../../../images/tool-calling-flow.svg)
 
-Dette mønster er essentielt for at bygge agenter, der kan:
+Dette mønster er afgørende for at bygge agenter, der kan:
 
-- **Slå live-data op** (vejr, aktiekurser, databaseforespørgsler)
-- **Udføre præcise beregninger** (matematik, enhedskonverteringer)
-- **Foretage handlinger** (sende e-mails, oprette tickets, opdatere optegnelser)
-- **Få adgang til private systemer** (interne API’er, filsystemer)
+- **Slå aktuelle data op** (vejr, aktiekurser, databaseforespørgsler)
+- **Udføre præcise beregninger** (matematik, enhedsomregninger)
+- **Udføre handlinger** (sende e-mails, oprette sager, opdatere poster)
+- **Få adgang til private systemer** (interne API'er, filsystemer)
 
 ---
 
-## Sådan virker Tool Calling
+## Sådan fungerer værktøjskald
 
-Tool-calling flowet har fire trin:
+Værktøjskaldsforløbet har fire trin:
 
 | Trin | Hvad sker der |
-|-------|---------------|
-| **1. Definér værktøjer** | Du beskriver tilgængelige funktioner med JSON Schema — navn, beskrivelse og parametre |
-| **2. Modellen beslutter** | Modellen modtager din besked plus værktøjsdefinitionerne. Hvis et værktøj ville hjælpe, returnerer den et `tool_calls` svar i stedet for tekst |
-| **3. Udfør lokalt** | Din kode fortolker tool call, kører funktionen og indsamler resultatet |
-| **4. Endeligt svar** | Du sender tool-resultatet tilbage til modellen, som producerer sit endelige svar |
+|-------|-------------|
+| **1. Definer værktøjer** | Du beskriver tilgængelige funktioner ved hjælp af JSON Schema — navn, beskrivelse og parametre |
+| **2. Modellen beslutter** | Modellen modtager din meddelelse plus værktøjsdefinitionerne. Hvis et værktøj kan være nyttigt, returnerer den et `tool_calls` svar i stedet for et tekstsvar |
+| **3. Udfør lokalt** | Din kode fortolker værktøjskaldet, kører funktionen og indsamler resultatet |
+| **4. Endeligt svar** | Du sender værktøjsresultatet tilbage til modellen, som genererer sit endelige svar |
 
-> **Vigtig pointe:** Modellen udfører aldrig kode. Den *anmoder kun* om, at et værktøj kaldes. Din applikation bestemmer, om anmodningen skal efterkommes — det holder dig fuldt ud i kontrol.
+> **Vigtigt:** Modellen udfører aldrig kode. Den *anmoder* kun om at få kaldt et værktøj. Din applikation beslutter, om anmodningen skal efterkommes — så du bevarer den fulde kontrol.
 
 ---
 
-## Hvilke Modeller Understøtter Tool Calling?
+## Hvilke modeller understøtter værktøjskald?
 
-Ikke alle modeller understøtter tool calling. I den nuværende Foundry Local-katalog har følgende modeller tool-calling kapabilitet:
+Ikke alle modeller understøtter værktøjskald. Kataloget indeholder modeller som `qwen2.5-0.5b`, `qwen3-0.6b` og `phi-4-mini` der angiver, at de understøtter denne funktion. Tilgængelighed, funktioner og downloadstørrelser kan variere mellem varianter og ændres, når kataloget opdateres.
 
-| Model | Størrelse | Tool Calling |
-|-------|-----------|:------------:|
-| qwen2.5-0.5b | 822 MB | ✅ |
-| qwen2.5-1.5b | 1.8 GB | ✅ |
-| qwen2.5-7b | 6.3 GB | ✅ |
-| qwen2.5-14b | 11.3 GB | ✅ |
-| qwen2.5-coder-0.5b | 822 MB | ✅ |
-| qwen2.5-coder-1.5b | 1.8 GB | ✅ |
-| qwen2.5-coder-7b | 6.3 GB | ✅ |
-| qwen2.5-coder-14b | 11.3 GB | ✅ |
-| phi-4-mini | 4.6 GB | ✅ |
-| phi-3.5-mini | 2.6 GB | ❌ |
-| phi-4 | 10.4 GB | ❌ |
+Kontrollér den model, du planlægger at bruge:
 
-> **Tip:** Til denne lab bruger vi **qwen2.5-0.5b** — den er lille (822 MB download), hurtig og har pålidelig support til tool-calling.
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+Se efter `supportsToolCalling` og undersøg den valgte variant, før du kører et eksempel. Dette laboratorie bruger `qwen2.5-0.5b`; en understøttet model kan stadig generere et uventet værktøjskald eller vælge ikke at kalde et værktøj.
 
 ---
 
 ## Læringsmål
 
-Når du er færdig med denne lab, vil du kunne:
+Når du er færdig med dette laboratorie, kan du:
 
-- Forklare tool-calling mønsteret og hvorfor det er vigtigt for AI-agenter
-- Definere toolschemas ved hjælp af OpenAI function-calling formatet
-- Håndtere multi-turn tool-calling samtaleflow
-- Udføre tool calls lokalt og returnere resultater til modellen
-- Vælge den rigtige model til tool-calling scenarier
+- Forklare mønstret for værktøjskald, og hvorfor det er vigtigt for AI-agenter
+- Definere værktøjsskemaer ved hjælp af OpenAI-formatet til funktionskald
+- Håndtere samtaleforløbet med værktøjskald over flere ture
+- Udføre værktøjskald lokalt og returnere resultater til modellen
+- Vælge den rigtige model til scenarier med værktøjskald
 
 ---
 
 ## Forudsætninger
 
 | Krav | Detaljer |
-|-------|----------|
+|-------------|---------|
 | **Foundry Local CLI** | Installeret og på din `PATH` ([Del 1](part1-getting-started.md)) |
 | **Foundry Local SDK** | Python, JavaScript eller C# SDK installeret ([Del 2](part2-foundry-local-sdk.md)) |
-| **En tool-calling model** | qwen2.5-0.5b (vil blive downloadet automatisk) |
+| **En model til værktøjskald** | qwen2.5-0.5b (downloades automatisk) |
 
 ---
 
 ## Øvelser
 
-### Øvelse 1 — Forstå Tool-Calling Flowet
+### Øvelse 1 — Forstå værktøjskaldsforløbet
 
-Før du skriver kode, studer dette sekvensdiagram:
+Studér dette sekvensdiagram, før du skriver kode:
 
-![Tool-calling sequence diagram](../../../images/tool-calling-sequence.svg)
+![Sekvensdiagram for værktøjskald](../../../images/tool-calling-sequence.svg)
 
 **Vigtige observationer:**
 
-1. Du definerer værktøjerne forud som JSON Schema objekter
+1. Du definerer værktøjerne på forhånd som JSON Schema-objekter
 2. Modellens svar indeholder `tool_calls` i stedet for almindeligt indhold
-3. Hver tool call har et unikt `id`, som du skal referere til, når du returnerer resultater
-4. Modellen ser alle tidligere beskeder *plus* tool resultaterne, når den genererer det endelige svar
-5. Flere tool calls kan ske i ét svar
+3. Hvert værktøjskald har et unikt `id` som du skal referere til, når du returnerer resultater
+4. Modellen ser alle tidligere meddelelser *samt* værktøjsresultaterne, når den genererer det endelige svar
+5. Flere værktøjskald kan forekomme i ét enkelt svar
 
-> **Diskussion:** Hvorfor returnerer modellen tool calls i stedet for at udføre funktionerne direkte? Hvilke sikkerhedsmæssige fordele giver det?
+> **Diskussion:** Hvorfor returnerer modellen værktøjskald i stedet for selv at udføre funktioner? Hvilke sikkerhedsmæssige fordele giver det?
 
 ---
 
-### Øvelse 2 — Definere Tool Schemas
+### Øvelse 2 — Definér værktøjsskemaer
 
-Værktøjer defineres med standard OpenAI function-calling format. Hvert værktøj skal have:
+Værktøjer defineres ved hjælp af standardformatet fra OpenAI til funktionskald. Hvert værktøj skal have:
 
 - **`type`**: Altid `"function"`
-- **`function.name`**: Et beskrivende funktionsnavn (fx `get_weather`)
-- **`function.description`**: En klar beskrivelse — modellen bruger denne til at beslutte, hvornår værktøjet skal kaldes
-- **`function.parameters`**: Et JSON Schema objekt, der beskriver de forventede argumenter
+- **`function.name`**: Et beskrivende funktionsnavn (f.eks. `get_weather`)
+- **`function.description`**: En tydelig beskrivelse — modellen bruger den til at beslutte, hvornår værktøjet skal kaldes
+- **`function.parameters`**: Et JSON Schema-objekt, der beskriver de forventede argumenter
 
 ```json
 {
@@ -127,16 +119,18 @@ Værktøjer defineres med standard OpenAI function-calling format. Hvert værkt�
 }
 ```
 
-> **Gode praksisser for værktøjsbeskrivelser:**
-> - Vær specifik: "Hent aktuelt vejr for en given by" er bedre end "Hent vejr"
-> - Beskriv parametre tydeligt: modellen læser disse beskrivelser for at udfylde korrekte værdier
-> - Marker påkrævede vs valgfrie parametre — det hjælper modellen med at afgøre, hvad den skal spørge efter
+> **Bedste praksis for værktøjsbeskrivelser:**
+> - Vær specifik: "Hent det aktuelle vejr for en given by" er bedre end "Hent vejret"
+> - Beskriv parametrene tydeligt: Modellen læser beskrivelserne for at udfylde de rigtige værdier
+> - Markér obligatoriske og valgfrie parametre — det hjælper modellen med at beslutte, hvad den skal spørge om
 
 ---
 
-### Øvelse 3 — Kør Tool-Calling Eksemplerne
+### Øvelse 3 — Kør eksemplerne på værktøjskald
 
-Hver sprogsample definerer to værktøjer (`get_weather` og `get_population`), sender et spørgsmål der udløser tool brug, udfører værktøjet lokalt, og sender resultatet tilbage for et endeligt svar.
+Hvert sprog­eksempel definerer to værktøjer (`get_weather` og `get_population`), sender et spørgsmål, der kan udløse brug af værktøjer, udfører eventuelle anmodede værktøjer lokalt og sender resultatet tilbage for at få et endeligt svar.
+
+Eksempelværktøjerne returnerer **simulerede data**: vejret er hardkodet, og befolkningstallene kommer fra en lille opslagstabel. De kontakter ikke en vejrtjeneste eller henter aktuelle oplysninger. En model kan også vælge ikke at bruge et værktøj, returnere et tomt svar eller give et unøjagtigt endeligt svar, så sammenlign dens svar med det viste værktøjsresultat. En funktionsanmodning, der udskrives som almindelig tekst, er ikke et struktureret værktøjskald og udføres ikke af eksemplerne.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
@@ -159,22 +153,25 @@ pip install -r requirements.txt
 python foundry-local-tool-calling.py
 ```
 
+> **Fejlfinding:** Hvis omdirigeret output på Windows udløser `UnicodeEncodeError`, skal du køre `$env:PYTHONIOENCODING = "utf-8"` i PowerShell, før du starter eksemplet.
+
 **Forventet output:**
 ```
-Starting Foundry Local service...
+Initializing Foundry Local...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({'city': 'London'})
+  Tool result: {"city": "London", "temperature": "18\u00b0C", "condition": "Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Kodegennemgang** (`python/foundry-local-tool-calling.py`):
+**Gennemgang af koden** (`python/foundry-local-tool-calling.py`):
 
 ```python
-# Definer værktøjer som en liste over funktionsskemaer
+# Define tools as a list of function schemas
 tools = [
     {
         "type": "function",
@@ -192,7 +189,7 @@ tools = [
     }
 ]
 
-# Send med værktøjer — modellen kan returnere tool_calls i stedet for indhold
+# Send with tools — the model may return tool_calls instead of content
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -200,9 +197,9 @@ response = client.chat.completions.create(
     tool_choice="auto",
 )
 
-# Tjek om modellen vil kalde et værktøj
+# Check if the model wants to call a tool
 if response.choices[0].message.tool_calls:
-    # Udfør værktøjet og send resultatet tilbage
+    # Execute the tool and send the result back
     ...
 ```
 
@@ -229,29 +226,26 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Kodegennemgang** (`javascript/foundry-local-tool-calling.mjs`):
+**Gennemgang af koden** (`javascript/foundry-local-tool-calling.mjs`):
 
-Dette eksempel bruger den native Foundry Local SDK’s `ChatClient` i stedet for OpenAI SDK, hvilket demonstrerer den praktiske `createChatClient()` metode:
+Foundry Local SDK indlæser modellen og starter den lokale tjeneste. Eksemplet sender `model.id` som `modelId` til en hjælpefunktion, der bruger OpenAI SDK til at sende meddelelserne og værktøjsdefinitionerne:
 
 ```javascript
-// Få en ChatClient direkte fra modelobjektet
-const chatClient = model.createChatClient();
-
-// Send med værktøjer — ChatClient håndterer OpenAI-kompatibelt format
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// Tjek for værktøjskald
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // Udfør værktøjer og send resultater tilbage
-    ...
-}
 ```
+
+Resten af eksemplet kontrollerer `assistantMessage.tool_calls`, kører hver anmodet lokal funktion og sender resultaterne tilbage til modellen. Outputtet varierer efter model og kørsel; kontrollér det endelige svar i forhold til værktøjsresultatet.
 
 </details>
 
@@ -277,14 +271,15 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18\u00B0C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Kodegennemgang** (`csharp/ToolCalling.cs`):
+**Gennemgang af koden** (`csharp/ToolCalling.cs`):
 
-C# bruger hjælpemetoden `ChatTool.CreateFunctionTool` til at definere værktøjer:
+C# bruger `ChatTool.CreateFunctionTool` hjælpefunktionen til at definere værktøjer:
 
 ```csharp
 ChatTool getWeatherTool = ChatTool.CreateFunctionTool(
@@ -315,11 +310,11 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 
 ---
 
-### Øvelse 4 — Tool-Calling Samtaleflowet
+### Øvelse 4 — Samtaleforløbet for værktøjskald
 
-At forstå beskedstrukturen er afgørende. Her er det komplette flow, der viser `messages` arrayet på hvert trin:
+Det er afgørende at forstå meddelelsesstrukturen. Her er hele forløbet, der viser `messages` arrayet på hvert trin:
 
-**Trin 1 — Første anmodning:**
+**Trin 1 — Indledende anmodning:**
 ```json
 [
   {"role": "system", "content": "You are a helpful assistant. Use the provided tools."},
@@ -327,7 +322,7 @@ At forstå beskedstrukturen er afgørende. Her er det komplette flow, der viser 
 ]
 ```
 
-**Trin 2 — Model svarer med tool_calls (ikke indhold):**
+**Trin 2 — Modellen svarer med tool_calls (ikke indhold):**
 ```json
 {
   "role": "assistant",
@@ -344,7 +339,7 @@ At forstå beskedstrukturen er afgørende. Her er det komplette flow, der viser 
 }
 ```
 
-**Trin 3 — Du tilføjer assistentbeskeden OG tool-resultatet:**
+**Trin 3 — Du tilføjer assistentmeddelelsen OG værktøjsresultatet:**
 ```json
 [
   {"role": "system", "content": "..."},
@@ -358,18 +353,18 @@ At forstå beskedstrukturen er afgørende. Her er det komplette flow, der viser 
 ]
 ```
 
-**Trin 4 — Model producerer det endelige svar med brug af tool-resultatet.**
+**Trin 4 — Modellen genererer det endelige svar ud fra værktøjsresultatet.**
 
-> **Vigtigt:** `tool_call_id` i tool-beskeden skal matche `id` fra tool call. Det er sådan modellen forbinder resultater med forespørgsler.
+> **Vigtigt:** Værdien `tool_call_id` i værktøjsmeddelelsen skal svare til værdien `id` fra værktøjskaldet. Sådan knytter modellen resultater til anmodninger.
 
 ---
 
-### Øvelse 5 — Flere Tool Calls
+### Øvelse 5 — Flere værktøjskald
 
-En model kan anmode om flere tool calls i ét svar. Prøv at ændre brugerbeskeden for at udløse flere kald:
+En model kan anmode om flere værktøjskald i ét enkelt svar. Prøv at ændre brugermeddelelsen, så den udløser flere kald:
 
 ```python
-# I Python — ændr brugermeddelelsen:
+# In Python — change the user message:
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Use the provided tools to answer questions."},
     {"role": "user", "content": "What is the weather and population of London?"},
@@ -377,24 +372,24 @@ messages = [
 ```
 
 ```javascript
-// I JavaScript — ændre brugermeddelelsen:
+// In JavaScript — change the user message:
 const messages = [
   { role: "system", content: "You are a helpful assistant. Use the provided tools to answer questions." },
   { role: "user", content: "What is the weather and population of London?" },
 ];
 ```
 
-Modellen bør returnere to `tool_calls` — ét til `get_weather` og ét til `get_population`. Din kode håndterer dette allerede, fordi den gennemløber alle tool calls.
+Modellen kan returnere to `tool_calls` — ét for `get_weather` og ét for `get_population`. Eksemplet håndterer flere kald ved at gennemløbe dem, men modellen kan vælge færre kald eller svare direkte.
 
-> **Prøv:** Ændr brugerbeskeden og kør eksemplet igen. Kalder modellen begge værktøjerne?
+> **Prøv det:** Redigér brugermeddelelsen, og kør eksemplet igen. Kalder modellen begge værktøjer?
 
 ---
 
-### Øvelse 6 — Tilføj Dit Eget Værktøj
+### Øvelse 6 — Tilføj dit eget værktøj
 
-Udvid et af eksemplerne med et nyt værktøj. For eksempel tilføj et `get_time` værktøj:
+Udvid et af eksemplerne med et nyt værktøj. Du kan f.eks. tilføje et `get_time` værktøj:
 
-1. Definér tool schemaet:
+1. Definér værktøjsskemaet:
 ```json
 {
   "type": "function",
@@ -421,61 +416,40 @@ Udvid et af eksemplerne med et nyt værktøj. For eksempel tilføj et `get_time`
 def execute_tool(name, arguments):
     if name == "get_time":
         city = arguments.get("city", "Unknown")
-        # I en rigtig app, brug et tidszonebibliotek
+        # In a real app, use a timezone library
         return json.dumps({"city": city, "time": "14:30 GMT"})
-    # ... eksisterende værktøjer ...
+    # ... existing tools ...
 ```
 
-3. Tilføj værktøjet til `tools` arrayet og test med: "Hvad er klokken i Tokyo?"
+3. Føj værktøjet til `tools` arrayet, og test med: "Hvad er klokken i Tokyo?"
 
-> **Udfordring:** Tilføj et værktøj, der udfører en beregning, fx `convert_temperature`, som konverterer mellem Celsius og Fahrenheit. Test med: "Konverter 100°F til Celsius."
+> **Udfordring:** Tilføj et værktøj, der udfører en beregning, f.eks. `convert_temperature` der omregner mellem Celsius og Fahrenheit. Test det med: "Omregn 100°F til Celsius."
 
 ---
 
-### Øvelse 7 — Tool Calling med SDK’ets ChatClient (JavaScript)
+### Øvelse 7 — Sammenlign lokale klienter til værktøjskald
 
-JavaScript-eksemplet bruger allerede SDK’ets native `ChatClient` i stedet for OpenAI SDK. Dette er en bekvemmelighedsfunktion, der fjerner behovet for selv at oprette en OpenAI-klient:
+Python- og JavaScript-eksemplerne bruger OpenAI SDK sammen med Foundry Locals lokale REST-endepunkt. Foundry Local SDK tilbyder også en indbygget sessions-API, der ikke kræver en HTTP-klient.
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// ChatClient oprettes direkte fra modelobjektet
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// completeChat accepterer værktøjer som en anden parameter
-const response = await chatClient.completeChat(messages, tools);
-```
-
-Sammenlign dette med Python-tilgangen, som eksplicit bruger OpenAI SDK:
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-Begge mønstre er gyldige. `ChatClient` er mere bekvemt; OpenAI SDK giver dig adgang til hele spektret af OpenAI-parametre.
-
-> **Prøv:** Ændr JavaScript-eksemplet til at bruge OpenAI SDK i stedet for `ChatClient`. Du skal bruge `import OpenAI from "openai"` og oprette klienten med endpoint fra `manager.urls[0]`.
+Sammenlign eksemplets anmodnings- og værktøjsresultatloop med JavaScript-eksemplet i [Brug værktøjskald med Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local). I begge tilgange håndterer din applikation den anmodede funktion og returnerer dens resultat til modellen.
 
 ---
 
-### Øvelse 8 — Forståelse af tool_choice
+### Øvelse 8 — Forstå tool_choice
 
-`tool_choice` parameteren kontrollerer, om modellen *skal* bruge et værktøj eller kan vælge frit:
+Parameteren `tool_choice` angiver, hvordan modellen skal bruge værktøjer:
 
-| Værdi | Opførsel |
-|--------|----------|
-| `"auto"` | Modellen beslutter, om den vil kalde et værktøj (standard) |
-| `"none"` | Modellen vil ikke kalde nogen værktøjer, selvom de findes |
-| `"required"` | Modellen skal kalde mindst ét værktøj |
-| `{"type": "function", "function": {"name": "get_weather"}}` | Modellen skal kalde det specificerede værktøj |
+| Værdi | Adfærd |
+|-------|-----------|
+| `"auto"` | Modellen beslutter, om et værktøj skal kaldes (standard) |
+| `"none"` | Modellen kalder ingen værktøjer, selv hvis de er angivet |
+| `"required"` | Anmod om mindst ét værktøjskald (så vidt muligt) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | Anmod om det navngivne værktøj (så vidt muligt) |
 
-Prøv hver mulighed i Python-eksemplet:
+Prøv hver indstilling i Python-eksemplet:
 
 ```python
-# Tving modellen til at kalde get_weather
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -484,42 +458,42 @@ response = client.chat.completions.create(
 )
 ```
 
-> **Bemærk:** Ikke alle `tool_choice` muligheder understøttes af alle modeller. Hvis en model ikke understøtter `"required"`, kan den ignorere indstillingen og opføre sig som `"auto"`.
+> **Bemærk:** Understøttelsen varierer efter model. Valgene `"required"` og navngivet funktion er forsøg efter bedste evne, så kontrollér altid svaret for værktøjskald, før du behandler dem.
 
 ---
 
-## Almindelige Faldgruber
+## Almindelige faldgruber
 
 | Problem | Løsning |
 |---------|----------|
-| Modellen kalder aldrig værktøjer | Sørg for at bruge en tool-calling model (fx qwen2.5-0.5b). Tjek tabellen ovenfor. |
-| `tool_call_id` stemmer ikke overens | Brug altid `id` fra tool call svaret, ikke en hardcoded værdi |
-| Model returnerer ugyldig JSON i `arguments` | Mindre modeller kan ind imellem lave ugyldig JSON. Pak `JSON.parse()` ind i try/catch |
-| Model kalder et værktøj, der ikke eksisterer | Tilføj en standardhandler i din `execute_tool` funktion |
-| Uendeligt tool-calling loop | Sæt en maksimum antal runder (fx 5) for at forhindre uendelige løkker |
+| Modellen kalder aldrig værktøjer | Kontrollér, om modellen understøtter værktøjskald, og prøv en prompt, der kræver et af de definerede værktøjer. |
+| `tool_call_id` uoverensstemmelse | Brug altid `id` fra værktøjskaldets svar, ikke en hardkodet værdi |
+| Modellen returnerer fejlformateret JSON i `arguments` | Mindre modeller genererer af og til ugyldig JSON. Omslut `JSON.parse()` i en try/catch |
+| Modellen kalder et værktøj, der ikke findes | Tilføj en standardhåndtering i din `execute_tool` funktion |
+| Uendelig løkke af værktøjskald | Angiv et maksimalt antal runder (f.eks. 5) for at forhindre løbsk gentagelse |
 
 ---
 
-## Vigtige Indsigter
+## Vigtigste pointer
 
-1. **Tool calling** giver modeller mulighed for at anmode om funktionseksekvering fremfor at gætte svar
-2. Modellen **udfører aldrig kode**; det er din applikation, der bestemmer hvad der skal køres
-3. Værktøjer defineres som **JSON Schema** objekter i OpenAI function-calling format
-4. Samtalen bruger et **multi-turn mønster**: bruger, derefter assistent (tool_calls), så værktøj (resultater), og til sidst assistent (endeligt svar)
-5. Brug altid en **model der understøtter tool calling** (Qwen 2.5, Phi-4-mini)
-6. SDK’ets `createChatClient()` giver en nem måde at lave tool-calling anmodninger uden at bygge en OpenAI klient selv
-
----
-
-Fortsæt til [Del 12: Byg en Web UI til Zava Creative Writer](part12-zava-ui.md) for at tilføje et browserbaseret frontend til multi-agent pipeline med realtids streaming.
+1. **Værktøjskald** lader modeller anmode om funktionsudførelse i stedet for at gætte på svar
+2. Modellen **udfører aldrig kode**; din applikation bestemmer, hvad der skal køres
+3. Værktøjer defineres som **JSON Schema-** objekter, der følger OpenAI-formatet til funktionskald
+4. Samtalen følger et **mønster med flere ture**: bruger, derefter assistent (tool_calls), derefter værktøj (resultater), derefter assistentens (endelige svar)
+5. Kontrollér altid, at den valgte **model og variant understøtter værktøjskald**.
+6. Brug et OpenAI-kompatibelt lokalt endepunkt eller SDK'ets indbyggede sessions-API til at sende anmodninger om værktøjskald
 
 ---
 
-[← Del 10: Tilpassede Modeller](part10-custom-models.md) | [Del 12: Zava Writer UI →](part12-zava-ui.md)
+Fortsæt til [Del 12: Byg en webgrænseflade til Zava Creative Writer](part12-zava-ui.md) for at tilføje en browserbaseret grænseflade til multiagent-pipelinen med streaming i realtid.
+
+---
+
+[← Del 10: Brugerdefinerede modeller](part10-custom-models.md) | [Del 12: Zava Writer-grænseflade →](part12-zava-ui.md)
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Ansvarsfraskrivelse**:  
-Dette dokument er oversat ved hjælp af AI-oversættelsestjenesten [Co-op Translator](https://github.com/Azure/co-op-translator). Selvom vi bestræber os på nøjagtighed, skal du være opmærksom på, at automatiserede oversættelser kan indeholde fejl eller unøjagtigheder. Det oprindelige dokument på dets modersmål bør betragtes som den autoritative kilde. For kritisk information anbefales professionel menneskelig oversættelse. Vi påtager os intet ansvar for misforståelser eller fejltolkninger, der opstår ved brug af denne oversættelse.
+**Ansvarsfraskrivelse**:
+Dette dokument er blevet oversat ved hjælp af AI-oversættelsestjenesten [Co-op Translator](https://github.com/Azure/co-op-translator). Selvom vi bestræber os på nøjagtighed, skal du være opmærksom på, at automatiserede oversættelser kan indeholde fejl eller unøjagtigheder. Det originale dokument på dets oprindelige sprog bør betragtes som den autoritative kilde. For kritisk information anbefales professionel menneskelig oversættelse. Vi påtager os intet ansvar for misforståelser eller fejltolkninger, der opstår som følge af brugen af denne oversættelse.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

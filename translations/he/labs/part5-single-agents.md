@@ -1,538 +1,194 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# חלק 5: בניית סוכני AI עם מסגרת הסוכן
+# חלק 5: בניית סוכני AI באמצעות Agent Framework
 
-> **מטרה:** בנה את סוכן ה-AI הראשון שלך עם הוראות מתמשכות ופרסונה מוגדרת, המופעל על ידי מודל מקומי דרך Foundry Local.
+> **מטרה:** לבנות סוכן עם הוראות ותפקיד מוגדר, המופעל באמצעות מודל מקומי של Foundry Local.
 
 ## מהו סוכן AI?
 
-סוכן AI עוטף מודל שפה עם **הוראות מערכת** שמגדירות את ההתנהגות, האישיות והמגבלות שלו. בניגוד לקריאת השלמת שיחה בודדת, סוכן מספק:
+בחלק 3 שלחתם הנחיה למודל. סוכן מוסיף למודל הזה הוראות ואמצעי לביצוע משימות: לדוגמה, אפשר לבקש ממנו לפעול כמבקר קוד מועיל. סוכנים מסוימים יכולים גם להשתמש בכלים או לשמור היסטוריית שיחה, אך יש להגדיר את היכולות האלה; המילה „סוכן” כשלעצמה אינה מבטיחה שהן זמינות.
 
-- **פרסונה** - זהות עקבית ("אתה בודק קוד עוזר")
-- **זיכרון** - היסטוריית שיחות לאורך סבבים
-- **התמחות** - התנהגות ממוקדת מונעת על ידי הוראות מתוכננות היטב
+במעבדה הזו תפעילו סוכן, תשנו את תפקידו ותבדקו כיצד להעביר הקשר בין תורות שיחה. המודל עדיין מייצר את התשובה, לכן בדקו תוצאות חשובות.
 
-![ChatAgent Pattern](../../../translated_images/he/part5-agent-pattern.36289d1421169525.webp)
+![תבנית ChatAgent](../../../translated_images/he/part5-agent-pattern.36289d1421169525.webp)
 
----
+## Microsoft Agent Framework
 
-## מסגרת הסוכן של מיקרוסופט
+[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) מספק הפשטות של סוכנים עבור ספקי מודלים שונים. ב-Python משתמשים באינטגרציה שלו עם Foundry Local. C# עוטף לקוח צ'אט גנרי התואם ל-OpenAI ומפנה אותו לשירות המקומי; מדריך האינטגרציה של המסגרת עבור [Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) אינו כולל כרגע ספק .NET מובנה. לעומת זאת, בדוגמה של JavaScript ממומש רכיב קטן **ידני** `ChatAgent` סביב לקוח OpenAI; זו אינה אינטגרציה של Agent Framework.
 
-**מסגרת הסוכן של מיקרוסופט** (AGF) מספקת הפשטת סוכן סטנדרטית שעובדת על פני ממשקי מודל שונים. בסדנה זו אנחנו משלבים אותה עם Foundry Local כך שהכל מתבצע על המחשב שלך - ללא ענן נדרש.
-
-| מושג | תיאור |
-|---------|-------------|
-| `FoundryLocalClient` | פייתון: מנהל הפעלת השירות, הורדה/טעינת מודל, ויוצר סוכנים |
-| `client.as_agent()` | פייתון: יוצר סוכן מלקוח Foundry Local |
-| `AsAIAgent()` | C#: שיטת הרחבה על `ChatClient` - יוצר `AIAgent` |
-| `instructions` | טקסט מערכת שמעצבת את התנהגות הסוכן |
-| `name` | תווית קריאה לאדם, שימושית בתרחישי ריבוי סוכנים |
-| `agent.run(prompt)` / `RunAsync()` | שולח הודעת משתמש ומחזיר את תגובת הסוכן |
-
-> **הערה:** למסגרת הסוכן יש ערכת פיתוח ב-Python וב-.NET. עבור JavaScript, יישמנו מחלקת `ChatAgent` קלה שמדמה את אותו דפוס באמצעות ה-SDK של OpenAI ישירות.
+| מושג | בסדנה הזו |
+|---------|------------------|
+| לקוח | מחבר את הסוכן למודל מקומי. |
+| הוראות | מתארות את התפקיד ואת ההתנהגות הרצויה. |
+| הרצה | שולחת משימה ומקבלת תגובה. |
+| הפעלה או היסטוריה | מעבירות תורות קודמים כשמשתמשים בהן שוב במפורש. |
 
 ---
 
 ## תרגילים
 
-### תרגיל 1 - הבנת דפוס הסוכן
+### תרגיל 1 - הבנת תבנית הסוכן
 
-לפני כתיבת קוד, למד את הרכיבים המרכזיים של סוכן:
+סוכן משלב לקוח מודל עם הוראות ועם הפעלה. הוראות שונות מהודעת המשתמש: הן מתארות את התפקיד המתמשך של הסוכן, ואילו הודעת המשתמש נותנת לו משימה להרצה הנוכחית.
 
-1. **לקוח מודל** - מתחבר ל-API תואם OpenAI של Foundry Local
-2. **הוראות מערכת** - פרומפט "אישיות"
-3. **לולאת ריצה** - שליחת קלט משתמש, קבלת פלט
+חשבו על מבקר קוד. ההוראות שלו עשויות לבקש משוב בונה; הודעת המשתמש מספקת את הקוד לבדיקה. כיצד עשויה התשובה להשתנות אם ההוראות היו מבקשות במקום זאת תקציר קצר?
 
-> **חשוב על זה:** כיצד הוראות מערכת שונות מהודעת משתמש רגילה? מה קורה אם תשנה אותן?
+### תרגיל 2 - הרצת הדוגמה של סוכן יחיד
 
----
-
-### תרגיל 2 - הרצת דוגמת סוכן יחיד
+בחרו שפה אחת. בהרצה הראשונה ייתכן שיורדו מודל וספקי ביצוע, לכן הקצו לכך זמן ונפח אחסון. בדוגמאות נעשה שימוש בכינויים שונים: ב-Python משתמשים ב- `phi-4-mini`; ב-JavaScript וב-C# משתמשים ב- `phi-3.5-mini`. אם הכינוי אינו זמין, בחרו מודל צ'אט תואם מתוך `foundry model list`.
 
 <details>
-<summary><strong>🐍 פייתון</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
-**דרישות מוקדמות:**
-```bash
+השתמשו ב-Python 3.11–3.14. משורש המאגר, הגדירו את סביבת הסדנה:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**הרצה:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
 
-**הליכה דרך הקוד** (`python/foundry-local-with-agf.py`):
+ב-macOS או ב-Linux:
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    alias = "phi-4-mini"
-
-    # מפעיל אתחול שירות, הורדת מודל וטעינה ב-FoundryLocalClient
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # צור סוכן עם הנחיות מערכת
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # לא בשידור: קבל את התשובה המלאה בבת אחת
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # בשידור: קבל תוצאות בזמן שהן מיוצרות
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
 
-**נקודות מפתח:**
-- `FoundryLocalClient(model_id=alias)` מנהל הפעלת שירות, הורדה וטעינת מודל בשלב אחד
-- `client.as_agent()` יוצר סוכן עם הוראות מערכת ושם
-- `agent.run()` תומך גם במצב לא זורם וגם במצב סטרימינג
-- התקנה דרך `pip install agent-framework-foundry-local --pre`
+עיינו בקובץ [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py). הוא מייבא את `Agent` מתוך `agent_framework` ואת `FoundryLocalClient` מתוך `agent_framework.foundry`, יוצר את `FoundryLocalClient(model=alias)`, ומעביר אותו אל `Agent(client=client, ...)`. הוא מדפיס את `result.text`, ואז משתמש ב- `agent.run(..., stream=True)` לתגובה בזרימה. הלקוח מכין את המודל ואת שירות ה-HTTP המקומי; הדוגמה סוגרת את הלקוח ואת המנהל בעת הכיבוי. עיינו ב- [אינטגרציה הרשמית של Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**דרישות מוקדמות:**
 ```bash
 cd javascript
 npm install
-```
-
-**הרצה:**
-```bash
 node foundry-local-with-agent.mjs
 ```
 
-**הליכה דרך הקוד** (`javascript/foundry-local-with-agent.mjs`):
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // לשמור היסטוריית שיחות לאינטראקציות מרובות סבבים
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-
-**נקודות מפתח:**
-- JavaScript בונה מחלקת `ChatAgent` משל עצמה המדמה את דפוס AGF בפייתון
-- `this.history` מאחסן סבבי שיחה לתמיכה ברב-סבב
-- `startWebService()` מפורש → בדיקת מטמון → `model.download()` → `model.load()` לסינון מושלם
+השתמשו ב-Node.js 22 ואילך. עיינו בקובץ [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` מחזירה את המנהל, שמפעיל את שירות האינטרנט. הדוגמה טוענת את המודל ובונה לקוח OpenAI באמצעות כתובת ה-URL שהתגלתה יחד עם `/v1`. הרכיב שלה `ChatAgent` שולח את ההוראות, את ההיסטוריה השמורה ואת הודעת המשתמש; הוא שומר כל תור במערך שנמצא בזיכרון.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**דרישות מוקדמות:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**הרצה:**
-```bash
 dotnet run agent
 ```
 
-**הליכה דרך הקוד** (`csharp/SingleAgent.cs`):
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-
-**נקודות מפתח:**
-- `AsAIAgent()` היא שיטת הרחבה מ-`Microsoft.Agents.AI.OpenAI` - אין צורך במחלקת `ChatAgent` מותאמת אישית
-- `RunAsync()` מחזיר את התגובה המלאה; `RunStreamingAsync()` משדר טוקן אחר טוקן
-- התקנה דרך `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3`
+עיינו בקובץ [`SingleAgent.cs`](../../../csharp/SingleAgent.cs). הדוגמה מכינה ספקי ביצוע ומודל, מפעילה שירות מקומי ויוצרת לקוח OpenAI `ChatClient` שמכוון לכתובת ה-URL שהתגלתה עבורו. `AsAIAgent()` עוטף את הלקוח הזה כסוכן של Agent Framework `AIAgent`. `RunAsync()` מחזירה תגובה; `RunStreamingAsync()` מניבה עדכונים. הפרויקט מיועד ל-.NET 10 ומפנה אל `Microsoft.Agents.AI.OpenAI` 1.28.0. עבור גרסאות חדשות יותר, בדקו את [הערות הגרסה של Agent Framework](https://github.com/microsoft/agent-framework/releases) ואת [האינטגרציה הרשמית של OpenAI](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**תוצאה צפויה:** ב-Python וב-C# מודפסות בדיחה מלאה ותגובה בזרימה. בדוגמת JavaScript מודפסת תגובה מלאה אחת. הניסוח משתנה בהתאם למודל ולהרצה.
 
-### תרגיל 3 - שינוי הפרסונה
+> **פתרון בעיות:** אם המודל לא נמצא או לא נטען, בדקו את הכינויים הזמינים ואת החומרה בחלקים 1–2. בדקו את גרסאות התלויות במניפסט של הפרויקט שבחרתם במקום לערבב דוגמאות מערכות SDK ישנות יותר.
 
-שנה את ה-`instructions` של הסוכן כדי ליצור פרסונה שונה. נסה כל אחת וראה כיצד הפלט משתנה:
+### תרגיל 3 - שינוי האישיות
 
-| פרסונה | הוראות |
-|---------|-------------|
-| בודק קוד | `"אתה בודק קוד מומחה. מספק משוב בונה ממוקד בקריאות, ביצועים ונכונות."` |
-| מדריך טיולים | `"אתה מדריך טיולים ידידותי. נותן המלצות מותאמות אישית ליעדים, פעילויות ומטבח מקומי."` |
-| מורה סוקרטי | `"אתה מורה סוקרטי. לעולם לא נותן תשובות ישירות - במקום זאת, מדריך את התלמיד בשאלות מעמיקות."` |
-| כותב טכני | `"אתה כותב טכני. מסביר מושגים בצורה ברורה ותמציתית. משתמש בדוגמאות. נמנע מז'רגון."` |
+ההוראות עוזרות לעצב את תגובת הסוכן. נסו אחד מהתפקידים הבאים על ידי החלפת טקסט ה- `instructions` בדוגמה שבחרתם:
 
-**נסה זאת:**
-1. בחר פרסונה מהטבלה למעלה
-2. החלף את מחרוזת ה-`instructions` בקוד
-3. התאם את הפרומפט למשתמש (למשל בקש מהבודק קוד לבדוק פונקציה)
-4. הרץ את הדוגמה שוב והשווה את הפלט
+| אישיות | דוגמה להוראות |
+|---------|----------------------|
+| מבקר קוד | „תנו משוב בונה על קריאות הקוד ועל נכונותו.” |
+| מדריך טיולים | „הציעו פעילויות למבקרים והסבירו בקצרה כל בחירה.” |
+| מורה סוקרטי | „הנחו את הלומד באמצעות שאלות במקום לתת מיד את התשובה.” |
+| כותב טכני | „הסבירו רעיונות טכניים בבירור והוסיפו דוגמה קצרה.” |
 
-> **טיפ:** איכות הסוכן תלויה מאוד בהוראות. הוראות ספציפיות ומבוססות מייצרות תוצאות טובות יותר מאשר הוראות מעורפלות.
+1. שנו את הנחיית המשתמש כך שתתאים לתפקיד.
+2. הריצו שוב את הדוגמה והשוו את התשובה למקורית.
+3. הפכו את ההוראות למפורטות יותר ונסו פעם נוספת.
 
----
+**תוצאה צפויה:** התגובה אמורה לשקף את התפקיד החדש, אף שהוראה אינה מבטיחה פלט נכון או תואם.
 
-### תרגיל 4 - הוסף שיחת רב-סבבית
+### תרגיל 4 - העברת הקשר בין תורות שיחה
 
-הרחב את הדוגמה לתמיכה בלולאת שיחה רב-סבבית כך שתוכל לנהל שיחה דו-כיוונית עם הסוכן.
+הוראות של סוכן אינן גורמות אוטומטית לכך ששיחות נפרדות ישתפו שיחה אחת. אובייקט **הפעלה** שומר הקשר של שיחה; השתמשו בו שוב עבור שתי הקריאות. בדוגמאות של סוכן יחיד בסדנה עבור Python ו-C# לא מועברת הפעלה משותפת, לכן אין להציג את שתי הקריאות שלהן כהדגמה של זיכרון. בתרגיל הזה, שנו את הוראות הסוכן ל„אתה עוזר מועיל” לפני החלפת הקריאות.
 
-<details>
-<summary><strong>🐍 פייתון - לולאת רב-סבבית</strong></summary>
+בדוגמת Python, לאחר יצירת `agent`, החליפו את מקטעי ההדגמה של תגובה שאינה בזרימה ושל תגובה בזרימה בתוך `try` בקטע הבא:
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+בדוגמת C# , לאחר יצירת `joker`, החליפו את הקוד שמתחיל ב- `var prompt` ומסתיים בפלט בזרימה בקטע הבא:
 
-<details>
-<summary><strong>📦 JavaScript - לולאת רב-סבבית</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+אלה תוספות בתוך מתודות הדוגמה הקיימות, ולא קבצים עצמאיים. בדוגמת JavaScript, הדוגמה של סוכן יחיד כבר שומרת את `this.history`. החליפו את הקריאה הקיימת ל- `agent.run()` ואת פקודת ההדפסה, לפני הניקוי, בקטע הבא:
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// (שימוש חוזר במחלקת ChatAgent מתוך תרגיל 2)
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+שתי הקריאות משתמשות באותו מופע של הסוכן. ההיסטוריה שלו נשמרת בזיכרון בלבד ואובדת עם סיום התהליך.
 
-<details>
-<summary><strong>💜 C# - לולאת רב-סבבית</strong></summary>
+**תוצאה צפויה:** התשובה השנייה עשויה להשתמש בשם מהתור הראשון. אם לא, בדקו את ההודעות או את ההפעלה ונסו שוב; התשובות שנוצרות אינן דטרמיניסטיות. עיינו ב- [שיחות וזיכרון ב-Agent Framework](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### תרגיל 5 - בקשת פלט מובנה
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-שים לב כיצד הסוכן זוכר סבבים קודמים - שאל שאלה המשך וראה את ההקשר שנמשך.
-
----
-
-### תרגיל 5 - פלט מובנה
-
-הנחה לסוכן תמיד להשיב בפורמט מסוים (למשל JSON) ופרס את התוצאה:
-
-<details>
-<summary><strong>🐍 פייתון - פלט JSON</strong></summary>
+בקשו מהסוכן להחזיר אובייקט JSON עם השדות `sentiment` ו- `summary` עבור משפט קצר. תרגיל Python הבא מבוסס על דוגמת הסוכן היחיד הקיימת: הוסיפו את `import json` ליד הייבואים, שנו את הוראות הסוכן ל- `Return only JSON with string fields sentiment and summary.`, והחליפו את קריאות ההדגמה בתוך `try` בקטע הבא:
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+ב-JavaScript או ב-C#, בצעו את אותו שינוי בהוראות והשתמשו בטקסט המוחזר מהדוגמה עם `JSON.parse` או `System.Text.Json.JsonDocument.Parse`, בהתאמה. טפלו בשגיאות ניתוח ובדקו ששני השדות קיימים ומכילים מחרוזות לפני השימוש בהם. הריצו את הדוגמה כמה פעמים והשוו את התגובות הגולמיות אם האימות נכשל.
 
-<details>
-<summary><strong>💜 C# - פלט JSON</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **הערה:** מודלים מקומיים קטנים עשויים לא תמיד לייצר JSON תקף לחלוטין. ניתן לשפר את האמינות על ידי הוספת דוגמה בהוראות והיות מפורש מאוד לגבי הפורמט המצופה.
+**תוצאה צפויה:** ייתכן שתקבלו אובייקט JSON שימושי, אך הוראות לבדן אינן אוכפות סכימה ואינן מבטיחות תגובה תקינה. לעולם אל תתייחסו לרמת הביטחון שהמודל מדווח עליה בעצמו כהסתברות מכוילת. למידע על אפשרויות פלט מובנה נתמכות, עיינו ב- [המדריך לפלט מובנה של Agent Framework](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
-## נקודות מפתח
+## נקודות עיקריות
 
-| מושג | מה שלמדת |
+| מושג | מה למדתם |
 |---------|-----------------|
-| סוכן לעומת קריאת LLM גולמית | סוכן עוטף מודל עם הוראות וזיכרון |
-| הוראות מערכת | המנוף החשוב ביותר לשליטה בהתנהגות הסוכן |
-| שיחת רב-סבבית | סוכנים יכולים לשאת הקשר על פני מספר אינטראקציות משתמש |
-| פלט מובנה | הוראות יכולות לכפות פורמט פלט (JSON, markdown וכו') |
-| הרצה מקומית | הכל פועל במכשיר באמצעות Foundry Local - ללא ענן נדרש |
-
----
+| תפקיד | ההוראות מכוונות את ההתנהגות אך אינן מבטיחות אותה. |
+| מסגרת קוד וקוד מותאם אישית | ב-Python וב-C# נעשה שימוש ב-Agent Framework; ב-JavaScript ממומש מעטפת משלו. |
+| שיחה | השתמשו שוב בהפעלה או שמרו במפורש את ההיסטוריה כדי להעביר הקשר. |
+| פלט מובנה | נתחו ואמתו את פלט המודל, גם כשמבקשים JSON. |
+| ביצוע מקומי | Foundry Local מריץ את המודל במכשיר; ההורדות הראשוניות דורשות חיבור לרשת. |
 
 ## השלבים הבאים
 
-ב-**[חלק 6: תהליכי עבודה ריבוי-סוכנים](part6-multi-agent-workflows.md)**, תחבר מספר סוכנים לצינור מתואם שבו לכל סוכן תפקיד מומחה.
+המשיכו אל [חלק 6: תהליכי עבודה מרובי סוכנים](part6-multi-agent-workflows.md) כדי לחבר סוכנים מתמחים לצינור עיבוד.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**כתב ויתור**:
+מסמך זה תורגם באמצעות שירות תרגום אוטומטי [Co-op Translator](https://github.com/Azure/co-op-translator). למרות שאנו שואפים לדיוק, יש לקחת בחשבון שתרגומים אוטומטיים עלולים להכיל שגיאות או אי-דיוקים. יש להחשיב את המסמך המקורי בשפתו הטבעית כמקור הסמכות. למידע קריטי מומלץ להשתמש בתרגום מקצועי על ידי מתרגם אדם. אנו לא אחראים לכל אי-הבנה או פירוש שגוי הנובע מהשימוש בתרגום זה.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

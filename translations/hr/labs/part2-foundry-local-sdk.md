@@ -1,72 +1,80 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Dio 2: Dubinska analiza Foundry Local SDK-a
+# 2. dio: Detaljan pregled SDK-a za Foundry Local
 
-> **Cilj:** Ovladati Foundry Local SDK-om za upravljanje modelima, uslugama i keširanjem programatski - i razumjeti zašto je SDK preporučeni pristup u odnosu na CLI za izradu aplikacija.
+> **Cilj:** Upotrijebite SDK za Foundry Local da biste otkrivali lokalne modele i upravljali njima te razumjeli kada upotrijebiti lokalnu web-uslugu.
 
 ## Pregled
 
-U Dijelu 1 koristili ste **Foundry Local CLI** za preuzimanje i interaktivno pokretanje modela. CLI je odličan za istraživanje, ali kada razvijate prave aplikacije, potrebna vam je **programatska kontrola**. Foundry Local SDK to omogućuje - upravlja **kontrolnom ravninom** (pokretanje usluge, otkrivanje modela, preuzimanje, učitavanje) kako bi se vaš aplikacijski kod mogao usredotočiti na **podatkovnu ravninu** (slanje upita, primanje dovršenih rezultata).
+U 1. dijelu upotrijebili ste sučelje naredbenog retka za Foundry Local (CLI) za istraživanje modela. Sada isti posao možete obavljati iz aplikacije pomoću kompleta za razvoj softvera (SDK). SDK je dio vaše aplikacije koji priprema model; vaš ga kod za razgovor zatim može upotrijebiti za odgovaranje na pitanja.
 
-Ova radionica vas uči cijelom API-ju SDK-a preko Pythona, JavaScripta i C#. Do kraja ćete razumjeti svaku raspoloživu metodu i kada je koristiti.
+Istražit ćete životni ciklus modela u Pythonu, JavaScriptu ili C#. Odaberite jedan jezik i rješavajte vježbe vlastitim tempom. Mjerodavan izvor za cjelokupan API jest [aktualna referenca za SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) .
 
 ## Ciljevi učenja
 
 Do kraja ove radionice moći ćete:
 
-- Objasniti zašto je SDK poželjniji od CLI-ja za razvoj aplikacija
-- Instalirati Foundry Local SDK za Python, JavaScript ili C#
-- Koristiti `FoundryLocalManager` za pokretanje usluge, upravljanje modelima i ispitivanje kataloga
-- Programatski nabrajati, preuzimati, učitavati i isključivati modele
-- Pregledavati metapodatke modela pomoću `FoundryModelInfo`
-- Razumjeti razliku između kataloga, keša i učitanih modela
-- Koristiti konstruktor bootstrap (Python) i `create()` + katalog obrazac (JavaScript)
-- Razumjeti C# SDK redizajn i njegov objektno orijentirani API
+- Objasniti razliku između CLI-ja i SDK-a.
+- Inicijalizirati upravitelj i pronaći modele u njegovu katalogu.
+- Opisati razliku između preuzimanja, učitavanja i rasterećivanja modela.
+- Objasniti pseudonime, hardverske varijante i izvršne pružatelje.
+- Odabrati između izvornog zaključivanja i neobavezne lokalne web-usluge.
 
 ---
 
 ## Preduvjeti
 
-| Zahtjev | Detalji |
-|-------------|---------|
-| **Foundry Local CLI** | Instaliran i na vašem `PATH`-u ([Dio 1](part1-getting-started.md)) |
-| **Runtime jezik** | **Python 3.9+** i/ili **Node.js 18+** i/ili **.NET 9.0+** |
+Dovršite [1. dio](part1-getting-started.md). Za primjere s radionice upotrijebite Python 3.11–3.14, Node.js 22 ili noviji ili .NET 10 SDK. Raspon za Python uzima u obzir i ovisnost o Agent Frameworku koja se upotrebljava u kasnijim vježbama.
+
+CLI je koristan za istraživanje kataloga, ali aktualni SDK ne zahtijeva CLI na uređaju krajnjeg korisnika aplikacije. Potreban vam je pristup internetu za početno preuzimanje paketa, modela i, po potrebi, izvršnih pružatelja.
+
+> **Napomena:** Radionički projekt u C# cilja na .NET 10, izdanje s dugoročnom podrškom. Podrška za .NET 9 završila je 10. studenoga 2026.; pogledajte [životni ciklus .NET-a](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
 
 ---
 
-## Koncept: SDK vs CLI - Zašto koristiti SDK?
+## Pojam: SDK i CLI
 
-| Aspekt | CLI (`foundry` naredba) | SDK (`foundry-local-sdk`) |
-|--------|------------------------|--------------------------|
-| **Slučaj upotrebe** | Istraživanje, ručno testiranje | Integracija u aplikaciju |
-| **Upravljanje uslugom** | Ručno: `foundry service start` | Automatski: `manager.start_service()` (Python) / `manager.startWebService()` (JS/C#) |
-| **Otkriće porta** | Čitanje iz izlaza CLI-ja | `manager.endpoint` (Python) / `manager.urls[0]` (JS/C#) |
-| **Preuzimanje modela** | `foundry model download alias` | `manager.download_model(alias)` (Python) / `model.download()` (JS/C#) |
-| **Rukovanje greškama** | Izlazni kodovi, stderr | Izuzeci, tipizirane greške |
-| **Automatizacija** | Shell skripte | Integracija u izvornom jeziku |
-| **Implementacija** | Zahtijeva CLI na stroju korisnika | C# SDK može biti samostalan (nije potreban CLI) |
+Oba alata upravljaju lokalnim modelima, ali služe različitim potrebama. CLI upotrebljavajte interaktivno, a SDK kada vaš program treba sam upravljati modelima.
 
-> **Ključna spoznaja:** SDK rukuje cijelim životnim ciklusom: pokretanjem usluge, provjerom keša, preuzimanjem nedostajućih modela, njihovim učitavanjem i otkrivanjem krajnje točke, u nekoliko redaka koda. Vaša aplikacija ne mora parsirati izlaz CLI-ja niti upravljati pomoćnim procesima.
+| Zadatak | CLI | SDK |
+|------|-----|-----|
+| Otkrivanje modela | `foundry model list` | Pregledavanje kataloga upravitelja |
+| Preuzimanje modela | `foundry model download <alias>` | Preuzimanje putem objekta modela |
+| Pregled poslužitelja | `foundry server status` | Pokretanje neobavezne web-usluge i čitanje njezinih URL-ova |
+| Pokretanje zaključivanja | Naredbe CLI-ja | Izvorno zaključivanje u procesu ili lokalna krajnja točka kompatibilna s OpenAI-jem |
+
+U **upravljačkoj ravnini** priprema se model: otkriva se, preuzima, učitava i rasterećuje. U **podatkovnoj ravnini** obrađuje se zaključivanje: šalje se upit i prima generirani odgovor. Za izvorno zaključivanje nije potreban HTTP poslužitelj; vanjski SDK za zaključivanje upotrebljava neobaveznu lokalnu web-uslugu.
 
 ---
 
-## Vježbe u radionici
+## Vježbe
 
-### Vježba 1: Instalacija SDK-a
+### Vježba 1: Instaliranje SDK-a
+
+Upotrijebite datoteku ovisnosti projekta s radionice, umjesto da kombinirate kod iz različitih generacija SDK-a. Provjerite datoteke u svojoj kopiji projekta da biste saznali koje su verzije stvarno instalirane.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+U korijenskom direktoriju repozitorija stvorite virtualno okruženje i aktivirajte ga:
+
+```powershell
+cd python
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+U sustavima macOS ili Linux upotrijebite:
+
 ```bash
-pip install foundry-local-sdk
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Provjerite instalaciju:
-
-```python
-from foundry_local import FoundryLocalManager
-print("SDK installed successfully")
-```
+Aktualni paket zove se `foundry-local-sdk`, a uvozi se kao `foundry_local_sdk`. Stariji `foundry_local` uvoz i pokretanje konstruktorom pripadaju zastarjelom SDK-u; pogledajte [vodič za migraciju](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -74,1160 +82,270 @@ print("SDK installed successfully")
 <summary><h3>📘 JavaScript</h3></summary>
 
 ```bash
-npm install foundry-local-sdk
+cd javascript
+npm install
 ```
 
-Provjerite instalaciju:
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-console.log("SDK installed successfully");
-```
+Radionica `package.json` zaključava verziju `foundry-local-sdk` 2.5.0. Izvorni kod JavaScripta v2 nalazi se u [`sdk_v2/js`](https://github.com/microsoft/Foundry-Local/tree/v2.5.0/sdk_v2/js); stariji `sdk/js` direktorij opisuje zastarjelu implementaciju. Nemojte miješati primjere iz različitih glavnih verzija paketa.
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-Postoje dva NuGet paketa:
-
-| Paket | Platforma | Opis |
-|---------|----------|-------------|
-| `Microsoft.AI.Foundry.Local` | Višeplatformski | Radi na Windowsu, Linuxu i macOS-u |
-| `Microsoft.AI.Foundry.Local.WinML` | Samo Windows | Dodaje WinML hardversku akceleraciju; preuzima i instalira provajdere izvršenja plugina (npr. QNN za Qualcomm NPU) |
-
-**Postavljanje za Windows:**
-
 ```bash
-dotnet new console -n foundry-sdk-demo
-cd foundry-sdk-demo
-```
-
-Uredite `.csproj` datoteku:
-
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <!-- Windows: windows-specific TFM so WinML (QNN EP plugin) can load -->
-    <TargetFramework Condition="$([MSBuild]::IsOSPlatform('Windows'))">net9.0-windows10.0.26100</TargetFramework>
-    <!-- Non-Windows: plain TFM (WinML is not available) -->
-    <TargetFramework Condition="!$([MSBuild]::IsOSPlatform('Windows'))">net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-  <!-- WinML requires these properties on Windows -->
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
-    <WindowsPackageType>None</WindowsPackageType>
-    <EnableCoreMrtTooling>false</EnableCoreMrtTooling>
-  </PropertyGroup>
-
-  <!-- Windows: WinML is a superset (base SDK + QNN EP plugin) -->
-  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local.WinML" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <!-- Non-Windows: base SDK only -->
-  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.10" />
-  </ItemGroup>
-</Project>
-```
-
-> **Napomena:** Na Windowsu je WinML paket superskup koji uključuje osnovni SDK plus QNN provajder izvršenja. Na Linuxu/macOS-u koristi se osnovni SDK. Uvjetne TFM i reference paketa održavaju projekt potpuno višeplatformskim.
-
-Kreirajte `nuget.config` u rootu projekta:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<configuration>
-  <packageSources>
-    <clear />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-    <add key="ORT" value="https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/ORT/nuget/v3/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="nuget.org">
-      <package pattern="*" />
-    </packageSource>
-    <packageSource key="ORT">
-      <package pattern="*Foundry*" />
-    </packageSource>
-  </packageSourceMapping>
-</configuration>
-```
-
-Obnovite pakete:
-
-```bash
+cd csharp
 dotnet restore
+dotnet build
 ```
+
+Za novi projekt [aktualna referenca za SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) upotrebljava `Microsoft.AI.Foundry.Local`. Važne su postavke projekta specifične za platformu, identifikator ciljnog okruženja i neobavezne ovisnosti za GPU u Linuxu: slijedite tu referencu i [službeni projekt web-poslužitelja](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server), umjesto da kopirate zastarjeli raspon paketa WinML. Na [stranici paketa NuGet](https://www.nuget.org/packages/Microsoft.AI.Foundry.Local) navedene su objavljene verzije.
+
+> **Napomena:** Konfiguracija projekta službenog primjera možda cilja na .NET 9. Prije nego što ga upotrijebite kao predložak za novi projekt, provjerite ciljni okvir i prilagodite ga podržanom okviru; provjerite rezultat na svojoj platformi.
 
 </details>
 
----
+### Vježba 2: Istraživanje kataloga
 
-### Vježba 2: Pokrenite uslugu i nabrojite katalog
+Katalog **navodi** modele dostupne SDK-u; to ne znači da je svaki model preuzet. Započnite kratkim vodičem za brzi početak za svoj jezik u [aktualnoj referenci za SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current#quickstart). Njime se stvara upravitelj i navode modeli, a da se nijedan ne učitava.
 
-Prva stvar koju aplikacija radi je pokretanje Foundry Local usluge i otkrivanje dostupnih modela.
+| Jezik | Inicijalizacija i katalog |
+|----------|------------------------------|
+| Python | `FoundryLocalManager.initialize(Configuration(app_name="app-name"))`, zatim `FoundryLocalManager.instance.catalog.list_models()` |
+| JavaScript | `const manager = FoundryLocalManager.create({ appName: "app-name" })`, zatim `await manager.catalog.getModels()` |
+| C# | `CreateAsync(config, logger)`, zatim `FoundryLocalManager.Instance.GetCatalogAsync()` i `ListModelsAsync()` |
+
+Pristup singletonu u Pythonu dio je aktualnog API-ja za Python. U JavaScriptu 2.5.0 upotrijebite upravitelj koji vraća `create()` i po dovršetku ga oslobodite.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+Spremite ovaj primjer kao `inspect_catalog.py` u `python`, a zatim ga pokrenite `python inspect_catalog.py` iz tog direktorija:
+
 ```python
-from foundry_local import FoundryLocalManager
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
-# Kreirajte upravitelja i pokrenite uslugu
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Nabrojite sve modele dostupne u katalogu
-catalog = manager.list_catalog_models()
-print(f"Models available in catalog: {len(catalog)}")
-
-for model in catalog:
-    print(f"  - {model.alias} ({model.id})")
-    print(f"    Task: {model.task}, Size: {model.file_size_mb} MB")
-    print(f"    Device: {model.device_type}, Provider: {model.publisher}")
+FoundryLocalManager.initialize(Configuration(app_name="CatalogExercise"))
+manager = FoundryLocalManager.instance
+try:
+    models = manager.catalog.list_models()
+    print(f"Available aliases: {len(models)}")
+    for model in models[:10]:
+        print(model.alias)
+finally:
+    manager.close()
 ```
 
-#### Python SDK - Metode za upravljanje uslugom
-
-| Metoda | Potpis | Opis |
-|--------|-----------|-------------|
-| `is_service_running()` | `() -> bool` | Provjeri je li usluga pokrenuta |
-| `start_service()` | `() -> None` | Pokreni Foundry Local uslugu |
-| `service_uri` | `@property -> str` | Osnovni URI usluge |
-| `endpoint` | `@property -> str` | API krajnja točka (URI usluge + `/v1`) |
-| `api_key` | `@property -> str` | API ključ (iz env ili zadani placeholder) |
-
-#### Python SDK - Metode za upravljanje katalogom
-
-| Metoda | Potpis | Opis |
-|--------|-----------|-------------|
-| `list_catalog_models()` | `() -> list[FoundryModelInfo]` | Navedite sve modele u katalogu |
-| `refresh_catalog()` | `() -> None` | Osvježi katalog iz usluge |
-| `get_model_info()` | `(alias_or_model_id: str, raise_on_not_found=False) -> FoundryModelInfo \| None` | Dohvati informacije za određeni model |
+**Očekivani rezultat:** Prikazuju se broj i do deset pseudonima. Ovim se ispisom ne preuzima nijedan model. Upravitelj se zatvara čak i ako ispis ne uspije.
 
 </details>
 
 <details>
 <summary><h3>📘 JavaScript</h3></summary>
 
+Isprobajte ovaj cjeloviti primjer za JavaScript 2.5.0 nakon instaliranja ovisnosti radionice. Spremite ga kao `inspect-catalog.mjs` u `javascript`, a zatim ga pokrenite `node inspect-catalog.mjs`:
+
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 
-// Kreirajte upravitelja i pokrenite uslugu
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const manager = FoundryLocalManager.create({ appName: "CatalogExercise" });
+try {
+  const catalog = manager.catalog;
+  const models = await catalog.getModels();
+  console.log(`Available aliases: ${models.length}`);
 
-// Pregledajte katalog
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Model alias: ${model.alias}`);
-console.log(`Model ID:    ${model.id}`);
-console.log(`Cached:      ${model.isCached}`);
+  const model = await catalog.getModel("phi-3.5-mini");
+  console.log(`Alias: ${model.alias}; selected ID: ${model.id}`);
+  for (const variant of model.variants) {
+    const info = variant.info;
+    console.log(`${variant.id}: ${info.runtime?.deviceType ?? "unknown device"}`);
+    console.log(`  Provider: ${info.runtime?.executionProvider ?? "unknown"}`);
+    console.log(`  Size (MB): ${info.fileSizeMb ?? "unknown"}; licence: ${info.license ?? "unknown"}`);
+  }
+} finally {
+  manager.dispose();
+}
 ```
 
-#### JavaScript SDK - Metode managera
-
-| Metoda | Potpis | Opis |
-|--------|-----------|-------------|
-| `FoundryLocalManager.create()` | `(options: { appName: string }) => void` | Inicijaliziraj SDK singleton |
-| `FoundryLocalManager.instance` | `FoundryLocalManager` | Pristupi singleton manageru |
-| `manager.startWebService()` | `() => Promise<void>` | Pokreni Foundry Local web uslugu |
-| `manager.urls` | `string[]` | Niz osnovnih URL-ova za uslugu |
-
-#### JavaScript SDK - Metode za katalog i modele
-
-| Metoda | Potpis | Opis |
-|--------|-----------|-------------|
-| `manager.catalog` | `Catalog` | Pristupi katalogu modela |
-| `catalog.getModel()` | `(alias: string) => Promise<Model>` | Dohvati objekt modela prema aliasu |
+**Očekivani rezultat:** Vidjet ćete broj pseudonima, odabrani ID te ID-ove i dostupne metapodatke za varijante tog pseudonima. Broj i polja ovise o uređaju i katalogu. Ako tog pseudonima nema, odaberite neki iz `foundry model list`. Pregled kataloga ne preuzima model. Ovaj primjer slijedi [verzionirani JavaScript API za modele](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/imodel.ts) i [vrste metapodataka](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/types.ts).
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-C# SDK v0.8.0+ koristi objektno orijentiranu arhitekturu sa objektima `Configuration`, `Catalog` i `Model`:
+U [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs), umetnite sljedeće odmah nakon `var catalog = await manager.GetCatalogAsync(default);`:
 
 ```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// Step 1: Configure
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-// Step 2: Create the manager
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 3: Browse the catalog
-var catalog = await manager.GetCatalogAsync(default);
 var models = await catalog.ListModelsAsync(default);
-
-Console.WriteLine($"Models available in catalog: {models.Count()}");
-
-foreach (var model in models)
-{
-    Console.WriteLine($"  - {model.Alias} ({model.ModelId})");
-}
+Console.WriteLine($"Available aliases: {models.Count}");
+foreach (var entry in models.Take(10))
+    Console.WriteLine(entry.Alias);
 ```
 
-#### C# SDK - Ključne klase
-
-| Klasa | Svrha |
-|-------|---------|
-| `Configuration` | Postavi naziv aplikacije, razinu zapisa, direktorij keša, URL-ove web servera |
-| `FoundryLocalManager` | Glavna ulazna točka - kreirana preko `CreateAsync()`, pristup preko `.Instance` |
-| `Catalog` | Pregled, pretraživanje i dohvat modela iz kataloga |
-| `Model` | Predstavlja specifični model - preuzimanje, učitavanje, dohvat klijenata |
-
-#### C# SDK - Metode managera i kataloga
-
-| Metoda | Opis |
-|--------|-------------|
-| `FoundryLocalManager.CreateAsync(config, logger)` | Inicijaliziraj manager |
-| `FoundryLocalManager.Instance` | Pristupi singleton manageru |
-| `manager.GetCatalogAsync()` | Dohvati katalog modela |
-| `catalog.ListModelsAsync()` | Nabroji sve dostupne modele |
-| `catalog.GetModelAsync(alias: "alias")` | Dohvati specifični model prema aliasu |
-| `catalog.GetCachedModelsAsync()` | Nabroji preuzete modele |
-| `catalog.GetLoadedModelsAsync()` | Nabroji trenutno učitane modele |
-
-> **Napomena o arhitekturi C#-a:** Redizajn C# SDK-a v0.8.0+ čini aplikaciju **samostalnom**; nije potreban Foundry Local CLI na korisnikovom stroju. SDK upravlja modelima i izvođenjem inferencija nativno.
+Pokrenite `dotnet run chat` iz `csharp`. **Očekivani rezultat:** Prije nego što se uzorak nastavi s preuzimanjem i učitavanjem odabranog modela, prikazuju se broj i do deset pseudonima. Ovaj je isječak dodatak postojećoj metodi, a ne samostalan program.
 
 </details>
 
----
+Za pregled metapodataka na različitim stazama upotrijebite `foundry model info phi-3.5-mini` i `foundry model list --variants` bez oslanjanja na polja iz starog `FoundryModelInfo` API-ja.
 
-### Vježba 3: Preuzimanje i učitavanje modela
+### Vježba 3: Preuzimanje, učitavanje i rasterećivanje
 
-SDK odvaja preuzimanje (na disk) od učitavanja (u memoriju). To vam omogućuje da modele unaprijed preuzmete tijekom podešavanja i učitavate ih po potrebi.
+Sada pratite put modela. Predmemorija **je pohrana na disku; učitavanjem se odabrani model premješta u okruženje izvođenja radi zaključivanja. Rasterećivanjem se oslobađa memorija, no preuzeti model ne briše se iz predmemorije.** Odaberite pseudonim iz
 
-<details>
-<summary><h3>🐍 Python</h3></summary>
+1. ili kataloga SDK-a. Pseudonim `foundry model list` je kratki naziv, primjerice **, ili** Dohvatite objekt modela pomoću `phi-4-mini`, `phi-3.5-mini`u Pythonu, `qwen2.5-0.5b`.
+2. u JavaScriptu ili `manager.catalog.get_model(alias)` u C `await manager.catalog.getModel(alias)` Provjerite je li dohvat uspio. Ako je potrebno, preuzmite model, a zatim ga učitajte. Nakon uporabe rasteretite ga i očistite resurse. `await catalog.GetModelAsync(alias)` C#.
+3. Za cjelovit primjer razgovora pročitajte odgovarajući uzorak s radionice:
 
-```python
-from foundry_local import FoundryLocalManager
+, ili [`python/foundry-local.py`](../../../python/foundry-local.py), [`javascript/foundry-local.mjs`](../../../javascript/foundry-local.mjs). U 3. dijelu vodi se postupak pokretanja. Uzorci za Python i JavaScript upotrebljavaju [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs)za čišćenje; uzorak za C `finally` rasterećuje model u uobičajenom tijeku izvođenja, pa pri prilagodbi dodajte čišćenje koje sigurno obrađuje pogreške.# Korak
 
-alias = "phi-3.5-mini"
+| Python | JavaScript | C | Preuzimanje# |
+|------|--------|------------|----|
+| Učitavanje | `model.download()` | `await model.download()` | `await model.DownloadAsync()` |
+| Rasterećivanje | `model.load()` | `await model.load()` | `await model.LoadAsync()` |
+| To su pojedinačne operacije nad modelom koji ste dohvatili u 2. koraku, a ne samostalni programi. Preuzeta kopija ostaje u predmemoriji i nakon rasterećivanja, pa je možete ponovno upotrijebiti pri sljedećem pokretanju. | `model.unload()` | `await model.unload()` | `await model.UnloadAsync()` |
 
-# Opcija A: Ručni korak po korak
-manager = FoundryLocalManager()
-manager.start_service()
+Najprije isprobajte cijeli životni ciklus pomoću CLI-ja; zamijenite pseudonim ako nije dostupan:
 
-# Prvo provjerite predmemoriju
-cached = manager.list_cached_models()
-model_info = manager.get_model_info(alias)
-is_cached = any(m.id == model_info.id for m in cached) if model_info else False
+Očekivani rezultat
 
-if not is_cached:
-    print(f"Downloading {alias}...")
-    manager.download_model(alias)
-
-print(f"Loading {alias}...")
-loaded = manager.load_model(alias)
-print(f"Loaded: {loaded.id}")
-print(f"Endpoint: {manager.endpoint}")
-
-# Opcija B: Jednoredni bootstrap (preporučeno)
-# Proslijedite alias konstruktoru - on automatski pokreće uslugu, preuzima i učitava
-manager = FoundryLocalManager(alias)
-print(f"Ready! Endpoint: {manager.endpoint}")
+```bash
+foundry model download phi-3.5-mini
+foundry cache list
+foundry model load phi-3.5-mini
+foundry model list --loaded
+foundry model unload phi-3.5-mini
+foundry cache list
 ```
 
-#### Python - Metode za upravljanje modelima
+**Predmemorirani model i dalje je naveden nakon rasterećivanja. Prvo preuzimanje može potrajati. Te naredbe upravljaju demonom CLI-ja; aplikacije koje upotrebljavaju SDK upravljaju vlastitim okruženjem izvođenja u procesu i mogu imati drukčiju konfiguraciju ili lokacije predmemorije. Nemojte pretpostaviti da je popis učitanih modela demona isti kao popis učitanih modela aplikacije koja upotrebljava SDK. Pogledajte:** referencu za CLI [Za prikaz istog životnog ciklusa iz perspektive SDK-a upotrijebite cjeloviti primjer za JavaScript u 5. vježbi u nastavku. Prije i nakon operacije provjerava predmemorirane i učitane modele putem vlastitog upravitelja.](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli).
 
-| Metoda | Potpis | Opis |
-|--------|-----------|-------------|
-| `download_model()` | `(alias_or_model_id, token=None, force=False) -> FoundryModelInfo` | Preuzmi model u lokalni keš |
-| `load_model()` | `(alias_or_model_id, ttl=600) -> FoundryModelInfo` | Učitaj model u inferencijski server |
-| `unload_model()` | `(alias_or_model_id, force=False) -> None` | Isključi model sa servera |
-| `list_loaded_models()` | `() -> list[FoundryModelInfo]` | Nabroji sve trenutno učitane modele |
+Savjet
 
-#### Python - Metode za upravljanje kešom
+> **Prvo preuzimanje može potrajati nekoliko minuta i zauzeti mnogo prostora na disku. Dostupnost, veličina modela i kompatibilni hardver mogu se mijenjati, stoga provjerite aktualni katalog umjesto da se oslanjate na fiksni popis. U:** uzvodnom projektu [opisane su obitelji modela, uključujući GPT-OSS, Qwen, DeepSeek, Mistral i Phi; nije svaki model ni svaka varijanta dostupna na svakom uređaju.](https://github.com/microsoft/Foundry-Local) Vježba 4: Razumijevanje varijanti i hardvera
 
-| Metoda | Potpis | Opis |
-|--------|-----------|-------------|
-| `get_cache_location()` | `() -> str` | Dohvati put do direktorija keša |
-| `list_cached_models()` | `() -> list[FoundryModelInfo]` | Nabroji sve preuzete modele |
+### Varijanta
 
-</details>
+je model pripremljen za određeno okruženje izvođenja ili uređaj. Izvršni pružatelj **EP** povezuje zaključivanje s hardverom, primjerice CPU-om, GPU-om ili NPU-om. SDK može odabrati odgovarajuću dostupnu varijantu na temelju pseudonima; to ne jamči određeni uređaj ni najbolje performanse u svakoj konfiguraciji. **Pokrenite** (i) da biste pregledali dostupne mogućnosti. Za metapodatke i načine odabira specifične za SDK pogledajte referencu za instaliranu verziju.
 
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
+Metapodaci vam mogu pomoći da prije preuzimanja usporedite zadatak, veličinu, licencu i dostupne varijante modela. Te pojedinosti provjerite u aktualnom katalogu; model prikladan za razgovor nije nužno prikladan za transkripciju govora ili pozivanje alata. `foundry model list --variants` Aktualni `foundry model info <alias>` vodič za integraciju zaključivanja
+
+u primjerima uključuje registraciju izvršnog pružatelja. Podrška za hardver i postavljanje razlikuju se ovisno o platformi i verziji paketa. Nemojte pretpostavljati da postoji zaseban paket WinML ni da je prisutan određeni pružatelj za NPU: provjerite konfiguraciju službenog projekta i dostupne pružatelje na svojem uređaju.
+
+Vježba 5: Izvorno zaključivanje ili lokalni HTTP? [Izvorno zaključivanje odvija se u procesu aplikacije. Dobar je početak kada samo toj aplikaciji treba model. Cjelovite aktualne primjere za svaki jezik nudi](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) izvorni vodič za razgovor
+
+### .
+
+Lokalna web-usluga izlaže krajnju točku REST kompatibilnu s OpenAI-jem. Upotrijebite je kada SDK za OpenAI ili neki drugi HTTP klijent treba pozivati model. Pokrenite uslugu prije nego što pročitate URL koji joj je dodijeljen, a zatim dodajte [za klijent OpenAI, kao što je prikazano u 3. dijelu. Dinamički dodijeljen priključak izbjegava pretpostavku da je fiksni priključak slobodan.](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) Napomena
+
+SDK za JavaScript 2.5.0 upotrebljava `/v1` za izvorni primjer u nastavku. Njegova starija izravna metoda
+
+> **zastarjela je i ima drukčiji oblik odgovora. Pogledajte:** izvorni vodič za razgovor `ChatSession` Isprobajte izvorno strujanje i pregled životnog ciklusa SDK-a zajedno. Spremite ovaj cjeloviti primjer za JavaScript 2.5.0 kao `ChatClient` u [i pokrenite](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions).
+
+Očekivani rezultat `native-lifecycle.mjs` Tekst pristiže u dijelovima. Nakon rasterećivanja model se više ne prikazuje kao učitan putem ovog upravitelja, ali ostaje u predmemoriji. Na popisima se mogu pojaviti i drugi modeli. Ovaj primjer ne pokreće web-uslugu. Ako je za vaš uređaj potrebno dodatno postavljanje izvršnog pružatelja, pogledajte `javascript` službeni vodič za integraciju `node native-lifecycle.mjs`:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-// Pristup korak po korak
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (!model.isCached) {
-  console.log(`Downloading ${alias}...`);
-  await model.download();
-}
-
-console.log(`Loading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-```
-
-#### JavaScript - Metode modela
-
-| Metoda | Potpis | Opis |
-|--------|-----------|-------------|
-| `model.isCached` | `boolean` | Je li model već preuzet |
-| `model.download()` | `() => Promise<void>` | Preuzmi model u lokalni keš |
-| `model.load()` | `() => Promise<void>` | Učitaj u inferencijski server |
-| `model.unload()` | `() => Promise<void>` | Isključi iz inferencijskog servera |
-| `model.id` | `string` | Jedinstveni identifikator modela |
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "phi-3.5-mini";
-
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// View available variants
-Console.WriteLine($"Model: {model.Alias}");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  Variant: {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load into memory
-Console.WriteLine("Loading...");
-await model.LoadAsync(default);
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-#### C# - Metode modela
-
-| Metoda | Opis |
-|--------|-------------|
-| `model.DownloadAsync(progress?)` | Preuzmi odabranu varijantu |
-| `model.LoadAsync()` | Učitaj model u memoriju |
-| `model.UnloadAsync()` | Isključi model |
-| `model.SelectVariant(variant)` | Odaberi specifičnu varijantu (CPU/GPU/NPU) |
-| `model.SelectedVariant` | Trenutno odabrana varijanta |
-| `model.Variants` | Sve dostupne varijante za ovaj model |
-| `model.GetPathAsync()` | Dohvati lokalnu putanju datoteke |
-| `model.GetChatClientAsync()` | Dohvati nativnog chat klijenta (nije potrebna OpenAI SDK) |
-| `model.GetAudioClientAsync()` | Dohvati audio klijenta za transkripciju |
-
-</details>
-
----
-
-### Vježba 4: Ispitajte metapodatke modela
-
-Objekt `FoundryModelInfo` sadrži bogate metapodatke o svakom modelu. Razumijevanje ovih polja pomaže vam da odaberete pravi model za vašu aplikaciju.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Dobijte detaljne informacije o određenom modelu
-info = manager.get_model_info("phi-3.5-mini")
-if info:
-    print(f"Alias:              {info.alias}")
-    print(f"Model ID:           {info.id}")
-    print(f"Version:            {info.version}")
-    print(f"Task:               {info.task}")
-    print(f"Device Type:        {info.device_type}")
-    print(f"Execution Provider: {info.execution_provider}")
-    print(f"File Size (MB):     {info.file_size_mb}")
-    print(f"Publisher:          {info.publisher}")
-    print(f"License:            {info.license}")
-    print(f"Tool Calling:       {info.supports_tool_calling}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Alias:              ${model.alias}`);
-console.log(`Model ID:           ${model.id}`);
-console.log(`Cached:             ${model.isCached}`);
-```
-
-</details>
-
-#### Polja FoundryModelInfo
-
-| Polje | Tip | Opis |
-|-------|------|-------------|
-| `alias` | string | Kratko ime (npr. `phi-3.5-mini`) |
-| `id` | string | Jedinstveni identifikator modela |
-| `version` | string | Verzija modela |
-| `task` | string | `chat-completions` ili `automatic-speech-recognition` |
-| `device_type` | DeviceType | CPU, GPU ili NPU |
-| `execution_provider` | string | Runtime backend (CUDA, CPU, QNN, WebGPU itd.) |
-| `file_size_mb` | int | Veličina na disku u MB |
-| `supports_tool_calling` | bool | Podržava li model pozivanje funkcija/alata |
-| `publisher` | string | Tko je objavio model |
-| `license` | string | Naziv licence |
-| `uri` | string | URI modela |
-| `prompt_template` | dict/null | Predložak prompta, ako postoji |
-
----
-
-### Vježba 5: Upravljanje životnim ciklusom modela
-
-Vježbajte cijeli životni ciklus: nabrajanje → preuzimanje → učitavanje → korištenje → isključivanje.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-alias = "qwen2.5-0.5b"  # Mali model za brzo testiranje
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 1. Provjerite što se nalazi u katalogu
-catalog = manager.list_catalog_models()
-print(f"Catalog: {len(catalog)} models")
-
-# 2. Provjerite što je već preuzeto
-cached = manager.list_cached_models()
-print(f"Cached: {len(cached)} models")
-for m in cached:
-    print(f"  - {m.alias} ({m.file_size_mb} MB)")
-
-# 3. Preuzmite model
-print(f"\nDownloading {alias}...")
-manager.download_model(alias)
-print("Download complete")
-
-# 4. Provjerite je li sada u predmemoriji
-cached = manager.list_cached_models()
-print(f"Cached after download: {len(cached)} models")
-
-# 5. Učitajte ga
-print(f"\nLoading {alias}...")
-loaded_info = manager.load_model(alias)
-print(f"Loaded: {loaded_info.id}")
-
-# 6. Provjerite što je učitano
-loaded = manager.list_loaded_models()
-print(f"\nLoaded models: {len(loaded)}")
-for m in loaded:
-    print(f"  - {m.alias} ({m.id})")
-
-# 7. Ispraznite ga
-print(f"\nUnloading {alias}...")
-manager.unload_model(alias)
-loaded = manager.list_loaded_models()
-print(f"Loaded models after unload: {len(loaded)}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "qwen2.5-0.5b"; // Mali model za brzo testiranje
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// 1. Dohvati model iz kataloga
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.alias} (${model.id})`);
-console.log(`Cached: ${model.isCached}`);
-
-// 2. Preuzmi ako je potrebno
-if (!model.isCached) {
-  console.log(`\nDownloading ${alias}...`);
-  await model.download();
-  console.log("Download complete");
-}
-
-// 3. Učitaj ga
-console.log(`\nLoading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-
-// 4. Isprazni ga
-console.log(`\nUnloading ${alias}...`);
-await model.unload();
-console.log("Unloaded");
-```
-
-</details>
-
----
-
-### Vježba 6: Obrasci za Brzi Početak
-
-Svaki jezik pruža prečac za pokretanje usluge i učitavanje modela u jednom pozivu. Ovo su **preporučeni obrasci** za većinu aplikacija.
-
-<details>
-<summary><h3>🐍 Python - Konstruktor Bootstrap</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-# Proslijedite alias konstruktoru - on se pobrine za sve:
-# 1. Pokreće servis ako nije pokrenut
-# 2. Preuzima model ako nije u cacheu
-# 3. Učitava model u serverski sustav za inferencu
-manager = FoundryLocalManager("phi-3.5-mini")
-
-# Odmah spremno za korištenje
-print(f"Endpoint: {manager.endpoint}")
-print(f"Model ID: {manager.get_model_info('phi-3.5-mini').id}")
-```
-
-Parametar `bootstrap` (zadano `True`) kontrolira ovo ponašanje. Postavite `bootstrap=False` ako želite ručnu kontrolu:
-
-```python
-# Ručni način - ništa se ne događa automatski
-manager = FoundryLocalManager(bootstrap=False)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript - `create()` + Katalog</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// create() + startWebService() + catalog.getModel() rješavaju sve:
-// 1. Pokreće servis
-// 2. Dohvaća model iz kataloga
-// 3. Preuzima ako je potrebno i učitava model
-FoundryLocalManager.create({ appName: "QuickStart" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// Spreman za korištenje odmah
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-console.log(`Model ID: ${model.id}`);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - `CreateAsync()` + Katalog</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var config = new Configuration
-{
-    AppName = "QuickStart",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-> **Napomena za C#:** C# SDK koristi `Configuration` za upravljanje nazivom aplikacije, zapisivanjem, direktorijima predmemorije, pa čak i za pinanje određenog porta web poslužitelja. To ga čini najsvestranijim od tri SDK-a.
-
-</details>
-
----
-
-### Vježba 7: Izvorni ChatClient (nije potreban OpenAI SDK)
-
-JavaScript i C# SDK-ovi pružaju metodu `createChatClient()` koja vraća izvorni chat klijent — nije potrebno zasebno instalirati ili konfigurirati OpenAI SDK.
-
-<details>
-<summary><h3>📘 JavaScript - <code>model.createChatClient()</code></h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// Kreirajte ChatClient izravno iz modela — nije potreban uvoz OpenAI
-const chatClient = model.createChatClient();
-
-// completeChat vraća odgovor kompatibilan s OpenAI-jem
-const response = await chatClient.completeChat([
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// Streaming koristi obrazac poziva povratne funkcije
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "Explain quantum computing briefly." }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
+import { ChatSession, FoundryLocalManager, Item, Request } from "foundry-local-sdk";
+
+const manager = FoundryLocalManager.create({ appName: "NativeLifecycle" });
+let model;
+let session;
+let loaded = false;
+try {
+  const catalog = manager.catalog;
+  model = await catalog.getModel("phi-3.5-mini");
+  console.log("Cached before:", (await catalog.getCachedModels()).map(m => m.id));
+  if (!model.isCached) await model.download();
+  await model.load();
+  loaded = true;
+  console.log("Loaded:", (await catalog.getLoadedModels()).map(m => m.id));
+  session = new ChatSession(model);
+  const request = new Request().addItem(Item.userMessage("What is the golden ratio?"));
+  const stream = session.processStreamingRequest(request);
+  for await (const item of stream) {
+    if (item.type === "text" && item.textType === "default") process.stdout.write(item.text);
+  }
+  await stream.response;
+  console.log();
+  session.dispose();
+  session = undefined;
+  await model.unload();
+  loaded = false;
+  console.log("Loaded after unload:", (await catalog.getLoadedModels()).map(m => m.id));
+  console.log("Cached after unload:", (await catalog.getCachedModels()).map(m => m.id));
+} finally {
+  try {
+    session?.dispose();
+  } finally {
+    try {
+      if (loaded) await model.unload();
+    } finally {
+      manager.dispose();
     }
   }
-);
-```
-
-`ChatClient` također podržava pozivanje alata — proslijedite alate kao drugi argument:
-
-```javascript
-const response = await chatClient.completeChat(messages, tools);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - <code>model.GetChatClientAsync()</code></h3></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// Get a native chat client — no OpenAI NuGet package needed
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it exactly like the OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **Kada koristiti koji obrazac:**
-> - **`createChatClient()`** — Brzo prototipiranje, manje ovisnosti, jednostavniji kod
-> - **OpenAI SDK** — Potpuna kontrola nad parametrima (temperatura, top_p, stop tokeni itd.), bolje za produkcijske aplikacije
-
----
-
-### Vježba 8: Varijante Modela i Odabir Hardvera
-
-Modeli mogu imati više **varijanti** optimiziranih za različiti hardver. SDK automatski odabire najbolju varijantu, ali ih možete i ručno pregledati i odabrati.
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "VariantDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-
-// Nabrojite sve dostupne varijante
-console.log(`Model: ${model.alias}`);
-console.log(`Variants: ${model.variants.length}`);
-for (const variant of model.variants) {
-  console.log(`  - ${variant.modelId}`);
-  console.log(`    Device: ${variant.deviceType}, Provider: ${variant.executionProvider}`);
-}
-
-// SDK automatski odabire najbolju varijantu za vaš hardver
-// Za preglasavanje, upotrijebite selectVariant():
-// model.selectVariant(model.variants[0]);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-Console.WriteLine($"Model: {model.Alias}");
-Console.WriteLine($"Selected variant: {model.SelectedVariant?.Info.ModelId}");
-Console.WriteLine($"All variants:");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  - {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// To select a specific variant:
-// model.SelectVariant(model.Variants.First());
-```
-
-</details>
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-U Pythonu, SDK automatski odabire najbolju varijantu na temelju hardvera. Koristite `get_model_info()` da vidite što je odabrano:
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected model: {info.id}")
-print(f"Device: {info.device_type}")
-print(f"Provider: {info.execution_provider}")
-```
-
-</details>
-
-#### Modeli s NPU Varijantama
-
-Neki modeli imaju varijante optimizirane za NPU uređaje (Qualcomm Snapdragon, Intel Core Ultra):
-
-| Model | NPU varijanta dostupna |
-|-------|:----------------------:|
-| phi-3.5-mini | ✅ |
-| phi-3-mini-128k | ✅ |
-| phi-3-mini-4k | ✅ |
-| deepseek-r1-14b | ✅ |
-| deepseek-r1-7b | ✅ |
-| qwen2.5-1.5b | ✅ |
-| qwen2.5-7b | ✅ |
-
-> **Savjet:** Na hardveru s podrškom za NPU, SDK automatski odabire NPU varijantu kad je dostupna. Ne morate mijenjati svoj kod. Za C# projekte na Windowsu, dodajte NuGet paket `Microsoft.AI.Foundry.Local.WinML` kako biste omogućili QNN izvršni pružatelj — QNN se isporučuje kao dodatak EP putem WinML.
-
----
-
-### Vježba 9: Nadogradnje Modela i Osvježavanje Kataloga
-
-Katalog modela se periodično ažurira. Koristite ove metode za provjeru i primjenu nadogradnji.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-alias = "phi-3.5-mini"
-
-# Osvježi katalog da dobiješ najnoviji popis modela
-manager.refresh_catalog()
-
-# Provjeri ima li predmemorirani model dostupnu noviju verziju
-if manager.is_model_upgradeable(alias):
-    print(f"{alias} has a newer version available!")
-    manager.upgrade_model(alias)
-    print("Upgrade complete")
-else:
-    print(f"{alias} is up to date")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "UpgradeDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Osvježi katalog za dohvaćanje najnovije liste modela
-await manager.catalog.updateModels();
-console.log("Catalog refreshed");
-
-// Popis svih dostupnih modela nakon osvježenja
-const models = await manager.catalog.getModels();
-console.log(`${models.length} models available`);
-```
-
-</details>
-
----
-
-### Vježba 10: Rad s Modelima za Razmišljanje
-
-Model **phi-4-mini-reasoning** uključuje lančanu logiku razmišljanja. Omata svoje unutarnje razmišljanje u oznake `<think>...</think>` prije nego proizvede konačni odgovor. Ovo je korisno za zadatke koji zahtijevaju višestupanjsko logičko razmišljanje, matematiku ili rješavanje problema.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-import openai
-from foundry_local import FoundryLocalManager
-
-# phi-4-mini-reasoning zauzima oko 4,6 GB
-manager = FoundryLocalManager("phi-4-mini-reasoning")
-
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-model_id = manager.get_model_info("phi-4-mini-reasoning").id
-
-response = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "What is 17 × 23?"}],
-)
-
-content = response.choices[0].message.content
-
-# Model obavija svoje razmišljanje u oznake <think>...</think>
-if "<think>" in content and "</think>" in content:
-    think_start = content.index("<think>") + len("<think>")
-    think_end = content.index("</think>")
-    thinking = content[think_start:think_end].strip()
-    answer = content[think_end + len("</think>"):].strip()
-    print(f"Thinking: {thinking}")
-    print(f"Answer: {answer}")
-else:
-    print(content)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ReasoningDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-4-mini-reasoning");
-if (!model.isCached) await model.download();
-await model.load();
-
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-const response = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is 17 × 23?" }],
-});
-
-const content = response.choices[0].message.content;
-
-// Parsiranje razmišljanja u lancu
-const thinkMatch = content.match(/<think>([\s\S]*?)<\/think>/);
-if (thinkMatch) {
-  console.log(`Thinking: ${thinkMatch[1].trim()}`);
-  console.log(`Answer: ${content.replace(/<think>[\s\S]*?<\/think>/, "").trim()}`);
-} else {
-  console.log(content);
 }
 ```
 
-</details>
+**.:** Tekst pristiže u dijelovima. Nakon rasterećivanja model se više ne prikazuje kao učitan putem ovog upravitelja, ali ostaje u predmemoriji. Na popisima se mogu pojaviti i drugi modeli. Ovaj primjer ne pokreće web-uslugu. Ako je za vaš uređaj potrebno dodatno postavljanje izvršnog pružatelja, pogledajte [službeni vodič za integraciju](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
 
-> **Kada koristiti modele za razmišljanje:**
-> - Problemi iz matematike i logike
-> - Zadaci višestupanjskog planiranja
-> - Kompleksna generacija koda
-> - Zadaci gdje je prikaz rada od pomoći za preciznost
->
-> **Kompenzacija:** Modeli za razmišljanje proizvode više tokena (dio `<think>`) i sporiji su. Za jednostavna pitanja i odgovore standardni model poput phi-3.5-mini je brži.
+> **Otklanjanje poteškoća:** Izvorno generiranje može zahtijevati znatnu količinu memorije za predmemoriju konteksta modela. Ako alokacija ne uspije, zatvorite druge aplikacije koje intenzivno koriste memoriju ili isprobajte manji model, kao što je `qwen2.5-0.5b`, promjenom pseudonima. Rezultati i zahtjevi za memorijom razlikuju se ovisno o modelu i uređaju.
 
----
+Python i C# polaznici mogu pratiti cjelovite primjere u [vodiču za izvorni chat](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions), a zatim usporediti rezultate sa svojim HTTP primjerom iz 3. dijela.
 
-### Vježba 11: Razumijevanje Alias-a i Odabira Hardvera
+### Vježba 6: Provjera verzija modela i ažuriranja kataloga
 
-Kada proslijedite **alias** (npr. `phi-3.5-mini`) umjesto punog ID-a modela, SDK automatski odabire najbolju varijantu za vaš hardver:
-
-| Hardver | Odabrani izvršni pružatelj |
-|----------|----------------------------|
-| NVIDIA GPU (CUDA) | `CUDAExecutionProvider` |
-| Qualcomm NPU | `QNNExecutionProvider` (putem WinML dodatka) |
-| Intel NPU | `OpenVINOExecutionProvider` |
-| AMD GPU | `VitisAIExecutionProvider` |
-| NVIDIA RTX | `NvTensorRTRTXExecutionProvider` |
-| Bilo koji uređaj (fallback) | `CPUExecutionProvider` ili `WebGpuExecutionProvider` |
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Alijas se preslikava na najbolju varijantu za VAŠ hardver
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected variant: {info.id}")
-print(f"Execution provider: {info.execution_provider}")
-print(f"Device type: {info.device_type}")
-```
-
-> **Savjet:** Uvijek koristite alias-e u svom aplikacijskom kodu. Kada implementirate na korisničkom računalu, SDK odabire optimalnu varijantu u runtime-u - CUDA za NVIDIA, QNN za Qualcomm, CPU drugdje.
-
----
-
-### Vježba 12: Mogućnosti Konfiguracije u C#
-
-C# SDK klasa `Configuration` pruža detaljnu kontrolu nad runtime-om:
-
-```csharp
-var config = new Configuration
-{
-    AppName = "MyApp",
-    LogLevel = Microsoft.AI.Foundry.Local.LogLevel.Information,
-
-    // Pin a specific port (useful for debugging)
-    Web = new Configuration.WebService
-    {
-        Urls = "http://127.0.0.1:55588"
-    },
-
-    // Custom directories
-    AppDataDir = "./foundry_local_data",
-    ModelCacheDir = "{AppDataDir}/model_cache",
-    LogsDir = "{AppDataDir}/logs"
-};
-```
-
-| Svojstvo | Zadano | Opis |
-|----------|---------|------|
-| `AppName` | (obavezno) | Naziv vaše aplikacije |
-| `LogLevel` | `Information` | Razina detalja logiranja |
-| `Web.Urls` | (dinamički) | Pinanje određenog porta za web poslužitelj |
-| `AppDataDir` | Zadan od OS-a | Osnovni direktorij za podatke aplikacije |
-| `ModelCacheDir` | `{AppDataDir}/model_cache` | Lokacija spremanja modela |
-| `LogsDir` | `{AppDataDir}/logs` | Lokacija zapisivanja logova |
-
----
-
-### Vježba 13: Korištenje u Pregledniku (samo JavaScript)
-
-JavaScript SDK uključuje verziju kompatibilnu s preglednikom. U pregledniku morate ručno pokrenuti uslugu putem CLI i navesti URL domaćina:
+Dostupni katalog modela mijenja se s vremenom. U vježbi s katalogom JavaScript 2.5.0 dodajte sljedeće nakon dohvaćanja `model` da biste usporedili odabranu varijantu s najnovijom odgovarajućom verzijom u katalogu:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk/browser";
-
-// Prvo ručno pokrenite uslugu:
-//   foundry service start
-// Zatim koristite URL iz CLI izlaza
-FoundryLocalManager.create({ appName: "BrowserDemo" });
-const manager = FoundryLocalManager.instance;
-
-// Pregledajte katalog
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-
-if (!model.isCached) {
-  await model.download();
-}
-await model.load();
+const latest = await catalog.getLatestVersion(model);
+console.log(`Selected: ${model.id}; latest matching version: ${latest.id}`);
 ```
 
-> **Ograničenja preglednika:** Verzija za preglednik **ne podržava** `startWebService()`. Morate osigurati da je Foundry Local usluga već pokrenuta prije korištenja SDK-a u pregledniku.
+**Očekivani ishod:** ID-jevi mogu biti jednaki ili različiti. Time se provjeravaju metapodaci kataloga SDK-a; ne pokreće se prisilno osvježavanje, preuzimanje, učitavanje ni nadogradnja modela. Prije odabira druge verzije provjerite varijantu, veličinu, licencu i kompatibilnost s hardverom. Metoda je opisana u [izvoru kataloga s verzijama](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/catalog.ts).
+
+Stari Python `refresh_catalog()`, `is_model_upgradeable()`, kao i `upgrade_model()` primjeri pripadaju zastarjelom API-ju. Prije pokušaja izričitog osvježavanja ili nadogradnje provjerite [aktualnu referentnu dokumentaciju](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) i vodič za migraciju za instaliranu verziju; ova vježba ne tvrdi da postoji istovjetna javna operacija bez provjerenog API-ja.
+
+### Vježba 7: Usporedba modela za zaključivanje
+
+Isprobajte drugi pseudonim modela za chat dostupan na vašem uređaju. Ako katalog nudi `phi-4-mini-reasoning` za vaš hardver, usporedite ga s drugim dostupnim modelom za chat koristeći isto matematičko pitanje. Microsoftova [kartica modela](https://huggingface.co/microsoft/Phi-4-mini-reasoning) opisuje njegovu usmjerenost na matematičko zaključivanje.
+
+Na primjer, nakon provjere pseudonima u `foundry model list`, pokrenite sljedeće zasebno:
+
+```bash
+foundry complete phi-3.5-mini "What is 17 times 23?"
+foundry complete phi-4-mini-reasoning "What is 17 times 23?"
+```
+
+**Očekivani ishod:** Usporedite odgovore s 391 i obratite pozornost na vrijeme odgovora i duljinu izlaza. Modeli mogu dati različite ili netočne odgovore. Model za zaključivanje može uključivati oznake specifične za model; nemojte pretpostaviti da svi modeli prikazuju zaključivanje ili koriste iste oznake. Ako pseudonim modela za zaključivanje nije dostupan, umjesto toga usporedite dva dostupna modela za chat.
+
+Ako model nije pronađen ili se ne učitava, ponovno navedite katalog i isprobajte kompatibilnu varijantu. Provjerite [referentni priručnik za CLI](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) i referentnu dokumentaciju SDK-a za instaliranu verziju prije promjene postavki hardvera.
 
 ---
 
-## Kompletan API Reference
+## Ključne poruke
 
-### Python
-
-| Kategorija | Metoda | Opis |
-|----------|--------|-------------|
-| **Init** | `FoundryLocalManager(alias?, bootstrap=True)` | Kreiraj manager; opcionalno bootstrap s modelom |
-| **Service** | `is_service_running()` | Provjerava radi li usluga |
-| **Service** | `start_service()` | Pokreni uslugu |
-| **Service** | `endpoint` | URL API krajnje točke |
-| **Service** | `api_key` | API ključ |
-| **Catalog** | `list_catalog_models()` | Prikaz svih dostupnih modela |
-| **Catalog** | `refresh_catalog()` | Osvježi katalog |
-| **Catalog** | `get_model_info(alias_or_model_id)` | Dohvati podatke o modelu |
-| **Cache** | `get_cache_location()` | Put do direktorija predmemorije |
-| **Cache** | `list_cached_models()` | Popis preuzetih modela |
-| **Model** | `download_model(alias_or_model_id)` | Preuzmi model |
-| **Model** | `load_model(alias_or_model_id, ttl=600)` | Učitaj model |
-| **Model** | `unload_model(alias_or_model_id)` | Isprazni model iz memorije |
-| **Model** | `list_loaded_models()` | Popis trenutno učitanih modela |
-| **Model** | `is_model_upgradeable(alias_or_model_id)` | Provjeri ima li novije verzije modela |
-| **Model** | `upgrade_model(alias_or_model_id)` | Nadogradi model na najnoviju verziju |
-| **Service** | `httpx_client` | Prekonfigurirani HTTPX klijent za direktne API pozive |
-
-### JavaScript
-
-| Kategorija | Metoda | Opis |
-|----------|--------|-------------|
-| **Init** | `FoundryLocalManager.create(options)` | Inicijaliziraj SDK singleton |
-| **Init** | `FoundryLocalManager.instance` | Pristup singleton manageru |
-| **Service** | `manager.startWebService()` | Pokreni web uslugu |
-| **Service** | `manager.urls` | Niz osnovnih URL-ova za uslugu |
-| **Catalog** | `manager.catalog` | Pristup katalogu modela |
-| **Catalog** | `catalog.getModel(alias)` | Dohvati model objekt po aliasu (vraća Promise) |
-| **Model** | `model.isCached` | Je li model preuzet |
-| **Model** | `model.download()` | Preuzmi model |
-| **Model** | `model.load()` | Učitaj model |
-| **Model** | `model.unload()` | Isprazni model iz memorije |
-| **Model** | `model.id` | Jedinstveni identifikator modela |
-| **Model** | `model.alias` | Alias modela |
-| **Model** | `model.createChatClient()` | Dohvati izvorni chat klijent (nije potreban OpenAI SDK) |
-| **Model** | `model.createAudioClient()` | Dohvati audio klijent za transkripciju |
-| **Model** | `model.removeFromCache()` | Ukloni model iz lokalne predmemorije |
-| **Model** | `model.selectVariant(variant)` | Odaberi specifičnu hardversku varijantu |
-| **Model** | `model.variants` | Niz dostupnih varijanti za ovaj model |
-| **Model** | `model.isLoaded()` | Provjeri je li model trenutno učitan |
-| **Catalog** | `catalog.getModels()` | Prikaži sve dostupne modele |
-| **Catalog** | `catalog.getCachedModels()` | Prikaži preuzete modele |
-| **Catalog** | `catalog.getLoadedModels()` | Prikaži trenutno učitane modele |
-| **Catalog** | `catalog.updateModels()` | Osvježi katalog sa servisa |
-| **Service** | `manager.stopWebService()` | Zaustavi Foundry Local web uslugu |
-
-### C# (v0.8.0+)
-
-| Kategorija | Metoda | Opis |
-|----------|--------|-------------|
-| **Init** | `FoundryLocalManager.CreateAsync(config, logger)` | Inicijaliziraj manager |
-| **Init** | `FoundryLocalManager.Instance` | Pristup singletonu |
-| **Catalog** | `manager.GetCatalogAsync()` | Dohvati katalog |
-| **Catalog** | `catalog.ListModelsAsync()` | Prikaži sve modele |
-| **Catalog** | `catalog.GetModelAsync(alias)` | Dohvati specifičan model |
-| **Catalog** | `catalog.GetCachedModelsAsync()` | Prikaži predmemorirane modele |
-| **Catalog** | `catalog.GetLoadedModelsAsync()` | Prikaži učitane modele |
-| **Model** | `model.DownloadAsync(progress?)` | Preuzmi model |
-| **Model** | `model.LoadAsync()` | Učitaj model |
-| **Model** | `model.UnloadAsync()` | Isprazni model iz memorije |
-| **Model** | `model.SelectVariant(variant)` | Odaberi hardversku varijantu |
-| **Model** | `model.GetChatClientAsync()` | Dohvati izvorni chat klijent |
-| **Model** | `model.GetAudioClientAsync()` | Dohvati audio klijent za transkripciju |
-| **Model** | `model.GetPathAsync()` | Dohvati lokalnu putanju datoteke |
-| **Catalog** | `catalog.GetModelVariantAsync(alias, variant)` | Dohvati specifičnu hardversku varijantu |
-| **Catalog** | `catalog.UpdateModelsAsync()` | Osvježi katalog |
-| **Server** | `manager.StartWebServerAsync()` | Pokreni REST web poslužitelj |
-| **Server** | `manager.StopWebServerAsync()` | Zaustavi REST web poslužitelj |
-| **Config** | `config.ModelCacheDir` | Direktorij predmemorije |
-
----
-
-## Ključne Zabilješke
-
-| Pojam | Ono što ste naučili |
-|---------|-----------------|
-| **SDK vs CLI** | SDK pruža programatsku kontrolu - ključnu za aplikacije |
-| **Kontrolna ravnina** | SDK upravlja uslugama, modelima i predmemorijom |
-| **Dinamički portovi** | Uvijek koristite `manager.endpoint` (Python) ili `manager.urls[0]` (JS/C#) - nikada ne hardkodirajte port |
-| **Alias-i** | Koristite alias-e za automatski odabir optimalne varijante za hardver |
-| **Brzi početak** | Python: `FoundryLocalManager(alias)`, JS: `FoundryLocalManager.create()` + `await catalog.getModel(alias)` |
-| **Redizajn u C#** | v0.8.0+ je samostalan - nije potreban CLI na korisničkim računalima |
-| **Životni ciklus modela** | Katalog → Preuzimanje → Učitavanje → Korištenje → Isprazniti |
-| **FoundryModelInfo** | Bogati metapodaci: zadatak, uređaj, veličina, licenca, podrška za pozivanje alata |
-| **ChatClient** | `createChatClient()` (JS) / `GetChatClientAsync()` (C#) za korištenje bez OpenAI |
-| **Varijante** | Modeli imaju varijante specifične za hardver (CPU, GPU, NPU); automatski se odabiru |
-| **Nadogradnje** | Python: `is_model_upgradeable()` + `upgrade_model()` za održavanje modela ažuriranim |
-| **Osvježavanje kataloga** | `refresh_catalog()` (Python) / `updateModels()` (JS) za otkrivanje novih modela |
-
----
+| Pojam | Što ste naučili |
+|---------|------------------|
+| Katalog i predmemorija | Dostupni modeli i preuzeti modeli različiti su popisi. |
+| Životni ciklus | Otkrij → preuzmi → učitaj → koristi → ukloni iz memorije. |
+| Pseudonimi | Kratki nazivi olakšavaju odabir dostupne hardverske varijante koja odgovara vašim potrebama. |
+| Izvorno izvođenje i REST | Inferencija unutar procesa ne zahtijeva web-uslugu; klijenti kompatibilni s OpenAI-jem koriste neobaveznu lokalnu krajnju točku. |
+| Verzije | Generacije SDK-a imaju različite API-je; upotrebljavajte primjere prilagođene instaliranom paketu. |
 
 ## Resursi
 
-| Resurs | Veza |
-|----------|------|
-| SDK referenca (svi jezici) | [Microsoft Learn - Foundry Local SDK referenca](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Integracija s inference SDK-ovima | [Microsoft Learn - Integracija s Inference SDK-ovima](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) |
-| C# SDK API referenca | [Foundry Local C# API referenca](https://aka.ms/fl-csharp-api-ref) |
-| C# SDK Primjeri | [GitHub - Foundry Local SDK primjeri](https://aka.ms/foundrylocalSDK) |
-| Foundry Local web stranica | [foundrylocal.ai](https://foundrylocal.ai) |
-
----
+- [Aktualna referentna dokumentacija SDK-a](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [Vodič za migraciju SDK-a](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [Integracija SDK-a za inferenciju](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Izvorna dovršavanja chata](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
 
 ## Sljedeći koraci
 
-Nastavite na [Dio 3: Korištenje SDK-a s OpenAI](part3-sdk-and-apis.md) za povezivanje SDK-a s OpenAI klijentskom knjižnicom i izgradnju vaše prve aplikacije za chat dovršenje.
+Nastavite na [3. dio: Korištenje SDK-a s OpenAI-jem](part3-sdk-and-apis.md) da biste povezali OpenAI klijent s lokalnim modelom.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Izjava o odricanju od odgovornosti**:  
-Ovaj je dokument preveden korištenjem AI usluge za prevođenje [Co-op Translator](https://github.com/Azure/co-op-translator). Iako težimo točnosti, imajte na umu da automatizirani prijevodi mogu sadržavati pogreške ili netočnosti. Izvorni dokument na izvornom jeziku smatra se autoritativnim izvorom. Za kritične informacije preporučuje se profesionalni ljudski prijevod. Ne snosimo odgovornost za bilo kakva nesporazuma ili pogrešne interpretacije koje proizlaze iz korištenja ovog prijevoda.
+**Napomena**:
+Ovaj dokument je preveden korištenjem AI prevoditeljskog servisa [Co-op Translator](https://github.com/Azure/co-op-translator). Iako težimo točnosti, imajte na umu da automatski prijevodi mogu sadržavati greške ili netočnosti. Izvorni dokument na izvornom jeziku treba smatrati autoritativnim izvorom. Za važne informacije preporuča se profesionalni ljudski prijevod. Nismo odgovorni za bilo kakva nesporazumevanja ili pogrešne interpretacije koje proizlaze iz korištenja ovog prijevoda.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,28 +1,42 @@
-# پارٹ 7 کے لیے نمونہ آڈیو فائلیں - وسپر وائس ٹرانسکرپشن
+# حصہ 9 کے لیے نمونہ آڈیو فائلیں: Whisper صوتی نقل
 
-یہ WAV فائلیں `pyttsx3` (ونڈوز SAPI5 ٹیکسٹ ٹو اسپیچ) کا استعمال کرتے ہوئے بنائی گئی ہیں اور تخلیقی رائٹر ڈیمو کے **Zava DIY مصنوعات** کے موضوع پر مشتمل ہیں۔
+یہ WAV فائلیں استعمال کرتی ہیں `pyttsx3` متن سے تقریر اور ان کا موضوع ہیں **Zava کے DIY مصنوعات** Creative Writer ڈیمو سے۔ ریپوزٹری میں شامل فائلیں Windows پر SAPI5 استعمال کرکے بنائی گئی تھیں۔
 
-## نمونے تیار کریں
+## نمونے بنائیں
 
-```bash
-# ریپو روٹ سے - .venv کی ضرورت ہے جس میں pyttsx3 انسٹال ہو
-.venv\Scripts\Activate.ps1          # ونڈوز
+اپنے Python ماحول میں `pyttsx3` انسٹال کریں، پھر ریپوزٹری کی جڑ سے جنریٹر چلائیں:
+
+```powershell
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
+```bash
+python -m pip install pyttsx3
+python samples/audio/generate_samples.py
+```
+
+جنریٹر پہلے سے موجود غیر خالی فائلوں کو چھوڑ دیتا ہے۔ کسی نمونے کو دوبارہ بنانے کے لیے، پہلے اس مخصوص WAV فائل کو کہیں اور منتقل کریں یا ہٹا دیں جسے آپ بدلنا چاہتے ہیں۔ نئی WAV فائلوں کو Git نظر انداز کرتا ہے؛ پہلے سے ٹریک کی گئی چھ نمونے والی فائلیں بدستور ٹریک ہوتی رہیں گی۔
+
 ## نمونہ فائلیں
 
-| فائل | منظرنامہ | دورانیہ |
+| فائل | منظرنامہ | ریپوزٹری میں شامل دورانیہ |
 |------|----------|----------|
-| `zava-customer-inquiry.wav` | کسٹمر **Zava ProGrip Cordless Drill** کے بارے میں پوچھ رہا ہے - ٹؤرک، بیٹری کی زندگی، کیری کیس | ~15 سیکنڈ |
-| `zava-product-review.wav` | کسٹمر **Zava UltraSmooth Interior Paint** کا جائزہ لے رہا ہے - کوریج، خشک ہونے کا وقت، کم VOC | ~22 سیکنڈ |
-| `zava-support-call.wav` | سپورٹ کال **Zava TitanLock Tool Chest** کے بارے میں - متبادل چابیاں، اضافی دراز لائینرز | ~20 سیکنڈ |
-| `zava-project-planning.wav` | DIY کرنے والا **Zava EcoBoard Composite Decking** اور BrightBeam لائٹس کے ساتھ بیک یارڈ ڈیک کی منصوبہ بندی کر رہا ہے | ~25 سیکنڈ |
-| `zava-workshop-setup.wav` | مکمل ورکشاپ کا جائزہ جس میں **تمام پانچ Zava مصنوعات** استعمال ہو رہی ہیں | ~32 سیکنڈ |
-| `zava-full-project-walkthrough.wav` | **تمام Zava مصنوعات** استعمال کرتے ہوئے وسیع گیراج کی تزئین و آرائش کا جائزہ (طویل آڈیو ٹیسٹنگ کے لیے، دیکھیں [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | ~4 منٹ |
+| `zava-customer-inquiry.wav` | ایک صارف پوچھ رہا ہے **Zava ProGrip Cordless Drill** کے ٹارک، بیٹری کی مدت اور ساتھ لے جانے والے کیس کے بارے میں | 23.4 سیکنڈ |
+| `zava-product-review.wav` | ایک صارف جائزہ لے رہا ہے **Zava UltraSmooth Interior Paint** کی کوریج، خشک ہونے کے وقت اور کم VOC کے بارے میں | 34.9 سیکنڈ |
+| `zava-support-call.wav` | مدد کے لیے کال، جس میں بات ہو رہی ہے **Zava TitanLock Tool Chest** متبادل چابیوں اور اضافی دراز کے استروں کے بارے میں | 30.6 سیکنڈ |
+| `zava-project-planning.wav` | ایک DIY کرنے والا پچھلے صحن میں ڈیک بنانے کا منصوبہ بنا رہا ہے، جس میں استعمال ہوگا **Zava EcoBoard Composite Decking** اور BrightBeam لائٹس | 38.3 سیکنڈ |
+| `zava-workshop-setup.wav` | ایک مکمل ورکشاپ کا دورہ، جس میں استعمال کی گئی ہیں **Zava کی پانچوں مصنوعات** | 48.9 سیکنڈ |
+| `zava-full-project-walkthrough.wav` | گیراج کی وسیع تزئین و آرائش کا دورہ، جس میں استعمال کی گئی ہیں **Zava کی تمام مصنوعات** (طویل آڈیو کی جانچ کے لیے، دیکھیں [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | 251.8 سیکنڈ |
 
 ## نوٹس
 
-- WAV فائلیں ریپو میں **کمیٹ** کی گئی ہیں (فہرست `. میں موجود ہے۔ نئی .wav فائلز بنانے کے لیے اوپر دی گئی اسکرپٹ چلائیں یا نئی اسکرپٹس بنانے کے لیے ترمیم کریں۔
-- اسکرپٹ **Microsoft David** (امریکی انگریزی) کی آواز کو 160 WPM پر واضح ٹرانسکرپشن کے لیے استعمال کرتا ہے۔
-- تمام منظرنامے مصنوعات کا حوالہ دیتے ہیں جو [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json) میں موجود ہیں۔
+- اسکرپٹ پہلے سے نصب امریکی انگریزی یا David آواز کو ترجیح دیتا ہے؛ اگر ان میں سے کوئی دستیاب نہ ہو تو یہ پہلی نصب شدہ آواز یا انجن کی طے شدہ آواز استعمال کرتا ہے۔ یہ بولنے کی رفتار 160 الفاظ فی منٹ مقرر کرتا ہے۔ تیار کردہ آڈیو کا دورانیہ اور آواز پلیٹ فارم اور نصب شدہ آوازوں پر منحصر ہیں۔
+- تمام منظرناموں میں ان مصنوعات کا حوالہ دیا گیا ہے جن کا تعلق [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**ڈس کلیمر**:
+یہ دستاویز AI ترجمہ سروس [Co-op Translator](https://github.com/Azure/co-op-translator) کے ذریعے ترجمہ کی گئی ہے۔ جبکہ ہم درستگی کے لیے کوشاں ہیں، براہ کرم اس بات سے آگاہ رہیں کہ خودکار ترجمے میں غلطیاں یا عدم درستیاں ہو سکتی ہیں۔ اصل دستاویز اپنے مادری زبان میں مستند ماخذ سمجھی جائے گی۔ حساس معلومات کے لیے پیشہ ور انسانی ترجمہ کی سفارش کی جاتی ہے۔ اس ترجمے کے استعمال سے پیدا ہونے والی کسی بھی غلط فہمی یا غلط تشریح کی ذمہ داری ہم قبول نہیں کرتے۔
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -2,29 +2,29 @@
 
 # الجزء 10: استخدام نماذج مخصصة أو نماذج Hugging Face مع Foundry Local
 
-> **الهدف:** تجميع نموذج Hugging Face إلى تنسيق ONNX المحسن الذي يتطلبه Foundry Local، تكوينه بقالب محادثة، إضافته إلى التخزين المحلي المؤقت، وتشغيل الاستدلال عليه باستخدام CLI و REST API و OpenAI SDK.
+> **الهدف:** استكشاف كيفية تجميع نموذج متوافق من Hugging Face بتنسيق ONNX، وتسجيله في Foundry Local، واستخدام واجهة سطر الأوامر وواجهة برمجة تطبيقات متوافقة مع OpenAI.
 
 ## نظرة عامة
 
-يأتي Foundry Local مع كتالوج من النماذج المجمعة مسبقاً بعناية، ولكنك لست مقيداً بهذه القائمة فقط. يمكن لأي نموذج لغوي يعتمد على المحولات ومتوافر على [Hugging Face](https://huggingface.co/) (أو مخزن محليًا بتنسيق PyTorch / Safetensors) أن يُجمّع إلى نموذج ONNX محسن ويُقدم عبر Foundry Local.
+يأتي Foundry Local مزودًا بكتالوج من النماذج المجمّعة مسبقًا، لكنك لست مقيدًا بهذه القائمة. يمكن تحويل بعض نماذج اللغة المتاحة على [Hugging Face](https://huggingface.co/) أو المخزنة محليًا بأوزان PyTorch / أو Safetensors إلى نموذج متوافق مع ONNX Runtime GenAI. ويعتمد الدعم على بنية النموذج وأدوات التحويل والأجهزة المستهدفة.
 
-تستخدم سلسلة التجميع أداة **ONNX Runtime GenAI Model Builder**، وهي أداة سطر أوامر مضمّنة مع حزمة `onnxruntime-genai`. تتولى أداة إنشاء النماذج المهام الصعبة: تنزيل أوزان المصدر، تحويلها إلى تنسيق ONNX، تطبيق التكميم (int4، fp16، bf16)، وإصدار ملفات التكوين (بما في ذلك قالب المحادثة والمجزئ) الذي يتوقعه Foundry Local.
+تستكشف التمارين أدناه **أداة إنشاء النماذج ONNX Runtime GenAI**. كما توثق Microsoft [Olive لتجميع النماذج](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) وتوصي بالتحقق من الوصفات الحالية الخاصة بكل نموذج. وقد تتغير أوامر التحويل والبنى المدعومة من إصدار إلى آخر.
 
-في هذا المختبر، ستقوم بتجميع نموذج **Qwen/Qwen3-0.6B** من Hugging Face، تسجيله مع Foundry Local، والتحدث معه بالكامل على جهازك.
+يستخدم هذا المختبر **Qwen/Qwen3-0.6B** من Hugging Face مثالًا. يتطلب المثال تنزيل النموذج، ولم يُعَد التحقق من توافقه مع كل الإصدارات الحالية لأداة إنشاء النماذج. إذا فشل التحويل، فراجع [دليل تجميع Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) الحالي والوصفة الخاصة بالنموذج قبل المتابعة.
 
 ---
 
-## أهداف التعلم
+## أهداف التعلّم
 
-في نهاية هذا المختبر، ستكون قادرًا على:
+بنهاية هذا المختبر، ستتمكن من:
 
-- شرح سبب فائدة تجميع النماذج المخصصة ومتى قد تحتاج إليها  
-- تثبيت ONNX Runtime GenAI model builder  
-- تجميع نموذج Hugging Face إلى تنسيق ONNX محسن بأمر واحد  
-- فهم معلمات التجميع الرئيسية (مقدم التنفيذ، الدقة)  
-- إنشاء ملف تكوين قالب المحادثة `inference_model.json`  
-- إضافة نموذج مجمّع إلى ذاكرة Foundry Local المؤقتة  
-- تشغيل الاستدلال على النموذج المخصص باستخدام CLI و REST API و OpenAI SDK  
+- شرح فائدة تجميع النماذج المخصصة ومتى قد تحتاج إليه
+- تثبيت أداة إنشاء النماذج ONNX Runtime GenAI
+- تجميع نموذج من Hugging Face بتنسيق ONNX محسّن باستخدام أمر واحد
+- فهم معلمات التجميع الأساسية (موفر التنفيذ والدقة)
+- إنشاء بيانات وصفية لاكتشاف ذاكرة التخزين المؤقت لحزمة SDK
+- تسجيل نموذج متوافق ومجمّع باستخدام واجهة سطر أوامر Foundry Local
+- تشغيل الاستدلال باستخدام النموذج المخصص عبر واجهة سطر الأوامر وواجهة REST وOpenAI SDK
 
 ---
 
@@ -32,106 +32,110 @@
 
 | المتطلب | التفاصيل |
 |-------------|---------|
-| **Foundry Local CLI** | مثبت وموجود في `PATH` الخاص بك ([الجزء 1](part1-getting-started.md)) |
-| **Python 3.10+** | مطلوب بواسطة ONNX Runtime GenAI model builder |
-| **pip** | مدير حزم بايثون |
-| **مساحة تخزين** | على الأقل 5 جيجابايت خالية لملفات المصدر والنموذج المجمع |
-| **حساب Hugging Face** | بعض النماذج تتطلب قبول رخصة قبل التحميل. يستخدم Qwen3-0.6B ترخيص Apache 2.0 وهو متاح مجانًا. |
+| **واجهة سطر أوامر Foundry Local** | مثبّتة ومتاحة لديك على `PATH` ([الجزء 1](part1-getting-started.md)) |
+| **Python 3.11–3.14** | نطاق إصدارات Python المدعوم في ورشة العمل؛ للأداة أيضًا متطلبات خاصة بها للإصدار |
+| **pip** | مدير حزم Python |
+| **مساحة القرص** | مساحة خالية لا تقل عن 5 GB لملفات النموذج المصدر والنموذج المجمّع |
+| **حساب Hugging Face** | تتطلب بعض النماذج قبول الترخيص قبل تنزيلها. يستخدم Qwen3-0.6B ترخيص Apache 2.0 وهو متاح مجانًا. |
 
 ---
 
 ## إعداد البيئة
 
-يتطلب تجميع النماذج عدة حزم بايثون ضخمة (PyTorch، ONNX Runtime GenAI، Transformers). أنشئ بيئة افتراضية مخصصة حتى لا تتداخل هذه الحزم مع بايثون النظام أو مشاريع أخرى.
+يتطلب تجميع النماذج عدة حزم Python كبيرة (PyTorch وONNX Runtime GenAI وTransformers). أنشئ بيئة افتراضية مخصصة لتجنب تعارض هذه الحزم مع Python الخاص بالنظام أو المشاريع الأخرى.
 
 ```bash
-# من جذر المستودع
+# From the repository root
 python -m venv .venv
 ```
-  
-فعل البيئة:
 
-**Windows (PowerShell):**  
+فعّل البيئة:
+
+**Windows (PowerShell):**
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
-  
-**macOS / Linux:**  
+
+**macOS / Linux:**
 ```bash
 source .venv/bin/activate
 ```
-  
-قم بترقية pip لتجنب مشكلات حل التبعيات:
+
+حدّث pip لتجنب مشكلات حل التبعيات:
 
 ```bash
 python -m pip install --upgrade pip
 ```
-  
-> **نصيحة:** إذا كان لديك بالفعل `.venv` من المختبرات السابقة، يمكنك إعادة استخدامه. فقط تأكد من تفعيله قبل المتابعة.
+
+> **نصيحة:** إذا كان لديك بالفعل `.venv` من مختبرات سابقة، فيمكنك إعادة استخدامه. ما عليك سوى التأكد من تفعيله قبل المتابعة.
 
 ---
 
-## المفهوم: سلسلة تجميع النماذج
+## مفهوم: مسار تجميع النماذج
 
-يتطلب Foundry Local نماذج بتنسيق ONNX مع تكوين ONNX Runtime GenAI. معظم النماذج مفتوحة المصدر على Hugging Face موزعة كأوزان PyTorch أو Safetensors، لذا هناك حاجة لخطوة تحويل.
+يتطلب Foundry Local نماذج بتنسيق ONNX مع إعدادات ONNX Runtime GenAI. تُوزَّع معظم النماذج مفتوحة المصدر على Hugging Face بأوزان PyTorch أو Safetensors، لذا يلزم إجراء خطوة للتحويل.
 
-![سلسلة تجميع نموذج مخصص](../../../images/custom-model-pipeline.svg)
+![مسار تجميع النموذج المخصص](../../../images/custom-model-pipeline.svg)
 
-### ماذا يفعل Model Builder؟
+### ما الذي تفعله أداة إنشاء النماذج؟
 
-1. **ينزل** النموذج المصدر من Hugging Face (أو يقرأه من مسار محلي).  
-2. **يحوّل** أوزان PyTorch / Safetensors إلى تنسيق ONNX.  
-3. **يكمّم** النموذج إلى دقة أصغر (مثلاً int4) لتقليل استخدام الذاكرة وتحسين الأداء.  
-4. **يصدر** تكوين ONNX Runtime GenAI (`genai_config.json`)، قالب المحادثة (`chat_template.jinja`)، وجميع ملفات المجزئ ليتمكن Foundry Local من تحميل النموذج وتقديمه.
+1. **تنزّل** النموذج المصدر من Hugging Face (أو تقرؤه من مسار محلي).
+2. **تحوّل** أوزان PyTorch / أو Safetensors إلى تنسيق ONNX.
+3. **تكمّم** النموذج إلى دقة أقل (مثل int4) لتقليل استخدام الذاكرة وتحسين معدل الإنتاجية.
+4. **تنشئ** إعدادات ONNX Runtime GenAI (`genai_config.json`)وقالب المحادثة (`chat_template.jinja`)وجميع ملفات أداة الترميز، كي يتمكن Foundry Local من تحميل النموذج وتقديمه.
 
-### ONNX Runtime GenAI Model Builder مقابل Microsoft Olive
+### أداة إنشاء النماذج ONNX Runtime GenAI مقابل Microsoft Olive
 
-قد تلتقي بإشارات إلى **Microsoft Olive** كأداة بديلة لتحسين النماذج. كلا الأدوات يمكنها إنتاج نماذج ONNX لكنها تخدم أغراضًا مختلفة وتملك مزايا مختلفة:
+قد تصادف إشارات إلى **Microsoft Olive** بوصفها أداة بديلة لتحسين النماذج. يمكن لكلتا الأداتين إنتاج نماذج ONNX، لكن لكل منهما أغراض مختلفة ومقايضات مختلفة:
 
-|  | **ONNX Runtime GenAI Model Builder** | **Microsoft Olive** |
+| | **أداة إنشاء النماذج ONNX Runtime GenAI** | **Microsoft Olive** |
 |---|---|---|
 | **الحزمة** | `onnxruntime-genai` | `olive-ai` |
-| **الغرض الأساسي** | تحويل وتكميم نماذج الذكاء الاصطناعي التوليدي لاستدلال ONNX Runtime GenAI | إطار عمل لتحسين النماذج من النهاية إلى النهاية بدعم العديد من الخلفيات والأجهزة |
-| **سهولة الاستخدام** | أمر واحد — تحويل وتكميم خطوة واحدة | قائم على سير العمل — أنابيب متعددة التمريرات قابلة للتعديل مع YAML/JSON |
-| **تنسيق الإخراج** | ONNX Runtime GenAI (جاهز لـ Foundry Local) | ONNX عام، ONNX Runtime GenAI، أو تنسيقات أخرى حسب سير العمل |
-| **الأجهزة المستهدفة** | CPU، CUDA، DirectML، TensorRT RTX، WebGPU | CPU، CUDA، DirectML، TensorRT، Qualcomm QNN، وأكثر |
-| **خيارات التكميم** | int4، int8، fp16، fp32 | int4 (AWQ، GPTQ، RTN)، int8، fp16، بالإضافة إلى تحسينات الرسم البياني، ضبط الطبقات |
-| **نطاق النموذج** | نماذج الذكاء الاصطناعي التوليدي (LLMs، SLMs) | أي نموذج قابل للتحويل إلى ONNX (رؤية، معالجة اللغة الطبيعية، صوت، متعدد الوسائط) |
-| **الأفضل لـ** | تجميع نموذج واحد سريع لاستدلال محلي | خطوط إنتاج تحتاج تحكمًا دقيقًا في التحسين |
-| **بصمة التبعيات** | متوسطة (PyTorch، Transformers، ONNX Runtime) | أكبر (يضيف إطار Olive، إضافات اختيارية حسب سير العمل) |
-| **تكامل Foundry Local** | مباشر — الإخراج متوافق فورًا | يتطلب علم `--use_ort_genai` وتكوين إضافي |
+| **الغرض الأساسي** | تحويل نماذج الذكاء الاصطناعي التوليدي وتكميمها للاستدلال باستخدام ONNX Runtime GenAI | إطار عمل شامل لتحسين النماذج، يدعم العديد من الواجهات الخلفية والأجهزة المستهدفة |
+| **سهولة الاستخدام** | أمر واحد — تحويل وتكميم في خطوة واحدة | قائم على سير العمل — خطوط معالجة متعددة المراحل قابلة للتهيئة باستخدام YAML/أو JSON |
+| **تنسيق الإخراج** | تنسيق ONNX Runtime GenAI | تنسيق ONNX عام أو ONNX Runtime GenAI أو تنسيقات أخرى وفقًا لسير العمل |
+| **الأجهزة المستهدفة** | CPU وCUDA وDirectML وTensorRT RTX وWebGPU | CPU وCUDA وDirectML وTensorRT وQualcomm QNN وغيرها |
+| **خيارات التكميم** | int4 وint8 وfp16 وfp32 | int4 (AWQ وGPTQ وRTN)وint8 وfp16، بالإضافة إلى تحسينات الرسم البياني وضبط الطبقات |
+| **نطاق النماذج** | نماذج الذكاء الاصطناعي التوليدي (LLMs وSLMs) | أي نموذج قابل للتحويل إلى ONNX (الرؤية ومعالجة اللغة الطبيعية والصوت والوسائط المتعددة) |
+| **الأفضل لـ** | التجميع السريع لنموذج واحد للاستدلال المحلي | خطوط الإنتاج التي تتطلب تحكمًا دقيقًا في التحسين |
+| **حجم التبعيات** | متوسط (PyTorch وTransformers وONNX Runtime) | أكبر (يضيف إطار عمل Olive وإضافات اختيارية حسب سير العمل) |
+| **التكامل مع Foundry Local** | يتطلب أصولًا متوافقة وتسجيلًا | يعتمد على الوصفة المحددة وتنسيق الإخراج |
 
-> **لماذا يستخدم هذا المختبر Model Builder:** لمهمة تجميع نموذج Hugging Face واحد وتسجيله مع Foundry Local، يعد Model Builder أبسط وأوثق مسار. ينتج تنسيق الإخراج الدقيق الذي يتوقعه Foundry Local بأمر واحد. إذا احتجت لاحقًا إلى ميزات تحسين متقدمة — مثل التكميم المرتكز على الدقة، تعديل الرسم البياني، أو ضبط متعدد التمرير — يعتبر Olive خيارًا قويًا للاستكشاف. راجع [توثيق Microsoft Olive](https://microsoft.github.io/Olive/) لمزيد من التفاصيل.
+> **ملاحظة:** يختلف ناتج أداة إنشاء النماذج ودعم الأجهزة حسب الإصدار والنموذج. يستخدم [دليل تجميع Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) الحالي Olive؛ راجعه مع [وثائق Olive](https://microsoft.github.io/Olive/) للاطلاع على مسار تحويل محدّث. لم يكن مستودع الوصفات المرتبط بدليل التجميع متاحًا وقت التحقق.
+
+> **ملاحظة:** لم يُعَد التحقق من تحويل Qwen3 والتسجيل اللاحق في هذا المختبر من البداية إلى النهاية باستخدام الأدوات الحالية. إذا فشلا، فاستخدم دليل تجميع Foundry Local الحالي والوصفة المدعومة فيه.
 
 ---
 
 ## تمارين المختبر
 
-### التمرين 1: تثبيت ONNX Runtime GenAI Model Builder
+### التمرين 1: تثبيت أداة إنشاء النماذج ONNX Runtime GenAI
 
-قم بتثبيت حزمة ONNX Runtime GenAI التي تتضمن أداة إنشاء النموذج:
+ثبّت حزمة ONNX Runtime GenAI، التي تتضمن أداة إنشاء النماذج:
 
 ```bash
 pip install onnxruntime-genai
 ```
-  
-تحقق من التثبيت عبر التأكد من توفر أداة إنشاء النموذج:
+
+تحقق من التثبيت بالتأكد من توفر أداة إنشاء النماذج:
 
 ```bash
 python -m onnxruntime_genai.models.builder --help
 ```
-  
-يجب أن ترى مخرجات المساعدة التي تستعرض معلمات مثل `-m` (اسم النموذج)، `-o` (مسار الإخراج)، `-p` (الدقة)، و `-e` (مقدم التنفيذ).
 
-> **ملاحظة:** تعتمد أداة الإنشاء على PyTorch و Transformers وعدد من الحزم الأخرى. قد يستغرق التثبيت بضع دقائق.
+من المفترض أن تظهر معلومات المساعدة التي تعرض معلمات مثل `-m` (اسم النموذج), `-o` (مسار الإخراج), `-p` (الدقة)و `-e` (موفر التنفيذ).
+
+> **ملاحظة:** تعتمد أداة إنشاء النماذج على PyTorch وTransformers وONNX IR وحزم أخرى. قد لا تثبّت الحزمة `onnxruntime-genai` وحدها تبعيات الأداة. إذا أبلغ أمر المساعدة عن وحدة مفقودة، فثبّت التبعيات المطلوبة من مصدر الحزم المعتمد لديك، ثم أعد المحاولة.
+
+لا تنزّل النماذج إلا من مصادر تثق بها، وتحقق من تراخيصها. يتيح خيار `hf_remote=true` في الأداة تشغيل التعليمات البرمجية التي يوفرها النموذج؛ اتركه معطّلًا ما لم تراجع تلك التعليمات وتثق بها. راجع [وثائق أداة إنشاء النماذج](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md).
 
 ---
 
-### التمرين 2: تجميع Qwen3-0.6B لوحدة المعالجة المركزية CPU
+### التمرين 2: تجميع Qwen3-0.6B لوحدة CPU
 
-شغّل الأمر التالي لتنزيل نموذج Qwen3-0.6B من Hugging Face وتجميعه لاستدلال CPU مع تكميم int4:
+شغّل الأمر التالي لتنزيل نموذج Qwen3-0.6B من Hugging Face وتجميعه للاستدلال على CPU مع تكميم int4:
 
-**macOS / Linux:**  
+**macOS / Linux:**
 ```bash
 python -m onnxruntime_genai.models.builder \
     -m Qwen/Qwen3-0.6B \
@@ -140,8 +144,8 @@ python -m onnxruntime_genai.models.builder \
     -e cpu \
     --extra_options hf_token=false
 ```
-  
-**Windows (PowerShell):**  
+
+**Windows (PowerShell):**
 ```powershell
 python -m onnxruntime_genai.models.builder `
     -m Qwen/Qwen3-0.6B `
@@ -150,37 +154,32 @@ python -m onnxruntime_genai.models.builder `
     -e cpu `
     --extra_options hf_token=false
 ```
-  
-#### ماذا يفعل كل معلم؟
 
-| المعلم | الغرض | القيمة المستخدمة |
+#### وظيفة كل معلمة
+
+| المعلمة | الغرض | القيمة المستخدمة |
 |-----------|---------|------------|
-| `-m` | معرف نموذج Hugging Face أو مسار مجلد محلي | `Qwen/Qwen3-0.6B` |
-| `-o` | المجلد حيث سيتم حفظ نموذج ONNX المجمع | `models/qwen3` |
+| `-m` | معرّف نموذج Hugging Face أو مسار دليل محلي | `Qwen/Qwen3-0.6B` |
+| `-o` | الدليل الذي سيُحفظ فيه نموذج ONNX المجمّع | `models/qwen3` |
 | `-p` | دقة التكميم المطبقة أثناء التجميع | `int4` |
-| `-e` | مقدم تنفيذ ONNX Runtime (الأجهزة المستهدفة) | `cpu` |
-| `--extra_options hf_token=false` | يتخطى المصادقة على Hugging Face (مناسب للنماذج العامة) | `hf_token=false` |
+| `-e` | موفر التنفيذ في ONNX Runtime (الأجهزة المستهدفة) | `cpu` |
+| `--extra_options hf_token=false` | تخطي مصادقة Hugging Face (مناسب للنماذج العامة) | `hf_token=false` |
 
-> **كم يستغرق هذا؟** وقت التجميع يعتمد على العتاد وحجم النموذج. لنموذج Qwen3-0.6B مع تكميم int4 على معالج حديث، توقع من 5 إلى 15 دقيقة تقريبًا. النماذج الأكبر تستغرق وقتًا أطول تناسبياً.
+يعتمد وقت التجميع واستخدام الذاكرة على الأجهزة والنموذج وإصدار أداة إنشاء النماذج.
 
-عند اكتمال الأمر، يجب أن ترى مجلد `models/qwen3` يحتوي على ملفات النموذج المجمع. تحقق من الإخراج:
+بعد اكتمال الأمر، من المفترض أن ترى دليلًا باسم `models/qwen3` يحتوي على ملفات النموذج المجمّع. تحقق من المخرجات:
 
 ```bash
 ls models/qwen3
 ```
-  
-يجب أن ترى ملفات تشمل:  
-- `model.onnx` و `model.onnx.data` — أوزان النموذج المجمعة  
-- `genai_config.json` — تكوين ONNX Runtime GenAI  
-- `chat_template.jinja` — قالب المحادثة الخاص بالنموذج (تم إنشاؤه أوتوماتيكيًا)  
-- `tokenizer.json`، `tokenizer_config.json` — ملفات المجزئ  
-- ملفات أخرى خاصة بالمفردات والتكوين
+
+تحقق من وجود `genai_config.json`وأصول نموذج ONNX وإعدادات أداة الترميز. قد تختلف الأسماء والملفات الداعمة باختلاف النموذج وإصدار أداة إنشاء النماذج.
 
 ---
 
-### التمرين 3: تجميع لوحدة معالجة الرسوميات GPU (اختياري)
+### التمرين 3: التجميع لوحدة GPU (اختياري)
 
-إذا كان لديك وحدة معالجة رسوميات NVIDIA مع دعم CUDA، يمكنك تجميع نسخة محسنة للـ GPU لاستدلال أسرع:
+إذا كان لديك GPU من NVIDIA يدعم CUDA، فيمكنك تجميع نسخة محسّنة لوحدة GPU للحصول على استدلال أسرع:
 
 ```bash
 python -m onnxruntime_genai.models.builder \
@@ -190,125 +189,87 @@ python -m onnxruntime_genai.models.builder \
     -e cuda \
     --extra_options hf_token=false
 ```
-  
-> **ملاحظة:** يتطلب تجميع GPU وجود `onnxruntime-gpu` وتثبيت CUDA صحيح. إذا لم تتوفر هذه، ستظهر أداة الإنشاء خطأ. يمكنك تخطي هذا التمرين ومتابعة نسخة CPU.
 
-#### مرجع التجميع حسب العتاد
+> **ملاحظة:** يتطلب التجميع لوحدة GPU توفر `onnxruntime-gpu` وتثبيت CUDA يعمل. إذا لم يتوفرا، فستصدر أداة إنشاء النماذج خطأً. يمكنك تخطي هذا التمرين والمتابعة باستخدام نسخة CPU.
 
-| الهدف | مقدم التنفيذ (`-e`) | الدقة الموصى بها (`-p`) |
+#### مرجع التجميع الخاص بالأجهزة
+
+| الهدف | موفر التنفيذ (`-e`) | الدقة الموصى بها (`-p`) |
 |--------|---------------------------|------------------------------|
 | CPU | `cpu` | `int4` |
-| بطاقة NVIDIA GPU | `cuda` | `fp16` أو `int4` |
-| DirectML (Windows GPU) | `dml` | `fp16` أو `int4` |
+| GPU من NVIDIA | `cuda` | `fp16` أو `int4` |
+| DirectML (GPU على Windows) | `dml` | `fp16` أو `int4` |
 | NVIDIA TensorRT RTX | `NvTensorRtRtx` | `fp16` |
 | WebGPU | `webgpu` | `int4` |
 
-#### تTrade-offs في الدقة
+#### مقايضات الدقة
 
-| الدقة | الحجم | السرعة | الجودة |
-|-----------|------|-------|---------|
-| `fp32` | الأكبر | الأبطأ | أعلى دقة |
-| `fp16` | كبير | سريع (GPU) | دقة جيدة جداً |
-| `int8` | صغير | سريع | فقدان طفيف في الدقة |
-| `int4` | الأصغر | الأسرع | فقدان متوسط في الدقة |
+| الدقة | الحجم | الاعتبارات |
+|-----------|------|----------------|
+| `fp32` | أكبر | خط أساس؛ قارنه على أجهزتك |
+| `fp16` | أصغر من fp32 | غالبًا ما يكون ملائمًا للأجهزة المدعومة بوحدة GPU |
+| `int8` | أوزان أصغر | قِس الجودة والسرعة لنموذجك |
+| `int4` | أوزان أصغر | قِس الجودة والسرعة لنموذجك |
 
-لأغلب تطويرات المحلية، يوفر `int4` على CPU أفضل توازن بين السرعة واستخدام الموارد. للإخراج بجودة الإنتاج، يوصى بـ `fp16` على GPU CUDA.
+قد يؤثر التكميم في الجودة والأداء بطرق مختلفة باختلاف النماذج والأجهزة. اختبر أداء الخيارات التي يدعمها النموذج وموفر التنفيذ لديك.
+
+بالنسبة إلى إعدادات CUDA المدعومة، تتيح الأداة أيضًا `--extra_options use_cuda_bf16=true` لأنواع الإدخال والإخراج BF16. راجع [مرجع أداة إنشاء النماذج](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md) للاطلاع على قيود النماذج والإصدارات؛ إذ إن BF16 ليس بديلًا شاملًا لقيم `-p` الواردة أعلاه.
 
 ---
 
-### التمرين 4: إنشاء تكوين قالب المحادثة
+### التمرين 4: فحص إعدادات النموذج
 
-يقوم Model Builder تلقائيًا بإنشاء ملف `chat_template.jinja` وملف `genai_config.json` في مجلد الإخراج. لكن Foundry Local يحتاج أيضًا إلى ملف `inference_model.json` لفهم كيفية تنسيق المطالبات لنموذجك. يعرّف هذا الملف اسم النموذج وقالب المطالبة الذي يحيط برسائل المستخدم بالتوكنات الخاصة الصحيحة.
+من المفترض أن يتضمن الدليل المجمّع `genai_config.json` وملفات أداة الترميز وقالب المحادثة الخاص بالنموذج. وتعتمد الملفات الدقيقة وتنسيق القالب على النموذج وأداة التحويل. راجع [دليل التجميع الحالي](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) إذا اختلفت المخرجات.
 
-#### الخطوة 1: تفقد المخرجات المجمعة
+#### الخطوة 1: فحص المخرجات المجمّعة
 
-اعرض محتويات مجلد النموذج المجمّع:
+اعرض محتويات دليل النموذج المجمّع:
 
 ```bash
 ls models/qwen3
 ```
-  
-يجب أن ترى ملفات مثل:  
-- `model.onnx` و `model.onnx.data` — أوزان النموذج المجمعة  
-- `genai_config.json` — تكوين ONNX Runtime GenAI (تم إنشاؤه أوتوماتيكيًا)  
-- `chat_template.jinja` — قالب المحادثة الخاص بالنموذج (تم إنشاؤه أوتوماتيكيًا)  
-- `tokenizer.json`، `tokenizer_config.json` — ملفات المجزئ  
-- ملفات أخرى مختلفة للتكوين والمفردات
 
-#### الخطوة 2: إنشاء ملف inference_model.json
+تحقق من أصول ONNX التي تم إنشاؤها و `genai_config.json`وملفات أداة الترميز. قد لا يتوفر ملف منفصل لقالب المحادثة.
 
-يرشد ملف `inference_model.json` Foundry Local حول كيفية تنسيق المطالبات. أنشئ سكربت بايثون يسمى `generate_chat_template.py` **في جذر المستودع** (نفس المجلد الذي يحتوى على مجلد `models/`):
+#### الخطوة 2: إنشاء بيانات وصفية لاكتشاف ذاكرة التخزين المؤقت لحزمة SDK
+
+يستخدم دليل التجميع الحالي ملفًا من نوع `inference_model.json` لتسمية نموذج مجمّع بغرض اكتشاف ذاكرة التخزين المؤقت لحزمة SDK. أنشئ برنامج Python نصيًا باسم `generate_model_metadata.py` **في جذر المستودع**:
 
 ```python
-"""Generate an inference_model.json chat template for Foundry Local."""
-
 import json
-from transformers import AutoTokenizer
+from pathlib import Path
 
-MODEL_PATH = "models/qwen3"
-
-tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
-
-# بناء محادثة بسيطة لاستخراج نموذج الدردشة
-messages = [
-    {"role": "system", "content": "{Content}"},
-    {"role": "user", "content": "{Content}"},
-]
-
-prompt_template = tokenizer.apply_chat_template(
-    messages,
-    tokenize=False,
-    add_generation_prompt=True,
-    enable_thinking=False,
+metadata_path = Path("models/qwen3/inference_model.json")
+metadata_path.write_text(
+    json.dumps({"Name": "qwen3-workshop:1"}, indent=2),
+    encoding="utf-8",
 )
-
-# بناء هيكل inference_model.json
-inference_model = {
-    "Name": "qwen3-0.6b",
-    "PromptTemplate": {
-        "assistant": "{Content}",
-        "prompt": prompt_template,
-    },
-}
-
-output_path = f"{MODEL_PATH}/inference_model.json"
-with open(output_path, "w", encoding="utf-8") as f:
-    json.dump(inference_model, f, indent=2, ensure_ascii=False)
-
-print(f"Chat template written to {output_path}")
-print(json.dumps(inference_model, indent=2))
+print(f"Model metadata written to {metadata_path}")
 ```
-  
-شغل السكربت من جذر المستودع:
+
+شغّل البرنامج النصي من جذر المستودع:
 
 ```bash
-python generate_chat_template.py
+python generate_model_metadata.py
 ```
-  
-> **ملاحظة:** تم تثبيت حزمة `transformers` مسبقًا كاعتماد لـ `onnxruntime-genai`. إذا ظهرت لك رسالة `ImportError`، شغّل أولًا `pip install transformers`.
 
-ينتج السكربت ملف `inference_model.json` داخل مجلد `models/qwen3`. يخبر الملف Foundry Local بكيفية إحاطة مدخلات المستخدم بالتوكنات الخاصة الصحيحة لـ Qwen3.
+يعرّف `Name` النموذج المجمّع المستخدم في مثال ذاكرة التخزين المؤقت لحزمة SDK. ويستخدم تسجيل واجهة سطر الأوامر في التمرين 6 هذا الاسم الفريد أيضًا لتجنب الخلط بينه وبين النموذج الموجود في الكتالوج `qwen3-0.6b` .
 
-> **مهم:** الحقل `"Name"` في `inference_model.json` (محدد إلى `qwen3-0.6b` في هذا السكربت) هو **الاسم المستعار للنموذج** الذي ستستخدمه في جميع الأوامر واستدعاءات API اللاحقة. إذا غيرت هذا الاسم، حدث اسم النموذج في تمارين 6–10 وفقًا لذلك.
+#### الخطوة 3: التحقق من الإعدادات
 
-#### الخطوة 3: التحقق من التكوين
-
-افتح `models/qwen3/inference_model.json` وتأكد أنه يحتوي على حقل `Name` وكائن `PromptTemplate` يحوي مفاتيح `assistant` و `prompt`. يجب أن يتضمن قالب المطالبة توكنات خاصة مثل `<|im_start|>` و `<|im_end|>` (تعتمد التوكنات الدقيقة على قالب المحادثة للنموذج).
-
-> **بديل يدوي:** إذا فضّلت عدم إطلاق السكربت، يمكنك إنشاء الملف يدويًا. الشرط الأساسي هو أن يحتوي حقل `prompt` على قالب المحادثة الكامل للنموذج مع `{Content}` كعنصر نائب لرسالة المستخدم.
+افتح `models/qwen3/inference_model.json` وتأكد من احتوائه على الحقل `Name` . ملفات أداة الترميز وقالب المحادثة الخاصة بالنموذج منفصلة عن هذه البيانات الوصفية.
 
 ---
 
-### التمرين 5: التحقق من هيكل مجلد النموذج
+### التمرين 5: التحقق من بنية دليل النموذج
 
-
-يقوم منشئ النموذج بوضع جميع الملفات المجمعة مباشرة في الدليل الناتج الذي حددته. تحقق من أن الهيكل النهائي يبدو صحيحًا:
+تضع أداة إنشاء النماذج جميع الملفات المجمّعة مباشرةً في دليل الإخراج الذي حددته. تحقق من صحة البنية النهائية:
 
 ```bash
 ls models/qwen3
 ```
 
-يجب أن يحتوي الدليل على الملفات التالية:
+قد يحتوي الدليل على ملفات مثل هذه؛ إذ تعتمد الأسماء والأصول الداعمة على الأداة والنموذج:
 
 ```
 models/
@@ -318,45 +279,40 @@ models/
     tokenizer.json
     tokenizer_config.json
     genai_config.json
-    chat_template.jinja
-    inference_model.json      (created in Exercise 4)
-    vocab.json
-    merges.txt
-    special_tokens_map.json
-    added_tokens.json
+    inference_model.json      (metadata created in Exercise 4)
 ```
 
-> **ملاحظة:** على عكس بعض أدوات التجميع الأخرى، لا يقوم منشئ النموذج بإنشاء مجلدات فرعية متداخلة. جميع الملفات تقع مباشرة في مجلد الإخراج، وهذا بالضبط ما يتوقعه Foundry Local.
+تتطلب واجهة سطر الأوامر دليلًا متوافقًا يحتوي على `genai_config.json` وأصول النموذج الخاصة به.
 
 ---
 
-### التمرين 6: إضافة النموذج إلى ذاكرة Foundry Local التخزينية المؤقتة
+### التمرين 6: تسجيل النموذج باستخدام واجهة سطر الأوامر
 
-أخبر Foundry Local أين يجد نموذجك المجمّع عن طريق إضافة الدليل إلى ذاكرته المؤقتة:
-
-```bash
-foundry cache cd models/qwen3
-```
-
-تحقق من ظهور النموذج في الذاكرة المؤقتة:
+سجّل المجلد المجمّع باستخدام معرّف نموذج مميز. يشير التسجيل إلى الملفات الموجودة ولا ينسخها إلى ذاكرة التخزين المؤقت:
 
 ```bash
-foundry cache ls
+foundry model register models/qwen3 qwen3-workshop:1 --task chat-completion --device cpu
 ```
 
-يجب أن ترى نموذجك المخصص مدرجًا بجانب أي نماذج مخزنة سابقًا (مثل `phi-3.5-mini` أو `phi-4-mini`).
+افحص النموذج المسجّل:
+
+```bash
+foundry model info qwen3-workshop:1
+```
+
+أبقِ الدليل المجمّع في مكانه ما دام التسجيل قيد الاستخدام. `foundry cache cd` يغيّر دليل ذاكرة التخزين المؤقت؛ ولا يسجّل نموذجًا.
 
 ---
 
-### التمرين 7: تشغيل النموذج المخصص باستخدام سطر الأوامر CLI
+### التمرين 7: تشغيل النموذج المخصص باستخدام واجهة سطر الأوامر
 
-ابدأ جلسة دردشة تفاعلية مع نموذجك الذي تم تجميعه حديثًا (الاسم المستعار `qwen3-0.6b` يأتي من حقل `Name` الذي قمت بتحديده في `inference_model.json`):
+ابدأ جلسة دردشة تفاعلية باستخدام معرّف النموذج الذي سجّلته:
 
 ```bash
-foundry model run qwen3-0.6b --verbose
+foundry run qwen3-workshop:1 --verbose
 ```
 
-تعرض العلامة `--verbose` معلومات تشخيص إضافية، وهذا مفيد عند اختبار نموذج مخصص لأول مرة. إذا تم تحميل النموذج بنجاح، سترى موجهًا تفاعليًا. جرب بعض الرسائل:
+يعرض `--verbose` العلامة معلومات تشخيصية إضافية، وهي مفيدة عند اختبار نموذج مخصص لأول مرة. إذا تم تحميل النموذج بنجاح، فستظهر مطالبة تفاعلية. جرّب إرسال بعض الرسائل:
 
 ```
 You: What is the capital of France?
@@ -366,45 +322,45 @@ You: Explain quantum computing in simple terms.
 
 اكتب `exit` أو اضغط `Ctrl+C` لإنهاء الجلسة.
 
-> **استكشاف الأخطاء وإصلاحها:** إذا فشل النموذج في التحميل، تحقق من ما يلي:
+> **استكشاف الأخطاء وإصلاحها:** إذا تعذّر تحميل النموذج، فتحقّق مما يلي:
 > - تم إنشاء ملف `genai_config.json` بواسطة منشئ النموذج.
-> - ملف `inference_model.json` موجود وصحيح بتنسيق JSON.
-> - ملفات نموذج ONNX موجودة في الدليل الصحيح.
-> - لديك ذاكرة وصول عشوائي كافية (يحتاج Qwen3-0.6B int4 إلى حوالي 1 جيجابايت).
-> - Qwen3 هو نموذج استدلال ينتج علامات `<think>`. إذا رأيت `<think>...</think>` مسبوقة على الردود، فهذا سلوك طبيعي. يمكن تعديل قالب الموجه في `inference_model.json` لقمع ناتج التفكير.
+> - لا يزال المجلد المترجم موجودًا في المسار الذي تم تمريره إلى `foundry model register`.
+> - توجد ملفات نموذج ONNX في الدليل الصحيح.
+> - تتوفر لديك ذاكرة RAM كافية للنموذج وبيئة التشغيل ومزوّد التنفيذ المحدد.
+> - إذا أصدر النموذج `<think>...</think>` علامات، فتحقّق من الوثائق الخاصة به وقالب الدردشة لمعرفة إعدادات التفكير المدعومة.
 
 ---
 
-### التمرين 8: الاستعلام من النموذج المخصص عبر API REST
+### التمرين 8: الاستعلام عن النموذج المخصص عبر واجهة REST API
 
-إذا خرجت من الجلسة التفاعلية في التمرين 7، فقد لا يتم تحميل النموذج بعد الآن. ابدأ خدمة Foundry Local وقم بتحميل النموذج أولاً:
-
-```bash
-foundry service start
-foundry model load qwen3-0.6b
-```
-
-تحقق من المنفذ الذي تعمل عليه الخدمة:
+إذا خرجت من الجلسة التفاعلية في التمرين 7، فقد لا يكون النموذج محمّلًا بعد الآن. ابدأ خدمة Foundry Local وحمّل النموذج أولًا:
 
 ```bash
-foundry service status
+foundry server start
+foundry model load qwen3-workshop:1
 ```
 
-ثم أرسل طلبًا (استبدل `5273` بالمنفذ الفعلي لديك إذا كان مختلفًا):
+تحقّق من المنفذ الذي تعمل عليه الخدمة:
+
+```bash
+foundry server status
+```
+
+ثم أرسل طلبًا (استبدل `5273` برقم المنفذ الفعلي لديك إذا كان مختلفًا):
 
 ```bash
 curl -X POST http://localhost:5273/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -d '{"model": "qwen3-0.6b", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
+  -d '{"model": "qwen3-workshop:1", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
 ```
 
-> **ملاحظة ويندوز:** يستخدم الأمر `curl` أعلاه بناء جملة bash. على ويندوز، استخدم الأمر PowerShell `Invoke-RestMethod` أدناه بدلاً منه.
+> **ملاحظة لمستخدمي Windows:** يستخدم الأمر `curl` أعلاه صياغة bash. على Windows، استخدم أمر PowerShell `Invoke-RestMethod` التالي بدلًا منه.
 
 **PowerShell:**
 
 ```powershell
 $body = @{
-    model = "qwen3-0.6b"
+    model = "qwen3-workshop:1"
     messages = @(
         @{ role = "user"; content = "What are three interesting facts about honeybees?" }
     )
@@ -422,10 +378,12 @@ Invoke-RestMethod -Uri "http://localhost:5273/v1/chat/completions" `
 
 ### التمرين 9: استخدام النموذج المخصص مع OpenAI SDK
 
-يمكنك الاتصال بنموذجك المخصص باستخدام نفس كود OpenAI SDK الذي استخدمته مع النماذج المدمجة (انظر [الجزء 3](part3-sdk-and-apis.md)). الاختلاف الوحيد هو اسم النموذج.
+يمكنك الاتصال بنموذجك المخصص باستخدام شيفرة OpenAI SDK نفسها تمامًا التي استخدمتها مع النماذج المضمّنة (راجع [الجزء 3](part3-sdk-and-apis.md)). والاختلاف الوحيد هو اسم النموذج.
+
+في كل مثال، استبدل `5273` بالمنفذ الذي أبلغت عنه `foundry server status` في التمرين 8. أبقِ الخدمة قيد التشغيل والنموذج المسجّل محمّلًا أثناء إرسال الطلب.
 
 <details>
-<summary><b>بايثون</b></summary>
+<summary><b>Python</b></summary>
 
 ```python
 """Chat with a custom-compiled model via Foundry Local."""
@@ -434,11 +392,11 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="http://localhost:5273/v1",
-    api_key="foundry-local",  # لا يقوم Foundry Local بالتحقق من صحة مفاتيح API
+    api_key="foundry-local",  # Foundry Local does not validate API keys
 )
 
 response = client.chat.completions.create(
-    model="qwen3-0.6b",
+    model="qwen3-workshop:1",
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "Explain how bees make honey, in three sentences."},
@@ -453,18 +411,18 @@ print(response.choices[0].message.content)
 </details>
 
 <details>
-<summary><b>جافا سكريبت</b></summary>
+<summary><b>JavaScript</b></summary>
 
 ```javascript
 import OpenAI from "openai";
 
 const client = new OpenAI({
   baseURL: "http://localhost:5273/v1",
-  apiKey: "foundry-local", // لا يقوم Foundry Local بالتحقق من صحة مفاتيح API
+  apiKey: "foundry-local", // Foundry Local does not validate API keys
 });
 
 const response = await client.chat.completions.create({
-  model: "qwen3-0.6b",
+  model: "qwen3-workshop:1",
   messages: [
     { role: "system", content: "You are a helpful assistant." },
     { role: "user", content: "Explain how bees make honey, in three sentences." },
@@ -479,20 +437,22 @@ console.log(response.choices[0].message.content);
 </details>
 
 <details>
-<summary><b>سي#</b></summary>
+<summary><b>C#</b></summary>
 
 ```csharp
 using OpenAI;
 using OpenAI.Chat;
+using System.ClientModel;
 
-var client = new ChatClient(
-    model: "qwen3-0.6b",
+var client = new OpenAIClient(
+    new ApiKeyCredential("foundry-local"),
     new OpenAIClientOptions
     {
         Endpoint = new Uri("http://localhost:5273/v1"),
     });
+var chatClient = client.GetChatClient("qwen3-workshop:1");
 
-var response = await client.CompleteChatAsync(
+var response = await chatClient.CompleteChatAsync(
     new ChatMessage[]
     {
         new SystemChatMessage("You are a helpful assistant."),
@@ -509,295 +469,100 @@ Console.WriteLine(response.Value.Content[0].Text);
 
 </details>
 
-> **نقطة رئيسية:** لأن Foundry Local يكشف عن API متوافق مع OpenAI، أي كود يعمل مع النماذج المدمجة يعمل كذلك مع نماذجك المخصصة. فقط تحتاج لتغيير معامل `model`.
+> **نقطة أساسية:** تستخدم النماذج المسجّلة المتوافقة واجهة API المحلية نفسها. وقد تختلف الميزات ومَعلمات الطلبات التي تدعمها النماذج الفردية.
 
 ---
 
-### التمرين 10: اختبار النموذج المخصص مع Foundry Local SDK
+### التمرين 10: اختبار النموذج المخصص باستخدام Foundry Local SDK
 
-في المختبرات السابقة استخدمت Foundry Local SDK لبدء الخدمة واكتشاف نقطة النهاية وإدارة النماذج تلقائيًا. يمكنك اتباع نفس النمط تمامًا مع نموذجك المجمّع مخصصًا. يتولى SDK بدء الخدمة واكتشاف نقطة النهاية، لذلك لا تحتاج إلى تحديد `localhost:5273` بشكل ثابت في كودك.
+يُعد التسجيل عبر CLI وكتالوج النماذج الذي تديره SDK طريقتين منفصلتين للعثور على نموذج مخصص. لاستكشاف الاستدلال الذي تديره SDK، استخدم أمثلة Python أو JavaScript أو C# الواردة في [دليل التجميع الحالي](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models#run-the-compiled-model).
 
-> **ملاحظة:** تأكد من تثبيت Foundry Local SDK قبل تشغيل هذه الأمثلة:
-> - **بايثون:** `pip install foundry-local openai`
-> - **جافا سكريبت:** `npm install foundry-local-sdk openai`
-> - **سي#:** أضف حزم NuGet `Microsoft.AI.Foundry.Local` و `OpenAI`
->
-> احفظ كل ملف سكريبت **في جذر المستودع** (نفس الدليل الذي فيه مجلد `models/`).
-
-<details>
-<summary><b>بايثون</b></summary>
-
-```python
-"""Test a custom-compiled model using the Foundry Local SDK."""
-
-import sys
-from foundry_local import FoundryLocalManager
-from openai import OpenAI
-
-model_alias = "qwen3-0.6b"
-
-# الخطوة 1: ابدأ خدمة Foundry Local وحمّل النموذج المخصص
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# الخطوة 2: تحقق من ذاكرة التخزين المؤقت للنموذج المخصص
-cached = manager.list_cached_models()
-print(f"Cached models: {[m.id for m in cached]}")
-
-# الخطوة 3: حمّل النموذج في الذاكرة
-print(f"Loading model: {model_alias}...")
-manager.load_model(model_alias)
-
-# الخطوة 4: أنشئ عميل OpenAI باستخدام نقطة النهاية التي يكتشفها SDK
-client = OpenAI(
-    base_url=manager.endpoint,
-    api_key=manager.api_key,
-)
-
-# الخطوة 5: أرسل طلب إكمال دردشة متدفق
-print("\n--- Model Response ---")
-stream = client.chat.completions.create(
-    model=model_alias,
-    messages=[
-        {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": "Explain how bees make honey, in three sentences."},
-    ],
-    temperature=0.7,
-    max_tokens=200,
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-شغلها:
-
-```bash
-python foundry_sdk_custom_model.py
-```
-
-</details>
-
-<details>
-<summary><b>جافا سكريبت</b></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const modelAlias = "qwen3-0.6b";
-
-// الخطوة 1: ابدأ خدمة Foundry Local
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "CustomModelDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// الخطوة 2: احصل على النموذج المخصص من الكتالوج
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-console.log(`Model: ${model.alias} (cached: ${model.isCached})`);
-
-// الخطوة 3: حمّل النموذج في الذاكرة
-console.log(`Loading model: ${modelAlias}...`);
-await model.load();
-console.log("Loaded model:", model.id);
-
-// الخطوة 4: أنشئ عميل OpenAI باستخدام نقطة النهاية المكتشفة بواسطة SDK
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-// الخطوة 5: أرسل طلب إكمال محادثة متدفقة
-console.log("\n--- Model Response ---");
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [
-    { role: "system", content: "You are a helpful assistant." },
-    { role: "user", content: "Explain how bees make honey, in three sentences." },
-  ],
-  temperature: 0.7,
-  max_tokens: 200,
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-شغلها:
-
-```bash
-node foundry_sdk_custom_model.mjs
-```
-
-</details>
-
-<details>
-<summary><b>سي#</b></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
-
-var modelAlias = "qwen3-0.6b";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "CustomModelDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the custom model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(modelAlias, default);
-
-// Step 3: Download if needed and load the model into memory
-Console.WriteLine($"Loading model: {modelAlias}...");
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-
-// Step 4: Create an OpenAI client
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls.First()),
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Step 5: Stream a chat completion response
-Console.WriteLine("\n--- Model Response ---");
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a helpful assistant."),
-        new UserChatMessage("Explain how bees make honey, in three sentences."),
-    },
-    new ChatCompletionOptions
-    {
-        Temperature = 0.7f,
-        MaxOutputTokenCount = 200,
-    });
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-</details>
-
-> **نقطة رئيسية:** يكتشف Foundry Local SDK نقطة النهاية ديناميكيًا، لذلك لا تضطر أبدًا لترميز رقم منفذ ثابت. هذه هي الطريقة الموصى بها للتطبيقات الإنتاجية. يعمل نموذجك المجمّع مخصصًا بنفس طريقة نماذج الكتالوج المدمجة من خلال SDK.
+اضبط دليل ذاكرة التخزين المؤقت للنماذج في SDK على **المجلد الأصل** لدليل النموذج المُجمّع، واختر `qwen3-workshop:1` من النماذج المخزّنة مؤقتًا، ثم أفرغه بعد الاستخدام. تستخدم أمثلة الدليل اسم نموذج ومسارًا مختلفين، لذا عدّل كليهما بما يلائم هذا التمرين. لم يُعَد التحقق من اكتشاف ذاكرة التخزين المؤقت في SDK وتحويل Qwen3 من البداية إلى النهاية ضمن هذه الورشة.
 
 ---
 
-## اختيار نموذج للتجميع
+## اختيار نموذج لتجميعه
 
-يتم استخدام Qwen3-0.6B كمثال مرجعي في هذا المختبر لأنه صغير وسريع التجميع ومتاح مجانًا تحت رخصة Apache 2.0. ومع ذلك، يمكنك تجميع نماذج أخرى كثيرة. إليك بعض الاقتراحات:
+يُستخدم Qwen3-0.6B مثالًا مرجعيًا في هذا المختبر لصغر حجمه وسرعة تجميعه وتوفّره مجانًا بموجب ترخيص Apache 2.0. ومع ذلك، يمكنك تجميع العديد من النماذج الأخرى. إليك بعض الاقتراحات:
 
-| النموذج | معرف Hugging Face | المعاملات | الرخصة | ملاحظات |
+| النموذج | معرّف Hugging Face | المَعلمات | الترخيص | ملاحظات |
 |-------|-----------------|------------|---------|-------|
-| Qwen3-0.6B | `Qwen/Qwen3-0.6B` | 0.6B | Apache 2.0 | صغير جدًا، تجميع سريع، جيد للاختبار |
-| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1.7B | Apache 2.0 | جودة أفضل، لا يزال سريع التجميع |
-| Qwen3-4B | `Qwen/Qwen3-4B` | 4B | Apache 2.0 | جودة قوية، يحتاج المزيد من الذاكرة |
-| Llama 3.2 1B Instruct | `meta-llama/Llama-3.2-1B-Instruct` | 1B | Llama 3.2 | يتطلب قبول الرخصة على Hugging Face |
-| Mistral 7B Instruct | `mistralai/Mistral-7B-Instruct-v0.3` | 7B | Apache 2.0 | جودة عالية، حجم تنزيل أكبر وتجميع أطول |
-| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3.8B | MIT | موجود بالفعل في كتالوج Foundry Local (مفيد للمقارنة) |
+| Qwen3-0.6B | `Qwen/Qwen3-0.6B` | 0.6B | Apache 2.0 | صغير جدًا، سريع التجميع، مناسب للاختبار |
+| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1.7B | Apache 2.0 | جودة أفضل، ولا يزال سريع التجميع |
+| Qwen3-4B | `Qwen/Qwen3-4B` | 4B | Apache 2.0 | جودة عالية، ويتطلب ذاكرة RAM أكبر |
+| Llama 3.2 1B Instruct | `meta-llama/Llama-3.2-1B-Instruct` | 1B | Llama 3.2 | يتطلب قبول الترخيص على Hugging Face |
+| Mistral 7B Instruct | `mistralai/Mistral-7B-Instruct-v0.3` | 7B | Apache 2.0 | جودة عالية، مع تنزيل أكبر وتجميع أطول |
+| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3.8B | MIT | متوفر بالفعل في كتالوج Foundry Local (مفيد للمقارنة) |
 
-> **تذكير الرخصة:** تأكد دائمًا من رخصة النموذج على Hugging Face قبل استخدامه. بعض النماذج (مثل Llama) تتطلب منك قبول اتفاقية ترخيص وتوثيق باستخدام `huggingface-cli login` قبل التنزيل.
+> **تذكير بشأن الترخيص:** تحقّق دائمًا من ترخيص النموذج على Hugging Face قبل استخدامه. بعض النماذج (مثل Llama،) تتطلب منك قبول اتفاقية ترخيص والمصادقة باستخدام `huggingface-cli login` قبل التنزيل.
 
 ---
 
-## المفاهيم: متى تستخدم النماذج المخصصة
+## مفاهيم: متى تستخدم النماذج المخصصة
 
-| السيناريو | لماذا تقوم بتجميع نموذجك الخاص؟ |
+| السيناريو | لماذا تجمع نموذجك بنفسك؟ |
 |----------|----------------------|
-| **النموذج الذي تحتاجه غير موجود في الكتالوج** | كتالوج Foundry Local مختار بعناية. إذا لم يكن النموذج الذي تريده مدرجًا، قم بتجميعه بنفسك. |
-| **نماذج مدربة تخصيصًا (Fine-tuned)** | إذا قمت بتخصيص نموذج على بيانات خاصة بمجال معين، تحتاج إلى تجميع الأوزان بنفسك. |
-| **متطلبات محددة للتكميم** | قد ترغب بدقة أو استراتيجية تكميم تختلف عن الإعداد الافتراضي في الكتالوج. |
-| **إصدارات نماذج أحدث** | عندما يصدر نموذج جديد على Hugging Face قد لا يكون موجودًا في كتالوج Foundry Local بعد. التجميع الذاتي يمنحك وصولًا فوريًا. |
-| **البحث والتجارب** | تجربة معمارية نماذج مختلفة، أحجام أو تكوينات محليًا قبل اتخاذ قرار الإنتاج. |
+| **النموذج الذي تحتاج إليه غير موجود في الكتالوج** | يضم كتالوج Foundry Local نماذج منتقاة. إذا لم يكن النموذج الذي تريده مدرجًا، فاجمعه بنفسك. |
+| **النماذج المضبوطة بدقة** | إذا ضبطت نموذجًا بدقة باستخدام بيانات خاصة بمجال معين، فستحتاج إلى تجميع أوزانك الخاصة. |
+| **متطلبات محددة للتكميم** | قد ترغب في استخدام استراتيجية دقة أو تكميم تختلف عن الإعداد الافتراضي للكتالوج. |
+| **إصدارات أحدث من النماذج** | عند إصدار نموذج جديد على Hugging Face، قد لا يكون متوفرًا بعد في كتالوج Foundry Local. يتيح لك تجميعه بنفسك الوصول إليه فورًا. |
+| **البحث والتجريب** | تجربة بُنى النماذج أو أحجامها أو إعداداتها المختلفة محليًا قبل اعتماد خيار للاستخدام الإنتاجي. |
 
 ---
 
 ## الملخص
 
-في هذا المختبر تعلمت كيف:
+تعلّمت في هذا المختبر كيفية:
 
-| الخطوة | ما قمت به |
+| الخطوة | ما أنجزته |
 |------|-------------|
-| 1 | تثبيت منشئ نموذج ONNX Runtime GenAI |
+| 1 | تثبيت منشئ نماذج ONNX Runtime GenAI |
 | 2 | تجميع `Qwen/Qwen3-0.6B` من Hugging Face إلى نموذج ONNX محسّن |
-| 3 | إنشاء ملف تهيئة قالب الدردشة `inference_model.json` |
-| 4 | إضافة النموذج المجمّع إلى ذاكرة Foundry Local المؤقتة |
-| 5 | تشغيل دردشة تفاعلية مع النموذج المخصص عبر CLI |
-| 6 | استعلام النموذج عبر API REST المتوافق مع OpenAI |
-| 7 | الاتصال من بايثون وجافا سكريبت وسي# باستخدام OpenAI SDK |
-| 8 | اختبار النموذج المخصص بشكل كامل باستخدام Foundry Local SDK |
+| 3 | إنشاء بيانات وصفية للنموذج لاكتشافه في ذاكرة التخزين المؤقت لـ SDK |
+| 4 | تسجيل النموذج المُجمّع باستخدام CLI |
+| 5 | إجراء دردشة تفاعلية مع النموذج المخصص عبر CLI |
+| 6 | الاستعلام عن النموذج من خلال واجهة REST API المتوافقة مع OpenAI |
+| 7 | الاتصال من Python وJavaScript وC# باستخدام OpenAI SDK |
+| 8 | استكشاف أمثلة SDK الحالية للنماذج المخصصة |
 
-النقطة الأساسية هي أن **أي نموذج معتمد على المحولات يمكن تشغيله عبر Foundry Local** بمجرد تجميعه بتنسيق ONNX. تعني واجهة برمجة التطبيقات المتوافقة مع OpenAI أن كل كود التطبيق الحالي يعمل بدون تغييرات؛ تحتاج فقط إلى استبدال اسم النموذج.
+تتطلب النماذج المتوافقة بنية مدعومة وأصول ONNX Runtime GenAI وإعدادًا مناسبًا. وتتيح واجهة API المتوافقة مع OpenAI للعملاء استخدام نموذج مسجّل عبر الخدمة المحلية.
 
 ---
 
-## النقاط الرئيسية
+## أهم النقاط
 
 | المفهوم | التفاصيل |
 |---------|--------|
-| منشئ نموذج ONNX Runtime GenAI | يحول نماذج Hugging Face إلى تنسيق ONNX مع التكميم في أمر واحد |
-| تنسيق ONNX | يتطلب Foundry Local نماذج ONNX مع تهيئة ONNX Runtime GenAI |
-| قوالب الدردشة | يخبر ملف `inference_model.json` Foundry Local كيف يصيغ المطالبات لنموذج معين |
-| أهداف الأجهزة | التجميع لوحدة المعالجة المركزية، بطاقة NVIDIA GPU (CUDA)، DirectML (GPU على الويندوز)، أو WebGPU حسب جهازك |
-| التكميم | الدقة المنخفضة (int4) تقلل الحجم وتحسن السرعة مع بعض الخسارة في الدقة؛ fp16 تحافظ على جودة عالية على وحدات GPU |
-| توافق API | تستخدم النماذج المخصصة نفس واجهة برمجة التطبيقات المتوافقة مع OpenAI كنماذج المدمجة |
-| Foundry Local SDK | يتولى SDK بدء الخدمة، اكتشاف النقطة النهائية، وتحميل النماذج تلقائيًا لكل من النماذج الكتالوج والمخصصة |
+| منشئ نماذج ONNX Runtime GenAI | يحوّل نماذج Hugging Face إلى تنسيق ONNX مع التكميم في أمر واحد |
+| تنسيق ONNX | يتطلب Foundry Local نماذج ONNX مُعدّة باستخدام ONNX Runtime GenAI |
+| قوالب الدردشة | يصف مُجزّئ النموذج وقالب الدردشة كيفية تنسيق المطالبات |
+| الأنظمة الأساسية للأجهزة | جمّع للاستهداف على CPU أو NVIDIA GPU (CUDA)أو DirectML (وحدة معالجة الرسومات في Windows)أو WebGPU، بحسب أجهزتك |
+| التكميم | الدقة الأقل (int4) تقلّل الحجم وتحسّن السرعة على حساب بعض الدقة؛ بينما تحافظ fp16 على جودة عالية على وحدات GPU |
+| التوافق مع واجهة API | تستخدم النماذج المخصصة واجهة API نفسها المتوافقة مع OpenAI التي تستخدمها النماذج المضمّنة |
+| Foundry Local SDK | اضبط ذاكرة التخزين المؤقت في SDK أو الكتالوج المحلي لاكتشاف نموذج مخصص |
 
 ---
 
-## قراءة إضافية
+## للمزيد من القراءة
 
 | المورد | الرابط |
 |----------|------|
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
-| دليل نموذج مخصص Foundry Local | [Compile Models for Foundry Local](https://github.com/microsoft/Foundry-Local/blob/main/docs/how-to/compile-models-for-foundry-local.md) |
+| دليل النماذج المخصصة في Foundry Local | [تجميع النماذج لـ Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) |
 | عائلة نماذج Qwen3 | [huggingface.co/Qwen](https://huggingface.co/Qwen) |
-| توثيق Olive | [microsoft.github.io/Olive](https://microsoft.github.io/Olive) |
+| وثائق Olive | [microsoft.github.io/Olive](https://microsoft.github.io/Olive) |
 
 ---
 
 ## الخطوات التالية
 
-تابع إلى [الجزء 11: استدعاء الأدوات مع النماذج المحلية](part11-tool-calling.md) لتتعلم كيفية تمكين نماذجك المحلية من استدعاء الوظائف الخارجية.
+تابع إلى [الجزء 11: استدعاء الأدوات باستخدام النماذج المحلية](part11-tool-calling.md) لتعلّم كيفية تمكين نماذجك المحلية من استدعاء وظائف خارجية.
 
-[← الجزء 9: تفريغ الصوت باستخدام Whisper](part9-whisper-voice-transcription.md) | [الجزء 11: استدعاء الأدوات →](part11-tool-calling.md)
+[← الجزء 9: تحويل الكلام إلى نص باستخدام Whisper](part9-whisper-voice-transcription.md) | [الجزء 11: استدعاء الأدوات →](part11-tool-calling.md)
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**إخلاء مسؤولية**:  
-تمت ترجمة هذا المستند باستخدام خدمة الترجمة الآلية [Co-op Translator](https://github.com/Azure/co-op-translator). بينما نسعى جاهدين للدقة، يرجى العلم أن الترجمات الآلية قد تحتوي على أخطاء أو عدم دقة. يجب اعتبار المستند الأصلي بلغته الأصلية المصدر الرسمي والمعتمد. للمعلومات الهامة، يُنصح بالترجمة المهنية البشرية. نحن غير مسؤولين عن أي سوء فهم أو تفسير ناتج عن استخدام هذه الترجمة.
+**تنويه**:
+تمت ترجمة هذا المستند باستخدام خدمة الترجمة بالذكاء الاصطناعي [Co-op Translator](https://github.com/Azure/co-op-translator). بينما نسعى للدقة، يرجى العلم أن الترجمات الآلية قد تحتوي على أخطاء أو عدم دقة. يجب اعتبار المستند الأصلي بلغته الأصلية المصدر الرسمي والمعتمد. للمعلومات الهامة، يُنصح بالاستعانة بترجمة بشرية محترفة. نحن غير مسؤولين عن أي سوء فهم أو تفسير ناتج عن استخدام هذه الترجمة.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

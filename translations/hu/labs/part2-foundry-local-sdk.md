@@ -1,72 +1,80 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 2. rész: Foundry Local SDK Mélyelemzés
+# 2. rész: A Foundry Local SDK részletes bemutatása
 
-> **Cél:** Sajátítsd el a Foundry Local SDK használatát a modellek, szolgáltatások és gyorsítótár programozott kezeléséhez - és értsd meg, hogy miért az SDK az ajánlott módszer az alkalmazások építésére a CLI helyett.
+> **Cél:** A Foundry Local SDK használata helyi modellek felderítésére és kezelésére, valamint annak megértése, mikor érdemes helyi webszolgáltatást használni.
 
 ## Áttekintés
 
-Az 1. részben a **Foundry Local CLI**-t használtad modellek letöltésére és interaktív futtatására. A CLI nagyszerű a felfedezéshez, de valódi alkalmazások készítésekor szükséged van a **programozott vezérlésre**. A Foundry Local SDK ezt biztosítja számodra – kezeli a **vezérlő síkot** (a szolgáltatás indítása, modellek felfedezése, letöltése, betöltése), így az alkalmazásod kódja a **adat síkra** fókuszálhat (promptok küldése, befejezések fogadása).
+Az 1. részben a Foundry Local parancssori felületét használtad (CLI) a modellek felfedezésére. Most ugyanezt egy alkalmazásból is elvégezheted egy szoftverfejlesztői készlet (SDK)segítségével. Az SDK-ra úgy gondolj, mint az alkalmazásod azon részére, amely előkészíti a modellt; a csevegőkódod ezután felhasználhatja a kérdések megválaszolására.
 
-Ez a labor a teljes SDK API-t bemutatja Python, JavaScript és C# nyelven egyaránt. A végére minden elérhető metódust érteni fogsz és tudni fogod, mikor melyiket használd.
+A modell életciklusát Pythonban, JavaScriptben vagy C## nyelven vizsgálod meg. Válassz egy nyelvet, és a saját tempódban végezd el a gyakorlatokat. A [aktuális SDK-referencia](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) az API teljes körű, mérvadó dokumentációja.
 
 ## Tanulási célok
 
 A labor végére képes leszel:
 
-- Elmagyarázni, hogy miért előnyösebb az SDK használata a CLI-vel szemben alkalmazásfejlesztéshez
-- Telepíteni a Foundry Local SDK-t Python, JavaScript vagy C# környezetben
-- Használni a `FoundryLocalManager`-t a szolgáltatás indításához, modellek kezeléséhez és a katalógus lekérdezéséhez
-- Programozottan listázni, letölteni, betölteni és eltávolítani modelleket
-- Megvizsgálni a modell metaadatait a `FoundryModelInfo` segítségével
-- Megérteni a katalógus, a gyorsítótár és a betöltött modellek közötti különbséget
-- Használni a konstruktor bootstrap-et (Python) és a `create()` + katalógus mintát (JavaScript)
-- Megérteni a C# SDK újratervezését és annak objektumorientált API-ját
+- Elmagyarázni a CLI és az SDK közötti különbséget.
+- Inicializálni egy kezelőt, és modelleket keresni a katalógusában.
+- Ismertetni a modell letöltése, betöltése és kirakása közötti különbséget.
+- Elmagyarázni az aliasokat, a hardverváltozatokat és a végrehajtási szolgáltatókat.
+- Választani a natív következtetés és az opcionális helyi webszolgáltatás között.
 
 ---
 
 ## Előfeltételek
 
-| Követelmény | Részletek |
-|-------------|-----------|
-| **Foundry Local CLI** | Telepítve és elérhető az `PATH`-on ([1. rész](part1-getting-started.md)) |
-| **Nyelvi futtatókörnyezet** | **Python 3.9+** és/vagy **Node.js 18+** és/vagy **.NET 9.0+** |
+Végezd el az [1. részt](part1-getting-started.md). A workshop példáihoz Python 3.11–3.14-et, Node.js 22-es vagy újabb verzióját, illetve a .NET 10 SDK-t használd. A Python-verziótartomány figyelembe veszi a későbbi gyakorlatokban használt Agent Framework függőséget is.
+
+A CLI hasznos a katalógus felfedezéséhez, de a jelenlegi SDK nem igényli, hogy az alkalmazás végfelhasználójának eszközén is telepítve legyen a CLI. Az első csomag-, modell- és esetleg végrehajtásiszolgáltató-letöltésekhez internetkapcsolat szükséges.
+
+> **Megjegyzés:** A workshop C# projektje a .NET 10-et célozza meg, amely hosszú távú támogatású kiadás. A .NET 9 támogatása 2026. november 10-én véget ért; lásd a [.NET életciklusát](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
 
 ---
 
-## Fogalom: SDK vs CLI - Miért használd az SDK-t?
+## Alapfogalom: SDK és CLI
 
-| Szempont | CLI (`foundry` parancs) | SDK (`foundry-local-sdk`) |
-|----------|-------------------------|---------------------------|
-| **Használati eset** | Felfedezés, kézi tesztelés | Alkalmazás integráció |
-| **Szolgáltatás kezelése** | Kézi: `foundry service start` | Automatikus: `manager.start_service()` (Python) / `manager.startWebService()` (JS/C#) |
-| **Port felfedezés** | CLI kimenet olvasása | `manager.endpoint` (Python) / `manager.urls[0]` (JS/C#) |
-| **Modell letöltés** | `foundry model download alias` | `manager.download_model(alias)` (Python) / `model.download()` (JS/C#) |
-| **Hibakezelés** | Kilépési kódok, stderr | Kivételkezelés, típusos hibák |
-| **Automatizálás** | Shell szkriptek | Natív nyelvi integráció |
-| **Telepítés** | A végfelhasználó gépén CLI szükséges | C# SDK önállóan működik (CLI nem kell) |
+Mindkét eszköz kezeli a helyi modelleket, de eltérő igényeket szolgál ki. Interaktív használathoz válaszd a CLI-t; ha a programodnak magának kell kezelnie a modelleket, használd az SDK-t.
 
-> **Kulcsgondolat:** Az SDK kezeli az egész életciklust: a szolgáltatás indítását, a gyorsítótár ellenőrzését, a hiányzó modellek letöltését, azok betöltését és a végpont felfedezését pár sor kódban. Az alkalmazásodnak nem kell CLI kimenetet értelmeznie vagy alfolyamatokat kezelnie.
+| Feladat | CLI | SDK |
+|------|-----|-----|
+| Modellek felderítése | `foundry model list` | A kezelő katalógusának böngészése |
+| Modell letöltése | `foundry model download <alias>` | Letöltés egy modellobjektumon keresztül |
+| A kiszolgáló vizsgálata | `foundry server status` | Az opcionális webszolgáltatás indítása és URL-címeinek megtekintése |
+| Következtetés futtatása | CLI-parancsok | Natív, folyamaton belüli következtetés vagy OpenAI-kompatibilis helyi végpont |
+
+A **vezérlősík** készíti elő a modellt: felderíti, letölti, betölti és kirakja. Az **adatsík** kezeli a következtetést: elküldi a promptot, és fogadja a generált választ. A natív következtetéshez nincs szükség HTTP-kiszolgálóra; külső következtetési SDK esetén az opcionális helyi webszolgáltatást kell használni.
 
 ---
 
 ## Laborfeladatok
 
-### 1. gyakorlat: SDK Telepítése
+### 1. gyakorlat: Az SDK telepítése
+
+A workshop projektjének függőségi fájlját használd, és ne keverd különböző SDK-generációk kódját. Ellenőrizd a saját projektpéldányodban, hogy ténylegesen mely verziók vannak telepítve.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+A virtuáliskörnyezet létrehozásához és aktiválásához a repository gyökérkönyvtárából futtasd a következő parancsokat:
+
+```powershell
+cd python
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+macOS vagy Linux rendszeren használd a következőt:
+
 ```bash
-pip install foundry-local-sdk
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Ellenőrizd a telepítést:
-
-```python
-from foundry_local import FoundryLocalManager
-print("SDK installed successfully")
-```
+A jelenlegi csomag neve `foundry-local-sdk`, importálása pedig így történik: `foundry_local_sdk`. A régi `foundry_local` import és konstruktoros inicializálás az örökölt SDK-hoz tartozik; lásd a [migrációs útmutatót](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -74,1153 +82,270 @@ print("SDK installed successfully")
 <summary><h3>📘 JavaScript</h3></summary>
 
 ```bash
-npm install foundry-local-sdk
+cd javascript
+npm install
 ```
 
-Ellenőrizd a telepítést:
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-console.log("SDK installed successfully");
-```
+A workshop `package.json` rögzíti a `foundry-local-sdk` 2.5.0-s verziót. A v2-es JavaScript-forrás a [`sdk_v2/js`](https://github.com/microsoft/Foundry-Local/tree/v2.5.0/sdk_v2/js)alatt található; a régebbi `sdk/js` könyvtár az örökölt megvalósítást ismerteti. Ne keverd a különböző főverziójú csomagok példáit.
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-Két NuGet csomag érhető el:
-
-| Csomag | Platform | Leírás |
-|--------|----------|--------|
-| `Microsoft.AI.Foundry.Local` | Többplatformos | Működik Windows, Linux, macOS rendszereken |
-| `Microsoft.AI.Foundry.Local.WinML` | Csak Windows | WinML hardveres gyorsítást ad hozzá; letölti és telepíti a plugin végrehajtókat (pl. QNN Qualcomm NPU-hoz) |
-
-**Windows beállítása:**
-
 ```bash
-dotnet new console -n foundry-sdk-demo
-cd foundry-sdk-demo
-```
-
-Szerkeszd a `.csproj` fájlt:
-
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <!-- Windows: windows-specific TFM so WinML (QNN EP plugin) can load -->
-    <TargetFramework Condition="$([MSBuild]::IsOSPlatform('Windows'))">net9.0-windows10.0.26100</TargetFramework>
-    <!-- Non-Windows: plain TFM (WinML is not available) -->
-    <TargetFramework Condition="!$([MSBuild]::IsOSPlatform('Windows'))">net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-  <!-- WinML requires these properties on Windows -->
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
-    <WindowsPackageType>None</WindowsPackageType>
-    <EnableCoreMrtTooling>false</EnableCoreMrtTooling>
-  </PropertyGroup>
-
-  <!-- Windows: WinML is a superset (base SDK + QNN EP plugin) -->
-  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local.WinML" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <!-- Non-Windows: base SDK only -->
-  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.10" />
-  </ItemGroup>
-</Project>
-```
-
-> **Megjegyzés:** Windows alatt a WinML csomag egy bővítmény, amely tartalmazza az alap SDK-t és a QNN végrehajtót. Linux/macOS alatt az alap SDK használatos. A feltételes TFM és csomag hivatkozások teljesen többplatformossá teszik a projektet.
-
-Hozz létre egy `nuget.config` fájlt a projekt gyökerében:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<configuration>
-  <packageSources>
-    <clear />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-    <add key="ORT" value="https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/ORT/nuget/v3/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="nuget.org">
-      <package pattern="*" />
-    </packageSource>
-    <packageSource key="ORT">
-      <package pattern="*Foundry*" />
-    </packageSource>
-  </packageSourceMapping>
-</configuration>
-```
-
-Csomagok visszaállítása:
-
-```bash
+cd csharp
 dotnet restore
+dotnet build
 ```
+
+Új projekt esetén az [aktuális SDK-referencia](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) a következőt használja: `Microsoft.AI.Foundry.Local`. Fontosak a platformfüggő projektbeállítások, a futásidejű azonosító és az opcionális Linux GPU-függőségek: kövesd ezt a referenciát és a [hivatalos webkiszolgáló-projektet](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server)a régi WinML-csomagverziók másolása helyett. A [NuGet-csomag oldala](https://www.nuget.org/packages/Microsoft.AI.Foundry.Local) felsorolja a közzétett verziókat.
+
+> **Megjegyzés:** A hivatalos minta projektkonfigurációja akár .NET 9-et is megcélozhat. Új projektként való használat előtt ellenőrizd a célverziót, és állítsd át egy támogatott keretrendszerre; az eredményt ellenőrizd a saját platformodon.
 
 </details>
 
----
+### 2. gyakorlat: A katalógus felfedezése
 
-### 2. gyakorlat: A Szolgáltatás Indítása és a Katalógus Listázása
+A **katalógus** az SDK számára elérhető modelleket sorolja fel; ez nem jelenti azt, hogy minden modell le van töltve. Kezdd a nyelvedhez tartozó rövid, gyors útmutatóval az [aktuális SDK-referenciában](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current#quickstart). Ez létrehoz egy kezelőt, majd felsorolja a modelleket anélkül, hogy bármelyiket betöltené.
 
-Az első lépés minden alkalmazásnál a Foundry Local szolgáltatás indítása és a rendelkezésre álló modellek felderítése.
+| Nyelv | Inicializálás és katalógus |
+|----------|------------------------------|
+| Python | `FoundryLocalManager.initialize(Configuration(app_name="app-name"))`, majd `FoundryLocalManager.instance.catalog.list_models()` |
+| JavaScript | `const manager = FoundryLocalManager.create({ appName: "app-name" })`, végül `await manager.catalog.getModels()` |
+| C# | `CreateAsync(config, logger)`#, majd `FoundryLocalManager.Instance.GetCatalogAsync()` és `ListModelsAsync()` |
+
+A Python singleton elérése a jelenlegi Python API része. JavaScript 2.5.0-ban használd a visszaadott kezelőt: `create()` , és a munka végeztével szabadítsd fel.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+Mentsd ezt a példát `inspect_catalog.py` néven a `python`könyvtárba, majd futtasd `python inspect_catalog.py` ebből a könyvtárból:
+
 ```python
-from foundry_local import FoundryLocalManager
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
-# Hozzon létre egy menedzsert és indítsa el a szolgáltatást
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Sorolja fel az összes elérhető modellt a katalógusban
-catalog = manager.list_catalog_models()
-print(f"Models available in catalog: {len(catalog)}")
-
-for model in catalog:
-    print(f"  - {model.alias} ({model.id})")
-    print(f"    Task: {model.task}, Size: {model.file_size_mb} MB")
-    print(f"    Device: {model.device_type}, Provider: {model.publisher}")
+FoundryLocalManager.initialize(Configuration(app_name="CatalogExercise"))
+manager = FoundryLocalManager.instance
+try:
+    models = manager.catalog.list_models()
+    print(f"Available aliases: {len(models)}")
+    for model in models[:10]:
+        print(model.alias)
+finally:
+    manager.close()
 ```
 
-#### Python SDK - Szolgáltatás kezelő metódusok
-
-| Metódus | Aláírás | Leírás |
-|---------|---------|--------|
-| `is_service_running()` | `() -> bool` | Ellenőrzi, hogy a szolgáltatás fut-e |
-| `start_service()` | `() -> None` | Elindítja a Foundry Local szolgáltatást |
-| `service_uri` | `@property -> str` | Alapszolgáltatás URI |
-| `endpoint` | `@property -> str` | API végpont (szolgáltatás URI + `/v1`) |
-| `api_key` | `@property -> str` | API kulcs (környezeti változóból vagy alapértelmezett) |
-
-#### Python SDK - Katalógus kezelő metódusok
-
-| Metódus | Aláírás | Leírás |
-|---------|---------|--------|
-| `list_catalog_models()` | `() -> list[FoundryModelInfo]` | A katalógus összes modelljének listázása |
-| `refresh_catalog()` | `() -> None` | A katalógus frissítése a szolgáltatásból |
-| `get_model_info()` | `(alias_or_model_id: str, raise_on_not_found=False) -> FoundryModelInfo \| None` | Egy adott modell információinak lekérése |
+**Várható eredmény:** Megjelenik a darabszám és legfeljebb tíz alias. A lista megjelenítése nem tölti le a modelleket. A kezelő akkor is bezárul, ha a listázás sikertelen.
 
 </details>
 
 <details>
 <summary><h3>📘 JavaScript</h3></summary>
 
+Próbáld ki ezt a teljes JavaScript 2.5.0-s példát a workshop függőségeinek telepítése után. Mentsd `inspect-catalog.mjs` néven a `javascript`könyvtárba, majd futtasd `node inspect-catalog.mjs`:
+
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 
-// Hozzon létre egy menedzsert és indítsa el a szolgáltatást
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const manager = FoundryLocalManager.create({ appName: "CatalogExercise" });
+try {
+  const catalog = manager.catalog;
+  const models = await catalog.getModels();
+  console.log(`Available aliases: ${models.length}`);
 
-// Böngéssze a katalógust
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Model alias: ${model.alias}`);
-console.log(`Model ID:    ${model.id}`);
-console.log(`Cached:      ${model.isCached}`);
+  const model = await catalog.getModel("phi-3.5-mini");
+  console.log(`Alias: ${model.alias}; selected ID: ${model.id}`);
+  for (const variant of model.variants) {
+    const info = variant.info;
+    console.log(`${variant.id}: ${info.runtime?.deviceType ?? "unknown device"}`);
+    console.log(`  Provider: ${info.runtime?.executionProvider ?? "unknown"}`);
+    console.log(`  Size (MB): ${info.fileSizeMb ?? "unknown"}; licence: ${info.license ?? "unknown"}`);
+  }
+} finally {
+  manager.dispose();
+}
 ```
 
-#### JavaScript SDK - Manager metódusok
-
-| Metódus | Aláírás | Leírás |
-|---------|---------|--------|
-| `FoundryLocalManager.create()` | `(options: { appName: string }) => void` | Az SDK egyedi példányának inicializálása |
-| `FoundryLocalManager.instance` | `FoundryLocalManager` | Hozzáférés a singleton managerhez |
-| `manager.startWebService()` | `() => Promise<void>` | Elindítja a Foundry Local webszolgáltatást |
-| `manager.urls` | `string[]` | A szolgáltatás alap URL-jeinek tömbje |
-
-#### JavaScript SDK - Katalógus és modell metódusok
-
-| Metódus | Aláírás | Leírás |
-|---------|---------|--------|
-| `manager.catalog` | `Catalog` | Hozzáférés a modell katalógushoz |
-| `catalog.getModel()` | `(alias: string) => Promise<Model>` | Modell objektum lekérése alias alapján |
+**Várható eredmény:** Látni fogod az aliasok számát, a kiválasztott azonosítót, valamint az adott alias változatainak azonosítóit és elérhető metaadatait. A szám és a mezők eszközönként és katalógusonként eltérnek. Ha ez az alias nem szerepel, válassz egyet a `foundry model list`listából. A katalógus vizsgálata nem tölti le a modellt. Ez a példa a [verziózott JavaScript-modell API-t](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/imodel.ts) és a [metaadattípusokat](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/types.ts).
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-A C# SDK v0.8.0+-tól objektumorientált architektúrát használ `Configuration`, `Catalog` és `Model` objektumokkal:
+helyen [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs)közvetlenül a következő után illeszd be az alábbiakat: `var catalog = await manager.GetCatalogAsync(default);`:
 
 ```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// Step 1: Configure
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-// Step 2: Create the manager
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 3: Browse the catalog
-var catalog = await manager.GetCatalogAsync(default);
 var models = await catalog.ListModelsAsync(default);
-
-Console.WriteLine($"Models available in catalog: {models.Count()}");
-
-foreach (var model in models)
-{
-    Console.WriteLine($"  - {model.Alias} ({model.ModelId})");
-}
+Console.WriteLine($"Available aliases: {models.Count}");
+foreach (var entry in models.Take(10))
+    Console.WriteLine(entry.Alias);
 ```
 
-#### C# SDK - Kulcsosztályok
-
-| Osztály | Funkció |
-|---------|---------|
-| `Configuration` | App név, naplózási szint, gyorsítótár könyvtár, webszerver URL-ek beállítása |
-| `FoundryLocalManager` | Fő belépési pont -- `CreateAsync()`-val hozható létre, `.Instance`-tel érhető el |
-| `Catalog` | Modell katalógus böngészése, keresés, lekérés |
-| `Model` | Egy adott modell reprezentációja - letöltés, betöltés, kliensek lekérése |
-
-#### C# SDK - Manager és katalógus metódusok
-
-| Metódus | Leírás |
-|---------|---------|
-| `FoundryLocalManager.CreateAsync(config, logger)` | A menedzser inicializálása |
-| `FoundryLocalManager.Instance` | Hozzáférés a singleton managerhez |
-| `manager.GetCatalogAsync()` | Modell katalógus lekérése |
-| `catalog.ListModelsAsync()` | Az elérhető modellek listázása |
-| `catalog.GetModelAsync(alias: "alias")` | Egy adott modell lekérése alias alapján |
-| `catalog.GetCachedModelsAsync()` | Letöltött modellek listázása |
-| `catalog.GetLoadedModelsAsync()` | Jelenleg betöltött modellek listázása |
-
-> **C# architektúra megjegyzés:** A C# SDK v0.8.0+-as újratervezése önálló alkalmazásokat eredményez; nem szükséges a Foundry Local CLI a végfelhasználó gépén. Az SDK natív módon kezeli a modellek kezelését és az inferenciát.
+Futtasd `dotnet run chat` a `csharp`. **Várható eredmény:** A minta folytatása előtt megjelenik a darabszám és legfeljebb tíz alias, majd a kiválasztott modell letöltődik és betöltődik. Ez a kódrészlet a meglévő metódus kiegészítése, nem önálló program.
 
 </details>
 
----
+A metaadatok különböző nyomvonalak közötti vizsgálatához használd a `foundry model info phi-3.5-mini` és a `foundry model list --variants` metódust, ne a régi `FoundryModelInfo` API mezőire támaszkodj.
 
-### 3. gyakorlat: Modell letöltése és betöltése
+### 3. gyakorlat: Letöltés, betöltés és kirakás
 
-Az SDK elkülöníti a letöltést (lemezen) a betöltéstől (memóriába). Ez lehetővé teszi a modellek előzetes letöltését a telepítés során és betöltésüket igény szerint.
+Most kövesd végig a modell útját. A **gyorsítótár** lemezen tárolt adatokat jelent; a betöltés a kiválasztott modellt a következtetés futtatásához szükséges futtatókörnyezetbe helyezi. A kirakás felszabadítja a memóriát, de nem törli a gyorsítótárban lévő letöltést.
 
-<details>
-<summary><h3>🐍 Python</h3></summary>
+1. Válassz egy aliast innen: `foundry model list` vagy az SDK katalógusából. Az **alias** olyan rövid név, mint például `phi-4-mini`, `phi-3.5-mini`, vagy `qwen2.5-0.5b`.
+2. Szerezd be a modellobjektumot ezzel: `manager.catalog.get_model(alias)` Pythonban, `await manager.catalog.getModel(alias)` JavaScriptben vagy `await catalog.GetModelAsync(alias)` C#.
+3. Ellenőrizd, hogy a keresés sikeres volt-e. Szükség esetén töltsd le, majd töltsd be a modellt. Használat után rakd ki, és szabadítsd fel az erőforrásokat.
 
-```python
-from foundry_local import FoundryLocalManager
+Teljes csevegési példáért olvasd el a megfelelő workshopmintát: [`python/foundry-local.py`](../../../python/foundry-local.py), [`javascript/foundry-local.mjs`](../../../javascript/foundry-local.mjs)vagy [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs). A 3. rész végigvezet a futtatásán. A Python- és JavaScript-minta `finally` használja az erőforrások felszabadításához; a C# minta a normál futási útvonalon kirakja a modellt, ezért az adaptálásakor gondoskodj hibabiztos erőforrás-felszabadításról.
 
-alias = "phi-3.5-mini"
+| Lépés | Python | JavaScript | C# |
+|------|--------|------------|----|
+| Letöltés | `model.download()` | `await model.download()` | `await model.DownloadAsync()` |
+| Betöltés | `model.load()` | `await model.load()` | `await model.LoadAsync()` |
+| Kirakás | `model.unload()` | `await model.unload()` | `await model.UnloadAsync()` |
 
-# A lehetőség: Kézi lépésről lépésre
-manager = FoundryLocalManager()
-manager.start_service()
+Ezek egyedi műveletek a 2. lépésben beszerzett modellen, nem önálló programok. A letöltött példány a modell kirakása után is a gyorsítótárban marad, így egy későbbi futtatás újra felhasználhatja.
 
-# Először ellenőrizze a gyorsítótárat
-cached = manager.list_cached_models()
-model_info = manager.get_model_info(alias)
-is_cached = any(m.id == model_info.id for m in cached) if model_info else False
+Először próbáld ki a teljes életciklust a CLI-vel; ha az alias nem érhető el, cseréld le:
 
-if not is_cached:
-    print(f"Downloading {alias}...")
-    manager.download_model(alias)
-
-print(f"Loading {alias}...")
-loaded = manager.load_model(alias)
-print(f"Loaded: {loaded.id}")
-print(f"Endpoint: {manager.endpoint}")
-
-# B lehetőség: Egy soros bootstrap (ajánlott)
-# Alias átadása a konstruktorhoz - automatikusan elindítja a szolgáltatást, letölti és betölti
-manager = FoundryLocalManager(alias)
-print(f"Ready! Endpoint: {manager.endpoint}")
+```bash
+foundry model download phi-3.5-mini
+foundry cache list
+foundry model load phi-3.5-mini
+foundry model list --loaded
+foundry model unload phi-3.5-mini
+foundry cache list
 ```
 
-#### Python - Modellkezelő metódusok
+**Várható eredmény:** A gyorsítótárban lévő modell a kirakása után is szerepel a listán. Az első letöltés időbe telhet. Ezek a parancsok a CLI démonját kezelik; az SDK-alkalmazások a saját folyamaton belüli futtatókörnyezetüket kezelik, és eltérő konfigurációt vagy gyorsítótárhelyet használhatnak. Ne feltételezd, hogy a démon betöltöttmodell-listája megegyezik az SDK-alkalmazás betöltöttmodell-listájával. Lásd a [CLI-referenciát](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli).
 
-| Metódus | Aláírás | Leírás |
-|---------|---------|--------|
-| `download_model()` | `(alias_or_model_id, token=None, force=False) -> FoundryModelInfo` | Modell letöltése helyi gyorsítótárba |
-| `load_model()` | `(alias_or_model_id, ttl=600) -> FoundryModelInfo` | Modell betöltése az inferencia szerverre |
-| `unload_model()` | `(alias_or_model_id, force=False) -> None` | Modell eltávolítása a szerverről |
-| `list_loaded_models()` | `() -> list[FoundryModelInfo]` | Jelenleg betöltött modellek listázása |
+Ha ugyanezt az életciklust az SDK-val szeretnéd megvizsgálni, használd az alábbi 5. gyakorlat teljes JavaScript-példáját. A saját kezelőjén keresztül ellenőrzi a gyorsítótárban lévő és betöltött modelleket a művelet előtt és után.
 
-#### Python - Gyorsítótár kezelő metódusok
+> **Tipp:** Az első letöltés több percig is tarthat, és jelentős lemezterületet igényelhet. Az elérhetőség, a modellméret és a kompatibilis hardver változhat, ezért ne egy rögzített listára hagyatkozz, hanem ellenőrizd az aktuális katalógust. A [upstream projekt](https://github.com/microsoft/Foundry-Local) olyan modellcsaládokat ismertet, mint a GPT-OSS, a Qwen, a DeepSeek, a Mistral és a Phi; nem minden modell vagy változat érhető el minden eszközön.
 
-| Metódus | Aláírás | Leírás |
-|---------|---------|--------|
-| `get_cache_location()` | `() -> str` | Gyorsítótár könyvtár elérési útja |
-| `list_cached_models()` | `() -> list[FoundryModelInfo]` | Letöltött modellek listázása |
+### 4. gyakorlat: Változatok és hardver megismerése
 
-</details>
+A **változat** egy adott futtatókörnyezethez vagy eszközhöz előkészített modell. A **végrehajtási szolgáltató** ((EP)) a következtetést olyan hardverhez kapcsolja, mint a CPU, a GPU vagy az NPU. Az alias lehetővé teszi, hogy az SDK kiválasszon egy megfelelő, elérhető változatot; ez nem garantálja, hogy minden konfigurációban egy adott eszközt használ, vagy a legjobb teljesítményt nyújtja.
 
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
+Futtasd a `foundry model list --variants` és a `foundry model info <alias>` parancsot az elérhető lehetőségek megtekintéséhez. Az SDK-specifikus metaadatokról és kiválasztási metódusokról a telepített verzió referenciájában tájékozódj.
+
+A metaadatok segíthetnek összehasonlítani a modell feladatát, méretét, licencét és elérhető változatait letöltés előtt. Ezeket az adatokat az aktuális katalógusban ellenőrizd; a csevegésre alkalmas modell nem feltétlenül alkalmas beszédátírásra vagy eszközhívásra.
+
+A jelenlegi [következtetési integrációs útmutató](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) példái tartalmazzák a végrehajtási szolgáltatók regisztrálását. A hardvertámogatás és a beállítás platformonként és csomagverziónként eltér. Ne feltételezd, hogy külön WinML-csomagra van szükség, vagy hogy egy adott NPU-szolgáltató rendelkezésre áll: ellenőrizd a hivatalos projektkonfigurációt és az eszközödön elérhető szolgáltatókat.
+
+### 5. gyakorlat: Natív következtetés vagy helyi HTTP?
+
+A natív következtetés az alkalmazás folyamatában fut. Jó kiindulópont, ha csak annak az alkalmazásnak van szüksége a modellre. A [natív csevegési útmutató](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) mindegyik nyelvhez teljes, aktuális példákat tartalmaz.
+
+A helyi webszolgáltatás OpenAI-kompatibilis REST-végpontot biztosít. Akkor használd, ha egy OpenAI SDK-nak vagy más HTTP-kliensnek kell meghívnia a modellt. Indítsd el a szolgáltatást, mielőtt lekérdezed a hozzárendelt URL-címét, és fűzd hozzá a `/v1` útvonalat az OpenAI-klienshez, ahogy a 3. részben látható. A dinamikusan kiosztott porttal elkerülhető annak feltételezése, hogy egy adott rögzített port szabad.
+
+> **Megjegyzés:** A JavaScript SDK 2.5.0 a natív példában ezt használja: `ChatSession` . A régebbi, közvetlen `ChatClient` elavult, és eltérő válaszformátumot használ. Lásd a [natív csevegési útmutatót](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions).
+
+Próbáld ki együtt a natív adatfolyamot és az SDK életciklusának vizsgálatát. Mentsd ezt a teljes JavaScript 2.5.0-s példát `native-lifecycle.mjs` néven a `javascript` könyvtárba, majd futtasd `node native-lifecycle.mjs`:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-// Lépésről lépésre megközelítés
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (!model.isCached) {
-  console.log(`Downloading ${alias}...`);
-  await model.download();
-}
-
-console.log(`Loading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-```
-
-#### JavaScript - Modell metódusok
-
-| Metódus | Aláírás | Leírás |
-|---------|---------|--------|
-| `model.isCached` | `boolean` | Vajon a modell már le van-e töltve |
-| `model.download()` | `() => Promise<void>` | Modell letöltése helyi gyorsítótárba |
-| `model.load()` | `() => Promise<void>` | Betöltés az inferencia szerverre |
-| `model.unload()` | `() => Promise<void>` | Eltávolítás az inferencia szerverről |
-| `model.id` | `string` | A modell egyedi azonosítója |
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "phi-3.5-mini";
-
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// View available variants
-Console.WriteLine($"Model: {model.Alias}");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  Variant: {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load into memory
-Console.WriteLine("Loading...");
-await model.LoadAsync(default);
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-#### C# - Modell metódusok
-
-| Metódus | Leírás |
-|---------|---------|
-| `model.DownloadAsync(progress?)` | A kiválasztott változat letöltése |
-| `model.LoadAsync()` | Modell betöltése memóriába |
-| `model.UnloadAsync()` | Modell eltávolítása |
-| `model.SelectVariant(variant)` | Egy adott változat (CPU/GPU/NPU) kiválasztása |
-| `model.SelectedVariant` | A jelenleg kiválasztott változat |
-| `model.Variants` | A modell összes elérhető változata |
-| `model.GetPathAsync()` | Helyi fájl elérési út lekérése |
-| `model.GetChatClientAsync()` | Natív chat kliens lekérése (nem kell OpenAI SDK) |
-| `model.GetAudioClientAsync()` | Audió kliens lekérése átirathoz |
-
-</details>
-
----
-
-### 4. gyakorlat: Modell metaadatok megvizsgálása
-
-A `FoundryModelInfo` objektum gazdag metaadatokat tartalmaz minden modellről. Ezek megértése segít a megfelelő modell kiválasztásában az alkalmazásodhoz.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Részletes információk lekérése egy adott modellről
-info = manager.get_model_info("phi-3.5-mini")
-if info:
-    print(f"Alias:              {info.alias}")
-    print(f"Model ID:           {info.id}")
-    print(f"Version:            {info.version}")
-    print(f"Task:               {info.task}")
-    print(f"Device Type:        {info.device_type}")
-    print(f"Execution Provider: {info.execution_provider}")
-    print(f"File Size (MB):     {info.file_size_mb}")
-    print(f"Publisher:          {info.publisher}")
-    print(f"License:            {info.license}")
-    print(f"Tool Calling:       {info.supports_tool_calling}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Alias:              ${model.alias}`);
-console.log(`Model ID:           ${model.id}`);
-console.log(`Cached:             ${model.isCached}`);
-```
-
-</details>
-
-#### FoundryModelInfo mezők
-
-| Mező | Típus | Leírás |
-|-------|-------|----------|
-| `alias` | string | Rövid név (pl. `phi-3.5-mini`) |
-| `id` | string | Egyedi modellazonosító |
-| `version` | string | Modell verzió |
-| `task` | string | `chat-completions` vagy `automatic-speech-recognition` |
-| `device_type` | DeviceType | CPU, GPU vagy NPU |
-| `execution_provider` | string | Futásidejű háttér (CUDA, CPU, QNN, WebGPU, stb.) |
-| `file_size_mb` | int | Méret lemezen MB-ban |
-| `supports_tool_calling` | bool | Támogatja-e a funkció/eszköz hívást a modell |
-| `publisher` | string | Ki tette közzé a modellt |
-| `license` | string | Licenc neve |
-| `uri` | string | Modell URI |
-| `prompt_template` | dict/null | Prompt sablon, ha van |
-
----
-
-### 5. gyakorlat: A modell életciklusának kezelése
-
-Gyakorold a teljes életciklust: listázás → letöltés → betöltés → használat → eltávolítás.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-alias = "qwen2.5-0.5b"  # Kis modell gyors teszteléshez
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 1. Ellenőrizze, mi van a katalógusban
-catalog = manager.list_catalog_models()
-print(f"Catalog: {len(catalog)} models")
-
-# 2. Ellenőrizze, mi van már letöltve
-cached = manager.list_cached_models()
-print(f"Cached: {len(cached)} models")
-for m in cached:
-    print(f"  - {m.alias} ({m.file_size_mb} MB)")
-
-# 3. Töltsön le egy modellt
-print(f"\nDownloading {alias}...")
-manager.download_model(alias)
-print("Download complete")
-
-# 4. Ellenőrizze, hogy most a gyorsítótárban van-e
-cached = manager.list_cached_models()
-print(f"Cached after download: {len(cached)} models")
-
-# 5. Töltse be
-print(f"\nLoading {alias}...")
-loaded_info = manager.load_model(alias)
-print(f"Loaded: {loaded_info.id}")
-
-# 6. Ellenőrizze, mi van betöltve
-loaded = manager.list_loaded_models()
-print(f"\nLoaded models: {len(loaded)}")
-for m in loaded:
-    print(f"  - {m.alias} ({m.id})")
-
-# 7. Töltse le azt
-print(f"\nUnloading {alias}...")
-manager.unload_model(alias)
-loaded = manager.list_loaded_models()
-print(f"Loaded models after unload: {len(loaded)}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "qwen2.5-0.5b"; // Kis modell a gyors teszteléshez
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// 1. Modell beszerzése a katalógusból
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.alias} (${model.id})`);
-console.log(`Cached: ${model.isCached}`);
-
-// 2. Letöltés szükség esetén
-if (!model.isCached) {
-  console.log(`\nDownloading ${alias}...`);
-  await model.download();
-  console.log("Download complete");
-}
-
-// 3. Betöltés
-console.log(`\nLoading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-
-// 4. Kivétel (memóriából)
-console.log(`\nUnloading ${alias}...`);
-await model.unload();
-console.log("Unloaded");
-```
-
-</details>
-
----
-
-### 6. Gyakorlat: Gyorsindítási minták
-
-Minden nyelv biztosít egy rövidített hívást a szolgáltatás elindításához és a modell betöltéséhez egyetlen hívásban. Ezek a **ajánlott minták** a legtöbb alkalmazáshoz.
-
-<details>
-<summary><h3>🐍 Python - Konstruktor Bootstrap</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-# Adj meg egy aliaszt a konstruktornak - mindenről gondoskodik:
-# 1. Elindítja a szolgáltatást, ha nem fut
-# 2. Letölti a modellt, ha nincs gyorsítótárazva
-# 3. Betölti a modellt az inferencia szerverbe
-manager = FoundryLocalManager("phi-3.5-mini")
-
-# Azonnal használatra kész
-print(f"Endpoint: {manager.endpoint}")
-print(f"Model ID: {manager.get_model_info('phi-3.5-mini').id}")
-```
-
-A `bootstrap` paraméter (alapértelmezett `True`) vezérli ezt a viselkedést. Állítsd `bootstrap=False`-ra, ha kézi vezérlést szeretnél:
-
-```python
-# Kézi mód - semmi sem történik automatikusan
-manager = FoundryLocalManager(bootstrap=False)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript - `create()` + Katalógus</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// create() + startWebService() + catalog.getModel() mindent kezel:
-// 1. Elindítja a szolgáltatást
-// 2. Lekéri a modellt a katalógusból
-// 3. Letölti, ha szükséges, és betölti a modellt
-FoundryLocalManager.create({ appName: "QuickStart" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// Azonnal használatra kész
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-console.log(`Model ID: ${model.id}`);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - `CreateAsync()` + Katalógus</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var config = new Configuration
-{
-    AppName = "QuickStart",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-> **C# megjegyzés:** A C# SDK a `Configuration` osztályt használja az alkalmazásnév, naplózás, gyorsítótár könyvtárak és akár a konkrét webszerver port beállítására. Ez teszi a három SDK közül a legkonfigurálhatóbbá.
-
-</details>
-
----
-
-### 7. Gyakorlat: Natív ChatClient (Nincs szükség OpenAI SDK-ra)
-
-A JavaScript és C# SDK-k biztosítanak egy `createChatClient()` kényelmi metódust, amely egy natív chat klienst ad vissza — nem kell külön telepíteni vagy konfigurálni az OpenAI SDK-t.
-
-<details>
-<summary><h3>📘 JavaScript - <code>model.createChatClient()</code></h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// Készítsen ChatClient-et közvetlenül a modellből — nincs szükség OpenAI importálására
-const chatClient = model.createChatClient();
-
-// completeChat egy OpenAI-kompatibilis válaszobjektumot ad vissza
-const response = await chatClient.completeChat([
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// A streamelés egy visszahívásos mintát használ
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "Explain quantum computing briefly." }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
+import { ChatSession, FoundryLocalManager, Item, Request } from "foundry-local-sdk";
+
+const manager = FoundryLocalManager.create({ appName: "NativeLifecycle" });
+let model;
+let session;
+let loaded = false;
+try {
+  const catalog = manager.catalog;
+  model = await catalog.getModel("phi-3.5-mini");
+  console.log("Cached before:", (await catalog.getCachedModels()).map(m => m.id));
+  if (!model.isCached) await model.download();
+  await model.load();
+  loaded = true;
+  console.log("Loaded:", (await catalog.getLoadedModels()).map(m => m.id));
+  session = new ChatSession(model);
+  const request = new Request().addItem(Item.userMessage("What is the golden ratio?"));
+  const stream = session.processStreamingRequest(request);
+  for await (const item of stream) {
+    if (item.type === "text" && item.textType === "default") process.stdout.write(item.text);
+  }
+  await stream.response;
+  console.log();
+  session.dispose();
+  session = undefined;
+  await model.unload();
+  loaded = false;
+  console.log("Loaded after unload:", (await catalog.getLoadedModels()).map(m => m.id));
+  console.log("Cached after unload:", (await catalog.getCachedModels()).map(m => m.id));
+} finally {
+  try {
+    session?.dispose();
+  } finally {
+    try {
+      if (loaded) await model.unload();
+    } finally {
+      manager.dispose();
     }
   }
-);
-```
-
-A `ChatClient` támogatja az eszközhívásokat is — adj át eszközöket a második argumentumként:
-
-```javascript
-const response = await chatClient.completeChat(messages, tools);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - <code>model.GetChatClientAsync()</code></h3></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// Get a native chat client — no OpenAI NuGet package needed
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it exactly like the OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **Mikor melyik mintát használd:**
-> - **`createChatClient()`** — Gyors prototípus készítés, kevesebb függőség, egyszerűbb kód
-> - **OpenAI SDK** — Teljes paraméterkontroll (hőmérséklet, top_p, stop tokenek stb.), jobb termelési alkalmazásokhoz
-
----
-
-### 8. Gyakorlat: Modellváltozatok és hardverválasztás
-
-A modellek több, a különböző hardverekhez optimalizált **változattal** is rendelkezhetnek. Az SDK automatikusan kiválasztja a legjobb változatot, de te is megvizsgálhatod és manuálisan választhatsz.
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "VariantDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-
-// Listázza az összes elérhető változatot
-console.log(`Model: ${model.alias}`);
-console.log(`Variants: ${model.variants.length}`);
-for (const variant of model.variants) {
-  console.log(`  - ${variant.modelId}`);
-  console.log(`    Device: ${variant.deviceType}, Provider: ${variant.executionProvider}`);
-}
-
-// Az SDK automatikusan kiválasztja a hardveredhez legjobb változatot
-// A felülíráshoz használd a selectVariant() függvényt:
-// model.selectVariant(model.variants[0]);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-Console.WriteLine($"Model: {model.Alias}");
-Console.WriteLine($"Selected variant: {model.SelectedVariant?.Info.ModelId}");
-Console.WriteLine($"All variants:");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  - {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// To select a specific variant:
-// model.SelectVariant(model.Variants.First());
-```
-
-</details>
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-Pythonban az SDK automatikusan kiválasztja a legjobb változatot a hardver alapján. Használd a `get_model_info()`-t, hogy lásd, mit választott ki:
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected model: {info.id}")
-print(f"Device: {info.device_type}")
-print(f"Provider: {info.execution_provider}")
-```
-
-</details>
-
-#### NPU változattal rendelkező modellek
-
-Néhány modell NPU-optimalizált változattal rendelkezik azokhoz az eszközökhöz, melyek Neural Processing Unittal (Qualcomm Snapdragon, Intel Core Ultra) vannak felszerelve:
-
-| Modell | NPU változat elérhető |
-|--------|:--------------------:|
-| phi-3.5-mini | ✅ |
-| phi-3-mini-128k | ✅ |
-| phi-3-mini-4k | ✅ |
-| deepseek-r1-14b | ✅ |
-| deepseek-r1-7b | ✅ |
-| qwen2.5-1.5b | ✅ |
-| qwen2.5-7b | ✅ |
-
-> **Tipp:** NPU-kompatibilis hardveren az SDK automatikusan kiválasztja az NPU változatot, ha elérhető. Nem kell a kódodban változtatni. Windows alatti C# projektek esetén add hozzá a `Microsoft.AI.Foundry.Local.WinML` NuGet csomagot a QNN végrehajtó engedélyezéséhez — a QNN egy WinML-en keresztül szállított plugin végrehajtó.
-
----
-
-### 9. Gyakorlat: Modellfrissítések és katalógus frissítése
-
-A modellkatalógus időszakosan frissül. Használd ezeket a metódusokat a frissítések ellenőrzésére és alkalmazására.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-alias = "phi-3.5-mini"
-
-# Frissítse a katalógust a legújabb modelllista lekéréséhez
-manager.refresh_catalog()
-
-# Ellenőrizze, hogy egy gyorsítótárazott modellhez elérhető-e újabb verzió
-if manager.is_model_upgradeable(alias):
-    print(f"{alias} has a newer version available!")
-    manager.upgrade_model(alias)
-    print("Upgrade complete")
-else:
-    print(f"{alias} is up to date")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "UpgradeDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Frissítse a katalógust a legújabb modell lista lekéréséhez
-await manager.catalog.updateModels();
-console.log("Catalog refreshed");
-
-// A frissítés után az összes elérhető modell listázása
-const models = await manager.catalog.getModels();
-console.log(`${models.length} models available`);
-```
-
-</details>
-
----
-
-### 10. Gyakorlat: Gondolkodó (reasoning) modellekkel való munka
-
-A **phi-4-mini-reasoning** modell tartalmaz láncolt gondolkodási logikát. A belső gondolatmenetét `<think>...</think>` tagek közé csomagolja, mielőtt a végleges választ adná. Ez hasznos többlépcsős logikát, matematikai vagy problémamegoldó feladatokat igénylő helyzetekhez.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-import openai
-from foundry_local import FoundryLocalManager
-
-# a phi-4-mini-reasoning körülbelül 4,6 GB
-manager = FoundryLocalManager("phi-4-mini-reasoning")
-
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-model_id = manager.get_model_info("phi-4-mini-reasoning").id
-
-response = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "What is 17 × 23?"}],
-)
-
-content = response.choices[0].message.content
-
-# A modell a gondolkodását <think>...</think> tagek közé csomagolja
-if "<think>" in content and "</think>" in content:
-    think_start = content.index("<think>") + len("<think>")
-    think_end = content.index("</think>")
-    thinking = content[think_start:think_end].strip()
-    answer = content[think_end + len("</think>"):].strip()
-    print(f"Thinking: {thinking}")
-    print(f"Answer: {answer}")
-else:
-    print(content)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ReasoningDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-4-mini-reasoning");
-if (!model.isCached) await model.download();
-await model.load();
-
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-const response = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is 17 × 23?" }],
-});
-
-const content = response.choices[0].message.content;
-
-// Láncgondolkodás elemzése
-const thinkMatch = content.match(/<think>([\s\S]*?)<\/think>/);
-if (thinkMatch) {
-  console.log(`Thinking: ${thinkMatch[1].trim()}`);
-  console.log(`Answer: ${content.replace(/<think>[\s\S]*?<\/think>/, "").trim()}`);
-} else {
-  console.log(content);
 }
 ```
 
-</details>
+**Várható eredmény:** A szöveg darabokban érkezik. A modell kirakása után már nem jelenik meg betöltöttként ennél a kezelőnél, de továbbra is a gyorsítótárban marad. Más modellek is megjelenhetnek a listákban. Ez a példa nem indítja el a webszolgáltatást. Ha az eszközöd további végrehajtásiszolgáltató-beállítást igényel, tekintsd meg a [hivatalos integrációs útmutatót](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
 
-> **Mikor használjunk reasoning modelleket:**
-> - Matematikai és logikai feladatok
-> - Többlépcsős tervezési feladatok
-> - Összetett kódgenerálás
-> - Feladatok, ahol a munkafolyamat bemutatása növeli a pontosságot
->
-> **Ár:** A reasoning modellek több token-t (a `<think>` szakaszt) generálnak és lassabbak. Egyszerű kérdés-válasz esetén egy standard modell, mint a phi-3.5-mini gyorsabb.
+> **Hibaelhárítás:** A natív generálás jelentős memóriát igényelhet a modell kontextus-gyorsítótárához. Ha a memória lefoglalása nem sikerül, zárj be más, sok memóriát használó alkalmazásokat, vagy próbálj ki egy kisebb modellt, például `qwen2.5-0.5b`, az alias módosításával. Az eredmények és a memóriaigény modellenként és eszközönként eltérő.
 
----
+Python és C# a tanulók végigkövethetik a teljes példákat a [natív csevegési útmutatóban](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions), majd összehasonlíthatják az eredményeket a 3. rész HTTP-példájával.
 
-### 11. Gyakorlat: Aliászok és hardverválasztás megértése
+### 6. gyakorlat: Modellverziók és katalógusfrissítések ellenőrzése
 
-Ha egy **aliászt** (például `phi-3.5-mini`) adsz meg a teljes modellazonosító helyett, az SDK automatikusan kiválasztja a hardveredhez legoptimálisabb változatot:
-
-| Hardver | Kiválasztott végrehajtó |
-|---------|--------------------------|
-| NVIDIA GPU (CUDA) | `CUDAExecutionProvider` |
-| Qualcomm NPU | `QNNExecutionProvider` (WinML pluginon keresztül) |
-| Intel NPU | `OpenVINOExecutionProvider` |
-| AMD GPU | `VitisAIExecutionProvider` |
-| NVIDIA RTX | `NvTensorRTRTXExecutionProvider` |
-| Bármilyen eszköz (tartalék) | `CPUExecutionProvider` vagy `WebGpuExecutionProvider` |
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Az alias a legjobb változatra oldódik fel az ÖN hardveréhez
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected variant: {info.id}")
-print(f"Execution provider: {info.execution_provider}")
-print(f"Device type: {info.device_type}")
-```
-
-> **Tipp:** Mindig használj aliászokat az alkalmazáskódodban. Amikor feltelepíted a felhasználó gépére, az SDK futásidőben választja ki az optimális variánst — CUDA-t NVIDIA-n, QNN-t Qualcomm-on, máshol CPU-t.
-
----
-
-### 12. Gyakorlat: C# konfigurációs opciók
-
-A C# SDK `Configuration` osztálya részletes vezérlést nyújt a futtatási környezet felett:
-
-```csharp
-var config = new Configuration
-{
-    AppName = "MyApp",
-    LogLevel = Microsoft.AI.Foundry.Local.LogLevel.Information,
-
-    // Pin a specific port (useful for debugging)
-    Web = new Configuration.WebService
-    {
-        Urls = "http://127.0.0.1:55588"
-    },
-
-    // Custom directories
-    AppDataDir = "./foundry_local_data",
-    ModelCacheDir = "{AppDataDir}/model_cache",
-    LogsDir = "{AppDataDir}/logs"
-};
-```
-
-| Tulajdonság | Alapértelmezett | Leírás |
-|-------------|-----------------|--------|
-| `AppName` | (kötelező) | Az alkalmazásod neve |
-| `LogLevel` | `Information` | Naplózás részletessége |
-| `Web.Urls` | (dinamikus) | Egy adott port rögzítése a webszervernek |
-| `AppDataDir` | OS alapértelmezett | Alkalmazásadatok alapkönyvtára |
-| `ModelCacheDir` | `{AppDataDir}/model_cache` | Modell tárolási helye |
-| `LogsDir` | `{AppDataDir}/logs` | Naplófájlok helye |
-
----
-
-### 13. Gyakorlat: Böngészőben való használat (csak JavaScript)
-
-A JavaScript SDK tartalmaz egy böngésző-kompatibilis verziót. A böngészőből manuálisan kell elindítani a szolgáltatást a CLI-n keresztül és megadni a hoszt URL-t:
+Az elérhető modellek katalógusa idővel változik. A JavaScript 2.5.0-s katalógusgyakorlatában a következőket add hozzá, miután lekérted `model` azért, hogy összehasonlítsd a kiválasztott változatot a katalógus legújabb, megfelelő verziójával:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk/browser";
-
-// Először indítsa el kézzel a szolgáltatást:
-//   foundry szolgáltatás indítása
-// Ezután használja a CLI kimenetből származó URL-t
-FoundryLocalManager.create({ appName: "BrowserDemo" });
-const manager = FoundryLocalManager.instance;
-
-// Böngéssze a katalógust
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-
-if (!model.isCached) {
-  await model.download();
-}
-await model.load();
+const latest = await catalog.getLatestVersion(model);
+console.log(`Selected: ${model.id}; latest matching version: ${latest.id}`);
 ```
 
-> **Böngésző korlátok:** A böngésző verzió **nem** támogatja a `startWebService()` metódust. Biztosítanod kell, hogy a Foundry Local szolgáltatás már fusson, mielőtt az SDK-t használod a böngészőben.
+**Várt eredmény:** Az azonosítók megegyezhetnek vagy eltérhetnek. Ez az SDK katalógus-metaadatait ellenőrzi; nem kényszeríti ki a frissítést, a letöltést, a betöltést vagy a modell frissítését. Mielőtt másik verziót választanál, ellenőrizd a változatot, a méretet, a licencet és a hardverrel való kompatibilitást. A metódus dokumentációja a [verziózott katalógus forrásában](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/catalog.ts).
+
+A régi Python `refresh_catalog()`, `is_model_upgradeable()`, valamint a `upgrade_model()` példák egy elavult API-hoz tartoznak. Explicit frissítés vagy verzióváltás megkísérlése előtt ellenőrizd a telepített verzióhoz tartozó [aktuális referenciát](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) és migrációs útmutatót; ez a gyakorlat nem állítja, hogy létezik ezzel egyenértékű nyilvános művelet ellenőrzött API nélkül.
+
+### 7. gyakorlat: Gondolkodó modell összehasonlítása
+
+Próbálj ki egy második, az eszközödön elérhető csevegőmodell-aliast. Ha a katalógus felkínálja a `phi-4-mini-reasoning` hardveredhez megfelelő változatot, hasonlítsd össze egy másik elérhető csevegőmodellel, ugyanazt a matematikai kérdést használva. A Microsoft [modellkártyája](https://huggingface.co/microsoft/Phi-4-mini-reasoning) ismerteti, hogy a modell a matematikai gondolkodásra összpontosít.
+
+Például, miután ellenőrizted az aliasokat itt: `foundry model list`, futtasd külön az alábbiakat:
+
+```bash
+foundry complete phi-3.5-mini "What is 17 times 23?"
+foundry complete phi-4-mini-reasoning "What is 17 times 23?"
+```
+
+**Várt eredmény:** Hasonlítsd össze a válaszokat a 391-gyel, és figyeld meg a válaszidőt, valamint a kimenet hosszát. A modellek eltérő vagy helytelen válaszokat adhatnak. Egy gondolkodó modell modellspecifikus jelölőket is tartalmazhat; ne feltételezd, hogy minden modell megjeleníti a gondolatmenetet, vagy ugyanazokat a címkéket használja. Ha a gondolkodó modell aliasa nem érhető el, inkább hasonlíts össze két elérhető csevegőmodellt.
+
+Ha egy modell nem található vagy nem töltődik be, listázd újra a katalógust, és próbálj ki egy kompatibilis változatot. Mielőtt módosítanád a hardverbeállításokat, ellenőrizd a [parancssori felület referenciáját](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) és a telepített verziódhoz tartozó SDK-referenciát.
 
 ---
 
-## Teljes API referencia
+## Fontos tudnivalók
 
-### Python
-
-| Kategória | Metódus | Leírás |
-|-----------|---------|--------|
-| **Init** | `FoundryLocalManager(alias?, bootstrap=True)` | Menedzser létrehozása; opcionálisan bootstrappel egy modell |
-| **Szolgáltatás** | `is_service_running()` | Szolgáltatás futását ellenőrzi |
-| **Szolgáltatás** | `start_service()` | Szolgáltatás indítása |
-| **Szolgáltatás** | `endpoint` | API végpont URL |
-| **Szolgáltatás** | `api_key` | API kulcs |
-| **Katalógus** | `list_catalog_models()` | Az elérhető modellek listázása |
-| **Katalógus** | `refresh_catalog()` | Katalógus frissítése |
-| **Katalógus** | `get_model_info(alias_or_model_id)` | Modell metaadatainak lekérése |
-| **Gyorsítótár** | `get_cache_location()` | Gyorsítótár könyvtár elérési útja |
-| **Gyorsítótár** | `list_cached_models()` | Letöltött modellek listája |
-| **Modell** | `download_model(alias_or_model_id)` | Modell letöltése |
-| **Modell** | `load_model(alias_or_model_id, ttl=600)` | Modell betöltése |
-| **Modell** | `unload_model(alias_or_model_id)` | Modell elengedése |
-| **Modell** | `list_loaded_models()` | Betöltött modellek listája |
-| **Modell** | `is_model_upgradeable(alias_or_model_id)` | Ellenőrzi, van-e újabb verzió |
-| **Modell** | `upgrade_model(alias_or_model_id)` | Modell frissítése a legújabb verzióra |
-| **Szolgáltatás** | `httpx_client` | Előre konfigurált HTTPX kliens közvetlen API hívásokhoz |
-
-### JavaScript
-
-| Kategória | Metódus | Leírás |
-|-----------|---------|--------|
-| **Init** | `FoundryLocalManager.create(options)` | SDK singleton inicializálása |
-| **Init** | `FoundryLocalManager.instance` | A singleton menedzser elérése |
-| **Szolgáltatás** | `manager.startWebService()` | Webszolgáltatás indítása |
-| **Szolgáltatás** | `manager.urls` | A szolgáltatás alap URL-jeinek tömbje |
-| **Katalógus** | `manager.catalog` | Modell katalógus elérése |
-| **Katalógus** | `catalog.getModel(alias)` | Modell objektum lekérése alias alapján (Promise-t ad vissza) |
-| **Modell** | `model.isCached` | Megnézi, hogy le van-e töltve a modell |
-| **Modell** | `model.download()` | Modell letöltése |
-| **Modell** | `model.load()` | Modell betöltése |
-| **Modell** | `model.unload()` | Modell elengedése |
-| **Modell** | `model.id` | Modell egyedi azonosítója |
-| **Modell** | `model.alias` | Modell aliásza |
-| **Modell** | `model.createChatClient()` | Natív chat kliens lekérése (nem kell OpenAI SDK) |
-| **Modell** | `model.createAudioClient()` | Audió átírási kliens lekérése |
-| **Modell** | `model.removeFromCache()` | Modell törlése a helyi gyorsítótárból |
-| **Modell** | `model.selectVariant(variant)` | Specifikus hardverváltozat kiválasztása |
-| **Modell** | `model.variants` | A modell elérhető változatainak tömbje |
-| **Modell** | `model.isLoaded()` | Ellenőrzi, hogy betöltött-e a modell |
-| **Katalógus** | `catalog.getModels()` | Az összes elérhető modell listázása |
-| **Katalógus** | `catalog.getCachedModels()` | Letöltött modellek listája |
-| **Katalógus** | `catalog.getLoadedModels()` | Futó modellek listája |
-| **Katalógus** | `catalog.updateModels()` | Katalógus frissítése a szolgáltatásból |
-| **Szolgáltatás** | `manager.stopWebService()` | Foundry Local webszolgáltatás leállítása |
-
-### C# (v0.8.0+)
-
-| Kategória | Metódus | Leírás |
-|-----------|---------|--------|
-| **Init** | `FoundryLocalManager.CreateAsync(config, logger)` | Menedzser inicializálása |
-| **Init** | `FoundryLocalManager.Instance` | Singleton elérése |
-| **Katalógus** | `manager.GetCatalogAsync()` | Katalógus lekérése |
-| **Katalógus** | `catalog.ListModelsAsync()` | Összes modell listázása |
-| **Katalógus** | `catalog.GetModelAsync(alias)` | Egy adott modell lekérése |
-| **Katalógus** | `catalog.GetCachedModelsAsync()` | Gyorsítótárban lévő modellek listája |
-| **Katalógus** | `catalog.GetLoadedModelsAsync()` | Betöltött modellek listája |
-| **Modell** | `model.DownloadAsync(progress?)` | Modell letöltése |
-| **Modell** | `model.LoadAsync()` | Modell betöltése |
-| **Modell** | `model.UnloadAsync()` | Modell elengedése |
-| **Modell** | `model.SelectVariant(variant)` | Hardverváltozat kiválasztása |
-| **Modell** | `model.GetChatClientAsync()` | Natív chat kliens lekérése |
-| **Modell** | `model.GetAudioClientAsync()` | Audió átíró kliens lekérése |
-| **Modell** | `model.GetPathAsync()` | Helyi fájl elérési út lekérése |
-| **Katalógus** | `catalog.GetModelVariantAsync(alias, variant)` | Egy adott hardverváltozat lekérése |
-| **Katalógus** | `catalog.UpdateModelsAsync()` | Katalógus frissítése |
-| **Szerver** | `manager.StartWebServerAsync()` | REST webszolgáltatás elindítása |
-| **Szerver** | `manager.StopWebServerAsync()` | REST webszolgáltatás leállítása |
-| **Konfiguráció** | `config.ModelCacheDir` | Gyorsítótár könyvtára |
-
----
-
-## Főbb tanulságok
-
-| Fogalom | Amit megtanultál |
+| Fogalom | A tanultak |
 |---------|------------------|
-| **SDK vs CLI** | Az SDK programozott vezérlést biztosít — elengedhetetlen az alkalmazások számára |
-| **Vezérlési sík** | Az SDK kezeli a szolgáltatásokat, modelleket és gyorsítótárat |
-| **Dinamikus portok** | Mindig használd a `manager.endpoint` (Python) vagy `manager.urls[0]` (JS/C#) értékeket — sose hardkódolj portot |
-| **Aliászok** | Használj aliászokat az automatikus, hardverhez optimális modellválasztáshoz |
-| **Gyorsindítás** | Python: `FoundryLocalManager(alias)`, JS: `FoundryLocalManager.create()` + `await catalog.getModel(alias)` |
-| **C# áttervezés** | v0.8.0+ önálló - nincs szükség CLI-re a végfelhasználói gépeken |
-| **Modell életciklus** | Katalógus → Letöltés → Betöltés → Használat → Kiürítés |
-| **FoundryModelInfo** | Gazdag metaadatok: feladat, eszköz, méret, licenc, eszköztámogatás hívásra |
-| **ChatClient** | `createChatClient()` (JS) / `GetChatClientAsync()` (C#) OpenAI-mentes használathoz |
-| **Változatok** | A modellek hardver-specifikus változatokkal rendelkeznek (CPU, GPU, NPU); automatikusan kiválasztva |
-| **Frissítések** | Python: `is_model_upgradeable()` + `upgrade_model()` a modellek naprakészen tartásához |
-| **Katalógus frissítés** | `refresh_catalog()` (Python) / `updateModels()` (JS) az új modellek felfedezéséhez |
+| Katalógus és gyorsítótár | Az elérhető modellek és a letöltött modellek külön listák. |
+| Életciklus | Felfedezés → letöltés → betöltés → használat → eltávolítás a memóriából. |
+| Aliások | A rövid nevek megkönnyítik a megfelelő, elérhető hardverváltozat kiválasztását. |
+| Natív és REST | A folyamaton belüli következtetéshez nincs szükség webszolgáltatásra; az OpenAI-kompatibilis kliensek használhatják az opcionális helyi végpontot. |
+| Verziók | Az SDK különböző generációi eltérő API-kat használnak; a telepített csomagodhoz illő példákat használd. |
 
----
+## Források
 
-## Erőforrások
-
-| Erőforrás | Link |
-|----------|------|
-| SDK Hivatkozás (minden nyelv) | [Microsoft Learn - Foundry Local SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Integráció az inference SDK-kkal | [Microsoft Learn - Inference SDK Integration](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) |
-| C# SDK API Hivatkozás | [Foundry Local C# API Reference](https://aka.ms/fl-csharp-api-ref) |
-| C# SDK Példák | [GitHub - Foundry Local SDK Samples](https://aka.ms/foundrylocalSDK) |
-| Foundry Local weboldal | [foundrylocal.ai](https://foundrylocal.ai) |
-
----
+- [Aktuális SDK-referencia](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [SDK-migrációs útmutató](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [Következtetési SDK-integráció](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Natív csevegési kiegészítések](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
 
 ## Következő lépések
 
-Folytassa a [3. rész: SDK használata az OpenAI-vel](part3-sdk-and-apis.md) címmel, hogy összekapcsolja az SDK-t az OpenAI klienskönyvtárral, és elkészítse az első chat-kiegészítő alkalmazását.
+Folytasd ezzel: [3. rész: Az SDK használata az OpenAI-val](part3-sdk-and-apis.md) egy OpenAI-kliens helyi modellhez csatlakoztatásához.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Jogi nyilatkozat**:
+Ez a dokumentum az AI fordítási szolgáltatás, a [Co-op Translator](https://github.com/Azure/co-op-translator) segítségével készült. Bár az pontosságra törekszünk, kérjük, vegye figyelembe, hogy az automatikus fordítások hibákat vagy pontatlanságokat tartalmazhatnak. Az eredeti dokumentum az anyanyelvén tekintendő hiteles forrásnak. Fontos információk esetén professzionális emberi fordítást javasolunk. Nem vállalunk felelősséget semmilyen félreértésért vagy téves értelmezésért, amely ebből a fordításból ered.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

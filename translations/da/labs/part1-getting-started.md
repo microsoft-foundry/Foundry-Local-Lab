@@ -4,23 +4,23 @@
 
 ## Hvad er Foundry Local?
 
-[Foundry Local](https://foundrylocal.ai) lader dig køre open-source AI sprogmodeller **direkte på din computer** - uden internetforbindelse, ingen cloud-omkostninger og fuldstændig dataprivatliv. Det:
+[Foundry Local](https://foundrylocal.ai) giver dig mulighed for at køre AI-modeller **direkte på din computer**, uden et Azure-abonnement. Der kræves en internetforbindelse til den indledende download af modeller og eksekveringsudbydere; efter konfigurationen foregår inferens lokalt. Det:
 
 - **Downloader og kører modeller lokalt** med automatisk hardwareoptimering (GPU, CPU eller NPU)
-- **Tilbyder en OpenAI-kompatibel API**, så du kan bruge velkendte SDK'er og værktøjer
-- **Kræver ingen Azure-abonnement** eller tilmelding - bare installer og begynd at bygge
+- **Leverer et OpenAI-kompatibelt API** så du kan bruge velkendte SDK'er og værktøjer
+- **Kræver intet Azure-abonnement** eller tilmelding – bare installér, og gå i gang med at bygge
 
-Tænk på det som at have din egen private AI, der kører helt på din maskine.
+Tænk på det som din egen private AI, der kører udelukkende på din maskine.
 
 ## Læringsmål
 
-Ved afslutningen af denne øvelse vil du kunne:
+Når du er færdig med denne øvelse, kan du:
 
 - Installere Foundry Local CLI på dit operativsystem
-- Forstå hvad modelaliaser er, og hvordan de fungerer
+- Forstå, hvad modelaliasser er, og hvordan de fungerer
 - Downloade og køre din første lokale AI-model
-- Sende en chatbesked til en lokal model via kommandolinjen
-- Forstå forskellen på lokale og cloud-hostede AI-modeller
+- Sende en chatbesked til en lokal model fra kommandolinjen
+- Forstå forskellen mellem lokale AI-modeller og AI-modeller, der hostes i skyen
 
 ---
 
@@ -30,13 +30,12 @@ Ved afslutningen af denne øvelse vil du kunne:
 
 | Krav | Minimum | Anbefalet |
 |-------------|---------|-------------|
-| **RAM** | 8 GB | 16 GB |
-| **Diskplads** | 5 GB (til modeller) | 10 GB |
-| **CPU** | 4 kerner | 8+ kerner |
-| **GPU** | Valgfrit | NVIDIA med CUDA 11.8+ |
-| **OS** | Windows 10/11 (x64/ARM), Windows Server 2025, macOS 13+ | - |
+| **RAM** | Varierer afhængigt af modellen | 8 GB eller mere til eksemplerne i workshoppen |
+| **Diskplads** | Varierer afhængigt af modellen og eksekveringsudbyderen | 10 GB ledig plads til downloads til workshoppen |
+| **CPU / GPU / NPU** | En understøttet enhed og eksekveringsudbyder | Se [hardwarevejledningen](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli#execution-providers) til din enhed |
+| **Operativsystem** | Windows, macOS på Apple silicon eller understøttet Linux | Se [platformoplysningerne](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported) |
 
-> **Bemærk:** Foundry Local vælger automatisk den bedste modelvariant til din hardware. Hvis du har en NVIDIA GPU, bruger den CUDA-acceleration. Hvis du har en Qualcomm NPU, bruger den den. Ellers falder den tilbage til en optimeret CPU-variant.
+> **Bemærk:** Et alias vælger en tilgængelig variant til din hardware. De tilgængelige CPU-, GPU- og NPU-udbydere afhænger af din enhed, dine drivere og modellen.
 
 ### Installer Foundry Local CLI
 
@@ -51,9 +50,9 @@ brew tap microsoft/foundrylocal
 brew install foundrylocal
 ```
 
-> **Bemærk:** Foundry Local understøtter i øjeblikket kun Windows og macOS. Linux understøttes ikke på nuværende tidspunkt.
+**Linux:** Se [Foundry Local-udgivelserne](https://github.com/microsoft/Foundry-Local/releases) for tilgængelige Linux-pakker og platformkrav.
 
-Verificer installationen:
+Bekræft installationen:
 ```bash
 foundry --version
 ```
@@ -62,40 +61,29 @@ foundry --version
 
 ## Øvelser
 
-### Øvelse 1: Udforsk tilgængelige modeller
+### Øvelse 1: Undersøg tilgængelige modeller
 
-Foundry Local indeholder et katalog af forudoptimerede open-source modeller. List dem:
+Foundry Local indeholder et katalog over foroptimerede open source-modeller. Vis dem:
 
 ```bash
 foundry model list
 ```
 
-Du vil se modeller som:
-- `phi-3.5-mini` - Microsofts 3,8 milliarder parameter model (hurtig, god kvalitet)
-- `phi-4-mini` - Nyere, mere kapabel Phi-model
-- `phi-4-mini-reasoning` - Phi-model med chain-of-thought ræsonnering (`<think>` tags)
-- `phi-4` - Microsofts største Phi-model (10,4 GB)
-- `qwen2.5-0.5b` - Meget lille og hurtig (god til lav-ressource enheder)
-- `qwen2.5-7b` - Stærk almennyttig model med tool-calling support
-- `qwen2.5-coder-7b` - Optimeret til kodegenerering
-- `deepseek-r1-7b` - Stærk ræsonneringsmodel
-- `gpt-oss-20b` - Stor open-source model (MIT-licens, 12,5 GB)
-- `whisper-base` - Tale-til-tekst transskription (383 MB)
-- `whisper-large-v3-turbo` - Højpræcisions transskription (9 GB)
+Kataloget indeholder chatmodeller som `phi-3.5-mini`, `phi-4-mini`, `qwen2.5-0.5b` og `qwen3-0.6b`, samt talemodeller som `whisper-base` og `whisper-large-v3-turbo`. Tilgængelighed, downloadstørrelse og understøttede funktioner varierer afhængigt af modelvarianten. Brug `foundry model info <alias>` og `foundry model list --variants` til at undersøge det aktuelle katalog.
 
-> **Hvad er et modelalias?** Aliaser som `phi-3.5-mini` er genveje. Når du bruger et alias, downloader Foundry Local automatisk den bedste variant til din specifikke hardware (CUDA for NVIDIA GPU'er, CPU-optimeret ellers). Du behøver aldrig bekymre dig om at vælge den rigtige variant.
+> **Hvad er et modelalias?** Et alias som `phi-3.5-mini` er et kort modelnavn. Foundry Local vælger en tilgængelig variant til din hardware; angiv et variant-id, hvis du har brug for en bestemt enhed.
 
 ### Øvelse 2: Kør din første model
 
-Download og start en interaktiv chat med en model:
+Download en model, og begynd at chatte med den interaktivt:
 
 ```bash
-foundry model run phi-3.5-mini
+foundry run phi-3.5-mini
 ```
 
 Første gang du kører dette, vil Foundry Local:
 1. Registrere din hardware
-2. Downloade den optimale modelvariant (det kan tage et par minutter)
+2. Downloade den optimale modelvariant (dette kan tage nogle minutter)
 3. Indlæse modellen i hukommelsen
 4. Starte en interaktiv chatsession
 
@@ -108,15 +96,15 @@ You: Write a haiku about mathematics
 
 Skriv `exit` eller tryk på `Ctrl+C` for at afslutte.
 
-### Øvelse 3: Forhåndsdownload en model
+### Øvelse 3: Hent en model på forhånd
 
-Hvis du ønsker at downloade en model uden at starte en chat:
+Hvis du vil hente en model uden at starte en chat:
 
 ```bash
 foundry model download phi-3.5-mini
 ```
 
-Tjek hvilke modeller der allerede er downloadet på din maskine:
+Se, hvilke modeller der allerede er downloadet på din maskine:
 
 ```bash
 foundry cache list
@@ -124,36 +112,36 @@ foundry cache list
 
 ### Øvelse 4: Forstå arkitekturen
 
-Foundry Local kører som en **lokal HTTP-service**, der udstiller en OpenAI-kompatibel REST API. Det betyder:
+SDK'et kan køre inferens i din applikation eller eksponere en valgfri **lokal HTTP-tjeneste** med et OpenAI-kompatibelt REST API. I eksemplerne i denne workshop, der er baseret på tjenesten:
 
-1. Servicen starter på en **dynamisk port** (en forskellig port hver gang)
-2. Du bruger SDK'en til at finde den faktiske endpoint-URL
-3. Du kan bruge **enhver** OpenAI-kompatibel klientbibliotek til at kommunikere med den
+1. Start den lokale tjeneste, når din klient har brug for HTTP-adgang.
+2. Find dens slutpunkt i stedet for at antage en port. Brug `foundry server status` til CLI-tjenesten eller SDK'ets slutpunktsoplysninger til en tjeneste, der administreres af SDK'et.
+3. Brug et kompatibelt klientbibliotek til at sende anmodninger til slutpunktet.
 
-![Foundry Local Architecture](../../../translated_images/da/part1-architecture.f6887b84d23f9e1d.webp)
+![Foundry Local-arkitektur](../../../translated_images/da/part1-architecture.f6887b84d23f9e1d.webp)
 
-> **Vigtigt:** Foundry Local tildeler en **dynamisk port** hver gang det starter. Hardcod aldrig et portnummer som `localhost:5272`. Brug altid SDK'en til at finde den aktuelle URL (f.eks. `manager.endpoint` i Python eller `manager.urls[0]` i JavaScript).
+> **Vigtigt:** En lokal tjeneste kan bruge en dynamisk port eller en konfigureret port. Kontrollér dens aktuelle slutpunkt, før du sender anmodninger; gå ikke ud fra, at en eksempelport passer til din maskine.
 
 ---
 
-## Vigtige pointer
+## Vigtigste pointer
 
-| Begreb | Hvad du lærte |
+| Begreb | Det har du lært |
 |---------|------------------|
-| On-device AI | Foundry Local kører modeller helt på din enhed uden cloud, API-nøgler eller omkostninger |
-| Modelaliaser | Aliaser som `phi-3.5-mini` vælger automatisk den bedste variant til din hardware |
-| Dynamiske porte | Servicen kører på en dynamisk port; brug altid SDK'en til at finde endpoint |
-| CLI og SDK | Du kan interagere med modeller via CLI (`foundry model run`) eller programmatisk via SDK'en |
+| AI på enheden | Inferens køres på din enhed; indledende downloads af modeller og udbydere kræver internetadgang |
+| Modelaliasser | Aliasser som `phi-3.5-mini` vælger automatisk den bedste variant til din hardware |
+| Tjenesteporte | Kontrollér tjenestens slutpunkt i stedet for at antage en port |
+| CLI og SDK | Brug CLI'en (`foundry run`) eller SDK'et; SDK'ets HTTP-tjeneste er valgfri |
 
 ---
 
-## Næste skridt
+## Næste trin
 
-Fortsæt til [Del 2: Foundry Local SDK Deep Dive](part2-foundry-local-sdk.md) for at mestre SDK API'en til håndtering af modeller, services og caching programmatisk.
+Fortsæt til [Del 2: Dybdegående gennemgang af Foundry Local SDK](part2-foundry-local-sdk.md) for at få styr på SDK-API'et til programmatisk administration af modeller, tjenester og caching.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Ansvarsfraskrivelse**:  
-Dette dokument er blevet oversat ved hjælp af AI-oversættelsestjenesten [Co-op Translator](https://github.com/Azure/co-op-translator). Selvom vi bestræber os på nøjagtighed, skal du være opmærksom på, at automatiserede oversættelser kan indeholde fejl eller unøjagtigheder. Det originale dokument på dets oprindelige sprog bør betragtes som den autoritative kilde. For kritisk information anbefales professionel menneskelig oversættelse. Vi påtager os intet ansvar for eventuelle misforståelser eller fejltolkninger, der opstår som følge af brugen af denne oversættelse.
+**Ansvarsfraskrivelse**:
+Dette dokument er blevet oversat ved hjælp af AI-oversættelsestjenesten [Co-op Translator](https://github.com/Azure/co-op-translator). Selvom vi bestræber os på nøjagtighed, skal du være opmærksom på, at automatiserede oversættelser kan indeholde fejl eller unøjagtigheder. Det originale dokument på dets oprindelige sprog bør betragtes som den autoritative kilde. For kritisk information anbefales professionel menneskelig oversættelse. Vi påtager os intet ansvar for misforståelser eller fejltolkninger, der opstår som følge af brugen af denne oversættelse.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

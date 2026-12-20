@@ -1,77 +1,83 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Bagian 12: Membangun UI Web untuk Zava Creative Writer
+# Bagian 12: Membuat UI Web untuk Zava Creative Writer
 
-> **Tujuan:** Menambahkan front end berbasis browser ke Zava Creative Writer sehingga Anda dapat melihat pipeline multi-agen berjalan secara real time, dengan lencana status agen langsung dan teks artikel yang dialirkan, semuanya disajikan dari satu server web lokal.
+> **Tujuan:** Tambahkan antarmuka browser ke Zava Creative Writer agar Anda dapat menyaksikan pipeline multi-agen berjalan secara real time, dengan lencana status agen langsung dan teks artikel yang dialirkan, semuanya disajikan dari satu server web lokal.
 
-Di [Bagian 7](part7-zava-creative-writer.md) Anda telah mengeksplorasi Zava Creative Writer sebagai **aplikasi CLI** (JavaScript, C#) dan **API headless** (Python). Dalam lab ini Anda akan menghubungkan front end **HTML/CSS/JavaScript vanilla** yang sama ke setiap backend sehingga pengguna dapat berinteraksi dengan pipeline melalui browser alih-alih terminal.
+Di [Bagian 7](part7-zava-creative-writer.md) Anda menjelajahi Zava Creative Writer sebagai aplikasi **CLI** (JavaScript, C#) dan **API tanpa antarmuka** (Python). Di lab ini, Anda akan menghubungkan antarmuka depan bersama berbasis **HTML murni/CSS/JavaScript** ke setiap backend agar pengguna dapat berinteraksi dengan pipeline melalui browser, bukan terminal.
 
 ---
 
-## Apa yang Akan Anda Pelajari
+## Yang Akan Anda Pelajari
 
 | Tujuan | Deskripsi |
 |-----------|-------------|
-| Melayani file statis dari backend | Memasang direktori HTML/CSS/JS di samping rute API Anda |
-| Mengonsumsi streaming NDJSON di browser | Menggunakan Fetch API dengan `ReadableStream` untuk membaca JSON yang dipisahkan baris |
-| Protokol streaming terpadu | Memastikan backend Python, JavaScript, dan C# mengeluarkan format pesan yang sama |
-| Pembaruan UI progresif | Memperbarui lencana status agen dan streaming teks artikel token demi token |
-| Menambahkan lapisan HTTP ke aplikasi CLI | Membungkus logika orkestrasor yang ada dalam server gaya Express (JS) atau API minimal ASP.NET Core (C#) |
+| Menyajikan file statis dari backend | Memasang direktori HTML/CSS/JS di samping rute API |
+| Mengonsumsi NDJSON streaming di browser | Menggunakan Fetch API dengan `ReadableStream` untuk membaca JSON yang dipisahkan baris baru |
+| Pesan streaming | Membandingkan pesan progres backend dan perbedaan yang diketahui |
+| Pembaruan UI progresif | Memperbarui lencana status agen dan mengalirkan teks artikel token demi token |
+| Menambahkan lapisan HTTP ke aplikasi CLI | Membungkus logika orkestrator yang ada dengan server bergaya Express (JS) atau minimal API ASP.NET Core (C#) |
 
 ---
 
 ## Arsitektur
 
-UI adalah satu set file statis (`index.html`, `style.css`, `app.js`) yang dibagikan oleh ketiga backend. Setiap backend mengekspos dua rute yang sama:
+UI berupa satu kumpulan file statis (`index.html`, `style.css`, `app.js`) yang digunakan bersama oleh ketiga backend. Setiap backend menyediakan dua rute yang sama:
 
-![Arsitektur UI Zava — front end bersama dengan tiga backend](../../../images/part12-architecture.svg)
+![Arsitektur UI Zava — antarmuka depan bersama dengan tiga backend](../../../images/part12-architecture.svg)
 
 | Rute | Metode | Tujuan |
 |-------|--------|---------|
 | `/` | GET | Menyajikan UI statis |
-| `/api/article` | POST | Menjalankan pipeline multi-agen dan streaming NDJSON |
+| `/api/article` | POST | Menjalankan pipeline multi-agen dan mengalirkan pesan progres |
 
-Front end mengirimkan body JSON dan membaca respons sebagai aliran pesan JSON yang dipisahkan baris. Setiap pesan memiliki field `type` yang digunakan UI untuk memperbarui panel yang benar:
+Antarmuka depan mengirim isi JSON dan membaca respons sebagai JSON yang dipisahkan baris baru (NDJSON). Antarmuka memproses baris objek yang memiliki kolom `type` untuk memperbarui panel yang tepat dan mengabaikan baris JSON lainnya:
+
+Isi permintaan memuat `research`, `products`, dan kolom string `assignment` . Meskipun backend menetapkan tipe media respons menjadi `text/event-stream`, backend tidak menggunakan pembingkaian Server-Sent Events (`data:` baris dan pemisah baris kosong).
+
+Backend Python mengeluarkan setiap pesan progres dan larik evaluasi akhir pada baris JSON tersendiri. Ketiga backend belum diverifikasi agar berperilaku identik.
 
 | Jenis pesan | Arti |
 |-------------|---------|
-| `message` | Pembaruan status (misalnya "Memulai tugas agen peneliti...") |
-| `researcher` | Hasil penelitian sudah siap |
-| `marketing` | Hasil pencarian produk sudah siap |
-| `writer` | Penulis mulai atau selesai (berisi `{ start: true }` atau `{ complete: true }`) |
-| `partial` | Satu token yang dialirkan dari Writer (berisi `{ text: "..." }`) |
-| `editor` | Putusan editor sudah siap |
+| `message` | Pembaruan status (misalnya, "Memulai tugas agen peneliti...") |
+| `researcher` | Hasil riset siap |
+| `marketing` | Hasil pencarian produk siap |
+| `writer` | Penulis dimulai atau selesai (berisi `{ start: true }` atau `{ complete: true }`) |
+| `partial` | Satu token streaming dari Penulis (berisi `{ text: "..." }`) |
+| `editor` | Penilaian Editor siap |
 | `error` | Terjadi kesalahan |
 
-![Routing tipe pesan di browser](../../../images/part12-message-types.svg)
+![Perutean jenis pesan di browser](../../../images/part12-message-types.svg)
 
-![Urutan streaming — Komunikasi Browser ke Backend](../../../images/part12-streaming-sequence.svg)
+![Urutan streaming — komunikasi Browser ke Backend](../../../images/part12-streaming-sequence.svg)
 
 ---
 
 ## Prasyarat
 
 - Selesaikan [Bagian 7: Zava Creative Writer](part7-zava-creative-writer.md)
-- Foundry Local CLI terpasang dan model `phi-3.5-mini` sudah diunduh
+- Platform Foundry Local yang didukung: Windows 11, versi 24H2 (build 26100) atau yang lebih baru, atau macOS/Linux pada arsitektur yang didukung. Lihat [referensi Foundry Local SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) untuk detail platform.
+- Runtime untuk backend yang ingin Anda jalankan: **Python 3.11–3.14**, **Node.js 22 atau yang lebih baru**, atau **.NET 10 SDK**.
+- Akses internet dan ruang disk yang cukup untuk penggunaan pertama. Setiap backend menggunakan SDK untuk mengunduh `phi-3.5-mini` jika belum tersimpan di cache; Anda tidak perlu menginstal Foundry Local CLI atau mengunduh model terlebih dahulu.
 - Browser web modern (Chrome, Edge, Firefox, atau Safari)
 
 ---
 
 ## UI Bersama
 
-Sebelum menyentuh kode backend apa pun, luangkan waktu untuk menjelajahi front end yang akan digunakan oleh ketiga bahasa. File-file berada di `zava-creative-writer-local/ui/`:
+Sebelum mengubah kode backend, luangkan waktu untuk menjelajahi antarmuka depan yang akan digunakan oleh ketiga jalur bahasa. File-file ini berada di `zava-creative-writer-local/ui/`:
 
 | File | Tujuan |
 |------|---------|
-| `index.html` | Tata letak halaman: formulir input, lencana status agen, area keluaran artikel, panel detail yang dapat dilipat |
-| `style.css` | Styling minimal dengan status-badge warna (menunggu, berjalan, selesai, error) |
-| `app.js` | Panggilan fetch, pembaca baris `ReadableStream`, dan logika pembaruan DOM |
+| `index.html` | Tata letak halaman: formulir input, lencana status agen, area keluaran artikel, panel detail yang dapat diciutkan |
+| `style.css` | Penataan gaya minimal dengan variasi warna lencana status (menunggu, berjalan, selesai, error) |
+| `app.js` | Pemanggilan Fetch, `ReadableStream` pembaca baris, dan logika pembaruan DOM |
 
-> **Tips:** Buka `index.html` langsung di browser Anda untuk pratinjau tata letak. Tidak ada yang akan berfungsi karena belum ada backend, tetapi Anda bisa melihat strukturnya.
+> **Tips:** Buka `index.html` langsung di browser untuk melihat pratinjau tata letak. Belum ada yang berfungsi karena backend belum tersedia, tetapi Anda dapat melihat strukturnya.
 
 ### Cara Kerja Pembaca Stream
 
-Fungsi kunci di `app.js` membaca body respons potongan demi potongan dan memisahkan pada batas baris baru:
+Cuplikan berikut dari `app.js` membaca isi respons potongan demi potongan dan memisahkannya pada batas baris baru:
 
 ```javascript
 async function readStream(response) {
@@ -84,22 +90,30 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // pertahankan baris terakhir yang tidak lengkap
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-Setiap pesan yang diparsing diteruskan ke `handleMessage()`, yang memperbarui elemen DOM terkait berdasarkan `msg.type`.
+Setiap pesan yang diuraikan diteruskan ke `handleMessage()`, yang memperbarui elemen DOM terkait berdasarkan `msg.type`. Baca fungsi lengkapnya di `app.js` untuk melihat cara fungsi tersebut menangani sisa buffer setelah stream berakhir.
 
 ---
 
@@ -109,7 +123,7 @@ Setiap pesan yang diparsing diteruskan ke `handleMessage()`, yang memperbarui el
 
 Varian Python (FastAPI) sudah memiliki endpoint API streaming. Satu-satunya perubahan adalah memasang folder `ui/` sebagai file statis.
 
-**1.1** Masuk ke direktori API Python dan pasang dependensi:
+**1.1** Buka direktori API Python dan instal dependensi:
 
 ```bash
 cd zava-creative-writer-local/src/api
@@ -131,27 +145,29 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** Buka browser Anda di `http://localhost:8000`. Anda harus melihat UI Zava Creative Writer dengan tiga kolom teks dan tombol "Generate Article".
+**1.3** Buka browser Anda di `http://localhost:8000`. Anda akan melihat UI Zava Creative Writer dengan tiga kolom teks dan tombol "Buat Artikel".
 
-**1.4** Klik **Generate Article** dengan nilai default. Amati lencana status agen berubah dari "Waiting" ke "Running" ke "Done" saat setiap agen menyelesaikan pekerjaannya, dan teks artikel dialirkan ke panel keluaran token demi token.
+**1.4** Klik **Buat Artikel** dengan nilai bawaan. Amati perubahan status agen dan teks artikel di panel keluaran. Jika editor meminta revisi, penulis dan editor akan berjalan lagi.
 
-> **Pemecahan Masalah:** Jika halaman menampilkan respons JSON bukan UI, pastikan Anda menjalankan `main.py` terbaru yang memasang file statis. Endpoint `/api/article` tetap berfungsi di jalur aslinya; pemasangan file statis menyajikan UI pada setiap rute lain.
+Jika editor mengembalikan JSON yang tidak valid atau keputusan yang tidak dikenali, backend akan mengirim kesalahan alih-alih menganggap artikel telah disetujui.
 
-**Cara kerja:** `main.py` yang diperbarui menambahkan satu baris di bagian bawah:
+> **Pemecahan Masalah:** Jika halaman menampilkan respons JSON alih-alih UI, pastikan Anda menjalankan `main.py` yang telah diperbarui dan memasang file statis. Endpoint `/api/article` tetap berfungsi di jalur aslinya; pemasangan file statis menyajikan UI pada semua rute lainnya.
+
+**Cara kerjanya:** File `main.py` yang diperbarui menambahkan satu baris di bagian bawah:
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-Ini menyajikan setiap file dari `zava-creative-writer-local/ui/` sebagai aset statis, dengan `index.html` sebagai dokumen default. Rute POST `/api/article` terdaftar sebelum pemasangan statis, sehingga memiliki prioritas.
+Ini menyajikan setiap file dari `zava-creative-writer-local/ui/` sebagai aset statis, dengan `index.html` sebagai dokumen default. Rute `/api/article` POST didaftarkan sebelum pemasangan statis, sehingga rute tersebut mendapat prioritas.
 
 ---
 
-### Latihan 2: Tambahkan Web Server ke Varian JavaScript
+### Latihan 2: Menambahkan Server Web ke Varian JavaScript
 
-Varian JavaScript saat ini adalah aplikasi CLI (`main.mjs`). File baru, `server.mjs`, membungkus modul agen yang sama di belakang server HTTP dan menyajikan UI bersama.
+Varian JavaScript saat ini merupakan aplikasi CLI (`main.mjs`). File baru, `server.mjs`, membungkus modul agen yang sama di balik server HTTP dan menyajikan UI bersama.
 
-**2.1** Masuk ke direktori JavaScript dan pasang dependensi:
+**2.1** Buka direktori JavaScript dan instal dependensi:
 
 ```bash
 cd zava-creative-writer-local/src/javascript
@@ -184,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** Buka `http://localhost:3000` di browser Anda dan klik **Generate Article**. UI yang sama berfungsi persis sama dengan backend JavaScript.
+**2.3** Buka `http://localhost:3000` di browser Anda dan klik **Buat Artikel**. Backend JavaScript menyajikan UI yang sama; bandingkan pesan statusnya dengan backend Python.
 
-**Pelajari kode:** Buka `server.mjs` dan perhatikan pola utamanya:
+**Pelajari kodenya:** Buka `server.mjs` dan perhatikan pola-pola utamanya:
 
-- **Melayani file statis** menggunakan modul built-in Node.js `http`, `fs`, dan `path` tanpa framework eksternal.
-- **Perlindungan traversal path** menormalkan path yang diminta dan memverifikasi tetap berada di dalam direktori `ui/`.
-- **Streaming NDJSON** menggunakan helper `sendLine()` yang menyerialisasi setiap objek, menghapus baris baru internal, dan menambahkan baris baru di akhir.
-- **Orkestrasi agen** menggunakan ulang modul `researcher.mjs`, `product.mjs`, `writer.mjs`, dan `editor.mjs` yang ada tanpa perubahan.
+- **Penyajian file statis** menggunakan modul bawaan Node.js `http`, `fs`, serta modul `path` tanpa memerlukan framework eksternal.
+- **Perlindungan dari traversal jalur** menormalkan jalur yang diminta dan memverifikasi bahwa jalur tersebut tetap berada di dalam direktori `ui/` .
+- **Streaming NDJSON** menggunakan helper `sendLine()` yang menserialisasi setiap objek, menghapus baris baru internal, dan menambahkan baris baru di bagian akhir.
+- **Orkestrasi agen** menggunakan kembali modul yang sudah ada `researcher.mjs`, `product.mjs`, `writer.mjs`, dan `editor.mjs` tanpa perubahan.
 
 <details>
-<summary>Cuplikan kunci dari server.mjs</summary>
+<summary>Cuplikan utama dari server.mjs</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// Peneliti
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// Penulis (menyiarkan)
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -216,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### Latihan 3: Tambahkan API Minimal ke Varian C#
+### Latihan 3: Menambahkan Minimal API ke Varian C# #
 
-Varian C# saat ini adalah aplikasi konsol. Proyek baru, `csharp-web`, menggunakan API minimal ASP.NET Core untuk mengekspos pipeline yang sama sebagai layanan web.
+Varian C# saat ini merupakan aplikasi konsol. Proyek baru, `csharp-web`, menggunakan minimal API ASP.NET Core untuk menyediakan pipeline yang sama sebagai layanan web.
 
-**3.1** Masuk ke proyek web C# dan pulihkan paket:
+**3.1** Buka proyek web C# dan pulihkan paket:
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -253,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**3.3** Buka `http://localhost:5000` di browser Anda dan klik **Generate Article**.
+**3.3** Buka `http://localhost:5000` di browser Anda dan klik **Buat Artikel**.
 
-**Pelajari kode:** Buka `Program.cs` di direktori `csharp-web` dan perhatikan:
+**Pelajari kodenya:** Buka `Program.cs` di direktori `csharp-web` dan perhatikan:
 
-- File proyek menggunakan `Microsoft.NET.Sdk.Web` bukan `Microsoft.NET.Sdk`, yang menambahkan dukungan ASP.NET Core.
-- File statis disajikan melalui `UseDefaultFiles` dan `UseStaticFiles` yang mengarah ke direktori `ui/` bersama.
-- Endpoint `/api/article` menulis baris NDJSON langsung ke `HttpContext.Response` dan melakukan flush setelah setiap baris untuk streaming waktu nyata.
+- File proyek menggunakan `Microsoft.NET.Sdk.Web` alih-alih `Microsoft.NET.Sdk`, yang menambahkan dukungan ASP.NET Core.
+- File statis disajikan melalui `UseDefaultFiles` dan `UseStaticFiles` diarahkan ke direktori bersama `ui/` .
+- Endpoint `/api/article` menulis baris NDJSON langsung ke `HttpContext.Response` dan melakukan flush setelah setiap baris untuk streaming real time.
 - Semua logika agen (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) sama seperti versi konsol.
 
 <details>
-<summary>Cuplikan kunci dari csharp-web/Program.cs</summary>
+<summary>Cuplikan utama dari csharp-web/Program.cs</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -300,31 +316,31 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ### Latihan 4: Jelajahi Lencana Status Agen
 
-Sekarang setelah Anda memiliki UI yang berfungsi, lihat bagaimana front end memperbarui lencana status.
+Setelah menjelajahi UI, lihat bagaimana antarmuka depan memperbarui lencana status. Progres yang sebenarnya bergantung pada keberhasilan backend, model, dan stream.
 
 **4.1** Buka `zava-creative-writer-local/ui/app.js` di editor Anda.
 
-**4.2** Temukan fungsi `handleMessage()`. Perhatikan bagaimana ia memetakan tipe pesan ke pembaruan DOM:
+**4.2** Temukan fungsi `handleMessage()` . Perhatikan bagaimana fungsi tersebut memetakan jenis pesan ke pembaruan DOM:
 
-| Jenis pesan | Aksi UI |
+| Jenis pesan | Tindakan UI |
 |-------------|-----------|
-| `message` yang mengandung "researcher" | Mengatur lencana Researcher ke "Running" |
-| `researcher` | Mengatur lencana Researcher ke "Done" dan mengisi panel Research Results |
-| `marketing` | Mengatur lencana Product Search ke "Done" dan mengisi panel Product Matches |
-| `writer` dengan `data.start` | Mengatur lencana Writer ke "Running" dan mengosongkan keluaran artikel |
+| `message` yang berisi "researcher" | Mengatur lencana Researcher menjadi "Berjalan" |
+| `researcher` | Mengatur lencana Researcher menjadi "Selesai" dan mengisi panel Hasil Riset |
+| `marketing` | Mengatur lencana Product Search menjadi "Selesai" dan mengisi panel Produk yang Cocok |
+| `writer` dengan `data.start` | Mengatur lencana Writer menjadi "Berjalan" dan mengosongkan keluaran artikel |
 | `partial` | Menambahkan teks token ke keluaran artikel |
-| `writer` dengan `data.complete` | Mengatur lencana Writer ke "Done" |
-| `editor` | Mengatur lencana Editor ke "Done" dan mengisi panel Editor Feedback |
+| `writer` dengan `data.complete` | Mengatur lencana Writer menjadi "Selesai" |
+| `editor` | Mengatur lencana Editor menjadi "Selesai" dan mengisi panel Umpan Balik Editor |
 
-**4.3** Buka panel yang dapat dilipat "Research Results", "Product Matches", dan "Editor Feedback" di bawah artikel untuk melihat JSON mentah yang dihasilkan setiap agen.
+**4.3** Buka panel "Hasil Riset", "Produk yang Cocok", dan "Umpan Balik Editor" yang dapat diciutkan di bawah artikel untuk memeriksa JSON mentah yang dihasilkan setiap agen.
 
 ---
 
-### Latihan 5: Sesuaikan UI (Tambahan)
+### Latihan 5: Sesuaikan UI (Tantangan tambahan)
 
-Coba satu atau lebih peningkatan ini:
+Coba satu atau beberapa peningkatan berikut:
 
-**5.1 Tambahkan jumlah kata.** Setelah Writer selesai, tampilkan jumlah kata artikel di bawah panel keluaran. Anda dapat menghitung ini di `handleMessage` saat `type === "writer"` dan `data.complete` bernilai true:
+**5.1 Tambahkan jumlah kata.** Setelah Writer selesai, tampilkan jumlah kata artikel di bawah panel keluaran. Anda dapat menghitungnya di `handleMessage` ketika `type === "writer"` dan `data.complete` bernilai true:
 
 ```javascript
 case "writer":
@@ -336,47 +352,55 @@ case "writer":
   break;
 ```
 
-**5.2 Tambahkan indikator percobaan ulang.** Ketika Editor meminta revisi, pipeline berjalan ulang. Tampilkan banner "Revision 1" atau "Revision 2" di panel status. Dengarkan tipe `message` yang mengandung "Revision" dan perbarui elemen DOM baru.
+**5.2 Tambahkan indikator percobaan ulang.** Saat Editor meminta revisi, pipeline akan dijalankan kembali. Tampilkan banner "Revisi 1" atau "Revisi 2" di panel status. Dengarkan jenis `message` yang berisi "Revision" dan perbarui elemen DOM baru.
 
-**5.3 Mode gelap.** Tambahkan tombol toggle dan kelas `.dark` ke `<body>`. Timpahkan warna latar belakang, teks, dan panel di `style.css` menggunakan selektor `body.dark`.
+**5.3 Mode gelap.** Tambahkan tombol pengalih dan kelas `.dark` pada `<body>`. Ganti warna latar, teks, dan panel di `style.css` dengan selektor `body.dark` .
 
 ---
 
 ## Ringkasan
 
-| Apa yang Anda lakukan | Bagaimana |
+| Yang Anda lakukan | Caranya |
 |-------------|-----|
 | Menyajikan UI dari backend Python | Memasang folder `ui/` dengan `StaticFiles` di FastAPI |
-| Menambahkan server HTTP ke varian JavaScript | Membuat `server.mjs` menggunakan modul `http` bawaan Node.js |
-| Menambahkan web API ke varian C# | Membuat proyek baru `csharp-web` dengan API minimal ASP.NET Core |
-| Mengonsumsi streaming NDJSON di browser | Menggunakan `fetch()` dengan `ReadableStream` dan parsing JSON baris demi baris |
-| Memperbarui UI secara real time | Memetakan tipe pesan ke pembaruan DOM (lencana, teks, panel lipat) |
+| Menambahkan server HTTP ke varian JavaScript | Membuat `server.mjs` menggunakan modul bawaan Node.js `http` . |
+| Menambahkan API web ke C# varian | Membuat `csharp-web` proyek baru dengan minimal API ASP.NET Core |
+| Mengonsumsi NDJSON streaming di browser | Menggunakan `fetch()` dengan `ReadableStream` dan penguraian JSON baris demi baris |
+| Memperbarui UI secara real time | Memetakan jenis pesan ke pembaruan DOM (badge, teks, panel yang dapat diciutkan) |
 
 ---
 
-## Poin Penting
+## Inti Penting
 
-1. **Front end statis bersama** dapat bekerja dengan backend mana pun yang berbicara protokol streaming yang sama, memperkuat nilai pola API kompatibel OpenAI.
-2. **Newline-delimited JSON (NDJSON)** adalah format streaming sederhana yang bekerja secara native dengan API browser `ReadableStream`.
+1. Sebuah **front end statis bersama** dapat bekerja dengan backend apa pun yang menggunakan protokol streaming yang sama, menegaskan nilai pola API yang kompatibel dengan OpenAI.
+2. **JSON yang dibatasi baris baru (NDJSON)** adalah format streaming sederhana yang berfungsi secara native dengan browser `ReadableStream` API.
 3. Varian **Python** memerlukan perubahan paling sedikit karena sudah memiliki endpoint FastAPI; varian JavaScript dan C# memerlukan pembungkus HTTP tipis.
-4. Menjaga UI sebagai **vanilla HTML/CSS/JS** menghindari alat build, ketergantungan framework, dan kompleksitas tambahan untuk peserta workshop.
-5. Modul agen yang sama (Researcher, Product, Writer, Editor) digunakan ulang tanpa perubahan; hanya lapisan transportasi yang berubah.
+4. Mempertahankan UI sebagai **HTML biasa/CSS/JS** menghindari alat build, dependensi framework, dan kompleksitas tambahan bagi peserta lokakarya.
+5. Modul agen yang sama (Peneliti, Produk, Penulis, Editor) digunakan kembali tanpa modifikasi; hanya lapisan transport yang berubah.
 
 ---
 
 ## Bacaan Lebih Lanjut
 
-| Sumber | Link |
+| Sumber | Tautan |
 |----------|------|
 | MDN: Menggunakan Readable Streams | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
-| FastAPI Static Files | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
-| ASP.NET Core Static Files | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
+| File Statis FastAPI | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
+| File Statis ASP.NET Core | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
 | Spesifikasi NDJSON | [ndjson.org](https://ndjson.org) |
 | Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 
 ---
 
-Lanjutkan ke [Bagian 13: Workshop Selesai](part13-workshop-complete.md) untuk ikhtisar semua yang telah Anda bangun selama workshop ini.
+Lanjutkan ke [Bagian 13: Lokakarya Selesai](part13-workshop-complete.md) untuk ringkasan semua hal yang telah Anda buat selama lokakarya ini.
 
 ---
-[← Bagian 11: Pemanggilan Alat](part11-tool-calling.md) | [Bagian 13: Lokakarya Selesai →](part13-workshop-complete.md)
+
+[← Bagian 11: Pemanggilan Tool](part11-tool-calling.md) | [Bagian 13: Lokakarya Selesai →](part13-workshop-complete.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Penafian**:
+Dokumen ini telah diterjemahkan menggunakan layanan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Meskipun kami berupaya untuk mencapai akurasi, harap diketahui bahwa terjemahan otomatis mungkin mengandung kesalahan atau ketidakakuratan. Dokumen asli dalam bahasa aslinya harus dianggap sebagai sumber yang sah. Untuk informasi penting, disarankan menggunakan terjemahan profesional oleh manusia. Kami tidak bertanggung jawab atas kesalahpahaman atau penafsiran yang keliru yang timbul dari penggunaan terjemahan ini.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

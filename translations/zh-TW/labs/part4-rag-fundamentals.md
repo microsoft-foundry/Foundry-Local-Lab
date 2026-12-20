@@ -1,47 +1,47 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 第四部分：使用 Foundry Local 構建 RAG 應用程式
+# 第 4 部分：使用 Foundry Local 建置 RAG 應用程式
 
-## 概述
+## 概觀
 
-大型語言模型非常強大，但它們僅知道訓練數據中的內容。**檢索增強生成（Retrieval-Augmented Generation, RAG）** 透過在查詢時提供相關上下文來解決這個問題——這些上下文來自您自己的文件、資料庫或知識庫。
+大型語言模型功能強大，但它們只知道訓練資料中的內容。 **檢索增強生成 (RAG)** 透過在查詢時提供相關脈絡來解決這個問題，而這些脈絡是從您自己的文件、資料庫或知識庫中擷取而來。
 
-在本實驗中，您將使用 Foundry Local 建立完整的 RAG 管線，<strong>全部在您的設備上運行</strong>。無需雲端服務、向量資料庫或嵌入 API —— 完全使用本地檢索和本地模型。
+在本實驗中，您將建置完整的 RAG 管線，並讓它 <strong>完全在您的裝置上</strong> 使用 Foundry Local 執行。不需要雲端服務、向量資料庫或嵌入 API，只需要本機檢索和本機模型。
 
 ## 學習目標
 
 完成本實驗後，您將能夠：
 
-- 解釋 RAG 是什麼以及為什麼它對 AI 應用重要
-- 從文本文件構建本地知識庫
-- 實現簡單的檢索功能以找到相關上下文
-- 組合一個系統提示，讓模型根據檢索到的事實作答
-- 執行完整的檢索 → 增強 → 生成管線於設備上
-- 理解簡單關鍵字檢索和向量搜尋之間的權衡
+- 說明 RAG 是什麼，以及它對 AI 應用程式的重要性
+- 從文字文件建置本機知識庫
+- 實作簡易的檢索函式，以尋找相關脈絡
+- 撰寫系統提示，讓模型根據檢索到的事實回答
+- 在裝置上執行完整的「檢索 → 增強 → 生成」管線
+- 了解簡易關鍵字檢索與向量搜尋之間的取捨
 
 ---
 
-## 先決條件
+## 必要條件
 
-- 完成 [第三部分：使用 Foundry Local SDK 與 OpenAI](part3-sdk-and-apis.md)
-- 安裝 Foundry Local CLI 且下載 `phi-3.5-mini` 模型
+- 完成 [第 3 部分：搭配 OpenAI 使用 Foundry Local SDK](part3-sdk-and-apis.md)
+- 已安裝 Foundry Local CLI，且 `phi-3.5-mini` 已下載模型
 
 ---
 
 ## 概念：什麼是 RAG？
 
-沒有 RAG，LLM 僅能從其訓練數據回答問題——但這些資料可能過時、不完整，或缺少您的私有資訊：
+沒有 RAG 時，LLM 只能根據訓練資料回答問題，而訓練資料可能已過時、不完整，或缺少您的私人資訊：
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-而有了 RAG，您先<strong>檢索</strong>相關文件，再用該上下文<strong>增強</strong>提示，最後<strong>生成</strong>回答：
+使用 RAG 時，您會先 <strong>檢索</strong> 相關文件，然後 <strong>增強</strong> 提示，加入這些脈絡，再 <strong>生成</strong> 回應：
 
-![RAG Pipeline](../../../translated_images/zh-TW/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![RAG 管線](../../../translated_images/zh-TW/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-關鍵洞見是：**模型不需要「知道」答案；它只需要讀到正確的文件。**
+關鍵在於： **模型不需要「知道」答案，只需要讀取正確的文件.**
 
 ---
 
@@ -49,12 +49,12 @@ LLM:  "I do not have information about Zava's return policy."  ← No context!
 
 ### 練習 1：了解知識庫
 
-打開您所使用語言的 RAG 範例並查看知識庫：
+開啟您所使用語言的 RAG 範例，並檢視知識庫：
 
 <details>
-<summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
+<summary><b>🐍 Python： <code>python/foundry-local-rag.py</code></b></summary>
 
-知識庫是一個簡單的字典列表，每個字典包含 `title` 和 `content` 欄位：
+知識庫是由字典組成的簡單清單，包含 `title` 和 `content` 欄位：
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,18 +73,18 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... 更多條目
+    # ... more entries
 ]
 ```
 
-每個條目代表一個「知識片段」——針對單一主題的聚焦資訊。
+每個項目代表一個知識「區塊」，也就是針對單一主題整理的資訊。
 
 </details>
 
 <details>
-<summary><b>📘 JavaScript: <code>javascript/foundry-local-rag.mjs</code></b></summary>
+<summary><b>📘 JavaScript： <code>javascript/foundry-local-rag.mjs</code></b></summary>
 
-知識庫結構相同，為物件陣列：
+知識庫使用相同的結構，以物件陣列表示：
 
 ```javascript
 const KNOWLEDGE_BASE = [
@@ -100,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... 更多條目
+  // ... more entries
 ];
 ```
 
@@ -109,7 +109,7 @@ const KNOWLEDGE_BASE = [
 <details>
 <summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
 
-知識庫使用具名元組列表：
+知識庫使用具名值組成的清單：
 
 ```csharp
 private static readonly List<(string Title, string Content)> KnowledgeBase =
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> <strong>在實際應用中</strong>，知識庫會來自磁碟上的文件、資料庫、搜尋索引或 API。本實驗為簡化起見，使用記憶體中的清單。
+> <strong>在實際應用程式中</strong>, 知識庫會來自磁碟上的檔案、資料庫、搜尋索引或 API。本實驗使用記憶體內的清單，讓內容保持簡單。
 
 ---
 
-### 練習 2：瞭解檢索函數
+### 練習 2：了解檢索函式
 
-檢索步驟找到與用戶問題最相關的知識片段。此範例使用<strong>關鍵字重疊</strong>——計算查詢中有多少詞也出現在每個片段中：
+檢索步驟會找出與使用者問題最相關的區塊。此範例使用 <strong>關鍵字重疊</strong> ，也就是計算查詢中的字詞有多少出現在各區塊中：
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -201,19 +201,19 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 
 </details>
 
-**工作流程：**
-1. 將查詢拆分成單個詞
-2. 對每個知識片段，計算查詢詞在片段中出現的次數
-3. 根據重疊分數排序（分數高者優先）
-4. 回傳前 k 個最相關片段
+**運作方式:**
+1. 將查詢拆分成個別字詞
+2. 針對每個知識區塊，計算其中出現了多少查詢字詞
+3. 依重疊分數排序 (分數最高者優先)
+4. 傳回最相關的前 k 個區塊
 
-> <strong>權衡：</strong>關鍵字重疊簡單但有限；它無法理解同義詞或語義。生產等級的 RAG 系統通常使用<strong>嵌入向量</strong>與<strong>向量資料庫</strong>進行語義搜尋。不過關鍵字重疊是一個很好的入門點，且不需額外依賴。
+> **取捨:** 關鍵字重疊雖然簡單，但有其限制；它無法理解同義詞或語意。正式環境中的 RAG 系統通常會使用 <strong>嵌入向量</strong> 以及 <strong>向量資料庫</strong> 進行語意搜尋。不過，關鍵字重疊是很好的起點，而且不需要額外相依項目。
 
 ---
 
-### 練習 3：瞭解增強提示
+### 練習 3：了解增強提示
 
-檢索到的上下文會注入到<strong>系統提示</strong>中，再送給模型：
+檢索到的脈絡會在傳送給模型之前，加入 <strong>系統提示</strong> 中：
 
 ```python
 system_prompt = (
@@ -224,10 +224,10 @@ system_prompt = (
 )
 ```
 
-主要設計決策：
-- **「僅使用提供的資訊」** - 防止模型杜撰提示外的事實
-- **「如果上下文資訊不足，請誠實告知」** - 鼓勵模型產生誠實的「我不知道」回答
-- 將上下文放在系統訊息中，以塑造所有回應
+設計上的關鍵決策：
+- **"僅使用提供的資訊"** —避免模型捏造脈絡中沒有的事實
+- **"如果脈絡中沒有足夠資訊，請明確說明"** —鼓勵模型誠實回答「我不知道」
+- 脈絡會放在系統訊息中，以影響所有回應
 
 ---
 
@@ -253,10 +253,10 @@ cd csharp
 dotnet run rag
 ```
 
-您會看到三件事列印出來：
-1. <strong>提出的問題</strong>
-2. <strong>檢索的上下文</strong>——從知識庫中選出的片段
-3. <strong>答案</strong>——模型只用這些上下文生成的回答
+您應該會看到列印出的三項內容：
+1. <strong>提出的問題</strong> 內容
+2. <strong>檢索到的脈絡</strong> —從知識庫中選出的區塊
+3. <strong>答案</strong> —模型僅使用該脈絡生成的內容
 
 範例輸出：
 ```
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-可以觀察模型的答案是<strong>基於</strong> 檢索來的上下文，僅提及知識庫文件中的事實。
+請注意，模型的答案 <strong>以檢索到的脈絡為根據</strong> —只提及知識庫文件中的事實。
 
 ---
 
-### 練習 5：實驗與擴展
+### 練習 5：進行實驗並擴充
 
-試著進行以下修改以深化理解：
+嘗試進行以下修改，加深您的理解：
 
-1. <strong>更換問題</strong>——提問知識庫中有的問題，與沒有的問題：
+1. <strong>變更問題</strong> —分別詢問知識庫中有答案和沒有答案的問題：
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← 在上下文中
-   question = "How much does Foundry Local cost?"                       # ← 不在上下文中
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   當答案不在上下文，模型會正確回答「我不知道」嗎？
+   答案不在脈絡中時，模型是否會正確回答「我不知道」？
 
-2. <strong>新增知識片段</strong>——向 `KNOWLEDGE_BASE` 附加新條目：
+2. <strong>新增知識區塊</strong> —在 `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   再次詢問價格相關問題。
+   中附加新項目，然後再次詢問價格問題。
 
-3. **更改 `top_k` 數值**——檢索更多或更少的片段：
+3. **變更 `top_k`** —檢索較多或較少的區塊：
    ```python
-   context_chunks = retrieve(question, top_k=3)  # 更多上下文
-   context_chunks = retrieve(question, top_k=1)  # 較少上下文
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
-   上下文量如何影響答案品質？
+   脈絡量如何影響答案品質？
 
-4. <strong>移除約束提示</strong>——將系統提示改成「你是一個樂於助人的助手。」看模型是否開始亂編事實。
+4. <strong>移除根據脈絡回答的指示</strong> —將系統提示改成只有「您是一位樂於助人的助理。」並觀察模型是否開始捏造事實。
 
 ---
 
-## 深入探討：優化在設備上運行的 RAG
+## 深入探討：最佳化 RAG 的裝置端效能
 
-在設備上執行 RAG 有雲端無法面對的限制條件：有限的記憶體，無專屬 GPU（僅 CPU/NPU 執行），以及小型模型的上下文窗口。以下設計決策直接應對這些限制，結合 Foundry Local 生產級本地 RAG 應用的模式。
+在裝置上執行 RAG，會遇到雲端環境沒有的限制：RAM 有限、沒有專用 GPU (CPU/或 NPU 執行)，而且模型的脈絡視窗很小。以下設計決策直接因應這些限制，並參考使用 Foundry Local 建置的正式環境風格本機 RAG 應用程式模式。
 
-### 分片策略：固定大小滑動視窗
+### 區塊切分策略：固定大小滑動視窗
 
-分片（如何切割文件成小塊）是任何 RAG 系統最關鍵的決策之一。對於設備端，推薦使用帶重疊的<strong>固定大小滑動視窗</strong>作為起點：
+區塊切分，也就是將文件分割成多個部分，是任何 RAG 系統中影響最大的決策之一。針對裝置端情境，建議從以下方式開始： <strong>具重疊區域的固定大小滑動視窗</strong> ：
 
-| 參數     | 建議值          | 原因                                                             |
-|----------|-----------------|------------------------------------------------------------------|
-| <strong>片段大小</strong> | 約 200 字元        | 保持檢索上下文精簡，給 Phi-3.5 Mini 的上下文窗口留足系統提示、對話歷史及輸出空間     |
-| <strong>重疊量</strong> | 約 25 字元（12.5%） | 避免片段邊界資訊遺失，對程序式與逐步指令尤其重要                            |
-| <strong>標記化</strong> | 以空白分詞         | 不需依賴額外分詞器庫，所有計算資源都留給 LLM                              |
+| 參數 | 建議值 | 原因 |
+|-----------|------------------|-----|
+| <strong>區塊大小</strong> | ~200 個 token | 讓檢索到的脈絡保持精簡，為 Phi-3.5 Mini 的脈絡視窗保留空間，以容納系統提示、對話記錄和生成的輸出 |
+| <strong>重疊量</strong> | ~25 個 token (12.5%) | 避免在區塊邊界遺失資訊，這對程序和逐步指示尤其重要 |
+| <strong>分詞方式</strong> | 以空白分割 | 不需要任何相依項目或分詞器程式庫，所有運算資源都能留給 LLM 使用 |
 
-重疊就像滑動視窗：每個新片段從前一片段結尾往前推 25 字元開始，跨片段句子同時出現在兩個片段中。
+重疊區域的運作方式就像滑動視窗：每個新區塊會從前一個區塊結尾往前 25 個 token 開始，因此跨越區塊邊界的句子會同時出現在兩個區塊中。
 
-> **為什麼不採用其他策略？**
-> - <strong>句子切割</strong>產生不可預測的片段長度；有些安全流程是長句，不適合切割
-> - <strong>章節切割</strong>（按 `##` 標題）產生片段大小不均，有些太小有些過大，不適合模型上下文窗口
-> - <strong>語義切割</strong>（基於嵌入辨識主題）檢索品質最佳，但需額外同時載入另一模型於記憶體，對 8-16GB 記憶體設備風險較高
+> **為何不採用其他策略?**
+> - <strong>依句子切分</strong> 會產生大小不一的區塊；有些安全程序是很長的單一句子，不適合切分
+> - <strong>依章節切分</strong> (根據 `##` 標題) 會產生大小差異極大的區塊，有些太小，有些則超出模型脈絡視窗可容納的大小
+> - <strong>語意切分</strong> (根據嵌入進行主題偵測) 能提供最佳檢索品質，但需要在記憶體中額外載入第二個模型，與 Phi-3.5 Mini 並行使用；對共用記憶體只有 8–16 GB 的硬體而言風險較高
 
-### 更進階的檢索：TF-IDF 向量
+### 提升檢索效果：TF-IDF 向量
 
-本實驗中使用的關鍵字重疊能用，但若想在不增加嵌入模型的前提下提升檢索品質，**TF-IDF（詞頻-逆文件頻率）** 是一個很棒的中間方案：
+本實驗中的關鍵字重疊方法可行，但如果您想改善檢索效果，又不想加入嵌入模型， **TF-IDF (詞頻—反向文件頻率)** 是很好的折衷方案：
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,105 +343,112 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-TF-IDF 將每個片段轉成數值向量，反映該詞在該片段相對於整體所有片段中的重要程度。查詢時，以相同向量化方法表示問題，並以餘弦相似度比對。您可以用 SQLite 及純 JavaScript/Python 實作——不需向量資料庫，也不需嵌入 API。
+TF-IDF 會根據每個字詞在區塊中的重要性，將各區塊轉換成數值向量 <em>並以所有區塊作為比較基準</em>. 在查詢時，問題會以相同方式轉換成向量，並使用餘弦相似度進行比較。您可以使用 SQLite 和純 JavaScript/或 Python 實作，不需要向量資料庫或嵌入 API。
 
-> <strong>效能：</strong>固定大小片段上，TF-IDF 餘弦相似度的檢索時間約為 **~1 毫秒**，相比使用嵌入模型對每個查詢編碼的約 100-500 毫秒更快。20 多份文件的切片與索引時間都低於 1 秒。
+> **效能:** 對固定大小區塊計算 TF-IDF 餘弦相似度，檢索通常只需 **~1 毫秒**, 相較之下， ~使用嵌入模型編碼每個查詢需要 100–500 毫秒。20 多份文件都能在一秒內完成區塊切分和索引。
 
-### 約束裝置的 Edge/Compact 模式
+### Edge/適用於受限裝置的精簡模式
 
-在非常受限的硬體（舊筆電、平板、野外設備）上執行時，可通過縮減三個參數降低資源用量：
+在資源非常受限的硬體上執行時 (例如較舊的筆電、平板電腦和現場裝置)，您可以調整三個參數來降低資源使用量：
 
-| 設置           | 標準模式         | Edge/Compact 模式       |
-|----------------|-----------------|----------------------|
-| <strong>系統提示長度</strong>    | 約 300 字元       | 約 80 字元              |
-| <strong>最大輸出字元數</strong>   | 1024            | 512                  |
-| **檢索片段數 (top-k)** | 5               | 3                    |
+| 設定 | 標準模式 | Edge/精簡模式 |
+|---------|--------------|-------------------|
+| <strong>系統提示</strong> | ~300 個 token | ~80 個 token |
+| **輸出 token 上限** | 1024 | 512 |
+| **檢索區塊 (前 k 個)** | 5 | 3 |
 
-較少的檢索片段意味模型處理較少上下文，降低延遲與記憶體壓力。較短的系統提示釋放更多上下文窗口空間給答案生成。在上下文窗口非常寶貴的設備上，這個權衡非常值得。
+檢索較少區塊，代表模型需要處理的脈絡較少，因此能降低延遲和記憶體壓力。縮短系統提示則可為實際答案釋出更多脈絡視窗空間。對脈絡視窗中的每個 token 都很重要的裝置而言，這樣的取捨值得採用。
 
-### 記憶體中只載入單一模型
+### 記憶體中只保留一個模型
 
-設備端 RAG 的重要原則之一是：<strong>只載入一個模型</strong>。若同時有嵌入模型供檢索與語言模型供生成，會分散有限的 NPU/RAM 資源。輕量檢索（關鍵字重疊、TF-IDF）則完全避免此問題：
+裝置端 RAG 最重要的原則之一： <strong>只載入一個模型</strong>. 如果您使用嵌入模型進行檢索 <em>並且</em> 使用語言模型進行生成，就會將有限的 NPU/和 RAM 資源分配給兩個模型。輕量級檢索方式，例如 (關鍵字重疊或 TF-IDF) 則完全不會有這個問題：
 
-- 無嵌入模型與 LLM 搶記憶體
-- 冷啟動速度快——只需載入一個模型
-- 記憶體使用可預估——LLM 獨佔資源
-- 可在僅 8 GB RAM 的設備上運作
+- 不會有嵌入模型與 LLM 爭用記憶體
+- 冷啟動速度更快，因為只需要載入一個模型
+- 記憶體使用量可預測，LLM 能取得所有可用資源
+- 在 RAM 僅有 8 GB 的電腦上也能執行
 
-### SQLite 作為本地向量存儲
+### 使用 SQLite 作為本機向量儲存區
 
-對小到中型文檔集（數百至低千量級分片），**SQLite 足夠快**，可用於暴力餘弦相似度搜尋且無需額外基礎架構：
+針對中小型文件集合 (也就是數百至數千個區塊), **SQLite 的速度足以勝任** 暴力式餘弦相似度搜尋，而且不需要任何基礎架構：
 
-- 單一 `.db` 檔案儲存——無需伺服器進程或配置
-- 主流語言執行環境均內建支持（Python `sqlite3`、Node.js `better-sqlite3`、.NET `Microsoft.Data.Sqlite`）
-- 將文檔片段及其 TF-IDF 向量存入同一資料表
-- 這個規模下無需使用 Pinecone、Qdrant、Chroma 或 FAISS
+- 單一 `.db` 磁碟上的檔案，不需要伺服器程序或設定
+- 所有主要語言執行階段皆內建支援 (Python `sqlite3`、Node.js `better-sqlite3`和 .NET `Microsoft.Data.Sqlite`)
+- 在同一個資料表中，同時儲存文件區塊及其 TF-IDF 向量
+- 以這個規模而言，不需要 Pinecone、Qdrant、Chroma 或 FAISS
 
-### 效能總結
+### 效能摘要
 
-這些設計決策合力在消費級硬體上帶來流暢的 RAG 體驗：
+這些設計選擇能讓 RAG 在一般消費級硬體上快速回應：
 
-| 指標          | 設備端表現             |
-|---------------|-----------------------|
-| <strong>檢索延遲</strong>     | 約 1 毫秒（TF-IDF）到約 5 毫秒（關鍵字重疊） |
-| <strong>建立索引速度</strong>   | 20 份文檔切片並建索引 < 1 秒 |
-| <strong>記憶體中模型數量</strong> | 1（僅 LLM，無嵌入模型）       |
-| <strong>存儲空間開銷</strong>   | < 1 MB（SQLite 中片段+向量）   |
-| <strong>冷啟動時間</strong>    | 單模型載入，無嵌入運行時啟動      |
-| <strong>硬體需求底限</strong>   | 8 GB RAM，CPU 執行（無需 GPU）  |
+| 指標 | 裝置端效能 |
+|--------|----------------------|
+| <strong>檢索延遲</strong> | ~1 毫秒 (TF-IDF) 至 ~5 毫秒 (關鍵字重疊) |
+| <strong>資料匯入速度</strong> | 20 份文件完成區塊切分和索引的時間 < 1 秒 |
+| <strong>記憶體中的模型</strong> | 1 (僅 LLM，不包含嵌入模型) |
+| <strong>儲存空間額外用量</strong> | < SQLite 中的區塊和向量共 1 MB |
+| <strong>冷啟動</strong> | 只需載入單一模型，不需要啟動嵌入執行階段 |
+| <strong>最低硬體需求</strong> | 8 GB RAM，僅使用 CPU (不需要 GPU) |
 
-> <strong>何時升級：</strong>若您規模擴展到數百份長文件、多種類型內容（表格、程式碼、散文），或需語義理解查詢，建議增設嵌入模型並切換至向量相似度搜尋。對大多數設備端使用情境、且文件集集中，TF-IDF 與 SQLite 提供絕佳的效果與極低資源使用。
+> **何時該升級:** 如果您要擴充至數百份長文件、混合內容類型 (例如表格、程式碼和散文)，或需要理解查詢的語意，請考慮加入嵌入模型並改用向量相似度搜尋。對大多數使用特定文件集的裝置端情境而言，TF-IDF + SQLite 只需極少資源，就能提供出色的成果。
 
 ---
 
 ## 重要概念
 
-| 概念       | 說明                          |
-|------------|-------------------------------|
-| <strong>檢索</strong>       | 根據使用者查詢從知識庫找到相關文件          |
-| <strong>增強</strong>       | 將檢索到的文件插入提示中，作為上下文          |
-| <strong>生成</strong>       | LLM 產生基於提供上下文的回答                |
-| <strong>分片</strong>       | 將大型文件拆成較小、有焦點的部分             |
-| **約束（Grounding）** | 限制模型只能使用提供的上下文（減少幻覺現象）    |
-| **Top-k**    | 檢索回傳最相關文件片段的數量                  |
+| 概念 | 說明 |
+|---------|-------------|
+| <strong>檢索</strong> | 根據使用者的查詢，從知識庫中找出相關文件 |
+| <strong>增強</strong> | 將檢索到的文件作為脈絡插入提示中 |
+| <strong>生成</strong> | LLM 根據提供的脈絡生成答案 |
+| <strong>區塊切分</strong> | 將大型文件拆分成較小且聚焦的部分 |
+| <strong>根據脈絡回答</strong> | 限制模型只能使用提供的脈絡 (以減少幻覺) |
+| **前 k 個** | 要檢索的最相關區塊數量 |
 
 ---
 
-## 生產環境的 RAG 與本實驗的比較
+## 正式環境中的 RAG 與本實驗
 
-| 項目         | 本實驗        | 設備端優化           | 雲端生產環境           |
-|--------------|--------------|---------------------|---------------------|
-| <strong>知識庫</strong>      | 記憶體列表      | 磁碟文件、SQLite      | 資料庫、搜尋索引         |
-| <strong>檢索方式</strong>     | 關鍵字重疊      | TF-IDF + 餘弦相似度     | 向量嵌入 + 相似度搜尋     |
-| <strong>嵌入向量</strong>     | 不需要        | 不需要（使用 TF-IDF）   | 嵌入模型（本地或雲端）      |
-| <strong>向量存儲</strong>     | 不需要        | SQLite（單一 `.db` 檔案） | FAISS、Chroma、Azure AI Search 等 |
-| <strong>分片方式</strong>     | 手動         | 固定大小滑動視窗（約 200 字元，25 字元重疊） | 語義切割或遞歸切割          |
-| <strong>記憶體中模型數量</strong> | 1（LLM）      | 1（LLM）             | 2 個以上（嵌入 + LLM）      |
-| <strong>檢索延遲</strong> | 約5毫秒 | 約1毫秒 | 約100-500毫秒 |
-| <strong>規模</strong> | 5份文件 | 數百份文件 | 百萬份文件 |
+| 面向 | 本實驗 | 裝置端最佳化 | 雲端正式環境 |
+|--------|----------|--------------------|-----------------|
+| <strong>知識庫</strong> | 記憶體內清單 | 磁碟上的檔案、SQLite | 資料庫、搜尋索引 |
+| <strong>檢索</strong> | 關鍵字重疊 | TF-IDF + 餘弦相似度 | 向量嵌入 + 相似度搜尋 |
+| <strong>嵌入</strong> | 不需要 | 不需要，使用 TF-IDF 向量 | 嵌入模型 (本機或雲端) |
+| <strong>向量儲存區</strong> | 不需要 | SQLite (單一 `.db` 檔案) | FAISS、Chroma、Azure AI Search 等 |
+| <strong>區塊切分</strong> | 手動 | 固定大小滑動視窗 (~200 個 token，重疊 25 個 token) | 語意或遞迴式區塊切分 |
+| <strong>記憶體中的模型</strong> | 1 (LLM) | 1 (LLM) | 2+ (嵌入模型 + LLM) |
+| <strong>檢索延遲</strong> | ~5ms | ~1ms | ~100-500ms |
+| <strong>規模</strong> | 5 份文件 | 數百份文件 | 數百萬份文件 |
 
-您在此學到的模式（檢索、增強、生成）在任何規模下都是相同的。檢索方法會改進，但整體架構保持不變。中間欄顯示的是可在裝置端利用輕量技術達成的效果，這通常是本地應用的黃金交叉點，您以隱私、離線能力和零延遲訪問外部服務換取雲端規模。
+您在此學到的模式 (檢索、增強、生成) 在任何規模下都相同。檢索方法會改進，但整體架構維持不變。中間欄顯示使用輕量技術在裝置上可達成的效果；對本機應用程式而言，這通常是最佳選擇，能以隱私、離線能力，以及外部服務零延遲為代價，換取雲端規模。
 
 ---
 
-## 主要重點
+## 重點摘要
 
-| 概念 | 您所學 |
+| 概念 | 您學到的內容 |
 |---------|------------------|
-| RAG 模式 | 檢索 + 增強 + 生成：將正確的上下文提供給模型，它即可回答關於您資料的問題 |
-| 裝置端 | 全部在本地執行，無需雲端 API 或向量資料庫訂閱 |
-| 基礎指令 | 系統提示約束對防止幻覺十分關鍵 |
-| 關鍵字重疊 | 簡單但有效的檢索起點 |
-| TF-IDF + SQLite | 一種輕量升級路徑，保持檢索時間低於1毫秒，無需嵌入模型 |
-| 記憶體中唯一模型 | 避免在受限硬體上同時載入嵌入模型與大型語言模型 |
-| 區塊大小 | 約200個標記並帶有重疊，平衡檢索精度與上下文視窗效率 |
-| 邊緣/精簡模式 | 對非常受限的裝置使用更少區塊與更短提示 |
-| 通用模式 | 相同的 RAG 架構適用於任何資料來源：文件、資料庫、API 或維基 |
+| RAG 模式 | 檢索 + 增強 + 生成：提供模型正確的脈絡，它就能回答與您的資料相關的問題 |
+| 在裝置上執行 | 所有作業都在本機執行，不需要雲端 API 或向量資料庫訂閱 |
+| 基礎設定指示 | 系統提示中的限制條件對於避免產生幻覺至關重要 |
+| 關鍵字重疊 | 簡單但有效的檢索入門方法 |
+| TF-IDF + SQLite | 輕量的升級途徑，無需嵌入模型即可將檢索時間維持在 1ms 以下 |
+| 記憶體中只載入一個模型 | 在硬體資源受限時，避免同時載入嵌入模型與 LLM |
+| 區塊大小 | 約 200 個 token 並搭配重疊區段，可在檢索精確度與脈絡視窗效率之間取得平衡 |
+| 邊緣/精簡模式 | 對於資源非常受限的裝置，請減少區塊數量並縮短提示 |
+| 通用模式 | 相同的 RAG 架構適用於任何資料來源：文件、資料庫、API 或 wiki |
 
-> **想看到完整的裝置端 RAG 應用嗎？** 請參考 [Gas Field Local RAG](https://github.com/leestott/local-rag)，這是一個使用 Foundry Local 與 Phi-3.5 Mini 建立的生產等級離線 RAG 代理，透過真實世界文件集展現這些優化模式。
+> **想看看完整的裝置端 RAG 應用程式嗎?** 請參閱 [Gas Field Local RAG](https://github.com/leestott/local-rag)，這是一個以正式環境為目標的離線 RAG 代理程式，使用 Foundry Local 和 Phi-3.5 Mini 建置，並透過真實世界的文件集展示這些最佳化模式。
 
 ---
 
 ## 後續步驟
 
-繼續參考 [第5部分：建立 AI 代理](part5-single-agents.md)，學習如何使用 Microsoft Agent Framework 建構具有人格、指令和多輪對話功能的智慧代理。
+繼續閱讀 [第 5 部分：建置 AI 代理程式](part5-single-agents.md) ，了解如何使用 Microsoft Agent Framework，透過角色設定、指示和多輪對話來建置智慧代理程式。
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**免責聲明**：
+此文件已使用 AI 翻譯服務 [Co-op Translator](https://github.com/Azure/co-op-translator) 進行翻譯。雖然我們努力追求準確性，但請注意自動翻譯可能包含錯誤或不準確之處。原始文件的母語版本應視為權威來源。對於關鍵資訊，建議採用專業人工翻譯。我們不對因使用此翻譯所產生的任何誤解或誤譯承擔責任。
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

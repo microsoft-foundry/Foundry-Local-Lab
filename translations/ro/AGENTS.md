@@ -1,18 +1,18 @@
-# Instrucțiuni pentru Agentul de Codare
+# Instrucțiuni pentru agenții de programare
 
-Acest fișier oferă context pentru agenții AI de codare (GitHub Copilot, Copilot Workspace, Codex, etc.) care lucrează în acest depozit.
+Acest fișier oferă context pentru agenții de programare AI (GitHub Copilot, Copilot Workspace, Codex etc.) care lucrează în acest depozit.
 
-## Prezentare Generală a Proiectului
+## Prezentarea proiectului
 
-Acesta este un **atelier practic** pentru construirea aplicațiilor AI cu [Foundry Local](https://foundrylocal.ai) — un runtime ușor care descarcă, gestionează și servește modele de limbaj complet local, printr-un API compatibil OpenAI. Atelierul include ghiduri pas-cu-pas și mostre de cod rulabile în Python, JavaScript și C#.
+Acesta este un **atelier practic** pentru crearea de aplicații AI cu [Foundry Local](https://foundrylocal.ai) — un runtime ușor care descarcă, gestionează și servește modele lingvistice integral pe dispozitiv, printr-un API compatibil cu OpenAI. Atelierul include ghiduri de laborator pas cu pas și exemple de cod executabile în Python, JavaScript și C#.
 
-## Structura Depozitului
+## Structura depozitului
 
 ```
 ├── labs/                              # Markdown lab guides (Parts 1–13)
 ├── python/                            # Python code samples (Parts 2–6, 8–9, 11)
 ├── javascript/                        # JavaScript/Node.js code samples (Parts 2–6, 8–9, 11)
-├── csharp/                            # C# / .NET 9 code samples (Parts 2–6, 8–9, 11)
+├── csharp/                            # C# / .NET 10 code samples (Parts 2–6, 8–9, 11)
 ├── zava-creative-writer-local/        # Part 7 capstone app + Part 12 UI (Python/JS/C#)
 │   ├── ui/                            # Shared browser UI (vanilla HTML/CSS/JS)
 │   └── src/
@@ -28,126 +28,133 @@ Acesta este un **atelier practic** pentru construirea aplicațiilor AI cu [Found
 └── AGENTS.md                          # This file
 ```
 
-## Detalii despre Limbaje & Framework-uri
+## Detalii despre limbaje și framework-uri
 
 ### Python
 - **Locație:** `python/`, `zava-creative-writer-local/src/api/`
 - **Dependențe:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
-- **Pachete cheie:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
-- **Versiunea minimă:** Python 3.9+
+- **Pachete-cheie:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
+- **Intervalul Python acceptat de atelier:** Python 3.11–3.14 (Cerința conectorului Agent Framework)
 - **Rulare:** `cd python && pip install -r requirements.txt && python foundry-local.py`
 
 ### JavaScript
 - **Locație:** `javascript/`, `zava-creative-writer-local/src/javascript/`
 - **Dependențe:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
-- **Pachete cheie:** `foundry-local-sdk`, `openai`
+- **Pachete-cheie:** `foundry-local-sdk`, `openai`
+- **SDK Foundry Local:** Ambele manifesturi JavaScript fixează versiunea la `foundry-local-sdk` 2.5.0.
 - **Sistem de module:** Module ES (`.mjs` fișiere, `"type": "module"`)
-- **Versiunea minimă:** Node.js 18+
+- **Versiune minimă:** Node.js 22+
 - **Rulare:** `cd javascript && npm install && node foundry-local.mjs`
 
-### C#
+### C##
 - **Locație:** `csharp/`, `zava-creative-writer-local/src/csharp/`
-- **Fișiere proiect:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
-- **Pachete cheie:** `Microsoft.AI.Foundry.Local` (non-Windows), `Microsoft.AI.Foundry.Local.WinML` (Windows — superset cu QNN EP), `OpenAI`, `Microsoft.Agents.AI.OpenAI`
-- **Țintă:** .NET 9.0 (TFM condițional: `net9.0-windows10.0.26100` pe Windows, `net9.0` altundeva)
+- **Fișierele proiectului:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
+- **Pachete-cheie:** `Microsoft.AI.Foundry.Local`, `OpenAI`, `Microsoft.Agents.AI.OpenAI`
+- **Țintă:** .NET 10.0 (TFM condițional: `net10.0-windows10.0.26100` pe Windows, `net10.0` în alte părți)
 - **Rulare:** `cd csharp && dotnet run [chat|rag|agent|multi]`
 
-## Convenții de Codare
+## Convenții de programare
 
-### General
-- Toate exemplele de cod sunt **exemple autonome într-un singur fișier** — fără biblioteci utilitare partajate sau abstractizări.
-- Fiecare exemplu rulează independent după instalarea dependențelor proprii.
-- Cheile API sunt setate întotdeauna la `"foundry-local"` — Foundry Local folosește aceasta ca valoare de substitut.
-- URL-urile de bază folosesc `http://localhost:<port>/v1` — portul este dinamic și descoperit la runtime prin SDK (`manager.urls[0]` în JS, `manager.endpoint` în Python).
-- SDK-ul Foundry Local gestionează pornirea serviciului și descoperirea endpoint-ului; preferați tiparele SDK în locul porturilor hardcodate.
+### Generale
+- Toate exemplele de cod sunt **exemple autonome într-un singur fișier** — fără biblioteci utilitare sau abstracții partajate.
+- Fiecare exemplu rulează independent după instalarea propriilor dependențe.
+- Cheile API sunt substituenți fictivi evidenți, precum `"foundry-local"` sau `"not-required"`.
+- Descoperiți URL-ul dinamic al serviciului local la rulare (`manager.urls[0]` în Python și JavaScript), apoi adăugați `/v1` pentru clientul OpenAI.
+- SDK-ul Foundry Local gestionează pornirea serviciului și descoperirea endpointului; preferați modelele SDK în locul porturilor definite direct.
 
 ### Python
-- Folosiți SDK `openai` cu `OpenAI(base_url=..., api_key="not-required")`.
-- Folosiți `FoundryLocalManager()` din `foundry_local` pentru ciclul de viață gestionat al serviciului prin SDK.
-- Streaming: iterați asupra obiectului `stream` cu `for chunk in stream:`.
-- Nu se folosesc adnotări de tip în fișierele exemple (pentru concizie la cursanți).
+- Folosiți `openai` SDK-ul cu `OpenAI(base_url=..., api_key="not-required")`.
+- Inițializați `FoundryLocalManager` cu `Configuration` din `foundry_local_sdk`, apoi folosiți `FoundryLocalManager.instance` pentru ciclul de viață gestionat de SDK.
+- Pentru streaming: iterați peste `stream` obiectul cu `for chunk in stream:`.
+- Fără adnotări de tip în fișierele cu exemple (mențineți exemplele concise pentru participanții la atelier).
 
 ### JavaScript
-- Sintaxă modul ES: `import ... from "..."`.
-- Folosiți `OpenAI` din `"openai"` și `FoundryLocalManager` din `"foundry-local-sdk"`.
-- Tipar inițializare SDK: `FoundryLocalManager.create({ appName })` → `FoundryLocalManager.instance` → `manager.startWebService()` → `await catalog.getModel(alias)`.
-- Streaming: `for await (const chunk of stream)`.
-- `await` de nivel înalt este folosit pe tot parcursul.
+- Sintaxa modulelor ES: `import ... from "..."`.
+- Creați managerul cu `FoundryLocalManager.create({ appName })`, apoi obțineți și încărcați un model prin `manager.catalog`.
+- Pentru chat nativ, folosiți `ChatSession`, `Request` și `Item`; procesați `processStreamingRequest()` cu `for await` și eliminați sesiunea și managerul.
+- Exemplul Whisper folosește `AudioSession` și `Item.audioFromUri()`; inspectați `speechResult` textul returnat.
+- Pentru exemplele HTTP compatibile cu OpenAI, porniți serviciul web și folosiți `OpenAI` din `"openai"` cu URL-ul descoperit.
+- Nivelul superior `await` este folosit peste tot.
 
-### C#
-- Nullable activat, using-uri implicite, .NET 9.
-- Folosiți `FoundryLocalManager.StartServiceAsync()` pentru ciclul de viață gestionat prin SDK.
-- Streaming: `CompleteChatStreaming()` cu `foreach (var update in completionUpdates)`.
-- `csharp/Program.cs` principal este un router CLI care distribuie la metode statice `RunAsync()`.
+### C##
+- Valori nullable activate, importuri implicite, .NET 10.
+- Folosiți `FoundryLocalManager.CreateAsync()` și `manager.StartWebServiceAsync()` pentru ciclul de viață gestionat de SDK.
+- Pentru streaming: `CompleteChatStreaming()` cu `foreach (var update in completionUpdates)`.
+- Principalul `csharp/Program.cs` este un router CLI care redirecționează către metode `RunAsync()` statice.
 
-### Apelul de Unelte (Tool Calling)
-- Doar anumite modele suportă apelul de unelte: familia **Qwen 2.5** (`qwen2.5-*`) și **Phi-4-mini** (`phi-4-mini`).
-- Schemele uneltelor urmează formatul JSON OpenAI pentru funcții (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
-- Conversația folosește un pattern multi-turn: utilizator → asistent (tool_calls) → unealtă (rezultate) → asistent (răspuns final).
-- `tool_call_id` în mesajele cu rezultatul uneltei trebuie să corespundă `id` din apelul de unealtă al modelului.
-- Python folosește SDK-ul OpenAI direct; JavaScript folosește `ChatClient` nativ SDK (`model.createChatClient()`); C# folosește SDK-ul OpenAI cu `ChatTool.CreateFunctionTool()`.
+### Apelarea instrumentelor
+- Suportul pentru apelarea instrumentelor diferă în funcție de model și variantă; verificați metadatele actuale din catalog.
+- Schemele instrumentelor respectă formatul JSON OpenAI pentru apelarea funcțiilor (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
+- Conversația urmează un tipar cu mai multe ture: utilizator → asistent (tool_calls) → instrument (rezultate) → asistent (răspuns final).
+- Câmpul `tool_call_id` din mesajele cu rezultate ale instrumentelor trebuie să corespundă câmpului `id` din apelul instrumentului făcut de model.
+- Exemplele folosesc clienți compatibili cu OpenAI; C## definește instrumentele cu `ChatTool.CreateFunctionTool()`.
 
-### ChatClient (Client SDK Nativ)
-- JavaScript: `model.createChatClient()` returnează un `ChatClient` cu `completeChat(messages, tools?)` și `completeStreamingChat(messages, callback)`.
-- C#: `model.GetChatClientAsync()` returnează un `ChatClient` standard, folosit fără importul pachetului NuGet OpenAI.
-- Python nu are un ChatClient nativ — folosiți SDK-ul OpenAI cu `manager.endpoint` și `manager.api_key`.
-- **Important:** JavaScript `completeStreamingChat` folosește un **pattern callback**, nu iterație asincronă.
+### Clienți SDK nativi
+- SDK-ul JavaScript 2.5.0 acceptă nativ `ChatSession` și `AudioSession`. Apelurile directe vechi către `ChatClient` și `AudioClient` sunt învechite; `completeStreamingChat()` returnează un iterabil asincron.
+- Exemplul JavaScript de apelare a instrumentelor păstrează HTTP compatibil cu OpenAI, deoarece apelurile directe `ChatClient` eșuează la validarea mesajelor dacă apelurile instrumentelor asistentului au conținut null.
+- API-urile native diferă în funcție de versiunea SDK-ului; folosiți exemplele din [referința actuală a SDK-ului](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) pentru pachetul instalat.
 
-### Modele de Raționament
-- `phi-4-mini-reasoning` încadrează gândirea între tagurile `<think>...</think>` înainte de răspunsul final.
-- Parcurgeți tagurile pentru a separa raționamentul de răspuns când este necesar.
+### Modele de raționament
+- Marcatorii de raționament diferă în funcție de model. Consultați documentația modelului selectat înainte de a-i analiza.
 
-## Ghiduri de Laborator
+## Ghiduri de laborator
 
-Fișierele de laborator se află în `labs/` în format Markdown. Urmează o structură consecventă:
-- Imagine logo în antet
-- Titlu și scop
-- Prezentare generală, Obiective de învățare, Precondiții
-- Secțiuni de explicații cu diagrame
-- Exerciții numerotate cu blocuri de cod și ieșiri așteptate
-- Tabel sumar, Puncte cheie, Lecturi suplimentare
+Fișierele de laborator se află în `labs/` în format Markdown. Acestea urmează o structură consecventă:
+- Imagine cu sigla în antet
+- Titlu și casetă cu obiectivul
+- Prezentare generală, obiective de învățare, condiții preliminare
+- Secțiuni explicative despre concepte, cu diagrame
+- Exerciții numerotate, cu blocuri de cod și rezultate așteptate
+- Tabel rezumativ, concluzii-cheie, lecturi suplimentare
 - Link de navigare către partea următoare
 
 La editarea conținutului de laborator:
-- Menține stilul de formatare Markdown și ierarhia secțiunilor.
+- Păstrați stilul de formatare Markdown existent și ierarhia secțiunilor.
 - Blocurile de cod trebuie să specifice limbajul (`python`, `javascript`, `csharp`, `bash`, `powershell`).
-- Oferiți variante bash și PowerShell pentru comenzile shell când sistemul de operare contează.
-- Folosiți apeluri de tip `> **Note:**`, `> **Tip:**`, și `> **Depanare:**`.
-- Tabelele respectă formatul pipe `| Antet | Antet |`.
+- Furnizați variante bash și PowerShell pentru comenzile shell atunci când sistemul de operare contează.
+- Folosiți `> **Note:**`, `> **Tip:**`, precum și stilurile de `> **Troubleshooting:**` casetă informativă.
+- Tabelele folosesc formatul cu `| Header | Header |` bare verticale.
 
-## Comenzi de Construire & Testare
+## Comenzi de compilare și testare
 
 | Acțiune | Comandă |
 |--------|---------|
 | **Exemple Python** | `cd python && pip install -r requirements.txt && python <script>.py` |
 | **Exemple JS** | `cd javascript && npm install && node <script>.mjs` |
-| **Exemple C#** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
+| **Exemple# C#** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
 | **Zava Python** | `cd zava-creative-writer-local/src/api && pip install -r requirements.txt && uvicorn main:app` |
 | **Zava JS** | `cd zava-creative-writer-local/src/javascript && npm install && node main.mjs` |
 | **Zava JS (web)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
-| **Zava C#** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
-| **Zava C# (web)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
-| **Foundry Local CLI** | `foundry model list`, `foundry model run <model>`, `foundry service status` |
-| **Generare diagrame** | `npx mmdc -i <input>.mmd -o <output>.svg` (necesită `npm install` la nivel root) |
+| **Zava C##** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
+| **Zava C## (web)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
+| **CLI Foundry Local** | `foundry model list`, `foundry run <model>`, `foundry server status` |
+| **Generare diagrame** | `npx mmdc -i <input>.mmd -o <output>.svg` (necesită root `npm install`) |
 
-## Dependențe Externe
+## Dependențe externe
 
-- **CLI Foundry Local** trebuie instalat pe mașina dezvoltatorului (`winget install Microsoft.FoundryLocal` sau `brew install foundrylocal`).
-- **Serviciul Foundry Local** rulează local și expune un API REST OpenAI-compatibil pe un port dinamic.
+- **CLI Foundry Local** este folosit pentru exercițiile CLI (`winget install Microsoft.FoundryLocal` sau `brew tap microsoft/foundrylocal && brew install foundrylocal`).
+- Serviciul opțional **web Foundry Local** expune un API REST compatibil cu OpenAI pe un port dinamic.
 - Nu sunt necesare servicii cloud, chei API sau abonamente Azure pentru a rula vreun exemplu.
-- Partea 10 (modele custom) necesită suplimentar `onnxruntime-genai` și descarcă greutăți de model de pe Hugging Face.
+- Partea 10 (modele personalizate) necesită suplimentar `onnxruntime-genai` și descarcă ponderile modelului de pe Hugging Face.
 
-## Fișiere Care Nu Trebuie Comise
+## Fișiere care nu trebuie incluse în commit
 
-Fișierul `.gitignore` exclude (și exclude pentru majoritatea):
+Fișierul `.gitignore` ar trebui să excludă (și face acest lucru pentru majoritatea):
 - `.venv/` — medii virtuale Python
 - `node_modules/` — dependențe npm
-- `models/` — ieșiri compilate modele ONNX (fișiere binare mari, generate în Partea 10)
-- `cache_dir/` — cache pentru descărcarea modelelor Hugging Face
-- `.olive-cache/` — director de lucru Microsoft Olive
-- `samples/audio/*.wav` — mostre audio generate (regenerate cu `python samples/audio/generate_samples.py`)
-- Articole standard de construcție Python (`__pycache__/`, `*.egg-info/`, `dist/`, etc.)
+- `models/` — rezultate compilate ale modelelor ONNX (fișiere binare mari, generate de Partea 10)
+- `cache_dir/` — memoria cache pentru descărcările de modele Hugging Face
+- `.olive-cache/` — directorul de lucru Microsoft Olive
+- `samples/audio/*.wav` — mostre audio generate (regenerate prin `python samples/audio/generate_samples.py`)
+- Artefacte standard de compilare Python (`__pycache__/`, `*.egg-info/`, `dist/`, etc.)
 
 ## Licență
 
-MIT — vezi `LICENSE`.
+MIT — consultați `LICENSE`.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Declinare a responsabilității**:
+Acest document a fost tradus folosind serviciul de traducere AI [Co-op Translator](https://github.com/Azure/co-op-translator). În timp ce ne străduim pentru acuratețe, vă rugăm să rețineți că traducerile automate pot conține erori sau inexactități. Documentul original în limba sa nativă trebuie considerat sursa autorizată. Pentru informații critice, se recomandă traducerea profesională realizată de un om. Nu ne asumăm responsabilitatea pentru eventualele neînțelegeri sau interpretări greșite care decurg din utilizarea acestei traduceri.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

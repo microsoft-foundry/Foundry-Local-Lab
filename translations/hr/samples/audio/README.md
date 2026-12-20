@@ -1,35 +1,42 @@
-# Primjeri audio datoteka za Dio 7 - Prepisivanje glasa Whisperom
+# Primjeri audiodatoteka za 9. dio: transkripcija govora Whisperom
 
-Ove WAV datoteke generirane su pomoću `pyttsx3` (Windows SAPI5 pretvaranje teksta u govor) i tematizirane su oko **Zava DIY proizvoda** iz demonstracije Creative Writer.
+Ove WAV datoteke koriste `pyttsx3` pretvorbu teksta u govor i tematski su povezane s **proizvodima za samostalne projekte marke Zava** iz demonstracije Creative Writer. Datoteke uključene u repozitorij generirane su u sustavu Windows pomoću SAPI5.
 
 ## Generiranje primjera
 
-```bash
-# Iz korijena repozitorija - zahtijeva .venv s instaliranim pyttsx3
-.venv\Scripts\Activate.ps1          # Windows
+Instalirajte `pyttsx3` u svom okruženju Python, a zatim pokrenite generator iz korijena repozitorija:
+
+```powershell
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
-## Primjerne datoteke
+```bash
+python -m pip install pyttsx3
+python samples/audio/generate_samples.py
+```
 
-| Datoteka | Scenarij | Trajanje |
+Generator preskače postojeće datoteke koje nisu prazne. Da biste ponovno generirali primjer, najprije premjestite ili uklonite određenu WAV datoteku koju želite zamijeniti. Nove WAV datoteke Git zanemaruje; šest postojećih praćenih primjera i dalje se prati.
+
+## Datoteke s primjerima
+
+| Datoteka | Scenarij | Trajanje uključene datoteke |
 |------|----------|----------|
-| `zava-customer-inquiry.wav` | Kupac postavlja pitanja o **Zava ProGrip bežičnoj bušilici** - moment, trajanje baterije, transportna torba | ~15 sek |
-| `zava-product-review.wav` | Kupac daje recenziju za **Zava UltraSmooth unutarnju boju** - pokrivenost, vrijeme sušenja, niska emisija hlapivih organskih spojeva (VOC) | ~22 sek |
-| `zava-support-call.wav` | Poziv podrške o **Zava TitanLock radnom ormaru** - zamjenski ključevi, dodatne podloge ladica | ~20 sek |
-| `zava-project-planning.wav` | Uradi-sam entuzijast planira terasu na dvorištu koristeći **Zava EcoBoard kompozitnu terasu** i BrightBeam svjetla | ~25 sek |
-| `zava-workshop-setup.wav` | Pregled kompletne radionice koristeći **sve pet Zava proizvoda** | ~32 sek |
-| `zava-full-project-walkthrough.wav` | Detaljan pregled preuređenja garaže koristeći **sve Zava proizvode** (za testiranje dugačkog zvuka, vidi [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | ~4 min |
+| `zava-customer-inquiry.wav` | Kupac se raspituje o **akumulatorskoj bušilici Zava ProGrip** - okretnom momentu, trajanju baterije, kutiji za nošenje | 23,4 s |
+| `zava-product-review.wav` | Kupac daje recenziju za **unutarnju boju Zava UltraSmooth** - pokrivenosti, vremenu sušenja, niskom udjelu VOC-a | 34,9 s |
+| `zava-support-call.wav` | Poziv podršci o **ormariću za alat Zava TitanLock** - zamjenskim ključevima, dodatnim podlogama za ladice | 30,6 s |
+| `zava-project-planning.wav` | Majstor „uradi sam” planira terasu u dvorištu koristeći **kompozitne daske za terasu Zava EcoBoard** i svjetla BrightBeam | 38,3 s |
+| `zava-workshop-setup.wav` | Obilazak cijele radionice u kojoj se koriste **svih pet proizvoda marke Zava** | 48,9 s |
+| `zava-full-project-walkthrough.wav` | Detaljan obilazak renoviranja garaže uz korištenje **svih proizvoda marke Zava** (za testiranje dugog audija pogledajte [Foundry-Local#517](https://github.com/microsoft/Foundry-Local/issues/517)) | 251,8 s |
 
 ## Napomene
 
-- WAV datoteke su **učitane** u repo (popisane u `. Za izradu novih .wav datoteka pokrenite gornji skript za regeneriranje novih scenarija ili ga modificirajte za kreiranje novih scenarija.
-- Skripta koristi **Microsoft David** glas (američki engleski) s brzinom od 160 riječ/min za jasne rezultate prepisivanja.
-- Svi scenariji se odnose na proizvode iz [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
+- Skripta daje prednost instaliranom glasu na američkom engleskom ili glasu David; ako nijedan nije dostupan, koristi prvi instalirani glas ili zadani glas mehanizma. Brzinu govora postavlja na 160 riječi u minuti. Trajanje generirane datoteke i glas ovise o platformi i instaliranim glasovima.
+- Svi scenariji odnose se na proizvode iz [`zava-creative-writer-local/src/api/agents/writer/products.json`](../../../../zava-creative-writer-local/src/api/agents/writer/products.json).
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Odricanje od odgovornosti**:
-Ovaj dokument preveden je pomoću AI usluge prevođenja [Co-op Translator](https://github.com/Azure/co-op-translator). Iako nastojimo osigurati točnost, imajte na umu da automatski prijevodi mogu sadržavati pogreške ili netočnosti. Izvorni dokument na izvornom jeziku trebao bi se smatrati autoritativnim izvorom. Za kritične informacije preporuča se profesionalni ljudski prijevod. Nismo odgovorni za bilo kakva nesporazumevanja ili pogrešna tumačenja koja proizlaze iz korištenja ovog prijevoda.
+**Napomena**:
+Ovaj dokument je preveden korištenjem AI prevoditeljskog servisa [Co-op Translator](https://github.com/Azure/co-op-translator). Iako težimo točnosti, imajte na umu da automatski prijevodi mogu sadržavati greške ili netočnosti. Izvorni dokument na izvornom jeziku treba smatrati autoritativnim izvorom. Za važne informacije preporuča se profesionalni ljudski prijevod. Nismo odgovorni za bilo kakva nesporazumevanja ili pogrešne interpretacije koje proizlaze iz korištenja ovog prijevoda.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

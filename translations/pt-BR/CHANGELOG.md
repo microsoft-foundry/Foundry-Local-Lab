@@ -1,146 +1,173 @@
 # Changelog — Foundry Local Workshop
 
-Todas as mudanças notáveis deste workshop estão documentadas abaixo.
+Todas as alterações importantes neste workshop estão documentadas abaixo.
 
 ---
 
-## 2026-03-11 — Partes 12 & 13, UI Web, Reescrita do Whisper, Correção WinML/QNN e Validação
-
-### Adicionado
-- **Parte 12: Construindo uma UI Web para o Escritor Criativo Zava** — novo guia de laboratório (`labs/part12-zava-ui.md`) com exercícios cobrindo streaming NDJSON, `ReadableStream` no navegador, distintivos de status ao vivo do agente e streaming de texto do artigo em tempo real
-- **Parte 13: Workshop Completo** — novo laboratório resumido (`labs/part13-workshop-complete.md`) com recapitulação de todas as 12 partes, novas ideias e links de recursos
-- **Interface front end Zava UI:** `zava-creative-writer-local/ui/index.html`, `style.css`, `app.js` — interface de navegador vanilla HTML/CSS/JS compartilhada consumida pelos três backends
-- **Servidor HTTP JavaScript:** `zava-creative-writer-local/src/javascript/server.mjs` — novo servidor HTTP estilo Express encapsulando o orquestrador para acesso no navegador
-- **Backend C# ASP.NET Core:** `zava-creative-writer-local/src/csharp-web/Program.cs` e `ZavaCreativeWriterWeb.csproj` — novo projeto API minimal responsável pela UI e streaming NDJSON
-- **Gerador de amostras de áudio:** `samples/audio/generate_samples.py` — script TTS offline usando `pyttsx3` para gerar arquivos WAV temáticos Zava para a Parte 9
-- **Amostra de áudio:** `samples/audio/zava-full-project-walkthrough.wav` — nova amostra de áudio mais longa para testes de transcrição
-- **Script de validação:** `validate-npu-workaround.ps1` — script PowerShell automatizado para validar o workaround NPU/QNN em todas as amostras C#
-- **Diagramas Mermaid em SVG:** `images/part12-architecture.svg`, `part12-message-types.svg`, `part12-streaming-sequence.svg`
-- **Suporte multiplataforma WinML:** Todos os 3 arquivos `.csproj` C# (`csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`, `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj`) agora usam TFM condicional e referências de pacotes mutuamente exclusivas para suporte multiplataforma. No Windows: TFM `net9.0-windows10.0.26100` + `Microsoft.AI.Foundry.Local.WinML` (superconjunto que inclui plugin QNN EP). No não-Windows: TFM `net9.0` + `Microsoft.AI.Foundry.Local` (SDK base). O RID hardcoded `win-arm64` nos projetos Zava foi substituído por detecção automática. Uma solução para dependência transitiva exclui ativos nativos do `Microsoft.ML.OnnxRuntime.Gpu.Linux`, que possui uma referência win-arm64 quebrada. O workaround NPU try/catch anterior foi removido dos 7 arquivos C#.
+## Não lançado — atualização do SDK e do workshop
 
 ### Alterado
-- **Parte 9 (Whisper):** Reescrita significativa — o JavaScript agora usa o `AudioClient` embutido do SDK (`model.createAudioClient()`) ao invés da inferência manual com ONNX Runtime; descrições de arquitetura, tabelas comparativas e diagramas de pipelines atualizados para refletir a abordagem JS/C# `AudioClient` versus ONNX Runtime em Python
-- **Parte 11:** Links de navegação atualizados (agora apontam para a Parte 12); adicionados diagramas SVG renderizados para fluxo de chamadas de ferramentas e sequência
-- **Parte 10:** Navegação atualizada para redirecionar via Parte 12 ao invés de encerrar o workshop
-- **Whisper Python (`foundry-local-whisper.py`):** Expandido com amostras de áudio adicionais e tratamento de erros melhorado
-- **Whisper JavaScript (`foundry-local-whisper.mjs`):** Reescrito para usar `model.createAudioClient()` com `audioClient.transcribe()` no lugar das sessões ONNX Runtime manuais
-- **FastAPI Python (`zava-creative-writer-local/src/api/main.py`):** Atualizado para servir arquivos UI estáticos junto com a API
-- **Console C# Zava (`zava-creative-writer-local/src/csharp/Program.cs`):** Removido workaround NPU (agora tratado pelo pacote WinML)
-- **README.md:** Adicionada seção Parte 12 com tabelas de exemplos de código e adições no backend; adicionada seção Parte 13; objetivos de aprendizado e estrutura do projeto atualizados
-- **KNOWN-ISSUES.md:** Removida a Issue #7 resolvida (Variantes do Modelo NPU no SDK C# — agora tratada pelo pacote WinML). Reenumeradas as questões restantes para #1–#6. Detalhes de ambiente atualizados com .NET SDK 10.0.104
-- **AGENTS.md:** Estrutura do projeto atualizada com novas entradas `zava-creative-writer-local` (`ui/`, `csharp-web/`, `server.mjs`); atualizadas as principais referências de pacotes C# e detalhes do TFM condicional
-- **labs/part2-foundry-local-sdk.md:** Exemplo `.csproj` atualizado para mostrar padrão multiplataforma completo com TFM condicional, referências de pacote mutuamente exclusivas e nota explicativa
+- Migração dos exemplos de Python, JavaScript e C# e dos back-ends Zava para as APIs atuais do Foundry Local SDK, incluindo o conector Python Agent Framework e sessões de áudio nativas.
+- Atualização dos pré-requisitos do workshop para Python 3.11–3.14, Node.js 22+ e .NET 10, e alinhamento dos requisitos do mecanismo do pacote JavaScript.
+- Atualização dos guias de laboratório em inglês e do README para os comandos atuais da CLI, descoberta de recursos dos modelos, ciclo de vida do SDK e registro de modelos personalizados.
+- Esclarecimento sobre quais problemas conhecidos históricos ainda precisam ser validados com as versões atuais do SDK e do hardware.
+- Adição de um relatório de validação e restauração de exercícios guiados de SDK e agentes.
+- Tornar o script de validação de NPU independente de um checkout ou descrição de hardware específicos.
+- Seleção do Agent Framework 1.28.0 para o projeto C# principal e registro da versão no laboratório de agente único.
+- Atualização do JavaScript SDK para 2.5.0 e uso de sessões nativas para chat e transcrição.
+
+### Corrigido
+- Tratamento consistente de respostas inesperadas do avaliador em todos os exemplos de avaliação, sem inventar pontuações padrão.
+- Substituição de um link indisponível para receitas do Olive pela documentação acessível do Olive.
+- Correção do caminho do servidor Web JavaScript para a interface Zava compartilhada.
+- Atualização do link de informações da plataforma após a alteração da âncora upstream.
+- Ignorar arquivos WAV de exemplo recém-gerados e variantes locais de arquivos de ambiente.
+- Relatar como erros arquivos de áudio gerados ausentes ou vazios e contar separadamente os arquivos existentes.
+- Correção dos problemas de lint dos exemplos Python e do projeto final.
+- Manter os eventos de revisão e avaliação final do projeto final Python corretamente formatados como NDJSON.
+- Rejeitar decisões inválidas do editor do projeto final em vez de tratá-las como aceitação.
+- Preservação do áudio PCM de arquivos WAV com blocos RIFF estendidos ou adicionais nos exemplos de JavaScript e C# de transcrição.
+- Correção do número da parte, das durações e das instruções de geração no guia de áudio de exemplo.
+
+---
+
+## 2026-03-11 — Partes 12 e 13, interface Web, reformulação do Whisper, WinML/correção do QNN e validação
+
+### Adicionado
+- **Parte 12: Criação de uma interface Web para o Zava Creative Writer** — novo guia de laboratório (`labs/part12-zava-ui.md`) com exercícios sobre NDJSON em streaming, navegador `ReadableStream`, indicadores de status do agente ao vivo e transmissão em tempo real do texto do artigo
+- **Parte 13: Workshop concluído** — novo laboratório de resumo (`labs/part13-workshop-complete.md`) com uma recapitulação de todas as 12 partes, ideias adicionais e links de recursos
+- **Interface front-end do Zava:** `zava-creative-writer-local/ui/index.html`, `style.css`, `app.js` — interface compartilhada de navegador em HTML/CSS/e JS puro, consumida pelos três back-ends
+- **Servidor HTTP JavaScript:** `zava-creative-writer-local/src/javascript/server.mjs` — novo servidor HTTP no estilo Express que encapsula o orquestrador para acesso pelo navegador
+- **Back-end ASP.NET Core em C# #:** `zava-creative-writer-local/src/csharp-web/Program.cs` e `ZavaCreativeWriterWeb.csproj` — novo projeto de API mínima que disponibiliza a interface e transmite NDJSON
+- **Gerador de amostras de áudio:** `samples/audio/generate_samples.py` — script TTS offline que usa `pyttsx3` para gerar arquivos WAV com tema Zava para a Parte 9
+- **Amostra de áudio:** `samples/audio/zava-full-project-walkthrough.wav` — nova amostra de áudio mais longa para testes de transcrição
+- **Script de validação:** `validate-npu-workaround.ps1` — script automatizado do PowerShell para validar a solução alternativa de NPU/QNN em todos os exemplos de C# #
+- **SVGs dos diagramas Mermaid:** `images/part12-architecture.svg`, `part12-message-types.svg`, `part12-streaming-sequence.svg`
+- **Suporte multiplataforma do WinML:** Todos os 3 arquivos de C# `.csproj` # (`csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`, `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj`) agora usam TFM condicional e referências de pacote mutuamente exclusivas para suporte multiplataforma. No Windows: `net9.0-windows10.0.26100` TFM + `Microsoft.AI.Foundry.Local.WinML` (superset que inclui o plug-in QNN EP). Em sistemas não Windows: `net9.0` TFM + `Microsoft.AI.Foundry.Local` (SDK básico). O `win-arm64` RID fixo nos projetos Zava foi substituído por detecção automática. Uma solução alternativa de dependência transitiva exclui os recursos nativos de `Microsoft.ML.OnnxRuntime.Gpu.Linux` que tem uma referência win-arm64 com defeito. A solução alternativa anterior de NPU com try/catch foi removida de todos os 7 arquivos de C# .
+
+### Alterado
+- **Parte 9 (Whisper):** Grande reformulação — agora o JavaScript usa o recurso integrado `AudioClient` (`model.createAudioClient()`) do SDK em vez da inferência manual do ONNX Runtime; descrições da arquitetura, tabelas de comparação e diagramas do pipeline atualizados para refletir a abordagem de JS/e C# `AudioClient` em comparação com a abordagem de ONNX Runtime do Python
+- **Parte 11:** Links de navegação atualizados (agora apontam para a Parte 12); inclusão de diagramas SVG renderizados para o fluxo e a sequência de chamadas de ferramentas
+- **Parte 10:** Navegação atualizada para passar pela Parte 12 em vez de encerrar o workshop
+- **Whisper em Python (`foundry-local-whisper.py`):** Expandido com amostras de áudio adicionais e tratamento de erros aprimorado
+- **Whisper em JavaScript (`foundry-local-whisper.mjs`):** Reescrito para usar `model.createAudioClient()` com `audioClient.transcribe()` em vez de sessões manuais do ONNX Runtime
+- **FastAPI em Python (`zava-creative-writer-local/src/api/main.py`):** Atualizado para disponibilizar arquivos estáticos da interface junto com a API
+- **Console Zava em C# # (`zava-creative-writer-local/src/csharp/Program.cs`):** Solução alternativa de NPU removida (agora tratada pelo pacote WinML)
+- **README.md:** Adicionada a seção da Parte 12 com tabelas de exemplos de código e acréscimos aos back-ends; adicionada a seção da Parte 13; objetivos de aprendizagem e estrutura do projeto atualizados
+- **KNOWN-ISSUES.md:** Problema resolvido #7 (C# — variante de modelo de NPU do SDK, agora tratada pelo pacote WinML). Os problemas restantes foram renumerados para #1–#6. Detalhes do ambiente atualizados com o .NET SDK 10.0.104
+- **AGENTS.md:** Árvore da estrutura do projeto atualizada com novas `zava-creative-writer-local` entradas (`ui/`, `csharp-web/`, `server.mjs`); pacotes principais de C# e detalhes do TFM condicional atualizados
+- **laboratórios/part2-foundry-local-sdk.md:** Exemplo atualizado `.csproj` para mostrar o padrão multiplataforma completo com TFM condicional, referências de pacote mutuamente exclusivas e nota explicativa
 
 ### Validado
-- Todos os 3 projetos C# (`csharp`, `ZavaCreativeWriter`, `ZavaCreativeWriterWeb`) compilam com sucesso no Windows ARM64
-- Exemplo chat (`dotnet run chat`): modelo carrega como `phi-3.5-mini-instruct-qnn-npu:1` via WinML/QNN — variante NPU carrega diretamente sem fallback para CPU
-- Exemplo agente (`dotnet run agent`): executa fim a fim com conversa multi-turno, código de saída 0
+- Todos os 3 projetos de C# # (`csharp`, `ZavaCreativeWriter`, `ZavaCreativeWriterWeb`) compilam com sucesso no Windows ARM64
+- Exemplo de chat (`dotnet run chat`): o modelo é carregado como `phi-3.5-mini-instruct-qnn-npu:1` pelo WinML/QNN — a variante de NPU é carregada diretamente, sem fallback para CPU
+- Exemplo de agente (`dotnet run agent`): executa de ponta a ponta com conversa de vários turnos, código de saída 0
 - Foundry Local CLI v0.8.117 e SDK v0.9.0 no .NET SDK 9.0.312
 
 ---
 
-## 2026-03-11 — Correções de Código, Limpeza de Modelos, Diagramas Mermaid e Validação
+## 2026-03-11 — Correções de código, limpeza de modelos, diagramas Mermaid e validação
 
 ### Corrigido
-- **Todos os 21 exemplos de código (7 Python, 7 JavaScript, 7 C#):** Adicionado `model.unload()` / `unload_model()` / `model.UnloadAsync()` na saída para resolver avisos de vazamento de memória OGA (Issue Conhecida #4)
-- **csharp/WhisperTranscription.cs:** Substituído caminho frágil relativo `AppContext.BaseDirectory` por `FindSamplesDirectory()` que percorre diretórios para localizar `samples/audio` de forma confiável (Issue Conhecida #7)
-- **csharp/csharp.csproj:** Substituído `<RuntimeIdentifier>win-arm64</RuntimeIdentifier>` hardcoded por fallback de detecção automática usando `$(NETCoreSdkRuntimeIdentifier)` para que `dotnet run` funcione em qualquer plataforma sem a flag `-r` ([Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497))
+- **Todas as 21 amostras de código (7 de Python, 7 de JavaScript, 7 de C#):** # `model.unload()` / `unload_model()` / `model.UnloadAsync()` Adicionada limpeza ao encerrar para resolver avisos de vazamento de memória do OGA (Problema conhecido #4)
+- **csharp/WhisperTranscription.cs:** Caminho relativo frágil `AppContext.BaseDirectory` substituído por `FindSamplesDirectory()` que percorre os diretórios superiores para localizar `samples/audio` com confiabilidade (Problema conhecido #7)
+- **csharp/csharp.csproj:** Valor fixo `<RuntimeIdentifier>win-arm64</RuntimeIdentifier>` substituído por fallback de detecção automática usando `$(NETCoreSdkRuntimeIdentifier)` para que `dotnet run` funcione em qualquer plataforma sem a flag `-r` # ([Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497))
 
 ### Alterado
-- **Parte 8:** Convertido loop iterativo dirigido por avaliação de diagrama em caixa ASCII para imagem SVG renderizada
-- **Parte 10:** Convertido diagrama de pipeline de compilação de setas ASCII para imagem SVG renderizada
-- **Parte 11:** Convertidos fluxos de chamada de ferramenta e diagramas de sequência para imagens SVG renderizadas
-- **Parte 10:** Movida seção "Workshop Completo!" para Parte 11 (o laboratório final); substituída por link "Próximos Passos"
-- **KNOWN-ISSUES.md:** Revalidação completa de todas as questões contra CLI v0.8.117. Removidas as resolvidas: Vazamento de Memória OGA (limpeza adicionada), caminho Whisper (FindSamplesDirectory), inferência HTTP 500 sustentada (não reproduzível, [#494](https://github.com/microsoft/Foundry-Local/issues/494)), limitações `tool_choice` (agora funciona com `"required"` e direcionamento específico em qwen2.5-0.5b). Atualizado problema JS Whisper — agora todos os arquivos retornam saída vazia/binária (regressão da v0.9.x, gravidade elevada para Major). Atualizado #4 RID C# com workaround de detecção automática e link [#497](https://github.com/microsoft/Foundry-Local/issues/497). Restam 7 issues abertas.
+- **Parte 8:** Diagrama do loop de iteração orientado por avaliação convertido de um diagrama ASCII em caixa para uma imagem SVG renderizada
+- **Parte 10:** Diagrama do pipeline de compilação convertido de setas ASCII para uma imagem SVG renderizada
+- **Parte 11:** Diagramas do fluxo e da sequência de chamadas de ferramentas convertidos em imagens SVG renderizadas
+- **Parte 10:** Seção "Workshop concluído!" movida para a Parte 11 (o laboratório final); substituída pelo link "Próximas etapas"
+- **KNOWN-ISSUES.md:** Revalidação completa de todos os problemas com a CLI v0.8.117. Removidos os resolvidos: vazamento de memória do OGA (limpeza adicionada), caminho do Whisper (FindSamplesDirectory), inferência sustentada com HTTP 500 (não reproduzível, [#494](https://github.com/microsoft/Foundry-Local/issues/494)), tool_choice limitações (agora funciona com `"required"` e direcionamento de função específico no qwen2.5-0.5b). Problema do Whisper em JS atualizado — agora todos os arquivos retornam saída vazia/binária (regressão da v0.9.x, gravidade elevada para Major). Atualizado #4 RIDs de C# com solução alternativa de detecção automática e [#497](https://github.com/microsoft/Foundry-Local/issues/497) link. Restam 7 problemas em aberto.
 - **javascript/foundry-local-whisper.mjs:** Nome da variável de limpeza corrigido (`whisperModel` → `model`)
 
 ### Validado
-- Python: `foundry-local.py`, `foundry-local-rag.py`, `foundry-local-tool-calling.py` — executam com sucesso com limpeza
-- JavaScript: `foundry-local.mjs`, `foundry-local-rag.mjs`, `foundry-local-tool-calling.mjs` — executam com sucesso com limpeza
-- C#: `dotnet build` funciona com 0 avisos, 0 erros (target net9.0)
-- Todos os 7 arquivos Python passam na verificação de sintaxe `py_compile`
-- Todos os 7 arquivos JavaScript passam na validação de sintaxe `node --check`
+- Python: `foundry-local.py`, `foundry-local-rag.py`, `foundry-local-tool-calling.py` — executados com sucesso com limpeza
+- JavaScript: `foundry-local.mjs`, `foundry-local-rag.mjs`, `foundry-local-tool-calling.mjs` — executados com sucesso com limpeza
+- C#: `dotnet build` compila sem avisos e sem erros (destino net9.0)
+- Todos os 7 arquivos Python passam na `py_compile` verificação de sintaxe
+- Todos os 7 arquivos JavaScript passam na `node --check` validação de sintaxe
 
 ---
 
-## 2026-03-10 — Parte 11: Chamada de Ferramentas, Expansão da API SDK e Cobertura de Modelos
+## 2026-03-10 — Parte 11: chamadas de ferramentas, expansão da API do SDK e cobertura de modelos
 
 ### Adicionado
-- **Parte 11: Chamada de Ferramentas com Modelos Locais** — novo guia de laboratório (`labs/part11-tool-calling.md`) com 8 exercícios cobrindo esquemas de ferramentas, fluxo multi-turno, múltiplas chamadas de ferramentas, ferramentas customizadas, chamada de ferramentas com ChatClient e `tool_choice`
-- **Exemplo Python:** `python/foundry-local-tool-calling.py` — chamada de ferramentas com `get_weather`/`get_population` usando SDK OpenAI
-- **Exemplo JavaScript:** `javascript/foundry-local-tool-calling.mjs` — chamada de ferramentas usando o `ChatClient` nativo do SDK (`model.createChatClient()`)
-- **Exemplo C#:** `csharp/ToolCalling.cs` — chamada de ferramentas usando `ChatTool.CreateFunctionTool()` com SDK OpenAI C#
-- **Parte 2, Exercício 7:** `ChatClient` nativo — `model.createChatClient()` (JS) e `model.GetChatClientAsync()` (C#) como alternativas ao SDK OpenAI
-- **Parte 2, Exercício 8:** Variantes de modelo e seleção de hardware — `selectVariant()`, `variants`, tabela de variante NPU (7 modelos)
-- **Parte 2, Exercício 9:** Atualizações de modelos e atualização do catálogo — `is_model_upgradeable()`, `upgrade_model()`, `updateModels()`
-- **Parte 2, Exercício 10:** Modelos de raciocínio — `phi-4-mini-reasoning` com exemplos de parsing da tag `<think>`
-- **Parte 3, Exercício 4:** `createChatClient` como alternativa ao SDK OpenAI, com documentação de padrão callback de streaming
-- **AGENTS.md:** Convenções de codificação para Chamada de Ferramentas, ChatClient e Modelos de Raciocínio adicionadas
+- **Parte 11: chamadas de ferramentas com modelos locais** — novo guia de laboratório (`labs/part11-tool-calling.md`) com 8 exercícios sobre esquemas de ferramentas, fluxo de vários turnos, várias chamadas de ferramentas, ferramentas personalizadas, chamadas de ferramentas com ChatClient e `tool_choice`
+- **Exemplo em Python:** `python/foundry-local-tool-calling.py` — chamadas de ferramentas com `get_weather`/`get_population` ferramentas usando o OpenAI SDK
+- **Exemplo em JavaScript:** `javascript/foundry-local-tool-calling.mjs` — chamadas de ferramentas usando o recurso nativo do SDK `ChatClient` (`model.createChatClient()`)
+- **Exemplo em C# #:** `csharp/ToolCalling.cs` — chamadas de ferramentas usando `ChatTool.CreateFunctionTool()` com o OpenAI C# SDK
+- **Parte 2, Exercício 7:** Nativo `ChatClient` — `model.createChatClient()` (JS) e `model.GetChatClientAsync()` (C#) como alternativas ao OpenAI SDK
+- **Parte 2, Exercício 8:** Variantes de modelo e seleção de hardware — `selectVariant()`, `variants`, tabela de variantes de NPU (7 modelos)
+- **Parte 2, Exercício 9:** Atualização de modelos e do catálogo — `is_model_upgradeable()`, `upgrade_model()`, `updateModels()`
+- **Parte 2, Exercício 10:** Modelos de raciocínio — `phi-4-mini-reasoning` com `<think>` exemplos de análise de tags
+- **Parte 3, Exercício 4:** `createChatClient` como alternativa ao OpenAI SDK, com documentação do padrão de callback de streaming
+- **AGENTS.md:** Adicionadas convenções de programação para chamadas de ferramentas, ChatClient e modelos de raciocínio
 
 ### Alterado
-- **Parte 1:** Catálogo de modelos expandido — adicionado phi-4-mini-reasoning, gpt-oss-20b, phi-4, qwen2.5-7b, qwen2.5-coder-7b, whisper-large-v3-turbo
-- **Parte 2:** Tabelas de referência API expandidas — adicionados `createChatClient`, `createAudioClient`, `removeFromCache`, `selectVariant`, `variants`, `isLoaded`, `stopWebService`, `is_model_upgradeable`, `upgrade_model`, `httpx_client`, `getModels`, `getCachedModels`, `getLoadedModels`, `updateModels`, `GetModelVariantAsync`, `UpdateModelsAsync`
-- **Parte 2:** Reenumerados exercícios 7-9 para 10-13 para acomodar novos exercícios
-- **Parte 3:** Tabela de principais aprendizados atualizada para incluir ChatClient nativo
-- **README.md:** Adicionada seção Parte 11 com tabela de exemplos de código; objetivo de aprendizado #11 adicionado; árvore de estrutura do projeto atualizada
-- **csharp/Program.cs:** Caso `toolcall` adicionado ao roteador CLI e texto de ajuda atualizado
+- **Parte 1:** Catálogo de modelos expandido — adicionados phi-4-mini-reasoning, gpt-oss-20b, phi-4, qwen2.5-7b, qwen2.5-coder-7b, whisper-large-v3-turbo
+- **Parte 2:** Tabelas de referência da API expandidas — adicionados `createChatClient`, `createAudioClient`, `removeFromCache`, `selectVariant`, `variants`, `isLoaded`, `stopWebService`, `is_model_upgradeable`, `upgrade_model`, `httpx_client`, `getModels`, `getCachedModels`, `getLoadedModels`, `updateModels`, `GetModelVariantAsync`, `UpdateModelsAsync`
+- **Parte 2:** Exercícios renumerados de 7–9 para 10–13 para acomodar os novos exercícios
+- **Parte 3:** Tabela de principais aprendizados atualizada para incluir o ChatClient nativo
+- **README.md:** Adicionada a seção da Parte 11 com uma tabela de exemplos de código; adicionado objetivo de aprendizagem #11; árvore da estrutura do projeto atualizada
+- **csharp/Program.cs:** Adicionado `toolcall` case ao roteador da CLI e texto de ajuda atualizado
 
 ---
 
-## 2026-03-09 — Atualização SDK v0.9.0, Inglês Britânico e Validação
+## 2026-03-09 — Atualização do SDK v0.9.0, inglês britânico e etapa de validação
 
 ### Alterado
-- **Todos exemplos de código (Python, JavaScript, C#):** Atualizados para API Foundry Local SDK v0.9.0 — corrigido `await catalog.getModel()` (faltava `await`), atualizados padrões de inicialização `FoundryLocalManager`, correção na descoberta de endpoints
-- **Todos guias de laboratório (Partes 1-10):** Convertidos para Inglês Britânico (colour, catalogue, optimised, etc.)
-- **Todos guias de laboratório:** Exemplos de código SDK atualizados para a API v0.9.0
-- **Todos guias de laboratório:** Tabelas de referência API e blocos de código dos exercícios atualizados
-- **Correção crítica JavaScript:** Adicionado `await` faltando em `catalog.getModel()` — retornava um `Promise` e não um objeto `Model`, causando falhas silenciosas depois
+- **Todas as amostras de código (Python, JavaScript, C#):** Atualizadas para a API do Foundry Local SDK v0.9.0 — corrigido `await catalog.getModel()` (estava ausente `await`), atualizado `FoundryLocalManager` os padrões de inicialização e corrigida a descoberta do endpoint
+- **Todos os guias de laboratório (Partes 1–10):** Convertidos para inglês britânico (colour, catalogue, optimised etc.)
+- **Todos os guias de laboratório:** Exemplos de código do SDK atualizados para corresponder à superfície da API v0.9.0
+- **Todos os guias de laboratório:** Tabelas de referência da API e blocos de código dos exercícios atualizados
+- **Correção crítica de JavaScript:** Adicionado o elemento ausente `await` em `catalog.getModel()` — retornava um `Promise` e não um `Model` objeto, causando falhas silenciosas nas etapas seguintes
 
-### Validado
-- Todos os exemplos Python executam com sucesso no serviço Foundry Local
-- Todos os exemplos JavaScript executam com sucesso (Node.js 18+)
-- Projeto C# compila e executa no .NET 9.0 (compatível para frente a partir do SDK net8.0)
-- 29 arquivos modificados e validados ao longo do workshop
+### Validados
+- Todos os exemplos de Python são executados com sucesso no serviço Foundry Local
+- Todos os exemplos de JavaScript são executados com sucesso (Node.js 18+)
+- C# o projeto compila e é executado no .NET 9.0 (compatibilidade futura com o assembly do SDK net8.0)
+- 29 arquivos modificados e validados em todo o workshop
 
 ---
 
-## Índice de Arquivos
+## Índice de arquivos
 
-| Arquivo | Última Atualização | Descrição |
+| Arquivo | Última atualização | Descrição |
 |------|-------------|-------------|
-| `labs/part1-getting-started.md` | 2026-03-10 | Catálogo de modelos expandido |
-| `labs/part2-foundry-local-sdk.md` | 2026-03-10 | Novos exercícios 7-10, tabelas API expandidas |
-| `labs/part3-sdk-and-apis.md` | 2026-03-10 | Novo Exercício 4 (ChatClient), principais aprendizados atualizados |
-| `labs/part4-rag-fundamentals.md` | 2026-03-09 | SDK v0.9.0 + Inglês Britânico |
-| `labs/part5-single-agents.md` | 2026-03-09 | SDK v0.9.0 + Inglês Britânico |
-| `labs/part6-multi-agent-workflows.md` | 2026-03-09 | SDK v0.9.0 + Inglês Britânico |
-| `labs/part7-zava-creative-writer.md` | 2026-03-09 | SDK v0.9.0 + Inglês Britânico |
+| `labs/part1-getting-started.md` | 2026-03-10 | Catálogo de modelos ampliado |
+| `labs/part2-foundry-local-sdk.md` | 2026-03-10 | Novos exercícios 7–10, tabelas da API ampliadas |
+| `labs/part3-sdk-and-apis.md` | 2026-03-10 | Novo exercício 4 (ChatClient), principais aprendizados atualizados |
+| `labs/part4-rag-fundamentals.md` | 2026-03-09 | SDK v0.9.0 + inglês britânico |
+| `labs/part5-single-agents.md` | 2026-03-09 | SDK v0.9.0 + inglês britânico |
+| `labs/part6-multi-agent-workflows.md` | 2026-03-09 | SDK v0.9.0 + inglês britânico |
+| `labs/part7-zava-creative-writer.md` | 2026-03-09 | SDK v0.9.0 + inglês britânico |
 | `labs/part8-evaluation-led-development.md` | 2026-03-11 | Diagrama Mermaid |
-| `labs/part9-whisper-voice-transcription.md` | 2026-03-09 | SDK v0.9.0 + Inglês Britânico |
-| `labs/part10-custom-models.md` | 2026-03-11 | Diagrama Mermaid, Workshop Completo movido para a Parte 11 |
-| `labs/part11-tool-calling.md` | 2026-03-11 | Novo laboratório, diagramas Mermaid, seção Workshop Completo |
-| `python/foundry-local-tool-calling.py` | 2026-03-10 | Novo: exemplo de chamadas de ferramenta |
-| `javascript/foundry-local-tool-calling.mjs` | 2026-03-10 | Novo: exemplo de chamadas de ferramenta |
-| `csharp/ToolCalling.cs` | 2026-03-10 | Novo: exemplo de chamadas de ferramenta |
-| `csharp/Program.cs` | 2026-03-10 | Adicionado comando CLI `toolcall` |
+| `labs/part9-whisper-voice-transcription.md` | 2026-03-09 | SDK v0.9.0 + inglês britânico |
+| `labs/part10-custom-models.md` | 2026-03-11 | Diagrama Mermaid, Workshop Complete movido para a Parte 11 |
+| `labs/part11-tool-calling.md` | 2026-03-11 | Novo laboratório, diagramas Mermaid, seção Workshop Complete |
+| `python/foundry-local-tool-calling.py` | 2026-03-10 | Novo: exemplo de chamada de ferramentas |
+| `javascript/foundry-local-tool-calling.mjs` | 2026-03-10 | Novo: exemplo de chamada de ferramentas |
+| `csharp/ToolCalling.cs` | 2026-03-10 | Novo: exemplo de chamada de ferramentas |
+| `csharp/Program.cs` | 2026-03-10 | Adicionado `toolcall` comando da CLI |
 | `README.md` | 2026-03-10 | Parte 11, estrutura do projeto |
-| `AGENTS.md` | 2026-03-10 | Chamadas de ferramenta + convenções ChatClient |
-| `KNOWN-ISSUES.md` | 2026-03-11 | Issue #7 resolvida removida, 6 issues abertas permanecem |
-| `csharp/csharp.csproj` | 2026-03-11 | TFM multiplataforma, referências condicionais WinML/base SDK |
+| `AGENTS.md` | 2026-03-10 | Chamada de ferramentas + convenções de ChatClient |
+| `KNOWN-ISSUES.md` | 2026-03-11 | Problema resolvido removido #7; restam 6 problemas em aberto |
+| `csharp/csharp.csproj` | 2026-03-11 | TFM multiplataforma, WinML/referências condicionais ao SDK base |
 | `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj` | 2026-03-11 | TFM multiplataforma, detecção automática de RID |
 | `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj` | 2026-03-11 | TFM multiplataforma, detecção automática de RID |
-| `csharp/BasicChat.cs` | 2026-03-11 | Removida solução de contorno try/catch NPU |
-| `csharp/SingleAgent.cs` | 2026-03-11 | Removida solução de contorno try/catch NPU |
-| `csharp/MultiAgent.cs` | 2026-03-11 | Removida solução de contorno try/catch NPU |
-| `csharp/RagPipeline.cs` | 2026-03-11 | Removida solução de contorno try/catch NPU |
-| `csharp/AgentEvaluation.cs` | 2026-03-11 | Removida solução de contorno try/catch NPU |
-| `labs/part2-foundry-local-sdk.md` | 2026-03-11 | Exemplo .csproj multiplataforma |
-| `AGENTS.md` | 2026-03-11 | Atualizados pacotes C# e detalhes do TFM |
+| `csharp/BasicChat.cs` | 2026-03-11 | Removida a tentativa de NPU/solução alternativa com catch |
+| `csharp/SingleAgent.cs` | 2026-03-11 | Removida a tentativa de NPU/solução alternativa com catch |
+| `csharp/MultiAgent.cs` | 2026-03-11 | Removida a tentativa de NPU/solução alternativa com catch |
+| `csharp/RagPipeline.cs` | 2026-03-11 | Removida a tentativa de NPU/solução alternativa com catch |
+| `csharp/AgentEvaluation.cs` | 2026-03-11 | Removida a tentativa de NPU/solução alternativa com catch |
+| `labs/part2-foundry-local-sdk.md` | 2026-03-11 | Exemplo de .csproj multiplataforma |
+| `AGENTS.md` | 2026-03-11 | Pacotes do C# e detalhes de TFM |
 | `CHANGELOG.md` | 2026-03-11 | Este arquivo |
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Aviso Legal**:  
-Este documento foi traduzido usando o serviço de tradução por IA [Co-op Translator](https://github.com/Azure/co-op-translator). Embora nos esforcemos para garantir a precisão, esteja ciente de que traduções automáticas podem conter erros ou imprecisões. O documento original em seu idioma nativo deve ser considerado a fonte oficial. Para informações críticas, recomenda-se a tradução profissional por humanos. Não nos responsabilizamos por quaisquer mal-entendidos ou interpretações incorretas decorrentes do uso desta tradução.
+**Aviso Legal**:
+Este documento foi traduzido usando o serviço de tradução por IA [Co-op Translator](https://github.com/Azure/co-op-translator). Embora nos esforcemos pela precisão, por favor, esteja ciente de que traduções automatizadas podem conter erros ou imprecisões. O documento original em seu idioma nativo deve ser considerado a fonte autorizada. Para informações críticas, recomenda-se tradução profissional humana. Não nos responsabilizamos por quaisquer mal-entendidos ou interpretações incorretas decorrentes do uso desta tradução.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

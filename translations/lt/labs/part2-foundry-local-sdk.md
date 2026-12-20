@@ -1,72 +1,80 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 2 dalis: Foundry Local SDK giluminis tyrimas
+# 2 dalis: išsami pažintis su Foundry Local SDK
 
-> **Tikslas:** Įvaldyti Foundry Local SDK, kad programiškai valdytumėte modelius, paslaugas ir talpyklą - ir suprastumėte, kodėl SDK yra rekomenduojamas požiūris, o ne CLI, kuriant programas.
+> **Tikslas:** Naudoti Foundry Local SDK vietiniams modeliams aptikti ir valdyti bei suprasti, kada naudoti vietinę žiniatinklio paslaugą.
 
 ## Apžvalga
 
-1 dalyje jūs naudojote **Foundry Local CLI**, kad atsisiųstumėte ir paleistumėte modelius interaktyviai. CLI puikiai tinka tyrinėjimui, bet kuriant tikras programas reikia **programinio valdymo**. Foundry Local SDK tai suteikia – jis valdo **valdymo lygmenį** (paleidžia paslaugą, atranda modelius, atsisiunčia, įkelia), kad jūsų programos kodas galėtų koncentruotis ties **duomenų lygmeniu** (siunčia užklausas, gauna atsakymus).
+1 dalyje naudojote „Foundry Local“ komandų eilutės sąsają (CLI) modeliams tyrinėti. Dabar tą patį galite atlikti programoje naudodami programinės įrangos kūrimo rinkinį (SDK). Įsivaizduokite, kad SDK yra jūsų programos dalis, parengianti modelį; tada jūsų pokalbio kodas gali jį naudoti atsakymams į klausimus.
 
-Šis užsiėmimas supažindina jus su visa SDK API galimybių apimtimi Python, JavaScript ir C# kalbomis. Pabaigoje jūs suprasite kiekvieną metodą ir kada jį naudoti.
+Išnagrinėsite modelio gyvavimo ciklą naudodami Python, JavaScript arba C##. Pasirinkite vieną kalbą ir atlikite pratimus savo tempu. [dabartinė SDK nuoroda](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) yra autoritetingas išsamios API aprašas.
 
 ## Mokymosi tikslai
 
-Užsiėmimo pabaigoje gebėsite:
+Baigę šį praktinį darbą galėsite:
 
-- Paaiškinti, kodėl SDK yra pageidaujama priemonė, palyginti su CLI, kuriant programas
-- Įdiegti Foundry Local SDK Python, JavaScript arba C# kalboms
-- Naudoti `FoundryLocalManager` paslaugos paleidimui, modelių valdymui ir katalogo užklausoms
-- Programiškai išvardinti, atsisiųsti, įkelti ir iškrauti modelius
-- Peržiūrėti modelių metaduomenis naudojant `FoundryModelInfo`
-- Suprasti skirtumą tarp katalogo, talpyklos ir įkeltų modelių
-- Naudoti konstruktoriaus bootstrap (Python) ir `create()` + katalogo modelį (JavaScript)
-- Suprasti C# SDK pertvarką ir jos objektinį API
+- Paaiškinti CLI ir SDK skirtumą.
+- Inicializuoti tvarkytuvę ir rasti modelių jos kataloge.
+- Apibūdinti atsisiuntimo, įkėlimo ir modelio iškėlimo skirtumus.
+- Paaiškinti pseudonimus, aparatinės įrangos variantus ir vykdymo teikėjus.
+- Pasirinkti savąją išvadų vykdymo sąsają arba pasirenkamą vietinę žiniatinklio paslaugą.
 
 ---
 
-## Prieš sąlygos
+## Būtinosios sąlygos
 
-| Reikalavimas | Detalės |
-|-------------|---------|
-| **Foundry Local CLI** | Įdiegta ir įtraukta į jūsų `PATH` ([1 dalis](part1-getting-started.md)) |
-| **Programavimo aplinka** | **Python 3.9+** ir/arba **Node.js 18+** ir/arba **.NET 9.0+** |
+Užbaikite [1 dalį](part1-getting-started.md). Dirbtuvės pavyzdžiams naudokite Python 3.11–3.14, Node.js 22 arba naujesnę versiją arba .NET 10 SDK. Python versijų intervale taip pat atsižvelgiama į vėlesniuose pratimuose naudojamą Agent Framework priklausomybę.
 
----
+CLI naudinga katalogui tyrinėti, tačiau dabartiniam SDK nereikia, kad CLI būtų įdiegta programos galutinio naudotojo įrenginyje. Pradiniams paketų, modelių ir galbūt vykdymo teikėjų atsisiuntimams reikalinga interneto prieiga.
 
-## Koncepcija: SDK vs CLI - Kodėl naudoti SDK?
-
-| Aspektas | CLI (`foundry` komanda) | SDK (`foundry-local-sdk`) |
-|--------|------------------------|--------------------------|
-| **Panaudojimas** | Tyrinėjimui, rankiniam testavimui | Programų integracijai |
-| **Paslaugos valdymas** | Rankinis: `foundry service start` | Automatinis: `manager.start_service()` (Python) / `manager.startWebService()` (JS/C#) |
-| **Prievado atradimas** | Skaitomas iš CLI išvesties | `manager.endpoint` (Python) / `manager.urls[0]` (JS/C#) |
-| **Modelio atsisiuntimas** | `foundry model download alias` | `manager.download_model(alias)` (Python) / `model.download()` (JS/C#) |
-| **Klaidų valdymas** | Išeigos kodai, stderr | Išimtys, tipizuotos klaidos |
-| **Automatizavimas** | Šell skriptai | Natūralus kalbos integravimas |
-| **Diegimas** | Reikia CLI vartotojo mašinoje | C# SDK gali būti savarankiškas (nereikia CLI) |
-
-> **Svarbi įžvalga:** SDK valdo visą gyvavimo ciklą: paslaugos paleidimą, talpyklos tikrinimą, trūkstamų modelių atsisiuntimą, įkėlimą ir galutinio taško atradimą, vos per kelias kodo eilutes. Jūsų aplikacijai nereikia analizuoti CLI išvesties ar valdyti subprocess'us.
+> **Pastaba:** Dirbtuvių C# projektas skirtas .NET 10 – ilgalaikio palaikymo leidimui. .NET 9 palaikymas baigėsi 2026 m. lapkričio 10 d.; žr. [.NET gyvavimo ciklą](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
 
 ---
 
-## Užduotys
+## Sąvoka: SDK ir CLI
 
-### Užduotis 1: Įdiegti SDK
+Abu įrankiai valdo vietinius modelius, tačiau skirti skirtingiems poreikiams. CLI naudokite interaktyviai, o SDK – kai programa turi pati valdyti modelius.
+
+| Užduotis | CLI | SDK |
+|------|-----|-----|
+| Aptikti modelius | `foundry model list` | Naršyti tvarkytuvės katalogą |
+| Atsisiųsti modelį | `foundry model download <alias>` | Atsisiųsti per modelio objektą |
+| Tikrinti serverį | `foundry server status` | Paleisti pasirenkamą žiniatinklio paslaugą ir perskaityti jos URL adresus |
+| Vykdyti išvadas | CLI komandos | Savasis vykdymas programos procese arba su OpenAI suderinamas vietinis galinis punktas |
+
+Valdymo **plokštuma** parengia modelį: jį aptinka, atsisiunčia, įkelia ir iškelia. **Duomenų** plokštuma vykdo išvadas: siunčia raginimą ir gauna sugeneruotą atsakymą. Savosioms išvadoms HTTP serverio nereikia; išorinė išvadų SDK naudoja pasirenkamą vietinę žiniatinklio paslaugą.
+
+---
+
+## Praktiniai pratimai
+
+### 1 pratimas: įdiekite SDK
+
+Naudokite dirbtuvių projekto priklausomybių failą, o ne derinkite skirtingų SDK kartų kodą. Patikrinkite savo projekto failus, kad sužinotumėte, kurios versijos iš tikrųjų įdiegtos.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+Iš saugyklos šakninio katalogo sukurkite virtualiąją aplinką ir ją aktyvinkite:
+
+```powershell
+cd python
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+macOS arba Linux naudokite:
+
 ```bash
-pip install foundry-local-sdk
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Patikrinkite diegimą:
-
-```python
-from foundry_local import FoundryLocalManager
-print("SDK installed successfully")
-```
+Dabartinis paketas yra `foundry-local-sdk`importuojamas kaip `foundry_local_sdk`Senasis `foundry_local` importavimas ir konstruktoriaus inicializavimas priklauso pasenusiai SDK versijai; žr. [migravimo vadovą](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -74,1160 +82,270 @@ print("SDK installed successfully")
 <summary><h3>📘 JavaScript</h3></summary>
 
 ```bash
-npm install foundry-local-sdk
+cd javascript
+npm install
 ```
 
-Patikrinkite diegimą:
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-console.log("SDK installed successfully");
-```
+Dirbtuvių `package.json` versijų failas nurodo `foundry-local-sdk` 2.5.0. v2 JavaScript šaltinio kodas yra kataloge [`sdk_v2/js`](https://github.com/microsoft/Foundry-Local/tree/v2.5.0/sdk_v2/js); senesniame `sdk/js` kataloge aprašytas pasenęs įgyvendinimas. Nemaišykite skirtingų pagrindinių paketų versijų pavyzdžių.
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-Yra du NuGet paketai:
-
-| Paketas | Platforma | Aprašymas |
-|---------|----------|-------------|
-| `Microsoft.AI.Foundry.Local` | Daugiaplatformis | Veikia Windows, Linux, macOS |
-| `Microsoft.AI.Foundry.Local.WinML` | Tik Windows | Prideda WinML aparatūros spartinimą; atsisiunčia ir įdiegia vykdymo teikėjus (pvz. QNN Qualcomm NPU) |
-
-**Windows sąranka:**
-
 ```bash
-dotnet new console -n foundry-sdk-demo
-cd foundry-sdk-demo
-```
-
-Redaguokite `.csproj` failą:
-
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <!-- Windows: windows-specific TFM so WinML (QNN EP plugin) can load -->
-    <TargetFramework Condition="$([MSBuild]::IsOSPlatform('Windows'))">net9.0-windows10.0.26100</TargetFramework>
-    <!-- Non-Windows: plain TFM (WinML is not available) -->
-    <TargetFramework Condition="!$([MSBuild]::IsOSPlatform('Windows'))">net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-  <!-- WinML requires these properties on Windows -->
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
-    <WindowsPackageType>None</WindowsPackageType>
-    <EnableCoreMrtTooling>false</EnableCoreMrtTooling>
-  </PropertyGroup>
-
-  <!-- Windows: WinML is a superset (base SDK + QNN EP plugin) -->
-  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local.WinML" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <!-- Non-Windows: base SDK only -->
-  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.10" />
-  </ItemGroup>
-</Project>
-```
-
-> **Pastaba:** Windows sistemoje WinML paketas yra platus rinkinys, apimantis bazinį SDK ir QNN vykdymo teikėją. Linux/macOS naudojamas bazinis SDK. Sąlyginių TFM ir paketo nuorodų dėka projektas yra pilnai tarpplatforminis.
-
-Sukurkite `nuget.config` projekto šaknyje:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<configuration>
-  <packageSources>
-    <clear />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-    <add key="ORT" value="https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/ORT/nuget/v3/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="nuget.org">
-      <package pattern="*" />
-    </packageSource>
-    <packageSource key="ORT">
-      <package pattern="*Foundry*" />
-    </packageSource>
-  </packageSourceMapping>
-</configuration>
-```
-
-Atnaujinkite paketus:
-
-```bash
+cd csharp
 dotnet restore
+dotnet build
 ```
+
+Naujame projekte [dabartinėje SDK nuorodoje](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) naudojama `Microsoft.AI.Foundry.Local`. Svarbūs platformai būdingi projekto parametrai, vykdymo aplinkos identifikatorius ir pasirenkamos Linux GPU priklausomybės: vadovaukitės šia nuoroda ir [oficialiu žiniatinklio serverio projektu](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server), užuot kopijavę seną WinML paketo versijų intervalą. [NuGet paketo puslapyje](https://www.nuget.org/packages/Microsoft.AI.Foundry.Local) pateikiamos išleistos versijos.
+
+> **Pastaba:** Oficialaus pavyzdžio projekto konfigūracijoje gali būti nurodyta .NET 9 versija. Prieš naudodami jį kaip naują projektą, patikrinkite nurodytą tikslinę versiją ir pritaikykite ją palaikomai sistemai; rezultatą patikrinkite savo platformoje.
 
 </details>
 
----
+### 2 pratimas: tyrinėkite katalogą
 
-### Užduotis 2: Paleisti paslaugą ir išvardinti katalogą
+Modelių **kataloge** pateikiami SDK prieinami modeliai; tai nereiškia, kad visi jie atsisiųsti. Pradėkite nuo trumpo savo kalbos sparčiojo darbo pradžios vadovo, esančio [dabartinėje SDK nuorodoje](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current#quickstart). Jame sukuriama tvarkytuvė ir išvardijami modeliai jų neįkeliant.
 
-Pagrindinis pirmas žingsnis bet kuriai programai yra paleisti Foundry Local paslaugą ir sužinoti, kokie modeliai yra prieinami.
+| Kalba | Inicializavimas ir katalogas |
+|----------|------------------------------|
+| Python | `FoundryLocalManager.initialize(Configuration(app_name="app-name"))`, tada `FoundryLocalManager.instance.catalog.list_models()` |
+| JavaScript | `const manager = FoundryLocalManager.create({ appName: "app-name" })`, tada `await manager.catalog.getModels()` |
+| C# | `CreateAsync(config, logger)`, tada `FoundryLocalManager.Instance.GetCatalogAsync()` ir `ListModelsAsync()` |
+
+Vienintelės egzemplioriaus prieiga Python kalba yra dabartinės Python API dalis. JavaScript 2.5.0 versijoje naudokite grąžinamą tvarkytuvę `create()` ir baigę ją atlaisvinkite.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+Išsaugokite šį pavyzdį kaip `inspect_catalog.py` kataloge `python`, tada paleiskite `python inspect_catalog.py` iš to katalogo:
+
 ```python
-from foundry_local import FoundryLocalManager
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
-# Sukurkite tvarkyklę ir paleiskite paslaugą
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Išvardinkite visus kataloge esančius modelius
-catalog = manager.list_catalog_models()
-print(f"Models available in catalog: {len(catalog)}")
-
-for model in catalog:
-    print(f"  - {model.alias} ({model.id})")
-    print(f"    Task: {model.task}, Size: {model.file_size_mb} MB")
-    print(f"    Device: {model.device_type}, Provider: {model.publisher}")
+FoundryLocalManager.initialize(Configuration(app_name="CatalogExercise"))
+manager = FoundryLocalManager.instance
+try:
+    models = manager.catalog.list_models()
+    print(f"Available aliases: {len(models)}")
+    for model in models[:10]:
+        print(model.alias)
+finally:
+    manager.close()
 ```
 
-#### Python SDK - Paslaugos valdymo metodai
-
-| Metodas | Parašas | Aprašymas |
-|--------|-----------|-------------|
-| `is_service_running()` | `() -> bool` | Patikrina, ar paslauga veikia |
-| `start_service()` | `() -> None` | Paleidžia Foundry Local paslaugą |
-| `service_uri` | `@property -> str` | Pagrindinis paslaugos URI |
-| `endpoint` | `@property -> str` | API galinis taškas (paslaugos URI + `/v1`) |
-| `api_key` | `@property -> str` | API raktas (iš aplinkos arba numatytojo) |
-
-#### Python SDK - Katalogo valdymo metodai
-
-| Metodas | Parašas | Aprašymas |
-|--------|-----------|-------------|
-| `list_catalog_models()` | `() -> list[FoundryModelInfo]` | Išvardina visus katalogo modelius |
-| `refresh_catalog()` | `() -> None` | Atnaujina katalogą paslaugoje |
-| `get_model_info()` | `(alias_or_model_id: str, raise_on_not_found=False) -> FoundryModelInfo \| None` | Gauk konkretaus modelio informaciją |
+**Tikėtinas rezultatas:** Bus parodytas skaičius ir iki dešimties pseudonimų. Šis sąrašas modelių neatsisiunčia. Tvarkytuvė uždaroma net jei išvardijimas nepavyksta.
 
 </details>
 
 <details>
 <summary><h3>📘 JavaScript</h3></summary>
 
+Įdiegę dirbtuvių priklausomybes, išbandykite šį visą JavaScript 2.5.0 pavyzdį. Išsaugokite jį kaip `inspect-catalog.mjs` kataloge `javascript`, tada paleiskite `node inspect-catalog.mjs`:
+
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 
-// Sukurkite vadybininką ir paleiskite paslaugą
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const manager = FoundryLocalManager.create({ appName: "CatalogExercise" });
+try {
+  const catalog = manager.catalog;
+  const models = await catalog.getModels();
+  console.log(`Available aliases: ${models.length}`);
 
-// Naršykite katalogą
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Model alias: ${model.alias}`);
-console.log(`Model ID:    ${model.id}`);
-console.log(`Cached:      ${model.isCached}`);
+  const model = await catalog.getModel("phi-3.5-mini");
+  console.log(`Alias: ${model.alias}; selected ID: ${model.id}`);
+  for (const variant of model.variants) {
+    const info = variant.info;
+    console.log(`${variant.id}: ${info.runtime?.deviceType ?? "unknown device"}`);
+    console.log(`  Provider: ${info.runtime?.executionProvider ?? "unknown"}`);
+    console.log(`  Size (MB): ${info.fileSizeMb ?? "unknown"}; licence: ${info.license ?? "unknown"}`);
+  }
+} finally {
+  manager.dispose();
+}
 ```
 
-#### JavaScript SDK - Valdytojo metodai
-
-| Metodas | Parašas | Aprašymas |
-|--------|-----------|-------------|
-| `FoundryLocalManager.create()` | `(options: { appName: string }) => void` | Inicijuoja SDK vienintelį egzempliorių |
-| `FoundryLocalManager.instance` | `FoundryLocalManager` | Prieiga prie vienintelio valdytojo |
-| `manager.startWebService()` | `() => Promise<void>` | Paleidžia Foundry Local žiniatinklio paslaugą |
-| `manager.urls` | `string[]` | Paslaugos bazinių URL masyvas |
-
-#### JavaScript SDK - Katalogo ir modelių metodai
-
-| Metodas | Parašas | Aprašymas |
-|--------|-----------|-------------|
-| `manager.catalog` | `Catalog` | Prieiga prie modelių katalogo |
-| `catalog.getModel()` | `(alias: string) => Promise<Model>` | Gauk modelio objektą pagal alias |
+**Tikėtinas rezultatas:** Matysite pseudonimų skaičių, pasirinktą ID, taip pat to pseudonimo variantų ID ir galimus metaduomenis. Skaičius ir laukai priklauso nuo įrenginio ir katalogo. Jei tokio pseudonimo nėra, pasirinkite kurį nors iš `foundry model list`. Katalogo tikrinimas modelio neatsisiunčia. Šiame pavyzdyje naudojama [versijuota JavaScript modelių API](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/imodel.ts) ir [metaduomenų tipai](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/types.ts).
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-C# SDK 0.8.0+ versija yra objektinio programavimo architektūra su `Configuration`, `Catalog` ir `Model` objektais:
+Faile [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs)įterpkite šį kodą iškart po `var catalog = await manager.GetCatalogAsync(default);`:
 
 ```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// Step 1: Configure
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-// Step 2: Create the manager
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 3: Browse the catalog
-var catalog = await manager.GetCatalogAsync(default);
 var models = await catalog.ListModelsAsync(default);
-
-Console.WriteLine($"Models available in catalog: {models.Count()}");
-
-foreach (var model in models)
-{
-    Console.WriteLine($"  - {model.Alias} ({model.ModelId})");
-}
+Console.WriteLine($"Available aliases: {models.Count}");
+foreach (var entry in models.Take(10))
+    Console.WriteLine(entry.Alias);
 ```
 
-#### C# SDK - Pagrindinės klasės
-
-| Klasė | Paskirtis |
-|-------|---------|
-| `Configuration` | Nustato programos pavadinimą, žurnalų lygį, talpyklos katalogą, žiniatinklio serverio URL |
-| `FoundryLocalManager` | Pagrindinis įėjimo taškas - sukuriamas per `CreateAsync()`, pasiekiamas per `.Instance` |
-| `Catalog` | Naršyti, ieškoti ir gauti modelius kataloge |
-| `Model` | Atstovauja konkretų modelį - atsisiųsti, įkelti, gauti klientus |
-
-#### C# SDK - Valdytojo ir katalogo metodai
-
-| Metodas | Aprašymas |
-|--------|-------------|
-| `FoundryLocalManager.CreateAsync(config, logger)` | Inicijuoja valdytoją |
-| `FoundryLocalManager.Instance` | Prieiga prie vienintelio valdytojo |
-| `manager.GetCatalogAsync()` | Gauti modelių katalogą |
-| `catalog.ListModelsAsync()` | Išvardinti visus prieinamus modelius |
-| `catalog.GetModelAsync(alias: "alias")` | Gauti konkretų modelį pagal alias |
-| `catalog.GetCachedModelsAsync()` | Išvardinti atsisiųstus modelius |
-| `catalog.GetLoadedModelsAsync()` | Išvardinti šiuo metu įkeltus modelius |
-
-> **C# architektūros pastaba:** C# SDK 0.8.0+ pertvarka leidžia programą padaryti **savistove**; ji nereikalauja Foundry Local CLI vartotojo mašinoje. SDK valdo modelių tvarkymą ir prognozavimą gimtąja kalba.
+Paleiskite `dotnet run chat` iš `csharp`. **Tikėtinas rezultatas:** Prieš pavyzdžiui tęsiant pasirinkto modelio atsisiuntimą ir įkėlimą, bus parodytas skaičius ir iki dešimties pseudonimų. Šis fragmentas papildomas prie esamo metodo, tai nėra atskira programa.
 
 </details>
 
----
+Norėdami tikrinti metaduomenis tarp versijų, naudokite `foundry model info phi-3.5-mini` ir `foundry model list --variants` nesiremkite senosios `FoundryModelInfo` API laukais.
 
-### Užduotis 3: Atsisiųsti ir įkelti modelį
+### 3 pratimas: atsisiųskite, įkelkite ir iškelkite
 
-SDK atskiria atsisiuntimą (į diską) nuo įkėlimo (į atmintį). Tai leidžia iš anksto atsisiųsti modelius diegimo metu ir įkelti juos pagal poreikį.
+Dabar sekite modelio kelią. **Talpykla** yra saugykla diske; įkeliant pasirinktas modelis perkeliamas į vykdymo aplinką, kad būtų galima vykdyti išvadas. Iškėlus jis atlaisvinamas iš atminties, bet atsisiųstas modelis talpykloje neištrinamas.
 
-<details>
-<summary><h3>🐍 Python</h3></summary>
+1. Pasirinkite pseudonimą iš `foundry model list` arba SDK katalogo. **Pseudonimas** yra trumpas pavadinimas, pavyzdžiui, `phi-4-mini`, `phi-3.5-mini`, arba `qwen2.5-0.5b`.
+2. Gaukite modelio objektą naudodami `manager.catalog.get_model(alias)` Python kalboje, `await manager.catalog.getModel(alias)` JavaScript kalboje arba `await catalog.GetModelAsync(alias)` C kalboje#.
+3. Patikrinkite, ar paieška pavyko. Jei reikia, atsisiųskite, tada įkelkite modelį. Panaudoję jį iškelkite ir atlaisvinkite išteklius.
 
-```python
-from foundry_local import FoundryLocalManager
+Visą pokalbio pavyzdį rasite atitinkamame dirbtuvių pavyzdyje: [`python/foundry-local.py`](../../../python/foundry-local.py), [`javascript/foundry-local.mjs`](../../../javascript/foundry-local.mjs), arba [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs). 3 dalyje aprašoma, kaip jį paleisti. Python ir JavaScript pavyzdžiuose ištekliams atlaisvinti naudojama `finally` ; C# pavyzdys įprastame vykdymo kelyje iškelia modelį, todėl pritaikydami jį pridėkite nuo klaidų apsaugantį išteklių atlaisvinimą.
 
-alias = "phi-3.5-mini"
+| Veiksmas | Python | JavaScript | C# |
+|------|--------|------------|----|
+| Atsisiųsti | `model.download()` | `await model.download()` | `await model.DownloadAsync()` |
+| Įkelti | `model.load()` | `await model.load()` | `await model.LoadAsync()` |
+| Iškelti | `model.unload()` | `await model.unload()` | `await model.UnloadAsync()` |
 
-# Parinktis A: Rankinis žingsnis po žingsnio
-manager = FoundryLocalManager()
-manager.start_service()
+Tai atskiros 2 veiksme gauto modelio operacijos, o ne savarankiškos programos. Atsisiųsta kopija lieka talpykloje ir po iškėlimo, todėl ją galima naudoti vėliau.
 
-# Pirmiausia patikrinkite talpyklą
-cached = manager.list_cached_models()
-model_info = manager.get_model_info(alias)
-is_cached = any(m.id == model_info.id for m in cached) if model_info else False
+Pirmiausia išbandykite visą gyvavimo ciklą naudodami CLI; jei pseudonimo nėra, pakeiskite jį kitu:
 
-if not is_cached:
-    print(f"Downloading {alias}...")
-    manager.download_model(alias)
-
-print(f"Loading {alias}...")
-loaded = manager.load_model(alias)
-print(f"Loaded: {loaded.id}")
-print(f"Endpoint: {manager.endpoint}")
-
-# Parinktis B: Vienos eilutės bootstrap (rekomenduojama)
-# Perdavimo slapyvardis konstruktoriui - jis automatiškai paleidžia paslaugą, atsisiunčia ir įkelia
-manager = FoundryLocalManager(alias)
-print(f"Ready! Endpoint: {manager.endpoint}")
+```bash
+foundry model download phi-3.5-mini
+foundry cache list
+foundry model load phi-3.5-mini
+foundry model list --loaded
+foundry model unload phi-3.5-mini
+foundry cache list
 ```
 
-#### Python - Modelių valdymo metodai
+**Tikėtinas rezultatas:** Iškeltas modelis lieka matomas talpykloje. Pirmasis atsisiuntimas gali užtrukti. Šios komandos valdo CLI demoną; SDK programos valdo savo vykdymo aplinką pačiame procese, o jų konfigūracija ir talpyklos vietos gali skirtis. Nemanykite, kad demono įkeltų modelių sąrašas sutampa su SDK programos įkeltų modelių sąrašu. Žr. [CLI nuorodą](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli).
 
-| Metodas | Parašas | Aprašymas |
-|--------|-----------|-------------|
-| `download_model()` | `(alias_or_model_id, token=None, force=False) -> FoundryModelInfo` | Atsisiųsti modelį į vietinę talpyklą |
-| `load_model()` | `(alias_or_model_id, ttl=600) -> FoundryModelInfo` | Įkelti modelį į prognozavimo serverį |
-| `unload_model()` | `(alias_or_model_id, force=False) -> None` | Iškrauti modelį iš serverio |
-| `list_loaded_models()` | `() -> list[FoundryModelInfo]` | Išvardinti visus šiuo metu įkeltus modelius |
+Norėdami pamatyti tą patį gyvavimo ciklą per SDK, naudokite visą JavaScript pavyzdį, pateiktą toliau 5 pratime. Prieš operaciją ir po jos jis tikrina talpykloje esančius ir įkeltus modelius naudodamas savo tvarkytuvę.
 
-#### Python - Talpyklos valdymo metodai
+> **Patarimas:** Pirmasis atsisiuntimas gali trukti kelias minutes ir užimti daug vietos diske. Prieinamumas, modelio dydis ir suderinama aparatinė įranga gali keistis, todėl tikrinkite tiesiogiai atnaujinamą katalogą, o ne remkitės nekintamu sąrašu. [Pirminiame projekte](https://github.com/microsoft/Foundry-Local) aprašomos modelių šeimos, įskaitant GPT-OSS, Qwen, DeepSeek, Mistral ir Phi; ne kiekvienas modelis ar variantas prieinamas visuose įrenginiuose.
 
-| Metodas | Parašas | Aprašymas |
-|--------|-----------|-------------|
-| `get_cache_location()` | `() -> str` | Gauti talpyklos katalogo kelią |
-| `list_cached_models()` | `() -> list[FoundryModelInfo]` | Išvardinti visus atsisiųstus modelius |
+### 4 pratimas: supraskite variantus ir aparatinę įrangą
 
-</details>
+Modelio **variantas** yra konkrečiai vykdymo aplinkai arba įrenginiui parengtas modelis. **Vykdymo teikėjas** ((EP)) susieja išvadų vykdymą su aparatine įranga, pavyzdžiui, CPU, GPU arba NPU. SDK gali pasirinkti tinkamą prieinamą variantą pagal pseudonimą; tai negarantuoja konkretaus įrenginio ar geriausio našumo kiekvienoje konfigūracijoje.
 
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
+Paleiskite `foundry model list --variants` ir `foundry model info <alias>` kad peržiūrėtumėte galimus pasirinkimus. SDK būdingus metaduomenis ir pasirinkimo metodus rasite įdiegtos versijos dokumentacijoje.
+
+Metaduomenys gali padėti prieš atsisiunčiant palyginti modelio užduotį, dydį, licenciją ir prieinamus variantus. Šią informaciją tikrinkite tiesiogiai atnaujinamame kataloge; pokalbiams tinkamas modelis nebūtinai tinka kalbai transkribuoti ar įrankiams iškviesti.
+
+Dabartiniame [išvadų integravimo vadove](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) pavyzdžiuose pateikiama vykdymo teikėjų registracija. Aparatinės įrangos palaikymas ir sąranka priklauso nuo platformos ir paketo versijos. Nemanykite, kad reikalingas atskiras WinML paketas arba kad yra konkretus NPU teikėjas: patikrinkite oficialią projekto konfigūraciją ir jūsų įrenginyje prieinamus teikėjus.
+
+### 5 pratimas: savasis išvadų vykdymas ar vietinis HTTP?
+
+Savasis išvadų vykdymas vyksta programos procese. Tai geras pradinis pasirinkimas, kai modelio reikia tik tai programai. [Savųjų pokalbių vadove](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) pateikiami išsamūs dabartiniai pavyzdžiai visoms kalboms.
+
+Vietinė žiniatinklio paslauga atveria su OpenAI suderinamą REST galinį punktą. Naudokite ją, kai OpenAI SDK ar kitam HTTP klientui reikia iškviesti modelį. Prieš skaitydami priskirtą URL, paleiskite paslaugą ir pridėkite `/v1` OpenAI klientui, kaip parodyta 3 dalyje. Dinamiškai priskiriamas prievadas leidžia išvengti prielaidos, kad fiksuotas prievadas yra laisvas.
+
+> **Pastaba:** JavaScript SDK 2.5.0 savųjų pavyzdžių vykdymui naudoja `ChatSession` . Senesnis tiesioginis `ChatClient` nebenaudojamas ir pateikia kitokio formato atsakymą. Žr. [savųjų pokalbių vadovą](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions).
+
+Išbandykite savąjį srautų apdorojimą ir SDK gyvavimo ciklo tikrinimą kartu. Išsaugokite šį visą JavaScript 2.5.0 pavyzdį kaip `native-lifecycle.mjs` kataloge `javascript` ir paleiskite `node native-lifecycle.mjs`:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-// Žingsnis po žingsnio metodas
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (!model.isCached) {
-  console.log(`Downloading ${alias}...`);
-  await model.download();
-}
-
-console.log(`Loading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-```
-
-#### JavaScript - Modelių metodai
-
-| Metodas | Parašas | Aprašymas |
-|--------|-----------|-------------|
-| `model.isCached` | `boolean` | Ar modelis jau yra atsisiųstas |
-| `model.download()` | `() => Promise<void>` | Atsisiųsti modelį į vietinę talpyklą |
-| `model.load()` | `() => Promise<void>` | Įkelti į prognozavimo serverį |
-| `model.unload()` | `() => Promise<void>` | Iškrauti iš prognozavimo serverio |
-| `model.id` | `string` | Unikalus modelio identifikatorius |
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "phi-3.5-mini";
-
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// View available variants
-Console.WriteLine($"Model: {model.Alias}");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  Variant: {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load into memory
-Console.WriteLine("Loading...");
-await model.LoadAsync(default);
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-#### C# - Modelių metodai
-
-| Metodas | Aprašymas |
-|--------|-------------|
-| `model.DownloadAsync(progress?)` | Atsisiųsti pasirinktą variantą |
-| `model.LoadAsync()` | Įkelti modelį į atmintį |
-| `model.UnloadAsync()` | Iškrauti modelį |
-| `model.SelectVariant(variant)` | Pasirinkti konkretų variantą (CPU/GPU/NPU) |
-| `model.SelectedVariant` | Dabartinis pasirinktas variantas |
-| `model.Variants` | Visi šio modelio variantai |
-| `model.GetPathAsync()` | Gauti vietinį failo kelią |
-| `model.GetChatClientAsync()` | Gauti gimtąjį pokalbio klientą (nereikia OpenAI SDK) |
-| `model.GetAudioClientAsync()` | Gauti garso klientą transkripcijai |
-
-</details>
-
----
-
-### Užduotis 4: Peržiūrėti modelio metaduomenis
-
-`FoundryModelInfo` objektas talpina daug ausų metaduomenų apie kiekvieną modelį. Šių laukų supratimas padės pasirinkti tinkamą modelį jūsų programai.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Gauti išsamią informaciją apie konkretų modelį
-info = manager.get_model_info("phi-3.5-mini")
-if info:
-    print(f"Alias:              {info.alias}")
-    print(f"Model ID:           {info.id}")
-    print(f"Version:            {info.version}")
-    print(f"Task:               {info.task}")
-    print(f"Device Type:        {info.device_type}")
-    print(f"Execution Provider: {info.execution_provider}")
-    print(f"File Size (MB):     {info.file_size_mb}")
-    print(f"Publisher:          {info.publisher}")
-    print(f"License:            {info.license}")
-    print(f"Tool Calling:       {info.supports_tool_calling}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Alias:              ${model.alias}`);
-console.log(`Model ID:           ${model.id}`);
-console.log(`Cached:             ${model.isCached}`);
-```
-
-</details>
-
-#### FoundryModelInfo laukai
-
-| Laukas | Tipas | Aprašymas |
-|-------|------|-------------|
-| `alias` | string | Trumpas pavadinimas (pvz., `phi-3.5-mini`) |
-| `id` | string | Unikalus modelio identifikatorius |
-| `version` | string | Modelio versija |
-| `task` | string | `chat-completions` arba `automatic-speech-recognition` |
-| `device_type` | DeviceType | CPU, GPU arba NPU |
-| `execution_provider` | string | Vykdymo pagrindas (CUDA, CPU, QNN, WebGPU ir kt.) |
-| `file_size_mb` | int | Dydis diske MB |
-| `supports_tool_calling` | bool | Ar modelis palaiko funkcijų/įrankių kvietimą |
-| `publisher` | string | Kas paskelbė modelį |
-| `license` | string | Licencijos pavadinimas |
-| `uri` | string | Modelio URI |
-| `prompt_template` | dict/null | Užklausos šablonas, jei yra |
-
----
-
-### Užduotis 5: Valdyti modelio gyvavimo ciklą
-
-Praktikuokite pilną gyvavimo ciklą: išvardinti → atsisiųsti → įkelti → naudoti → iškrauti.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-alias = "qwen2.5-0.5b"  # Mažas modelis greitam patikrinimui
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 1. Patikrinkite, kas yra kataloge
-catalog = manager.list_catalog_models()
-print(f"Catalog: {len(catalog)} models")
-
-# 2. Patikrinkite, kas jau atsisiųsta
-cached = manager.list_cached_models()
-print(f"Cached: {len(cached)} models")
-for m in cached:
-    print(f"  - {m.alias} ({m.file_size_mb} MB)")
-
-# 3. Atsisiųskite modelį
-print(f"\nDownloading {alias}...")
-manager.download_model(alias)
-print("Download complete")
-
-# 4. Patikrinkite, ar jis dabar yra talpykloje
-cached = manager.list_cached_models()
-print(f"Cached after download: {len(cached)} models")
-
-# 5. Įkelkite jį
-print(f"\nLoading {alias}...")
-loaded_info = manager.load_model(alias)
-print(f"Loaded: {loaded_info.id}")
-
-# 6. Patikrinkite, kas įkelta
-loaded = manager.list_loaded_models()
-print(f"\nLoaded models: {len(loaded)}")
-for m in loaded:
-    print(f"  - {m.alias} ({m.id})")
-
-# 7. Iškraukite jį
-print(f"\nUnloading {alias}...")
-manager.unload_model(alias)
-loaded = manager.list_loaded_models()
-print(f"Loaded models after unload: {len(loaded)}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "qwen2.5-0.5b"; // Nedidelis modelis greitam testavimui
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// 1. Gaukite modelį iš katalogo
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.alias} (${model.id})`);
-console.log(`Cached: ${model.isCached}`);
-
-// 2. Atsisiųskite, jei reikia
-if (!model.isCached) {
-  console.log(`\nDownloading ${alias}...`);
-  await model.download();
-  console.log("Download complete");
-}
-
-// 3. Įkelkite jį
-console.log(`\nLoading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-
-// 4. Iškraukite jį
-console.log(`\nUnloading ${alias}...`);
-await model.unload();
-console.log("Unloaded");
-```
-
-</details>
-
----
-
-### 6 užduotis: Greito paleidimo šablonai
-
-Kiekviena kalba suteikia trumpą būdą pradėti paslaugą ir vienu kvietimu įkelti modelį. Tai yra **rekomenduojami šablonai** daugumai programų.
-
-<details>
-<summary><h3>🐍 Python – Konstruktoriaus paleidimas</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-# Paduokite pseudonimą konstruktoriui – jis tvarko viską:
-# 1. Paleidžia paslaugą, jei ji neveikia
-# 2. Atsisiunčia modelį, jei jis nėra talpykloje
-# 3. Įkelia modelį į spėjimo serverį
-manager = FoundryLocalManager("phi-3.5-mini")
-
-# Iš karto paruošta naudoti
-print(f"Endpoint: {manager.endpoint}")
-print(f"Model ID: {manager.get_model_info('phi-3.5-mini').id}")
-```
-
-Parametras `bootstrap` (numatytoji reikšmė `True`) kontroliuoja šį elgesį. Nustatykite `bootstrap=False`, jei norite valdyti rankiniu būdu:
-
-```python
-# Rankinis režimas - niekas nevyksta automatiškai
-manager = FoundryLocalManager(bootstrap=False)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript – `create()` + Katalogas</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// create() + startWebService() + catalog.getModel() atlieka viską:
-// 1. Paleidžia paslaugą
-// 2. Gautas modelis iš katalogo
-// 3. Parsisiunčia, jei reikia, ir įkelia modelį
-FoundryLocalManager.create({ appName: "QuickStart" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// Iš karto paruošta naudoti
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-console.log(`Model ID: ${model.id}`);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# – `CreateAsync()` + Katalogas</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var config = new Configuration
-{
-    AppName = "QuickStart",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-> **C# pastaba:** C# SDK naudoja `Configuration`, kad valdytų programėlės pavadinimą, žurnalų rašymą, talpyklos katalogus ir net fiksuotų konkretų tinklo serverio prievadą. Tai daro jį labiausiai konfigūruojamu iš trijų SDK.
-
-</details>
-
----
-
-### 7 užduotis: Native ChatClient (OpenAI SDK nereikia)
-
-JavaScript ir C# SDK suteikia `createChatClient()` patogumo metodą, kuris grąžina vietinį pokalbių klientą – nereikia atskirai įdiegti ar konfigūruoti OpenAI SDK.
-
-<details>
-<summary><h3>📘 JavaScript – <code>model.createChatClient()</code></h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// Sukurkite ChatClient tiesiogiai iš modelio — importuoti OpenAI nereikia
-const chatClient = model.createChatClient();
-
-// completeChat grąžina OpenAI suderinamą atsakymo objektą
-const response = await chatClient.completeChat([
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// Srautinė transliacija naudoja atgalinio kvietimo šabloną
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "Explain quantum computing briefly." }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
+import { ChatSession, FoundryLocalManager, Item, Request } from "foundry-local-sdk";
+
+const manager = FoundryLocalManager.create({ appName: "NativeLifecycle" });
+let model;
+let session;
+let loaded = false;
+try {
+  const catalog = manager.catalog;
+  model = await catalog.getModel("phi-3.5-mini");
+  console.log("Cached before:", (await catalog.getCachedModels()).map(m => m.id));
+  if (!model.isCached) await model.download();
+  await model.load();
+  loaded = true;
+  console.log("Loaded:", (await catalog.getLoadedModels()).map(m => m.id));
+  session = new ChatSession(model);
+  const request = new Request().addItem(Item.userMessage("What is the golden ratio?"));
+  const stream = session.processStreamingRequest(request);
+  for await (const item of stream) {
+    if (item.type === "text" && item.textType === "default") process.stdout.write(item.text);
+  }
+  await stream.response;
+  console.log();
+  session.dispose();
+  session = undefined;
+  await model.unload();
+  loaded = false;
+  console.log("Loaded after unload:", (await catalog.getLoadedModels()).map(m => m.id));
+  console.log("Cached after unload:", (await catalog.getCachedModels()).map(m => m.id));
+} finally {
+  try {
+    session?.dispose();
+  } finally {
+    try {
+      if (loaded) await model.unload();
+    } finally {
+      manager.dispose();
     }
   }
-);
-```
-
-`ChatClient` taip pat palaiko įrankių kvietimą – perduokite įrankius kaip antrą argumentą:
-
-```javascript
-const response = await chatClient.completeChat(messages, tools);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# – <code>model.GetChatClientAsync()</code></h3></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// Get a native chat client — no OpenAI NuGet package needed
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it exactly like the OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **Kada naudoti kurį šabloną:**
-> - **`createChatClient()`** – Greitam prototipų kūrimui, mažiau priklausomybių, paprastesnis kodas
-> - **OpenAI SDK** – Pilnas parametrų valdymas (temperatūra, top_p, stop token'ai ir kt.), geriau produkcijos programoms
-
----
-
-### 8 užduotis: Modelių variantai ir aparatinės įrangos parinkimas
-
-Modeliai gali turėti kelis **variantus**, optimizuotus skirtingai aparatinei įrangai. SDK automatiškai parenka geriausią variantą, bet jūs galite taip pat patikrinti ir pasirinkti rankiniu būdu.
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "VariantDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-
-// Išvardinkite visas galimas variacijas
-console.log(`Model: ${model.alias}`);
-console.log(`Variants: ${model.variants.length}`);
-for (const variant of model.variants) {
-  console.log(`  - ${variant.modelId}`);
-  console.log(`    Device: ${variant.deviceType}, Provider: ${variant.executionProvider}`);
-}
-
-// SDK automatiškai parenka geriausią variaciją jūsų aparatūrai
-// Norėdami perrašyti, naudokite selectVariant():
-// model.selectVariant(model.variants[0]);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-Console.WriteLine($"Model: {model.Alias}");
-Console.WriteLine($"Selected variant: {model.SelectedVariant?.Info.ModelId}");
-Console.WriteLine($"All variants:");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  - {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// To select a specific variant:
-// model.SelectVariant(model.Variants.First());
-```
-
-</details>
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-Python SDK automatiškai parenka geriausią variantą pagal aparatūrą. Naudokite `get_model_info()`, kad sužinotumėte, kuris buvo parinktasis:
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected model: {info.id}")
-print(f"Device: {info.device_type}")
-print(f"Provider: {info.execution_provider}")
-```
-
-</details>
-
-#### Modeliai su NPU variantais
-
-Kai kurie modeliai turi NPU optimizuotus variantus įrenginiams su Neuronalinių Apdorojimo Vienetų (Qualcomm Snapdragon, Intel Core Ultra):
-
-| Modelis | Yra NPU variantas |
-|---------|:-----------------:|
-| phi-3.5-mini | ✅ |
-| phi-3-mini-128k | ✅ |
-| phi-3-mini-4k | ✅ |
-| deepseek-r1-14b | ✅ |
-| deepseek-r1-7b | ✅ |
-| qwen2.5-1.5b | ✅ |
-| qwen2.5-7b | ✅ |
-
-> **Patarimas:** Aparatūroje, kur yra NPU, SDK automatiškai parenka NPU variantą, jei jis yra. Jums nereikia keisti kodo. C# projektams Windows aplinkoje pridėkite NuGet paketą `Microsoft.AI.Foundry.Local.WinML`, kad įgalintumėte QNN vykdymo tiekėją – QNN tiekiamas kaip WinML papildinys.
-
----
-
-### 9 užduotis: Modelių atnaujinimai ir katalogo atnaujinimas
-
-Modelių katalogas atnaujinamas periodiškai. Naudokite šiuos metodus atnaujinimams patikrinti ir pritaikyti.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-alias = "phi-3.5-mini"
-
-# Atnaujinkite katalogą, kad gautumėte naujausią modelių sąrašą
-manager.refresh_catalog()
-
-# Patikrinkite, ar talpykloje esantis modelis turi naujesnę versiją
-if manager.is_model_upgradeable(alias):
-    print(f"{alias} has a newer version available!")
-    manager.upgrade_model(alias)
-    print("Upgrade complete")
-else:
-    print(f"{alias} is up to date")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "UpgradeDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Atnaujinkite katalogą, kad gautumėte naujausią modelių sąrašą
-await manager.catalog.updateModels();
-console.log("Catalog refreshed");
-
-// Išvardinkite visus galimus modelius po atnaujinimo
-const models = await manager.catalog.getModels();
-console.log(`${models.length} models available`);
-```
-
-</details>
-
----
-
-### 10 užduotis: Darbas su mąstymo modeliais
-
-**phi-4-mini-reasoning** modelis apima grandininio mąstymo logiką. Jis viduje aptraukia mąstymą `<think>...</think>` žymomis prieš pateikdamas galutinį atsakymą. Tai naudinga užduotims, kurios reikalauja kelių žingsnių logikos, matematikos ar problemų sprendimo.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-import openai
-from foundry_local import FoundryLocalManager
-
-# phi-4-mini-reasoning yra apie 4.6 GB
-manager = FoundryLocalManager("phi-4-mini-reasoning")
-
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-model_id = manager.get_model_info("phi-4-mini-reasoning").id
-
-response = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "What is 17 × 23?"}],
-)
-
-content = response.choices[0].message.content
-
-# Modelis apgaubia savo mintis <think>...</think> žymomis
-if "<think>" in content and "</think>" in content:
-    think_start = content.index("<think>") + len("<think>")
-    think_end = content.index("</think>")
-    thinking = content[think_start:think_end].strip()
-    answer = content[think_end + len("</think>"):].strip()
-    print(f"Thinking: {thinking}")
-    print(f"Answer: {answer}")
-else:
-    print(content)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ReasoningDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-4-mini-reasoning");
-if (!model.isCached) await model.download();
-await model.load();
-
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-const response = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is 17 × 23?" }],
-});
-
-const content = response.choices[0].message.content;
-
-// Analizuoti grandininį mąstymą
-const thinkMatch = content.match(/<think>([\s\S]*?)<\/think>/);
-if (thinkMatch) {
-  console.log(`Thinking: ${thinkMatch[1].trim()}`);
-  console.log(`Answer: ${content.replace(/<think>[\s\S]*?<\/think>/, "").trim()}`);
-} else {
-  console.log(content);
 }
 ```
 
-</details>
+**Tikėtinas rezultatas:** Tekstas pateikiamas dalimis. Iškėlus modelį, ši tvarkytuvė jo nebelaiko įkelto, tačiau jis lieka talpykloje. Sąrašuose gali būti ir kitų modelių. Šiame pavyzdyje žiniatinklio paslauga nepaleidžiama. Jei jūsų įrenginiui reikia papildomos vykdymo teikėjo sąrankos, žr. [oficialų integravimo vadovą](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
 
-> **Kada naudoti mąstymo modelius:**
-> - Matematikos ir logikos užduotims
-> - Kelių žingsnių planavimo užduotims
-> - Sudėtingam kodo generavimui
-> - Užduotims, kur rodant sprendimo eigą gerėja tikslumas
->
-> **Komproomisai:** Mąstymo modeliai sukuria daugiau tokenų ( `<think>` sekciją) ir veikia lėčiau. Paprastiems klausimams ir atsakymams standartinis modelis, pvz., phi-3.5-mini, yra greitesnis.
+> **Trikčių šalinimas:** Norint generuoti naudojant savąją aplinką, modelio konteksto talpyklai gali prireikti daug atminties. Jei atminties skirti nepavyksta, uždarykite kitas daug atminties naudojančias programas arba pabandykite mažesnį modelį, pavyzdžiui, `qwen2.5-0.5b`, pakeisdami pseudonimą. Rezultatai ir atminties poreikis skiriasi priklausomai nuo modelio ir įrenginio.
 
----
+Python ir C# besimokantieji gali sekti visus pavyzdžius, pateiktus [savosios aplinkos pokalbių vadove](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions), tada palyginti rezultatus su 3 dalies HTTP pavyzdžiu.
 
-### 11 užduotis: Aliaso ir aparatinės įrangos parinkimo supratimas
+### 6 pratimas. Patikrinkite modelių versijas ir katalogo atnaujinimus
 
-Kai perduodate **aliase'ą** (pvz., `phi-3.5-mini`) vietoj pilno modelio ID, SDK automatiškai parenka geriausią variantą pagal jūsų aparatūrą:
-
-| Aparatinė įranga | Pasirinktas vykdymo tiekėjas |
-|------------------|-----------------------------|
-| NVIDIA GPU (CUDA) | `CUDAExecutionProvider` |
-| Qualcomm NPU | `QNNExecutionProvider` (per WinML papildinį) |
-| Intel NPU | `OpenVINOExecutionProvider` |
-| AMD GPU | `VitisAIExecutionProvider` |
-| NVIDIA RTX | `NvTensorRTRTXExecutionProvider` |
-| Bet koks įrenginys (alternatyva) | `CPUExecutionProvider` arba `WebGpuExecutionProvider` |
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Slapyvardis atitinka geriausią variantą JŪSŲ aparatinei įrangai
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected variant: {info.id}")
-print(f"Execution provider: {info.execution_provider}")
-print(f"Device type: {info.device_type}")
-```
-
-> **Patarimas:** Visada naudokite alias’us programos kode. Diegiant vartotojo įrenginyje, SDK paleidimo metu pasirenka optimalų variantą — CUDA NVIDIA įrenginiuose, QNN Qualcomm, CPU kitur.
-
----
-
-### 12 užduotis: C# konfigūracijos parinktys
-
-C# SDK klasė `Configuration` suteikia smulkų valdymą vykdymo metu:
-
-```csharp
-var config = new Configuration
-{
-    AppName = "MyApp",
-    LogLevel = Microsoft.AI.Foundry.Local.LogLevel.Information,
-
-    // Pin a specific port (useful for debugging)
-    Web = new Configuration.WebService
-    {
-        Urls = "http://127.0.0.1:55588"
-    },
-
-    // Custom directories
-    AppDataDir = "./foundry_local_data",
-    ModelCacheDir = "{AppDataDir}/model_cache",
-    LogsDir = "{AppDataDir}/logs"
-};
-```
-
-| Savybė | Numatytoji reikšmė | Aprašymas |
-|----------|---------|-------------|
-| `AppName` | (privaloma) | Jūsų programos pavadinimas |
-| `LogLevel` | `Information` | Žurnalų detalių lygis |
-| `Web.Urls` | (dinamiška) | Fiksuokite konkretų serverio prievadą |
-| `AppDataDir` | OS numatytoji | Pagrindinis programos duomenų katalogas |
-| `ModelCacheDir` | `{AppDataDir}/model_cache` | Kur saugomi modeliai |
-| `LogsDir` | `{AppDataDir}/logs` | Kur rašomi žurnalai |
-
----
-
-### 13 užduotis: Naršyklės naudojimas (tik JavaScript)
-
-JavaScript SDK yra suderinama su naršykle. Naršyklėje paslaugą reikia paleisti per CLI ir nurodyti šeimininko URL:
+Galimų modelių katalogas laikui bėgant keičiasi. Atlikdami JavaScript 2.5.0 katalogo pratimą, gavę `model` pridėkite toliau pateiktą kodą, kad palygintumėte pasirinktą variantą su naujausia kataloge esančia atitinkančia versija:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk/browser";
-
-// Pirmiausia paleiskite paslaugą rankiniu būdu:
-//   foundry service start
-// Tada naudokite URL iš CLI išvesties
-FoundryLocalManager.create({ appName: "BrowserDemo" });
-const manager = FoundryLocalManager.instance;
-
-// Naršykite katalogą
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-
-if (!model.isCached) {
-  await model.download();
-}
-await model.load();
+const latest = await catalog.getLatestVersion(model);
+console.log(`Selected: ${model.id}; latest matching version: ${latest.id}`);
 ```
 
-> **Naršyklės apribojimai:** Naršyklės versija **nepalaiko** `startWebService()`. Prieš naudojant SDK naršyklėje, Foundry Local paslauga turi jau veikti.
+**Tikėtinas rezultatas:** ID gali sutapti arba skirtis. Taip patikrinami SDK katalogo metaduomenys; tai nepriverčia atnaujinti katalogo, atsisiųsti, įkelti ar atnaujinti modelio. Prieš pasirinkdami kitą versiją, patikrinkite varianto aparatinės įrangos suderinamumą, dydį ir licenciją. Metodas aprašytas [versijuotame katalogo šaltinyje](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/catalog.ts).
+
+Seni Python `refresh_catalog()`, `is_model_upgradeable()`, taip pat `upgrade_model()` pavyzdžiai naudoja pasenusią API. Prieš bandydami aiškiai atnaujinti katalogą ar modelį, peržiūrėkite įdiegtos versijos [dabartinę dokumentaciją](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) ir perkėlimo vadovą; šioje praktinėje užduotyje neteigiama, kad yra lygiavertė vieša operacija, jei jos API nepatikrinta.
+
+### 7 pratimas. Palyginkite samprotavimo modelį
+
+Išbandykite antrą jūsų įrenginyje prieinamą pokalbių modelio pseudonimą. Jei kataloge siūlomas `phi-4-mini-reasoning` jūsų aparatinei įrangai, palyginkite jį su kitu prieinamu pokalbių modeliu, užduodami tą patį matematikos klausimą. „Microsoft“ [modelio kortelėje](https://huggingface.co/microsoft/Phi-4-mini-reasoning) aprašytas jo dėmesys matematiniam samprotavimui.
+
+Pavyzdžiui, patikrinę pseudonimus, pateiktus `foundry model list`, atskirai paleiskite toliau pateiktą kodą:
+
+```bash
+foundry complete phi-3.5-mini "What is 17 times 23?"
+foundry complete phi-4-mini-reasoning "What is 17 times 23?"
+```
+
+**Tikėtinas rezultatas:** Palyginkite atsakymus su 391 ir stebėkite atsakymo laiką bei išvesties ilgį. Modeliai gali pateikti skirtingus arba neteisingus atsakymus. Samprotavimo modelyje gali būti konkrečiam modeliui būdingų žymeklių; nemanykite, kad visi modeliai atskleidžia samprotavimo eigą arba naudoja tas pačias žymas. Jei samprotavimo modelio pseudonimas nepasiekiamas, palyginkite du kitus prieinamus pokalbių modelius.
+
+Jei modelis nerandamas arba jo nepavyksta įkelti, dar kartą išvardykite katalogą ir pabandykite suderinamą variantą. Peržiūrėkite [CLI žinyną](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) ir įdiegtos versijos SDK žinyną, prieš keisdami aparatinės įrangos nuostatas.
 
 ---
 
-## Pilnas API referatas
+## Svarbiausios išvados
 
-### Python
-
-| Kategorija | Metodas | Aprašymas |
-|----------|--------|-------------|
-| **Init** | `FoundryLocalManager(alias?, bootstrap=True)` | Sukuria valdytoją; neprivalomai paleidžia su modeliu |
-| **Paslauga** | `is_service_running()` | Patikrina, ar paslauga veikia |
-| **Paslauga** | `start_service()` | Paleidžia paslaugą |
-| **Paslauga** | `endpoint` | API galinio taško URL |
-| **Paslauga** | `api_key` | API raktas |
-| **Katalogas** | `list_catalog_models()` | Išvardina visus galimus modelius |
-| **Katalogas** | `refresh_catalog()` | Atnaujina katalogą |
-| **Katalogas** | `get_model_info(alias_or_model_id)` | Gauti modelio metaduomenis |
-| **Talpykla** | `get_cache_location()` | Talpyklos katalogo kelias |
-| **Talpykla** | `list_cached_models()` | Išvardinti atsisiųstus modelius |
-| **Modelis** | `download_model(alias_or_model_id)` | Atsisiųsti modelį |
-| **Modelis** | `load_model(alias_or_model_id, ttl=600)` | Įkelti modelį |
-| **Modelis** | `unload_model(alias_or_model_id)` | Iškrauti modelį |
-| **Modelis** | `list_loaded_models()` | Išvardinti įkeltus modelius |
-| **Modelis** | `is_model_upgradeable(alias_or_model_id)` | Patikrinti, ar yra naujesnė versija |
-| **Modelis** | `upgrade_model(alias_or_model_id)` | Atidugeti modelį naujausia versija |
-| **Paslauga** | `httpx_client` | Iš anksto konfigūruotas HTTPX klientas tiesioginiams API kvietimams |
-
-### JavaScript
-
-| Kategorija | Metodas | Aprašymas |
-|----------|--------|-------------|
-| **Init** | `FoundryLocalManager.create(options)` | Inicijuoja SDK vienetą |
-| **Init** | `FoundryLocalManager.instance` | Prieiga prie vieneto valdytojo |
-| **Paslauga** | `manager.startWebService()` | Paleidžia tinklo paslaugą |
-| **Paslauga** | `manager.urls` | Paslaugos pagrindinių URL masyvas |
-| **Katalogas** | `manager.catalog` | Prieiga prie modelių katalogo |
-| **Katalogas** | `catalog.getModel(alias)` | Gauti modelio objektą pagal alias (grąžina pažadą) |
-| **Modelis** | `model.isCached` | Ar modelis jau atsisiųstas |
-| **Modelis** | `model.download()` | Atsisiųsti modelį |
-| **Modelis** | `model.load()` | Įkelti modelį |
-| **Modelis** | `model.unload()` | Iškrauti modelį |
-| **Modelis** | `model.id` | Modelio unikalus identifikatorius |
-| **Modelis** | `model.alias` | Modelio alias |
-| **Modelis** | `model.createChatClient()` | Gauti vietinį pokalbių klientą (nereikia OpenAI SDK) |
-| **Modelis** | `model.createAudioClient()` | Gauti garso klientą transkripcijai |
-| **Modelis** | `model.removeFromCache()` | Pašalinti modelį iš vietinės talpyklos |
-| **Modelis** | `model.selectVariant(variant)` | Pasirinkti konkretų aparatūros variantą |
-| **Modelis** | `model.variants` | Galimų modelio variantų masyvas |
-| **Modelis** | `model.isLoaded()` | Patikrinti, ar modelis yra šiuo metu įkeltas |
-| **Katalogas** | `catalog.getModels()` | Išvardinti visus galimus modelius |
-| **Katalogas** | `catalog.getCachedModels()` | Išvardinti atsisiųstus modelius |
-| **Katalogas** | `catalog.getLoadedModels()` | Išvardinti šiuo metu įkeltus modelius |
-| **Katalogas** | `catalog.updateModels()` | Atnaujinti katalogą iš paslaugos |
-| **Paslauga** | `manager.stopWebService()` | Sustabdyti Foundry Local tinklo paslaugą |
-
-### C# (v0.8.0+)
-
-| Kategorija | Metodas | Aprašymas |
-|----------|--------|-------------|
-| **Init** | `FoundryLocalManager.CreateAsync(config, logger)` | Inicijuoti valdytoją |
-| **Init** | `FoundryLocalManager.Instance` | Prieiga prie vieneto |
-| **Katalogas** | `manager.GetCatalogAsync()` | Gauti katalogą |
-| **Katalogas** | `catalog.ListModelsAsync()` | Išvardinti visus modelius |
-| **Katalogas** | `catalog.GetModelAsync(alias)` | Gauti konkretų modelį |
-| **Katalogas** | `catalog.GetCachedModelsAsync()` | Išvardinti atsisiųstus modelius |
-| **Katalogas** | `catalog.GetLoadedModelsAsync()` | Išvardinti įkeltus modelius |
-| **Modelis** | `model.DownloadAsync(progress?)` | Atsisiųsti modelį |
-| **Modelis** | `model.LoadAsync()` | Įkelti modelį |
-| **Modelis** | `model.UnloadAsync()` | Iškrauti modelį |
-| **Modelis** | `model.SelectVariant(variant)` | Pasirinkti aparatūros variantą |
-| **Modelis** | `model.GetChatClientAsync()` | Gauti vietinį pokalbių klientą |
-| **Modelis** | `model.GetAudioClientAsync()` | Gauti garso transkripcijos klientą |
-| **Modelis** | `model.GetPathAsync()` | Gauti vietinį failo kelią |
-| **Katalogas** | `catalog.GetModelVariantAsync(alias, variant)` | Gauti konkretų aparatūros variantą |
-| **Katalogas** | `catalog.UpdateModelsAsync()` | Atnaujinti katalogą |
-| **Serveris** | `manager.StartWebServerAsync()` | Paleisti REST tinklo serverį |
-| **Serveris** | `manager.StopWebServerAsync()` | Sustabdyti REST tinklo serverį |
-| **Konfigūracija** | `config.ModelCacheDir` | Talpyklos katalogas |
-
----
-
-## Pagrindiniai pastebėjimai
-
-| Sąvoka | Ko išmokote |
-|---------|--------------|
-| **SDK vs CLI** | SDK suteikia programinį valdymą – esminis programoms |
-| **Valdymo sritis** | SDK valdo paslaugas, modelius ir talpyklą |
-| **Dinaminiai prievadai** | Visada naudokite `manager.endpoint` (Python) arba `manager.urls[0]` (JS/C#) – niekada nekoduokite prievado |
-| **Alias’ai** | Naudokite alias’us automatiškai aparatūrai optimaliam modelio pasirinkimui |
-| **Greitas pradėjimas** | Python: `FoundryLocalManager(alias)`, JS: `FoundryLocalManager.create()` + `await catalog.getModel(alias)` |
-| **C# pertvarkymas** | v0.8.0+ yra savarankiškas - galutinių vartotojų kompiuteriuose nereikia CLI |
-| **Modelio gyvavimo ciklas** | Katalogas → Atsisiuntimas → Įkėlimas → Naudojimas → Iškėlimas |
-| **FoundryModelInfo** | Išsamūs metaduomenys: užduotis, įrenginys, dydis, licencija, įrankio kvietimo palaikymas |
-| **ChatClient** | `createChatClient()` (JS) / `GetChatClientAsync()` (C#) skirtas OpenAI nemokamam naudojimui |
-| **Variantai** | Modeliai turi aparatūros specifinių variantų (CPU, GPU, NPU); parenkama automatiškai |
-| **Atnaujinimai** | Python: `is_model_upgradeable()` + `upgrade_model()` modelių aktualizavimui |
-| **Katalogo atnaujinimas** | `refresh_catalog()` (Python) / `updateModels()` (JS) naujiems modeliams atrasti |
-
----
+| Sąvoka | Ką sužinojote |
+|---------|------------------|
+| Katalogas ir talpykla | Galimi modeliai ir atsisiųsti modeliai yra skirtingi sąrašai. |
+| Gyvavimo ciklas | Rasti → atsisiųsti → įkelti → naudoti → iškelti. |
+| Pseudonimai | Trumpi pavadinimai padeda pasirinkti tinkamą, aparatinei įrangai pritaikytą variantą. |
+| Savoji aplinka ir REST | Išvadoms vykdyti tame pačiame procese nereikia žiniatinklio tarnybos; su „OpenAI“ suderinami klientai naudoja pasirenkamą vietinį galinį punktą. |
+| Versijos | Skirtingos SDK kartos turi skirtingas API; naudokite pavyzdžius, pritaikytus įdiegtam paketui. |
 
 ## Ištekliai
 
-| Išteklius | Nuoroda |
-|----------|------|
-| SDK nuoroda (visos kalbos) | [Microsoft Learn - Foundry Local SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Inference SDK integravimas | [Microsoft Learn - Inference SDK Integration](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) |
-| C# SDK API nuoroda | [Foundry Local C# API Reference](https://aka.ms/fl-csharp-api-ref) |
-| C# SDK pavyzdžiai | [GitHub - Foundry Local SDK Samples](https://aka.ms/foundrylocalSDK) |
-| Foundry Local svetainė | [foundrylocal.ai](https://foundrylocal.ai) |
+- [Dabartinis SDK žinynas](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [SDK perkėlimo vadovas](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [Išvadų SDK integravimas](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Savieji pokalbių užbaigimai](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
 
----
+## Tolesni veiksmai
 
-## Tolimesni veiksmai
-
-Tęskite į [3 dalį: SDK naudojimas su OpenAI](part3-sdk-and-apis.md), kad prijungtumėte SDK prie OpenAI kliento bibliotekos ir sukurtumėte savo pirmąją pokalbių užbaigimo programą.
+Tęskite [3 dalis. SDK naudojimas su „OpenAI“](part3-sdk-and-apis.md) ir prijunkite „OpenAI“ klientą prie vietinio modelio.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
 **Atsakomybės apribojimas**:
-Šis dokumentas buvo išverstas naudojant AI vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors siekiame tikslumo, prašome atkreipti dėmesį, kad automatizuoti vertimai gali turėti klaidų ar netikslumų. Originalus dokumentas gimtąja kalba turi būti laikomas pagrindiniu šaltiniu. Kritinei informacijai rekomenduojamas profesionalus žmogiškas vertimas. Mes neatsakome už bet kokius nesusipratimus ar neteisingus aiškinimus, kilusius dėl šio vertimo naudojimo.
+Šis dokumentas buvo išverstas naudojant dirbtinio intelekto vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors siekiame tikslumo, prašome atkreipti dėmesį, kad automatiniai vertimai gali turėti klaidų ar netikslumų. Originalus dokumentas jo gimtąja kalba laikomas autoritetingu šaltiniu. Svarbiai informacijai rekomenduojama naudoti profesionalų žmogiškąjį vertimą. Mes neatsakome už jokius nesusipratimus ar neteisingą interpretaciją, kilusią naudojantis šiuo vertimu.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

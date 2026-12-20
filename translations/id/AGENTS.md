@@ -1,10 +1,10 @@
-# Petunjuk Agen Pengkodean
+# Petunjuk untuk Agen Coding
 
-Berkas ini memberikan konteks untuk agen pengkodean AI (GitHub Copilot, Copilot Workspace, Codex, dll.) yang bekerja di repositori ini.
+File ini memberikan konteks bagi agen coding AI (GitHub Copilot, Copilot Workspace, Codex, dll.) yang bekerja di repositori ini.
 
-## Gambaran Proyek
+## Ikhtisar Proyek
 
-Ini adalah **workshop langsung** untuk membangun aplikasi AI dengan [Foundry Local](https://foundrylocal.ai) — sebuah runtime ringan yang mengunduh, mengelola, dan menyajikan model bahasa sepenuhnya di perangkat melalui API yang kompatibel dengan OpenAI. Workshop ini mencakup panduan lab langkah demi langkah dan contoh kode yang dapat dijalankan dalam Python, JavaScript, dan C#.
+Ini adalah **lokakarya praktik langsung** untuk membangun aplikasi AI dengan [Foundry Local](https://foundrylocal.ai) — runtime ringan yang mengunduh, mengelola, dan menyajikan model bahasa sepenuhnya di perangkat melalui API yang kompatibel dengan OpenAI. Lokakarya ini mencakup panduan lab langkah demi langkah dan contoh kode yang dapat dijalankan dalam Python, JavaScript, dan C#.
 
 ## Struktur Repositori
 
@@ -12,7 +12,7 @@ Ini adalah **workshop langsung** untuk membangun aplikasi AI dengan [Foundry Loc
 ├── labs/                              # Markdown lab guides (Parts 1–13)
 ├── python/                            # Python code samples (Parts 2–6, 8–9, 11)
 ├── javascript/                        # JavaScript/Node.js code samples (Parts 2–6, 8–9, 11)
-├── csharp/                            # C# / .NET 9 code samples (Parts 2–6, 8–9, 11)
+├── csharp/                            # C# / .NET 10 code samples (Parts 2–6, 8–9, 11)
 ├── zava-creative-writer-local/        # Part 7 capstone app + Part 12 UI (Python/JS/C#)
 │   ├── ui/                            # Shared browser UI (vanilla HTML/CSS/JS)
 │   └── src/
@@ -28,126 +28,133 @@ Ini adalah **workshop langsung** untuk membangun aplikasi AI dengan [Foundry Loc
 └── AGENTS.md                          # This file
 ```
 
-## Detail Bahasa & Kerangka Kerja
+## Detail Bahasa & Framework
 
 ### Python
 - **Lokasi:** `python/`, `zava-creative-writer-local/src/api/`
-- **Ketergantungan:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
+- **Dependensi:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
 - **Paket utama:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
-- **Versi minimum:** Python 3.9+
+- **Rentang versi yang didukung untuk lokakarya:** Python 3.11–3.14 (Persyaratan konektor Agent Framework)
 - **Jalankan:** `cd python && pip install -r requirements.txt && python foundry-local.py`
 
 ### JavaScript
 - **Lokasi:** `javascript/`, `zava-creative-writer-local/src/javascript/`
-- **Ketergantungan:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
+- **Dependensi:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
 - **Paket utama:** `foundry-local-sdk`, `openai`
-- **Sistem modul:** Modul ES (`.mjs` files, `"type": "module"`)
-- **Versi minimum:** Node.js 18+
+- **Foundry Local SDK:** Kedua manifest JavaScript menetapkan versi `foundry-local-sdk` 2.5.0.
+- **Sistem modul:** Modul ES (`.mjs` file, `"type": "module"`)
+- **Versi minimum:** Node.js 22+
 - **Jalankan:** `cd javascript && npm install && node foundry-local.mjs`
 
 ### C#
 - **Lokasi:** `csharp/`, `zava-creative-writer-local/src/csharp/`
-- **Berkas proyek:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
-- **Paket utama:** `Microsoft.AI.Foundry.Local` (non-Windows), `Microsoft.AI.Foundry.Local.WinML` (Windows — superset dengan QNN EP), `OpenAI`, `Microsoft.Agents.AI.OpenAI`
-- **Target:** .NET 9.0 (TFM kondisional: `net9.0-windows10.0.26100` di Windows, `net9.0` di tempat lain)
+- **File proyek:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
+- **Paket utama:** `Microsoft.AI.Foundry.Local`, `OpenAI`, `Microsoft.Agents.AI.OpenAI`
+- **Target:** .NET 10.0 (TFM bersyarat: `net10.0-windows10.0.26100` di Windows, `net10.0` di tempat lain)
 - **Jalankan:** `cd csharp && dotnet run [chat|rag|agent|multi]`
 
-## Konvensi Pengkodean
+## Konvensi Coding
 
 ### Umum
-- Semua contoh kode adalah **contoh berkas tunggal yang berdiri sendiri** — tidak ada pustaka atau abstraksi utilitas bersama.
-- Setiap contoh berjalan secara mandiri setelah menginstal ketergantungannya sendiri.
-- Kunci API selalu disetel ke `"foundry-local"` — Foundry Local menggunakan ini sebagai placeholder.
-- URL dasar menggunakan `http://localhost:<port>/v1` — port bersifat dinamis dan ditemukan saat runtime melalui SDK (`manager.urls[0]` di JS, `manager.endpoint` di Python).
-- Foundry Local SDK menangani startup layanan dan penemuan endpoint; lebih disukai pola SDK daripada port yang dikodekan secara keras.
+- Semua contoh kode adalah **contoh mandiri dalam satu file** — tanpa pustaka utilitas atau abstraksi bersama.
+- Setiap contoh dapat dijalankan secara mandiri setelah dependensinya sendiri dipasang.
+- Kunci API menggunakan placeholder palsu yang jelas, seperti `"foundry-local"` atau `"not-required"`.
+- Temukan URL layanan lokal dinamis saat runtime (`manager.urls[0]` dalam Python dan JavaScript), lalu tambahkan `/v1` untuk klien OpenAI.
+- Foundry Local SDK menangani pengaktifan layanan dan penemuan endpoint; utamakan pola SDK daripada port yang di-hard-code.
 
 ### Python
-- Gunakan SDK `openai` dengan `OpenAI(base_url=..., api_key="not-required")`.
-- Gunakan `FoundryLocalManager()` dari `foundry_local` untuk siklus hidup layanan yang dikelola SDK.
-- Streaming: iterasi atas objek `stream` dengan `for chunk in stream:`.
-- Tidak ada anotasi tipe dalam berkas contoh (jaga contohnya ringkas untuk pelajar workshop).
+- Gunakan `openai` SDK dengan `OpenAI(base_url=..., api_key="not-required")`.
+- Inisialisasi `FoundryLocalManager` dengan `Configuration` dari `foundry_local_sdk`, lalu gunakan `FoundryLocalManager.instance` untuk siklus hidup yang dikelola SDK.
+- Streaming: lakukan iterasi pada `stream` objek dengan `for chunk in stream:`.
+- Tidak ada anotasi tipe dalam file contoh (agar contoh tetap ringkas bagi peserta lokakarya).
 
 ### JavaScript
 - Sintaks modul ES: `import ... from "..."`.
-- Gunakan `OpenAI` dari `"openai"` dan `FoundryLocalManager` dari `"foundry-local-sdk"`.
-- Pola inisialisasi SDK: `FoundryLocalManager.create({ appName })` → `FoundryLocalManager.instance` → `manager.startWebService()` → `await catalog.getModel(alias)`.
-- Streaming: `for await (const chunk of stream)`.
-- `await` tingkat atas digunakan secara menyeluruh.
+- Buat manager dengan `FoundryLocalManager.create({ appName })`, lalu dapatkan dan muat model melalui `manager.catalog`.
+- Untuk chat native, gunakan `ChatSession`, `Request` dan `Item`; konsumsi `processStreamingRequest()` dengan `for await` dan buang sesi serta manager.
+- Contoh Whisper menggunakan `AudioSession` dan `Item.audioFromUri()`; periksa `speechResult` teks yang dikembalikan.
+- Untuk contoh HTTP yang kompatibel dengan OpenAI, jalankan layanan web dan gunakan `OpenAI` dari `"openai"` dengan URL yang ditemukan.
+- Tingkat atas `await` digunakan di seluruh contoh.
 
 ### C#
-- Nullable enabled, implicit usings, .NET 9.
-- Gunakan `FoundryLocalManager.StartServiceAsync()` untuk siklus hidup yang dikelola SDK.
+- Nullable diaktifkan, implicit usings, .NET 10.
+- Gunakan `FoundryLocalManager.CreateAsync()` dan `manager.StartWebServiceAsync()` untuk siklus hidup yang dikelola SDK.
 - Streaming: `CompleteChatStreaming()` dengan `foreach (var update in completionUpdates)`.
-- `csharp/Program.cs` utama adalah router CLI yang mendispatch ke metode statis `RunAsync()`.
+- Utama `csharp/Program.cs` adalah router CLI yang mendispatch ke metode statis `RunAsync()` .
 
-### Pemanggilan Alat
-- Hanya model tertentu yang mendukung pemanggilan alat: keluarga **Qwen 2.5** (`qwen2.5-*`) dan **Phi-4-mini** (`phi-4-mini`).
-- Skema alat mengikuti format JSON panggilan fungsi OpenAI (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
-- Percakapan menggunakan pola multi-giliran: pengguna → asisten (tool_calls) → alat (hasil) → asisten (jawaban akhir).
-- `tool_call_id` dalam pesan hasil alat harus cocok dengan `id` dari panggilan alat model.
-- Python menggunakan SDK OpenAI langsung; JavaScript menggunakan `ChatClient` asli dari SDK (`model.createChatClient()`); C# menggunakan SDK OpenAI dengan `ChatTool.CreateFunctionTool()`.
+### Pemanggilan Tool
+- Dukungan pemanggilan tool berbeda-beda menurut model dan variannya; periksa metadata katalog terkini.
+- Skema tool mengikuti format JSON pemanggilan fungsi OpenAI (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
+- Percakapan menggunakan pola multi-giliran: pengguna → asisten (tool_calls) → tool (hasil) → asisten (jawaban akhir).
+- Nilai `tool_call_id` dalam pesan hasil tool harus cocok dengan `id` dari pemanggilan tool oleh model.
+- Contoh-contoh tersebut menggunakan klien yang kompatibel dengan OpenAI; C# mendefinisikan tool dengan `ChatTool.CreateFunctionTool()`.
 
-### ChatClient (Klien SDK Asli)
-- JavaScript: `model.createChatClient()` mengembalikan `ChatClient` dengan `completeChat(messages, tools?)` dan `completeStreamingChat(messages, callback)`.
-- C#: `model.GetChatClientAsync()` mengembalikan `ChatClient` standar yang bisa digunakan tanpa mengimpor paket NuGet OpenAI.
-- Python tidak memiliki ChatClient asli — gunakan SDK OpenAI dengan `manager.endpoint` dan `manager.api_key`.
-- **Penting:** `completeStreamingChat` JavaScript menggunakan pola **callback**, bukan iterasi asinkron.
+### Klien SDK Native
+- JavaScript SDK 2.5.0 mendukung native `ChatSession` dan `AudioSession`. Direct `ChatClient` dan `AudioClient` versi lamanya sudah usang; `completeStreamingChat()` mengembalikan iterable asinkron.
+- Contoh pemanggilan tool JavaScript tetap menggunakan HTTP yang kompatibel dengan OpenAI karena pemvalidasian pesan langsung menolak pemanggilan tool asisten dengan konten null. `ChatClient` validasi pesan menolak pemanggilan tool asisten dengan konten null.
+- API native berbeda-beda menurut versi SDK; gunakan contoh dari [referensi SDK terkini](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) untuk paket yang terpasang.
 
 ### Model Penalaran
-- `phi-4-mini-reasoning` membungkus pemikirannya dalam tag `<think>...</think>` sebelum jawaban akhir.
-- Parsing tag untuk memisahkan penalaran dari jawaban bila diperlukan.
+- Penanda penalaran berbeda-beda menurut model. Periksa dokumentasi model yang dipilih sebelum menguraikannya.
 
 ## Panduan Lab
 
-Berkas lab berada di `labs/` dalam format Markdown. Mereka mengikuti struktur konsisten:
-- Gambar header logo
-- Judul dan tujuan yang disorot
-- Gambaran, Tujuan Pembelajaran, Prasyarat
-- Seksi penjelasan konsep dengan diagram
-- Latihan bernomor dengan blok kode dan output yang diharapkan
+File lab berada di `labs/` dalam format Markdown. Susunannya konsisten:
+- Gambar logo di header
+- Judul dan kotak sorotan tujuan
+- Ikhtisar, Tujuan Pembelajaran, Prasyarat
+- Bagian penjelasan konsep dengan diagram
+- Latihan bernomor dengan blok kode dan keluaran yang diharapkan
 - Tabel ringkasan, Poin Penting, Bacaan Lanjutan
-- Tautan navigasi ke bagian selanjutnya
+- Tautan navigasi ke bagian berikutnya
 
 Saat mengedit konten lab:
-- Pertahankan gaya format Markdown dan hierarki seksi yang ada.
-- Blok kode harus menentukan bahasa (`python`, `javascript`, `csharp`, `bash`, `powershell`).
-- Berikan varian bash dan PowerShell untuk perintah shell jika OS berpengaruh.
-- Gunakan gaya penandaan `> **Note:**`, `> **Tip:**`, dan `> **Troubleshooting:**`.
-- Tabel menggunakan format `| Header | Header |` dengan pipa.
+- Pertahankan gaya pemformatan Markdown dan hierarki bagian yang sudah ada.
+- Blok kode harus mencantumkan bahasa (`python`, `javascript`, `csharp`, `bash`, `powershell`).
+- Sediakan varian bash dan PowerShell untuk perintah shell jika sistem operasi berpengaruh.
+- Gunakan gaya `> **Note:**`, `> **Tip:**`dan `> **Troubleshooting:**` untuk kotak sorotan.
+- Tabel menggunakan format `| Header | Header |` pipa.
 
 ## Perintah Build & Test
 
-| Aksi | Perintah |
+| Tindakan | Perintah |
 |--------|---------|
 | **Contoh Python** | `cd python && pip install -r requirements.txt && python <script>.py` |
 | **Contoh JS** | `cd javascript && npm install && node <script>.mjs` |
-| **Contoh C#** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
+| **Contoh# C** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
 | **Zava Python** | `cd zava-creative-writer-local/src/api && pip install -r requirements.txt && uvicorn main:app` |
 | **Zava JS** | `cd zava-creative-writer-local/src/javascript && npm install && node main.mjs` |
 | **Zava JS (web)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
 | **Zava C#** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
 | **Zava C# (web)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
-| **Foundry Local CLI** | `foundry model list`, `foundry model run <model>`, `foundry service status` |
-| **Generate diagram** | `npx mmdc -i <input>.mmd -o <output>.svg` (memerlukan `npm install` root) |
+| **CLI Foundry Local** | `foundry model list`, `foundry run <model>`, `foundry server status` |
+| **Buat diagram** | `npx mmdc -i <input>.mmd -o <output>.svg` (memerlukan root `npm install`) |
 
-## Ketergantungan Eksternal
+## Dependensi Eksternal
 
-- **Foundry Local CLI** harus diinstal di mesin pengembang (`winget install Microsoft.FoundryLocal` atau `brew install foundrylocal`).
-- **Layanan Foundry Local** berjalan secara lokal dan menyediakan API REST kompatibel OpenAI pada port dinamis.
+- **CLI Foundry Local** digunakan untuk latihan CLI (`winget install Microsoft.FoundryLocal` atau `brew tap microsoft/foundrylocal && brew install foundrylocal`).
+- Opsional dari SDK **layanan web Foundry Local** menyediakan REST API yang kompatibel dengan OpenAI pada port dinamis.
 - Tidak diperlukan layanan cloud, kunci API, atau langganan Azure untuk menjalankan contoh apa pun.
 - Bagian 10 (model kustom) juga memerlukan `onnxruntime-genai` dan mengunduh bobot model dari Hugging Face.
 
-## Berkas Yang Tidak Boleh Dikomit
+## File yang Tidak Boleh Di-commit
 
-`.gitignore` harus mengecualikan (dan sebagian besar sudah):
+File `.gitignore` seharusnya dikecualikan oleh (dan memang demikian untuk sebagian besar):
 - `.venv/` — lingkungan virtual Python
-- `node_modules/` — ketergantungan npm
-- `models/` — output model ONNX terkompilasi (berkas binari besar, dihasilkan oleh Bagian 10)
+- `node_modules/` — dependensi npm
+- `models/` — keluaran model ONNX yang dikompilasi (file biner besar yang dihasilkan oleh Bagian 10)
 - `cache_dir/` — cache unduhan model Hugging Face
 - `.olive-cache/` — direktori kerja Microsoft Olive
-- `samples/audio/*.wav` — contoh audio yang dihasilkan (dihasilkan ulang lewat `python samples/audio/generate_samples.py`)
-- Artifak build Python standar (`__pycache__/`, `*.egg-info/`, `dist/`, dll.)
+- `samples/audio/*.wav` — sampel audio yang dihasilkan (dibuat ulang melalui `python samples/audio/generate_samples.py`)
+- Artefak build Python standar (`__pycache__/`, `*.egg-info/`, `dist/`, dll.)
 
 ## Lisensi
 
 MIT — lihat `LICENSE`.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Penafian**:
+Dokumen ini telah diterjemahkan menggunakan layanan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Meskipun kami berupaya untuk mencapai akurasi, harap diketahui bahwa terjemahan otomatis mungkin mengandung kesalahan atau ketidakakuratan. Dokumen asli dalam bahasa aslinya harus dianggap sebagai sumber yang sah. Untuk informasi penting, disarankan menggunakan terjemahan profesional oleh manusia. Kami tidak bertanggung jawab atas kesalahpahaman atau penafsiran yang keliru yang timbul dari penggunaan terjemahan ini.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,60 +1,60 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 4 dalis: RAG programos kūrimas su Foundry Local
+# 4 dalis. RAG programos kūrimas naudojant Foundry Local
 
 ## Apžvalga
 
-Didieji kalbos modeliai yra galingi, tačiau jie žino tik tai, kas buvo jų mokymų duomenyse. **Paieškai praturtintas generavimas (RAG)** išsprendžia šią problemą suteikdamas modeliui aktualų kontekstą užklausos metu – paimtą iš jūsų dokumentų, duomenų bazių ar žinių bazių.
+Didieji kalbos modeliai yra galingi, tačiau jie žino tik tai, kas buvo jų mokymo duomenyse. **Papildytoji generacija pagal paieškos rezultatus (RAG)** išsprendžia šią problemą, pateikdama modeliui aktualų kontekstą užklausos metu – paimtą iš jūsų dokumentų, duomenų bazių ar žinių bazių.
 
-Šioje laboratorijoje jūs sukursite pilną RAG srautą, kuris veiks **visiškai jūsų įrenginyje** naudojant Foundry Local. Be debesų paslaugų, be vektorių duomenų bazių, be embeddingų API – tik vietinė paieška ir vietinis modelis.
+Šioje praktinėje užduotyje sukursite visą RAG konvejerį, kuris veikia **vien jūsų įrenginyje** naudojant Foundry Local. Jokių debesijos paslaugų, vektorinių duomenų bazių ar įterpinių API – tik vietinė paieška ir vietinis modelis.
 
 ## Mokymosi tikslai
 
-Baigę šią laboratoriją galėsite:
+Atlikę šią praktinę užduotį galėsite:
 
-- Paaiškinti, kas yra RAG ir kodėl tai svarbu dirbtinio intelekto programoms
+- Paaiškinti, kas yra RAG ir kodėl jis svarbus DI programoms
 - Sukurti vietinę žinių bazę iš tekstinių dokumentų
-- Įgyvendinti paprastą paieškos funkciją, kad rastumėte aktualų kontekstą
-- Sudaryti sistemos užklausą, kuri pagrindžia modelį gautomis faktinėmis žiniomis
-- Vykdyti pilną Retrieve → Augment → Generate srautą įrenginyje
-- Suprasti kompromisus tarp paprastos raktažodžių paieškos ir vektorinės paieškos
+- Įgyvendinti paprastą paieškos funkciją aktualiam kontekstui rasti
+- Sukurti sistemos raginimą, kuris susieja modelio atsakymą su rastais faktais
+- Paleisti visą paieškos → papildymo → generavimo konvejerį įrenginyje
+- Suprasti paprastos paieškos pagal raktažodžius ir vektorinės paieškos kompromisus
 
 ---
 
-## Reikalavimai
+## Būtinosios sąlygos
 
-- Baigta [3 dalis: Foundry Local SDK naudojimas su OpenAI](part3-sdk-and-apis.md)
-- Įdiegtas Foundry Local CLI ir atsisiųstas `phi-3.5-mini` modelis
+- Atlikite [3 dalį. Foundry Local SDK naudojimas su OpenAI](part3-sdk-and-apis.md)
+- Įdiekite Foundry Local CLI ir `phi-3.5-mini` atsisiųskite modelį
 
 ---
 
-## Koncepcija: Kas yra RAG?
+## Sąvoka: kas yra RAG?
 
-Be RAG, LLM gali atsakyti tik remdamasis mokymų duomenimis – kurie gali būti pasenę, neišsamūs ar neturėti jūsų privačios informacijos:
+Be RAG, LLM gali atsakyti tik remdamasis mokymo duomenimis, kurie gali būti pasenę, neišsamūs arba juose gali trūkti jūsų privačios informacijos:
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-Su RAG jūs pirmiausiai **ieškote** aktualių dokumentų, tada **praturtinate** užklausą tuo kontekstu prieš **generuodami** atsakymą:
+Naudojant RAG, pirmiausia **randami** aktualūs dokumentai, o tada **papildomas** raginimas šiuo kontekstu prieš **generuojant** atsakymą:
 
-![RAG Pipeline](../../../translated_images/lt/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![RAG konvejeris](../../../translated_images/lt/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-Pagrindinė įžvalga: **modeliui nereikia „žinoti“ atsakymo; jam tereikia perskaityti tinkamus dokumentus.**
+Pagrindinė mintis: **modeliui nereikia „žinoti“ atsakymo – jam tereikia perskaityti tinkamus dokumentus.**
 
 ---
 
-## Laboratoriniai pratimai
+## Praktinės užduotys
 
-### Pratimas 1: Suprasti žinių bazę
+### 1 užduotis. Susipažinkite su žinių baze
 
-Atidarykite savo kalbos RAG pavyzdį ir peržiūrėkite žinių bazę:
+Atverkite jūsų programavimo kalbai skirtą RAG pavyzdį ir peržiūrėkite žinių bazę:
 
 <details>
 <summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
 
-Žinių bazė yra paprastas žodynų sąrašas su `title` ir `content` laukais:
+Žinių bazė yra paprastas žodynų sąrašas su laukais `title` ir `content` :
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,18 +73,18 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... daugiau įrašų
+    # ... more entries
 ]
 ```
 
-Kiekvienas įrašas atstovauja „dalių“ žinių – sutelktą informaciją apie vieną temą.
+Kiekvienas įrašas atitinka žinių „dalį“ – konkrečią informaciją viena tema.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript: <code>javascript/foundry-local-rag.mjs</code></b></summary>
 
-Žinių bazė naudoja tą pačią struktūrą kaip objektų masyvas:
+Žinių bazė naudoja tokią pačią struktūrą kaip objektų masyvas:
 
 ```javascript
 const KNOWLEDGE_BASE = [
@@ -100,16 +100,16 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... daugiau įrašų
+  // ... more entries
 ];
 ```
 
 </details>
 
 <details>
-<summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
+<summary><b>💜 C##: <code>csharp/RagPipeline.cs</code></b></summary>
 
-Žinių bazė naudoja vardinius tuple sąrašą:
+Žinių bazėje naudojamas vardinių kortežų sąrašas:
 
 ```csharp
 private static readonly List<(string Title, string Content)> KnowledgeBase =
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **Tikroje programoje** žinių bazė būtų paimta iš diskinių failų, duomenų bazės, paieškos indekso ar API. Šiai laboratorijai naudojame atminties sąrašą, kad supaprastintume.
+> **Tikroje programoje**, žinių bazė būtų sudaryta iš diske esančių failų, duomenų bazės, paieškos indekso arba API. Šioje praktinėje užduotyje naudojame atmintyje laikomą sąrašą, kad viskas būtų paprasčiau.
 
 ---
 
-### Pratimas 2: Suprasti paieškos funkciją
+### 2 užduotis. Susipažinkite su paieškos funkcija
 
-Paieškos žingsnis randa aktualiausias žinių dalis vartotojo klausimui. Šis pavyzdys naudoja **raktažodžių sutapimą** – skaičiuoja, kiek žodžių užklausoje sutampa su žodžiais kiekvienoje dalyje:
+Paieškos etape randamos aktualiausios dalys pagal naudotojo klausimą. Šiame pavyzdyje naudojamas **raktažodžių sutapimas** – skaičiuojama, kiek užklausos žodžių pasitaiko kiekvienoje dalyje:
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -176,7 +176,7 @@ function retrieve(query, topK = 2) {
 </details>
 
 <details>
-<summary><b>💜 C#</b></summary>
+<summary><b>💜 C##</b></summary>
 
 ```csharp
 private static List<(string Title, string Content)> Retrieve(string query, int topK = 2)
@@ -202,18 +202,18 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 </details>
 
 **Kaip tai veikia:**
-1. Užklausą padalina į atskirus žodžius
-2. Kiekvienai žinių daliai suskaičiuoja, kiek užklausos žodžių joje yra
-3. Surikiuoja pagal sutapimo balą (aukščiausias pirmas)
-4. Grąžina top-k aktualiausių dalių
+1. Užklausa suskaidoma į atskirus žodžius
+2. Kiekvienai žinių daliai skaičiuojama, kiek užklausos žodžių joje pasitaiko
+3. Dalys surikiuojamos pagal sutapimų skaičių (pirmiausia pateikiant didžiausią)
+4. Grąžinamos aktualiausios dalys – pirmosios k
 
-> **Kompromisas:** Raktažodžių sutapimas yra paprastas, tačiau ribotas; jis nesupranta sinonimų ar prasmės. Produkcinės RAG sistemos dažniausiai naudoja **embedding vektorius** ir **vektorinę duomenų bazę** semantinei paieškai. Visgi, raktažodžių sutapimas yra puiki pradžia ir nereikalauja papildomų priklausomybių.
+> **Kompromisas:** Raktažodžių sutapimą lengva įgyvendinti, bet jo galimybės ribotos; jis nesupranta sinonimų ar reikšmės. Gamybinėse RAG sistemose paprastai naudojami **įterpinių vektoriai** ir **vektorinė duomenų bazė** semantinei paieškai. Vis dėlto raktažodžių sutapimas yra puiki pradžia ir nereikalauja papildomų priklausomybių.
 
 ---
 
-### Pratimas 3: Suprasti praturtintą užklausą
+### 3 užduotis. Susipažinkite su papildytu raginimu
 
-Gautas kontekstas įterpiamas į **sistemos užklausą** prieš siunčiant modeliui:
+Rastas kontekstas įterpiamas į **sistemos raginimą** prieš siunčiant jį modeliui:
 
 ```python
 system_prompt = (
@@ -224,16 +224,16 @@ system_prompt = (
 )
 ```
 
-Svarbūs dizaino sprendimai:
-- **„TIK pateikta informacija“** – neleidžia modeliui sugalvoti faktų, kurių nėra kontekste
-- **„Jei kontekste informacijos nėra pakankamai, praneškite tai“** – skatina sąžiningus „nežinau“ atsakymus
-- Kontekstas dedamas į sistemos pranešimą, todėl formuoja visus atsakymus
+Svarbūs projektavimo sprendimai:
+- **"TIK pateikta informacija"** – neleidžia modeliui išgalvoti kontekste nepateiktų faktų
+- **"Jei kontekste nepakanka informacijos, tai pasakykite"** – skatina sąžiningai atsakyti „nežinau“
+- Kontekstas įtraukiamas į sistemos pranešimą, todėl daro įtaką visiems atsakymams
 
 ---
 
-### Pratimas 4: Vykdyti RAG srautą
+### 4 užduotis. Paleiskite RAG konvejerį
 
-Vykdykite pilną pavyzdį:
+Paleiskite visą pavyzdį:
 
 **Python:**
 ```bash
@@ -247,18 +247,18 @@ cd javascript
 node foundry-local-rag.mjs
 ```
 
-**C#:**
+**C##:**
 ```bash
 cd csharp
 dotnet run rag
 ```
 
-Turėtumėte pamatyti tris spausdinamus dalykus:
-1. **Užduotą klausimą**
-2. **Atskleistą kontekstą** – žinių bazės pasirinktas dalis
-3. **Atsakymą** – sugeneruotą modelio tik naudojant tą kontekstą
+Turėtumėte matyti tris išvestus elementus:
+1. **Užduodamas** klausimas
+2. **Rastas kontekstas** – iš žinių bazės parinktos dalys
+3. **Atsakymas** – modelio sugeneruotas remiantis tik tuo kontekstu
 
-Pavyzdžiui, išvestis:
+Išvesties pavyzdys:
 ```
 Question: How do I install Foundry Local and what hardware does it support?
 
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-Atkreipkite dėmesį, kad modelio atsakymas yra **pagrįstas** rastu kontekstu – jis mini tik faktus iš žinių bazės dokumentų.
+Atkreipkite dėmesį, kad modelio atsakymas yra **pagrįstas** rastu kontekstu – jame minimi tik žinių bazės dokumentuose pateikti faktai.
 
 ---
 
-### Pratimas 5: Eksperimentuokite ir plėtokite
+### 5 užduotis. Eksperimentuokite ir plėskite
 
-Išbandykite šiuos pakeitimus, kad geriau suprastumėte:
+Išbandykite šiuos pakeitimus, kad geriau suprastumėte veikimą:
 
-1. **Pakeiskite klausimą** – užduokite ką nors, kas YRA žinių bazėje ir ką nors, ko NĖRA:
+1. **Pakeiskite klausimą** – paklauskite apie tai, kas YRA žinių bazėje, ir apie tai, ko JOJE NĖRA:
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← Kontekste
-   question = "How much does Foundry Local cost?"                       # ← Ne kontekste
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Ar modelis teisingai sako „Nežinau“, kai atsakymas nėra kontekste?
+   Ar modelis teisingai atsako „nežinau“, kai atsakymo kontekste nėra?
 
-2. **Pridėkite naują žinių dalį** – pridėkite naują įrašą į `KNOWLEDGE_BASE`:
+2. **Pridėkite naują žinių dalį** – pridėkite naują įrašą prie `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Po to klauskite dėl kainų dar kartą.
+   Tada dar kartą užduokite klausimą apie kainą.
 
-3. **Pakeiskite `top_k`** – ieškokite daugiau arba mažiau dalių:
+3. **Pakeiskite `top_k`** – gaukite daugiau arba mažiau dalių:
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Daugiau konteksto
-   context_chunks = retrieve(question, top_k=1)  # Mažiau konteksto
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
-   Kaip konteksto kiekis veikia atsakymo kokybę?
+   Kaip konteksto apimtis veikia atsakymo kokybę?
 
-4. **Pašalinkite pagrindimo instrukciją** – pakeiskite sistemos užklausą į „Jūs esate naudingas asistentas.“ ir pažiūrėkite, ar modelis pradės kurti išgalvotus faktus.
+4. **Pašalinkite nurodymą pagrįsti atsakymą** – pakeiskite sistemos raginimą į paprastą „Tu esi naudingas asistentas.“ ir pažiūrėkite, ar modelis pradės išgalvoti faktus.
 
 ---
 
-## Giluminis žvilgsnis: RAG optimizavimas įrenginiui
+## Išsamiau: RAG našumo optimizavimas įrenginyje
 
-RAG vykdymas įrenginyje turi apribojimų, kurių debesyje neturite: ribota RAM atmintis, nėra dedikuoto GPU (vykdymas CPU/NPU), ir nedidelis modelio konteksto langas. Toliau pateikti dizaino sprendimai tiesiogiai sprendžia šiuos apribojimus ir remiasi produkcinių vietinių RAG programų, sukurtų su Foundry Local, modeliais.
+Vykdant RAG įrenginyje atsiranda apribojimų, kurių debesijoje nėra: ribota operatyvioji atmintis, nėra specializuoto GPU (CPU/ar NPU vykdymo), taip pat nedidelis modelio konteksto langas. Toliau pateikti projektavimo sprendimai tiesiogiai sprendžia šias problemas ir yra pagrįsti gamybinėse vietinėse RAG programose, sukurtose naudojant Foundry Local, taikomais metodais.
 
-### Dalijimosi strategija: Fiksuoto dydžio „sliding window“
+### Skaldymo strategija: slankusis fiksuoto dydžio langas
 
-Dalijimasis – kaip dokumentai yra padalijami į dalis – yra vienas svarbiausių sprendimų bet kurioje RAG sistemoje. Įrenginio scenarijams rekomenduojama pradėti nuo **fiksuoto dydžio slystančio lango su persidengimu**:
+Skaldymas – dokumentų suskaidymas į dalis – yra vienas didžiausią poveikį RAG sistemai darančių sprendimų. Įrenginiuose rekomenduojama pradėti nuo **slankiojo fiksuoto dydžio lango su persidengimu** :
 
 | Parametras | Rekomenduojama reikšmė | Kodėl |
-|-----------|------------------------|-------|
-| **Dalies dydis** | ~200 žodžių | Laiko kontekstą kompaktišką, palikdamas vietos Phi-3.5 Mini konteksto lange sisteminiam pranešimui, pokalbio istorijai ir sugeneruotam atsakymui |
-| **Persidengimas** | ~25 žodžiai (12.5%) | Užtikrina, kad informacija nepraras ribose – svarbu procedūroms ir žingsnis po žingsnio instrukcijoms |
-| **Tokenizacija** | Skyrimas tarpais | Nereikia priklausomybių, nėra tokenizer bibliotekos. Visa skaičiavimo galia lieka LLM |
+|-----------|------------------|-----|
+| **Dalies dydis** | ~200 žetonų | Rastas kontekstas išlieka kompaktiškas, todėl Phi-3.5 Mini konteksto lange lieka vietos sistemos raginimui, pokalbio istorijai ir generuojamai išvesčiai |
+| **Persidengimas** | ~25 žetonai (12.5%) | Išvengiama informacijos praradimo ties dalių ribomis – tai svarbu procedūroms ir nuoseklioms instrukcijoms |
+| **Žetonizavimas** | Skaldymas pagal tarpus | Nereikia jokių priklausomybių ar žetonizavimo bibliotekos. Visi skaičiavimo ištekliai lieka LLM |
 
-Persidengimas veikia kaip slystantis langas: kiekviena nauja dalis prasideda 25 žodžiais prieš ankstesnės pabaigą, todėl sakiniai, kertantys ribas, atsiranda abiejose dalyse.
+Persidengimas veikia kaip slankusis langas: kiekviena nauja dalis prasideda 25 žetonais anksčiau, nei baigėsi ankstesnė, todėl sakiniai, kertantys dalių ribas, patenka į abi dalis.
 
 > **Kodėl ne kitos strategijos?**
-> - **Pagal sakinius dalijimas** sukuria nenuspėjamus dalelių dydžius; kai kurios saugumo procedūros yra ilgi sakiniai, kurių nepavyktų gerai padalinti
-> - **Pagal skyrių dalijimas** (pagal `##` antraštes) duoda labai nevienodus dydžius – kai kurios dalys per mažos, kitos per didelės modeliui
-> - **Semantinis dalijimas** (pagal embeddingu temų aptikimą) duoda geriausią paieškos kokybę, tačiau reikalauja papildomo modelio kartu su Phi-3.5 Mini atmintyje – rizikinga su 8-16 GB bendros atminties įrenginiuose
+> - **Skaldymas pagal sakinius** sukuria nenuspėjamo dydžio dalis; kai kurios saugos procedūros yra vienas ilgas sakinys, kurio nepavyktų tinkamai suskaidyti
+> - **Skaldymas pagal skyrius** (pagal `##` antraštes) sukuria labai skirtingo dydžio dalis – kai kurios per mažos, kitos per didelės modelio konteksto langui
+> - **Semantinis skaldymas** (temų aptikimas pagal įterpinius) užtikrina geriausią paieškos kokybę, bet reikia laikyti atmintyje antrą modelį kartu su Phi-3.5 Mini – tai rizikinga įrenginiuose, kuriuose bendrai naudojama 8–16 GB atminties
 
 ### Paieškos patobulinimas: TF-IDF vektoriai
 
-Rakto žodžių sutapimo būdas veikia, tačiau jei norite geresnės paieškos neįtraukdami embeddingų modelio, **TF-IDF (Term Frequency-Inverse Document Frequency)** yra puikus vidurys:
+Šioje praktinėje užduotyje naudojamas paieškos pagal raktažodžių sutapimą metodas veikia, tačiau jei norite tikslesnės paieškos nepridėdami įterpinių modelio, **TF-IDF (Term Frequency-Inverse Document Frequency)** yra puikus tarpinis variantas:
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,112 +343,112 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-TF-IDF kiekvieną dalį paverčia skaitmeniniu vektoriumi, pagrįstu kiekvieno žodžio svarba toje dalyje *lyginti su visomis dalimis*. Užklausos metu klausimas taip pat paverčiamas vektoriumi ir lyginamas kosinuso panašumu. Tai galite įgyvendinti su SQLite ir gryna JavaScript/Python – be vektorinės duomenų bazės ar embeddingų API.
+TF-IDF kiekvieną dalį paverčia skaitiniu vektoriumi, atspindinčiu kiekvieno žodžio svarbą toje dalyje *palyginti su visomis dalimis*. Užklausos pateikimo metu klausimas vektorizuojamas tokiu pačiu būdu ir palyginamas naudojant kosinusinį panašumą. Tai galima įgyvendinti naudojant SQLite ir grynąjį JavaScript/arba Python – nereikia vektorinės duomenų bazės ar įterpinių API.
 
-> **Veikimas:** TF-IDF kosinuso panašumas per fiksuoto dydžio dalis paprastai pasiekia **~1 ms paiešką**, palyginti su ~100–500 ms, kai embeddingų modelis koduoja kiekvieną užklausą. Visi 20+ dokumentų gali būti suskaidyti ir indeksuoti per mažiau nei sekundę.
+> **Našumas:** Kosinusinis TF-IDF panašumas fiksuoto dydžio dalims paprastai užtikrina **~1 ms paiešką**, palyginti su ~100–500 ms, kai įterpinių modelis užkoduoja kiekvieną užklausą. Daugiau nei 20 dokumentų galima suskaidyti ir indeksuoti greičiau nei per sekundę.
 
-### Ribotas/Kompanctinis režimas įrenginiams su apribojimais
+### Ribotų išteklių/kompaktiškasis režimas įrenginiams su apribojimais
 
-Vykdant labai ribotos techninės įrangos įrenginiuose (senesni nešiojamieji, planšetiniai kompiuteriai, lauko įrenginiai) naudinga sumažinti tris parametrus:
+Kai dirbama itin ribotų išteklių įrenginiuose (senesniuose nešiojamuosiuose kompiuteriuose, planšetėse ar lauko įrenginiuose), išteklių naudojimą galima sumažinti pakoregavus tris parametrus:
 
-| Nustatymas | Standartinis režimas | Ribotas/Kompanctinis režimas |
-|------------|---------------------|------------------------------|
-| **Sistemos užklausa** | ~300 žodžių | ~80 žodžių |
-| **Maksimalūs išvesties žodžiai** | 1024 | 512 |
-| **Parinktų dalių kiekis (top-k)** | 5 | 3 |
+| Parametras | Standartinis režimas | Ribotų išteklių/kompaktiškasis režimas |
+|---------|--------------|-------------------|
+| **Sistemos raginimas** | ~300 žetonų | ~80 žetonų |
+| **Didžiausias išvesties žetonų skaičius** | 1024 | 512 |
+| **Rastos dalys (didžiausias k)** | 5 | 3 |
 
-Mažesnis gautų dalių skaičius reiškia mažiau konteksto modeliui apdoroti, kas mažina vėlavimą ir atminties apkrovą. Trumpesnė sistemos užklausa palieka daugiau konteksto vietos atsakymui. Šis kompromisas naudingas įrenginiuose, kur kiekvienas žodis konteksto lange yra svarbus.
+Mažiau rastų dalių reiškia mažiau konteksto, kurį modelis turi apdoroti, todėl sumažėja delsa ir atminties apkrova. Trumpesnis sistemos raginimas atlaisvina daugiau konteksto lango vietos pačiam atsakymui. Šis kompromisas naudingas įrenginiuose, kuriuose svarbus kiekvienas konteksto lango žetonas.
 
-### Vienas modelis atmintyje
+### Atmintyje – vienas modelis
 
-Vienas svarbiausių principų vietiniame RAG: **palaikyti iškrautą tik vieną modelį**. Jei naudojate embeddingų modelį paieškai *ir* kalbos modelį generavimui, dalijatės ribotais NPU/RAM resursais tarp dviejų modelių. Lengva paieška (raktažodžių sutapimas, TF-IDF) to visiškai išvengia:
+Vienas svarbiausių RAG vykdymo įrenginyje principų: **laikykite įkeltą tik vieną modelį**. Jei paieškai naudojate įterpinių modelį *o* generavimui – kalbos modelį, riboti NPU/ir RAM ištekliai paskirstomi dviem modeliams. Lengvi paieškos metodai (– raktažodžių sutapimas, TF-IDF –) visiškai išvengia šios problemos:
 
-- Be embeddingų modelio, konkuruojančio su LLM dėl atminties
-- Greitesnis šaltas startas – įkeliama tik vienas modelis
-- Numatyta atminties naudojimo apimtis – LLM gauna visas turimas resursus
-- Veikia mašinose su ne mažiau kaip 8 GB RAM
+- Įterpinių modelis nekonkuruoja su LLM dėl atminties
+- Greitesnis šaltasis paleidimas – įkeliamas tik vienas modelis
+- Nuspėjamas atminties naudojimas – LLM gauna visus pasiekiamus išteklius
+- Veikia kompiuteriuose, kuriuose yra vos 8 GB RAM
 
-### SQLite kaip vietinė vektorinė saugykla
+### SQLite kaip vietinė vektorių saugykla
 
-Mažoms ir vidutinėms dokumentų kolekcijoms (šimtai iki kelių tūkstančių dalių), **SQLite yra pakankamai greita** brutaliai kosinuso panašumo paieškai ir nereikalauja papildomos infrastruktūros:
+Mažoms ir vidutinėms dokumentų kolekcijoms (nuo kelių šimtų iki kelių tūkstančių dalių), **SQLite sparta pakankama** visų vektorių kosinusinio panašumo paieškai tiesiogiai ir nereikia jokios papildomos infrastruktūros:
 
-- Vienas `.db` failas diske – be serverio proceso, be konfigūracijos
-- Įdiegtas kiekvienoje pagrindinėje programavimo kalboje (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
-- Laiko dokumentų dalis kartu su jų TF-IDF vektoriais vienoje lentelėje
-- Nereikia Pinecone, Qdrant, Chroma ar FAISS šioje apimtyje
+- Vienas `.db` diske esantis failas – nereikia serverio proceso ar konfigūracijos
+- Yra su visomis pagrindinėmis kalbų vykdymo aplinkomis (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
+- Dokumentų dalys ir jų TF-IDF vektoriai saugomi vienoje lentelėje
+- Tokiu mastu nereikia Pinecone, Qdrant, Chroma ar FAISS
 
-### Veikimo santrauka
+### Našumo santrauka
 
-Šie dizaino sprendimai kartu leidžia pasiūlyti reaguojančią RAG patirtį vartotojo įrenginiuose:
+Šie projektavimo sprendimai užtikrina spartų RAG veikimą įprastuose vartotojų įrenginiuose:
 
-| Rodiklis | Vietinis našumas |
-|----------|------------------|
-| **Paieškos latencija** | ~1 ms (TF-IDF) iki ~5 ms (raktažodžių sutapimas) |
-| **Duomenų įkėlimas** | 20 dokumentų su skaidymu ir indeksavimu per <1 sekundę |
-| **Modelių skaičius atmintyje** | 1 (tik LLM – be embeddingų modelio) |
-| **Saugyklos reikalavimai** | < 1 MB dalių ir vektorių SQLite duomenų bazėje |
-| **Šaltas startas** | Vieno modelio įkėlimas, be embeddingų runtime paleidimo |
-| **Techninis minimumas** | 8 GB RAM, tik CPU (GPU neprivalomas) |
+| Metrika | Našumas įrenginyje |
+|--------|----------------------|
+| **Paieškos delsa** | ~1 ms (TF-IDF) iki ~5 ms (raktažodžių sutapimui) |
+| **Indeksavimo sparta** | 20 dokumentų suskaidoma ir indeksuojama per < 1 sekundę |
+| **Atmintyje esantys modeliai** | 1 (Tik LLM – be įterpinių modelio) |
+| **Saugyklos sąnaudos** | < 1 MB dalims ir vektoriams SQLite duomenų bazėje |
+| **Šaltasis paleidimas** | Įkeliamas vienas modelis, nereikia paleisti įterpinių vykdymo aplinkos |
+| **Minimalūs aparatinės įrangos reikalavimai** | 8 GB RAM, tik CPU (GPU nereikia) |
 
-> **Kada atnaujinti:** Jei vartojate šimtus ilgų dokumentų, mišrų turinį (lenteles, kodą, tekstą) arba norite semantiškai suprasti užklausas, apsvarstykite embeddingų modelio pridėjimą ir perėjimą prie vektorinės panašumo paieškos. Daugumai vietinių programų su sutelktomis dokumentų rinkiniais TF-IDF + SQLite yra puikus sprendimas su minimaliais resursais.
+> **Kada verta atnaujinti:** Jei naudojate šimtus ilgų dokumentų, mišraus turinio tipus (lenteles, kodą, prozą), arba reikia semantiškai suprasti užklausas, apsvarstykite galimybę pridėti įterpinių modelį ir pereiti prie vektorių panašumo paieškos. Daugumai RAG naudojimo įrenginyje atvejų su konkrečios temos dokumentų rinkiniais TF-IDF ir SQLite užtikrina puikius rezultatus, naudodami minimalius išteklius.
 
 ---
 
 ## Pagrindinės sąvokos
 
 | Sąvoka | Aprašymas |
-|--------|-----------|
-| **Paieška** | Aktualiausių dokumentų radimas žinių bazėje pagal vartotojo užklausą |
-| **Praturtinimas** | Rastų dokumentų įterpimas į užklausą kaip kontekstą |
-| **Generavimas** | LLM sukuria atsakymą, pagrįstą pateiktu kontekstu |
-| **Dalijimas** | Ilgų dokumentų skaidymas į mažesnes, sutelktas dalis |
-| **Pagrindimas** | Modelio apribojimas naudoti tik pateiktą kontekstą (mažina išgalvojimus) |
-| **Top-k** | Kiekis aktualiausių dalių, kurias reikia rasti |
+|---------|-------------|
+| **Paieška** | Aktualių dokumentų radimas žinių bazėje pagal naudotojo užklausą |
+| **Papildymas** | Rastų dokumentų įterpimas į raginimą kaip konteksto |
+| **Generavimas** | LLM sugeneruoja atsakymą, pagrįstą pateiktu kontekstu |
+| **Skaldymas į dalis** | Didelių dokumentų skaidymas į mažesnes, konkrečias dalis |
+| **Pagrindimas kontekstu** | Modelio apribojimas naudoti tik pateiktą kontekstą (sumažina haliucinacijų tikimybę) |
+| **Didžiausias k** | Didžiausias aktualiausių dalių, kurias reikia rasti, skaičius |
 
 ---
 
-## RAG produkcijoje vs. ši laboratorija
+## RAG gamyboje ir šioje praktinėje užduotyje
 
-| Aspektas | Ši laboratorija | Optimizuota vietiniam įrenginiui | Debesų produkcija |
-|----------|-----------------|---------------------------------|-------------------|
-| **Žinių bazė** | Atminties sąrašas | Failai diske, SQLite | Duomenų bazė, paieškos indeksas |
-| **Paieška** | Raktažodžių sutapimas | TF-IDF + kosinuso panašumas | Vektorinių embeddingų paieška |
-| **Embeddingai** | Nereikia | Nereikia – TF-IDF vektoriai | Embeddingų modelis (vietinis arba debesyje) |
-| **Vektorinė saugykla** | Nereikia | SQLite (vienas `.db` failas) | FAISS, Chroma, Azure AI Search ir kt. |
-| **Dalijimas** | Rankinis | Fiksuoto dydžio slystantis langas (~200 žodžių, 25 žodžių persidengimas) | Semantinis arba rekursyvus dalijimas |
-| **Modeliai atmintyje** | 1 (LLM) | 1 (LLM) | 2+ (embedding + LLM) |
-| **Atsakymo vėlavimas** | ~5ms | ~1ms | ~100-500ms |
+| Aspektas | Ši praktinė užduotis | Optimizuota darbui įrenginyje | Gamybinė debesija |
+|--------|----------|--------------------|-----------------|
+| **Žinių bazė** | Atmintyje laikomas sąrašas | Failai diske, SQLite | Duomenų bazė, paieškos indeksas |
+| **Paieška** | Raktažodžių sutapimas | TF-IDF ir kosinusinis panašumas | Vektoriniai įterpiniai ir panašumo paieška |
+| **Įterpiniai** | Nereikalingi | Nereikalingi – TF-IDF vektoriai | Įterpinių modelis (vietinis arba debesijoje) |
+| **Vektorinė saugykla** | Nereikalinga | SQLite (vienas `.db` failas) | FAISS, Chroma, Azure AI Search ir kt. |
+| **Skaldymas į dalis** | Rankinis | Slankusis fiksuoto dydžio langas (~200 žetonų, 25 žetonų persidengimas) | Semantinis arba rekursinis skaldymas |
+| **Atmintyje esantys modeliai** | 1 (LLM) | 1 (LLM) | 2+ (įterpinių modelis ir LLM) |
+| **Gavimo delsa** | ~5 ms | ~1 ms | ~100–500 ms |
 | **Mastelis** | 5 dokumentai | Šimtai dokumentų | Milijonai dokumentų |
 
-Šablonai, kuriuos čia išmokstate (gauti, papildyti, generuoti), yra tokie pat bet kokiame mastelyje. Atsakymo metodas tobulėja, bet bendra architektūra išlieka identiška. Vidurinė stulpelio dalis rodo, ką galima pasiekti įrenginyje naudojant lengvas technikas, dažnai tai yra optimalus sprendimas vietinėms programoms, kai keičiate debesų mastą į privatumą, neprisijungimo galimybes ir nulinį vėlavimą prie išorinių paslaugų.
+Čia išmokti šablonai (gauti, papildyti, generuoti) yra vienodi bet kokio mastelio sistemose. Gavimo metodas tobulėja, tačiau bendra architektūra išlieka tokia pati. Viduriniame stulpelyje parodyta, ką galima pasiekti įrenginyje taikant lengvus metodus – dažnai tai yra optimalus variantas vietinėms programoms, kai debesijos mastas iškeičiamas į privatumą, veikimą neprisijungus ir nulinę delsą jungiantis prie išorinių paslaugų.
 
 ---
 
-## Pagrindinės išvados
+## Svarbiausios įžvalgos
 
-| Sąvoka | Ką Išmokote |
+| Sąvoka | Ko išmokote |
 |---------|------------------|
-| RAG šablonas | Gauti + Papildyti + Generuoti: suteikite modeliui tinkamą kontekstą ir jis gali atsakyti į klausimus apie jūsų duomenis |
-| Įrenginyje | Viskas veikia vietoje, be debesijos API ar vektorinės duomenų bazės prenumeratų |
-| Pagrindimo instrukcijos | Sistemos raginimo apribojimai yra kritiški, kad būtų išvengta haliucinacijų |
-| Raktinių žodžių sutapimai | Paprastas, bet efektyvus atspirties taškas gauti informaciją |
-| TF-IDF + SQLite | Lengvas tobulinimo kelias, leidžiantis pasiekti atsakymo laiką mažesnį nei 1ms be įdėtojo modelio |
-| Vienas modelis atmintyje | Venkite įkėlimo įdėtojo modelio kartu su LLM ribotoje aparatinėje įrangoje |
-| Dalykų dydis | Maždaug 200 žodžių su persidengimu subalansuoja atsakymo tikslumą ir konteksto lango efektyvumą |
-| Krašto / kompaktiškas režimas | Naudokite mažiau dalių ir trumpesnius raginimus labai ribotiems įrenginiams |
-| Universalus šablonas | Ta pati RAG architektūra veikia su bet kokiu duomenų šaltiniu: dokumentais, duomenų bazėmis, API ar vikiais |
+| RAG šablonas | Gauti + papildyti + generuoti: pateikite modeliui tinkamą kontekstą, ir jis galės atsakyti į klausimus apie jūsų duomenis |
+| Įrenginyje | Viskas veikia vietoje – nereikia debesijos API ar mokamų vektorių duomenų bazių prenumeratų |
+| Pagrindimo instrukcijos | Sistemos raginimo apribojimai yra būtini, kad būtų išvengta haliucinacijų |
+| Raktažodžių sutapimas | Paprastas, bet veiksmingas pradinis informacijos gavimo būdas |
+| TF-IDF + SQLite | Paprastas atnaujinimo būdas, užtikrinantis trumpesnę nei 1 ms gavimo delsą ir nereikalaujantis įterpinių modelio |
+| Vienas modelis atmintyje | Ribotų išteklių įrenginiuose venkite kartu su LLM įkelti įterpinių modelį |
+| Dalies dydis | Maždaug 200 žetonų su persidengimu užtikrina pusiausvyrą tarp gavimo tikslumo ir konteksto lango efektyvumo |
+| Kraštinis/kompaktiškas režimas | Labai ribotų galimybių įrenginiuose naudokite mažiau dalių ir trumpesnius raginimus |
+| Universalus šablonas | Ta pati RAG architektūra tinka bet kokiam duomenų šaltiniui: dokumentams, duomenų bazėms, API ar vikims |
 
-> **Norite pamatyti visišką RAG programą įrenginyje?** Peržiūrėkite [Gas Field Local RAG](https://github.com/leestott/local-rag), gamybinės kokybės neprisijungus veikiantį RAG agentą, sukurtą naudojant Foundry Local ir Phi-3.5 Mini, kuris demonstruoja šiuos optimizavimo šablonus su realių dokumentų rinkiniu.
+> **Norite pamatyti visavertę įrenginyje veikiančią RAG programą?** Peržiūrėkite [Gas Field Local RAG](https://github.com/leestott/local-rag), gamybinio lygio neprisijungus veikiantį RAG agentą, sukurtą naudojant Foundry Local ir Phi-3.5 Mini. Jis demonstruoja šiuos optimizavimo šablonus su realaus pasaulio dokumentų rinkiniu.
 
 ---
 
-## Tolimesni žingsniai
+## Tolesni žingsniai
 
-Tęskite į [5 dalį: AI agentų kūrimas](part5-single-agents.md), kad sužinotumėte, kaip kurti intelektualius agentus su personažais, instrukcijomis ir daugkartiniais pokalbiais, naudojant Microsoft Agent Framework.
+Tęskite [5 dalis. DI agentų kūrimas](part5-single-agents.md) ir sužinokite, kaip kurti išmaniuosius agentus su personomis, instrukcijomis ir kelių ėjimų pokalbiais naudojant Microsoft Agent Framework.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Atsakomybės atsisakymas**:  
-Šis dokumentas buvo išverstas naudojant dirbtinio intelekto vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors stengiamės užtikrinti tikslumą, atkreipkite dėmesį, kad automatizuoti vertimai gali turėti klaidų ar netikslumų. Pirminis dokumentas gimtąja kalba laikomas autoritetingu šaltiniu. Svarbiai informacijai rekomenduojama naudoti profesionalų žmogaus atliktą vertimą. Mes neatsakome už bet kokius nesusipratimus ar neteisingus aiškinimus, kylančius dėl šio vertimo naudojimo.
+**Atsakomybės apribojimas**:
+Šis dokumentas buvo išverstas naudojant dirbtinio intelekto vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors siekiame tikslumo, prašome atkreipti dėmesį, kad automatiniai vertimai gali turėti klaidų ar netikslumų. Originalus dokumentas jo gimtąja kalba laikomas autoritetingu šaltiniu. Svarbiai informacijai rekomenduojama naudoti profesionalų žmogiškąjį vertimą. Mes neatsakome už jokius nesusipratimus ar neteisingą interpretaciją, kilusią naudojantis šiuo vertimu.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

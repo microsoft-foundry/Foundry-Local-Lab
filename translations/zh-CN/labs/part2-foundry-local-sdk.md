@@ -1,52 +1,49 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 第二部分：Foundry Local SDK 深入解析
+# 第 2 部分：深入了解 Foundry Local SDK
 
-> **目标：** 精通 Foundry Local SDK，以编程方式管理模型、服务和缓存——并理解为什么 SDK 比 CLI 更适合构建应用程序。
+> **目标:** 使用 Foundry Local SDK 发现和管理本地模型，并了解何时使用本地 Web 服务。
 
 ## 概述
 
-在第一部分中，您使用了 **Foundry Local CLI** 来下载和交互式运行模型。CLI 非常适合探索，但在构建真实应用程序时，您需要 <strong>编程控制</strong>。Foundry Local SDK 能满足这一需求——它管理 <strong>控制平面</strong>（启动服务、发现模型、下载、加载），让您的应用代码专注于 <strong>数据平面</strong>（发送提示、接收完成结果）。
+在第 1 部分中，你使用 Foundry Local 命令行界面 (CLI) 探索模型。现在，你可以在应用程序中使用软件开发工具包 (SDK)完成相同的工作。可以把 SDK 看作应用程序中负责准备模型的部分；随后，你的聊天代码就可以使用该模型回答问题。
 
-本实验将教授您 Python、JavaScript 和 C# 中的完整 SDK API。完成后，您将理解所有可用方法及其适用场景。
+你将使用 Python、JavaScript 或 C 探索模型生命周期#。选择一种语言，按照自己的节奏完成练习。 [当前 SDK 参考文档](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) 是完整 API 的权威参考。
 
 ## 学习目标
 
-完成本实验后，您将能够：
+完成本实验后，你将能够：
 
-- 说明为何应用开发中推荐使用 SDK 而非 CLI
-- 安装适用于 Python、JavaScript 或 C# 的 Foundry Local SDK
-- 使用 `FoundryLocalManager` 启动服务、管理模型、查询目录
-- 编程方式列出、下载、加载和卸载模型
-- 使用 `FoundryModelInfo` 检查模型元数据
-- 理解目录、缓存和加载模型的区别
-- 使用构造函数引导（Python）和 `create()` + 目录模式（JavaScript）
-- 理解 C# SDK 的重设计及其面向对象 API
+- 说明 CLI 和 SDK 的区别。
+- 初始化管理器并在其目录中查找模型。
+- 说明下载、加载和卸载模型之间的区别。
+- 解释别名、硬件变体和执行提供程序。
+- 选择使用原生推理还是可选的本地 Web 服务。
 
 ---
 
-## 前提条件
+## 先决条件
 
-| 要求 | 详情 |
-|-------------|---------|
-| **Foundry Local CLI** | 已安装并配置在您的 `PATH` 中 ([第1部分](part1-getting-started.md)) |
-| <strong>语言运行时</strong> | **Python 3.9+** 和/或 **Node.js 18+** 和/或 **.NET 9.0+** |
+完成 [第 1 部分](part1-getting-started.md)。对于研讨会示例，请使用 Python 3.11–3.14、Node.js 22 或更高版本，或者 .NET 10 SDK。Python 版本范围也考虑了后续练习中使用的 Agent Framework 依赖项。
+
+CLI 适合用于探索目录，但当前 SDK 不要求应用程序最终用户的设备上安装 CLI。初次下载软件包、模型以及可能需要的执行提供程序时，你需要联网。
+
+> **注意:** 研讨会中的 C# 项目面向 .NET 10，这是一个长期支持版本。.NET 9 已于 2026 年 11 月 10 日结束支持；请参阅 [.NET 生命周期](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
 
 ---
 
-## 概念：SDK vs CLI - 为什么使用 SDK？
+## 概念：SDK 与 CLI
 
-| 方面 | CLI (`foundry` 命令) | SDK (`foundry-local-sdk`) |
-|--------|------------------------|--------------------------|
-| <strong>适用场景</strong> | 探索、手动测试 | 应用集成 |
-| <strong>服务管理</strong> | 手动：`foundry service start` | 自动：`manager.start_service()`（Python）/ `manager.startWebService()`（JS/C#） |
-| <strong>端口发现</strong> | 从 CLI 输出中读取 | `manager.endpoint`（Python）/ `manager.urls[0]`（JS/C#） |
-| <strong>模型下载</strong> | `foundry model download alias` | `manager.download_model(alias)`（Python）/ `model.download()`（JS/C#） |
-| <strong>错误处理</strong> | 退出码、标准错误输出 | 异常、类型化错误 |
-| <strong>自动化</strong> | Shell 脚本 | 原生语言集成 |
-| <strong>部署</strong> | 需要在终端用户机器上安装 CLI | C# SDK 可自包含（无需 CLI） |
+这两种工具都可以管理本地模型，但用途各不相同。交互式使用时选择 CLI；如果程序需要自行管理模型，则使用 SDK。
 
-> **关键见解：** SDK 使用少量代码即可处理整个生命周期：启动服务、检查缓存、下载缺失模型、加载模型、发现端点。您的应用无需解析 CLI 输出或管理子进程。
+| 任务 | CLI | SDK |
+|------|-----|-----|
+| 发现模型 | `foundry model list` | 浏览管理器的目录 |
+| 下载模型 | `foundry model download <alias>` | 通过模型对象下载 |
+| 检查服务器 | `foundry server status` | 启动可选的 Web 服务并读取其 URL |
+| 运行推理 | CLI 命令 | 原生进程内推理或兼容 OpenAI 的本地端点 |
+
+“ <strong>控制平面</strong> ”负责准备模型：发现、下载、加载和卸载模型。“ <strong>数据平面</strong> ”负责处理推理：发送提示并接收生成的回复。原生推理不需要 HTTP 服务器；外部推理 SDK 则使用可选的本地 Web 服务。
 
 ---
 
@@ -54,19 +51,30 @@
 
 ### 练习 1：安装 SDK
 
+使用研讨会项目的依赖项文件，不要混用不同 SDK 版本的代码。请检查检出目录中的文件，确认实际安装的版本。
+
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+在仓库根目录下创建并激活虚拟环境：
+
+```powershell
+cd python
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+在 macOS 或 Linux 上，使用：
+
 ```bash
-pip install foundry-local-sdk
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-验证安装：
-
-```python
-from foundry_local import FoundryLocalManager
-print("SDK installed successfully")
-```
+当前软件包是 `foundry-local-sdk`，导入时使用 `foundry_local_sdk`。较旧的 `foundry_local` 导入方式和构造函数引导属于旧版 SDK；请参阅 [迁移指南](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -74,1153 +82,270 @@ print("SDK installed successfully")
 <summary><h3>📘 JavaScript</h3></summary>
 
 ```bash
-npm install foundry-local-sdk
+cd javascript
+npm install
 ```
 
-验证安装：
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-console.log("SDK installed successfully");
-```
+研讨会的 `package.json` 锁定了 `foundry-local-sdk` 2.5.0。v2 JavaScript 源码位于 [`sdk_v2/js`](https://github.com/microsoft/Foundry-Local/tree/v2.5.0/sdk_v2/js)；较旧的 `sdk/js` 目录介绍的是旧版实现。不要混用不同主版本的软件包示例。
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-有两个 NuGet 包：
-
-| 包 | 平台 | 说明 |
-|---------|----------|-------------|
-| `Microsoft.AI.Foundry.Local` | 跨平台 | 支持 Windows、Linux、macOS |
-| `Microsoft.AI.Foundry.Local.WinML` | 仅限 Windows | 增加 WinML 硬件加速；下载并安装插件执行提供程序（如 Qualcomm NPU 的 QNN） |
-
-**Windows 设置：**
-
 ```bash
-dotnet new console -n foundry-sdk-demo
-cd foundry-sdk-demo
-```
-
-编辑 `.csproj` 文件：
-
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <!-- Windows: windows-specific TFM so WinML (QNN EP plugin) can load -->
-    <TargetFramework Condition="$([MSBuild]::IsOSPlatform('Windows'))">net9.0-windows10.0.26100</TargetFramework>
-    <!-- Non-Windows: plain TFM (WinML is not available) -->
-    <TargetFramework Condition="!$([MSBuild]::IsOSPlatform('Windows'))">net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-  <!-- WinML requires these properties on Windows -->
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
-    <WindowsPackageType>None</WindowsPackageType>
-    <EnableCoreMrtTooling>false</EnableCoreMrtTooling>
-  </PropertyGroup>
-
-  <!-- Windows: WinML is a superset (base SDK + QNN EP plugin) -->
-  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local.WinML" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <!-- Non-Windows: base SDK only -->
-  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.10" />
-  </ItemGroup>
-</Project>
-```
-
-> **注意：** 在 Windows 上，WinML 包是基础 SDK 加上 QNN 执行提供程序的超集。在 Linux/macOS 上使用基础 SDK。条件 TFM 和包引用保持项目完全跨平台。
-
-在项目根目录创建 `nuget.config`：
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<configuration>
-  <packageSources>
-    <clear />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-    <add key="ORT" value="https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/ORT/nuget/v3/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="nuget.org">
-      <package pattern="*" />
-    </packageSource>
-    <packageSource key="ORT">
-      <package pattern="*Foundry*" />
-    </packageSource>
-  </packageSourceMapping>
-</configuration>
-```
-
-还原包：
-
-```bash
+cd csharp
 dotnet restore
+dotnet build
 ```
+
+对于新项目， [当前 SDK 参考文档](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) 使用 `Microsoft.AI.Foundry.Local`。其特定于平台的项目设置、运行时标识符和可选的 Linux GPU 依赖项都很重要：请遵循该参考文档和 [官方 Web 服务器项目](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server)，不要照搬旧版 WinML 软件包版本范围。 [NuGet 软件包页面](https://www.nuget.org/packages/Microsoft.AI.Foundry.Local) 列出了已发布的版本。
+
+> **注意:** 官方示例的项目配置本身可能面向 .NET 9。将其用作新项目之前，请检查其目标框架，并调整为受支持的框架；还要在你的平台上验证结果。
 
 </details>
 
----
+### 练习 2：探索目录
 
-### 练习 2：启动服务并列出目录
+“ <strong>目录</strong> ”列出了 SDK 可用的模型；这并不意味着所有模型都已下载。请从 [当前 SDK 参考文档](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current#quickstart)中你所选语言的简短快速入门开始。它会创建一个管理器并列出模型，但不会加载模型。
 
-任何应用的第一步是启动 Foundry Local 服务并发现可用模型。
+| 语言 | 初始化和目录 |
+|----------|------------------------------|
+| Python | `FoundryLocalManager.initialize(Configuration(app_name="app-name"))`，然后 `FoundryLocalManager.instance.catalog.list_models()` |
+| JavaScript | `const manager = FoundryLocalManager.create({ appName: "app-name" })`，然后 `await manager.catalog.getModels()` |
+| C# | `CreateAsync(config, logger)`，然后 `FoundryLocalManager.Instance.GetCatalogAsync()` 和 `ListModelsAsync()` |
+
+Python 单例访问属于当前 Python API。在 JavaScript 2.5.0 中，请使用由 `create()` 返回的管理器，并在完成后释放它。
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+将此示例保存为 `inspect_catalog.py` ，放在 `python`中，然后从该目录运行 `python inspect_catalog.py` ：
+
 ```python
-from foundry_local import FoundryLocalManager
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
-# 创建一个管理器并启动服务
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 列出目录中所有可用的模型
-catalog = manager.list_catalog_models()
-print(f"Models available in catalog: {len(catalog)}")
-
-for model in catalog:
-    print(f"  - {model.alias} ({model.id})")
-    print(f"    Task: {model.task}, Size: {model.file_size_mb} MB")
-    print(f"    Device: {model.device_type}, Provider: {model.publisher}")
+FoundryLocalManager.initialize(Configuration(app_name="CatalogExercise"))
+manager = FoundryLocalManager.instance
+try:
+    models = manager.catalog.list_models()
+    print(f"Available aliases: {len(models)}")
+    for model in models[:10]:
+        print(model.alias)
+finally:
+    manager.close()
 ```
 
-#### Python SDK - 服务管理方法
-
-| 方法 | 签名 | 说明 |
-|--------|-----------|-------------|
-| `is_service_running()` | `() -> bool` | 检查服务是否正在运行 |
-| `start_service()` | `() -> None` | 启动 Foundry Local 服务 |
-| `service_uri` | `@property -> str` | 服务基础 URI |
-| `endpoint` | `@property -> str` | API 端点（服务 URI + `/v1`） |
-| `api_key` | `@property -> str` | API 密钥（来自环境变量或默认占位符） |
-
-#### Python SDK - 目录管理方法
-
-| 方法 | 签名 | 说明 |
-|--------|-----------|-------------|
-| `list_catalog_models()` | `() -> list[FoundryModelInfo]` | 列出目录中所有模型 |
-| `refresh_catalog()` | `() -> None` | 从服务刷新目录 |
-| `get_model_info()` | `(alias_or_model_id: str, raise_on_not_found=False) -> FoundryModelInfo \| None` | 获取特定模型信息 |
+**预期结果:** 输出数量和最多十个别名。此列表操作不会下载任何模型。即使列出模型失败，管理器也会关闭。
 
 </details>
 
 <details>
 <summary><h3>📘 JavaScript</h3></summary>
 
+安装研讨会依赖项后，尝试运行这个完整的 JavaScript 2.5.0 示例。将其保存为 `inspect-catalog.mjs` ，放在 `javascript`中，然后运行 `node inspect-catalog.mjs`:
+
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 
-// 创建一个管理器并启动服务
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const manager = FoundryLocalManager.create({ appName: "CatalogExercise" });
+try {
+  const catalog = manager.catalog;
+  const models = await catalog.getModels();
+  console.log(`Available aliases: ${models.length}`);
 
-// 浏览目录
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Model alias: ${model.alias}`);
-console.log(`Model ID:    ${model.id}`);
-console.log(`Cached:      ${model.isCached}`);
+  const model = await catalog.getModel("phi-3.5-mini");
+  console.log(`Alias: ${model.alias}; selected ID: ${model.id}`);
+  for (const variant of model.variants) {
+    const info = variant.info;
+    console.log(`${variant.id}: ${info.runtime?.deviceType ?? "unknown device"}`);
+    console.log(`  Provider: ${info.runtime?.executionProvider ?? "unknown"}`);
+    console.log(`  Size (MB): ${info.fileSizeMb ?? "unknown"}; licence: ${info.license ?? "unknown"}`);
+  }
+} finally {
+  manager.dispose();
+}
 ```
 
-#### JavaScript SDK - Manager 方法
-
-| 方法 | 签名 | 说明 |
-|--------|-----------|-------------|
-| `FoundryLocalManager.create()` | `(options: { appName: string }) => void` | 初始化 SDK 单例 |
-| `FoundryLocalManager.instance` | `FoundryLocalManager` | 访问单例管理器 |
-| `manager.startWebService()` | `() => Promise<void>` | 启动 Foundry Local Web 服务 |
-| `manager.urls` | `string[]` | 服务基础 URL 数组 |
-
-#### JavaScript SDK - 目录和模型方法
-
-| 方法 | 签名 | 说明 |
-|--------|-----------|-------------|
-| `manager.catalog` | `Catalog` | 访问模型目录 |
-| `catalog.getModel()` | `(alias: string) => Promise<Model>` | 按别名获取模型对象 |
+**预期结果:** 你会看到别名数量、选定的 ID，以及该别名的变体 ID 和可用元数据。数量和字段会因设备和目录而异。如果目录中没有该别名，请从 `foundry model list`中选择一个。检查目录不会下载模型。此示例遵循 [按版本区分的 JavaScript 模型 API](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/imodel.ts) 和 [元数据类型](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/types.ts).
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-C# SDK v0.8.0+ 使用面向对象架构，包含 `Configuration`、`Catalog` 和 `Model` 对象：
+在 [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs)中，在 `var catalog = await manager.GetCatalogAsync(default);`:
 
 ```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// Step 1: Configure
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-// Step 2: Create the manager
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 3: Browse the catalog
-var catalog = await manager.GetCatalogAsync(default);
 var models = await catalog.ListModelsAsync(default);
-
-Console.WriteLine($"Models available in catalog: {models.Count()}");
-
-foreach (var model in models)
-{
-    Console.WriteLine($"  - {model.Alias} ({model.ModelId})");
-}
+Console.WriteLine($"Available aliases: {models.Count}");
+foreach (var entry in models.Take(10))
+    Console.WriteLine(entry.Alias);
 ```
 
-#### C# SDK - 关键类
-
-| 类 | 作用 |
-|-------|---------|
-| `Configuration` | 设置应用名、日志级别、缓存目录、Web 服务器 URL |
-| `FoundryLocalManager` | 主要入口——通过 `CreateAsync()` 创建，通过 `.Instance` 访问 |
-| `Catalog` | 浏览、搜索并获取目录中的模型 |
-| `Model` | 表示具体模型——下载、加载、获取客户端 |
-
-#### C# SDK - Manager 和 Catalog 方法
-
-| 方法 | 说明 |
-|--------|-------------|
-| `FoundryLocalManager.CreateAsync(config, logger)` | 初始化管理器 |
-| `FoundryLocalManager.Instance` | 访问单例管理器 |
-| `manager.GetCatalogAsync()` | 获取模型目录 |
-| `catalog.ListModelsAsync()` | 列出所有可用模型 |
-| `catalog.GetModelAsync(alias: "alias")` | 按别名获取特定模型 |
-| `catalog.GetCachedModelsAsync()` | 列出已下载模型 |
-| `catalog.GetLoadedModelsAsync()` | 列出当前已加载模型 |
-
-> **C# 架构说明：** C# SDK v0.8.0+ 的重设计使应用<strong>自包含</strong>；它不依赖于终端用户机器上的 Foundry Local CLI。SDK 原生处理模型管理和推理。
+运行 `dotnet run chat` 之后 `csharp`. **预期结果:** 在示例继续下载并加载所选模型之前，会显示数量和最多十个别名。此代码片段是对现有方法的补充，并非独立程序。
 
 </details>
 
----
+若要检查不同轨道中的元数据，请使用 `foundry model info phi-3.5-mini` 和 `foundry model list --variants` ，不要依赖旧版 `FoundryModelInfo` API 中的字段。
 
-### 练习 3：下载并加载模型
+### 练习 3：下载、加载和卸载
 
-SDK 将下载（保存到磁盘）和加载（加载到内存）分开，这允许您在设置阶段预先下载模型，按需加载。
+现在来了解模型的完整使用过程。 <strong>缓存</strong> 是磁盘上的存储空间；加载会将选定的模型载入运行时，以便进行推理。卸载会释放模型占用的内存，但不会删除缓存中的下载文件。
 
-<details>
-<summary><h3>🐍 Python</h3></summary>
+1. 从 `foundry model list` 或 SDK 目录中选择一个别名。 <strong>别名</strong> 是一个简短名称，例如 `phi-4-mini`, `phi-3.5-mini`或 `qwen2.5-0.5b`.
+2. 使用 `manager.catalog.get_model(alias)` （Python）、 `await manager.catalog.getModel(alias)` （JavaScript）或 `await catalog.GetModelAsync(alias)` （C）获取模型对象。#.
+3. 检查查找是否成功。如有需要，先下载再加载。使用完毕后，卸载模型并清理资源。
 
-```python
-from foundry_local import FoundryLocalManager
+如需完整的聊天示例，请阅读相应的研讨会示例： [`python/foundry-local.py`](../../../python/foundry-local.py), [`javascript/foundry-local.mjs`](../../../javascript/foundry-local.mjs)或 [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs)。第 3 部分将指导你运行示例。Python 和 JavaScript 示例使用 `finally` 进行清理；C# 示例会在正常流程中卸载模型，因此调整示例时，请添加能安全处理错误的清理逻辑。
 
-alias = "phi-3.5-mini"
+| 步骤 | Python | JavaScript | C# |
+|------|--------|------------|----|
+| 下载 | `model.download()` | `await model.download()` | `await model.DownloadAsync()` |
+| 加载 | `model.load()` | `await model.load()` | `await model.LoadAsync()` |
+| 卸载 | `model.unload()` | `await model.unload()` | `await model.UnloadAsync()` |
 
-# 选项A：手动逐步操作
-manager = FoundryLocalManager()
-manager.start_service()
+这些是针对步骤 2 中获取的模型执行的单独操作，并非独立程序。卸载后，下载的副本仍保留在缓存中，因此之后运行时可以再次使用。
 
-# 首先检查缓存
-cached = manager.list_cached_models()
-model_info = manager.get_model_info(alias)
-is_cached = any(m.id == model_info.id for m in cached) if model_info else False
+先用 CLI 尝试完整生命周期；如果该别名不可用，请替换它：
 
-if not is_cached:
-    print(f"Downloading {alias}...")
-    manager.download_model(alias)
-
-print(f"Loading {alias}...")
-loaded = manager.load_model(alias)
-print(f"Loaded: {loaded.id}")
-print(f"Endpoint: {manager.endpoint}")
-
-# 选项B：一行命令引导（推荐）
-# 将别名传递给构造函数 - 它会自动启动服务、下载并加载
-manager = FoundryLocalManager(alias)
-print(f"Ready! Endpoint: {manager.endpoint}")
+```bash
+foundry model download phi-3.5-mini
+foundry cache list
+foundry model load phi-3.5-mini
+foundry model list --loaded
+foundry model unload phi-3.5-mini
+foundry cache list
 ```
 
-#### Python - 模型管理方法
+**预期结果:** 卸载后，缓存中的模型仍会显示在列表中。首次下载可能需要一些时间。这些命令管理的是 CLI 守护进程；SDK 应用程序会管理自己的进程内运行时，并且可能使用不同的配置或缓存位置。不要认为守护进程的已加载模型列表就是 SDK 应用程序的已加载模型列表。请参阅 [CLI 参考文档](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli).
 
-| 方法 | 签名 | 说明 |
-|--------|-----------|-------------|
-| `download_model()` | `(alias_or_model_id, token=None, force=False) -> FoundryModelInfo` | 下载模型到本地缓存 |
-| `load_model()` | `(alias_or_model_id, ttl=600) -> FoundryModelInfo` | 将模型加载至推理服务器 |
-| `unload_model()` | `(alias_or_model_id, force=False) -> None` | 从服务器卸载模型 |
-| `list_loaded_models()` | `() -> list[FoundryModelInfo]` | 列出当前所有已加载模型 |
+若要通过 SDK 查看相同的生命周期，请使用下面练习 5 中的完整 JavaScript 示例。该示例会通过自己的管理器检查操作前后的缓存模型和已加载模型。
 
-#### Python - 缓存管理方法
+> **提示:** 首次下载可能需要几分钟，并占用大量磁盘空间。模型的可用性、大小和硬件兼容性可能会发生变化，因此请查看实时目录，而不要依赖固定列表。 [上游项目](https://github.com/microsoft/Foundry-Local) 介绍了 GPT-OSS、Qwen、DeepSeek、Mistral 和 Phi 等模型系列；并非所有模型或变体都能在每台设备上使用。
 
-| 方法 | 签名 | 说明 |
-|--------|-----------|-------------|
-| `get_cache_location()` | `() -> str` | 获取缓存目录路径 |
-| `list_cached_models()` | `() -> list[FoundryModelInfo]` | 列出所有已下载模型 |
+### 练习 4：了解变体和硬件
 
-</details>
+“ <strong>变体</strong> ”是针对特定运行时或设备准备的模型。“ <strong>执行提供程序</strong> (（EP）) ”将推理连接到 CPU、GPU 或 NPU 等硬件。别名可以让 SDK 选择合适的可用变体，但不保证一定会使用特定设备，也不保证在所有配置下都能获得最佳性能。
 
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
+运行 `foundry model list --variants` 和 `foundry model info <alias>` 以检查可用选项。有关 SDK 特定的元数据和选择方法，请查阅已安装版本对应的参考文档。
+
+元数据可以帮助你在下载之前比较模型的任务、大小、许可证和可用变体。请在实时目录中核实这些信息；适合聊天的模型不一定适合语音转录或工具调用。
+
+当前的 [推理集成指南](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) 在示例中包含了执行提供程序注册。硬件支持和设置因平台及软件包版本而异。不要假定需要单独的 WinML 软件包，也不要假定存在特定的 NPU 提供程序：请检查官方项目配置和设备上可用的提供程序。
+
+### 练习 5：原生推理还是本地 HTTP？
+
+原生推理在应用程序进程中运行。如果只有该应用程序需要使用模型，这是一个很好的起点。 [原生聊天指南](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) 提供了适用于各语言的完整最新示例。
+
+本地 Web 服务会公开兼容 OpenAI 的 REST 端点。如果 OpenAI SDK 或其他 HTTP 客户端需要调用模型，请使用该服务。先启动服务，再读取分配给它的 URL，并按第 3 部分所示追加 `/v1` 以供 OpenAI 客户端使用。动态分配端口可以避免假定某个固定端口一定空闲。
+
+> **注意:** JavaScript SDK 2.5.0 在下面的原生示例中使用 `ChatSession` 。它较旧的直接 `ChatClient` 已弃用，而且响应格式不同。请参阅 [原生聊天指南](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions).
+
+尝试将原生流式传输与 SDK 生命周期检查结合使用。将此完整的 JavaScript 2.5.0 示例保存为 `native-lifecycle.mjs` ，放在 `javascript` 中并运行 `node native-lifecycle.mjs`:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-// 逐步方法
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (!model.isCached) {
-  console.log(`Downloading ${alias}...`);
-  await model.download();
-}
-
-console.log(`Loading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-```
-
-#### JavaScript - 模型方法
-
-| 方法 | 签名 | 说明 |
-|--------|-----------|-------------|
-| `model.isCached` | `boolean` | 模型是否已下载 |
-| `model.download()` | `() => Promise<void>` | 下载模型到本地缓存 |
-| `model.load()` | `() => Promise<void>` | 加载到推理服务器 |
-| `model.unload()` | `() => Promise<void>` | 从推理服务器卸载 |
-| `model.id` | `string` | 模型唯一标识符 |
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "phi-3.5-mini";
-
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// View available variants
-Console.WriteLine($"Model: {model.Alias}");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  Variant: {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load into memory
-Console.WriteLine("Loading...");
-await model.LoadAsync(default);
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-#### C# - 模型方法
-
-| 方法 | 说明 |
-|--------|-------------|
-| `model.DownloadAsync(progress?)` | 下载选定变体 |
-| `model.LoadAsync()` | 加载模型到内存 |
-| `model.UnloadAsync()` | 卸载模型 |
-| `model.SelectVariant(variant)` | 选择特定变体（CPU/GPU/NPU） |
-| `model.SelectedVariant` | 当前选定的变体 |
-| `model.Variants` | 此模型所有可用变体 |
-| `model.GetPathAsync()` | 获取本地文件路径 |
-| `model.GetChatClientAsync()` | 获取本地聊天客户端（无需 OpenAI SDK） |
-| `model.GetAudioClientAsync()` | 获取音频客户端，支持转录 |
-
-</details>
-
----
-
-### 练习 4：检查模型元数据
-
-`FoundryModelInfo` 对象包含丰富的模型元数据。理解这些字段有助于您为应用选择合适的模型。
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 获取特定模型的详细信息
-info = manager.get_model_info("phi-3.5-mini")
-if info:
-    print(f"Alias:              {info.alias}")
-    print(f"Model ID:           {info.id}")
-    print(f"Version:            {info.version}")
-    print(f"Task:               {info.task}")
-    print(f"Device Type:        {info.device_type}")
-    print(f"Execution Provider: {info.execution_provider}")
-    print(f"File Size (MB):     {info.file_size_mb}")
-    print(f"Publisher:          {info.publisher}")
-    print(f"License:            {info.license}")
-    print(f"Tool Calling:       {info.supports_tool_calling}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Alias:              ${model.alias}`);
-console.log(`Model ID:           ${model.id}`);
-console.log(`Cached:             ${model.isCached}`);
-```
-
-</details>
-
-#### FoundryModelInfo 字段
-
-| 字段 | 类型 | 说明 |
-|-------|------|-------------|
-| `alias` | string | 简短名称（如 `phi-3.5-mini`） |
-| `id` | string | 模型唯一标识符 |
-| `version` | string | 模型版本 |
-| `task` | string | `chat-completions` 或 `automatic-speech-recognition` |
-| `device_type` | DeviceType | CPU、GPU 或 NPU |
-| `execution_provider` | string | 运行时后端（CUDA、CPU、QNN、WebGPU 等） |
-| `file_size_mb` | int | 磁盘占用大小，单位 MB |
-| `supports_tool_calling` | bool | 是否支持函数/工具调用 |
-| `publisher` | string | 发布者 |
-| `license` | string | 许可证名称 |
-| `uri` | string | 模型 URI |
-| `prompt_template` | dict/null | 提示模板（如果有） |
-
----
-
-### 练习 5：管理模型生命周期
-
-练习完整生命周期：列出 → 下载 → 加载 → 使用 → 卸载。
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-alias = "qwen2.5-0.5b"  # 用于快速测试的小模型
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 1. 检查目录中的内容
-catalog = manager.list_catalog_models()
-print(f"Catalog: {len(catalog)} models")
-
-# 2. 检查已下载的内容
-cached = manager.list_cached_models()
-print(f"Cached: {len(cached)} models")
-for m in cached:
-    print(f"  - {m.alias} ({m.file_size_mb} MB)")
-
-# 3. 下载一个模型
-print(f"\nDownloading {alias}...")
-manager.download_model(alias)
-print("Download complete")
-
-# 4. 验证它现在是否在缓存中
-cached = manager.list_cached_models()
-print(f"Cached after download: {len(cached)} models")
-
-# 5. 加载它
-print(f"\nLoading {alias}...")
-loaded_info = manager.load_model(alias)
-print(f"Loaded: {loaded_info.id}")
-
-# 6. 检查已加载的内容
-loaded = manager.list_loaded_models()
-print(f"\nLoaded models: {len(loaded)}")
-for m in loaded:
-    print(f"  - {m.alias} ({m.id})")
-
-# 7. 卸载它
-print(f"\nUnloading {alias}...")
-manager.unload_model(alias)
-loaded = manager.list_loaded_models()
-print(f"Loaded models after unload: {len(loaded)}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "qwen2.5-0.5b"; // 小模型用于快速测试
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// 1. 从目录中获取模型
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.alias} (${model.id})`);
-console.log(`Cached: ${model.isCached}`);
-
-// 2. 如有需要，下载模型
-if (!model.isCached) {
-  console.log(`\nDownloading ${alias}...`);
-  await model.download();
-  console.log("Download complete");
-}
-
-// 3. 加载模型
-console.log(`\nLoading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-
-// 4. 卸载模型
-console.log(`\nUnloading ${alias}...`);
-await model.unload();
-console.log("Unloaded");
-```
-
-</details>
-
----
-
-### 练习 6：快速启动模式
-
-每种语言都提供了一种快捷方式，可以在一次调用中启动服务并加载模型。这些是大多数应用程序的<strong>推荐模式</strong>。
-
-<details>
-<summary><h3>🐍 Python - 构造函数引导</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-# 传递一个别名给构造函数 - 它处理所有事情：
-# 1. 如果服务未运行，则启动服务
-# 2. 如果模型未缓存，则下载模型
-# 3. 将模型加载到推理服务器中
-manager = FoundryLocalManager("phi-3.5-mini")
-
-# 立即可用
-print(f"Endpoint: {manager.endpoint}")
-print(f"Model ID: {manager.get_model_info('phi-3.5-mini').id}")
-```
-
-`bootstrap` 参数（默认值 `True`）控制此行为。如果您想手动控制，请设置 `bootstrap=False`：
-
-```python
-# 手动模式 - 不会自动发生任何事情
-manager = FoundryLocalManager(bootstrap=False)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript - `create()` + 目录</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// create() + startWebService() + catalog.getModel() 处理所有事情：
-// 1. 启动服务
-// 2. 从目录中获取模型
-// 3. 如有需要，下载并加载模型
-FoundryLocalManager.create({ appName: "QuickStart" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// 即刻可用
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-console.log(`Model ID: ${model.id}`);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - `CreateAsync()` + 目录</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var config = new Configuration
-{
-    AppName = "QuickStart",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-> **C# 注意：** C# SDK 使用 `Configuration` 来控制应用名称、日志记录、缓存目录，甚至固定特定的 Web 服务器端口。这使其成为三种 SDK 中配置最灵活的。
-
-</details>
-
----
-
-### 练习 7：原生 ChatClient（无需 OpenAI SDK）
-
-JavaScript 和 C# SDK 提供了 `createChatClient()` 方便方法，返回原生聊天客户端 — 无需单独安装或配置 OpenAI SDK。
-
-<details>
-<summary><h3>📘 JavaScript - <code>model.createChatClient()</code></h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// 直接从模型创建 ChatClient — 无需导入 OpenAI
-const chatClient = model.createChatClient();
-
-// completeChat 返回一个兼容 OpenAI 的响应对象
-const response = await chatClient.completeChat([
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// 流式传输使用回调模式
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "Explain quantum computing briefly." }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
+import { ChatSession, FoundryLocalManager, Item, Request } from "foundry-local-sdk";
+
+const manager = FoundryLocalManager.create({ appName: "NativeLifecycle" });
+let model;
+let session;
+let loaded = false;
+try {
+  const catalog = manager.catalog;
+  model = await catalog.getModel("phi-3.5-mini");
+  console.log("Cached before:", (await catalog.getCachedModels()).map(m => m.id));
+  if (!model.isCached) await model.download();
+  await model.load();
+  loaded = true;
+  console.log("Loaded:", (await catalog.getLoadedModels()).map(m => m.id));
+  session = new ChatSession(model);
+  const request = new Request().addItem(Item.userMessage("What is the golden ratio?"));
+  const stream = session.processStreamingRequest(request);
+  for await (const item of stream) {
+    if (item.type === "text" && item.textType === "default") process.stdout.write(item.text);
+  }
+  await stream.response;
+  console.log();
+  session.dispose();
+  session = undefined;
+  await model.unload();
+  loaded = false;
+  console.log("Loaded after unload:", (await catalog.getLoadedModels()).map(m => m.id));
+  console.log("Cached after unload:", (await catalog.getCachedModels()).map(m => m.id));
+} finally {
+  try {
+    session?.dispose();
+  } finally {
+    try {
+      if (loaded) await model.unload();
+    } finally {
+      manager.dispose();
     }
   }
-);
-```
-
-`ChatClient` 还支持工具调用 — 将工具作为第二个参数传入：
-
-```javascript
-const response = await chatClient.completeChat(messages, tools);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - <code>model.GetChatClientAsync()</code></h3></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// Get a native chat client — no OpenAI NuGet package needed
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it exactly like the OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **何时使用哪种模式：**
-> - **`createChatClient()`** — 快速原型开发，依赖更少，代码更简单
-> - **OpenAI SDK** — 对参数（温度，top_p，停止标记等）有完全控制，更适用于生产环境
-
----
-
-### 练习 8：模型变体和硬件选择
-
-模型可以有多个针对不同硬件优化的<strong>变体</strong>。SDK 会自动选择最佳变体，但你也可以查看并手动选择。
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "VariantDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-
-// 列出所有可用的变体
-console.log(`Model: ${model.alias}`);
-console.log(`Variants: ${model.variants.length}`);
-for (const variant of model.variants) {
-  console.log(`  - ${variant.modelId}`);
-  console.log(`    Device: ${variant.deviceType}, Provider: ${variant.executionProvider}`);
-}
-
-// SDK 会自动为您的硬件选择最佳变体
-// 如需覆盖，请使用 selectVariant():
-// model.selectVariant(model.variants[0]);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-Console.WriteLine($"Model: {model.Alias}");
-Console.WriteLine($"Selected variant: {model.SelectedVariant?.Info.ModelId}");
-Console.WriteLine($"All variants:");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  - {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// To select a specific variant:
-// model.SelectVariant(model.Variants.First());
-```
-
-</details>
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-在 Python 中，SDK 会基于硬件自动选择最佳变体。使用 `get_model_info()` 来查看被选中了哪个：
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected model: {info.id}")
-print(f"Device: {info.device_type}")
-print(f"Provider: {info.execution_provider}")
-```
-
-</details>
-
-#### 具有 NPU 变体的模型
-
-一些模型有针对带有神经处理单元（Qualcomm Snapdragon，Intel Core Ultra）设备的 NPU 优化变体：
-
-| 模型 | 是否有 NPU 变体 |
-|-------|:---:|
-| phi-3.5-mini | ✅ |
-| phi-3-mini-128k | ✅ |
-| phi-3-mini-4k | ✅ |
-| deepseek-r1-14b | ✅ |
-| deepseek-r1-7b | ✅ |
-| qwen2.5-1.5b | ✅ |
-| qwen2.5-7b | ✅ |
-
-> **提示：** 在支持 NPU 的硬件上，SDK 会自动选择 NPU 变体，无需更改代码。对于 Windows 上的 C# 项目，请添加 `Microsoft.AI.Foundry.Local.WinML` NuGet 包以启用 QNN 执行提供程序 — QNN 通过 WinML 作为插件 EP 提供。
-
----
-
-### 练习 9：模型升级与目录刷新
-
-模型目录会定期更新。使用以下方法检查并应用更新。
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-alias = "phi-3.5-mini"
-
-# 刷新目录以获取最新的模型列表
-manager.refresh_catalog()
-
-# 检查缓存的模型是否有可用的新版本
-if manager.is_model_upgradeable(alias):
-    print(f"{alias} has a newer version available!")
-    manager.upgrade_model(alias)
-    print("Upgrade complete")
-else:
-    print(f"{alias} is up to date")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "UpgradeDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// 刷新目录以获取最新模型列表
-await manager.catalog.updateModels();
-console.log("Catalog refreshed");
-
-// 刷新后列出所有可用模型
-const models = await manager.catalog.getModels();
-console.log(`${models.length} models available`);
-```
-
-</details>
-
----
-
-### 练习 10：使用推理模型
-
-**phi-4-mini-reasoning** 模型包含链式思维推理。在生成最终答案之前，会将内部思考包裹在 `<think>...</think>` 标签中。这对于需要多步逻辑、数学或问题解决的任务非常有用。
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-import openai
-from foundry_local import FoundryLocalManager
-
-# phi-4-mini-reasoning 大约是 4.6 GB
-manager = FoundryLocalManager("phi-4-mini-reasoning")
-
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-model_id = manager.get_model_info("phi-4-mini-reasoning").id
-
-response = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "What is 17 × 23?"}],
-)
-
-content = response.choices[0].message.content
-
-# 该模型将其思考内容包裹在 <think>...</think> 标签中
-if "<think>" in content and "</think>" in content:
-    think_start = content.index("<think>") + len("<think>")
-    think_end = content.index("</think>")
-    thinking = content[think_start:think_end].strip()
-    answer = content[think_end + len("</think>"):].strip()
-    print(f"Thinking: {thinking}")
-    print(f"Answer: {answer}")
-else:
-    print(content)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ReasoningDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-4-mini-reasoning");
-if (!model.isCached) await model.download();
-await model.load();
-
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-const response = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is 17 × 23?" }],
-});
-
-const content = response.choices[0].message.content;
-
-// 解析链式思维
-const thinkMatch = content.match(/<think>([\s\S]*?)<\/think>/);
-if (thinkMatch) {
-  console.log(`Thinking: ${thinkMatch[1].trim()}`);
-  console.log(`Answer: ${content.replace(/<think>[\s\S]*?<\/think>/, "").trim()}`);
-} else {
-  console.log(content);
 }
 ```
 
-</details>
+**预期结果:** 文本会分块传入。卸载后，该模型不再显示为由此管理器加载，但仍保留在缓存中。列表中也可能会显示其他模型。此示例不会启动 Web 服务。如果你的设备需要额外的执行提供程序设置，请查阅 [官方集成指南](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
 
-> **何时使用推理模型：**
-> - 数学和逻辑问题
-> - 多步规划任务
-> - 复杂代码生成
-> - 需要展示推理过程以提高准确性的任务
->
-> **权衡：** 推理模型产生更多的 token（即 `<think>` 部分），且速度较慢。对于简单问答，标准模型如 phi-3.5-mini 更快。
+> **故障排除:** 原生生成可能需要为模型的上下文缓存分配大量内存。如果分配失败，请关闭其他占用大量内存的应用，或尝试较小的模型，例如 `qwen2.5-0.5b`，只需更改别名即可。结果和内存需求因模型和设备而异。
 
----
+Python 和 C# 开发者可以按照 [原生聊天指南](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)中的完整示例进行操作，然后将结果与第 3 部分的 HTTP 示例进行比较。
 
-### 练习 11：理解别名与硬件选择
+### 练习 6：检查模型版本和目录更新
 
-当你传入一个<strong>别名</strong>（如 `phi-3.5-mini`）而不是完整的模型 ID，SDK 会自动为你的硬件选择最佳变体：
-
-| 硬件 | 选择的执行提供程序 |
-|----------|---------------------------|
-| NVIDIA GPU（CUDA） | `CUDAExecutionProvider` |
-| Qualcomm NPU | `QNNExecutionProvider`（通过 WinML 插件） |
-| Intel NPU | `OpenVINOExecutionProvider` |
-| AMD GPU | `VitisAIExecutionProvider` |
-| NVIDIA RTX | `NvTensorRTRTXExecutionProvider` |
-| 任意设备（后备） | `CPUExecutionProvider` 或 `WebGpuExecutionProvider` |
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 此别名解析为适合您硬件的最佳变体
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected variant: {info.id}")
-print(f"Execution provider: {info.execution_provider}")
-print(f"Device type: {info.device_type}")
-```
-
-> **提示：** 在你的应用代码中始终使用别名。当部署到用户机器时，SDK 会在运行时选择最佳变体——NVIDIA 上使用 CUDA，Qualcomm 上使用 QNN，其他则使用 CPU。
-
----
-
-### 练习 12：C# 配置选项
-
-C# SDK 的 `Configuration` 类提供了细粒度运行时控制：
-
-```csharp
-var config = new Configuration
-{
-    AppName = "MyApp",
-    LogLevel = Microsoft.AI.Foundry.Local.LogLevel.Information,
-
-    // Pin a specific port (useful for debugging)
-    Web = new Configuration.WebService
-    {
-        Urls = "http://127.0.0.1:55588"
-    },
-
-    // Custom directories
-    AppDataDir = "./foundry_local_data",
-    ModelCacheDir = "{AppDataDir}/model_cache",
-    LogsDir = "{AppDataDir}/logs"
-};
-```
-
-| 属性 | 默认值 | 描述 |
-|----------|---------|-------------|
-| `AppName` | （必填） | 你的应用名称 |
-| `LogLevel` | `Information` | 日志详细级别 |
-| `Web.Urls` | （动态） | 固定 Web 服务器端口 |
-| `AppDataDir` | 操作系统默认 | 应用数据的基础目录 |
-| `ModelCacheDir` | `{AppDataDir}/model_cache` | 模型存储位置 |
-| `LogsDir` | `{AppDataDir}/logs` | 日志文件存放位置 |
-
----
-
-### 练习 13：浏览器使用（仅限 JavaScript）
-
-JavaScript SDK 包含浏览器兼容版本。在浏览器中，你必须通过 CLI 手动启动服务，并指定主机 URL：
+可用模型目录会随时间变化。在 JavaScript 2.5.0 的目录练习中，获取 `model` 后添加以下内容，以将所选变体与目录中最新的匹配版本进行比较：
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk/browser";
-
-// 首先手动启动服务：
-//   foundry service start
-// 然后使用 CLI 输出中的 URL
-FoundryLocalManager.create({ appName: "BrowserDemo" });
-const manager = FoundryLocalManager.instance;
-
-// 浏览目录
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-
-if (!model.isCached) {
-  await model.download();
-}
-await model.load();
+const latest = await catalog.getLatestVersion(model);
+console.log(`Selected: ${model.id}; latest matching version: ${latest.id}`);
 ```
 
-> **浏览器限制：** 浏览器版本<strong>不支持</strong> `startWebService()`。你必须确保 Foundry Local 服务已经运行，然后才能在浏览器中使用 SDK。
+**预期结果:** ID 可能相同，也可能不同。这用于检查 SDK 的目录元数据；它不会强制刷新、下载、加载或升级模型。选择其他版本前，请检查变体、大小、许可证和硬件兼容性。相关方法记录在 [版本化目录源代码](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/catalog.ts).
+
+旧版 Python `refresh_catalog()`, `is_model_upgradeable()`以及 `upgrade_model()` 示例属于旧版 API。尝试显式刷新或升级之前，请查阅已安装版本的 [当前参考文档](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) 和迁移指南；在未经验证的 API 支持下，本实验不会声称存在等效的公共操作。
+
+### 练习 7：比较推理模型
+
+尝试使用设备上可用的另一个聊天模型别名。如果目录提供了 `phi-4-mini-reasoning` 适用于你硬件的版本，请使用同一道数学题，将它与另一个可用的聊天模型进行比较。Microsoft 的 [模型卡](https://huggingface.co/microsoft/Phi-4-mini-reasoning) 介绍了该模型专注于数学推理。
+
+例如，检查 `foundry model list`中的别名后，分别运行以下内容：
+
+```bash
+foundry complete phi-3.5-mini "What is 17 times 23?"
+foundry complete phi-4-mini-reasoning "What is 17 times 23?"
+```
+
+**预期结果:** 将答案与 391 进行比较，并观察响应时间和输出长度。模型可能给出不同或错误的答案。推理模型可能包含特定于模型的标记；不要假设所有模型都会公开推理过程或使用相同的标签。如果推理模型别名不可用，请改为比较两个可用的聊天模型。
+
+如果找不到模型或无法加载，请重新列出目录，并尝试兼容的变体。更改硬件设置前，请查阅 [CLI 参考文档](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) 以及适用于已安装版本的 SDK 参考文档。
 
 ---
 
-## 完整 API 参考
+## 要点总结
 
-### Python
-
-| 分类 | 方法 | 描述 |
-|----------|--------|-------------|
-| <strong>初始化</strong> | `FoundryLocalManager(alias?, bootstrap=True)` | 创建管理器；可选择引导加载模型 |
-| <strong>服务</strong> | `is_service_running()` | 检查服务是否运行 |
-| <strong>服务</strong> | `start_service()` | 启动服务 |
-| <strong>服务</strong> | `endpoint` | API 端点 URL |
-| <strong>服务</strong> | `api_key` | API 密钥 |
-| <strong>目录</strong> | `list_catalog_models()` | 列出所有可用模型 |
-| <strong>目录</strong> | `refresh_catalog()` | 刷新目录 |
-| <strong>目录</strong> | `get_model_info(alias_or_model_id)` | 获取模型元数据 |
-| <strong>缓存</strong> | `get_cache_location()` | 缓存目录路径 |
-| <strong>缓存</strong> | `list_cached_models()` | 列出已下载模型 |
-| <strong>模型</strong> | `download_model(alias_or_model_id)` | 下载模型 |
-| <strong>模型</strong> | `load_model(alias_or_model_id, ttl=600)` | 加载模型 |
-| <strong>模型</strong> | `unload_model(alias_or_model_id)` | 卸载模型 |
-| <strong>模型</strong> | `list_loaded_models()` | 列出已加载模型 |
-| <strong>模型</strong> | `is_model_upgradeable(alias_or_model_id)` | 检查是否有可升级版本 |
-| <strong>模型</strong> | `upgrade_model(alias_or_model_id)` | 升级模型至最新版本 |
-| <strong>服务</strong> | `httpx_client` | 预配置的 HTTPX 客户端，用于直接 API 调用 |
-
-### JavaScript
-
-| 分类 | 方法 | 描述 |
-|----------|--------|-------------|
-| <strong>初始化</strong> | `FoundryLocalManager.create(options)` | 初始化 SDK 单例 |
-| <strong>初始化</strong> | `FoundryLocalManager.instance` | 访问单例管理器 |
-| <strong>服务</strong> | `manager.startWebService()` | 启动 Web 服务 |
-| <strong>服务</strong> | `manager.urls` | 服务的基础 URL 数组 |
-| <strong>目录</strong> | `manager.catalog` | 访问模型目录 |
-| <strong>目录</strong> | `catalog.getModel(alias)` | 通过别名获取模型对象（返回 Promise） |
-| <strong>模型</strong> | `model.isCached` | 模型是否已下载 |
-| <strong>模型</strong> | `model.download()` | 下载模型 |
-| <strong>模型</strong> | `model.load()` | 加载模型 |
-| <strong>模型</strong> | `model.unload()` | 卸载模型 |
-| <strong>模型</strong> | `model.id` | 模型唯一标识符 |
-| <strong>模型</strong> | `model.alias` | 模型别名 |
-| <strong>模型</strong> | `model.createChatClient()` | 获取原生聊天客户端（无需 OpenAI SDK） |
-| <strong>模型</strong> | `model.createAudioClient()` | 获取音频转录客户端 |
-| <strong>模型</strong> | `model.removeFromCache()` | 从本地缓存移除模型 |
-| <strong>模型</strong> | `model.selectVariant(variant)` | 选择特定硬件变体 |
-| <strong>模型</strong> | `model.variants` | 此模型的可用变体数组 |
-| <strong>模型</strong> | `model.isLoaded()` | 检查模型是否已加载 |
-| <strong>目录</strong> | `catalog.getModels()` | 列出所有可用模型 |
-| <strong>目录</strong> | `catalog.getCachedModels()` | 列出已下载模型 |
-| <strong>目录</strong> | `catalog.getLoadedModels()` | 列出已加载模型 |
-| <strong>目录</strong> | `catalog.updateModels()` | 从服务刷新目录 |
-| <strong>服务</strong> | `manager.stopWebService()` | 停止 Foundry Local Web 服务 |
-
-### C# (v0.8.0+)
-
-| 分类 | 方法 | 描述 |
-|----------|--------|-------------|
-| <strong>初始化</strong> | `FoundryLocalManager.CreateAsync(config, logger)` | 初始化管理器 |
-| <strong>初始化</strong> | `FoundryLocalManager.Instance` | 访问单例 |
-| <strong>目录</strong> | `manager.GetCatalogAsync()` | 获取目录 |
-| <strong>目录</strong> | `catalog.ListModelsAsync()` | 列出所有模型 |
-| <strong>目录</strong> | `catalog.GetModelAsync(alias)` | 获取特定模型 |
-| <strong>目录</strong> | `catalog.GetCachedModelsAsync()` | 列出缓存模型 |
-| <strong>目录</strong> | `catalog.GetLoadedModelsAsync()` | 列出已加载模型 |
-| <strong>模型</strong> | `model.DownloadAsync(progress?)` | 下载模型 |
-| <strong>模型</strong> | `model.LoadAsync()` | 加载模型 |
-| <strong>模型</strong> | `model.UnloadAsync()` | 卸载模型 |
-| <strong>模型</strong> | `model.SelectVariant(variant)` | 选择硬件变体 |
-| <strong>模型</strong> | `model.GetChatClientAsync()` | 获取原生聊天客户端 |
-| <strong>模型</strong> | `model.GetAudioClientAsync()` | 获取音频转录客户端 |
-| <strong>模型</strong> | `model.GetPathAsync()` | 获取本地文件路径 |
-| <strong>目录</strong> | `catalog.GetModelVariantAsync(alias, variant)` | 获取特定硬件变体 |
-| <strong>目录</strong> | `catalog.UpdateModelsAsync()` | 刷新目录 |
-| <strong>服务</strong> | `manager.StartWebServerAsync()` | 启动 REST Web 服务器 |
-| <strong>服务</strong> | `manager.StopWebServerAsync()` | 停止 REST Web 服务器 |
-| <strong>配置</strong> | `config.ModelCacheDir` | 缓存目录 |
-
----
-
-## 关键要点
-
-| 概念 | 你学到了什么 |
-|---------|-----------------|
-| **SDK 与 CLI** | SDK 提供程序化控制——应用程序不可或缺 |
-| <strong>控制平面</strong> | SDK 管理服务、模型和缓存 |
-| <strong>动态端口</strong> | 始终使用 `manager.endpoint`（Python）或 `manager.urls[0]`（JS/C#），绝不硬编码端口 |
-| <strong>别名</strong> | 使用别名以自动选择硬件最优的模型 |
-| <strong>快速开始</strong> | Python: `FoundryLocalManager(alias)`，JS: `FoundryLocalManager.create()` + `await catalog.getModel(alias)` |
-| **C# 重设计** | v0.8.0+ 是自包含的 - 终端用户机器无需 CLI |
-| <strong>模型生命周期</strong> | Catalog → 下载 → 加载 → 使用 → 卸载 |
-| **FoundryModelInfo** | 丰富的元数据：任务、设备、大小、许可、工具调用支持 |
-| **ChatClient** | `createChatClient()`（JS）/ `GetChatClientAsync()`（C#）用于无 OpenAI 方式使用 |
-| <strong>变体</strong> | 模型有硬件特定变体（CPU、GPU、NPU）；自动选择 |
-| <strong>升级</strong> | Python: `is_model_upgradeable()` + `upgrade_model()` 用于保持模型更新 |
-| <strong>目录刷新</strong> | `refresh_catalog()`（Python）/ `updateModels()`（JS） 用于发现新模型 |
-
----
+| 概念 | 所学内容 |
+|---------|------------------|
+| 目录与缓存 | 可用模型和已下载模型是两个不同的列表。 |
+| 生命周期 | 发现 → 下载 → 加载 → 使用 → 卸载。 |
+| 别名 | 简短名称有助于选择适合当前硬件的可用变体。 |
+| 原生与 REST | 进程内推理不需要 Web 服务；兼容 OpenAI 的客户端可以使用可选的本地端点。 |
+| 版本 | 不同代的 SDK 使用不同的 API；请使用与已安装软件包版本匹配的示例。 |
 
 ## 资源
 
-| 资源 | 链接 |
-|----------|------|
-| SDK 参考（所有语言） | [Microsoft Learn - Foundry Local SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| 与推理 SDK 集成 | [Microsoft Learn - Inference SDK Integration](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) |
-| C# SDK API 参考 | [Foundry Local C# API Reference](https://aka.ms/fl-csharp-api-ref) |
-| C# SDK 示例 | [GitHub - Foundry Local SDK Samples](https://aka.ms/foundrylocalSDK) |
-| Foundry Local 网站 | [foundrylocal.ai](https://foundrylocal.ai) |
+- [当前 SDK 参考文档](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [SDK 迁移指南](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [推理 SDK 集成](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [原生聊天补全](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
+
+## 后续步骤
+
+继续学习 [第 3 部分：通过 SDK 使用 OpenAI](part3-sdk-and-apis.md) ，了解如何将 OpenAI 客户端连接到本地模型。
 
 ---
 
-## 下一步
-
-继续阅读[第3部分：使用带 OpenAI 的 SDK](part3-sdk-and-apis.md)，将 SDK 连接到 OpenAI 客户端库，构建您的第一个聊天完成应用。
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**免责声明**：
+本文件由 AI 翻译服务 [Co-op Translator](https://github.com/Azure/co-op-translator) 翻译完成。尽管我们力求准确，但请注意，自动翻译可能包含错误或不准确之处。原始语言版文件应视为权威来源。对于重要信息，建议使用专业人工翻译。我们对因使用本翻译而产生的任何误解或误释不承担责任。
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -2,39 +2,39 @@
 
 # Sehemu ya 13: Warsha Imekamilika
 
-> **Hongera!** Umehitimisha Warsha kamili ya Foundry Local.
+> **Hongera!** Umekamilisha Warsha nzima ya Foundry Local.
 
-Umeanza kutoka kwenye usakinishaji wa CLI hadi kujenga programu za mazungumzo, mitandao ya RAG, mifumo ya mawakala wengi, uandishi wa hotuba kuwa maandishi, kukusanya mifano yako maalum, kuwezesha kuitwa kwa zana, na kuunganisha UI ya wavuti inayotembea kwa wakati halisi kwa programu yako ya mawakala wengi. Yote haya yanafanya kazi kabisa kwenye kifaa chako.
+Umeanzia kusakinisha CLI hadi kuunda programu za gumzo, mifumo ya RAG, mifumo ya mawakala wengi, unukuzi wa sauti kuwa maandishi, kukusanya miundo yako maalum, kuwezesha kuita zana, na kuunganisha kiolesura hai cha wavuti kwa programu yako ya mawakala wengi. Yote yanaendeshwa kwenye kifaa chako pekee.
 
 ---
 
-## Ulijenga Nini
+## Ulichounda
 
-| Sehemu | Ulijenga Nini |
+| Sehemu | Ulichounda |
 |------|---------------|
-| 1 | Umesakinisha Foundry Local, ukachunguza mifano kupitia CLI |
-| 2 | Umejifunza kwa kina API ya SDK ya Foundry Local kwa huduma, katalogi, cache, na usimamizi wa modeli |
-| 3 | Umeunganishwa kutoka Python, JavaScript, na C# kwa kutumia SDK na OpenAI |
-| 4 | Umejenga mtiririko wa RAG kwa kupata maarifa ndani ya eneo |
-| 5 | Umetengeneza mawakala wa AI wenye sifa na matokeo yaliyopangwa |
-| 6 | Umeunda mitiririko ya mawakala wengi yenye mifumo ya maoni |
-| 7 | Umechunguza programu ya utafiti wa uzalishaji, Mwandishi wa Ubunifu wa Zava |
-| 8 | Umejenga michakato ya maendeleo yenye tathmini kwa mawakala |
-| 9 | Umetafsiri sauti kwa maandishi kwa kutumia Whisper, hotuba-kuwa-maandishi kifaa ndani |
-| 10 | Umetengeneza na kuendesha modeli maalum ya Hugging Face kwa ONNX Runtime GenAI |
-| 11 | Umewezesha mifano ya ndani kuitisha kazi za nje kwa kutumia kuitwa kwa zana |
-| 12 | Umejenga UI ya kivinjari kwa Mwandishi wa Ubunifu wa Zava yenye uchezaji wa papo hapo |
+| 1 | Umesakinisha Foundry Local, na kuchunguza miundo kupitia CLI |
+| 2 | Umebobea katika API ya Foundry Local SDK ya huduma, katalogi, akiba na usimamizi wa miundo |
+| 3 | Umeunganisha kutoka Python, JavaScript na C# kwa kutumia SDK pamoja na OpenAI |
+| 4 | Umeunda mfumo wa RAG wenye urejeshaji wa maarifa ya ndani |
+| 5 | Umeunda mawakala wa AI wenye wasifu na matokeo yaliyopangwa |
+| 6 | Umeratibu mifumo ya mawakala wengi yenye mizunguko ya mrejesho |
+| 7 | Umechunguza programu ya kilele ya kiwango cha uzalishaji, Zava Creative Writer |
+| 8 | Umeunda utaratibu wa uendelezaji wa mawakala unaoongozwa na tathmini |
+| 9 | Umenakili sauti kuwa maandishi kwa Whisper, mfumo wa sauti-hadi-maandishi kwenye kifaa |
+| 10 | Umekusanya na kuendesha modeli maalum ya Hugging Face kwa kutumia ONNX Runtime GenAI |
+| 11 | Umewezesha miundo ya ndani kuita vitendaji vya nje kwa kutumia kuita zana |
+| 12 | Umeunda kiolesura cha kivinjari cha Zava Creative Writer chenye utiririshaji wa wakati halisi |
 
 ---
 
 ## Mawazo Zaidi
 
-- Changanya kuitwa kwa zana na mawakala kujenga mitiririko ya kazi ya kujitegemea
-- Uliza kwenye hifadhidata ya ndani au itisha REST APIs za ndani kutoka kwa zana zako
-- Jaribu mifano tofauti (`phi-4-mini`, `deepseek-r1-7b`) kulinganisha ubora na kasi
-- Ongeza uthibitishaji au mipaka ya kiwango kwenye seva yako ya wavuti ya Mwandishi wa Zava
-- Tengeneza programu yako mwenyewe ya mawakala wengi kwa eneo unalolipenda
-- Weka kwenye mawingu kwa kubadilisha Foundry Local kwa Azure AI Foundry, msimbo ule ule, sehemu tofauti
+- Changanya kuita zana na mawakala ili kuunda mtiririko wa kazi unaojiendesha
+- Uliza hifadhidata ya ndani au uite REST API za ndani kutoka kwenye zana zako
+- Jaribu miundo tofauti (`phi-4-mini`, `deepseek-r1-7b`) ili kulinganisha ubora na kasi
+- Ongeza uthibitishaji au udhibiti wa kiwango cha maombi kwenye seva yako ya wavuti ya Zava Writer
+- Unda programu yako ya mawakala wengi kwa eneo unalolijali
+- Ipeleke kwenye wingu kwa kubadilisha Foundry Local na Azure AI Foundry; msimbo ni uleule, sehemu ya mwisho ni tofauti
 
 ---
 
@@ -43,25 +43,25 @@ Umeanza kutoka kwenye usakinishaji wa CLI hadi kujenga programu za mazungumzo, m
 | Rasilimali | Kiungo |
 |----------|------|
 | Tovuti ya Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
-| Katalogi ya modeli | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
-| Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
+| Katalogi ya modeli | [foundrylocal.ai/miundo](https://www.foundrylocal.ai/models) |
+| GitHub ya Foundry Local | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
 | Mwongozo wa kuanza | [Microsoft Learn: Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Marejeleo ya SDK ya Foundry Local | [Microsoft Learn: SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Mfumo wa Mawakala wa Microsoft | [Microsoft Learn: Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
+| Rejeleo la Foundry Local SDK | [Microsoft Learn: Rejeleo la SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
+| Microsoft Agent Framework | [Microsoft Learn: Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
 
 ---
 
-Rudi kwenye [muhtasari wa warsha](../README.md) kupitia kile ulichojifunza na kuchunguza rasilimali za ziada za kusoma.
+Rudi kwenye [muhtasari wa warsha](../README.md) ili kupitia mambo uliyojifunza na kuchunguza nyenzo za ziada za kusoma.
 
 ---
 
-[← Sehemu 12: Kujenga UI ya Wavuti kwa Mwandishi wa Ubunifu wa Zava](part12-zava-ui.md) | [Rudi Nyumbani Warsha](../README.md)
+[← Sehemu ya 12: Kuunda Kiolesura cha Wavuti cha Zava Creative Writer](part12-zava-ui.md) | [Rudi kwenye Ukurasa wa Mwanzo wa Warsha](../README.md)
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Kauli ya Kukana**:  
-Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kufanikisha usahihi, tafadhali fahamu kwamba tafsiri za kiotomatiki zinaweza kuwa na makosa au upungufu wa usahihi. Hati asili katika lugha yake ya asili inapaswa kuzingatiwa kama chanzo chenye mamlaka. Kwa taarifa muhimu, inashauriwa kutumia tafsiri ya mtaalamu wa binadamu. Hatuwezi kuwajibika kwa kutoelewana au tafsiri mabaya zitokanazo na matumizi ya tafsiri hii.
+**Kionyozo**:
+Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kupata usahihi, tafadhali fahamu kwamba tafsiri za kiotomatiki zinaweza kuwa na makosa au upungufu wa usahihi. Hati ya asili katika lugha yake halisi inapaswa kuchukuliwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu inayofanywa na binadamu inapendekezwa. Hatutojibu kwa kuelewa vibaya au tafsiri potofu zinazotokea kutokana na matumizi ya tafsiri hii.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

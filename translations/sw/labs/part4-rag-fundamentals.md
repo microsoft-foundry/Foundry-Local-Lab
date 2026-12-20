@@ -1,60 +1,60 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Sehemu ya 4: Kujenga Programu ya RAG na Foundry Local
+# Sehemu ya 4: Kuunda Programu ya RAG kwa Foundry Local
 
 ## Muhtasari
 
-Modeli Kubwa za Lugha ni zenye nguvu, lakini zinafahamu tu kile kilicho kwenye data zao za mafunzo. **Uzalishaji Ulioboreshwa kwa Upataji (RAG)** unatatua hili kwa kumuweka mfano muktadha unaofaa wakati wa kuuliza - unaovutwa kutoka kwa hati zako mwenyewe, hifadhidata, au misingi ya maarifa.
+Miundo Mikubwa ya Lugha ina uwezo mkubwa, lakini inajua tu yaliyokuwapo kwenye data yake ya mafunzo. **Uzalishaji Ulioboreshwa kwa Urejeshaji (RAG)** hutatua tatizo hili kwa kuupa modeli muktadha unaofaa wakati wa kuuliza swali — unaopatikana kutoka kwenye hati, hifadhidata au misingi ya maarifa yako.
 
-Katika mazoezi haya uta jenga mnyororo kamili wa RAG unaoendeshwa **kabisa kwenye kifaa chako** ukitumia Foundry Local. Hakuna huduma za wingu, hakuna hifadhidata za vekta, hakuna API za embeddings - ni upataji wa ndani tu na mfano wa ndani.
+Katika maabara hii utaunda mfumo kamili wa RAG unaoendeshwa **kwenye kifaa chako pekee** kwa kutumia Foundry Local. Hakuna huduma za wingu, hifadhidata za vekta wala API ya embeddings — ni urejeshaji wa ndani na modeli ya ndani tu.
 
 ## Malengo ya Kujifunza
 
-Mwisho wa mazoezi haya utaweza:
+Mwisho wa maabara hii utaweza:
 
 - Kueleza RAG ni nini na kwa nini ni muhimu kwa programu za AI
-- Kujenga msingi wa maarifa wa ndani kutoka kwa hati za maandishi
-- Kutekeleza kazi rahisi ya upataji ili kupata muktadha unaofaa
-- Kuunda agizo la mfumo linalowezesha mfano kufundishwa kwenye ukweli uliopatikana
-- Kuendesha mnyororo kamili wa Retrieve → Augment → Generate kwenye kifaa
-- Kuelewa mapungufu kati ya upataji wa neno kuu rahisi na utafutaji wa vektari
+- Kuunda msingi wa maarifa wa ndani kutoka kwa hati za maandishi
+- Kutekeleza kitendakazi rahisi cha urejeshaji ili kupata muktadha unaofaa
+- Kutunga kidokezo cha mfumo kinachoiweka modeli kwenye msingi wa ukweli uliorejeshwa
+- Kuendesha mchakato mzima wa Rejesha → Boresha → Zalisha kwenye kifaa
+- Kuelewa tofauti kati ya urejeshaji rahisi wa maneno muhimu na utafutaji wa vekta
 
 ---
 
-## Mahitaji ya Awali
+## Masharti ya Awali
 
-- Kumaliza [Sehemu ya 3: Kutumia Foundry Local SDK na OpenAI](part3-sdk-and-apis.md)
-- Kuwekeza CLI ya Foundry Local na mfano wa `phi-3.5-mini` kupakuliwa
+- Kamilisha [Sehemu ya 3: Kutumia Foundry Local SDK pamoja na OpenAI](part3-sdk-and-apis.md)
+- CLI ya Foundry Local imesakinishwa na `phi-3.5-mini` modeli imepakuliwa
 
 ---
 
-## Dhana: RAG ni Nini?
+## Dhana: RAG ni nini?
 
-Bila RAG, LLM inaweza kujibu tu kutoka kwa data zake za mafunzo - ambazo zinaweza kuwa za zamani, hazikamiliki, au hazina habari zako za faragha:
+Bila RAG, LLM inaweza kujibu tu kutokana na data yake ya mafunzo — ambayo huenda imepitwa na wakati, haijakamilika au haina taarifa zako za faragha:
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-Kwa RAG, unaanza kwa **kupata** hati zinazofaa, kisha **kuwaongeza** agizo kwa muktadha huo kabla ya **kutengeneza** jibu:
+Kwa RAG, kwanza **unarejesha** hati zinazofaa, kisha **unaboresha** kidokezo kwa muktadha huo kabla ya **kuzalisha** jibu:
 
-![Mnyororo wa RAG](../../../translated_images/sw/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![Mchakato wa RAG](../../../translated_images/sw/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-Kumbukumbu muhimu: **mfano hauhitaji "kujua" jibu; unahitaji tu kusoma hati sahihi.**
+Jambo muhimu ni hili: **modeli haihitaji "kujua" jibu; inahitaji tu kusoma hati zinazofaa.**
 
 ---
 
 ## Mazoezi ya Maabara
 
-### Zoekzoezi la 1: Elewa Msingi wa Maarifa
+### Zoezi la 1: Fahamu Msingi wa Maarifa
 
-Fungua mfano wa RAG kwa lugha yako na angalia msingi wa maarifa:
+Fungua mfano wa RAG wa lugha yako na uchunguze msingi wa maarifa:
 
 <details>
 <summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
 
-Msingi wa maarifa ni orodha rahisi ya kamusi zilizo na viwanja vya `title` na `content`:
+Msingi wa maarifa ni orodha rahisi ya kamusi zilizo na sehemu za `title` na `content` :
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,18 +73,18 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... maingizo zaidi
+    # ... more entries
 ]
 ```
 
-Kila ingizo linawakilisha "kipande" cha maarifa - kipande kilicholenga cha taarifa juu ya mada moja.
+Kila kipengee kinawakilisha "kipande" cha maarifa — taarifa fupi inayolenga mada moja.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript: <code>javascript/foundry-local-rag.mjs</code></b></summary>
 
-Msingi wa maarifa unatumia muundo sawa kama safu ya vitu:
+Msingi wa maarifa unatumia muundo huohuo kama mkusanyiko wa objekti:
 
 ```javascript
 const KNOWLEDGE_BASE = [
@@ -100,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... ingizo zaidi
+  // ... more entries
 ];
 ```
 
@@ -109,7 +109,7 @@ const KNOWLEDGE_BASE = [
 <details>
 <summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
 
-Msingi wa maarifa unatumia orodha ya tuples zilizobainishwa:
+Msingi wa maarifa unatumia orodha ya tuples zenye majina:
 
 ```csharp
 private static readonly List<(string Title, string Content)> KnowledgeBase =
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **Katika programu halisi**, msingi wa maarifa utatokana na faili kwenye diski, hifadhidata, faharasa ya utafutaji au API. Kwa maabara hii, tunatumia orodha ya kumbukumbu kuweka mambo rahisi.
+> **Katika programu halisi**, msingi wa maarifa ungepatikana kutoka kwenye faili kwenye diski, hifadhidata, faharasa ya utafutaji au API. Kwa maabara hii, tunatumia orodha iliyo kwenye kumbukumbu ili kurahisisha mambo.
 
 ---
 
-### Zoekzoezi la 2: Elewa Kazi ya Upataji
+### Zoezi la 2: Fahamu Kitendakazi cha Urejeshaji
 
-Hatua ya upataji hupata vipande vinavyofaa vya maarifa kwa swali la mtumiaji. Mfano huu unatumia **ushindani wa maneno muhimu** - kuhesabu maneno mangapi kwenye swali pia yanaonekana katika kila kipande:
+Hatua ya urejeshaji hupata vipande vinavyohusiana zaidi na swali la mtumiaji. Mfano huu unatumia **ulinganifu wa maneno muhimu** — huhesabu maneno mangapi ya swali yanapatikana pia kwenye kila kipande:
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -202,18 +202,18 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 </details>
 
 **Jinsi inavyofanya kazi:**
-1. Gawanya swali katika maneno binafsi
-2. Kwa kila kipande cha maarifa, hesabu maneno ya swali yanayojitokeza
-3. Panga kwa alama ya ushindani (juu kwanza)
-4. Rudisha vipande vyenye umuhimu zaidi k
+1. Gawa swali katika maneno mahususi
+2. Kwa kila kipande cha maarifa, hesabu maneno mangapi ya swali yanapatikana kwenye kipande hicho
+3. Panga kwa alama ya ulinganifu (ya juu zaidi kwanza)
+4. Rejesha vipande k vinavyohusiana zaidi
 
-> **Uchaguzi:** Ushindani wa neno kuu ni rahisi lakini una kikomo; hauelewi maneno sawa au maana. Mfumo wa RAG wa uzalishaji kawaida hutumia **vektari za embeddings** na **hifadhidata ya vekta** kwa utafutaji wa maana. Hata hivyo, ushindani wa maneno kuu ni msingi mzuri na hauhitaji utegemezi wa ziada.
+> **Mabadilishano:** Ulinganifu wa maneno muhimu ni rahisi lakini una mipaka; hauelewi visawe wala maana. Kwa kawaida mifumo ya RAG ya uzalishaji hutumia **vekta za embeddings** na **hifadhidata ya vekta** kwa utafutaji wa kisemantiki. Hata hivyo, ulinganifu wa maneno muhimu ni mwanzo mzuri na hauhitaji vitegemezi vya ziada.
 
 ---
 
-### Zoekzoezi la 3: Elewa Agizo lililoboreshwa
+### Zoezi la 3: Fahamu Kidokezo Kilichoboreshwa
 
-Muktadha uliopatikana huingizwa katika **agizo la mfumo** kabla ya kutumwa kwa mfano:
+Muktadha uliorejeshwa huingizwa kwenye **kidokezo cha mfumo** kabla ya kutumwa kwa modeli:
 
 ```python
 system_prompt = (
@@ -224,14 +224,14 @@ system_prompt = (
 )
 ```
 
-Maamuzi muhimu ya muundo:
-- **"TU taarifa zilizotolewa"** - kuzuiya mfano kupeana ukweli wa uongo usiopo muktadha
-- **"Iwapo muktadha hautoshi, sema hivyo"** - kuhamasisha majibu ya uaminifu "Sijui"
-- Muktadha umewekwa katika ujumbe wa mfumo ili kuunda majibu yote
+Maamuzi muhimu ya usanifu:
+- **"Taarifa zilizotolewa PEKEE"** — huzuia modeli kubuni ukweli usiopatikana kwenye muktadha
+- **"Ikiwa muktadha hauna taarifa za kutosha, sema hivyo"** — huhimiza majibu ya kweli ya aina ya "Sijui"
+- Muktadha huwekwa kwenye ujumbe wa mfumo ili uathiri majibu yote
 
 ---
 
-### Zoekzoezi la 4: Endesha Mnyororo wa RAG
+### Zoezi la 4: Endesha Mfumo wa RAG
 
 Endesha mfano kamili:
 
@@ -253,12 +253,12 @@ cd csharp
 dotnet run rag
 ```
 
-Unapaswa kuona vitu vitatu vikiwa vimechapishwa:
+Unapaswa kuona vitu vitatu vikichapishwa:
 1. **Swali** linaloulizwa
-2. **Muktadha uliopatikana** - vipande vilivyotolewa kutoka kwa msingi wa maarifa
-3. **Jibu** - lililotengenezwa na mfano kwa kutumia muktadha huo tu
+2. **Muktadha uliorejeshwa** — vipande vilivyochaguliwa kutoka kwenye msingi wa maarifa
+3. **Jibu** — lililozalishwa na modeli kwa kutumia muktadha huo pekee
 
-Mfano wa matokeo:
+Matokeo ya mfano:
 ```
 Question: How do I install Foundry Local and what hardware does it support?
 
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-Angalia jinsi jibu la mfano linavyo **kuwa katika muktadha** uliopatikana - linataja ukweli tu kutoka kwa hati za msingi wa maarifa.
+Angalia jinsi jibu la modeli lilivyo **limeegemezwa** kwenye muktadha uliorejeshwa — linataja tu ukweli kutoka kwenye hati za msingi wa maarifa.
 
 ---
 
-### Zoekzoezi la 5: Jaribu na Panua
+### Zoezi la 5: Jaribu na Panua
 
-Jaribu mabadiliko haya ili kuongeza uelewa wako:
+Jaribu marekebisho haya ili kuongeza uelewa wako:
 
-1. **Badilisha swali** - uliza kitu kilicho katika msingi wa maarifa dhidi ya kile kisicho ndani:
+1. **Badilisha swali** — uliza kuhusu jambo LILILO kwenye msingi wa maarifa dhidi ya jambo LISILOKUWAMO:
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← Katika muktadha
-   question = "How much does Foundry Local cost?"                       # ← Sio katika muktadha
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Je, mfano unasema "Sijui" kwa usahihi wakati jibu halipo muktadha?
+   Je, modeli husema kwa usahihi "Sijui" wakati jibu halipo kwenye muktadha?
 
-2. **Ongeza kipande kipya cha maarifa** - ongeza ingizo jipya kwenye `KNOWLEDGE_BASE`:
+2. **Ongeza kipande kipya cha maarifa** — ongeza ingizo jipya kwenye `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Baada yake uliza swali la bei tena.
+   Sasa uliza tena swali kuhusu bei.
 
-3. **Badilisha `top_k`** - pata vipande vingi au vichache:
+3. **Badilisha `top_k`** — rejesha vipande vingi au vichache zaidi:
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Muktadha zaidi
-   context_chunks = retrieve(question, top_k=1)  # Muktadha mdogo
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
-   Je, kiasi cha muktadha kinaathirije ubora wa jibu?
+   Kiasi cha muktadha kinaathirije ubora wa jibu?
 
-4. **Toa maelekezo ya kuweka msingi** - badilisha agizo la mfumo kwa kuwa "Wewe ni msaidizi msaidizi." na angalia kama mfano huanza kutoa ukweli wa uongo.
+4. **Ondoa agizo la kuweka msingi** — badilisha kidokezo cha mfumo kiwe tu "Wewe ni msaidizi mwenye manufaa." kisha uone kama modeli inaanza kubuni ukweli.
 
 ---
 
-## Uchunguzi wa Kina: Kuboresha RAG kwa Utendaji wa Kifaa
+## Uchambuzi wa Kina: Kuboresha RAG kwa Utendaji wa Kwenye Kifaa
 
-Kuendesha RAG kwenye kifaa huleta vikwazo usivyokutana navyo wingu: RAM ndogo, hakuna GPU maalum (utekelezaji CPU/NPU), na dirisha dogo la muktadha wa mfano. Maamuzi ya muundo hapa chini yanakabiliana moja kwa moja na vikwazo hivi na yamejengwa kwa mifano ya maombi ya RAG ya ndani yenye mtindo wa uzalishaji iliyojengwa na Foundry Local.
+Kuendesha RAG kwenye kifaa huleta vikwazo ambavyo havipo kwenye wingu: RAM chache, hakuna GPU maalum (CPU/utekelezaji wa NPU), na dirisha dogo la muktadha wa modeli. Maamuzi ya usanifu yaliyo hapa chini yanashughulikia vikwazo hivi moja kwa moja na yanategemea mifumo ya programu za RAG za ndani zilizojengwa kwa Foundry Local na kutumiwa katika uzalishaji.
 
-### Mkakati wa Kugawanya: Dirisha la Ukubwa Thabiti linalokunja
+### Mkakati wa Kugawa Vipande: Dirisha Tetezi la Ukubwa Usiobadilika
 
-Kugawanya - jinsi unavyogawanya hati katika vipande - ni moja ya maamuzi yenye athari kubwa katika mfumo wa RAG wowote. Kwa matukio ya kifaa, **dirisha la ukubwa thabiti linalokunja na ushindani** ndilo chanzo kinachopendekezwa:
+Ugawaji vipande — jinsi unavyogawa hati kuwa sehemu — ni mojawapo ya maamuzi yenye athari kubwa zaidi katika mfumo wowote wa RAG. Kwa matumizi kwenye kifaa, **dirisha tetezi la ukubwa usiobadilika lenye mwingiliano** ndilo pendekezo bora la kuanzia:
 
-| Kigezo | Thamani Inayopendekezwa | Kwa Nini |
-|--------|-------------------------|----------|
-| **Ukubwa wa kipande** | ~200 tokens | Huhifadhi muktadha uliopatikana kuwa mdogo, ukiacha nafasi katika dirisha la muktadha la Phi-3.5 Mini kwa agizo la mfumo, historia ya mazungumzo, na matokeo yaliyotolewa |
-| **Kushindwa kwa ushindani** | ~25 tokens (12.5%) | Huzuia kupoteza taarifa katika mipaka ya vipande - muhimu kwa taratibu na maagizo ya hatua kwa hatua |
-| **Tokenization** | Kugawanya kwa mapumziko ya nafasi | Hakuna utegemezi wowote, hakuna maktaba ya tokenizer inahitajika. Bajeti yote ya kompyuta hutunzwa na LLM |
+| Kigezo | Thamani Inayopendekezwa | Sababu |
+|-----------|------------------|-----|
+| **Ukubwa wa kipande** | ~tokeni 200 | Huweka muktadha uliorejeshwa katika ukubwa mdogo, na kuacha nafasi kwenye dirisha la muktadha la Phi-3.5 Mini kwa kidokezo cha mfumo, historia ya mazungumzo na matokeo yatakayozalishwa |
+| **Mwingiliano** | ~tokeni 25 (12.5%) | Huzuia upotevu wa taarifa kwenye mipaka ya vipande — muhimu kwa taratibu na maelekezo ya hatua kwa hatua |
+| **Uwekaji tokeni** | Mgawanyo kwa nafasi nyeupe | Hakuna vitegemezi; hakuna maktaba ya tokenizer inayohitajika. Bajeti yote ya ukokotoaji hutumiwa na LLM |
 
-Ushindani hufanya kazi kama dirisha linalosogea: kila kipande kipya huanza tokens 25 kabla ya kipande kilichopita kuisha, hivyo sentensi zinazoanzishwa mipakani huonekana katika vipande vyote viwili.
+Mwingiliano hufanya kazi kama dirisha tetezi: kila kipande kipya huanza tokeni 25 kabla ya mwisho wa kipande kilichotangulia, kwa hivyo sentensi zinazovuka mipaka ya vipande huonekana katika vipande vyote viwili.
 
-> **Kwa nini si mikakati mingine?**
-> - **Kugawanya kwa sentensi** hutengeneza ukubwa usiotabirika wa vipande; baadhi ya taratibu za usalama ni sentensi ndefu moja ambazo hazitengani vizuri
-> - **Kugawanya kwa muda wa sehemu** (kwa vichwa `##`) huleta ukubwa tofauti sana wa kipande - baadhi ndogo mno, wengine kubwa mno kwa dirisha la muktadha la mfano
-> - **Kugawanya kimaana** (kutambua mada kwa embeddings) hutoa ubora bora wa upataji, lakini inahitaji mfano mwingine katikati pamoja na Phi-3.5 Mini - hatari kwenye vifaa vya kumbukumbu ya pamoja 8-16 GB
+> **Kwa nini usitumie mikakati mingine?**
+> - **Mgawanyo kwa sentensi** huleta ukubwa wa vipande usiotabirika; baadhi ya taratibu za usalama ni sentensi moja ndefu ambayo haiwezi kugawanywa vizuri
+> - **Mgawanyo unaozingatia sehemu** (kwa kutumia `##` vichwa) huleta ukubwa wa vipande unaotofautiana sana — vingine ni vidogo mno, vingine vikubwa mno kwa dirisha la muktadha la modeli
+> - **Ugawaji wa kisemantiki** (ugunduzi wa mada unaotegemea embeddings) hutoa ubora bora zaidi wa urejeshaji, lakini huhitaji modeli ya pili kwenye kumbukumbu sambamba na Phi-3.5 Mini — jambo hatarishi kwenye maunzi yenye kumbukumbu ya pamoja ya GB 8–16
 
-### Kuongeza Upataji: Vektari za TF-IDF
+### Kuboresha Urejeshaji: Vekta za TF-IDF
 
-Mbinu ya ushindani wa maneno kuu katika maabara hii hufanya kazi, lakini kama unataka upataji bora bila kuongeza mfano wa embedding, **TF-IDF (Term Frequency-Inverse Document Frequency)** ni njia nzuri ya kati:
+Mbinu ya ulinganifu wa maneno muhimu katika maabara hii inafanya kazi, lakini ikiwa unataka urejeshaji bora bila kuongeza modeli ya embeddings, **TF-IDF (Masafa ya Neno–Masafa ya Hati Kinyume)** ni chaguo bora la kati:
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,112 +343,112 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-TF-IDF hubadilisha kila kipande kuwa vekta za nambari kulingana na umuhimu wa kila neno ndani yake *ukilinganisha vipande vyote*. Wakati wa kuuliza, swali pia hugeuzwa kuwa vekta na kulinganishwa kwa kutumia ujirani wa cosini. Unaweza kutekeleza hii kwa SQLite na JavaScript/Python safi - hakuna hifadhidata ya vekta, hakuna API ya embedding.
+TF-IDF hubadilisha kila kipande kuwa vekta ya nambari kulingana na umuhimu wa kila neno ndani ya kipande hicho *ikilinganishwa na vipande vyote*. Wakati wa swali, swali hubadilishwa kuwa vekta kwa njia iyo hiyo na kulinganishwa kwa kutumia ufanano wa kosini. Unaweza kutekeleza hili kwa SQLite na JavaScript halisi/Python — hakuna hifadhidata ya vekta wala API ya embeddings.
 
-> **Utendaji:** Ujirani wa cosini wa TF-IDF juu ya vipande vya ukubwa thabiti kawaida hufanikisha **upataji wa ~1ms**, ukilinganisha na ~100-500ms wakati mfano wa embedding unarekodi kila swali. Hati zaidi ya 20 zinaweza kugawanywa na kufanyiwa faharasa chini ya sekunde moja.
+> **Utendaji:** Ufanano wa kosini wa TF-IDF kwenye vipande vya ukubwa usiobadilika kwa kawaida hufikia **~urejeshaji wa ms 1**, ikilinganishwa na ~ms 100–500 modeli ya embeddings inapoweka kila swali katika vekta. Hati zaidi ya 20 zinaweza kugawanywa vipande na kuorodheshwa kwa chini ya sekunde moja.
 
-### Hali ya Edge/Compact kwa Vifaa Vilivyo na Mipaka
+### Edge/Hali Finyu kwa Vifaa Vyenye Rasilimali Chache
 
-Unapoendesha kwenye vifaa vyenye mipaka mikubwa (kompyuta za zamani, vidonge, vifaa vya uwanja), unaweza kupunguza matumizi ya rasilimali kwa kupunguza vigezo vitatu:
+Unapoendesha kwenye maunzi yenye rasilimali chache sana (kompyuta mpakato za zamani, kompyuta kibao, vifaa vya uwanjani), unaweza kupunguza matumizi ya rasilimali kwa kupunguza vigezo vitatu:
 
-| Mipangilio | Hali ya Kawaida | Hali ya Edge/Compact |
-|------------|-----------------|---------------------|
-| **Agizo la Mfumo** | ~300 tokens | ~80 tokens |
-| **Max tokens matokeo** | 1024 | 512 |
-| **Vipande vilivyopatikana (top-k)** | 5 | 3 |
+| Mpangilio | Hali ya Kawaida | Hali ya Edge/Hali Finyu |
+|---------|--------------|-------------------|
+| **Kidokezo cha mfumo** | ~tokeni 300 | ~tokeni 80 |
+| **Tokeni za juu zaidi za matokeo** | 1024 | 512 |
+| **Vipande vilivyorejeshwa (k ya juu)** | 5 | 3 |
 
-Kupata vipande vichache kunamaanisha muktadha mdogo kwa mfano kuchakata, ambacho hupunguza ucheleweshaji na shinikizo la kumbukumbu. Agizo la mfumo fupi hutoa zaidi ya dirisha la muktadha kwa jibu halisi. Mabadiliko haya ni yenye thamani kwa vifaa ambavyo kila token ya dirisha la muktadha ni muhimu.
+Vipande vichache vilivyorejeshwa humaanisha muktadha mdogo wa kuchakatwa na modeli, jambo linalopunguza ucheleweshaji na shinikizo la kumbukumbu. Kidokezo kifupi zaidi cha mfumo huacha nafasi zaidi kwenye dirisha la muktadha kwa jibu lenyewe. Mabadilishano haya yanafaa kwenye vifaa ambapo kila tokeni ya dirisha la muktadha ni muhimu.
 
-### Mfano Mmoja Kati ya Kumbukumbu
+### Modeli Moja Kwenye Kumbukumbu
 
-Mojawapo ya kanuni muhimu kwa RAG kwenye kifaa: **hifadhi mfano mmoja tu ukiwa umepakwa**. Ikiwa unatumia mfano wa embedding kwa upataji *na* mfano wa lugha kwa uzalishaji, unapiga mgawanyiko wa rasilimali ndogo za NPU/RAM kati ya mifano miwili. Upataji mwepesi (ushindani wa neno kuu, TF-IDF) huondoa hili kabisa:
+Mojawapo ya kanuni muhimu zaidi za RAG kwenye kifaa ni: **weka modeli moja tu iliyopakiwa**. Ukitumia modeli ya embeddings kwa urejeshaji *na* modeli ya lugha kwa uzalishaji, unagawanya rasilimali chache za NPU/na RAM kati ya modeli mbili. Urejeshaji mwepesi (ulinganifu wa maneno muhimu, TF-IDF) huepusha jambo hili kabisa:
 
-- Hakuna mfano wa embedding unaoshindana na LLM kwa kumbukumbu
-- Kuanza haraka - mfano mmoja tu kupakua
-- Matumizi ya kumbukumbu yanayotarajiwa - LLM hupata rasilimali zote zinazopatikana
-- Hufanya kazi kwa mashine zenye RAM 8 GB tu
+- Hakuna modeli ya embeddings inayoshindana na LLM kupata kumbukumbu
+- Uanzishaji baridi wa haraka zaidi — modeli moja tu ya kupakia
+- Matumizi ya kumbukumbu yanayotabirika — LLM hupata rasilimali zote zinazopatikana
+- Hufanya kazi kwenye kompyuta zenye RAM ya GB 8 pekee
 
-### SQLite kama Hifadhi Ndogo ya Vektari
+### SQLite kama Hifadhi ya Vekta ya Ndani
 
-Kwa makusanyo madogo hadi ya kati ya hati (mamia hadi maelfu machache ya vipande), **SQLite ni rahisi vya kutosha** kwa utafutaji wa ujirani wa cosini kwa nguvu zote na haingizi usanifu wowote:
+Kwa mikusanyiko midogo hadi ya wastani ya hati (mamia hadi maelfu machache ya vipande), **SQLite ina kasi ya kutosha** kwa utafutaji wa ufanano wa kosini kwa nguvu ghafi na haihitaji miundombinu ya ziada:
 
-- Faili moja `.db` kwenye diski - hakuna mchakato wa server, hakuna usanidi
-- Hutengenezwa na kila mzawadi mkubwa wa lugha (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
-- Huhifadhi vipande vya hati pamoja na vektari za TF-IDF katika jedwali moja
-- Hakuna haja ya Pinecone, Qdrant, Chroma, au FAISS kwa kiwango hiki
+- Faili `.db` moja kwenye diski — hakuna mchakato wa seva wala usanidi
+- Hujumuishwa kwenye mazingira ya uendeshaji ya lugha zote kuu (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
+- Huhifadhi vipande vya hati pamoja na vekta zake za TF-IDF kwenye jedwali moja
+- Hakuna haja ya Pinecone, Qdrant, Chroma au FAISS kwa kiwango hiki
 
 ### Muhtasari wa Utendaji
 
-Maamuzi haya ya muundo huleta RAG yenye majibu ya haraka kwenye vifaa vya watumiaji:
+Chaguo hizi za usanifu kwa pamoja huwezesha RAG kuitikia haraka kwenye maunzi ya kawaida ya watumiaji:
 
-| Kipimo | Utendaji kwenye Kifaa |
+| Kipimo | Utendaji Kwenye Kifaa |
 |--------|----------------------|
-| **Muda wa upataji** | ~1ms (TF-IDF) hadi ~5ms (ushindani wa maneno kuu) |
-| **Mwendo wa kuingiza data** | Hati 20 kugawanywa na kufanyiwa faharasa chini ya sekunde 1 |
-| **Mifano kwenye kumbukumbu** | 1 (LLM pekee - hakuna mfano wa embedding) |
-| **Mzigo wa kuhifadhi** | < 1 MB kwa vipande + vektari SQLite |
-| **Kuanza baridi** | Mfano mmoja tu kupakua, hakuna kuanzisha runtime ya embedding |
-| **Mahitaji ya vifaa** | RAM 8 GB, CPU pekee (hakuna GPU inahitajika) |
+| **Ucheleweshaji wa urejeshaji** | ~ms 1 (TF-IDF) hadi ~ms 5 (ulinganifu wa maneno muhimu) |
+| **Kasi ya uingizaji** | hati 20 zilizogawanywa vipande na kuorodheshwa kwa < sekunde 1 |
+| **Modeli kwenye kumbukumbu** | 1 (LLM pekee — hakuna modeli ya embeddings) |
+| **Nafasi ya hifadhi ya ziada** | < MB 1 kwa vipande + vekta kwenye SQLite |
+| **Uanzishaji baridi** | Kupakia modeli moja; hakuna muda wa kuanzisha mazingira ya embeddings |
+| **Kiwango cha chini cha maunzi** | RAM ya GB 8, CPU pekee (hakuna GPU inayohitajika) |
 
-> **Wakati wa kuboresha:** Ikiwa unaboresha hadi mamia ya hati ndefu, aina mchanganyiko za maudhui (meza, nambari, maandishi), au unahitaji kuelewa maana ya maswali, fikiria kuongeza mfano wa embedding na kubadili utafutaji kuwa utafutaji wa ujirani wa vekta. Kwa matumizi mengi kwenye kifaa yenye seti za hati zilizolengwa, TF-IDF + SQLite hutoa matokeo mazuri kwa matumizi madogo ya rasilimali.
+> **Wakati wa kuboresha:** Ukiongeza hadi mamia ya hati ndefu, aina mbalimbali za maudhui (majedwali, msimbo, maandishi), au ukihitaji uelewa wa kisemantiki wa maswali, fikiria kuongeza modeli ya embeddings na kubadili kwenda utafutaji wa ufanano wa vekta. Kwa matumizi mengi ya kwenye kifaa yenye seti za hati zinazolenga mada maalum, TF-IDF + SQLite hutoa matokeo bora huku ikitumia rasilimali chache.
 
 ---
 
 ## Dhana Muhimu
 
 | Dhana | Maelezo |
-|--------|---------|
-| **Upataji** | Kupata hati zinazofaa kutoka kwa msingi wa maarifa kulingana na swali la mtumiaji |
-| **Uboreshaji** | Kuingiza hati zilizopatikana katika agizo kama muktadha |
-| **Uzalishaji** | LLM hutengeneza jibu lililoongezwa kwa muktadha uliotolewa |
-| **Kugawanya kipande** | Kugawanya hati kubwa kuwa vipande vidogo, vilivyolengwa |
-| **Kuweka msingi** | Kuzuia mfano kutumia muktadha tu uliotolewa (kupunguza ubuni wa habari) |
-| **Top-k** | Idadi ya vipande vinavyopatikana vyenye umuhimu zaidi |
+|---------|-------------|
+| **Urejeshaji** | Kupata hati zinazofaa kutoka kwenye msingi wa maarifa kulingana na swali la mtumiaji |
+| **Uboreshaji** | Kuingiza hati zilizorejeshwa kwenye kidokezo kama muktadha |
+| **Uzalishaji** | LLM huzalisha jibu linalotegemea muktadha uliotolewa |
+| **Ugawaji vipande** | Kugawa hati kubwa kuwa sehemu ndogo zinazolenga mada |
+| **Kuweka msingi** | Kuzuia modeli kutumia chochote isipokuwa muktadha uliotolewa (hupunguza majibu ya kubuni) |
+| **K ya juu** | Idadi ya vipande vinavyohusiana zaidi vya kurejesha |
 
 ---
 
-## RAG Katika Uzalishaji vs. Maabara Hii
+## RAG kwenye Uzalishaji dhidi ya Maabara Hii
 
-| Sehemu | Maabara Hii | Iliyoboreshwa Kwa Kifaa | Uzalishaji wa Wingu |
-|--------|-------------|-------------------------|---------------------|
-| **Msingi wa maarifa** | Orodha ya kumbukumbu | Faili kwenye diski, SQLite | Hifadhidata, faharasa ya utafutaji |
-| **Upataji** | Ushindani wa maneno kuu | TF-IDF + ujirani wa cosini | Vektari za embedding + utafutaji wa ujirani |
-| **Embeddings** | Hakuna | Hakuna - vektari za TF-IDF | Mfano wa embedding (ndani au wingu) |
-| **Hifadhi ya vektari** | Hakuna | SQLite (faili moja `.db`) | FAISS, Chroma, Azure AI Search, n.k. |
-| **Kugawanya vipande** | Mikono | Dirisha la ukubwa thabiti (~200 tokens, ushindani 25 token) | Kugawanya kwa maana au rekursivu |
-| **Mifano kwenye kumbukumbu** | 1 (LLM) | 1 (LLM) | 2+ (embedding + LLM) |
-| **Muda wa kupatikana** | ~5ms | ~1ms | ~100-500ms |
-| **Kipimo** | Nyaraka 5 | Mamia ya nyaraka | Mamilioni ya nyaraka |
+| Kipengele | Maabara Hii | Imeboreshwa kwa Kifaa | Uzalishaji wa Wingu |
+|--------|----------|--------------------|-----------------|
+| **Msingi wa maarifa** | Orodha iliyo kwenye kumbukumbu | Faili kwenye diski, SQLite | Hifadhidata, faharasa ya utafutaji |
+| **Urejeshaji** | Ulinganifu wa maneno muhimu | TF-IDF + ufanano wa kosini | Embeddings za vekta + utafutaji wa ufanano |
+| **Embeddings** | Hazihitajiki | Hakuna — vekta za TF-IDF | Modeli ya embeddings (ya ndani au ya wingu) |
+| **Hifadhi ya vekta** | Haihitajiki | SQLite (moja `.db` faili) | FAISS, Chroma, Azure AI Search, n.k. |
+| **Ugawaji vipande** | Kwa mikono | Dirisha tetezi la ukubwa usiobadilika (~tokeni 200, mwingiliano wa tokeni 25) | Ugawaji wa kisemantiki au wa kujirudia |
+| **Modeli kwenye kumbukumbu** | 1 (LLM) | 1 (LLM) | 2+ (embeddings + LLM) |
+| **Ucheleweshaji wa urejeshaji** | ~5ms | ~1ms | ~100-500ms |
+| **Kiwango** | hati 5 | Mamia ya hati | Mamilioni ya hati |
 
-Mifumo unayojifunza hapa (kupata, kuongeza, kutengeneza) ni ile ile kwa kipimo chochote. Njia ya kupata inaimarika, lakini usanifu mzima unabaki ule ule. Sura ya katikati inaonyesha kinachoweza kufanikishwa ndani ya kifaa kwa mbinu nyepesi, mara nyingi ni chaguo bora kwa matumizi ya eneo yenye ambapo unabadili kiwango cha wingu kwa faragha, uwezo wa kufanya kazi bila mtandao, na ukomo wa muda wa kusubiri kwa huduma za nje.
+Miundo unayojifunza hapa (rejesha, ongeza muktadha, zalisha) ni ileile kwa kiwango chochote. Mbinu ya urejeshaji huboreka, lakini usanifu wa jumla hubaki vilevile. Safu ya kati inaonyesha kinachowezekana kwenye kifaa kwa kutumia mbinu nyepesi, mara nyingi ikiwa chaguo bora kwa programu za ndani ambapo unabadilishana uwezo wa kiwango cha wingu kwa faragha, utendaji bila mtandao na kutokuwepo kabisa kwa ucheleweshaji kutoka kwa huduma za nje.
 
 ---
 
-## Mambo Muhimu Kusahau
+## Mambo Muhimu ya Kukumbuka
 
-| Dhana | Uliyojifunza |
+| Dhana | Ulichokijifunza |
 |---------|------------------|
-| Mfumo wa RAG | Pata + Ongeza + Tengeneza: paeni mfano muktadha sahihi na unaweza kujibu maswali kuhusu data yako |
-| Ndani ya kifaa | Kila kitu kinaendeshwa kwa ndani bila API za wingu au usajili wa hifadhidata ya vekta |
-| Maagizo ya kuzungusha | Vizuizi vya maelekezo ya mfumo ni muhimu kuzuia dhana potofu |
-| Mshikamano wa maneno muhimu | Mwanzo rahisi lakini wenye ufanisi kwa upataji |
-| TF-IDF + SQLite | Njia nyepesi ya kuboresha inayohakikisha upataji chini ya 1ms bila kutumia mfano wa kuweka alama |
-| Mfano mmoja katika kumbukumbu | Epuka kupakia mfano wa kuweka alama pamoja na LLM kwenye vifaa vyenye mipaka |
-| Ukubwa wa vipande | Takriban maneno 200 yenye mshikamano huoanisha usahihi wa upataji na ufanisi wa dirisha la muktadha |
-| Mode ya Edge/Compact | Tumia vipande vichache na maelekezo mafupi kwa vifaa vyenye mipaka sana |
-| Mfumo wa Kitaalamu | Usanifu ule ule wa RAG unafaa kwa chanzo chochote cha data: nyaraka, hifadhidata, API, au wikis |
+| Muundo wa RAG | Rejesha + Ongeza muktadha + Zalisha: ipe modeli muktadha unaofaa ili iweze kujibu maswali kuhusu data yako |
+| Kwenye kifaa | Kila kitu hufanyika ndani ya kifaa bila API za wingu wala usajili wa hifadhidata ya vekta |
+| Maelekezo ya kuweka msingi | Vizuizi katika kidokezo cha mfumo ni muhimu sana ili kuzuia kubuni majibu yasiyo na msingi |
+| Ulinganifu wa maneno muhimu | Mwanzo rahisi lakini wenye ufanisi wa urejeshaji |
+| TF-IDF + SQLite | Njia nyepesi ya kuboresha inayodumisha urejeshaji chini ya 1ms bila modeli ya embedding |
+| Modeli moja kwenye kumbukumbu | Epuka kupakia modeli ya embedding pamoja na LLM kwenye maunzi yenye rasilimali chache |
+| Ukubwa wa vipande | Takriban tokeni 200 zenye mwingiliano husawazisha usahihi wa urejeshaji na utumiaji bora wa dirisha la muktadha |
+| Edge/hali fupi | Tumia vipande vichache na vidokezo vifupi kwa vifaa vyenye vikwazo vikali |
+| Muundo wa jumla | Usanifu uleule wa RAG hufanya kazi kwa chanzo chochote cha data: hati, hifadhidata, API au wiki |
 
-> **Unataka kuona programu kamili ya RAG ndani ya kifaa?** Angalia [Gas Field Local RAG](https://github.com/leestott/local-rag), wakala wa RAG wa mtindo wa utengenezaji bila mtandao uliundwa na Foundry Local na Phi-3.5 Mini unaoonyesha mifumo hii ya ufanisi kwa seti halisi ya nyaraka.
+> **Ungependa kuona programu kamili ya RAG inayotumia kifaa pekee?** Tazama [Gas Field Local RAG](https://github.com/leestott/local-rag), wakala wa RAG wa nje ya mtandao wa kiwango cha uzalishaji, aliyeundwa kwa Foundry Local na Phi-3.5 Mini, anayeonyesha mbinu hizi za uboreshaji kwa kutumia seti halisi ya hati.
 
 ---
 
-## Hatua Zinazo Fuata
+## Hatua Zinazofuata
 
-Endelea na [Sehemu ya 5: Kujenga Wakala wa AI](part5-single-agents.md) kujifunza jinsi ya kujenga mawakala wenye akili wenye personas, maagizo, na mazungumzo ya mizunguko mingi kwa kutumia Microsoft Agent Framework.
+Endelea hadi [Sehemu ya 5: Kuunda Mawakala wa AI](part5-single-agents.md) ili ujifunze jinsi ya kuunda mawakala mahiri wenye wasifu, maelekezo na mazungumzo ya zamu nyingi kwa kutumia Microsoft Agent Framework.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Tangazo la Msamaha**:  
-Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kwa usahihi, tafadhali fahamu kwamba tafsiri za kiotomatiki zinaweza kuwa na makosa au upotoshaji. Hati ya asili katika lugha yake ya asili inapaswa kuchukuliwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu ya binadamu inapendekezwa. Hatuwajibiki kwa uelewa mbaya au tafsiri potofu zinazotokana na matumizi ya tafsiri hii.
+**Kionyozo**:
+Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kupata usahihi, tafadhali fahamu kwamba tafsiri za kiotomatiki zinaweza kuwa na makosa au upungufu wa usahihi. Hati ya asili katika lugha yake halisi inapaswa kuchukuliwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu inayofanywa na binadamu inapendekezwa. Hatutojibu kwa kuelewa vibaya au tafsiri potofu zinazotokea kutokana na matumizi ya tafsiri hii.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

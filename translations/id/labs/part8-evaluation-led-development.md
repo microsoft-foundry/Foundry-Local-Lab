@@ -2,57 +2,57 @@
 
 # Bagian 8: Pengembangan Berbasis Evaluasi dengan Foundry Local
 
-> **Tujuan:** Membangun kerangka evaluasi yang secara sistematis menguji dan memberi skor pada agen AI Anda, menggunakan model lokal yang sama baik sebagai agen yang diuji maupun sebagai hakim, sehingga Anda dapat mengulangi prompt dengan percaya diri sebelum mengirimkan.
+> **Tujuan:** Bangun kerangka evaluasi yang menguji dan menilai agen AI Anda secara sistematis, dengan menggunakan model lokal yang sama sebagai agen yang diuji sekaligus penilai, sehingga Anda dapat mengiterasi prompt dengan yakin sebelum merilisnya.
 
 ## Mengapa Pengembangan Berbasis Evaluasi?
 
-Saat membangun agen AI, "terlihat cukup benar" tidaklah cukup. **Pengembangan berbasis evaluasi** memperlakukan output agen seperti kode: Anda menulis tes terlebih dahulu, mengukur kualitas, dan hanya mengirimkan ketika skor memenuhi ambang batas.
+Saat membangun agen AI, "tampaknya sudah cukup baik" tidaklah memadai. **pengembangan berbasis evaluasi** memperlakukan keluaran agen seperti kode: Anda menulis pengujian terlebih dahulu, mengukur kualitas, dan hanya merilisnya jika nilainya memenuhi ambang batas.
 
-Dalam Zava Creative Writer (Bagian 7), **agen Editor** sudah bertindak sebagai evaluator ringan; ia memutuskan TERIMA atau REVISI. Lab ini meresmikan pola itu menjadi kerangka evaluasi yang dapat diulang yang bisa Anda terapkan ke agen atau pipeline mana pun.
+Dalam Zava Creative Writer (Bagian 7), **agen Editor** sudah berperan sebagai evaluator sederhana; agen ini memutuskan ACCEPT atau REVISE. Lab ini meresmikan pola tersebut menjadi kerangka evaluasi berulang yang dapat Anda terapkan pada agen atau pipeline apa pun.
 
 | Masalah | Solusi |
 |---------|----------|
-| Perubahan prompt merusak kualitas secara diam-diam | **Dataset emas** menangkap regresi |
-| Bias "Bekerja pada satu contoh" | **Beberapa kasus uji** mengungkap kasus pinggiran |
-| Penilaian kualitas yang subjektif | **Aturan + penilaian LLM-sebagai-hakim** memberikan angka |
-| Tidak ada cara untuk membandingkan varian prompt | **Jalankan evaluasi berdampingan** dengan skor agregat |
+| Perubahan prompt diam-diam menurunkan kualitas | **Kumpulan data acuan** mendeteksi regresi |
+| Bias "berhasil pada satu contoh" | **Beberapa kasus pengujian** mengungkap kasus tepi |
+| Penilaian kualitas yang subjektif | **Penilaian berbasis aturan + LLM sebagai penilai** memberikan angka |
+| Tidak ada cara untuk membandingkan variasi prompt | **Evaluasi berdampingan** dengan skor agregat |
 
 ---
 
 ## Konsep Utama
 
-### 1. Dataset Emas
+### 1. Kumpulan Data Acuan
 
-**Dataset emas** adalah seperangkat kasus uji yang dikurasi dengan output yang diharapkan diketahui. Setiap kasus uji mencakup:
+Sebuah **kumpulan data acuan** adalah kumpulan kasus pengujian terpilih dengan keluaran yang diharapkan dan sudah diketahui. Setiap kasus pengujian mencakup:
 
-- **Input**: Prompt atau pertanyaan yang dikirim ke agen
-- **Output yang diharapkan**: Apa yang harus dikandung respons yang benar atau berkualitas tinggi (kata kunci, struktur, fakta)
-- **Kategori**: Pengelompokan untuk pelaporan (mis. "akurasi faktual", "nada", "kelengkapan")
+- **Masukan**: Prompt atau pertanyaan yang dikirimkan kepada agen
+- **Keluaran yang diharapkan**: Isi yang seharusnya ada dalam respons yang benar atau berkualitas tinggi (kata kunci, struktur, fakta)
+- **Kategori**: Pengelompokan untuk pelaporan (misalnya "akurasi faktual", "nada", "kelengkapan")
 
 ### 2. Pemeriksaan Berbasis Aturan
 
 Pemeriksaan cepat dan deterministik yang tidak memerlukan LLM:
 
-| Pemeriksaan | Apa yang Diuji |
-|-------------|----------------|
-| **Batas panjang** | Respons tidak terlalu pendek (malas) atau terlalu panjang (bertele-tele) |
+| Pemeriksaan | Yang Diuji |
+|-------|--------------|
+| **Batas panjang** | Respons tidak terlalu pendek (asal-asalan) atau terlalu panjang (bertele-tele) |
 | **Kata kunci wajib** | Respons menyebutkan istilah atau entitas yang diharapkan |
-| **Validasi format** | JSON dapat diurai, header Markdown ada |
-| **Konten terlarang** | Tidak ada nama merek halusinasi, tidak ada sebutan pesaing |
+| **Validasi format** | JSON dapat diuraikan, header Markdown tersedia |
+| **Konten terlarang** | Tidak ada nama merek yang dihalusinasi, tidak ada penyebutan pesaing |
 
-### 3. LLM-sebagai-Hakim
+### 3. LLM sebagai Penilai
 
-Gunakan **model lokal yang sama** untuk menilai outputnya sendiri (atau output dari varian prompt berbeda). Hakim menerima:
+Gunakan **model lokal yang sama** untuk menilai keluarannya sendiri (atau keluaran dari variasi prompt yang berbeda). Penilai menerima:
 
 - Pertanyaan asli
 - Respons agen
 - Kriteria penilaian
 
-Dan mengembalikan skor terstruktur. Ini mencerminkan pola Editor dari Bagian 7 tetapi diterapkan secara sistematis di seluruh suite uji.
+Lalu menghasilkan skor terstruktur. Ini meniru pola Editor dari Bagian 7, tetapi diterapkan secara sistematis pada seluruh rangkaian pengujian.
 
-### 4. Loop Iterasi Berbasis Evaluasi
+### 4. Siklus Iterasi Berbasis Evaluasi
 
-![Eval-driven iteration loop](../../../images/eval-loop-flowchart.svg)
+![Siklus iterasi berbasis evaluasi](../../../images/eval-loop-flowchart.svg)
 
 ---
 
@@ -60,9 +60,10 @@ Dan mengembalikan skor terstruktur. Ini mencerminkan pola Editor dari Bagian 7 t
 
 | Persyaratan | Detail |
 |-------------|---------|
-| **Foundry Local CLI** | Terpasang dengan model yang diunduh |
-| **Runtime bahasa** | **Python 3.9+** dan/atau **Node.js 18+** dan/atau **.NET 9+ SDK** |
-| **Selesai** | [Bagian 5: Agen Tunggal](part5-single-agents.md) dan [Bagian 6: Alur Kerja Multi-Agen](part6-multi-agent-workflows.md) |
+| **Foundry Local SDK** | Contoh menggunakan SDK secara langsung; instalasi Foundry Local CLI bersifat opsional. Contoh akan mengunduh model `phi-3.5-mini` jika belum tersimpan dalam cache, jadi pastikan akses internet tersedia dan ruang disk cukup pada penggunaan pertama. |
+| **Platform yang didukung** | Windows 11, versi 24H2 (build 26100) atau yang lebih baru; SDK juga mendukung macOS dan Linux pada arsitektur yang didukung. Lihat [referensi Foundry Local SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) untuk detail platform. |
+| **Runtime bahasa** | Gunakan runtime untuk jalur yang Anda pilih: **Python 3.11–3.14**, **Node.js 22 atau yang lebih baru**, atau **.NET 10 SDK**. |
+| **Selesaikan** | [Bagian 5: Agen Tunggal](part5-single-agents.md) dan [Bagian 6: Alur Kerja Multi-Agen](part6-multi-agent-workflows.md) |
 
 ---
 
@@ -70,12 +71,12 @@ Dan mengembalikan skor terstruktur. Ini mencerminkan pola Editor dari Bagian 7 t
 
 ### Latihan 1 - Jalankan Kerangka Evaluasi
 
-Workshop ini mencakup sampel evaluasi lengkap yang menguji agen Foundry Local terhadap dataset emas pertanyaan terkait Zava DIY.
+Lokakarya ini mencakup contoh evaluasi lengkap yang menguji agen Foundry Local menggunakan kumpulan data acuan berisi pertanyaan terkait Zava DIY.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Setup:**
+**Penyiapan:**
 ```bash
 cd python
 python -m venv venv
@@ -93,20 +94,20 @@ pip install -r requirements.txt
 python foundry-local-eval.py
 ```
 
-**Apa yang terjadi:**
-1. Terhubung ke Foundry Local dan memuat model
-2. Mendefinisikan dataset emas dengan 5 kasus uji (pertanyaan produk Zava)
-3. Menjalankan dua varian prompt terhadap setiap kasus uji
-4. Memberi skor setiap respons dengan **pemeriksaan berbasis aturan** (panjang, kata kunci, format)
-5. Memberi skor setiap respons dengan **LLM-sebagai-hakim** (model yang sama memberi nilai kualitas 1-5)
-6. Mencetak kartu skor yang membandingkan kedua varian prompt
+**Yang terjadi:**
+1. Menghubungkan ke Foundry Local dan memuat model
+2. Menentukan kumpulan data acuan yang terdiri dari 5 kasus pengujian (pertanyaan tentang produk Zava)
+3. Menjalankan dua variasi prompt pada setiap kasus pengujian
+4. Menilai setiap respons dengan **pemeriksaan berbasis aturan** (panjang, kata kunci, format)
+5. Menilai setiap respons dengan **LLM sebagai penilai** (model yang sama menilai kualitas dengan skor 1–5)
+6. Mencetak kartu skor yang membandingkan kedua variasi prompt
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Setup:**
+**Penyiapan:**
 ```bash
 cd javascript
 npm install
@@ -117,14 +118,14 @@ npm install
 node foundry-local-eval.mjs
 ```
 
-**Pipeline evaluasi yang sama:** dataset emas, dua kali jalankan prompt, penilaian berbasis aturan + LLM, kartu skor.
+**Pipeline evaluasi yang sama:** kumpulan data acuan, dua eksekusi prompt, penilaian berbasis aturan + LLM, kartu skor.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Setup:**
+**Penyiapan:**
 ```bash
 cd csharp
 dotnet restore
@@ -135,15 +136,15 @@ dotnet restore
 dotnet run eval
 ```
 
-**Pipeline evaluasi yang sama:** dataset emas, dua kali jalankan prompt, penilaian berbasis aturan + LLM, kartu skor.
+**Pipeline evaluasi yang sama:** kumpulan data acuan, dua eksekusi prompt, penilaian berbasis aturan + LLM, kartu skor.
 
 </details>
 
 ---
 
-### Latihan 2 - Pahami Dataset Emas
+### Latihan 2 - Pahami Kumpulan Data Acuan
 
-Periksa kasus uji yang didefinisikan dalam sampel evaluasi. Setiap kasus uji memiliki:
+Periksa kasus pengujian yang ditentukan dalam contoh evaluasi. Setiap kasus pengujian memiliki:
 
 ```
 {
@@ -153,14 +154,14 @@ Periksa kasus uji yang didefinisikan dalam sampel evaluasi. Setiap kasus uji mem
 }
 ```
 
-**Pertanyaan yang perlu dipertimbangkan:**
-1. Mengapa nilai yang diharapkan adalah **kata kunci** daripada kalimat lengkap?
-2. Berapa banyak kasus uji yang diperlukan untuk evaluasi yang andal?
+**Pertanyaan untuk dipertimbangkan:**
+1. Mengapa nilai yang diharapkan berupa **kata kunci** alih-alih kalimat lengkap?
+2. Berapa banyak kasus pengujian yang Anda perlukan untuk evaluasi yang andal?
 3. Kategori apa yang akan Anda tambahkan untuk aplikasi Anda sendiri?
 
 ---
 
-### Latihan 3 - Pahami Penilaian Berbasis Aturan vs LLM-sebagai-Hakim
+### Latihan 3 - Pahami Penilaian Berbasis Aturan vs. LLM sebagai Penilai
 
 Kerangka evaluasi menggunakan **dua lapisan penilaian**:
 
@@ -174,9 +175,9 @@ Kerangka evaluasi menggunakan **dua lapisan penilaian**:
 Rule score: 0.58 / 1.0
 ```
 
-#### LLM-sebagai-Hakim (bernuansa, kualitatif)
+#### LLM sebagai Penilai (bernuansa, kualitatif)
 
-Model lokal yang sama bertindak sebagai hakim dengan rubrik terstruktur:
+Model lokal yang sama berperan sebagai penilai dengan rubrik terstruktur:
 
 ```
 Rate this response on a scale of 1-5:
@@ -191,23 +192,23 @@ Reasoning: The response correctly identifies all necessary tools
 and provides practical advice, but could include safety equipment.
 ```
 
-**Pertanyaan yang perlu dipertimbangkan:**
-1. Kapan Anda akan mempercayai pemeriksaan berbasis aturan daripada LLM-sebagai-hakim?
-2. Apakah sebuah model dapat menilai outputnya sendiri dengan andal? Apa keterbatasannya?
-3. Bagaimana ini dibandingkan dengan pola agen Editor dari Bagian 7?
+**Pertanyaan untuk dipertimbangkan:**
+1. Kapan Anda lebih memercayai pemeriksaan berbasis aturan daripada LLM sebagai penilai?
+2. Dapatkah model menilai keluarannya sendiri dengan andal? Apa saja keterbatasannya?
+3. Bagaimana perbandingannya dengan pola agen Editor dari Bagian 7?
 
 ---
 
-### Latihan 4 - Bandingkan Varian Prompt
+### Latihan 4 - Bandingkan Variasi Prompt
 
-Sampel menjalankan **dua varian prompt** terhadap kasus uji yang sama:
+Contoh ini menjalankan **dua variasi prompt** pada kasus pengujian yang sama:
 
-| Varian | Gaya System Prompt |
+| Variasi | Gaya Prompt Sistem |
 |---------|-------------------|
-| **Baseline** | Umum: "Anda adalah asisten yang membantu" |
-| **Spesialis** | Detail: "Anda adalah ahli Zava DIY yang merekomendasikan produk spesifik dan memberikan panduan langkah demi langkah" |
+| **Dasar** | Umum: "Anda adalah asisten yang siap membantu" |
+| **Terspesialisasi** | Terperinci: "Anda adalah pakar Zava DIY yang merekomendasikan produk tertentu dan memberikan panduan langkah demi langkah" |
 
-Setelah menjalankan, Anda akan melihat kartu skor seperti:
+Setelah dijalankan, Anda akan melihat kartu skor seperti berikut:
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
@@ -220,67 +221,76 @@ Setelah menjalankan, Anda akan melihat kartu skor seperti:
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
+Angka-angka ini hanya ilustrasi, bukan hasil yang diharapkan. Jika penilai menghasilkan angka JSON dari 1 hingga 5 alih-alih objek yang diminta, contoh akan mencatat skornya tanpa alasan. Contoh juga menandai respons non-JSON yang berisi satu skor berlabel atau skor pada baris pertamanya. Respons tidak valid lainnya akan menghentikan evaluasi alih-alih mengarang skor. Satu proses yang selesai tidak menjamin proses berikutnya akan selesai atau menghasilkan skor yang sama. Skor bukan bukti akurasi faktual, jadi periksa respons dan bandingkan dengan referensi tepercaya.
+
 **Latihan:**
-1. Jalankan evaluasi dan catat skor untuk setiap varian
-2. Modifikasi prompt spesialis agar lebih spesifik. Apakah skor meningkat?
-3. Tambahkan varian prompt ketiga dan bandingkan ketiganya.
-4. Coba ubah alias model (misal `phi-4-mini` vs `phi-3.5-mini`) dan bandingkan hasil.
+1. Jalankan evaluasi dan catat skor untuk setiap variasi
+2. Ubah prompt terspesialisasi agar lebih spesifik. Apakah skornya meningkat?
+3. Tambahkan variasi prompt ketiga dan bandingkan ketiganya.
+4. Coba ubah alias model (misalnya `phi-4-mini` dibandingkan dengan `phi-3.5-mini`) lalu bandingkan hasilnya.
 
 ---
 
 ### Latihan 5 - Terapkan Evaluasi pada Agen Anda Sendiri
 
-Gunakan kerangka evaluasi sebagai template untuk agen Anda sendiri:
+Gunakan kerangka evaluasi sebagai templat untuk agen Anda sendiri:
 
-1. **Definisikan dataset emas Anda**: tulis 5 sampai 10 kasus uji dengan kata kunci yang diharapkan.
-2. **Tulis system prompt Anda**: instruksi untuk agen yang ingin Anda uji.
-3. **Jalankan evaluasi**: dapatkan skor baseline.
-4. **Iterasi**: sesuaikan prompt, jalankan ulang, dan bandingkan.
-5. **Tetapkan ambang batas**: misalnya "jangan kirim jika skor gabungan di bawah 0,75".
+1. **Tentukan kumpulan data acuan**: tulis 5 hingga 10 kasus pengujian beserta kata kunci yang diharapkan.
+2. **Tulis prompt sistem**: instruksi agen yang ingin Anda uji.
+3. **Jalankan evaluasi**: dapatkan skor dasar.
+4. **Lakukan iterasi**: ubah prompt, jalankan ulang, lalu bandingkan.
+5. **Tetapkan ambang batas**: misalnya "jangan rilis jika skor gabungan di bawah 0,75".
 
 ---
 
-### Latihan 6 - Koneksi dengan Pola Editor Zava
+### Latihan 6 - Hubungan dengan Pola Editor Zava
 
-Lihat kembali pada agen Editor Zava Creative Writer (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
+Tinjau kembali agen Editor di Zava Creative Writer (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
 
 ```python
-# Editor adalah LLM-sebagai-hakim yang sedang diproduksi:
+# The editor is an LLM-as-judge in production:
 {"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}
 ```
 
-Ini adalah **konsep yang sama** dengan LLM-sebagai-hakim di Bagian 8, tetapi tertanam di pipeline produksi alih-alih dalam suite uji offline. Kedua pola:
+Ini adalah **konsep yang sama** dengan LLM sebagai penilai di Bagian 8, tetapi disematkan dalam pipeline produksi, bukan dalam rangkaian pengujian luring. Kedua pola ini:
 
 - Menggunakan keluaran JSON terstruktur dari model.
-- Menerapkan kriteria kualitas yang didefinisikan dalam system prompt.
-- Membuat keputusan lulus/gagal.
+- Menerapkan kriteria kualitas yang ditentukan dalam prompt sistem.
+- Menghasilkan keputusan/lulus atau gagal.
 
-**Perbedaannya:** Editor berjalan di produksi (pada setiap permintaan). Kerangka evaluasi berjalan di pengembangan (sebelum Anda kirim).
+**Perbedaannya:** Editor berjalan di lingkungan produksi (pada setiap permintaan). Kerangka evaluasi berjalan selama pengembangan (sebelum Anda merilisnya).
 
 ---
 
-## Poin-Poin Penting
+## Hal-Hal Penting
 
-| Konsep | Intisari |
+| Konsep | Inti Pembelajaran |
 |---------|----------|
-| **Dataset emas** | Kurasi kasus uji sejak awal; ini adalah tes regresi Anda untuk AI |
-| **Pemeriksaan berbasis aturan** | Cepat, deterministik, dan menangkap kegagalan jelas (panjang, kata kunci, format) |
-| **LLM-sebagai-hakim** | Penilaian kualitas bernuansa menggunakan model lokal yang sama |
-| **Perbandingan prompt** | Jalankan beberapa varian terhadap suite uji yang sama untuk memilih yang terbaik |
-| **Keunggulan on-device** | Semua evaluasi berjalan lokal: tanpa biaya API, tanpa batasan kecepatan, tanpa data keluar dari mesin Anda |
-| **Eval-sebelum-kirim** | Tetapkan ambang kualitas dan kendalikan rilis berdasarkan skor evaluasi |
+| **Kumpulan data acuan** | Susun kasus pengujian sejak awal; kasus tersebut menjadi pengujian regresi untuk AI Anda |
+| **Pemeriksaan berbasis aturan** | Cepat, deterministik, dan mendeteksi kegagalan yang jelas (panjang, kata kunci, format) |
+| **LLM sebagai penilai** | Penilaian kualitas yang bernuansa menggunakan model lokal yang sama |
+| **Perbandingan prompt** | Jalankan beberapa variasi pada rangkaian pengujian yang sama untuk memilih yang terbaik |
+| **Keunggulan perangkat** | Semua evaluasi berjalan secara lokal: tanpa biaya API, tanpa batas laju, tanpa data yang keluar dari komputer Anda |
+| **Evaluasi sebelum rilis** | Tetapkan ambang batas kualitas dan jadikan skor evaluasi sebagai syarat rilis |
 
 ---
 
 ## Langkah Berikutnya
 
-- **Skalakan**: Tambah kasus uji dan kategori ke dataset emas Anda.
-- **Otomatisasi**: Integrasikan evaluasi ke pipeline CI/CD Anda.
-- **Hakim canggih**: Gunakan model yang lebih besar sebagai hakim saat menguji output model yang lebih kecil.
+- **Perluas**: Tambahkan lebih banyak kasus pengujian dan kategori ke kumpulan data acuan Anda.
+- **Otomatiskan**: Integrasikan evaluasi ke pipeline CI/CD Anda.
+- **Penilai tingkat lanjut**: Gunakan model yang lebih besar sebagai penilai saat menguji keluaran model yang lebih kecil.
 - **Lacak dari waktu ke waktu**: Simpan hasil evaluasi untuk membandingkan versi prompt dan model.
 
 ---
 
 ## Lab Berikutnya
 
-Lanjutkan ke [Bagian 9: Transkripsi Suara dengan Whisper](part9-whisper-voice-transcription.md) untuk mengeksplorasi ucapan-ke-teks secara lokal menggunakan Foundry Local SDK.
+Lanjutkan ke [Bagian 9: Transkripsi Suara dengan Whisper](part9-whisper-voice-transcription.md) untuk mempelajari pengenalan ucapan menjadi teks di perangkat menggunakan Foundry Local SDK.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Penafian**:
+Dokumen ini telah diterjemahkan menggunakan layanan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Meskipun kami berupaya untuk mencapai akurasi, harap diketahui bahwa terjemahan otomatis mungkin mengandung kesalahan atau ketidakakuratan. Dokumen asli dalam bahasa aslinya harus dianggap sebagai sumber yang sah. Untuk informasi penting, disarankan menggunakan terjemahan profesional oleh manusia. Kami tidak bertanggung jawab atas kesalahpahaman atau penafsiran yang keliru yang timbul dari penggunaan terjemahan ini.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

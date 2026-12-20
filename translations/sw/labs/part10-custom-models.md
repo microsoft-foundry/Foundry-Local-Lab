@@ -1,51 +1,51 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Sehemu ya 10: Kutumia Mifano ya Custom au Hugging Face na Foundry Local
+# Sehemu ya 10: Kutumia Miundo Maalum au ya Hugging Face pamoja na Foundry Local
 
-> **Lengo:** Kukusanya mfano wa Hugging Face katika fomati iliyoboreshwa ya ONNX ambayo Foundry Local inahitaji, kuuisanidi na kiolezo cha mazungumzo, kuiongeza katika cache ya mahali hapa, na kuendesha utambuzi dhidi yake kwa kutumia CLI, REST API, na OpenAI SDK.
+> **Lengo:** Chunguza jinsi ya kukusanya modeli ya Hugging Face inayooana katika umbizo la ONNX, kuisajili kwenye Foundry Local, na kutumia CLI pamoja na API inayoendana na OpenAI.
 
 ## Muhtasari
 
-Foundry Local huja na orodha iliyochaguliwa ya mifano iliyokusanywa kabla, lakini hauwezi kufungiwa kwa orodha hiyo tu. Mfano wowote wa lugha unaotumia transformer unaopatikana kwenye [Hugging Face](https://huggingface.co/) (au kuhifadhiwa kwa njia ya PyTorch / Safetensors ndani ya mashine yako) unaweza kukusanywa kuwa mfano wa ONNX ulioboreshwa na kutumika kupitia Foundry Local.
+Foundry Local huja na katalogi ya modeli zilizokusanywa awali, lakini si lazima utumie modeli hizo pekee. Baadhi ya modeli za lugha zinazopatikana kwenye [Hugging Face](https://huggingface.co/) au zilizohifadhiwa ndani ya kifaa katika umbizo la PyTorch / Safetensors zinaweza kubadilishwa kuwa modeli ya ONNX Runtime GenAI inayooana. Usaidizi hutegemea usanifu wa modeli, zana za ubadilishaji na maunzi lengwa.
 
-Mtiririko wa ukusanyaji hutumia **ONNX Runtime GenAI Model Builder**, chombo cha mstari wa amri kilicho katika kifurushi cha `onnxruntime-genai`. Mjenzi wa mfano huchukua jukumu kubwa: kupakua uzito wa chanzo, kuyabadilisha kuwa fomati ya ONNX, kutekeleza upunguzaji wa ukubwa (int4, fp16, bf16), na kutoa faili za usanidi (ikiwemo kiolezo cha mazungumzo na tokeniser) ambacho Foundry Local inatarajia.
+Mazoezi yaliyo hapa chini yanachunguza **ONNX Runtime GenAI Model Builder**. Microsoft pia inaandika kuhusu [Olive kwa ajili ya ukusanyaji wa modeli](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) na inapendekeza uangalie mapishi ya sasa ya modeli husika. Amri za ubadilishaji na usanifu unaotumika vinaweza kubadilika kati ya matoleo.
 
-Katika maabara hii utakusanya **Qwen/Qwen3-0.6B** kutoka Hugging Face, kujiandikisha nayo katika Foundry Local, na kuzungumza nayo kabisa katika kifaa chako.
+Maabara hii inatumia **Qwen/Qwen3-0.6B** kutoka Hugging Face kama mfano. Mfano huu unahitaji kupakua modeli na haujathibitishwa tena kwa kila toleo la sasa la model-builder. Ubadilishaji ukishindikana, rejelea [mwongozo wa sasa wa ukusanyaji wa Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) na mapishi ya modeli kabla ya kuendelea.
 
 ---
 
 ## Malengo ya Kujifunza
 
-Mwisho wa maabara hii utaweza:
+Mwishoni mwa maabara hii utaweza:
 
-- Eleza kwa nini ukusanyaji wa mfano maalum ni muhimu na lini unaweza kuhitaji
-- Sakinisha mjenzi wa mfano wa ONNX Runtime GenAI
-- Kusanya mfano wa Hugging Face kwa fomati ya ONNX iliyoboreshwa kwa amri moja
-- Elewa vigezo muhimu vya ukusanyaji (mtoa utekelezaji, usahihi)
-- Tengeneza faili la usanidi wa kiolezo cha mazungumzo `inference_model.json`
-- Ongeza mfano uliokusanywa katika cache ya Foundry Local
-- Endesha utambuzi dhidi ya mfano maalum kwa kutumia CLI, REST API, na OpenAI SDK
+- Kueleza kwa nini ukusanyaji wa modeli maalum ni muhimu na wakati unaoweza kuuhitaji
+- Kusakinisha ONNX Runtime GenAI model builder
+- Kukusanya modeli ya Hugging Face katika umbizo la ONNX lililoboreshwa kwa kutumia amri moja
+- Kuelewa vigezo muhimu vya ukusanyaji (mtoa huduma wa utekelezaji, usahihi)
+- Kuunda metadata ya ugunduzi wa akiba ya SDK
+- Kusajili modeli iliyokusanywa inayooana kwa kutumia CLI ya Foundry Local
+- Kuendesha inferensi kwa kutumia modeli maalum kupitia CLI, REST API na OpenAI SDK
 
 ---
 
-## Mahitaji
+## Mahitaji ya Awali
 
-| Mahitaji | Maelezo |
+| Sharti | Maelezo |
 |-------------|---------|
-| **Foundry Local CLI** | Imewekwa na iko kwenye `PATH` yako ([Sehemu 1](part1-getting-started.md)) |
-| **Python 3.10+** | Inahitajika na mjenzi wa mfano wa ONNX Runtime GenAI |
-| **pip** | Meneja wa vifurushi vya Python |
-| **Nafasi ya Diski** | Angalau GB 5 huru kwa faili za chanzo na mfano uliokusanywa |
-| **Akaunti ya Hugging Face** | Baadhi ya mifano inahitaji kukubali leseni kabla ya kupakua. Qwen3-0.6B inatumia leseni ya Apache 2.0 na inapatikana bure. |
+| **Foundry Local CLI** | Imesakinishwa na kwenye `PATH` ([Sehemu ya 1](part1-getting-started.md)) |
+| **Python 3.11–3.14** | Masafa ya matoleo ya Python yanayotumika kwenye warsha; builder pia ina mahitaji yake ya toleo |
+| **pip** | Kidhibiti cha vifurushi vya Python |
+| **Nafasi ya diski** | Angalau GB 5 za nafasi iliyo huru kwa faili za modeli chanzo na modeli iliyokusanywa |
+| **Akaunti ya Hugging Face** | Baadhi ya modeli zinahitaji ukubali leseni kabla ya kuzipakua. Qwen3-0.6B hutumia leseni ya Apache 2.0 na inapatikana bila malipo. |
 
 ---
 
-## Kusanidi Mazingira
+## Usanidi wa Mazingira
 
-Ukusanyaji wa mfano unahitaji vifurushi vikubwa vya Python (PyTorch, ONNX Runtime GenAI, Transformers). Tengeneza mazingira ya kidijitali ili visiingilie Python ya mfumo wako au miradi mingine.
+Ukusanyaji wa modeli unahitaji vifurushi kadhaa vikubwa vya Python (PyTorch, ONNX Runtime GenAI, Transformers). Unda mazingira maalum ya mtandaoni ili visisababishe matatizo kwa Python ya mfumo wako au miradi mingine.
 
 ```bash
-# Kutoka kwenye mzizi wa hazina
+# From the repository root
 python -m venv .venv
 ```
 
@@ -61,75 +61,79 @@ Washa mazingira:
 source .venv/bin/activate
 ```
 
-Boresha pip ili kuepuka matatizo ya utekelezaji wa utegemezi:
+Sasisha pip ili kuepuka matatizo ya utatuzi wa vitegemezi:
 
 ```bash
 python -m pip install --upgrade pip
 ```
 
-> **Ushauri:** Ikiwa tayari una `.venv` kutoka maabara za awali, unaweza kuitumia tena. Hakikisha imewashwa kabla ya kuendelea.
+> **Kidokezo:** Ikiwa tayari una `.venv` kutoka maabara zilizotangulia, unaweza kuitumia tena. Hakikisha tu kwamba imewashwa kabla ya kuendelea.
 
 ---
 
-## Dhana: Mtiririko wa Ukusanyaji
+## Dhana: Mchakato wa Ukusanyaji
 
-Foundry Local inahitaji mifano katika fomati ya ONNX yenye usanidi wa ONNX Runtime GenAI. Mifano mingi ya chanzo huria kwenye Hugging Face huenezwa kama uzito wa PyTorch au Safetensors, hivyo hatua ya kubadilisha inahitajika.
+Foundry Local huhitaji modeli katika umbizo la ONNX pamoja na usanidi wa ONNX Runtime GenAI. Modeli nyingi za chanzo huria kwenye Hugging Face husambazwa kama uzani wa PyTorch au Safetensors, kwa hiyo zinahitaji kubadilishwa.
 
-![Mtiririko wa ukusanyaji wa mfano maalum](../../../images/custom-model-pipeline.svg)
+![Mchakato wa ukusanyaji wa modeli maalum](../../../images/custom-model-pipeline.svg)
 
-### Mjenzi wa Mfano Hufanya Nini?
+### Model Builder Hufanya Nini?
 
-1. **Hupakua** mfano wa chanzo kutoka Hugging Face (au kusoma kutoka njia ya ndani).
-2. **Hubadilisha** uzito wa PyTorch / Safetensors kuwa fomati ya ONNX.
-3. **Hunyonya ukubwa** wa mfano hadi usahihi mdogo (mfano, int4) kupunguza matumizi ya kumbukumbu na kuongeza ufanisi.
-4. **Hutoa** usanidi wa ONNX Runtime GenAI (`genai_config.json`), kiolezo cha mazungumzo (`chat_template.jinja`), na faili zote za tokeniser ili Foundry Local iweze kupakia na kuhudumia mfano.
+1. **Hupakua** modeli chanzo kutoka Hugging Face (au huisoma kutoka kwenye njia ya ndani).
+2. **Hubadilisha** uzani wa PyTorch / Safetensors kuwa umbizo la ONNX.
+3. **Hupunguza usahihi** wa modeli hadi kiwango kidogo cha usahihi (kwa mfano, int4) ili kupunguza matumizi ya kumbukumbu na kuongeza kasi ya uchakataji.
+4. **Hutoa** usanidi wa ONNX Runtime GenAI (`genai_config.json`), kiolezo cha gumzo (`chat_template.jinja`), na faili zote za tokeniser ili Foundry Local iweze kupakia na kutoa huduma kwa modeli.
 
 ### ONNX Runtime GenAI Model Builder dhidi ya Microsoft Olive
 
-Unaweza kukutana na marejeleo ya **Microsoft Olive** kama chombo mbadala cha kuboresha mfano. Vyete vyote vinaweza kutoa mifano ya ONNX, lakini vinahudumia madhumuni tofauti na vina upungufu tofauti:
+Unaweza kukutana na marejeo ya **Microsoft Olive** kama zana mbadala ya uboreshaji wa modeli. Zana zote mbili zinaweza kutoa modeli za ONNX, lakini zina madhumuni tofauti na faida na hasara tofauti:
 
 | | **ONNX Runtime GenAI Model Builder** | **Microsoft Olive** |
 |---|---|---|
 | **Kifurushi** | `onnxruntime-genai` | `olive-ai` |
-| **Madhumuni ya msingi** | Badilisha na nyonya mifano ya AI ya uzalishaji kwa ONNX Runtime GenAI | Mfumo wa kuboresha modeli mwishoni-mwisho unaounga mkono mabweni mengi na malengo ya vifaa |
-| **Urahisi wa matumizi** | Amri moja — uongofu wa hatua moja + nyonyaji | Mchakato wa kazi unaoelekezwa — mitiririko ya vitu vinavyoweza kusanidiwa na YAML/JSON |
-| **Fomati ya towe** | Fomati ya ONNX Runtime GenAI (tayari kwa Foundry Local) | ONNX ya jumla, ONNX Runtime GenAI, au fomati nyingine kulingana na mchakato |
-| **Malengo ya vifaa** | CPU, CUDA, DirectML, TensorRT RTX, WebGPU | CPU, CUDA, DirectML, TensorRT, Qualcomm QNN, na zaidi |
-| **Chaguzi za nyonyaji** | int4, int8, fp16, fp32 | int4 (AWQ, GPTQ, RTN), int8, fp16, pamoja na uboreshaji wa grafu, usahihishaji kwa tabaka |
-| **Eneo la mfano** | Mifano ya AI ya uzalishaji (LLMs, SLMs) | Mfano wowote unaoweza kubadilishwa kuwa ONNX (maono, NLP, sauti, multimodal) |
-| **Bora kwa** | Ukusanyaji wa haraka wa mfano mmoja kwa utambuzi wa ndani | Mifumo ya uzalishaji inayohitaji udhibiti wa kina wa uboreshaji |
-| **Footprint ya utegemezi** | Wastani (PyTorch, Transformers, ONNX Runtime) | Kubwa zaidi (huongeza mfumo wa Olive, vitu vya ziada kulingana na mchakato) |
-| **Uunganisho wa Foundry Local** | Moja kwa moja — towe ni sambamba mara moja | Inahitaji bendera `--use_ort_genai` na usanidi wa ziada |
+| **Madhumuni makuu** | Kubadilisha na kupunguza usahihi wa modeli za AI zalishi kwa inferensi ya ONNX Runtime GenAI | Mfumo wa uboreshaji wa modeli kuanzia mwanzo hadi mwisho unaotumia mifumo mingi ya nyuma na maunzi lengwa |
+| **Urahisi wa matumizi** | Amri moja — ubadilishaji na upunguzaji wa usahihi katika hatua moja | Mtiririko wa kazi — mabomba ya hatua nyingi yanayoweza kusanidiwa kwa YAML/JSON |
+| **Umbizo la matokeo** | Umbizo la ONNX Runtime GenAI | ONNX ya jumla, ONNX Runtime GenAI, au umbizo jingine kutegemea mtiririko wa kazi |
+| **Maunzi lengwa** | CPU, CUDA, DirectML, TensorRT RTX, WebGPU | CPU, CUDA, DirectML, TensorRT, Qualcomm QNN na mengineyo |
+| **Chaguo za upunguzaji wa usahihi** | int4, int8, fp16, fp32 | int4 (AWQ, GPTQ, RTN), int8, fp16, pamoja na uboreshaji wa grafu na urekebishaji wa kila safu |
+| **Wigo wa modeli** | Modeli za AI zalishi (LLMs, SLMs) | Modeli yoyote inayoweza kubadilishwa kuwa ONNX (maono, NLP, sauti, multimodal) |
+| **Inafaa zaidi kwa** | Ukusanyaji wa haraka wa modeli moja kwa inferensi ya ndani | Mabomba ya uzalishaji yanayohitaji udhibiti mahususi wa uboreshaji |
+| **Mahitaji ya vitegemezi** | Wastani (PyTorch, Transformers, ONNX Runtime) | Makubwa zaidi (huongeza mfumo wa Olive na viongezi vya hiari kulingana na mtiririko wa kazi) |
+| **Muunganisho na Foundry Local** | Huhitaji rasilimali zinazooana na usajili | Hutegemea kichocheo kilichochaguliwa na umbizo la matokeo |
 
-> **Kwa nini maabara hii inatumia Mjenzi wa Mfano:** Kwa kazi ya ukusanyaji wa mfano mmoja wa Hugging Face na kujiandikisha nayo katika Foundry Local, Mjenzi wa Mfano ni njia rahisi na ya kuaminika zaidi. Hutengeneza fomati halisi ya towe ambayo Foundry Local inaihitaji katika amri moja. Ikiwa baadaye unahitaji sifa za hali ya juu za uboreshaji — kama upunguzaji unaojali usahihi, upasuaji wa grafu, au usahihishaji wa mara nyingi — Olive ni chaguo kubwa la kuchunguza. Angalia [nyaraka za Microsoft Olive](https://microsoft.github.io/Olive/) kwa maelezo zaidi.
+> **Dokezo:** Matokeo ya Model Builder na usaidizi wa maunzi hutofautiana kulingana na toleo na modeli. Ya sasa [mwongozo wa ukusanyaji wa Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) unatumia Olive; uangalie mwongozo huo pamoja na [nyaraka za Olive](https://microsoft.github.io/Olive/) kwa njia ya sasa ya ubadilishaji. Hazikuwezekana kufikia hazina ya mapishi iliyounganishwa kwenye mwongozo wa ukusanyaji wakati wa ukaguzi.
+
+> **Dokezo:** Ubadilishaji wa Qwen3 na usajili uliofuata katika maabara hii havijathibitishwa tena kuanzia mwanzo hadi mwisho kwa zana za sasa. Vikishindwa, tumia mwongozo wa sasa wa ukusanyaji wa Foundry Local pamoja na kichocheo chake kinachotumika.
 
 ---
 
 ## Mazoezi ya Maabara
 
-### Zoeezi 1: Sakinisha ONNX Runtime GenAI Model Builder
+### Zoezi la 1: Sakinisha ONNX Runtime GenAI Model Builder
 
-Sakinisha kifurushi cha ONNX Runtime GenAI, ambacho kinajumuisha chombo cha mjenzi wa mfano:
+Sakinisha kifurushi cha ONNX Runtime GenAI, ambacho kinajumuisha zana ya model builder:
 
 ```bash
 pip install onnxruntime-genai
 ```
 
-Thibitisha usakinishaji kwa kuangalia kama mjenzi wa mfano upo:
+Thibitisha usakinishaji kwa kuangalia kama model builder inapatikana:
 
 ```bash
 python -m onnxruntime_genai.models.builder --help
 ```
 
-Unapaswa kuona msaada unaoorodhesha vigezo kama `-m` (jina la mfano), `-o` (njia ya towe), `-p` (usahihi), na `-e` (mtoa utekelezaji).
+Unapaswa kuona matokeo ya usaidizi yanayoorodhesha vigezo kama vile `-m` (jina la modeli), `-o` (njia ya matokeo), `-p` (usahihi), na `-e` (mtoa huduma wa utekelezaji).
 
-> **Kumbuka:** Mjenzi wa mfano unategemea PyTorch, Transformers, na vifurushi vingine kadhaa. Usakinishaji unaweza kuchukua dakika kadhaa.
+> **Dokezo:** Model builder hutegemea PyTorch, Transformers, ONNX IR na vifurushi vingine. Kifurushi cha `onnxruntime-genai` peke yake huenda kisivisakinishe vitegemezi hivyo vya builder. Ikiwa amri ya usaidizi itaonyesha moduli inayokosekana, sakinisha vitegemezi vinavyohitajika kutoka chanzo cha vifurushi kilichoidhinishwa na ujaribu tena.
+
+Pakua modeli kutoka vyanzo unavyoamini pekee na uangalie leseni zake. Chaguo la builder la `hf_remote=true` inaruhusu msimbo uliotolewa na modeli kuendeshwa; liachie limezimwa isipokuwa umeukagua na kuuamini msimbo huo. Tazama [nyaraka za builder](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md).
 
 ---
 
-### Zoeezi 2: Kusanya Qwen3-0.6B kwa CPU
+### Zoezi la 2: Kusanya Qwen3-0.6B kwa CPU
 
-Endesha amri ifuatayo kupakua mfano wa Qwen3-0.6B kutoka Hugging Face na kuusanya kwa utambuzi wa CPU wenye nyonyaji int4:
+Tekeleza amri ifuatayo ili kupakua modeli ya Qwen3-0.6B kutoka Hugging Face na kuikusanya kwa inferensi ya CPU kwa kutumia upunguzaji wa usahihi wa int4:
 
 **macOS / Linux:**
 ```bash
@@ -151,36 +155,31 @@ python -m onnxruntime_genai.models.builder `
     --extra_options hf_token=false
 ```
 
-#### Kila Kigezo Kinatumikaje
+#### Kazi ya Kila Kigezo
 
-| Kigezo | Kusudi | Thamani Iliyotumika |
+| Kigezo | Madhumuni | Thamani Iliyotumika |
 |-----------|---------|------------|
-| `-m` | Kitambulisho cha mfano wa Hugging Face au njia ya saraka ya ndani | `Qwen/Qwen3-0.6B` |
-| `-o` | Saraka ambapo mfano wa ONNX uliokusanywa utawekwa | `models/qwen3` |
-| `-p` | Usahihi wa nyonyaji ulio tumika wakati wa ukusanyaji | `int4` |
-| `-e` | Mtoa utekelezaji wa ONNX Runtime (lengo la vifaa) | `cpu` |
-| `--extra_options hf_token=false` | Hupita uthibitishaji wa Hugging Face (sawa kwa mifano ya umma) | `hf_token=false` |
+| `-m` | Kitambulisho cha modeli ya Hugging Face au njia ya saraka ya ndani | `Qwen/Qwen3-0.6B` |
+| `-o` | Saraka ambamo modeli ya ONNX iliyokusanywa itahifadhiwa | `models/qwen3` |
+| `-p` | Usahihi wa upunguzaji unaotumika wakati wa ukusanyaji | `int4` |
+| `-e` | Mtoa huduma wa utekelezaji wa ONNX Runtime (maunzi lengwa) | `cpu` |
+| `--extra_options hf_token=false` | Hupita uthibitishaji wa Hugging Face (inafaa kwa modeli za umma) | `hf_token=false` |
 
-> **Inachukua muda gani?** Muda wa ukusanyaji hutegemea vifaa vyako na ukubwa wa mfano. Kwa Qwen3-0.6B na nyonyaji int4 kwenye CPU ya kisasa, tarajia dakika 5 hadi 15. Mifano mikubwa huchukua muda zaidi kulingana na ukubwa.
+Muda wa ukusanyaji na matumizi ya kumbukumbu hutegemea maunzi, modeli na toleo la builder.
 
-Mara amri inapokamilika unapaswa kuona saraka ya `models/qwen3` yenye faili zilizokusanywa. Thibitisha towe:
+Amri ikikamilika utaona saraka ya `models/qwen3` yenye faili za modeli iliyokusanywa. Thibitisha matokeo:
 
 ```bash
 ls models/qwen3
 ```
 
-Unapaswa kuona faili zifuatazo:
-- `model.onnx` na `model.onnx.data` — uzito wa mfano uliokusanywa
-- `genai_config.json` — usanidi wa ONNX Runtime GenAI
-- `chat_template.jinja` — kiolezo cha mazungumzo cha mfano (kimeundwa moja kwa moja)
-- `tokenizer.json`, `tokenizer_config.json` — faili za tokeniser
-- Faili zingine za msamiati na usanidi
+Angalia `genai_config.json`, rasilimali za modeli ya ONNX na usanidi wa tokenizer. Majina na faili saidizi yanaweza kutofautiana kulingana na modeli na toleo la builder.
 
 ---
 
-### Zoeezi 3: Kusanya kwa GPU (Hiari)
+### Zoezi la 3: Kusanya kwa GPU (Hiari)
 
-Ikiwa una GPU ya NVIDIA yenye msaada wa CUDA, unaweza kusanya toleo lililo boreshwa kwa GPU kwa utambuzi wa haraka zaidi:
+Ikiwa una GPU ya NVIDIA inayotumia CUDA, unaweza kukusanya toleo lililoboreshwa kwa GPU ili kuharakisha inferensi:
 
 ```bash
 python -m onnxruntime_genai.models.builder \
@@ -191,122 +190,86 @@ python -m onnxruntime_genai.models.builder \
     --extra_options hf_token=false
 ```
 
-> **Kumbuka:** Ukusanyaji kwa GPU unahitaji `onnxruntime-gpu` na usakinishaji wa CUDA unaofanya kazi. Ikiwa hizi hazipo, mjenzi wa mfano utaonyesha kosa. Unaweza kuruka zoezi hili na kuendelea na toleo la CPU.
+> **Dokezo:** Ukusanyaji wa GPU unahitaji `onnxruntime-gpu` na usakinishaji wa CUDA unaofanya kazi. Ikiwa havipo, model builder itaonyesha hitilafu. Unaweza kuruka zoezi hili na kuendelea na toleo la CPU.
 
-#### Marejeleo ya Ukusanyaji Kulingana na Vifaa
+#### Marejeleo ya Ukusanyaji Mahususi kwa Maunzi
 
-| Lengo | Mtoa Utekelezaji (`-e`) | Usahihi Unaopendekezwa (`-p`) |
+| Lengo | Mtoa Huduma wa Utekelezaji (`-e`) | Usahihi Unaopendekezwa (`-p`) |
 |--------|---------------------------|------------------------------|
 | CPU | `cpu` | `int4` |
-| NVIDIA GPU | `cuda` | `fp16` au `int4` |
-| DirectML (Windows GPU) | `dml` | `fp16` au `int4` |
+| GPU ya NVIDIA | `cuda` | `fp16` au `int4` |
+| DirectML (GPU ya Windows) | `dml` | `fp16` au `int4` |
 | NVIDIA TensorRT RTX | `NvTensorRtRtx` | `fp16` |
 | WebGPU | `webgpu` | `int4` |
 
-#### Kubadilika kwa Usahihi
+#### Mabadilishano ya Usahihi
 
-| Usahihi | Ukubwa | Kasi | Ubora |
-|-----------|------|-------|---------|
-| `fp32` | Kubwa zaidi | Polepole zaidi | Usahihi mkubwa |
-| `fp16` | Kubwa | Haraka (GPU) | Usahihi mzuri sana |
-| `int8` | Ndogo | Haraka | Kupoteza usahihi kidogo |
-| `int4` | Ndogo zaidi | Haraka sana | Kupoteza usahihi wastani |
+| Usahihi | Ukubwa | Mambo ya Kuzingatia |
+|-----------|------|----------------|
+| `fp32` | Kubwa zaidi | Kiwango cha msingi; linganisha kwenye maunzi yako |
+| `fp16` | Ndogo kuliko fp32 | Mara nyingi hufaa kwa maunzi ya GPU yanayotumika |
+| `int8` | Uzani mdogo zaidi | Pima ubora na kasi ya modeli yako |
+| `int4` | Uzani mdogo zaidi | Pima ubora na kasi ya modeli yako |
 
-Kwa maendeleo mengi ya ndani, `int4` kwenye CPU hutoa usawa bora kati ya kasi na matumizi ya rasilimali. Kwa towe la ubora wa uzalishaji, `fp16` kwenye GPU ya CUDA inapendekezwa.
+Upunguzaji wa usahihi unaweza kuathiri ubora na utendaji kwa njia tofauti katika modeli na vifaa mbalimbali. Linganisha chaguo zinazotumika na modeli yako pamoja na mtoa huduma wa utekelezaji.
+
+Kwa usanidi wa CUDA unaotumika, builder pia hutoa `--extra_options use_cuda_bf16=true` kwa aina za ingizo na matokeo za BF16. Angalia [marejeo ya builder](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md) kwa masharti ya modeli na toleo; BF16 si mbadala wa jumla wa thamani za `-p` zilizo hapo juu.
 
 ---
 
-### Zoeezi 4: Tengeneza Usanidi wa Kiolezo cha Mazungumzo
+### Zoezi la 4: Kagua usanidi wa modeli
 
-Mjenzi wa mfano hutengeneza moja kwa moja faili ya `chat_template.jinja` na `genai_config.json` katika saraka ya towe. Hata hivyo, Foundry Local pia inahitaji faili ya `inference_model.json` kuelewa jinsi ya kuweka maelekezo (prompts) kwa mfano wako. Faili hii inaelezea jina la mfano na kiolezo cha maelekezo kinachozunguka ujumbe wa mtumiaji na tokeni maalum sahihi.
+Saraka iliyokusanywa inapaswa kuwa na `genai_config.json` na faili za tokenizer na kiolezo cha gumzo za modeli. Faili halisi na umbizo la kiolezo hutegemea modeli na zana ya ubadilishaji. Angalia [mwongozo wa sasa wa ukusanyaji](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) ikiwa matokeo yatatofautiana.
 
-#### Hatua 1: Chunguza Tokeo la Mfano Uliokusanywa
+#### Hatua ya 1: Kagua Matokeo Yaliyokusanywa
 
-Orodhesha yaliyomo katika saraka ya mfano uliokusanywa:
+Orodhesha yaliyomo kwenye saraka ya modeli iliyokusanywa:
 
 ```bash
 ls models/qwen3
 ```
 
-Unapaswa kuona faili kama:
-- `model.onnx` na `model.onnx.data` — uzito wa mfano uliokusanywa
-- `genai_config.json` — usanidi wa ONNX Runtime GenAI (uliundwa moja kwa moja)
-- `chat_template.jinja` — kiolezo cha mazungumzo cha mfano (uliundwa moja kwa moja)
-- `tokenizer.json`, `tokenizer_config.json` — faili za tokeniser
-- Faili zingine za usanidi na msamiati
+Angalia rasilimali za ONNX zilizozalishwa, `genai_config.json`, na faili za tokenizer. Huenda kusiwe na faili tofauti ya kiolezo cha gumzo.
 
-#### Hatua 2: Tengeneza Faili ya inference_model.json
+#### Hatua ya 2: Unda metadata ya ugunduzi wa akiba ya SDK
 
-Faili ya `inference_model.json` huaeleza Foundry Local jinsi ya kuweka maelekezo. Tengeneza script ya Python iitwayo `generate_chat_template.py` **katika mizizi ya hifadhi ya mradi** (saraka ile ile inayotoa `models/`):
+Mwongozo wa sasa wa ukusanyaji hutumia faili ya `inference_model.json` kutaja modeli iliyokusanywa kwa ajili ya ugunduzi wa akiba ya SDK. Unda hati ya Python inayoitwa `generate_model_metadata.py` **kwenye mzizi wa hazina**:
 
 ```python
-"""Generate an inference_model.json chat template for Foundry Local."""
-
 import json
-from transformers import AutoTokenizer
+from pathlib import Path
 
-MODEL_PATH = "models/qwen3"
-
-tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
-
-# Jenga mazungumzo ya chini kabisa ili kupata kiolezo cha mazungumzo
-messages = [
-    {"role": "system", "content": "{Content}"},
-    {"role": "user", "content": "{Content}"},
-]
-
-prompt_template = tokenizer.apply_chat_template(
-    messages,
-    tokenize=False,
-    add_generation_prompt=True,
-    enable_thinking=False,
+metadata_path = Path("models/qwen3/inference_model.json")
+metadata_path.write_text(
+    json.dumps({"Name": "qwen3-workshop:1"}, indent=2),
+    encoding="utf-8",
 )
-
-# Jenga muundo wa inference_model.json
-inference_model = {
-    "Name": "qwen3-0.6b",
-    "PromptTemplate": {
-        "assistant": "{Content}",
-        "prompt": prompt_template,
-    },
-}
-
-output_path = f"{MODEL_PATH}/inference_model.json"
-with open(output_path, "w", encoding="utf-8") as f:
-    json.dump(inference_model, f, indent=2, ensure_ascii=False)
-
-print(f"Chat template written to {output_path}")
-print(json.dumps(inference_model, indent=2))
+print(f"Model metadata written to {metadata_path}")
 ```
 
-Endesha script kutoka mizizi ya hifadhi:
+Tekeleza hati hiyo kutoka kwenye mzizi wa hazina:
 
 ```bash
-python generate_chat_template.py
+python generate_model_metadata.py
 ```
 
-> **Kumbuka:** Kifurushi cha `transformers` tayari kilikuwa kimesakinishwa kama tegemezi la `onnxruntime-genai`. Ikiwa utaona `ImportError`, endesha `pip install transformers` kwanza.
+Hii ya `Name` hubainisha modeli iliyokusanywa kwa mfano wa akiba ya SDK. Usajili wa CLI katika Zoezi la 6 pia hutumia jina hili la kipekee ili lisiingizwe kimakosa na modeli ya `qwen3-0.6b` iliyo kwenye katalogi.
 
-Script hutengeneza faili ya `inference_model.json` ndani ya saraka ya `models/qwen3`. Faili hii huaeleza Foundry Local jinsi ya kuweka maelekezo ya kuzunguka maelezo ya mtumiaji kwa tokeni maalum sahihi za Qwen3.
+#### Hatua ya 3: Thibitisha Usanidi
 
-> **Muhimu:** Sehemu ya `"Name"` katika `inference_model.json` (iliyo seti kwa `qwen3-0.6b` katika script hii) ni **jina la mfano** utakayotumia katika amri na API zote zitakazofuata. Ukibadilisha jina hili, sasisha jina la mfano katika Mazoezi 6–10 mtawalia.
-
-#### Hatua 3: Thibitisha Usanidi
-
-Fungua `models/qwen3/inference_model.json` na uthibitishe ina sehemu ya `Name` na kitu cha `PromptTemplate` chenye funguo `assistant` na `prompt`. Kiolezo cha maelekezo kinapaswa kujumuisha tokeni maalum kama `<|im_start|>` na `<|im_end|>` (tokeni halisi hutegemea kiolezo cha mazungumzo cha mfano).
-
-> **Mbali ya kiutu:** Ikiwa haupaswi kuendesha script, unaweza kutengeneza faili kwa mikono. Sharti muhimu ni kuwa sehemu ya `prompt` ina vizuri kiolezo kamili cha mazungumzo cha mfano pamoja na `{Content}` kama nafasi ya ujumbe wa mtumiaji.
+Fungua `models/qwen3/inference_model.json` na uthibitishe kwamba ina sehemu ya `Name` . Faili za tokenizer na kiolezo cha gumzo za modeli ni tofauti na metadata hii.
 
 ---
 
-### Zoeezi 5: Thibitisha Muundo wa Saraka ya Mfano
-Mjenzi wa modeli huweka faili zote zilizokusanywa moja kwa moja katika saraka ya pato uliyobainisha. Thibitisha kwamba muundo wa mwisho unaonekana sawa:
+### Zoezi la 5: Thibitisha Muundo wa Saraka ya Modeli
+
+Model builder huweka faili zote zilizokusanywa moja kwa moja kwenye saraka ya matokeo uliyobainisha. Thibitisha kwamba muundo wa mwisho uko sahihi:
 
 ```bash
 ls models/qwen3
 ```
 
-Saraka hiyo inapaswa kuwa na faili zifuatazo:
+Saraka inaweza kuwa na faili kama hizi; majina na rasilimali saidizi hutegemea builder na modeli:
 
 ```
 models/
@@ -316,45 +279,40 @@ models/
     tokenizer.json
     tokenizer_config.json
     genai_config.json
-    chat_template.jinja
-    inference_model.json      (created in Exercise 4)
-    vocab.json
-    merges.txt
-    special_tokens_map.json
-    added_tokens.json
+    inference_model.json      (metadata created in Exercise 4)
 ```
 
-> **Kumbuka:** Tofauti na baadhi ya zana nyingine za kukusanya, mjenzi wa modeli haufanyi saraka zilizojengwa chini ndani. Faili zote ziko moja kwa moja kwenye folda ya pato, ambayo ndiyo hasa Foundry Local inavyotarajia.
+CLI inahitaji saraka inayooana yenye `genai_config.json` na rasilimali zake za modeli.
 
 ---
 
-### Zoefzoe 6: Ongeza Modeli kwenye Cache ya Foundry Local
+### Zoezi la 6: Sajili modeli kwa CLI
 
-Mweleze Foundry Local wapi ya kupata modeli yako iliyokusanywa kwa kuongeza saraka kwenye cache yake:
-
-```bash
-foundry cache cd models/qwen3
-```
-
-Thibitisha kuwa modeli inaonekana kwenye cache:
+Sajili folda iliyokusanywa kwa kutumia kitambulisho tofauti cha modeli. Usajili hurejelea faili zilizopo; hauzinakili kwenye akiba:
 
 ```bash
-foundry cache ls
+foundry model register models/qwen3 qwen3-workshop:1 --task chat-completion --device cpu
 ```
 
-Unapaswa kuona modeli yako ya kibinafsi ikielezwa pamoja na modeli zilizohifadhiwa hapo awali kwenye cache (kama `phi-3.5-mini` au `phi-4-mini`).
+Kagua modeli iliyosajiliwa:
+
+```bash
+foundry model info qwen3-workshop:1
+```
+
+Iache saraka iliyokusanywa mahali pake wakati usajili unatumika. `foundry cache cd` hubadilisha saraka ya akiba; haisajili modeli.
 
 ---
 
-### Zoefzoe 7: Endesha Modeli ya Kibinafsi Kwa CLI
+### Zoezi la 7: Endesha Modeli Maalum kwa CLI
 
-Anza kikao cha mazungumzo hai na modeli yako mpya iliyokusanywa (jina la `qwen3-0.6b` linatokana na sehemu ya `Name` uliyoweka katika faili `inference_model.json`):
+Anzisha kipindi cha mazungumzo shirikishi ukitumia kitambulisho cha modeli ulichosajili:
 
 ```bash
-foundry model run qwen3-0.6b --verbose
+foundry run qwen3-workshop:1 --verbose
 ```
 
-Bendera `--verbose` inaonyesha taarifa za ziada za uchunguzi, ambazo ni msaada wakati wa kujaribu modeli ya kibinafsi kwa mara ya kwanza. Ikiwa modeli itapakia kwa mafanikio utaona mwaliko wa mazungumzo hai. Jaribu ujumbe kadhaa:
+Chaguo la `--verbose` huonyesha maelezo ya ziada ya uchunguzi, ambayo husaidia unapojaribu modeli maalum kwa mara ya kwanza. Ikiwa modeli itapakiwa kwa mafanikio, utaona kidokezo shirikishi. Jaribu ujumbe kadhaa:
 
 ```
 You: What is the capital of France?
@@ -362,47 +320,47 @@ You: Write a short poem about the ocean.
 You: Explain quantum computing in simple terms.
 ```
 
-Andika `exit` au bonyeza `Ctrl+C` kumaliza kikao.
+Andika `exit` au ubonyeze `Ctrl+C` ili kumaliza kipindi.
 
-> **Kutatua matatizo:** Ikiwa modeli haitapakia, angalia yafuatayo:
-> - Faili `genai_config.json` imelipiwa na mjenzi wa modeli.
-> - Faili `inference_model.json` ipo na ni JSON halali.
-> - Faili za modeli ya ONNX ziko kwenye saraka sahihi.
-> - Una RAM ya kutosha (Qwen3-0.6B int4 inahitaji takriban 1 GB).
-> - Qwen3 ni modeli ya kufikiri inayotoa vitambulisho vya `<think>`. Ikiwa unaona `<think>...</think>` ikitangulia majibu, ni tabia ya kawaida. Kiolezo cha mwaliko katika `inference_model.json` kinaweza kubadilishwa ili kuzima pato la fikira.
+> **Utatuzi wa matatizo:** Ikiwa modeli itashindwa kupakiwa, angalia yafuatayo:
+> - Faili ya `genai_config.json` ilitengenezwa na kijenzi cha modeli.
+> - Folda iliyokusanywa bado iko kwenye njia iliyopitishwa kwa `foundry model register`.
+> - Faili za modeli za ONNX ziko kwenye saraka sahihi.
+> - Una RAM ya kutosha kwa modeli, mazingira ya utekelezaji na mtoa huduma wa utekelezaji aliyechaguliwa.
+> - Ikiwa modeli itatoa `<think>...</think>` lebo, angalia hati mahususi za modeli hiyo na kiolezo cha mazungumzo ili kuona mipangilio ya kufikiri inayotumika.
 
 ---
 
-### Zoefzoe 8: Uliza Modeli ya Kibinafsi Kupitia REST API
+### Zoezi la 8: Uliza modeli maalum kupitia REST API
 
-Ikiwa uliamua kutoka kikao cha mazungumzo cha Zoefzoe 7, modeli inaweza isipochaguliwa tena. Anza huduma ya Foundry Local na pakia modeli kwanza:
-
-```bash
-foundry service start
-foundry model load qwen3-0.6b
-```
-
-Angalia ni bandari gani huduma inaendesha:
+Ikiwa ulitoka kwenye kipindi shirikishi katika Zoezi la 7, huenda modeli haijapakiwa tena. Anzisha huduma ya Foundry Local na upakie modeli kwanza:
 
 ```bash
-foundry service status
+foundry server start
+foundry model load qwen3-workshop:1
 ```
 
-Kisha tuma ombi (badilisha `5273` na nambari ya bandari halisi kama ni tofauti):
+Angalia huduma inatumia mlango gani:
+
+```bash
+foundry server status
+```
+
+Kisha tuma ombi (badilisha `5273` kwa mlango wako halisi ikiwa ni tofauti):
 
 ```bash
 curl -X POST http://localhost:5273/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -d '{"model": "qwen3-0.6b", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
+  -d '{"model": "qwen3-workshop:1", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
 ```
 
-> **Kumbuka Windows:** Amri ya `curl` hapo juu inatumia sintaksia ya bash. Kwenye Windows, tumia cmdlet ya PowerShell `Invoke-RestMethod` kama ifuatavyo.
+> **Dokezo kuhusu Windows:** Amri ya `curl` hapo juu inatumia sintaksia ya bash. Kwenye Windows, tumia cmdlet ya PowerShell `Invoke-RestMethod` iliyo hapa chini badala yake.
 
 **PowerShell:**
 
 ```powershell
 $body = @{
-    model = "qwen3-0.6b"
+    model = "qwen3-workshop:1"
     messages = @(
         @{ role = "user"; content = "What are three interesting facts about honeybees?" }
     )
@@ -418,9 +376,11 @@ Invoke-RestMethod -Uri "http://localhost:5273/v1/chat/completions" `
 
 ---
 
-### Zoefzoe 9: Tumia Modeli ya Kibinafsi na SDK ya OpenAI
+### Zoezi la 9: Tumia modeli maalum ukitumia OpenAI SDK
 
-Unaweza kuunganisha na modeli yako ya kibinafsi ukitumia nambari ile ile ya SDK ya OpenAI uliyotumia kwa modeli zilizojengewa ndani (angaliza [Sehemu ya 3](part3-sdk-and-apis.md)). Tofauti pekee ni jina la modeli.
+Unaweza kuunganisha kwenye modeli yako maalum kwa kutumia msimbo uleule kabisa wa OpenAI SDK uliotumia kwa modeli zilizojengewa ndani (tazama [Sehemu ya 3](part3-sdk-and-apis.md)). Tofauti pekee ni jina la modeli.
+
+Katika kila mfano, badilisha `5273` kwa mlango ulioripotiwa na `foundry server status` katika Zoezi la 8. Iache huduma ikiendelea na modeli iliyosajiliwa ikiwa imepakiwa wakati unatuma ombi.
 
 <details>
 <summary><b>Python</b></summary>
@@ -432,11 +392,11 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="http://localhost:5273/v1",
-    api_key="foundry-local",  # Foundry Local hahakiki funguo za API
+    api_key="foundry-local",  # Foundry Local does not validate API keys
 )
 
 response = client.chat.completions.create(
-    model="qwen3-0.6b",
+    model="qwen3-workshop:1",
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "Explain how bees make honey, in three sentences."},
@@ -458,11 +418,11 @@ import OpenAI from "openai";
 
 const client = new OpenAI({
   baseURL: "http://localhost:5273/v1",
-  apiKey: "foundry-local", // Foundry Local haithibitishi funguo za API
+  apiKey: "foundry-local", // Foundry Local does not validate API keys
 });
 
 const response = await client.chat.completions.create({
-  model: "qwen3-0.6b",
+  model: "qwen3-workshop:1",
   messages: [
     { role: "system", content: "You are a helpful assistant." },
     { role: "user", content: "Explain how bees make honey, in three sentences." },
@@ -482,15 +442,17 @@ console.log(response.choices[0].message.content);
 ```csharp
 using OpenAI;
 using OpenAI.Chat;
+using System.ClientModel;
 
-var client = new ChatClient(
-    model: "qwen3-0.6b",
+var client = new OpenAIClient(
+    new ApiKeyCredential("foundry-local"),
     new OpenAIClientOptions
     {
         Endpoint = new Uri("http://localhost:5273/v1"),
     });
+var chatClient = client.GetChatClient("qwen3-workshop:1");
 
-var response = await client.CompleteChatAsync(
+var response = await chatClient.CompleteChatAsync(
     new ChatMessage[]
     {
         new SystemChatMessage("You are a helpful assistant."),
@@ -507,239 +469,44 @@ Console.WriteLine(response.Value.Content[0].Text);
 
 </details>
 
-> **Jambo muhimu:** Kwa sababu Foundry Local ina API inayolingana na OpenAI, nambari yoyote inayoendana na modeli za ndani pia hufanya kazi na modeli zako za kibinafsi. Unahitaji kubadilisha tu parameter ya `model`.
+> **Jambo muhimu:** Modeli zilizosajiliwa zinazooana hutumia API ileile ya ndani. Modeli mahususi zinaweza kutumia vipengele na vigezo tofauti vya ombi.
 
 ---
 
-### Zoefzoe 10: Jaribu Modeli ya Kibinafsi na SDK ya Foundry Local
+### Zoezi la 10: Jaribu modeli maalum ukitumia Foundry Local SDK
 
-Katika maabara za awali ulitumia SDK ya Foundry Local kuanzisha huduma, kugundua endpoint, na kusimamia modeli moja kwa moja. Unaweza kufuata muundo huo huo kwa modeli yako iliyokusanywa mwenyewe. SDK husimamia anza huduma na ugunduzi wa endpoint, hivyo huna haja ya kuweka `localhost:5273` kwa mkono katika nambari yako.
+Usajili kupitia CLI na katalogi ya modeli inayosimamiwa na SDK ni njia tofauti za kupata modeli maalum. Ili kuchunguza uendeshaji wa modeli unaosimamiwa na SDK, tumia mifano ya Python, JavaScript au C# katika [mwongozo wa sasa wa uundaji](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models#run-the-compiled-model).
 
-> **Kumbuka:** Hakikisha SDK ya Foundry Local imewekwa kabla ya kuendesha mifano hii:
-> - **Python:** `pip install foundry-local openai`
-> - **JavaScript:** `npm install foundry-local-sdk openai`
-> - **C#:** Ongeza vifurushi vya NuGet `Microsoft.AI.Foundry.Local` na `OpenAI`
->
-> Hifadhi kila faili la script **katika mzizi wa hazina** (saraka ile ile na folda yako ya `models/`).
-
-<details>
-<summary><b>Python</b></summary>
-
-```python
-"""Test a custom-compiled model using the Foundry Local SDK."""
-
-import sys
-from foundry_local import FoundryLocalManager
-from openai import OpenAI
-
-model_alias = "qwen3-0.6b"
-
-# Hatua ya 1: Anzisha huduma ya Foundry Local na pakiwa modeli maalum
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Hatua ya 2: Angalia cache kwa ajili ya modeli maalum
-cached = manager.list_cached_models()
-print(f"Cached models: {[m.id for m in cached]}")
-
-# Hatua ya 3: Pakia modeli kwenye kumbukumbu
-print(f"Loading model: {model_alias}...")
-manager.load_model(model_alias)
-
-# Hatua ya 4: Tengeneza mteja wa OpenAI ukitumia kiungo kilichogunduliwa na SDK
-client = OpenAI(
-    base_url=manager.endpoint,
-    api_key=manager.api_key,
-)
-
-# Hatua ya 5: Tuma ombi la kukamilisha mazungumzo la mtiririko
-print("\n--- Model Response ---")
-stream = client.chat.completions.create(
-    model=model_alias,
-    messages=[
-        {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": "Explain how bees make honey, in three sentences."},
-    ],
-    temperature=0.7,
-    max_tokens=200,
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-Endesha:
-
-```bash
-python foundry_sdk_custom_model.py
-```
-
-</details>
-
-<details>
-<summary><b>JavaScript</b></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const modelAlias = "qwen3-0.6b";
-
-// Hatua ya 1: Anzisha huduma ya Foundry Local
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "CustomModelDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Hatua ya 2: Pata mfano maalum kutoka kwenye katalogi
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-console.log(`Model: ${model.alias} (cached: ${model.isCached})`);
-
-// Hatua ya 3: Pakia mfano ndani ya kumbukumbu
-console.log(`Loading model: ${modelAlias}...`);
-await model.load();
-console.log("Loaded model:", model.id);
-
-// Hatua ya 4: Unda mteja wa OpenAI ukitumia kiungo kilichogunduliwa na SDK
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-// Hatua ya 5: Tuma ombi la mazungumzo ya mtiririko ya moja kwa moja
-console.log("\n--- Model Response ---");
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [
-    { role: "system", content: "You are a helpful assistant." },
-    { role: "user", content: "Explain how bees make honey, in three sentences." },
-  ],
-  temperature: 0.7,
-  max_tokens: 200,
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-Endesha:
-
-```bash
-node foundry_sdk_custom_model.mjs
-```
-
-</details>
-
-<details>
-<summary><b>C#</b></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
-
-var modelAlias = "qwen3-0.6b";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "CustomModelDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the custom model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(modelAlias, default);
-
-// Step 3: Download if needed and load the model into memory
-Console.WriteLine($"Loading model: {modelAlias}...");
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-
-// Step 4: Create an OpenAI client
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls.First()),
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Step 5: Stream a chat completion response
-Console.WriteLine("\n--- Model Response ---");
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a helpful assistant."),
-        new UserChatMessage("Explain how bees make honey, in three sentences."),
-    },
-    new ChatCompletionOptions
-    {
-        Temperature = 0.7f,
-        MaxOutputTokenCount = 200,
-    });
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-</details>
-
-> **Jambo muhimu:** SDK ya Foundry Local hugundua endpoint kwa njia ya kiotomatiki, hivyo huhitaji kuweka nambari ya bandari kwa mkono. Hii ndiyo njia inayopendekezwa kwa matumizi ya maombi ya uzalishaji. Modeli yako iliyokusanywa inafanya kazi sawa na modeli za katalogi zilizojengewa ndani kupitia SDK.
+Weka saraka ya akiba ya modeli ya SDK iwe **mzazi** wa saraka yako ya modeli iliyokusanywa, chagua `qwen3-workshop:1` kutoka kwenye modeli zilizo kwenye akiba, na uiondoe baada ya kuitumia. Mifano ya mwongozo hutumia jina na njia tofauti ya modeli, kwa hiyo yarekebishe yote mawili kwa zoezi hili. Ugunduzi wa akiba ya SDK na ubadilishaji wa Qwen3 havijathibitishwa upya kuanzia mwanzo hadi mwisho kwa warsha hii.
 
 ---
 
-## Kuchagua Modeli ya Kukusanya
+## Kuchagua modeli ya kukusanya
 
-Qwen3-0.6B imetumika kama mfano wa rejea katika maabara hii kwa sababu ni ndogo, inakukusanya haraka, na inapatikana bure chini ya leseni ya Apache 2.0. Hata hivyo, unaweza kukusanya modeli nyingi nyingine. Hapa kuna mapendekezo:
+Qwen3-0.6B imetumika kama mfano rejea katika maabara hii kwa sababu ni ndogo, hukusanywa haraka na inapatikana bila malipo chini ya leseni ya Apache 2.0. Hata hivyo, unaweza kukusanya modeli nyingine nyingi. Haya hapa ni baadhi ya mapendekezo:
 
-| Modeli | Hugging Face ID | Vigezo | Leseni | Maelezo |
-|-------|-----------------|------------|---------|---------|
-| Qwen3-0.6B | `Qwen/Qwen3-0.6B` | 0.6B | Apache 2.0 | Ndogo sana, kukusanya haraka, nzuri kwa majaribio |
-| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1.7B | Apache 2.0 | Ubora bora, bado inakusanywa haraka |
-| Qwen3-4B | `Qwen/Qwen3-4B` | 4B | Apache 2.0 | Ubora thabiti, inahitaji RAM zaidi |
+| Modeli | Kitambulisho cha Hugging Face | Vigezo | Leseni | Maelezo |
+|-------|-----------------|------------|---------|-------|
+| Qwen3-0.6B | `Qwen/Qwen3-0.6B` | 0.6B | Apache 2.0 | Ndogo sana, hukusanywa haraka, inafaa kwa majaribio |
+| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1.7B | Apache 2.0 | Ubora bora zaidi, bado hukusanywa haraka |
+| Qwen3-4B | `Qwen/Qwen3-4B` | 4B | Apache 2.0 | Ubora wa juu, inahitaji RAM zaidi |
 | Llama 3.2 1B Instruct | `meta-llama/Llama-3.2-1B-Instruct` | 1B | Llama 3.2 | Inahitaji kukubali leseni kwenye Hugging Face |
-| Mistral 7B Instruct | `mistralai/Mistral-7B-Instruct-v0.3` | 7B | Apache 2.0 | Ubora wa juu, upakuaji mkubwa na muda mrefu wa kukusanya |
-| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3.8B | MIT | Tayari iko katika katalogi ya Foundry Local (inayosaidia kulinganisha) |
+| Mistral 7B Instruct | `mistralai/Mistral-7B-Instruct-v0.3` | 7B | Apache 2.0 | Ubora wa juu, upakuaji mkubwa na ukusanyaji wa muda mrefu zaidi |
+| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3.8B | MIT | Tayari ipo kwenye katalogi ya Foundry Local (inafaa kwa ulinganisho) |
 
-> **Kumbusho la leseni:** Daima angalia leseni ya modeli kwenye Hugging Face kabla ya kuitumia. Baadhi ya modeli (kama Llama) zinahitaji kukubali makubaliano ya leseni na uthibitisho kwa kutumia `huggingface-cli login` kabla ya kupakua.
+> **Kumbusho kuhusu leseni:** Daima angalia leseni ya modeli kwenye Hugging Face kabla ya kuitumia. Baadhi ya modeli (kama vile Llama) zinakuhitaji ukubali makubaliano ya leseni na uthibitishe utambulisho wako kupitia `huggingface-cli login` kabla ya kupakua.
 
 ---
 
-## Dhana: Lini Utumie Modeli za Kibinafsi
+## Dhana: Wakati wa kutumia modeli maalum
 
-| Hali | Kwa Nini Kukusanya Yako? |
-|----------|---------------------------|
-| **Modeli unayohitaji haipo kwenye katalogi** | Katalogi ya Foundry Local imeandaliwa. Ikiwa modeli unayotaka haipo, jisukumzie kuikusanya mwenyewe. |
-| **Modeli zilizo elekezwa vyema (fine-tuned)** | Ikiwa umeelekeza modeli kwa data maalum ya kikoa, unahitaji kukusanya uzito wako mwenyewe. |
-| **Mahitaji maalum ya kuquantise** | Unaweza kutaka usahihi au mkakati wa kuquantise tofauti na chaguo msimbo wa katalogi. |
-| **Toleo jipya la modeli** | Wakati modeli mpya inapotolewa Hugging Face, huenda haijapokewa bado kwenye katalogi ya Foundry Local. Kukusanya yenyewe kunakupa upatikanaji wa papo hapo. |
-| **Utafiti na majaribio** | Kujaribu miundo tofauti ya modeli, ukubwa, au usanidi hapo eneo kabla ya kuamua kwa matumizi ya uzalishaji. |
+| Hali | Kwa nini ukusanye modeli yako mwenyewe? |
+|----------|----------------------|
+| **Modeli unayohitaji haipo kwenye katalogi** | Katalogi ya Foundry Local imechaguliwa kwa uangalifu. Ikiwa modeli unayotaka haijaorodheshwa, ikusanye mwenyewe. |
+| **Modeli zilizoboreshwa kwa mafunzo ya ziada** | Ikiwa umeboresha modeli kwa kutumia data mahususi ya kikoa, unahitaji kukusanya uzani wako mwenyewe. |
+| **Mahitaji mahususi ya uquantishaji** | Huenda ukataka mkakati wa usahihi au uquantishaji unaotofautiana na chaguomsingi ya katalogi. |
+| **Matoleo mapya ya modeli** | Modeli mpya inapotolewa kwenye Hugging Face, huenda bado isiwe kwenye katalogi ya Foundry Local. Kuikusanya mwenyewe kunakupa ufikiaji mara moja. |
+| **Utafiti na majaribio** | Kujaribu usanifu, ukubwa au usanidi tofauti wa modeli ndani ya kifaa kabla ya kuamua utakaochagua kwa uzalishaji. |
 
 ---
 
@@ -747,55 +514,55 @@ Qwen3-0.6B imetumika kama mfano wa rejea katika maabara hii kwa sababu ni ndogo,
 
 Katika maabara hii umejifunza jinsi ya:
 
-| Hatua | Ulifanya Nini |
+| Hatua | Ulichofanya |
 |------|-------------|
-| 1 | Kusakinisha mjenzi wa modeli wa ONNX Runtime GenAI |
-| 2 | Kukusanya `Qwen/Qwen3-0.6B` kutoka Hugging Face kuwa modeli iliyo optimized katika muundo wa ONNX |
-| 3 | Kuunda faili la usanidi la chat-template `inference_model.json` |
-| 4 | Kuweka modeli iliyokusanywa kwenye cache ya Foundry Local |
-| 5 | Kuendesha mazungumzo hai na modeli ya kibinafsi kupitia CLI |
-| 6 | Kuuliza modeli kupitia API ya REST inayoendana na OpenAI |
-| 7 | Kuungana kutoka Python, JavaScript, na C# ukitumia SDK ya OpenAI |
-| 8 | Kupima modeli ya kibinafsi kutoka mwanzo hadi mwisho kwa kutumia SDK ya Foundry Local |
+| 1 | Kusakinisha kijenzi cha modeli cha ONNX Runtime GenAI |
+| 2 | Kukusanya `Qwen/Qwen3-0.6B` kutoka Hugging Face kuwa modeli ya ONNX iliyoboreshwa |
+| 3 | Kuunda metadata ya modeli ili iweze kugunduliwa na akiba ya SDK |
+| 4 | Kusajili modeli iliyokusanywa kwa kutumia CLI |
+| 5 | Kuendesha mazungumzo shirikishi na modeli maalum kupitia CLI |
+| 6 | Kuuliza modeli kupitia REST API inayooana na OpenAI |
+| 7 | Kuunganisha kutoka Python, JavaScript na C# kwa kutumia OpenAI SDK |
+| 8 | Kuchunguza mifano ya sasa ya SDK kwa modeli maalum |
 
-Jambo kuu ni kwamba **moduli yoyote inayotegemea transformeri inaweza kuendeshwa kupitia Foundry Local** mara tu imekusanywa kwa muundo wa ONNX. API inayoendana na OpenAI inamaanisha nambari yako yote ya programu inafanya kazi bila mabadiliko; unahitaji tu kubadilisha jina la modeli.
+Modeli zinazooana zinahitaji usanifu unaotumika, vipengee vya ONNX Runtime GenAI na usanidi unaofaa. API inayooana na OpenAI huruhusu wateja kutumia modeli iliyosajiliwa kupitia huduma ya ndani.
 
 ---
 
-## Muhimu Kutambua
+## Mambo muhimu ya kukumbuka
 
 | Dhana | Maelezo |
-|---------|---------|
-| Mjenzi wa Modeli wa ONNX Runtime GenAI | Hubadilisha modeli za Hugging Face kuwa muundo wa ONNX pamoja na kuquantise kwa amri moja |
-| Muundo wa ONNX | Foundry Local inahitaji modeli za ONNX zilizo na usanidi wa ONNX Runtime GenAI |
-| Violezo vya mazungumzo | Faili `inference_model.json` huelezea Foundry Local jinsi ya kuunda mihadhara kwa modeli fulani |
-| Malengo ya vifaa | Kikusanya kwa ajili ya CPU, NVIDIA GPU (CUDA), DirectML (Windows GPU), au WebGPU kulingana na vifaa vyako |
-| Kuquantise | Usahihi wa chini (int4) unapunguza ukubwa na kuongeza kasi kwa gharama ya usahihi fulani; fp16 hubakisha ubora wa juu kwenye GPU |
-| Ulinganifu wa API | Modeli za kibinafsi hutumia API ile ile inayolingana na OpenAI kama modeli za ndani |
-| SDK ya Foundry Local | SDK husimamia kuanzisha huduma, kugundua endpoint, na kupakia modeli kiotomatiki kwa katalogi na modeli za kibinafsi |
+|---------|--------|
+| Kijenzi cha modeli cha ONNX Runtime GenAI | Hubadilisha modeli za Hugging Face kuwa umbizo la ONNX na kufanya uquantishaji kwa amri moja |
+| Umbizo la ONNX | Foundry Local inahitaji modeli za ONNX zilizo na usanidi wa ONNX Runtime GenAI |
+| Violezo vya mazungumzo | Kitoanishi na kiolezo cha modeli hueleza jinsi ya kupanga vidokezo |
+| Malengo ya maunzi | Kusanya kwa CPU, GPU ya NVIDIA (CUDA), DirectML (GPU ya Windows)au WebGPU kulingana na maunzi yako |
+| Uquantishaji | Usahihi wa chini (int4) hupunguza ukubwa na kuongeza kasi kwa gharama ya usahihi fulani; fp16 huhifadhi ubora wa juu kwenye GPU |
+| Uoani wa API | Modeli maalum hutumia API ileile inayooana na OpenAI kama modeli zilizojengewa ndani |
+| Foundry Local SDK | Sanidi akiba ya SDK au katalogi ya ndani ili kugundua modeli maalum |
 
 ---
 
-## Kusoma Zaidi
+## Usomaji zaidi
 
 | Rasilimali | Kiungo |
 |----------|------|
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
-| Mwongozo wa modeli za kibinafsi wa Foundry Local | [Compile Models for Foundry Local](https://github.com/microsoft/Foundry-Local/blob/main/docs/how-to/compile-models-for-foundry-local.md) |
-| Familia ya modeli ya Qwen3 | [huggingface.co/Qwen](https://huggingface.co/Qwen) |
+| Mwongozo wa modeli maalum za Foundry Local | [Kusanya modeli kwa Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) |
+| Familia ya modeli za Qwen3 | [huggingface.co/Qwen](https://huggingface.co/Qwen) |
 | Nyaraka za Olive | [microsoft.github.io/Olive](https://microsoft.github.io/Olive) |
 
 ---
 
-## Hatua Zifuatazo
+## Hatua zinazofuata
 
-Endelea kwa [Sehemu 11: Kuitisha Zana na Modeli za Ndani](part11-tool-calling.md) kujifunza jinsi ya kuwezesha modeli zako za ndani kuita kazi za nje.
+Endelea hadi [Sehemu ya 11: Kuita zana kwa modeli za ndani](part11-tool-calling.md) ili ujifunze jinsi ya kuwezesha modeli zako za ndani kuita vitendaji vya nje.
 
-[← Sehemu 9: Uandishi wa Sauti wa Whisper](part9-whisper-voice-transcription.md) | [Sehemu 11: Kuitisha Zana →](part11-tool-calling.md)
+[← Sehemu ya 9: Unukuzi wa sauti kwa Whisper](part9-whisper-voice-transcription.md) | [Sehemu ya 11: Kuita zana →](part11-tool-calling.md)
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Kivunja Hati**:  
-Hati hii imefasiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kuwa sahihi, tafadhali fahamu kwamba tafsiri za moja kwa moja zinaweza kuwa na makosa au ukosefu wa usahihi. Hati ya asili katika lugha yake ya asili inapaswa kuchukuliwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya mtaalamu wa binadamu inashauriwa. Hatubeba dhamana kwa maelewano mabaya au tafsiri zisizo sahihi zinazotokana na matumizi ya tafsiri hii.
+**Kionyozo**:
+Hati hii imetafsiriwa kwa kutumia huduma ya tafsiri ya AI [Co-op Translator](https://github.com/Azure/co-op-translator). Ingawa tunajitahidi kupata usahihi, tafadhali fahamu kwamba tafsiri za kiotomatiki zinaweza kuwa na makosa au upungufu wa usahihi. Hati ya asili katika lugha yake halisi inapaswa kuchukuliwa kama chanzo cha mamlaka. Kwa taarifa muhimu, tafsiri ya kitaalamu inayofanywa na binadamu inapendekezwa. Hatutojibu kwa kuelewa vibaya au tafsiri potofu zinazotokea kutokana na matumizi ya tafsiri hii.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

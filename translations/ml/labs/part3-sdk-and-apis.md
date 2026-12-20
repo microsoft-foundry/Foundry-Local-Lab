@@ -1,70 +1,67 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# ഭാഗം 3: OpenAI-യോട് കൂടി Foundry Local SDK ഉപയോഗിക്കൽ
+# ഭാഗം 3: OpenAI-യോടൊപ്പം Foundry Local SDK ഉപയോഗിക്കൽ
+
+> **ലക്ഷ്യം:** ഒരു ലോക്കൽ മോഡലുമായി ബന്ധിപ്പിച്ച് സ്ട്രീമിംഗ് പ്രതികരണം നിരീക്ഷിക്കുക.
 
 ## അവലോകനം
 
-ഭാഗം 1-ൽ നിങ്ങൾ Foundry Local CLI ഉപയോഗിച്ച് മോഡലുകൾ ഇന്ററാക്റ്റീവായി ഓടിച്ചിരുന്നു. ഭാഗം 2-ൽ SDK API-യുടെ മുഴുവൻ സതഹം നിങ്ങൾ അന്വേഷിച്ചു. ഇനി SDKയും OpenAI-പ്രകാരം പ്രവർത്തിക്കുന്ന API-യും ഉപയോഗിച്ച് **Foundry Local നിങ്ങളുടെ ആപ്ലിക്കേഷനുകളിൽ എങ്ങനെ ഇന്റഗ്രേറ്റ് ചെയ്യാമെന്ന്** നിങ്ങൾ പഠിക്കും.
+ഭാഗം 2-ൽ Foundry Local SDK ഒരു മോഡലിനെ എങ്ങനെ തയ്യാറാക്കുന്നുവെന്ന് നിങ്ങൾ മനസ്സിലാക്കി. ഈ ലാബിൽ, ഒരു നേറ്റീവ് സെഷൻ വഴിയോ OpenAI-യുമായി പൊരുത്തപ്പെടുന്ന ക്ലയന്റ് വഴിയോ അതിനോട് ഒരു ചോദ്യം ചോദിക്കും.
 
-Foundry Local മൂന്ന് ഭാഷകളിൽ SDKകൾ നൽകുന്നു. നിങ്ങൾക്ക് ഏറ്റവും സൗകര്യപ്രദമായ ഭാഷ തിരഞ്ഞെടുക്കൂ - മൂന്നു ഭാഷകളിലും ആശയങ്ങൾ ഒരുനാനമാണ്.
+SDK നിയന്ത്രിക്കുന്നത് **കൺട്രോൾ പ്ലെയിനാണ്**: മോഡൽ കണ്ടെത്തൽ, ഡൗൺലോഡ് ചെയ്യൽ, ലോഡ് ചെയ്യൽ എന്നിവ. എന്നാൽ **ഡാറ്റ പ്ലെയിനിനായി**, ഒരു OpenAI ക്ലയന്റിന് ഐച്ഛികമായ ലോക്കൽ വെബ് സർവീസിലേക്ക് ചാറ്റ് അഭ്യർത്ഥന അയയ്ക്കാം; നേറ്റീവ് സെഷൻ അതേ പ്രക്രിയയ്ക്കുള്ളിൽ പ്രവർത്തിക്കും. Python, JavaScript, അല്ലെങ്കിൽ C തിരഞ്ഞെടുക്കുക#.
 
-## പഠന ലക്ഷ്യങ്ങൾ
+![SDK ആർക്കിടെക്ചർ](../../../translated_images/ml/part3-sdk-architecture.9925e51f20a277e5.webp)
 
-ഈ ലാബ് അവസാനിച്ചപ്പോൾ നിങ്ങൾ കഴിയും:
+## പഠനലക്ഷ്യങ്ങൾ
 
-- നിങ്ങളുടെ ഭാഷയ്ക്ക് അനുയോജ്യമായ Foundry Local SDK ഇൻസ്റ്റാളുചെയ്യുക (Python, JavaScript, അല്ലെങ്കിൽ C#)
-- `FoundryLocalManager` പ്രാപ്തമാക്കി സേവനം തുടങ്ങുക, ക്യാഷെ പരിശോധിക്കുക, ഡൗൺലോഡ് ചെയ്ത് മോഡൽ ലോഡ് ചെയ്യുക
-- OpenAI SDK ഉപയോഗിച്ച് ലൊക്കൽ മോഡലുമായി ബന്ധിപ്പിക്കുക
-- ചാറ്റ് കോംപ്ലീഷനുകൾ അയയ്ക്കുകയും സ്ട്രീമിംഗ് റെസ്പോൺസുകൾ കൈകാര്യം ചെയ്യുകയും ചെയ്യുക
-- ഡൈനാമിക് പോർട്ട് സങ്കേതം മനസിലാക്കുക
+ഈ ലാബിന്റെ അവസാനം നിങ്ങൾക്ക് ഇവ ചെയ്യാൻ കഴിയും:
 
----
-
-## മുൻവിധികൾ
-
-[Part 1: Getting Started with Foundry Local](part1-getting-started.md)ും [Part 2: Foundry Local SDK Deep Dive](part2-foundry-local-sdk.md)ഉം പൂർത്തിയാക്കുക.
-
-താഴെ പറയുന്ന ഭാഷാ റൺടൈമുകളിൽ **ഒന്ന്** ഇൻസ്റ്റാൾ ചെയ്യുക:
-- **Python 3.9+** - [python.org/downloads](https://www.python.org/downloads/)
-- **Node.js 18+** - [nodejs.org](https://nodejs.org/)
-- **.NET 9.0+** - [dot.net/download](https://dotnet.microsoft.com/download)
+- Foundry Local SDK ഉപയോഗിച്ച് ഒരു മോഡൽ തയ്യാറാക്കുക.
+- ഐച്ഛിക വെബ് സർവീസും അതിന്റെ ലോക്കൽ URL-ഉം വിവരിക്കുക.
+- ഒരു നേറ്റീവ് സെഷനോ OpenAI SDK ക്ലയന്റോ ഉപയോഗിച്ച് ചാറ്റ് പൂർത്തീകരണ അഭ്യർത്ഥന അയയ്ക്കുക.
+- സ്ട്രീമിംഗ്, പൂർണ്ണമായ പ്രതികരണം സ്വീകരിക്കുന്നതിൽ നിന്ന് എങ്ങനെ വ്യത്യസ്തമാണെന്ന് വിശദീകരിക്കുക.
+- നേറ്റീവ് ഇൻ-പ്രോസസ് ചാറ്റിനെയും OpenAI-യുമായി പൊരുത്തപ്പെടുന്ന HTTP-യെയും താരതമ്യം ചെയ്യുക.
 
 ---
 
-## ആശയം: SDK എങ്ങനെ പ്രവർത്തിക്കുന്നു
+## മുൻവ്യവസ്ഥകൾ
 
-Foundry Local SDK **കൺട്രോൾ പ്ലെയിൻ** (സേവനം തുടങ്ങിയ്ക്കൽ, മോഡലുകൾ ഡൗൺലോഡ് ചെയ്യൽ) കൈകാര്യം ചെയ്യുന്നു, OpenAI SDK **ഡാറ്റ പ്ലെയിൻ** (പ്രാമ്പ്റ്റുകൾ അയയ്ക്കൽ, കോംപ്ലീഷനുകൾ സ്വീകരിക്കൽ) കൈകാര്യം ചെയ്യുന്നു.
+പൂർത്തിയാക്കുക [ഭാഗം 1](part1-getting-started.md) കൂടാതെ [ഭാഗം 2](part2-foundry-local-sdk.md). നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ട്രാക്കിനായി Python 3.11–3.14, Node.js 22 അല്ലെങ്കിൽ അതിനുശേഷമുള്ള പതിപ്പ്, അല്ലെങ്കിൽ .NET 10 SDK ഇൻസ്റ്റാൾ ചെയ്യുക. വർക്ക്ഷോപ്പിന്റെ ആവശ്യകതകളിലെ Agent Framework ആശ്രിതത്വവും Python പതിപ്പുകളുടെ ഈ പരിധിയിൽ ഉൾപ്പെടുന്നു.
 
-![SDK Architecture](../../../translated_images/ml/part3-sdk-architecture.9925e51f20a277e5.webp)
+C# പ്രോജക്റ്റ് .NET 10 ലക്ഷ്യമിടുന്നു. കാണുക [.NET ലൈഫ്‌സൈക്കിൾ](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
+
+ആദ്യത്തെ പാക്കേജുകളും മോഡലുകളും ഡൗൺലോഡ് ചെയ്യാൻ നിങ്ങൾക്ക് ഇന്റർനെറ്റ് ആക്‌സസ് ആവശ്യമാണ്. മോഡലുകളുടെ ലഭ്യതയും ഹാർഡ്‌വെയർ പിന്തുണയും വ്യത്യാസപ്പെടാം; `foundry model list` നിങ്ങളുടെ ഉപകരണത്തിന് ലഭ്യമായ അപരനാമങ്ങൾ കാണാൻ ഇത് ഉപയോഗിക്കുക.
 
 ---
 
 ## ലാബ് അഭ്യാസങ്ങൾ
 
-### അഭ്യാസം 1: നിങ്ങളുടെ പരിതസ്ഥിതിക്ക് സജ്ജീകരണം
+### അഭ്യാസം 1: നിങ്ങളുടെ പരിസ്ഥിതി സജ്ജമാക്കുക
+
+നിങ്ങൾ തിരഞ്ഞെടുത്ത സാമ്പിളിനൊപ്പമുള്ള ആശ്രിതത്വ മാനിഫെസ്റ്റ് ഉപയോഗിക്കുക. SDK-യുടെ വ്യത്യസ്ത തലമുറകൾ കലർത്തുന്നതിനുപകരം ഇൻസ്റ്റാൾ ചെയ്ത API-യും സാമ്പിളും ഒരുമിച്ച് നിലനിർത്താൻ ഇത് സഹായിക്കുന്നു.
 
 <details>
 <summary><b>🐍 Python</b></summary>
 
-```bash
+റിപ്പോസിറ്ററിയുടെ റൂട്ടിൽ നിന്ന് ഒരു വെർച്വൽ എൻവയോൺമെന്റ് സൃഷ്ടിച്ച് സജീവമാക്കുക:
+
+```powershell
 cd python
-python -m venv venv
-
-# വിർച്വൽ എൻവയോൺമെന്റ് സജീവമാക്കുക:
-# വിൻഡോസ് (പവർഷെൽ):
-venv\Scripts\Activate.ps1
-# വിൻഡോസ് (കമാൻഡ് പ്രాంప്റ്റ്):
-venv\Scripts\activate.bat
-# മാക്‌ഒഎസ്:
-source venv/bin/activate
-
-pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-`requirements.txt` ഇതു ഇൻസ്റ്റാൾ ചെയ്യുന്നു:
-- `foundry-local-sdk` - Foundry Local SDK (`foundry_local` എന്ന പേരിൽ ഇമ്പോർട്ട് ചെയ്യുന്നു)
-- `openai` - OpenAI Python SDK
-- `agent-framework` - Microsoft Agent Framework (പിന്നെ ഭാഗങ്ങളിൽ ഉപയോഗിക്കും)
+macOS അല്ലെങ്കിൽ Linux-ൽ:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+നിലവിലെ Foundry പാക്കേജ് `foundry-local-sdk`ആയി ഇറക്കുമതി ചെയ്യുന്നു `foundry_local_sdk`; `openai` ക്ലയന്റ് നൽകുന്നത്. പഴയ `foundry_local` ഇംപോർട്ടും `FoundryLocalManager(alias)` ബൂട്ട്സ്ട്രാപ്പും ലെഗസി API-കളാണ്. കാണുക [മൈഗ്രേഷൻ ഗൈഡ്](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -76,9 +73,7 @@ cd javascript
 npm install
 ```
 
-`package.json` താഴെ പറഞ്ഞ പാക്കേജുകൾ ഇൻസ്റ്റാൾ ചെയ്യുന്നു:
-- `foundry-local-sdk` - Foundry Local SDK
-- `openai` - OpenAI Node.js SDK
+പ്രോജക്റ്റ് ഇൻസ്റ്റാൾ ചെയ്യുന്നത് `foundry-local-sdk` യും `openai`യുമാണ്. അതിന്റെ `package.json` SDK പതിപ്പ് നിർണയിക്കുന്നു: മറ്റൊരു റിലീസിൽ നിന്നുള്ള ഉദാഹരണം ഉപയോഗിക്കുന്നതിന് മുമ്പ് ഇത് പരിശോധിക്കുക.
 
 </details>
 
@@ -91,443 +86,108 @@ dotnet restore
 dotnet build
 ```
 
-`csharp.csproj` ഉപയോഗിക്കുന്നത്:
-- `Microsoft.AI.Foundry.Local` - Foundry Local SDK (NuGet)
-- `OpenAI` - OpenAI C# SDK (NuGet)
-
-> **പ്രോജക്ട് ഘടന:** C# പ്രോജക്ടിൽ `Program.cs` ൽ കമാൻഡ്-ലൈൻ റൂട്ടർ ആണ്, ഇത് പ്രത്യേക ഉദാഹരണ ഫയലുകളിൽ ഡിസ്പാച്ച് ചെയ്യുന്നു. ഈ ഭാഗത്തിനായി `dotnet run chat` (അല്ലെങ്കിൽ സാധാരണ `dotnet run`) പ്രവർത്തിപ്പിക്കുക. മറ്റു ഭാഗങ്ങൾക്ക് `dotnet run rag`, `dotnet run agent`, `dotnet run multi` ഉം ഉപയോഗിക്കും.
+പ്രോജക്റ്റ് Foundry Local, OpenAI NuGet പാക്കേജുകൾ ഉപയോഗിക്കുന്നു. ഒരു പുതിയ പ്രോജക്റ്റിനായി, ഉപയോഗിക്കുക [നിലവിലെ SDK പ്രോജക്റ്റ് കോൺഫിഗറേഷൻ](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) അതോടൊപ്പം പ്ലാറ്റ്‌ഫോം-നിർദ്ദിഷ്ട എക്സിക്യൂഷൻ പ്രൊവൈഡർ മാർഗ്ഗനിർദ്ദേശവും. പഴയ `0.9.x` WinML പാക്കേജിനെ പരാമർശിക്കുന്ന പ്രോജക്റ്റ് ഫയലുകൾ ലെഗസിയാണ്; മൈഗ്രേറ്റ് ചെയ്യാതെ അവയുടെ ക്രമീകരണങ്ങൾ നിലവിലെ SDK നിർദ്ദേശങ്ങളുമായി കൂട്ടിക്കലർത്തരുത്.
 
 </details>
 
----
+### അഭ്യാസം 2: സ്ട്രീമിംഗ് ചാറ്റ് പൂർത്തീകരണം പ്രവർത്തിപ്പിക്കുക
 
-### അഭ്യാസം 2: അടിസ്ഥാന ചാറ്റ് കോംപ്ലീഷൻ
+നിങ്ങളുടെ ട്രാക്കിനുള്ള പൂർണ്ണ സാമ്പിൾ തുറന്ന് പ്രവർത്തിപ്പിക്കുന്നതിന് മുമ്പ് ഈ ഘട്ടങ്ങൾ പിന്തുടരുക:
 
-നിങ്ങളുടെ ഭാഷയിലെ അടിസ്ഥാന ചാറ്റ് ഉദാഹരണം തുറന്ന് കോഡ് പരിശോധിക്കുക. ഓരോ സ്ക്രിപ്റ്റും താഴെ പറയുന്ന മൂന്ന് ഘട്ടങ്ങൾ പിന്തുടരുന്നു:
-
-1. **സേവനം ആരംഭിക്കുക** - `FoundryLocalManager` Foundry Local റൺടൈം ആരംഭിക്കുന്നു
-2. **മോഡൽ ഡൗൺലോഡ് ചെയ്ത് ലോഡ് ചെയ്യുക** - ക്യാഷെ പരിശോധിക്കുക, ആവശ്യമെങ്കിൽ ഡൗൺലോഡ് ചെയ്ത് പിന്നീട് മെമ്മറിയിൽ ലോഡ് ചെയ്യുക
-3. **OpenAI ക്ലയന്റ് സൃഷ്ടിക്കുക** - ലൊക്കൽ എൻഡ്‌പോയിന്റുമായി കണക്ട് ചെയ്ത് സ്ട്രീമിംഗ് ചാറ്റ് കോംപ്ലീഷൻ അയയ്ക്കുക
+1. **മാനേജർ ആരംഭിക്കുക** അതിന്റെ കാറ്റലോഗിൽ നിന്ന് അപരനാമം ഉപയോഗിച്ച് ഒരു മോഡൽ നേടുക.
+2. **മോഡൽ ഡൗൺലോഡ് ചെയ്ത് ലോഡ് ചെയ്യുക** അങ്ങനെ അത് ഇൻഫറൻസിനായി തയ്യാറാകും.
+3. **അഭ്യർത്ഥന പാത തിരഞ്ഞെടുക്കുക:** Python-ഉം C-യും# ലോക്കൽ വെബ് സർവീസും ഒരു OpenAI ക്ലയന്റും ഉപയോഗിക്കുന്നു. JavaScript ഒരു നേറ്റീവ് `ChatSession`സൃഷ്ടിക്കുന്നതിനാൽ വെബ് സർവീസ് ആരംഭിക്കുന്നില്ല.
+4. **ഒരു ചാറ്റ് പൂർത്തീകരണം അയയ്ക്കുക** ലോഡ് ചെയ്ത മോഡൽ ഉപയോഗിച്ച്. ഓരോ ടെക്സ്റ്റ് ഭാഗവും ലഭിക്കുന്നതനുസരിച്ച് പ്രിന്റ് ചെയ്യുക, തുടർന്ന് വൃത്തിയാക്കൽ നടത്തുക.
 
 <details>
 <summary><b>🐍 Python - <code>python/foundry-local.py</code></b></summary>
 
-```python
-import sys
-import openai
-from foundry_local import FoundryLocalManager
+വായിക്കുക [`foundry-local.py`](../../../python/foundry-local.py)തുടർന്ന് അത് `python` ഡയറക്ടറിയിൽ നിന്ന് പ്രവർത്തിപ്പിക്കുക:
 
-alias = "phi-3.5-mini"
-
-# ഘട്ടം 1: ഒരു FoundryLocalManager സൃഷ്ടിച്ച് സർവീസ് ആരംഭിക്കുക
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# ഘട്ടം 2: മോഡൽ ഇതിനകം ഡൗൺലോഡ് ചെയ്തിട്ടുണ്ടോ എന്ന് പരിശോധിക്കുക
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(alias)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if is_cached:
-    print(f"Model already downloaded: {alias}")
-else:
-    print(f"Downloading model: {alias} (this may take several minutes)...")
-    manager.download_model(alias)
-    print(f"Download complete: {alias}")
-
-# ഘട്ടം 3: മോഡൽ മെമ്മറിയിൽ ലോഡ് ചെയ്യുക
-print(f"Loading model: {alias}...")
-manager.load_model(alias)
-
-# ലോക്കൽ Foundry സർവിസിലേക്കുള്ള ഒരു OpenAI ക്ലയന്റ് സൃഷ്ടിക്കുക
-client = openai.OpenAI(
-    base_url=manager.endpoint,   # ഡൈനാമിക് പോർട്ട് - ഒരിക്കലും ഹാർഡ്‌ക്കോഡ് ചെയ്യരുത്!
-    api_key=manager.api_key
-)
-
-# ഒരു സ്ട്രീമിംഗ് ചാറ്റ് പൂർത്തീകരണം സൃഷ്ടിക്കുക
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-**ഈ തീർച്ച നടത്തുക:**
 ```bash
 python foundry-local.py
 ```
+
+ഇവ നോക്കുക `Configuration`, `FoundryLocalManager.initialize`, `manager.catalog.get_model`, കൂടാതെ `model.download()` / `model.load()`. `manager.start_web_service()`എന്നതിന് ശേഷം, സാമ്പിൾ OpenAI അടിസ്ഥാന URL നിർമ്മിക്കുന്നത് `manager.urls[0]`ൽ നിന്നാണ്. ഈ ലോക്കൽ എൻഡ്‌പോയിന്റിനായി API കീ ഒരു പ്ലേസ്‌ഹോൾഡറാണ്.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript - <code>javascript/foundry-local.mjs</code></b></summary>
 
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
+വായിക്കുക [`foundry-local.mjs`](../../../javascript/foundry-local.mjs)തുടർന്ന് അത് `javascript` ഡയറക്ടറിയിൽ നിന്ന് പ്രവർത്തിപ്പിക്കുക:
 
-const alias = "phi-3.5-mini";
-
-// ചുവടു 1: ഫൗണ്ട്രി ലോക്കൽ സർവീസ് ആരംഭിക്കുക
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// ചുവടു 2: മോഡൽ മുമ്പ് ഡൗൺലോഡ് ചെയ്തിട്ടുണ്ടോ എന്ന് പരിശോധിക്കുക
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (model.isCached) {
-  console.log(`Model already downloaded: ${alias}`);
-} else {
-  console.log(`Downloading model: ${alias} (this may take several minutes)...`);
-  await model.download();
-  console.log(`Download complete: ${alias}`);
-}
-
-// ചുവടു 3: മോഡൽ മെമ്മറിയിൽ ലോഡ് ചെയ്യുക
-console.log(`Loading model: ${alias}...`);
-await model.load();
-console.log(`Model loaded: ${model.id}`);
-
-// ലോക്കൽ ഫൗണ്ട്രി സർവീസ് കാണിക്കുന്ന ഒരു OpenAI ക്ലയന്റു സൃഷ്ടിക്കുക
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",   // ഡൈനാമിക് പോർട്ട് - ഹാർഡ്‌കോഡ് ചെയ്യരുത്!
-  apiKey: "foundry-local",
-});
-
-// ഒരു സ്ട്രീമിംഗ് ചാറ്റ് പൂർത്തിയാക്കൽ സൃഷ്ടിക്കുക
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-**ഈ തീർച്ച നടത്തുക:**
 ```bash
 node foundry-local.mjs
 ```
+
+മാനേജർ എന്നത് `FoundryLocalManager.create()`ന്റെ മടക്കമൂല്യമാണ്. സാമ്പിൾ ഒരു മോഡൽ നേടുകയും ലോഡ് ചെയ്യുകയും ചെയ്യുന്നത് `manager.catalog`വഴിയാണ്; തുടർന്ന് അത് സൃഷ്ടിക്കുന്നത് ഒരു `ChatSession` യും ഒരു `Request`യുമാണ്. അതിന്റെ `for await` ലൂപ്പ് ടെക്സ്റ്റ് ഇനങ്ങൾ പ്രിന്റ് ചെയ്യുന്നത് `processStreamingRequest()`ൽ നിന്നാണ്. സെഷൻ, മോഡൽ, മാനേജർ എന്നിവ വൃത്തിയാക്കുന്നത് `finally`.
 
 </details>
 
 <details>
 <summary><b>💜 C# - <code>csharp/BasicChat.cs</code></b></summary>
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
+വായിക്കുക [`BasicChat.cs`](../../../csharp/BasicChat.cs). റിപ്പോസിറ്ററിയുടെ റൂട്ടർ ഈ സാമ്പിൾ പ്രവർത്തിപ്പിക്കുന്നത് `csharp` ഡയറക്ടറിയിൽ നിന്നാണ്:
 
-var alias = "phi-3.5-mini";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// Step 3: Check if the model is already downloaded
-var isCached = await model.IsCachedAsync(default);
-
-if (isCached)
-{
-    Console.WriteLine($"Model already downloaded: {alias}");
-}
-else
-{
-    Console.WriteLine($"Downloading model: {alias} (this may take several minutes)...");
-    await model.DownloadAsync(null, default);
-    Console.WriteLine($"Download complete: {alias}");
-}
-
-// Step 4: Load the model into memory
-Console.WriteLine($"Loading model: {alias}...");
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-Console.WriteLine($"Endpoint: {manager.Urls[0]}");
-
-// Create OpenAI client pointing to the LOCAL Foundry service
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")  // Dynamic port - never hardcode!
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Stream a chat completion
-var completionUpdates = chatClient.CompleteChatStreaming("What is the golden ratio?");
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-**ഈ തീർച്ച നടത്തുക:**
 ```bash
 dotnet run chat
 ```
 
+പിന്തുടരുക `CreateAsync`, കാറ്റലോഗ് തിരയൽ, ഡൗൺലോഡ്, ലോഡ് ചെയ്യൽ, തുടർന്ന് OpenAI `ChatClient` വിളി. നിലവിലുള്ള മറ്റൊരു ഉദാഹരണത്തിനായി കാണുക [ഔദ്യോഗിക C# വെബ്-സർവർ സാമ്പിൾ](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server).
+
 </details>
+
+സുവർണ്ണ അനുപാതത്തെക്കുറിച്ചുള്ള ചോദ്യത്തിന് ഒരു പ്രതികരണം കാണണം. കൃത്യമായ വാചകം വ്യത്യാസപ്പെടും. ആദ്യമായി പ്രവർത്തിപ്പിക്കുമ്പോൾ, ഒരു മോഡലോ എക്സിക്യൂഷൻ പ്രൊവൈഡറുകളോ ഡൗൺലോഡ് ചെയ്യാൻ സമയമെടുത്തേക്കാം; ഒരു അപരനാമം ലഭ്യമല്ലെങ്കിൽ കാറ്റലോഗിൽ നിന്ന് മറ്റൊരു ചാറ്റ് മോഡൽ തിരഞ്ഞെടുക്കുക.
+
+> **പ്രശ്‌നപരിഹാരം:** OpenAI ക്ലയന്റിന് ബന്ധിപ്പിക്കാനാകുന്നില്ലെങ്കിൽ, URL വായിക്കുന്നതിന് മുമ്പ് വെബ് സർവീസ് ആരംഭിച്ചിട്ടുണ്ടെന്നും ക്ലയന്റ് ആ URL-നൊപ്പം `/v1`ഉപയോഗിക്കുന്നുണ്ടെന്നും പരിശോധിക്കുക. ഊഹിച്ച ഒരു പോർട്ട് പകരം ഉപയോഗിക്കരുത്. നിലവിലെ സജ്ജീകരണവും പ്രൊവൈഡർ രജിസ്ട്രേഷനും താരതമ്യം ചെയ്യാൻ കാണുക [ഔദ്യോഗിക ഇന്റഗ്രേഷൻ ഉദാഹരണങ്ങൾ](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
+
+Windows-ൽ, റീഡയറക്‌ട് ചെയ്ത Python ഔട്ട്‌പുട്ട് `UnicodeEncodeError`ഉയർത്തുകയാണെങ്കിൽ, `$env:PYTHONIOENCODING = "utf-8"` സാമ്പിൾ പ്രവർത്തിപ്പിക്കുന്നതിന് മുമ്പ് PowerShell-ൽ സജ്ജമാക്കുക. മോഡൽ പ്രതികരണങ്ങളിൽ ടെർമിനലിന്റെ ഡിഫോൾട്ട് എൻകോഡിങ്ങിന് പുറത്തുള്ള അക്ഷരങ്ങൾ ഉണ്ടായേക്കാം.
+
+### അഭ്യാസം 3: പ്രോംപ്റ്റുകൾ പരീക്ഷിക്കുക
+
+സാമ്പിൾ പ്രവർത്തിച്ചുതുടങ്ങിയാൽ, ഓരോ തവണയും ഒരു കാര്യം മാത്രം മാറ്റി ഫലങ്ങൾ താരതമ്യം ചെയ്യുക:
+
+1. ഉപയോക്താവിന്റെ ചോദ്യം മാറ്റുക. അതിന് ഉത്തരം നൽകാൻ മോഡലിന് എന്ത് വിവരമാണ് വേണ്ടത്?
+2. സഹായിയുടെ പങ്ക് വിവരിക്കാൻ ഒരു സിസ്റ്റം സന്ദേശം ചേർക്കുക, തുടർന്ന് അതേ ഉപയോക്തൃ ചോദ്യം നിലനിർത്തുക.
+3. സ്ട്രീമിംഗ് ഇല്ലാത്ത ഒരു പൂർത്തീകരണം പരീക്ഷിക്കുക: ലഭിക്കുന്ന ഭാഗങ്ങൾ പ്രിന്റ് ചെയ്യുന്നതിനുപകരം ക്ലയന്റ് പൂർണ്ണമായ ഉത്തരം തിരികെ നൽകുന്നു. നിങ്ങളുടെ ഭാഷയ്ക്കും ഇൻസ്റ്റാൾ ചെയ്ത SDK-ക്കും വേണ്ടിയുള്ള [ഇന്റഗ്രേഷൻ ഗൈഡ്](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) പിന്തുടരുക.
+4. അപരനാമം ലഭ്യമായ മറ്റൊരു ചാറ്റ് മോഡലിലേക്ക് മാറ്റുക. ഡൗൺലോഡ് വലുപ്പം മാത്രം നോക്കാതെ പ്രതികരണ സമയവും ഗുണനിലവാരവും താരതമ്യം ചെയ്യുക.
+
+കാറ്റലോഗിൽ തിരയാൻ ഉപയോഗിക്കുന്ന ചുരുക്കപ്പേരാണ് അപരനാമം; `model.id` തിരഞ്ഞെടുത്ത വേരിയന്റിനെ തിരിച്ചറിയുന്നു. HTTP ക്ലയന്റുകൾ അവരുടെ അഭ്യർത്ഥനകളിൽ ആ ID ഉപയോഗിക്കുന്നു; JavaScript നേറ്റീവ് സെഷൻ മോഡൽ ഒബ്ജക്റ്റിൽ നിന്നാണ് സൃഷ്ടിക്കുന്നത്.
+
+### അഭ്യാസം 4: നേറ്റീവ് ചാറ്റ് പരീക്ഷിക്കുക
+
+മുകളിലെ Python, C# ഉദാഹരണങ്ങൾ ലോക്കൽ HTTP എൻഡ്‌പോയിന്റ് ഉപയോഗിക്കുന്നു. JavaScript ഉദാഹരണം നേറ്റീവ് ചാറ്റ് ഉപയോഗിക്കുന്നു; ഇത് അതേ പ്രക്രിയയ്ക്കുള്ളിൽ പ്രവർത്തിക്കുന്നതിനാൽ ആ എൻഡ്‌പോയിന്റ് ആരംഭിക്കേണ്ടതില്ല. നിങ്ങളുടെ ആപ്ലിക്കേഷന് ഒരു ബാഹ്യ HTTP ക്ലയന്റ് ആവശ്യമില്ലെങ്കിൽ ഇത് പ്രയോജനകരമാണ്.
+
+SDK തലമുറകൾക്കനുസരിച്ച് API-കൾ വ്യത്യസ്തമാണ്. JavaScript പാക്കേജ് 2.5.0 പിന്തുണയ്ക്കുന്നത് `ChatSession`നെയാണ്; അതിന്റെ പഴയ നേരിട്ടുള്ള `ChatClient` കാലഹരണപ്പെട്ടതാണ്. ഈ [നേറ്റീവ് ചാറ്റ് ഗൈഡ്](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) നേറ്റീവ് സെഷനുകൾ പ്രദർശിപ്പിക്കുന്നു. നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന API-യുടേതായ പൂർണ്ണ ഉദാഹരണവും ആശ്രിതത്വ പതിപ്പുകളും ഉപയോഗിക്കുക.
 
 ---
 
-### അഭ്യാസം 3: പ്രാമ്പ്റ്റുകൾ പരീക്ഷിക്കുക
-
-നിങ്ങളുടെ അടിസ്ഥാന ഉദാഹരണം പ്രവർത്തിച്ചതിനുശേഷം, കോഡ് മാറ്റി പരീക്ഷിക്കുക:
-
-1. **യൂസർ സന്ദേശം മാറ്റുക** - വ്യത്യസ്ത ചോദ്യങ്ങൾ നൽകുക
-2. **സിസ്റ്റം പ്രാമ്പ്റ്റ് ചേർക്കുക** - മോഡലിന് ഒരു വ്യക്തിത്വം നൽകുക
-3. **സ്ട്രീമിംഗ് ഓഫ് ചെയ്യുക** - `stream=False` സെറ്റ് ചെയ്ത് പൂർണ്ണ റെസ്പോൺസ് ഒരുമിച്ച് പ്രിന്റ് ചെയ്യുക
-4. **മറ്റ് മോഡൽ പരീക്ഷിക്കുക** - `phi-3.5-mini` എന്ന ആലിയസിൽ നിന്ന് മറ്റൊരു മോഡലിലേക്ക് മാറ്റുക, `foundry model list` ഉപയോഗിച്ച് കണ്ടെത്തുക
-
-<details>
-<summary><b>🐍 Python</b></summary>
-
-```python
-# ഒരു സിസ്റ്റം പ്രാമ്പ്റ്റ് ചേർക്കുക - മോഡലിന് ഒരു വ്യക്തിത്വം കൊടുക്കുക:
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[
-        {"role": "system", "content": "You are a pirate. Answer everything in pirate speak."},
-        {"role": "user", "content": "What is the golden ratio?"}
-    ],
-    stream=True,
-)
-
-# അല്ലെങ്കിൽ സ്റ്റ്രീമിംഗ് ഓഫാക്കുക:
-response = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=False,
-)
-print(response.choices[0].message.content)
-```
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript</b></summary>
-
-```javascript
-// ഒരു സിസ്റ്റം പ്രോംപ്റ്റ് ചേർക്കുക - മോഡലിന് ഒരു വ്യക്തിത്വം നൽകുക:
-const stream = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [
-    { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-    { role: "user", content: "What is the golden ratio?" },
-  ],
-  stream: true,
-});
-
-// അല്ലെങ്കിൽ സ്ട്രീമിംഗ് ഓഫ് ചെയ്യുക:
-const response = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: false,
-});
-console.log(response.choices[0].message.content);
-```
-
-</details>
-
-<details>
-<summary><b>💜 C#</b></summary>
-
-```csharp
-// Add a system prompt - give the model a persona:
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a pirate. Answer everything in pirate speak."),
-        new UserChatMessage("What is the golden ratio?")
-    }
-);
-
-// Or turn off streaming:
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
----
-
-### SDK മെതഡ് റഫറൻസ്
-
-<details>
-<summary><b>🐍 Python SDK മെതഡുകൾ</b></summary>
-
-| മെതഡ് | ഉദ്ദേശ്യം |
-|--------|---------|
-| `FoundryLocalManager()` | മാനേജർ ഉദാഹരണമുണ്ടാക്കുക |
-| `manager.start_service()` | Foundry Local സേവനം ആരംഭിക്കുക |
-| `manager.list_cached_models()` | നിങ്ങളുടെ ഉപകരണത്തിൽ ഡൗൺലോഡ് ചെയ്ത മോഡലുകൾ പിറ്റ്‌ലിക്കുക |
-| `manager.get_model_info(alias)` | മോഡൽ ഐഡി, മെറ്റാഡേറ്റ ലഭിക്കുക |
-| `manager.download_model(alias, progress_callback=fn)` | മോഡൽ ഡൗൺലോഡ് ചെയ്യുക (പ്രോഗ്രസ് കോൾബാക്ക് ഓപ്ഷണൽ) |
-| `manager.load_model(alias)` | മോഡൽ മെമ്മറിയിൽ ലോഡ് ചെയ്യുക |
-| `manager.endpoint` | ഡൈനാമിക് എൻഡ്‌പോയിന്റ് URL നേടുക |
-| `manager.api_key` | API കീ (ലൊക്കൽ പ്ലേസ്ഹോൾഡർ) |
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript SDK മെതഡുകൾ</b></summary>
-
-| മെതഡ് | ഉദ്ദേശ്യം |
-|--------|---------|
-| `FoundryLocalManager.create({ appName })` | മാനേജർ ഉദാഹരണമുണ്ടാക്കുക |
-| `FoundryLocalManager.instance` | സിംഗിൾട്ടൺ മാനേജർ ആക്‌സസ് ചെയ്യുക |
-| `await manager.startWebService()` | Foundry Local സേവനം ആരംഭിക്കുക |
-| `await manager.catalog.getModel(alias)` | കാറ്റലോഗിൽ നിന്ന് മോഡൽ ലഭിക്കുക |
-| `model.isCached` | മോഡൽ നിലവിൽ ഡൗൺലോഡ് ചെയ്തിട്ടുണ്ടോ പരിശോധിക്കുക |
-| `await model.download()` | മോഡൽ ഡൗൺലോഡ് ചെയ്യുക |
-| `await model.load()` | മോഡൽ മെമ്മറിയിൽ ലോഡ് ചെയ്യുക |
-| `model.id` | OpenAI API കോൾസിനുള്ള മോഡൽ ഐഡി |
-| `manager.urls[0] + "/v1"` | ഡൈനാമിക് എൻഡ്‌പോയിൻറ് URL |
-| `"foundry-local"` | API കീ (ലൊക്കൽ പ്ലേസ്ഹോൾഡർ) |
-
-</details>
-
-<details>
-<summary><b>💜 C# SDK മെതഡുകൾ</b></summary>
-
-| മെതഡ് | ഉദ്ദേശ്യം |
-|--------|---------|
-| `FoundryLocalManager.CreateAsync(config)` | മാനേജർ സൃഷ്ടിക്കുകയും പ്രാരംഭീകരിക്കുകയും ചെയ്യുക |
-| `manager.StartWebServiceAsync()` | Foundry Local വെബ് സെർവീസ് ആരംഭിക്കുക |
-| `manager.GetCatalogAsync()` | മോഡൽ കാറ്റലോഗ് ലഭിക്കുക |
-| `catalog.ListModelsAsync()` | സകല ലഭ്യമായ മോഡലുകളും പടികൂടി |
-| `catalog.GetModelAsync(alias)` | പ്രത്യേക മോഡൽ ആലിയസ് വഴി ലഭിക്കുക |
-| `model.IsCachedAsync()` | ഡൗൺലോഡ് ചെയ്തിട്ടുണ്ടോ പരിശോധിക്കുക |
-| `model.DownloadAsync()` | മോഡൽ ഡൗൺലോഡ് ചെയ്യുക |
-| `model.LoadAsync()` | മോഡൽ മെമ്മറിയിൽ ലോഡ് ചെയ്യുക |
-| `manager.Urls[0]` | ഡൈനാമിക് എൻഡ്‌പോയിന്റ് URL |
-| `new ApiKeyCredential("foundry-local")` | ലൊക്കൽ API കീ ശരീതി |
-
-</details>
-
----
-
-### അഭ്യാസം 4: സ്വദേശിയ ChatClient ഉപയോഗിക്കൽ (OpenAI SDK-ക്ക് ബദലായി)
-
-അഭ്യാസം 2, 3-ൽ നിങ്ങൾ OpenAI SDK ഉപയോഗിച്ച് ചാറ്റ് കോംപ്ലീഷനുകൾ ചെയ്തത് കണ്ടു. JavaScript, C# SDKകൾ **സ്വദേശീയ ChatClient** കൂടി നൽകുന്നു, ഇത് OpenAI SDK ανάγκ്യമില്ലാത്തതിന് പ്രതിപാദനമാണ്.
-
-<details>
-<summary><b>📘 JavaScript - <code>model.createChatClient()</code></b></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel(alias);
-if (!model.isCached) await model.download();
-await model.load();
-
-// OpenAI ഇംപോർട്ട് ആവശ്യമില്ല — മോഡലിൽനിന്ന് നേരിട്ട് ഒരു ക്ലയന്റ് നേടുക
-const chatClient = model.createChatClient();
-
-// സ്റ്റ്രീമിംഗ് ചെയ്യാത്ത പൂർത്തീകരണം
-const response = await chatClient.completeChat([
-  { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// സ്റ്റ്രീമിംഗ് പൂർത്തീകരണം (കാൽബാക്ക് പാറ്റേൺ ഉപയോഗിക്കുന്നു)
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "What is the golden ratio?" }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
-    }
-  }
-);
-console.log();
-```
-
-> **കുറിപ്പ്:** ChatClient-ന്റെ `completeStreamingChat()` ഒരു **കോൾബാക്ക്** ഫംഗ്ഷൻ ഉപയോഗിക്കുന്നു, async iterator അല്ല. രണ്ടാമത്തെ പാരാമറ്ററായി ഫംഗ്ഷൻ നൽകുക.
-
-</details>
-
-<details>
-<summary><b>💜 C# - <code>model.GetChatClientAsync()</code></b></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// No OpenAI NuGet needed — get a client directly from the model
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it like a standard OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **എപ്പോഴെന്ത് ഉപയോഗിക്കണം:**
-> | സമീപനം | ഏറ്റവും അനുയോജ്യം |
-> |----------|-----------------|
-> | OpenAI SDK | പൂർണ്ണ പരാമീറ്റർ നിയന്ത്രണം, നിർമ്മിതി ആപ്ലിക്കേഷനുകൾ, നിലവിലുള്ള OpenAI കോഡ് |
-> | സ്വദേശിയ ChatClient | വേഗത്തിലുള്ള പ്രോട്ടോട്ടൈപ്പിംഗ്, കുറവ് ഡിപ്പൻഡൻസികൾ, ലളിതമായ ക്രമീകരണം |
-
----
-
-## പ്രധാന ആശയങ്ങൾ
+## പ്രധാന കാര്യങ്ങൾ
 
 | ആശയം | നിങ്ങൾ പഠിച്ചത് |
-|---------|-------------|
-| കൺട്രോൾ പ്ലെയിൻ | Foundry Local SDK സേവനം തുടങ്ങലും മോഡലുകൾ ലോഡിംഗും കൈകാര്യം ചെയ്യുന്നു |
-| ഡാറ്റ പ്ലെയിൻ | OpenAI SDK ചാറ്റ് കോംപ്ലീഷനുകളും സ്ട്രീമിംഗും കൈകാര്യം ചെയ്യുന്നു |
-| ഡൈനാമിക് പോർട്ടുകൾ | എപ്പോഴും SDK ഉപയോഗിച്ച് എൻഡ്‌പോയിന്റ് കണ്ടെത്തുക; URL-കൾ ഹാർഡ്‌കോഡ് ചെയ്യരുത് |
-| ബഹുഭാഷാ പിന്തുണ | Python, JavaScript, C# ഭാഷകളിൽ ഒരേ കോഡ് പാറ്റേൺ പ്രവർത്തിക്കും |
-| OpenAI അനുയോജ്യത | പൂർണ്ണ OpenAI API അനുയോജ്യത കൊണ്ട് നിലവിലുള്ള OpenAI കോഡ് ചെറിയ മാറ്റങ്ങളോടെ പ്രവർത്തിക്കും |
-| സ്വദേശിയ ChatClient | `createChatClient()` (JS) / `GetChatClientAsync()` (C#) OpenAI SDKയ്ക്ക് ബദലായി ലഭ്യമാണ് |
+|---------|------------------|
+| കൺട്രോൾ പ്ലെയിൻ | Foundry Local മോഡൽ തയ്യാറാക്കി നിയന്ത്രിക്കുന്നു. |
+| ഡാറ്റ പ്ലെയിൻ | ഇൻഫറൻസ് ക്ലയന്റ് ഒരു പ്രോംപ്റ്റ് അയച്ച് ഉത്തരം സ്വീകരിക്കുന്നു. |
+| ഡൈനാമിക് എൻഡ്‌പോയിന്റ് | സർവീസ് ആരംഭിച്ചതിന് ശേഷം അതിന്റെ URL വായിച്ച് ഇത് ഉപയോഗിക്കുക `/v1`. |
+| സ്ട്രീമിംഗ് | ഒരു പൂർണ്ണ സന്ദേശമായി ലഭിക്കുന്നതിനുപകരം പ്രതികരണം ഭാഗങ്ങളായി ലഭിക്കുന്നു. |
+| പൊരുത്തം | Foundry Local OpenAI-യുമായി പൊരുത്തപ്പെടുന്ന ഇന്റർഫേസുകളെ പിന്തുണയ്ക്കുന്നു; എന്നാൽ ഓരോ ഫീച്ചറും മോഡലും വ്യത്യസ്തമായിരിക്കാം. |
+| നേറ്റീവ് ചാറ്റ് | ലോക്കൽ HTTP ക്ലയന്റിന് പകരമായ മാർഗമാണ് ഇൻ-പ്രോസസ് ഇൻഫറൻസ്. |
 
----
+## വിഭവങ്ങൾ
+
+- [നിലവിലെ SDK റഫറൻസ്](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [SDK മൈഗ്രേഷൻ ഗൈഡ്](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [OpenAI-യുമായി പൊരുത്തപ്പെടുന്ന ഇൻഫറൻസ് ഇന്റഗ്രേഷൻ](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [നേറ്റീവ് ചാറ്റ് പൂർത്തീകരണങ്ങൾ](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
 
 ## അടുത്ത ഘട്ടങ്ങൾ
 
-[Part 4: Building a RAG Application](part4-rag-fundamentals.md) നേരിട്ട് തുടർന്നു നിങ്ങളുടെ ഉപകരണത്തിൽ പൂർണ്ണമായും പ്രവർത്തിക്കുന്ന Retrieval-Augmented Generation പൈപ്പ്‌ലൈൻ നിർമ്മിക്കാനുതകുന്നതെങ്ങനെ എന്ന് പഠിക്കുക.
+തുടരുക [ഭാഗം 4: ഒരു RAG ആപ്ലിക്കേഷൻ നിർമ്മിക്കൽ](part4-rag-fundamentals.md) നിങ്ങളുടെ സ്വന്തം രേഖകളിൽ അധിഷ്ഠിതമായി ലോക്കൽ മോഡലിന്റെ ഉത്തരങ്ങൾ എങ്ങനെ നൽകാമെന്ന് അറിയാൻ.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**അറിയിപ്പ്**:
+ഈ രേഖ AI പരിഭാഷാ സേവനം [Co-op Translator](https://github.com/Azure/co-op-translator) ഉപയോഗിച്ച് പരിഭാഷപ്പെടുത്തിയതാണ്. ഞങ്ങൾ കൃത്യതയ്ക്കായി ശ്രമിക്കുന്നുവെങ്കിലും, ഓട്ടോമേറ്റഡ് പരിഭാഷകളിൽ പിഴവുകൾ അല്ലെങ്കിൽ തെറ്റായ വിവരങ്ങൾ ഉണ്ടാകാൻ സാധ്യതയുണ്ട്. അതിന്റെ സ്വാഭാവിക ഭാഷയിലുള്ള അസൽ രേഖയാണ് പ്രാമാണികമായ ഉറവിടമായി പരിഗണിക്കേണ്ടത്. നിർണായകമായ വിവരങ്ങൾക്ക്, പ്രൊഫഷണൽ മനുഷ്യ പരിഭാഷ ശുപാർശ ചെയ്യുന്നു. ഈ പരിഭാഷ ഉപയോഗിച്ച് ഉണ്ടാകുന്ന തെറ്റിദ്ധാരണകൾ അല്ലെങ്കിൽ തെറ്റായ വ്യാഖ്യാനങ്ങൾക്കായി ഞങ്ങൾ ഉത്തരവാദികളല്ല.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

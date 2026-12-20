@@ -1,26 +1,26 @@
-# パート1: Foundry Localの使い方入門
+# パート1：Foundry Localを始める
 
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
 ## Foundry Localとは？
 
-[Foundry Local](https://foundrylocal.ai) は、インターネット不要、クラウドコストゼロ、完全なデータプライバシーで、<strong>オープンソースのAI言語モデルを直接ご自身のコンピューター上で実行</strong>できるツールです。これにより:
+[Foundry Local](https://foundrylocal.ai) AIモデルを実行できます <strong>コンピューター上で直接</strong>, Azureサブスクリプションなしで利用できます。初回のモデルと実行プロバイダーのダウンロードにはインターネット接続が必要ですが、セットアップ後の推論はローカルで実行されます。主な特長：
 
-- <strong>モデルをローカルにダウンロードして実行</strong>し、ハードウェア（GPU、CPU、またはNPU）を自動的に最適化します
-- <strong>OpenAI互換API</strong>を提供し、おなじみのSDKやツールを利用可能にします
-- <strong>Azureサブスクリプション不要</strong>でサインアップも不要、インストール後すぐに開発を開始できます
+- <strong>モデルをローカルにダウンロードして実行</strong> ハードウェアを自動で最適化 (GPU、CPU、NPU)
+- **OpenAI互換APIを提供** おなじみのSDKやツールを使用可能
+- **Azureサブスクリプション不要** 登録も不要。インストールしてすぐ開発を始められます
 
-まるで完全に自分のマシン上で動作するプライベートAIを持つような感覚です。
+マシン上で完全に動作する、自分専用のAIを持つようなものです。
 
 ## 学習目標
 
-このラボの終了時には以下ができるようになります。
+このラボを終えると、次のことができるようになります。
 
-- 使用しているOSにFoundry Local CLIをインストールする
-- モデルエイリアスとは何か、どう機能するかを理解する
-- 最初のローカルAIモデルをダウンロードして実行する
-- コマンドラインからローカルモデルにチャットメッセージを送る
-- ローカルモデルとクラウドモデルの違いを理解する
+- お使いのオペレーティングシステムにFoundry Local CLIをインストールする
+- モデルエイリアスとは何か、どのように機能するかを理解する
+- 初めてのローカルAIモデルをダウンロードして実行する
+- コマンドラインからローカルモデルにチャットメッセージを送信する
+- ローカルAIモデルとクラウドでホストされるAIモデルの違いを理解する
 
 ---
 
@@ -28,32 +28,31 @@
 
 ### システム要件
 
-| 要件 | 最小 | 推奨 |
+| 要件 | 最小要件 | 推奨要件 |
 |-------------|---------|-------------|
-| **RAM** | 8 GB | 16 GB |
-| <strong>ディスク容量</strong> | 5 GB（モデル用） | 10 GB |
-| **CPU** | 4コア | 8コア以上 |
-| **GPU** | オプション | NVIDIA (CUDA 11.8以上) |
-| **OS** | Windows 10/11（x64/ARM）、Windows Server 2025、macOS 13以上 | - |
+| **RAM** | モデルによって異なる | ワークショップの例では8 GB以上 |
+| <strong>ディスク容量</strong> | モデルと実行プロバイダーによって異なる | ワークショップのダウンロード用に10 GBの空き容量 |
+| **CPU / GPU / NPU** | 対応デバイスと実行プロバイダー | お使いのデバイスの [ハードウェアに関するガイダンス](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli#execution-providers) をご確認ください |
+| **OS** | Windows、Apple silicon搭載のmacOS、または対応するLinux | 詳しくは [プラットフォーム情報](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported) |
 
-> **注意:** Foundry Localはハードウェアに最適なモデルバリアントを自動的に選択します。NVIDIA GPUがあればCUDAアクセラレーションを使用し、Qualcomm NPUがあればそれを利用し、それ以外は最適化されたCPUバリアントを使用します。
+> **注:** エイリアスは、お使いのハードウェアで利用可能なバリアントを選択します。利用可能なCPU、GPU、NPUプロバイダーは、デバイス、ドライバー、モデルによって異なります。
 
-### Foundry Local CLIのインストール
+### Foundry Local CLIをインストールする
 
-**Windows**（PowerShell）:
+**Windows** (PowerShell):
 ```powershell
 winget install Microsoft.FoundryLocal
 ```
 
-**macOS**（Homebrew）:
+**macOS** (Homebrew):
 ```bash
 brew tap microsoft/foundrylocal
 brew install foundrylocal
 ```
 
-> **注意:** Foundry Localは現在、WindowsとmacOSのみ対応しており、Linuxはサポートされていません。
+**Linux:** 利用可能なLinuxパッケージとプラットフォーム要件については、 [Foundry Localのリリース](https://github.com/microsoft/Foundry-Local/releases) をご確認ください。
 
-インストール確認：
+インストールを確認します：
 ```bash
 foundry --version
 ```
@@ -62,98 +61,87 @@ foundry --version
 
 ## ラボ演習
 
-### 演習1: 利用可能なモデルを確認する
+### 演習1：利用可能なモデルを確認する
 
-Foundry Localには事前最適化されたオープンソースモデルのカタログが含まれています。リスト表示してみましょう。
+Foundry Localには、事前に最適化されたオープンソースモデルのカタログが含まれています。次のコマンドで一覧表示します：
 
 ```bash
 foundry model list
 ```
 
-以下のようなモデルが表示されます：
-- `phi-3.5-mini` - マイクロソフトの3.8Bパラメータモデル（高速で高品質）
-- `phi-4-mini` - 新しくより高性能なPhiモデル
-- `phi-4-mini-reasoning` - チェーンオブソート推論を持つPhiモデル（`<think>`タグ使用）
-- `phi-4` - マイクロソフト最大のPhiモデル（10.4 GB）
-- `qwen2.5-0.5b` - 非常に小型で高速（低リソースデバイス向け）
-- `qwen2.5-7b` - ツール呼び出し対応の強力な汎用モデル
-- `qwen2.5-coder-7b` - コード生成用に最適化
-- `deepseek-r1-7b` - 高度な推論モデル
-- `gpt-oss-20b` - 大規模オープンソースモデル（MITライセンス、12.5 GB）
-- `whisper-base` - 音声からテキストへの文字起こし（383 MB）
-- `whisper-large-v3-turbo` - 高精度文字起こし（9 GB）
+カタログには、次のようなチャットモデルや `phi-3.5-mini`, `phi-4-mini`, `qwen2.5-0.5b` 、 `qwen3-0.6b`などの音声モデルが含まれています。 `whisper-base` や `whisper-large-v3-turbo`。利用可能なモデル、ダウンロードサイズ、対応機能はモデルのバリアントによって異なります。 `foundry model info <alias>` と `foundry model list --variants` を使用して、現在のカタログを確認してください。
 
-> **モデルエイリアスとは？** `phi-3.5-mini`のようなエイリアスはショートカットです。このエイリアスを使うとFoundry Localが自動的に、あなたのハードウェアに最適なバリアント（NVIDIA GPUならCUDA版、そうでなければCPU最適化版）をダウンロードします。ユーザーは適切なバリアントを選ぶ心配がありません。
+> **モデルエイリアスとは何ですか?** たとえば、 `phi-3.5-mini` は短いモデル名です。Foundry Localはお使いのハードウェアで利用可能なバリアントを選択します。特定のデバイス向けのものが必要な場合は、バリアントIDを指定してください。
 
-### 演習2: 最初のモデルを実行する
+### 演習2：初めてのモデルを実行する
 
-モデルをダウンロードして対話的にチャットを開始しましょう：
+モデルをダウンロードし、対話形式でチャットを始めます：
 
 ```bash
-foundry model run phi-3.5-mini
+foundry run phi-3.5-mini
 ```
 
-初回起動時、Foundry Localは：
-1. ハードウェアを検出し、
-2. 最適なモデルバリアントをダウンロード（数分かかることがあります）
-3. メモリにモデルをロードし、
-4. 対話型チャットセッションを開始します
+初回の実行時に、Foundry Localは次の処理を行います：
+1. ハードウェアを検出する
+2. 最適なモデルバリアントをダウンロードする (数分かかる場合があります)
+3. モデルをメモリに読み込む
+4. 対話型チャットセッションを開始する
 
-いくつか質問してみましょう：
+次のような質問を試してみましょう：
 ```
 You: What is the golden ratio?
 You: Can you explain it as if I were 10 years old?
 You: Write a haiku about mathematics
 ```
 
-終了するには `exit` と入力するか `Ctrl+C` を押してください。
+終了するには `exit` と入力するか、 `Ctrl+C` を押します。
 
-### 演習3: モデルを事前ダウンロードする
+### 演習3：モデルを事前にダウンロードする
 
-チャットを開始せずにモデルだけをダウンロードしたい場合：
+チャットを開始せずにモデルをダウンロードするには：
 
 ```bash
 foundry model download phi-3.5-mini
 ```
 
-既にローカルにダウンロード済みのモデルを確認するには：
+すでにマシンにダウンロードされているモデルを確認します：
 
 ```bash
 foundry cache list
 ```
 
-### 演習4: アーキテクチャを理解する
+### 演習4：アーキテクチャを理解する
 
-Foundry Localは<strong>ローカルHTTPサービス</strong>として動作し、OpenAI互換のREST APIを公開します。つまり:
+SDKはアプリケーション内で推論を実行できます。また、オプションで **ローカルHTTPサービス** を公開し、OpenAI互換のREST APIを提供することもできます。このワークショップのサービスを使用する例では：
 
-1. サービスは<strong>動的ポート</strong>（起動のたびに異なるポート）で開始され、
-2. SDKを使って実際のエンドポイントURLを発見し、
-3. <strong>任意の</strong>OpenAI互換クライアントライブラリで利用できる
+1. クライアントがHTTPアクセスを必要とするときに、ローカルサービスを起動します。
+2. ポートを決めつけずに、そのエンドポイントを確認します。 `foundry server status` CLIサービスではこれを使用します。SDKが管理するサービスの場合は、SDKのエンドポイント情報を使用してください。
+3. 互換性のあるクライアントライブラリを使って、そのエンドポイントにリクエストを送信します。
 
-![Foundry Local Architecture](../../../translated_images/ja/part1-architecture.f6887b84d23f9e1d.webp)
+![Foundry Localのアーキテクチャ](../../../translated_images/ja/part1-architecture.f6887b84d23f9e1d.webp)
 
-> **重要:** Foundry Localは起動ごとに<strong>動的ポート</strong>を割り当てます。 `localhost:5272` のようにポート番号を固定しないでください。必ずSDKを使って現在のURL（Pythonなら`manager.endpoint`、JavaScriptなら`manager.urls[0]`）を取得してください。
+> **重要:** ローカルサービスでは、動的ポートまたは設定済みのポートを使用できます。リクエストを送信する前に現在のエンドポイントを確認してください。例にあるポートが自分のマシンでも使われているとは限りません。
 
 ---
 
-## まとめ
+## 重要なポイント
 
-| コンセプト | 学んだこと |
+| 概念 | 学んだこと |
 |---------|------------------|
-| デバイス内AI | Foundry LocalはクラウドやAPIキー、料金なしに完全に端末上でモデルを実行します |
-| モデルエイリアス | `phi-3.5-mini` のようなエイリアスはハードウェアに最適なバリアントを自動選択します |
-| 動的ポート | サービスは動的ポートで動作するため、常にSDKでエンドポイントを発見する必要があります |
-| CLIとSDK | CLI（`foundry model run`）やSDK経由でモデルと対話可能です |
+| デバイス上のAI | 推論はデバイス上で実行されます。モデルとプロバイダーの初回ダウンロードにはインターネット接続が必要です |
+| モデルエイリアス | などのエイリアスは、 `phi-3.5-mini` お使いのハードウェアに最適なバリアントを自動的に選択します |
+| サービスポート | ポートを決めつけず、サービスのエンドポイントを確認してください |
+| CLIとSDK | CLI (`foundry run`) またはSDKを使用します。SDKのHTTPサービスはオプションです |
 
 ---
 
 ## 次のステップ
 
-[パート2: Foundry Local SDK 詳細解説](part2-foundry-local-sdk.md) に進み、モデル管理、サービス操作、キャッシュ管理をプログラムから行うSDK APIを習得しましょう。
+続いて [パート2：Foundry Local SDKの詳細](part2-foundry-local-sdk.md) に進み、モデル、サービス、キャッシュをプログラムから管理するSDK APIを習得しましょう。
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**免責事項**:  
-本書類は AI 翻訳サービス [Co-op Translator](https://github.com/Azure/co-op-translator) を使用して翻訳されています。正確性を期していますが、自動翻訳には誤りや不正確な点が含まれる可能性があることをご了承ください。原文はその言語における正式な文書として扱われるべきです。重要な情報については専門の人間翻訳をお勧めします。本翻訳の利用による誤解や誤訳については一切責任を負いかねます。
+**免責事項**：
+本書類は AI 翻訳サービス [Co-op Translator](https://github.com/Azure/co-op-translator) を使用して翻訳されています。正確性を期していますが、自動翻訳には誤りや不正確な部分が含まれる可能性があることをご承知おきください。原文の原語版が正式な情報源とみなされるべきです。重要な情報については、専門の人間による翻訳を推奨します。本翻訳の利用により生じたいかなる誤解や解釈違いについても、当方は責任を負いかねます。
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

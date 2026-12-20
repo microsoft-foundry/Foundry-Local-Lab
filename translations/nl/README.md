@@ -2,22 +2,22 @@
   <img src="https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg" alt="Foundry Local" width="280" />
 </p>
 
-# Foundry Local Workshop - Bouw AI-apps op het apparaat
+# Foundry Local-workshop - AI-apps op het apparaat bouwen
 
-Een praktische workshop voor het uitvoeren van taalmodellen op je eigen machine en het bouwen van intelligente applicaties met [Foundry Local](https://foundrylocal.ai) en het [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
+Een praktische workshop over het uitvoeren van taalmodellen op je eigen computer en het bouwen van intelligente toepassingen met [Foundry Local](https://foundrylocal.ai) en het [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
 
-> **Wat is Foundry Local?** Foundry Local is een lichtgewicht runtime waarmee je taalmodellen volledig op je eigen hardware kunt downloaden, beheren en bedienen. Het biedt een **OpenAI-compatibele API** zodat elke tool of SDK die OpenAI ondersteunt kan verbinden - geen cloudaccount vereist.
+> **Wat is Foundry Local?** Foundry Local is een lichtgewicht runtime waarmee je taalmodellen volledig op je eigen hardware kunt downloaden, beheren en beschikbaar stellen. Het biedt een **OpenAI-compatibele API** zodat elke tool of SDK die met OpenAI overweg kan, verbinding kan maken - er is geen cloudaccount nodig.
 
 ### 🌐 Meertalige ondersteuning
 
-#### Ondersteund via GitHub Action (Automatisch & Altijd up-to-date)
+#### Ondersteund via GitHub Action (Geautomatiseerd en altijd up-to-date)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabisch](../ar/README.md) | [Bengaals](../bn/README.md) | [Bulgaars](../bg/README.md) | [Birmaans (Myanmar)](../my/README.md) | [Chinees (Vereenvoudigd)](../zh-CN/README.md) | [Chinees (Traditioneel, Hong Kong)](../zh-HK/README.md) | [Chinees (Traditioneel, Macau)](../zh-MO/README.md) | [Chinees (Traditioneel, Taiwan)](../zh-TW/README.md) | [Kroatisch](../hr/README.md) | [Tsjechisch](../cs/README.md) | [Deens](../da/README.md) | [Nederlands](./README.md) | [Ests](../et/README.md) | [Fins](../fi/README.md) | [Frans](../fr/README.md) | [Duits](../de/README.md) | [Grieks](../el/README.md) | [Hebreeuws](../he/README.md) | [Hindi](../hi/README.md) | [Hongaars](../hu/README.md) | [Indonesisch](../id/README.md) | [Italiaans](../it/README.md) | [Japans](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Koreaans](../ko/README.md) | [Litouws](../lt/README.md) | [Maleis](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepalees](../ne/README.md) | [Nigeriaans Pidgin](../pcm/README.md) | [Noors](../no/README.md) | [Perzisch (Farsi)](../fa/README.md) | [Pools](../pl/README.md) | [Portugees (Brazilië)](../pt-BR/README.md) | [Portugees (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Roemeens](../ro/README.md) | [Russisch](../ru/README.md) | [Servisch (Cyrillisch)](../sr/README.md) | [Slowaaks](../sk/README.md) | [Sloveens](../sl/README.md) | [Spaans](../es/README.md) | [Swahili](../sw/README.md) | [Zweeds](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turks](../tr/README.md) | [Oekraïens](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamees](../vi/README.md)
+[Arabisch](../ar/README.md) | [Bengaals](../bn/README.md) | [Bulgaars](../bg/README.md) | [Birmaans (Myanmar)](../my/README.md) | [Chinees (Vereenvoudigd)](../zh-CN/README.md) | [Chinees (Traditioneel, Hongkong)](../zh-HK/README.md) | [Chinees (Traditioneel, Macau)](../zh-MO/README.md) | [Chinees (Traditioneel, Taiwan)](../zh-TW/README.md) | [Kroatisch](../hr/README.md) | [Tsjechisch](../cs/README.md) | [Deens](../da/README.md) | [Nederlands](./README.md) | [Ests](../et/README.md) | [Fins](../fi/README.md) | [Frans](../fr/README.md) | [Duits](../de/README.md) | [Grieks](../el/README.md) | [Hebreeuws](../he/README.md) | [Hindi](../hi/README.md) | [Hongaars](../hu/README.md) | [Indonesisch](../id/README.md) | [Italiaans](../it/README.md) | [Japans](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Koreaans](../ko/README.md) | [Litouws](../lt/README.md) | [Maleis](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepalees](../ne/README.md) | [Nigeriaans Pidgin](../pcm/README.md) | [Noors](../no/README.md) | [Perzisch (Farsi)](../fa/README.md) | [Pools](../pl/README.md) | [Portugees (Brazilië)](../pt-BR/README.md) | [Portugees (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Roemeens](../ro/README.md) | [Russisch](../ru/README.md) | [Servisch (Cyrillisch)](../sr/README.md) | [Slowaaks](../sk/README.md) | [Sloveens](../sl/README.md) | [Spaans](../es/README.md) | [Swahili](../sw/README.md) | [Zweeds](../sv/README.md) | [Tagalog (Filipijns)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turks](../tr/README.md) | [Oekraïens](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamees](../vi/README.md)
 
 > **Liever lokaal klonen?**
 >
-> Deze repository bevat meer dan 50 taalvertalingen, wat de downloadgrootte aanzienlijk vergroot. Om te klonen zonder vertalingen, gebruik sparse checkout:
+> Deze repository bevat vertalingen in meer dan 50 talen, waardoor de download aanzienlijk groter wordt. Gebruik sparse checkout om zonder vertalingen te klonen:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -33,29 +33,29 @@ Een praktische workshop voor het uitvoeren van taalmodellen op je eigen machine 
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Dit geeft je alles wat je nodig hebt om de cursus te voltooien met een veel snellere download.
+> Zo krijg je alles wat je nodig hebt om de cursus te volgen, met een veel snellere download.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ---
 
 ## Leerdoelen
 
-Aan het einde van deze workshop kun je:
+Na deze workshop kun je:
 
-| # | Doel |
+| # | Doelstelling |
 |---|-----------|
 | 1 | Foundry Local installeren en modellen beheren met de CLI |
-| 2 | De Foundry Local SDK API beheersen voor programmatisch modelbeheer |
-| 3 | Verbinden met de lokale inferentieserver via de Python-, JavaScript- en C# SDK's |
-| 4 | Een Retrieval-Augmented Generation (RAG) pijplijn bouwen die antwoorden baseert op je eigen data |
-| 5 | AI-agenten maken met persistente instructies en persona's |
-| 6 | Multi-agent workflows orkestreren met feedback loops |
-| 7 | Verken een productie-capstone app - de Zava Creative Writer |
-| 8 | Evaluatiekaders bouwen met gouden datasets en LLM-als-rechter scoresystemen |
-| 9 | Audio transcriberen met Whisper - spraak-naar-tekst op het apparaat via de Foundry Local SDK |
-| 10 | Aangepaste of Hugging Face modellen compileren en uitvoeren met ONNX Runtime GenAI en Foundry Local |
-| 11 | Lokale modellen toestaan externe functies aan te roepen via het tool-calling patroon |
-| 12 | Een browser-gebaseerde UI bouwen voor de Zava Creative Writer met realtime streaming |
+| 2 | De Foundry Local SDK-API beheersen voor programmatisch modelbeheer |
+| 3 | Verbinding maken met de lokale inferentieserver via de Python-, JavaScript- en C# SDK's |
+| 4 | Een Retrieval-Augmented Generation (RAG) pipeline bouwen die antwoorden baseert op je eigen gegevens |
+| 5 | AI-agents maken met blijvende instructies en persona's |
+| 6 | Workflows met meerdere agents orkestreren met feedbacklussen |
+| 7 | Een productieklare eindopdracht verkennen - de Zava Creative Writer |
+| 8 | Evaluatieframeworks bouwen met gouden datasets en LLM-as-judge-beoordeling |
+| 9 | Audio transcriberen met Whisper - spraak-naar-tekst op het apparaat met de Foundry Local SDK |
+| 10 | Aangepaste modellen of modellen van Hugging Face compileren en uitvoeren met ONNX Runtime GenAI en Foundry Local |
+| 11 | Lokale modellen externe functies laten aanroepen met het patroon voor toolaanroepen |
+| 12 | Een browserinterface bouwen voor de Zava Creative Writer met realtime streaming |
 
 ---
 
@@ -63,29 +63,29 @@ Aan het einde van deze workshop kun je:
 
 | Vereiste | Details |
 |-------------|---------|
-| **Hardware** | Minimaal 8 GB RAM (16 GB aanbevolen); AVX2-compatibele CPU of ondersteunde GPU |
-| **OS** | Windows 10/11 (x64/ARM), Windows Server 2025, of macOS 13+ |
-| **Foundry Local CLI** | Installeren via `winget install Microsoft.FoundryLocal` (Windows) of `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Zie de [startgids](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) voor details. |
-| **Language runtime** | **Python 3.9+** en/of **.NET 9.0+** en/of **Node.js 18+** |
-| **Git** | Voor het klonen van deze repository |
+| **Hardware** | De vereisten verschillen per model en uitvoeringsprovider; zorg voor voldoende geheugen en schijfruimte voor de geselecteerde variant. |
+| **Besturingssysteem** | Windows, macOS op Apple silicon of een ondersteunde Linux-distributie. Zie [ondersteunde platforms](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
+| **Foundry Local CLI** | Installeren via `winget install Microsoft.FoundryLocal` (Windows) of `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). Zie de [CLI-referentie](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) en [releases](https://github.com/microsoft/Foundry-Local/releases) voor installatie-instructies. |
+| **Programmeertaalruntime** | **Python 3.11–3.14**, **.NET 10 SDK**, of **Node.js 22+**, afhankelijk van het gekozen leertraject |
+| **Git** | Om deze repository te klonen |
 
 ---
 
 ## Aan de slag
 
 ```bash
-# 1. Clone de repository
-git clone https://github.com/microsoft-foundry/foundry-local-lab.git
-cd foundry-local-lab
+# 1. Clone the repository
+git clone https://github.com/microsoft-foundry/Foundry-Local-Lab.git
+cd Foundry-Local-Lab
 
-# 2. Controleer of Foundry Local is geïnstalleerd
-foundry model list              # Lijst beschikbare modellen
-foundry model run phi-3.5-mini  # Start een interactieve chat
+# 2. Verify Foundry Local is installed
+foundry model list              # List available models
+foundry run phi-3.5-mini        # Start an interactive chat
 
-# 3. Kies je taaltraject (zie deel 2 lab voor volledige setup)
+# 3. Choose your language track (see Part 2 lab for full setup)
 ```
 
-| Taal | Snelstart |
+| Taal | Snel aan de slag |
 |----------|-------------|
 | **Python** | `cd python && pip install -r requirements.txt && python foundry-local.py` |
 | **C#** | `cd csharp && dotnet run` |
@@ -93,59 +93,59 @@ foundry model run phi-3.5-mini  # Start een interactieve chat
 
 ---
 
-## Workshopdelen
+## Workshoponderdelen
 
 ### Deel 1: Aan de slag met Foundry Local
 
-**Lab gids:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
+**Practicumhandleiding:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
 
-- Wat is Foundry Local en hoe het werkt
+- Wat Foundry Local is en hoe het werkt
 - De CLI installeren op Windows en macOS
-- Modellen verkennen - opsommen, downloaden, uitvoeren
-- Begrip van model-aliases en dynamische poorten
+- Modellen verkennen - weergeven, downloaden en uitvoeren
+- Modelaliassen en dynamische poorten begrijpen
 
 ---
 
-### Deel 2: Diepgaande Foundry Local SDK
+### Deel 2: Een diepgaande verkenning van de Foundry Local SDK
 
-**Lab gids:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
+**Practicumhandleiding:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
 
-- Waarom de SDK gebruiken boven de CLI voor applicatieontwikkeling
-- Volledige SDK API-referentie voor Python, JavaScript, en C#
-- Servicemanagement, catalogusverkenning, modellevenscyclus (download, laden, ontladen)
-- Snelstartpatronen: Python constructor bootstrap, JavaScript `init()`, C# `CreateAsync()`
-- `FoundryModelInfo` metadata, aliassen, en hardwareoptimale modelselectie
+- Waarom je voor applicatieontwikkeling de SDK gebruikt in plaats van de CLI
+- Huidige SDK-patronen voor Python, JavaScript en C#
+- Servicebeheer, catalogus doorbladeren, levenscyclus van modellen (downloaden, laden, ontladen)
+- Snelstartpatronen: Python `initialize()`, JavaScript `create()`, C# `CreateAsync()`
+- Modelmetagegevens, aliassen en selectie van hardwareafhankelijke varianten
 
 ---
 
 ### Deel 3: SDK's en API's
 
-**Lab gids:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
+**Practicumhandleiding:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
 
-- Verbinden met Foundry Local vanuit Python, JavaScript, en C#
+- Verbinding maken met Foundry Local vanuit Python, JavaScript en C#
 - De Foundry Local SDK gebruiken om de service programmatisch te beheren
-- Streaming chat-completions via de OpenAI-compatibele API
-- SDK-methode referentie per taal
+- Chatvoltooiingen streamen via de OpenAI-compatibele API
+- Naslaginformatie over SDK-methoden voor elke taal
 
 **Codevoorbeelden:**
 
 | Taal | Bestand | Beschrijving |
 |----------|------|-------------|
-| Python | `python/foundry-local.py` | Basis streaming chat |
-| C# | `csharp/BasicChat.cs` | Streaming chat met .NET |
-| JavaScript | `javascript/foundry-local.mjs` | Streaming chat met Node.js |
+| Python | `python/foundry-local.py` | Eenvoudige streamingchat |
+| C# | `csharp/BasicChat.cs` | Streamingchat met .NET |
+| JavaScript | `javascript/foundry-local.mjs` | Streamingchat met Node.js |
 
 ---
 
 ### Deel 4: Retrieval-Augmented Generation (RAG)
 
-**Lab gids:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
+**Practicumhandleiding:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
 
-- Wat is RAG en waarom het belangrijk is
-- Een kennisbasis in geheugen bouwen
-- Keyword-overlap retrieval met scoring
-- Componeren van gefundeerde systeem-prompts
-- Een volledige RAG-pijplijn op het apparaat uitvoeren
+- Wat RAG is en waarom het belangrijk is
+- Een kennisbank in het geheugen bouwen
+- Ophalen op basis van overlappende trefwoorden met scores
+- Gegronde systeemprompts samenstellen
+- Een volledige RAG-pipeline op het apparaat uitvoeren
 
 **Codevoorbeelden:**
 
@@ -157,169 +157,170 @@ foundry model run phi-3.5-mini  # Start een interactieve chat
 
 ---
 
-### Deel 5: AI-Agenten bouwen
+### Deel 5: AI-agents bouwen
 
-**Lab gids:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
+**Practicumhandleiding:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
 
-- Wat is een AI-agent (tegenover een ruwe LLM-aanroep)
-- Het `ChatAgent` patroon en het Microsoft Agent Framework
-- Systeem-instructies, persona's en multi-turn gesprekken
-- Gestructureerde output (JSON) van agenten
+- Wat een AI-agent is (ten opzichte van een onbewerkte LLM-aanroep)
+- Het `ChatAgent` -patroon en het Microsoft Agent Framework
+- Systeeminstructies, persona's en gesprekken met meerdere beurten
+- Gestructureerde uitvoer (JSON) van agents
 
 **Codevoorbeelden:**
 
 | Taal | Bestand | Beschrijving |
 |----------|------|-------------|
-| Python | `python/foundry-local-with-agf.py` | Enkele agent met Agent Framework |
-| C# | `csharp/SingleAgent.cs` | Enkele agent (ChatAgent patroon) |
-| JavaScript | `javascript/foundry-local-with-agent.mjs` | Enkele agent (ChatAgent patroon) |
+| Python | `python/foundry-local-with-agf.py` | Eén agent met Agent Framework |
+| C# | `csharp/SingleAgent.cs` | Eén agent (ChatAgent-patroon) |
+| JavaScript | `javascript/foundry-local-with-agent.mjs` | Eén agent (ChatAgent-patroon) |
 
 ---
 
-### Deel 6: Multi-Agent Workflows
+### Deel 6: Workflows met meerdere agents
 
-**Lab gids:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
+**Practicumhandleiding:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
 
-- Multi-agent pijplijnen: Researcher → Writer → Editor
-- Sequentiële orkestratie en feedback loops
+- Pipelines met meerdere agents: onderzoeker → schrijver → redacteur
+- Sequentiële orkestratie en feedbacklussen
 - Gedeelde configuratie en gestructureerde overdrachten
-- Ontwerp je eigen multi-agent workflow
+- Je eigen workflow met meerdere agents ontwerpen
 
 **Codevoorbeelden:**
 
 | Taal | Bestand | Beschrijving |
 |----------|------|-------------|
-| Python | `python/foundry-local-multi-agent.py` | Drie-agent pijplijn |
-| C# | `csharp/MultiAgent.cs` | Drie-agent pijplijn |
-| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Drie-agent pijplijn |
+| Python | `python/foundry-local-multi-agent.py` | Pipeline met drie agents |
+| C# | `csharp/MultiAgent.cs` | Pipeline met drie agents |
+| JavaScript | `javascript/foundry-local-multi-agent.mjs` | Pipeline met drie agents |
 
 ---
 
-### Deel 7: Zava Creative Writer - Capstone Applicatie
+### Deel 7: Zava Creative Writer - Eindproject
 
-**Lab gids:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
+**Practicumhandleiding:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
 
-- Een productie-stijl multi-agent app met 4 gespecialiseerde agenten
-- Sequentiële pijplijn met evaluator-gedreven feedback loops
-- Streaming output, productcatalogus zoeken, gestructureerde JSON overdrachten
-- Volledige implementatie in Python (FastAPI), JavaScript (Node.js CLI), en C# (.NET console)
+- Een productieachtige app met meerdere agents en 4 gespecialiseerde agents
+- Sequentiële pipeline met door evaluatoren gestuurde feedbacklussen
+- Streaminguitvoer, zoeken in de productcatalogus, gestructureerde JSON-overdrachten
+- Volledige implementatie in Python (FastAPI), JavaScript (Node.js CLI)en C# (.NET-console)
 
 **Codevoorbeelden:**
 
 | Taal | Map | Beschrijving |
 |----------|-----------|-------------|
-| Python | `zava-creative-writer-local/src/api/` | FastAPI webservice met orkestrator |
-| JavaScript | `zava-creative-writer-local/src/javascript/` | Node.js CLI-applicatie |
-| C# | `zava-creative-writer-local/src/csharp/` | .NET 9 console-applicatie |
+| Python | `zava-creative-writer-local/src/api/` | FastAPI-webservice met orchestrator |
+| JavaScript | `zava-creative-writer-local/src/javascript/` | Node.js CLI-toepassing |
+| C# | `zava-creative-writer-local/src/csharp/` | .NET 10-consoletoepassing |
 
 ---
 
-### Deel 8: Evaluatiegestuurde Ontwikkeling
+### Deel 8: Ontwikkeling op basis van evaluatie
 
-**Lab gids:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
+**Practicumhandleiding:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
 
-- Bouw een systematisch evaluatiekader voor AI-agenten met gouden datasets
-- Regels-gebaseerde controles (lengte, keyword-dekking, verboden termen) + LLM-als-rechter score
-- Zij-aan-zij vergelijking van promptvarianten met geaggregeerde scorekaarten
-- Breidt het Zava Editor agent-patroon uit uit Deel 7 tot een offline testsuite
-- Python-, JavaScript- en C#-trajecten
+- Een systematisch evaluatieframework voor AI-agents bouwen met gouden datasets
+- Op regels gebaseerde controles (lengte, dekking van trefwoorden, verboden termen) + LLM-as-judge-beoordeling
+- Prompts naast elkaar vergelijken met geaggregeerde scorekaarten
+- Breidt het patroon van de Zava Editor-agent uit deel 7 uit tot een offline testsuite
+- Python-, JavaScript- en C# leertrajecten
 
 **Codevoorbeelden:**
 
 | Taal | Bestand | Beschrijving |
 |----------|------|-------------|
-| Python | `python/foundry-local-eval.py` | Evaluatiekader |
-| C# | `csharp/AgentEvaluation.cs` | Evaluatiekader |
-| JavaScript | `javascript/foundry-local-eval.mjs` | Evaluatiekader |
+| Python | `python/foundry-local-eval.py` | Evaluatieframework |
+| C# | `csharp/AgentEvaluation.cs` | Evaluatieframework |
+| JavaScript | `javascript/foundry-local-eval.mjs` | Evaluatieframework |
 
 ---
 
-### Deel 9: Stemtranscriptie met Whisper
+### Deel 9: Spraaktranscriptie met Whisper
 
-**Lab gids:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
-- Spraak-naar-tekst transcriptie met OpenAI Whisper die lokaal draait
-- Privacygerichte audiobewerking - audio verlaat uw apparaat nooit
-- Python-, JavaScript- en C#-voorbeelden met `client.audio.transcriptions.create()` (Python/JS) en `AudioClient.TranscribeAudioAsync()` (C#)
-- Inclusief Zava-thema voorbeeld audiobestanden voor praktijkoefeningen
+**Practicumhandleiding:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
+
+- Spraak-naar-teksttranscriptie met OpenAI Whisper, lokaal uitgevoerd
+- Privacygerichte audioverwerking - audio verlaat nooit je apparaat
+- Python-, JavaScript- en C# leertrajecten; het JavaScript-voorbeeld gebruikt een native `AudioSession`
+- Bevat voorbeeld-audiobestanden met Zava-thema om zelf mee te oefenen
 
 **Codevoorbeelden:**
 
 | Taal | Bestand | Beschrijving |
 |----------|------|-------------|
-| Python | `python/foundry-local-whisper.py` | Whisper spraaktranscriptie |
-| C# | `csharp/WhisperTranscription.cs` | Whisper spraaktranscriptie |
-| JavaScript | `javascript/foundry-local-whisper.mjs` | Whisper spraaktranscriptie |
+| Python | `python/foundry-local-whisper.py` | Whisper-spraaktranscriptie |
+| C# | `csharp/WhisperTranscription.cs` | Whisper-spraaktranscriptie |
+| JavaScript | `javascript/foundry-local-whisper.mjs` | Whisper-spraaktranscriptie |
 
-> **Opmerking:** Deze lab gebruikt de **Foundry Local SDK** om programmatically het Whisper-model te downloaden en laden, en verzendt vervolgens audio naar de lokale OpenAI-compatibele endpoint voor transcriptie. Het Whisper-model (`whisper`) staat vermeld in de Foundry Local catalogus en draait volledig op het apparaat - geen cloud API-sleutels of netwerktoegang vereist.
-
----
-
-### Deel 10: Gebruik van Aangepaste of Hugging Face Modellen
-
-**Labgids:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
-
-- Compileren van Hugging Face modellen naar geoptimaliseerd ONNX-formaat met de ONNX Runtime GenAI model builder
-- Hardware-specifieke compilatie (CPU, NVIDIA GPU, DirectML, WebGPU) en kwantisatie (int4, fp16, bf16)
-- Maken van chat-template configuratiebestanden voor Foundry Local
-- Toevoegen van gecompileerde modellen aan de Foundry Local cache
-- Lokale uitvoering van aangepaste modellen via de CLI, REST API en OpenAI SDK
-- Referentievoorbeeld: end-to-end compilatie van Qwen/Qwen3-0.6B
+> **Opmerking:** De voorbeelden gebruiken de Foundry Local SDK om een Whisper-model te downloaden en te laden, en transcriberen vervolgens met native audiosessies of clients. Raadpleeg de catalogus voor beschikbare Whisper-aliassen. Voor het downloaden van modellen is internettoegang vereist; inferentie wordt lokaal uitgevoerd.
 
 ---
 
-### Deel 11: Tool Calling met Lokale Modellen
+### Deel 10: Aangepaste of Hugging Face-modellen gebruiken
 
-**Labgids:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
+**Labhandleiding:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
 
-- Locatie modellen inschakelen om externe functies aan te roepen (tool/function calling)
-- Definieer tool-schema's volgens het OpenAI function-calling formaat
-- Afhandelen van meerstaps tool-calling conversatieflow
-- Voer toolaanroepen lokaal uit en geef resultaten terug aan het model
-- Kies het juiste model voor tool-calling scenario's (Qwen 2.5, Phi-4-mini)
-- Gebruik de native `ChatClient` van de SDK voor tool calling (JavaScript)
+- Hugging Face-modellen compileren naar geoptimaliseerde ONNX-indeling met de ONNX Runtime GenAI-modelbuilder
+- Compilatie voor specifieke hardware (CPU, NVIDIA GPU, DirectML, WebGPU) en kwantisering (int4, fp16, bf16)
+- Configuratiebestanden voor chatsjablonen maken voor Foundry Local
+- Gecompileerde modellen toevoegen aan de Foundry Local-cache
+- Aangepaste modellen uitvoeren via de CLI, REST API en OpenAI SDK
+- Referentievoorbeeld: Qwen compileren/Qwen3-0.6B van begin tot eind
+
+---
+
+### Deel 11: Toolaanroepen met lokale modellen
+
+**Labhandleiding:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
+
+- Lokale modellen externe functies laten aanroepen (tool/functieaanroepen)
+- Toolschema's definiëren met de OpenAI-indeling voor functieaanroepen
+- De gespreksstroom met meerdere beurten voor toolaanroepen afhandelen
+- Toolaanroepen lokaal uitvoeren en resultaten teruggeven aan het model
+- De mogelijkheden van het model controleren voordat je toolaanroepen gebruikt
+- OpenAI-compatibele clients gebruiken voor toolaanroepen
 
 **Codevoorbeelden:**
 
 | Taal | Bestand | Beschrijving |
 |----------|------|-------------|
-| Python | `python/foundry-local-tool-calling.py` | Tool calling met weer-/bevolkingshulpmiddelen |
-| C# | `csharp/ToolCalling.cs` | Tool calling met .NET |
-| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Tool calling met ChatClient |
+| Python | `python/foundry-local-tool-calling.py` | Toolaanroepen met weer- en/bevolkingstools |
+| C# | `csharp/ToolCalling.cs` | Toolaanroepen met .NET |
+| JavaScript | `javascript/foundry-local-tool-calling.mjs` | Toolaanroepen met de OpenAI-client |
 
 ---
 
-### Deel 12: Bouwen van een Web UI voor de Zava Creative Writer
+### Deel 12: Een webinterface bouwen voor de Zava Creative Writer
 
-**Labgids:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
+**Labhandleiding:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
 
-- Voeg een browsergebaseerde frontend toe aan de Zava Creative Writer
-- Serveer de gedeelde UI vanuit Python (FastAPI), JavaScript (Node.js HTTP) en C# (ASP.NET Core)
-- Verwerk streaming NDJSON in de browser met de Fetch API en ReadableStream
-- Live agent status badges en real-time streaming van artikeltekst
+- Een browsergebaseerde frontend toevoegen aan de Zava Creative Writer
+- De gedeelde gebruikersinterface aanbieden met Python (FastAPI), JavaScript (Node.js HTTP), en C# (ASP.NET Core)
+- Streaming-NDJSON in de browser verwerken met de Fetch API en ReadableStream
+- Live statusbadges voor agents en realtime streaming van artikeltekst
 
-**Code (gedeelde UI):**
+**Code (gedeelde gebruikersinterface):**
 
 | Bestand | Beschrijving |
 |------|-------------|
-| `zava-creative-writer-local/ui/index.html` | Pagina-indeling |
-| `zava-creative-writer-local/ui/style.css` | Styling |
-| `zava-creative-writer-local/ui/app.js` | Stream reader en DOM update logica |
+| `zava-creative-writer-local/ui/index.html` | Paginalay-out |
+| `zava-creative-writer-local/ui/style.css` | Stijlen |
+| `zava-creative-writer-local/ui/app.js` | Logica voor streamverwerking en DOM-updates |
 
-**Backend aanvullingen:**
+**Backend-uitbreidingen:**
 
 | Taal | Bestand | Beschrijving |
 |----------|------|-------------|
-| Python | `zava-creative-writer-local/src/api/main.py` | Bijgewerkt om statische UI te serveren |
-| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Nieuwe HTTP-server die de orchestrator omvat |
-| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Nieuw ASP.NET Core minimal API project |
+| Python | `zava-creative-writer-local/src/api/main.py` | Bijgewerkt om de statische gebruikersinterface aan te bieden |
+| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | Nieuwe HTTP-server als wrapper voor de orkestrator |
+| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | Nieuw ASP.NET Core-project met minimale API |
 
 ---
 
-### Deel 13: Workshop Voltooid
+### Deel 13: Workshop afgerond
 
-**Labgids:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
+**Labhandleiding:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
 
-- Samenvatting van alles wat je hebt gebouwd in alle 12 delen
+- Samenvatting van alles wat je in de 12 delen hebt gebouwd
 - Verdere ideeën om je toepassingen uit te breiden
 - Links naar bronnen en documentatie
 
@@ -373,10 +374,10 @@ foundry model run phi-3.5-mini  # Start een interactieve chat
 │       │   ├── server.mjs         # HTTP server with UI (Part 12)
 │       │   ├── foundryConfig.mjs
 │       │   └── package.json
-│       ├── csharp/                # .NET 9 console app
+│       ├── csharp/                # .NET 10 console app
 │       │   ├── Program.cs
 │       │   └── ZavaCreativeWriter.csproj
-│       └── csharp-web/            # .NET 9 web API (Part 12)
+│       └── csharp-web/            # .NET 10 web API (Part 12)
 │           ├── Program.cs
 │           └── ZavaCreativeWriterWeb.csproj
 ├── labs/                          # Step-by-step lab guides
@@ -409,11 +410,11 @@ foundry model run phi-3.5-mini  # Start een interactieve chat
 
 | Bron | Link |
 |----------|------|
-| Foundry Local website | [foundrylocal.ai](https://foundrylocal.ai) |
-| Modelcatalogus | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
-| Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
-| Startgids | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Foundry Local SDK Referentie | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
+| Foundry Local-website | [foundrylocal.ai](https://foundrylocal.ai) |
+| Modelcatalogus | [foundrylocal.ai/modellen](https://www.foundrylocal.ai/models) |
+| Foundry Local op GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
+| Aan de slag-gids | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
+| Naslaginformatie over de Foundry Local SDK | [Microsoft Learn - SDK-naslaginformatie](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) |
 | Microsoft Agent Framework | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
@@ -422,7 +423,7 @@ foundry model run phi-3.5-mini  # Start een interactieve chat
 
 ## Licentie
 
-Dit workshopmateriaal wordt aangeboden voor educatieve doeleinden.
+Dit project is gelicentieerd onder de [MIT-licentie](../../LICENSE).
 
 ---
 
@@ -431,6 +432,6 @@ Dit workshopmateriaal wordt aangeboden voor educatieve doeleinden.
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Disclaimer**:  
-Dit document is vertaald met behulp van de AI-vertalingsdienst [Co-op Translator](https://github.com/Azure/co-op-translator). Hoewel we streven naar nauwkeurigheid, dient u er rekening mee te houden dat automatische vertalingen fouten of onnauwkeurigheden kunnen bevatten. Het originele document in de oorspronkelijke taal dient als de gezaghebbende bron te worden beschouwd. Voor kritieke informatie wordt professionele menselijke vertaling aanbevolen. Wij zijn niet aansprakelijk voor enige misverstanden of verkeerde interpretaties die voortvloeien uit het gebruik van deze vertaling.
+**Disclaimer**:
+Dit document is vertaald met behulp van de AI vertaaldienst [Co-op Translator](https://github.com/Azure/co-op-translator). Hoewel we streven naar nauwkeurigheid, dient u er rekening mee te houden dat geautomatiseerde vertalingen fouten of onnauwkeurigheden kunnen bevatten. Het originele document in de oorspronkelijke taal moet worden beschouwd als de gezaghebbende bron. Voor kritieke informatie wordt professionele menselijke vertaling aanbevolen. Wij zijn niet aansprakelijk voor eventuele misverstanden of verkeerde interpretaties die voortvloeien uit het gebruik van deze vertaling.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

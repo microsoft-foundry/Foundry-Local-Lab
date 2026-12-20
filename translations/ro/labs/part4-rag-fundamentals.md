@@ -1,60 +1,60 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Partea 4: Construirea unei Aplicații RAG cu Foundry Local
+# Partea 4: Crearea unei aplicații RAG cu Foundry Local
 
 ## Prezentare generală
 
-Modelele mari de limbaj sunt puternice, dar cunosc doar ceea ce se află în datele lor de antrenament. **Generarea augmentată prin recuperare (RAG)** rezolvă acest lucru prin oferirea modelului unui context relevant în momentul interogării - extras din propriile tale documente, baze de date sau baze de cunoștințe.
+Modelele lingvistice mari sunt puternice, dar cunosc doar informațiile din datele lor de antrenare. **Generarea augmentată prin regăsire (RAG)** rezolvă această problemă oferind modelului context relevant în momentul interogării, preluat din propriile documente, baze de date sau baze de cunoștințe.
 
-În acest laborator vei construi un pipeline RAG complet care rulează **întregul pe dispozitivul tău** folosind Foundry Local. Fără servicii în cloud, fără baze de date vectoriale, fără API-uri pentru embeddings - doar recuperare locală și un model local.
+În acest laborator vei crea o conductă RAG completă, care rulează **integral pe dispozitivul tău** folosind Foundry Local. Fără servicii cloud, fără baze de date vectoriale, fără API pentru încorporări — doar regăsire locală și un model local.
 
 ## Obiective de învățare
 
-La finalul acestui laborator vei putea să:
+La finalul acestui laborator vei putea:
 
-- Explici ce este RAG și de ce contează pentru aplicațiile AI
-- Construiești o bază de cunoștințe locală din documente text
-- Implementezi o funcție simplă de recuperare pentru a găsi context relevant
-- Composezi un system prompt care ancorează modelul pe faptele recuperate
-- Rulezi pipeline-ul complet Retrieve → Augment → Generate pe dispozitiv
-- Înțelegi compromisurile dintre recuperarea prin cuvinte-cheie simple și căutarea vectorială
+- Să explici ce este RAG și de ce este important pentru aplicațiile AI
+- Să creezi o bază de cunoștințe locală din documente text
+- Să implementezi o funcție simplă de regăsire pentru a găsi context relevant
+- Să compui un prompt de sistem care ancorează modelul în informațiile regăsite
+- Să rulezi pe dispozitiv întregul proces Regăsește → Augmentează → Generează
+- Să înțelegi compromisurile dintre regăsirea simplă pe bază de cuvinte-cheie și căutarea vectorială
 
 ---
 
-## Precondiții
+## Cerințe preliminare
 
-- Finalizează [Partea 3: Folosind Foundry Local SDK cu OpenAI](part3-sdk-and-apis.md)
-- Instalează Foundry Local CLI și descarcă modelul `phi-3.5-mini`
+- Finalizează [Partea 3: Utilizarea SDK-ului Foundry Local cu OpenAI](part3-sdk-and-apis.md)
+- CLI-ul Foundry Local instalat și `phi-3.5-mini` modelul descărcat
 
 ---
 
 ## Concept: Ce este RAG?
 
-Fără RAG, un LLM poate răspunde doar din datele sale de antrenament - care pot fi depășite, incomplete sau să nu conțină informațiile tale private:
+Fără RAG, un LLM poate răspunde doar pe baza datelor sale de antrenare — care pot fi depășite, incomplete sau pot să nu includă informațiile tale private:
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-Cu RAG, **recuperezi** documentele relevante mai întâi, apoi **augmentați** promptul cu acel context înainte de a **genera** un răspuns:
+Cu RAG, mai întâi **regăsești** documente relevante, apoi **augmentezi** promptul cu acel context înainte de a **genera** un răspuns:
 
-![RAG Pipeline](../../../translated_images/ro/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![Conductă RAG](../../../translated_images/ro/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-Ideea-cheie: **modelul nu trebuie să "știe" răspunsul; trebuie doar să citească documentele corecte.**
+Ideea-cheie: **modelul nu trebuie să „știe” răspunsul; trebuie doar să citească documentele potrivite.**
 
 ---
 
 ## Exerciții de laborator
 
-### Exercițiul 1: Înțelege baza de cunoștințe
+### Exercițiul 1: Înțelegerea bazei de cunoștințe
 
 Deschide exemplul RAG pentru limbajul tău și examinează baza de cunoștințe:
 
 <details>
 <summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
 
-Baza de cunoștințe este o listă simplă de dicționare cu câmpurile `title` și `content`:
+Baza de cunoștințe este o listă simplă de dicționare cu câmpurile `title` și `content` :
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,18 +73,18 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... mai multe intrări
+    # ... more entries
 ]
 ```
 
-Fiecare element reprezintă o "bucată" de cunoștințe - o informație concentrată pe un singur subiect.
+Fiecare element reprezintă un „fragment” de cunoștințe — o informație concentrată pe un singur subiect.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript: <code>javascript/foundry-local-rag.mjs</code></b></summary>
 
-Baza de cunoștințe folosește aceeași structură ca un array de obiecte:
+Baza de cunoștințe folosește aceeași structură ca o matrice de obiecte:
 
 ```javascript
 const KNOWLEDGE_BASE = [
@@ -100,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... mai multe intrări
+  // ... more entries
 ];
 ```
 
@@ -109,7 +109,7 @@ const KNOWLEDGE_BASE = [
 <details>
 <summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
 
-Baza de cunoștințe folosește o listă de tuple denumite:
+Baza de cunoștințe folosește o listă de tupluri denumite:
 
 ```csharp
 private static readonly List<(string Title, string Content)> KnowledgeBase =
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **Într-o aplicație reală**, baza de cunoștințe ar veni din fișiere de pe disc, o bază de date, un index de căutare sau un API. Pentru acest laborator, folosim o listă în memorie pentru simplitate.
+> **Într-o aplicație reală**, baza de cunoștințe ar proveni din fișiere de pe disc, dintr-o bază de date, un index de căutare sau un API. Pentru acest laborator folosim o listă păstrată în memorie, ca să simplificăm lucrurile.
 
 ---
 
-### Exercițiul 2: Înțelege funcția de recuperare
+### Exercițiul 2: Înțelegerea funcției de regăsire
 
-Pasul de recuperare găsește cele mai relevante bucăți pentru întrebarea utilizatorului. Acest exemplu folosește **suprapunerea de cuvinte-cheie** - numărând câte cuvinte din interogare apar și în fiecare bucată:
+Etapa de regăsire găsește fragmentele cele mai relevante pentru întrebarea utilizatorului. Acest exemplu folosește **suprapunerea cuvintelor-cheie** — numărând câte cuvinte din interogare apar și în fiecare fragment:
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -203,17 +203,17 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 
 **Cum funcționează:**
 1. Împarte interogarea în cuvinte individuale
-2. Pentru fiecare bucată de cunoștințe, numără câte cuvinte din interogare apar în acea bucată
-3. Sortează după scorul de suprapunere (de la cel mai mare)
-4. Returnează primele k bucăți cele mai relevante
+2. Pentru fiecare fragment de cunoștințe, numără câte dintre cuvintele interogării apar în fragment
+3. Sortează după scorul de suprapunere (mai întâi scorul cel mai mare)
+4. Returnează primele k fragmente cele mai relevante
 
-> **Compromis:** Suprapunerea cuvinte-cheie este simplă, dar limitată; nu înțelege sinonimele sau înțelesul. Sistemele RAG din producție folosesc de obicei **vectori de embeddings** și o **bază de date vectorială** pentru căutare semantică. Totuși, suprapunerea cuvintelor-cheie este un punct de plecare excelent și nu necesită dependențe suplimentare.
+> **Compromis:** Suprapunerea cuvintelor-cheie este simplă, dar limitată; nu înțelege sinonimele sau sensul. Sistemele RAG de producție folosesc de obicei **vectori de încorporări** și o **bază de date vectorială** pentru căutare semantică. Totuși, suprapunerea cuvintelor-cheie este un punct de pornire excelent și nu necesită dependențe suplimentare.
 
 ---
 
-### Exercițiul 3: Înțelege promptul augmentat
+### Exercițiul 3: Înțelegerea promptului augmentat
 
-Contextul recuperat este injectat în **system prompt** înainte de a fi trimis modelului:
+Contextul regăsit este introdus în **promptul de sistem** înainte de a-l trimite modelului:
 
 ```python
 system_prompt = (
@@ -224,14 +224,14 @@ system_prompt = (
 )
 ```
 
-Decizii cheie de design:
-- **"NUMAI informațiile furnizate"** - previne ca modelul să genereze fapte halucinante care nu sunt în context
-- **"Dacă contextul nu conține suficiente informații, spune asta"** - încurajează răspunsuri oneste de tip "Nu știu"
-- Contextul este plasat în mesajul de sistem astfel încât să influențeze toate răspunsurile
+Decizii-cheie de proiectare:
+- **"NUMAI informațiile furnizate"** — împiedică modelul să halucineze fapte care nu sunt în context
+- **"Dacă informațiile din context nu sunt suficiente, spune acest lucru"** — încurajează răspunsurile sincere de tipul „Nu știu”
+- Contextul este plasat în mesajul de sistem, astfel încât să influențeze toate răspunsurile
 
 ---
 
-### Exercițiul 4: Rulează pipeline-ul RAG
+### Exercițiul 4: Rularea conductei RAG
 
 Rulează exemplul complet:
 
@@ -253,12 +253,12 @@ cd csharp
 dotnet run rag
 ```
 
-Ar trebui să vezi tipărite trei lucruri:
-1. **Întrebarea** pusă
-2. **Contextul recuperat** - bucățile selectate din baza de cunoștințe
-3. **Răspunsul** - generat de model folosind doar acel context
+Ar trebui să vezi afișate trei lucruri:
+1. **Întrebarea** adresată
+2. **Contextul regăsit** — fragmentele selectate din baza de cunoștințe
+3. **Răspunsul** — generat de model folosind doar acel context
 
-Exemplu de ieșire:
+Exemplu de rezultat:
 ```
 Question: How do I install Foundry Local and what hardware does it support?
 
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-Observă cum răspunsul modelului este **încărcat** în contextul recuperat - menționează doar fapte din documentele bazei de cunoștințe.
+Observă cum răspunsul modelului este **ancorat** în contextul regăsit — menționează doar fapte din documentele bazei de cunoștințe.
 
 ---
 
 ### Exercițiul 5: Experimentează și extinde
 
-Încearcă aceste modificări pentru a-ți adânci înțelegerea:
+Încearcă aceste modificări pentru a-ți aprofunda înțelegerea:
 
-1. **Schimbă întrebarea** - întreabă ceva care ESTE în baza de cunoștințe versus ceva care NU ESTE:
+1. **Schimbă întrebarea** — întreabă despre ceva care ESTE în baza de cunoștințe, în comparație cu ceva care NU ESTE:
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← În context
-   question = "How much does Foundry Local cost?"                       # ← Nu este în context
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Modelul spune corect "Nu știu" când răspunsul nu este în context?
+   Spune corect modelul „Nu știu” când răspunsul nu se află în context?
 
-2. **Adaugă o nouă bucată de cunoștințe** - adaugă o nouă intrare în `KNOWLEDGE_BASE`:
+2. **Adaugă un fragment nou de cunoștințe** — adaugă un element nou la `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Acum întreabă din nou despre prețuri.
+   Acum adresează din nou întrebarea despre preț.
 
-3. **Schimbă `top_k`** - recuperează mai multe sau mai puține bucăți:
+3. **Schimbă `top_k`** — regăsește mai multe sau mai puține fragmente:
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Mai mult context
-   context_chunks = retrieve(question, top_k=1)  # Mai puțin context
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
-   Cum afectează cantitatea de context calitatea răspunsului?
+   Cum influențează cantitatea de context calitatea răspunsului?
 
-4. **Elimină instrucțiunea de ancorare** - schimbă promptul de sistem doar cu "Ești un asistent amabil." și vezi dacă modelul începe să halucineze fapte.
+4. **Elimină instrucțiunea de ancorare** — schimbă promptul de sistem în doar „Ești un asistent util.” și observă dacă modelul începe să halucineze fapte.
 
 ---
 
-## Analiză detaliată: Optimizarea RAG pentru performanță pe dispozitiv
+## Analiză aprofundată: Optimizarea RAG pentru performanță pe dispozitiv
 
-Rularea RAG pe dispozitiv introduce constrângeri cu care nu te confrunți în cloud: RAM limitat, fără GPU dedicat (execuție CPU/NPU), și o fereastră mică de context a modelului. Deciziile de design de mai jos abordează direct aceste constrângeri și se bazează pe modelele aplicațiilor RAG locale din producție construite cu Foundry Local.
+Rularea RAG pe dispozitiv impune constrângeri pe care nu le întâlnești în cloud: memorie RAM limitată, lipsa unui GPU dedicat (CPU/execuție NPU), precum și o fereastră de context mică pentru model. Deciziile de proiectare de mai jos abordează direct aceste constrângeri și se bazează pe modele folosite în aplicații RAG locale de nivel producție create cu Foundry Local.
 
-### Strategia de chunking: fereastră glisantă de dimensiune fixă
+### Strategia de segmentare: fereastră glisantă de dimensiune fixă
 
-Chunking-ul - modul în care împarți documentele în bucăți - este una dintre cele mai importante decizii într-un sistem RAG. Pentru scenarii pe dispozitiv, o **fereastră glisantă de dimensiune fixă cu suprapunere** este punctul de plecare recomandat:
+Segmentarea — împărțirea documentelor în fragmente — este una dintre deciziile cu cel mai mare impact într-un sistem RAG. Pentru scenariile de utilizare pe dispozitiv, **o fereastră glisantă de dimensiune fixă, cu suprapunere,** este punctul de pornire recomandat:
 
-| Parametru | Valoare recomandată | De ce |
-|-----------|--------------------|-------|
-| **Dimensiune chunk** | ~200 tokeni | Păstrează contextul recuperat compact, lăsând loc în fereastra de context a Phi-3.5 Mini pentru promptul de sistem, istoria conversației și output-ul generat |
-| **Suprapunere** | ~25 tokeni (12.5%) | Previne pierderea de informații la marginile bucăților - important pentru proceduri și instrucțiuni pas cu pas |
-| **Tokenizare** | Împărțire după spații | Zero dependențe, nu este necesară o librărie de tokenizare. Tot bugetul de calcul merge către LLM |
+| Parametru | Valoare recomandată | Motiv |
+|-----------|------------------|-----|
+| **Dimensiunea fragmentului** | ~200 de tokeni | Păstrează compact contextul regăsit, lăsând loc în fereastra de context a Phi-3.5 Mini pentru promptul de sistem, istoricul conversației și textul generat |
+| **Suprapunere** | ~25 de tokeni (12.5%) | Previne pierderea informațiilor la granițele fragmentelor — important pentru proceduri și instrucțiuni pas cu pas |
+| **Tokenizare** | Separare după spații albe | Fără dependențe, nu este necesară o bibliotecă de tokenizare. Întregul buget de calcul rămâne la dispoziția LLM-ului |
 
-Suprapunerea funcționează ca o fereastră glisantă: fiecare bucată nouă începe cu 25 de tokeni înainte de sfârșitul celei anterioare, astfel propozițiile care traversează granițele apar în ambele bucăți.
+Suprapunerea funcționează ca o fereastră glisantă: fiecare fragment nou începe cu 25 de tokeni înainte de sfârșitul celui precedent, astfel încât propozițiile care se întind peste granițele fragmentelor apar în ambele fragmente.
 
 > **De ce nu alte strategii?**
-> - **Împărțirea pe propoziții** produce dimensiuni imprevizibile ale chunk-urilor; unele proceduri de siguranță sunt propoziții lungi care nu s-ar împărți bine
-> - **Împărțirea pe secțiuni** (pe heading-uri `##`) creează dimensiuni foarte diferite ale chunk-urilor - unele prea mici, altele prea mari pentru fereastra de context a modelului
-> - **Chunking semantic** (detectarea topicurilor bazată pe embeddings) oferă cea mai bună calitate a recuperării, dar necesită un al doilea model în memorie alături de Phi-3.5 Mini - riscant pe hardware cu 8-16 GB memorie partajată
+> - **Segmentarea după propoziții** produce dimensiuni imprevizibile ale fragmentelor; unele proceduri de siguranță constau într-o singură propoziție lungă, care nu s-ar segmenta bine
+> - **Segmentarea ținând cont de secțiuni** (în funcție de `##` titluri) creează fragmente cu dimensiuni foarte diferite — unele prea mici, altele prea mari pentru fereastra de context a modelului
+> - **Segmentarea semantică** (detectarea subiectelor pe bază de încorporări) oferă cea mai bună calitate a regăsirii, dar necesită un al doilea model în memorie alături de Phi-3.5 Mini — riscant pe dispozitive cu 8–16 GB de memorie partajată
 
-### Creșterea nivelului de recuperare: vectori TF-IDF
+### Îmbunătățirea regăsirii: vectori TF-IDF
 
-Abordarea suprapunerii cuvinte-cheie din acest laborator funcționează, dar dacă vrei o recuperare mai bună fără a adăuga un model de embeddings, **TF-IDF (Term Frequency-Inverse Document Frequency)** este o soluție excelentă de mijloc:
+Metoda bazată pe suprapunerea cuvintelor-cheie din acest laborator funcționează, dar dacă vrei o regăsire mai bună fără să adaugi un model de încorporări, **TF-IDF (Frecvența termenului — frecvența inversă în documente)** reprezintă o soluție intermediară excelentă:
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,105 +343,112 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-TF-IDF transformă fiecare bucată într-un vector numeric bazat pe cât de important este fiecare cuvânt în acea bucată *în raport cu toate bucățile*. La momentul interogării, întrebarea este vectorizată la fel și comparată folosind similitudinea cosinusului. Poți implementa asta cu SQLite și JavaScript/Python pur - fără bază de date vectorială, fără API de embeddings.
+TF-IDF convertește fiecare fragment într-un vector numeric, în funcție de importanța fiecărui cuvânt în fragmentul respectiv *în raport cu toate fragmentele*. La interogare, întrebarea este vectorizată în același mod și comparată folosind similaritatea cosinus. Poți implementa aceasta cu SQLite și JavaScript pur/sau Python — fără bază de date vectorială și fără API pentru încorporări.
 
-> **Performanță:** Similitudinea cosinus TF-IDF peste chunk-uri de dimensiuni fixe obține de obicei **~1ms pentru recuperare**, comparativ cu ~100-500ms când un model de embeddings encodează fiecare interogare. Toate cele 20+ documente pot fi împărțite și indexate în mai puțin de o secundă.
+> **Performanță:** Similaritatea cosinus TF-IDF pentru fragmente de dimensiune fixă are de obicei o durată de **~1 ms pentru regăsire**, în comparație cu ~100–500 ms atunci când un model de încorporări codifică fiecare interogare. Toate cele peste 20 de documente pot fi segmentate și indexate în mai puțin de o secundă.
 
-### Modul Edge/Compact pentru dispozitive cu resurse limitate
+### Edge/Mod compact pentru dispozitive cu resurse limitate
 
-Când rulezi pe hardware foarte limitat (laptop-uri vechi, tablete, dispozitive de teren), poți reduce resursele folosite micșorând trei parametri:
+Când rulezi pe hardware cu resurse foarte limitate (laptopuri mai vechi, tablete, dispozitive de teren), poți reduce consumul de resurse ajustând trei parametri:
 
-| Setare | Mod standard | Mod Edge/Compact |
-|---------|--------------|-----------------|
-| **Prompt sistem** | ~300 tokeni | ~80 tokeni |
-| **Max tokeni output** | 1024 | 512 |
-| **Bucăți recuperate (top-k)** | 5 | 3 |
+| Setare | Mod standard | Mod compact/Edge |
+|---------|--------------|-------------------|
+| **Prompt de sistem** | ~300 de tokeni | ~80 de tokeni |
+| **Număr maxim de tokeni la ieșire** | 1024 | 512 |
+| **Fragmente regăsite (top-k)** | 5 | 3 |
 
-Mai puține bucăți recuperate înseamnă mai puțin context de procesat de model, ceea ce reduce latența și presiunea pe memorie. Un prompt de sistem mai scurt eliberează mai mult spațiu în fereastra de context pentru răspunsul efectiv. Acest compromis merită pe dispozitive unde fiecare token din fereastra de context contează.
+Mai puține fragmente regăsite înseamnă mai puțin context de procesat pentru model, ceea ce reduce latența și presiunea asupra memoriei. Un prompt de sistem mai scurt eliberează mai mult spațiu în fereastra de context pentru răspunsul propriu-zis. Acest compromis merită făcut pe dispozitive unde fiecare token din fereastra de context contează.
 
 ### Un singur model în memorie
 
-Unul dintre cele mai importante principii pentru RAG pe dispozitiv: **ține doar un model încărcat**. Dacă folosești un model de embeddings pentru recuperare *și* un model de limbaj pentru generare, împarți resursele limitate NPU/RAM între două modele. Recuperarea ușoară (suprapunere cuvânt-cheie, TF-IDF) evită asta complet:
+Unul dintre cele mai importante principii pentru RAG pe dispozitiv: **păstrează încărcat un singur model**. Dacă folosești un model de încorporări pentru regăsire *și* un model lingvistic pentru generare, împarți resursele limitate ale NPU-ului și ale memoriei RAM între două modele. Regăsirea ușoară/— (suprapunerea cuvintelor-cheie, TF-IDF) evită complet acest lucru:
 
-- Niciun model de embeddings care să concureze cu LLM-ul pentru memorie
-- Start rece mai rapid - doar un singur model de încărcat
-- Utilizare predictibilă a memoriei - LLM-ul primește toate resursele disponibile
-- Funcționează pe mașini cu doar 8 GB RAM
+- Niciun model de încorporări nu concurează cu LLM-ul pentru memorie
+- Pornire la rece mai rapidă — trebuie încărcat un singur model
+- Utilizare previzibilă a memoriei — LLM-ul primește toate resursele disponibile
+- Funcționează pe sisteme cu doar 8 GB de RAM
 
-### SQLite ca magazin vectorial local
+### SQLite ca depozit vectorial local
 
-Pentru colecții mici-mijlocii de documente (câteva sute până la câteva mii de bucăți), **SQLite este suficient de rapid** pentru căutare brută pe similitudinea cosinusului și nu necesită infrastructură suplimentară:
+Pentru colecții de documente mici și medii (de la sute la câteva mii de fragmente), **SQLite este suficient de rapid** pentru căutarea prin forță brută a similarității cosinus și nu necesită infrastructură suplimentară:
 
-- Un singur fișier `.db` pe disc - fără proces server, fără configurare
-- Vine cu fiecare runtime major de limbaj (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
-- Stochează bucățile de document împreună cu vectorii TF-IDF într-un tabel
-- Nu ai nevoie de Pinecone, Qdrant, Chroma sau FAISS la această scară
+- Un singur `.db` fișier pe disc — fără proces de server, fără configurare
+- Inclus în toate mediile de execuție majore pentru limbaje (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
+- Stochează fragmentele de documente alături de vectorii TF-IDF într-un singur tabel
+- La această scară nu ai nevoie de Pinecone, Qdrant, Chroma sau FAISS
 
-### Sumarele performanței
+### Rezumatul performanței
 
-Aceste alegeri de design se combină pentru a oferi un RAG receptiv pe hardware consumer:
+Aceste decizii de proiectare oferă împreună o experiență RAG responsivă pe hardware de uz general:
 
-| Metric | Performanță pe dispozitiv |
-|--------|--------------------------|
-| **Latența recuperării** | ~1ms (TF-IDF) până la ~5ms (suprapunere cuvânt-cheie) |
-| **Viteza de ingestie** | 20 documente împărțite și indexate în < 1 secundă |
-| **Modele în memorie** | 1 (doar LLM - fără model embeddings) |
-| **Spațiu de stocare** | < 1 MB pentru bucăți + vectori în SQLite |
-| **Start rece** | Încărcare unică de model, fără pornire runtime embeddings |
-| **Limita hardware** | 8 GB RAM, doar CPU (fără GPU necesar) |
+| Metrică | Performanță pe dispozitiv |
+|--------|----------------------|
+| **Latența regăsirii** | ~1 ms (TF-IDF) până la ~5 ms (suprapunerea cuvintelor-cheie) |
+| **Viteza de ingestie** | 20 de documente segmentate și indexate în < 1 secundă |
+| **Modele în memorie** | 1 (Doar LLM-ul — fără model de încorporări) |
+| **Spațiu de stocare suplimentar** | < 1 MB pentru fragmente și vectori în SQLite |
+| **Pornire la rece** | Încărcarea unui singur model, fără pornirea mediului de execuție pentru încorporări |
+| **Cerințe minime hardware** | 8 GB RAM, doar CPU (nu este necesar un GPU) |
 
-> **Când să faci upgrade:** Dacă scalezi la sute de documente lungi, conținut mixt (tabele, cod, proză) sau ai nevoie de înțelegere semantică a interogărilor, ia în considerare adăugarea unui model de embeddings și trecerea la căutarea pe similitudinea vectorială. Pentru majoritatea cazurilor pe dispozitiv cu seturi concentrate de documente, TF-IDF + SQLite oferă rezultate excelente cu consum minim de resurse.
+> **Când să faci upgrade:** Dacă extinzi sistemul la sute de documente lungi, tipuri de conținut mixte (tabele, cod, proză), sau ai nevoie de înțelegerea semantică a interogărilor, ia în considerare adăugarea unui model de încorporări și trecerea la căutarea după similaritate vectorială. Pentru majoritatea scenariilor de utilizare pe dispozitiv, cu seturi de documente bine delimitate, TF-IDF + SQLite oferă rezultate excelente cu un consum minim de resurse.
 
 ---
 
-## Concepte cheie
+## Concepte-cheie
 
 | Concept | Descriere |
-|---------|-----------|
-| **Recuperare** | Găsirea documentelor relevante dintr-o bază de cunoștințe bazat pe întrebarea utilizatorului |
-| **Augmentare** | Inserarea documentelor recuperate în prompt ca context |
-| **Generare** | Modelul de limbaj produce un răspuns ancorat în contextul oferit |
-| **Chunking** | Împărțirea documentelor mari în bucăți mai mici, concentrate |
-| **Ancorare** | Restricționarea modelului să folosească doar contextul furnizat (reduce halucinațiile) |
-| **Top-k** | Numărul de bucăți cele mai relevante de recuperat |
+|---------|-------------|
+| **Regăsire** | Găsirea documentelor relevante într-o bază de cunoștințe, pe baza interogării utilizatorului |
+| **Augmentare** | Inserarea documentelor regăsite în prompt, ca context |
+| **Generare** | LLM-ul produce un răspuns ancorat în contextul furnizat |
+| **Segmentare** | Împărțirea documentelor mari în fragmente mai mici și concentrate |
+| **Ancorare** | Limitarea modelului la utilizarea exclusivă a contextului furnizat (reduce halucinațiile) |
+| **Top-k** | Numărul celor mai relevante fragmente care trebuie regăsite |
 
 ---
 
-## RAG în producție vs. acest laborator
+## RAG în producție versus acest laborator
 
-| Aspect | Acest laborator | Optimizat pe dispozitiv | Producție în cloud |
-|--------|-----------------|------------------------|--------------------|
+| Aspect | Acest laborator | Optimizat pentru dispozitiv | Producție în cloud |
+|--------|----------|--------------------|-----------------|
 | **Bază de cunoștințe** | Listă în memorie | Fișiere pe disc, SQLite | Bază de date, index de căutare |
-| **Recuperare** | Suprapunere cuvinte-cheie | TF-IDF + similitudine cosinus | Embeddings vectoriale + căutare similaritate |
-| **Embeddings** | Nu sunt necesare | Niciuna - vectori TF-IDF | Model embeddings (local sau cloud) |
-| **Magazin vectorial** | Nu este necesar | SQLite (fișier `.db` unic) | FAISS, Chroma, Azure AI Search etc. |
-| **Chunking** | Manual | Fereastră glisantă de dimensiune fixă (~200 tokeni, 25 tokeni suprapunere) | Chunking semantic sau recursiv |
-| **Modele în memorie** | 1 (LLM) | 1 (LLM) | 2+ (embedding + LLM) |
-| **Latenta de recuperare** | ~5ms | ~1ms | ~100-500ms |
+| **Regăsire** | Suprapunerea cuvintelor-cheie | TF-IDF + similaritate cosinus | Încorporări vectoriale + căutare după similaritate |
+| **Încorporări** | Nu sunt necesare | Niciuna — vectori TF-IDF | Model de încorporări (local sau în cloud) |
+| **Depozit vectorial** | Nu este necesar | SQLite (un singur `.db` fișier) | FAISS, Chroma, Azure AI Search etc. |
+| **Segmentare** | Manuală | Fereastră glisantă de dimensiune fixă (~200 de tokeni, suprapunere de 25 de tokeni) | Segmentare semantică sau recursivă |
+| **Modele în memorie** | 1 (LLM) | 1 (LLM) | 2+ (încorporări + LLM) |
+| **Latență de regăsire** | ~5ms | ~1ms | ~100-500ms |
 | **Scală** | 5 documente | Sute de documente | Milioane de documente |
 
-Modelele pe care le înveți aici (recuperare, augmentare, generare) sunt aceleași la orice scară. Metoda de recuperare se îmbunătățește, dar arhitectura generală rămâne identică. Coloana din mijloc arată ce este realizabil pe dispozitiv cu tehnici ușoare, adesea punctul ideal pentru aplicațiile locale unde faci schimb de scală în cloud pentru confidențialitate, capacitate offline și latență zero către serviciile externe.
+Modelele pe care le înveți aici (regăsire, augmentare, generare) sunt aceleași la orice scară. Metoda de regăsire se îmbunătățește, dar arhitectura generală rămâne identică. Coloana din mijloc arată ce se poate obține pe dispozitiv cu tehnici ușoare, adesea varianta optimă pentru aplicațiile locale, în care renunți la scalabilitatea cloud în favoarea confidențialității, funcționării offline și latenței zero către servicii externe.
 
 ---
 
-## Concluzii cheie
+## Idei esențiale
 
 | Concept | Ce ai învățat |
 |---------|------------------|
-| Modelul RAG | Recuperare + Augmentare + Generare: oferă modelului contextul corect și poate răspunde la întrebări despre datele tale |
+| Modelul RAG | Regăsire + augmentare + generare: oferă modelului contextul potrivit și acesta poate răspunde la întrebări despre datele tale |
 | Pe dispozitiv | Totul rulează local, fără API-uri cloud sau abonamente la baze de date vectoriale |
-| Instrucțiuni de fundamentare | Constrângerile de prompt ale sistemului sunt critice pentru a preveni halucinațiile |
-| Suprapunerea cuvintelor-cheie | Un punct de plecare simplu, dar eficient pentru recuperare |
-| TF-IDF + SQLite | O cale ușoară de upgrade care menține recuperarea sub 1ms fără model de încorporare |
-| Un singur model în memorie | Evită încărcarea unui model de încorporare alături de LLM pe hardware limitat |
-| Mărimea fragmentelor | Aproximativ 200 de tokeni cu suprapunere echilibrează precizia recuperării și eficiența ferestrei de context |
-| Modul Edge/compact | Folosește mai puține fragmente și prompturi mai scurte pentru dispozitive foarte limitate |
+| Instrucțiuni de fundamentare | Restricțiile din promptul de sistem sunt esențiale pentru a preveni halucinațiile |
+| Potrivirea cuvintelor-cheie | Un punct de pornire simplu, dar eficient, pentru regăsire |
+| TF-IDF + SQLite | O cale simplă de îmbunătățire care menține regăsirea sub 1ms, fără un model de embedding |
+| Un singur model în memorie | Evită încărcarea unui model de embedding alături de LLM pe hardware cu resurse limitate |
+| Dimensiunea fragmentului | Aproximativ 200 de tokenuri, cu suprapunere, oferă un echilibru între precizia regăsirii și utilizarea eficientă a ferestrei de context |
+| Edge/mod compact | Folosește mai puține fragmente și prompturi mai scurte pentru dispozitive cu resurse foarte limitate |
 | Model universal | Aceeași arhitectură RAG funcționează pentru orice sursă de date: documente, baze de date, API-uri sau wiki-uri |
 
-> **Vrei să vezi o aplicație completă RAG pe dispozitiv?** Aruncă o privire la [Gas Field Local RAG](https://github.com/leestott/local-rag), un agent RAG offline de tip producție construit cu Foundry Local și Phi-3.5 Mini, care demonstrează aceste modele de optimizare cu un set real de documente.
+> **Vrei să vezi o aplicație RAG completă care rulează pe dispozitiv?** Consultă [Gas Field Local RAG](https://github.com/leestott/local-rag), un agent RAG offline, de nivel producție, construit cu Foundry Local și Phi-3.5 Mini, care demonstrează aceste modele de optimizare folosind un set de documente din lumea reală.
 
 ---
 
-## Următorii pași
+## Pașii următori
 
-Continuă cu [Partea 5: Construirea agenților AI](part5-single-agents.md) pentru a învăța cum să construiești agenți inteligenți cu personalități, instrucțiuni și conversații în mai multe runde folosind Microsoft Agent Framework.
+Continuă cu [Partea 5: Crearea agenților AI](part5-single-agents.md) pentru a afla cum să creezi agenți inteligenți cu personaje, instrucțiuni și conversații cu mai multe schimburi, folosind Microsoft Agent Framework.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Declinare a responsabilității**:
+Acest document a fost tradus folosind serviciul de traducere AI [Co-op Translator](https://github.com/Azure/co-op-translator). În timp ce ne străduim pentru acuratețe, vă rugăm să rețineți că traducerile automate pot conține erori sau inexactități. Documentul original în limba sa nativă trebuie considerat sursa autorizată. Pentru informații critice, se recomandă traducerea profesională realizată de un om. Nu ne asumăm responsabilitatea pentru eventualele neînțelegeri sau interpretări greșite care decurg din utilizarea acestei traduceri.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

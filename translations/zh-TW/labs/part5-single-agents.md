@@ -1,538 +1,194 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 第五部分：使用 Agent Framework 建立 AI 代理
+# 第 5 部分：使用 Agent Framework 建置 AI 代理程式
 
-> **目標：** 使用 Foundry Local 透過本地模型，建立第一個擁有持久指令和明確角色設定的 AI 代理。
+> **目標:** 使用指示和明確定義的角色，建置由本機 Foundry Local 模型驅動的代理程式。
 
-## 什麼是 AI 代理？
+## 什麼是 AI 代理程式？
 
-AI 代理會將語言模型包裝在<strong>系統指令</strong>中，以定義其行為、個性和限制。與單次聊天完成呼叫不同，代理提供：
+在第 3 部分中，你將提示詞傳送給模型。代理程式則會在模型周圍加入指示和執行工作的方式：例如，你可以要求它扮演樂於助人的程式碼審查者。有些代理程式也能使用工具或保留對話記錄，但這些功能需要設定；「代理程式」一詞並不保證具備這些能力。
 
-- <strong>角色</strong> — 一致的身分認同（「你是一位有幫助的程式碼審查員」）
-- <strong>記憶</strong> — 跨回合的對話歷史
-- <strong>專精</strong> — 由精心設計的指令驅動的專注行為
+在本實驗中，你將執行代理程式、變更其角色，並探索如何在不同回合之間傳遞上下文。答案仍由模型產生，因此請確認重要結果。
 
-![ChatAgent Pattern](../../../translated_images/zh-TW/part5-agent-pattern.36289d1421169525.webp)
-
----
+![ChatAgent 模式](../../../translated_images/zh-TW/part5-agent-pattern.36289d1421169525.webp)
 
 ## Microsoft Agent Framework
 
-**Microsoft Agent Framework**（AGF）提供一個跨不同模型後端使用的標準代理抽象。在本工作坊中，我們將它與 Foundry Local 搭配使用，讓一切都在你的機器上執行——不需上雲。
+[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) 為不同模型提供者提供代理程式抽象介面。Python 使用其 Foundry Local 整合。C# 則封裝指向本機服務的通用 OpenAI 相容聊天用戶端；該框架的 [Foundry Local 整合指南](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) 目前未列出原生 .NET 提供者。JavaScript 範例則自行實作一個小型 <strong>手寫封裝</strong> `ChatAgent` ，使用 OpenAI 用戶端；這並非 Agent Framework 整合。
 
-| 概念 | 描述 |
-|---------|-------------|
-| `FoundryLocalClient` | Python：處理服務啟動、模型下載/載入，並建立代理 |
-| `client.as_agent()` | Python：從 Foundry Local 用戶端創建代理 |
-| `AsAIAgent()` | C#：`ChatClient`上的擴充方法 —— 創建一個`AIAgent` |
-| `instructions` | 定義代理行為的系統提示 |
-| `name` | 易讀標籤，多代理場景中很有用 |
-| `agent.run(prompt)` / `RunAsync()` | 傳送用戶訊息並回傳代理回應 |
-
-> **注意：** Agent Framework 有 Python 與 .NET SDK。對於 JavaScript，我們實作一個輕量的 `ChatAgent` 類別，直接使用 OpenAI SDK，模擬相同模式。
+| 概念 | 本工作坊中的說明 |
+|---------|------------------|
+| 用戶端 | 將代理程式連線至本機模型。 |
+| 指示 | 描述角色和預期行為。 |
+| 執行 | 傳送工作並接收回應。 |
+| 工作階段或記錄 | 明確重複使用時，會帶入先前的回合。 |
 
 ---
 
 ## 練習
 
-### 練習 1 - 了解 Agent 模式
+### 練習 1 - 了解代理程式模式
 
-寫程式碼前，先了解代理的關鍵組成：
+代理程式結合模型用戶端、指示和呼叫。指示與使用者訊息不同：指示描述代理程式持續扮演的角色，而使用者訊息則提供本次執行的工作。
 
-1. <strong>模型用戶端</strong> — 連線至 Foundry Local 的 OpenAI 相容 API
-2. <strong>系統指令</strong> — 「個性」提示
-3. <strong>執行迴圈</strong> — 傳送用戶輸入，接收輸出
+以程式碼審查者為例。其指示可能要求提供具建設性的意見；使用者訊息則提供要審查的程式碼。如果指示改為要求簡短摘要，回應可能會有什麼不同？
 
-> **思考：** 系統指令與一般用戶訊息有何不同？如果更改指令會發生什麼？
+### 練習 2 - 執行單一代理程式範例
 
----
-
-### 練習 2 - 執行單一代理範例
+選擇一種語言。首次執行時可能會下載模型和執行提供者，因此請預留足夠時間和磁碟空間。範例使用不同的別名：Python 使用 `phi-4-mini`；JavaScript 和 C# 使用 `phi-3.5-mini`。如果別名無法使用，請從 `foundry model list`.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**先決條件：**
-```bash
+使用 Python 3.11–3.14。在存放庫根目錄中設定工作坊環境：
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows（PowerShell）：
-venv\Scripts\Activate.ps1
-# macOS：
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**執行：**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
 
-<strong>程式解析</strong> (`python/foundry-local-with-agf.py`)：
+在 macOS 或 Linux 上：
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    alias = "phi-4-mini"
-
-    # FoundryLocalClient 處理服務啟動、模型下載與載入
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # 使用系統指令建立代理
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # 非串流：一次獲取完整回應
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # 串流：在產生過程中即時獲取結果
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
 
-**重點：**
-- `FoundryLocalClient(model_id=alias)` 一次處理服務啟動、下載及模型載入
-- `client.as_agent()` 建立含系統指令和名稱的代理
-- `agent.run()` 支援非串流和串流兩種模式
-- 使用 `pip install agent-framework-foundry-local --pre` 安裝
+閱讀 [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py)。它會匯入 `Agent` ，來自 `agent_framework` ，以及 `FoundryLocalClient` ，來自 `agent_framework.foundry`，建立 `FoundryLocalClient(model=alias)`，並將其傳入 `Agent(client=client, ...)`。它會列印 `result.text`，接著使用 `agent.run(..., stream=True)` 取得串流回應。用戶端會準備模型和本機 HTTP 服務；範例會在結束時關閉其用戶端和管理員。請參閱 [官方 Foundry Local 整合說明](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**先決條件：**
 ```bash
 cd javascript
 npm install
-```
-
-**執行：**
-```bash
 node foundry-local-with-agent.mjs
 ```
 
-<strong>程式解析</strong> (`javascript/foundry-local-with-agent.mjs`)：
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // 保留對話歷史以進行多輪互動
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-
-**重點：**
-- JavaScript 實作自家 `ChatAgent` 類別，模擬 Python AGF 模式
-- `this.history` 儲存對話回合支持多回合
-- 明確呼叫 `startWebService()` → 快取檢查 → `model.download()` → `model.load()`，透明可見流程
+使用 Node.js 22 或更新版本。閱讀 [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` 會傳回管理員，並由它啟動 Web 服務。範例會載入模型，並使用找到的 URL 加上 `/v1`來建構 OpenAI 用戶端。範例本身的 `ChatAgent` 會傳送指示、已儲存的記錄和使用者訊息；它會將每個回合儲存在記憶體內的陣列中。
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**先決條件：**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**執行：**
-```bash
 dotnet run agent
 ```
 
-<strong>程式解析</strong> (`csharp/SingleAgent.cs`)：
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-
-**重點：**
-- `AsAIAgent()` 是來自 `Microsoft.Agents.AI.OpenAI` 的擴充方法 — 不需自訂 `ChatAgent` 類別
-- `RunAsync()` 回傳完整回應；`RunStreamingAsync()` 逐代幣串流
-- 使用 `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3` 安裝
+閱讀 [`SingleAgent.cs`](../../../csharp/SingleAgent.cs)。範例會準備執行提供者和模型、啟動本機服務，並建立 OpenAI `ChatClient` ，指向找到的 URL。 `AsAIAgent()` 會將該用戶端包裝為 Agent Framework `AIAgent`. `RunAsync()` 會傳回回應； `RunStreamingAsync()` 會產生更新。此專案以 .NET 10 為目標，並參考 `Microsoft.Agents.AI.OpenAI` 1.28.0。若使用較新版本，請查看 [Agent Framework 版本資訊](https://github.com/microsoft/agent-framework/releases) 和 [官方 OpenAI 整合說明](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**預期結果:** Python 和 C# 會列印完整的笑話和串流回應。JavaScript 範例會列印一則完整回應。措辭會因模型和執行次數而異。
 
-### 練習 3 - 更改角色設定
+> **疑難排解:** 如果找不到模型或無法載入，請檢查第 1–2 部分中可用的別名和硬體。請查看所選專案資訊清單中的相依性版本，不要混用舊版 SDK 的範例。
 
-修改代理的 `instructions`，建立不同角色。嘗試每一種，看輸出如何改變：
+### 練習 3 - 變更角色
 
-| 角色 | 指令 |
-|---------|-------------|
-| 程式碼審查員 | `"你是一位專業的程式碼審查員。提供專注於可讀性、效能和正確性的建設性反饋。"` |
-| 旅遊導遊 | `"你是一位親切的旅遊導遊。提供目的地、活動和在地美食的個人化推薦。"` |
-| 蘇格拉底式導師 | `"你是一位蘇格拉底式導師。絕不直接回答——而是用深思熟慮的問題引導學生。"` |
-| 技術作家 | `"你是一位技術作家。清晰簡潔地解釋概念。使用範例。避免行話。"` |
+指示有助於塑造代理程式的回應。請將所選範例中的 `instructions` 文字替換為下列其中一種角色：
 
-**試試看：**
-1. 從上述表格挑選一個角色
-2. 替換程式碼中的 `instructions` 字串
-3. 調整用戶提示以符合（例如請程式碼審查員審查一段函式）
-4. 再次執行範例並比較結果
+| 角色 | 指示範例 |
+|---------|----------------------|
+| 程式碼審查者 | 「針對可讀性和正確性提供具建設性的意見。」 |
+| 旅遊指南 | 「為訪客推薦活動，並簡短說明各項選擇。」 |
+| 蘇格拉底式導師 | 「透過提問引導學習者，而非立即給出答案。」 |
+| 技術寫作者 | 「清楚說明技術概念，並提供簡短範例。」 |
 
-> **提示：** 代理的品質高度仰賴指令。具體且結構良好的指令比模糊的指令產生更佳結果。
+1. 變更使用者提示詞，使其符合角色。
+2. 再次執行範例，並將回答與原先的回答進行比較。
+3. 讓指示更具體，再試一次。
 
----
+**預期結果:** 回應應反映新的角色，但指示並不能保證輸出正確或符合要求。
 
-### 練習 4 - 新增多回合對話
+### 練習 4 - 在不同回合之間傳遞上下文
 
-擴充範例以支援多回合聊天迴圈，方便你與代理互動。
+代理程式的指示不代表彼此獨立的呼叫會自動共用對話內容。 <strong>工作階段</strong> 會保留對話的上下文；請在兩次呼叫中重複使用。工作坊的 Python 和 C# 單一代理程式範例不會傳入共用工作階段，因此不應將其中的兩次呼叫描述為記憶示範。進行本練習時，請先將代理程式指示改為「你是一位樂於助人的助理」，再替換呼叫。
 
-<details>
-<summary><strong>🐍 Python - 多回合迴圈</strong></summary>
+在 Python 範例中，建立 `agent`之後，將 `try` 中的非串流和串流示範區塊替換為：
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+在 C# 範例中，建立 `joker`之後，將從 `var prompt` 到串流輸出的程式碼替換為：
 
-<details>
-<summary><strong>📦 JavaScript - 多回合迴圈</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+這些是新增至現有範例方法中的內容，而非獨立檔案。在 JavaScript 中，單一代理程式範例已保留 `this.history`。請在清理之前，將現有的 `agent.run()` 呼叫和列印陳述式替換為：
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// （重複使用練習 2 中的 ChatAgent 類別）
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+兩次呼叫都使用相同的代理程式執行個體。其記錄僅存在於記憶體中，處理程序結束時就會消失。
 
-<details>
-<summary><strong>💜 C# - 多回合迴圈</strong></summary>
+**預期結果:** 第二個回應可以使用第一回合中的姓名。如果沒有，請檢查訊息或工作階段並再試一次；產生的答案並非確定不變。請參閱 [Agent Framework 對話和記憶體](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### 練習 5 - 要求結構化輸出
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-注意代理會記住先前回合——問追蹤問題看看上下文是否串起來。
-
----
-
-### 練習 5 - 結構化輸出
-
-指示代理總是以特定格式（例如 JSON）回應，並解析結果：
-
-<details>
-<summary><strong>🐍 Python - JSON 輸出</strong></summary>
+要求代理程式傳回 JSON 物件，其中包含 `sentiment` 和 `summary` 欄位，用來呈現一個簡短句子。以下 Python 練習以現有的單一代理程式範例為基礎：在匯入項目附近新增 `import json` ，將代理程式指示改為 `Return only JSON with string fields sentiment and summary.`，並將 `try` 中的示範呼叫替換為：
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+在 JavaScript 或 C#中，對指示套用相同變更，並使用範例傳回的文字搭配 `JSON.parse` 或 `System.Text.Json.JsonDocument.Parse`。請處理剖析錯誤，並在使用前確認兩個欄位都存在且內容為字串。多次執行範例；如果驗證失敗，請比較原始回應。
 
-<details>
-<summary><strong>💜 C# - JSON 輸出</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **注意：** 較小的本地模型可能無法總是產生完全有效的 JSON。可在指令中加入範例，並非常明確預期格式，以提升可靠度。
+**預期結果:** 你可能會得到實用的 JSON 物件，但只有指示並不能強制符合結構描述，也無法保證回應有效。絕不可將模型自行回報的信心視為經校準的機率。若要了解支援的結構化輸出選項，請參閱 [Agent Framework 結構化輸出指南](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
-## 主要重點
+## 重點摘要
 
-| 概念 | 你學到了什麼 |
+| 概念 | 學習成果 |
 |---------|-----------------|
-| 代理 vs 原始 LLM 呼叫 | 代理為模型包裹指令和記憶體 |
-| 系統指令 | 控制代理行為最重要的槓桿 |
-| 多回合對話 | 代理可跨多個用戶互動攜帶上下文 |
-| 結構化輸出 | 指令可強制輸出格式（JSON、Markdown 等） |
-| 本地執行 | 透過 Foundry Local 在裝置端執行，無需雲端 |
+| 角色 | 指示可引導行為，但無法保證結果。 |
+| 框架和自訂程式碼 | Python 和 C# 使用 Agent Framework；JavaScript 則自行實作封裝。 |
+| 對話 | 重複使用工作階段或明確保留記錄，以傳遞上下文。 |
+| 結構化輸出 | 剖析並驗證模型輸出，即使要求的是 JSON 也一樣。 |
+| 本機執行 | Foundry Local 會在裝置上執行模型；首次下載需要網路連線。 |
+
+## 後續步驟
+
+繼續前往 [第 6 部分：多代理程式工作流程](part6-multi-agent-workflows.md) ，將專門代理程式串接成管線。
 
 ---
 
-## 下一步
-
-在 **[第 6 部分：多代理工作流程](part6-multi-agent-workflows.md)**，你將結合多個代理成協調管線，每個代理有專門角色。
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**免責聲明**：
+此文件已使用 AI 翻譯服務 [Co-op Translator](https://github.com/Azure/co-op-translator) 進行翻譯。雖然我們努力追求準確性，但請注意自動翻譯可能包含錯誤或不準確之處。原始文件的母語版本應視為權威來源。對於關鍵資訊，建議採用專業人工翻譯。我們不對因使用此翻譯所產生的任何誤解或誤譯承擔責任。
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

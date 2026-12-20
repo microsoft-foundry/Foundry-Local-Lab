@@ -1,72 +1,80 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Bölüm 2: Foundry Local SDK Derinlemesine İnceleme
+# Bölüm 2&#58; Foundry Local SDK&#39;ya Derinlemesine Bakış
 
-> **Amaç:** Modelleri, servisleri ve önbelleği programlı olarak yönetmek için Foundry Local SDK'yı ustalıkla kullanmak - ve SDK'nın uygulama geliştirmek için neden CLI yerine önerilen yaklaşım olduğunu anlamak.
+> **Amaç:** Yerel modelleri keşfetmek ve yönetmek için Foundry Local SDK&#39;yı kullanın ve yerel web hizmetinin ne zaman kullanılacağını anlayın&#46;
 
 ## Genel Bakış
 
-Bölüm 1'de **Foundry Local CLI** kullanarak modelleri indirip etkileşimli şekilde çalıştırdınız. CLI keşif için çok iyidir, ancak gerçek uygulamalar geliştirdiğinizde **programatik kontrol** gerekir. Foundry Local SDK size bunu sağlar - **kontrol düzlemini** yönetir (servisi başlatma, modelleri keşfetme, indirme, yükleme) böylece uygulama kodunuz **veri düzlemi**ne (istek gönderme, tamamlamaları alma) odaklanabilir.
+1&#46; Bölüm&#39;de Foundry Local komut satırı arayüzünü (CLI) kullanarak modelleri keşfettiniz&#46; Şimdi bir yazılım geliştirme kiti (SDK)kullanarak aynı işleri bir uygulamadan yapabilirsiniz&#46; SDK&#39;yı, modeli hazırlayan uygulama bileşeni olarak düşünün; sohbet kodunuz daha sonra soruları yanıtlamak için bu modeli kullanabilir&#46;
 
-Bu laboratuvar Python, JavaScript ve C# üzerinden tam SDK API yüzeyini öğretir. Sonunda hangi yöntemin ne zaman kullanılacağını ve mevcut tüm metodları anlayacaksınız.
+Python, JavaScript veya C dilinde modelin yaşam döngüsünü keşfedeceksiniz#&#46; [güncel SDK başvurusu](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) API&#39;nin tamamı için yetkili kaynaktır&#46;
 
 ## Öğrenme Hedefleri
 
-Bu laboratuvarın sonunda şunları yapabileceksiniz:
+Bu laboratuvarın sonunda şunları yapabileceksiniz&#58;
 
-- Uygulama geliştirme için CLI yerine SDK'nın neden tercih edildiğini açıklamak
-- Python, JavaScript veya C# için Foundry Local SDK'yı kurmak
-- `FoundryLocalManager` kullanarak servisi başlatmak, modelleri yönetmek ve kataloğu sorgulamak
-- Modelleri programlı olarak listelemek, indirmek, yüklemek ve boşaltmak
-- `FoundryModelInfo` kullanarak model meta verilerini incelemek
-- Katalog, önbellek ve yüklü modeller arasındaki farkı anlamak
-- Yapıcı bootstrap (Python) ve `create()` + katalog deseni (JavaScript) kullanmak
-- C# SDK yeniden tasarımını ve onun nesne yönelimli API'sini anlamak
+- CLI ile SDK arasındaki farkı açıklamak&#46;
+- Bir yönetici başlatmak ve kataloğundaki modelleri bulmak&#46;
+- Bir modeli indirme, yükleme ve kaldırma arasındaki farkı açıklamak&#46;
+- Takma adları, donanım varyantlarını ve yürütme sağlayıcılarını açıklamak&#46;
+- Yerel çıkarım ile isteğe bağlı yerel web hizmeti arasında seçim yapmak&#46;
 
 ---
 
 ## Ön Koşullar
 
-| Gereksinim | Detaylar |
-|-------------|---------|
-| **Foundry Local CLI** | Kurulu ve `PATH` üzerinde ([Bölüm 1](part1-getting-started.md)) |
-| **Programlama ortamı** | **Python 3.9+** ve/veya **Node.js 18+** ve/veya **.NET 9.0+** |
+Tamamlayın&#58; [Bölüm 1](part1-getting-started.md)&#46; Atölye örnekleri için Python 3&#46;11–3&#46;14, Node&#46;js 22 veya üzeri ya da &#46;NET 10 SDK kullanın&#46; Python sürüm aralığı, sonraki alıştırmalarda kullanılan Agent Framework bağımlılığını da kapsar&#46;
+
+CLI kataloğu keşfetmek için kullanışlıdır ancak güncel SDK, uygulamanın son kullanıcısının cihazında CLI bulunmasını gerektirmez&#46; İlk paket, model ve muhtemel yürütme sağlayıcısı indirmeleri için internet erişimi gerekir&#46;
+
+> **Not:** Atölyedeki C# projesi &#46;NET 10&#39;u, uzun süreli destek sürümünü hedefler&#46; &#46;NET 9&#39;un desteği 10 Kasım 2026&#39;da sona erdi; bkz&#46; [&#46;NET yaşam döngüsü](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
 
 ---
 
-## Kavram: SDK vs CLI - Neden SDK Kullanılır?
+## Kavram&#58; SDK ve CLI
 
-| Özellik | CLI (`foundry` komutu) | SDK (`foundry-local-sdk`) |
-|--------|------------------------|--------------------------|
-| **Kullanım alanı** | Keşif, manuel test | Uygulama entegrasyonu |
-| **Servis yönetimi** | Manuel: `foundry service start` | Otomatik: `manager.start_service()` (Python) / `manager.startWebService()` (JS/C#) |
-| **Port keşfi** | CLI çıktısından oku | `manager.endpoint` (Python) / `manager.urls[0]` (JS/C#) |
-| **Model indirme** | `foundry model download alias` | `manager.download_model(alias)` (Python) / `model.download()` (JS/C#) |
-| **Hata yönetimi** | Çıkış kodları, stderr | İstisnalar, tipli hatalar |
-| **Otomasyon** | Kabuk scriptleri | Yerel dil entegrasyonu |
-| **Dağıtım** | Son kullanıcı makinasında CLI gerekli | C# SDK kendi içinde tamamlayıcı (CLI gerekmez) |
+Her iki araç da yerel modelleri yönetir ancak farklı ihtiyaçlara hizmet eder&#46; Etkileşimli kullanım için CLI&#39;ı, programınızın modelleri kendisinin yönetmesi gerektiğinde SDK&#39;yı kullanın&#46;
 
-> **Temel çıkarım:** SDK tüm yaşam döngüsünü birkaç satır kodla yönetir: servisi başlatma, önbelleği kontrol etme, eksik modelleri indirme, yükleme ve uç noktayı keşfetme. Uygulamanız CLI çıktısını ayrıştırmak veya alt süreçleri yönetmek zorunda kalmaz.
+| Görev | CLI | SDK |
+|------|-----|-----|
+| Modelleri keşfetme | `foundry model list` | Yöneticinin kataloğuna göz atma |
+| Model indirme | `foundry model download <alias>` | Model nesnesi aracılığıyla indirme |
+| Sunucuyu inceleme | `foundry server status` | İsteğe bağlı web hizmetini başlatma ve URL&#39;lerini okuma |
+| Çıkarım çalıştırma | CLI komutları | Yerel, süreç içi çıkarım veya OpenAI uyumlu yerel uç nokta |
+
+Denetim **düzlemi** modeli hazırlar&#58; modeli keşfeder, indirir, yükler ve kaldırır&#46; Veri **düzlemi** çıkarımı gerçekleştirir&#58; bir istem gönderir ve oluşturulan yanıtı alır&#46; Yerel çıkarım için HTTP sunucusu gerekmez; harici bir çıkarım SDK&#39;sı isteğe bağlı yerel web hizmetini kullanır&#46;
 
 ---
 
-## Laboratuvar Egzersizleri
+## Laboratuvar Alıştırmaları
 
-### Egzersiz 1: SDK'yı Kurun
+### Alıştırma 1&#58; SDK&#39;yı Yükleme
+
+Farklı SDK nesillerine ait kodları bir araya getirmek yerine atölye projesinin bağımlılık dosyasını kullanın&#46; Gerçekte yüklenen sürümleri öğrenmek için çalışma kopyanızdaki dosyaları kontrol edin&#46;
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+Depo kök dizininden bir sanal ortam oluşturup etkinleştirin&#58;
+
+```powershell
+cd python
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+macOS veya Linux&#39;ta şunu kullanın&#58;
+
 ```bash
-pip install foundry-local-sdk
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Kurulumu doğrulayın:
-
-```python
-from foundry_local import FoundryLocalManager
-print("SDK installed successfully")
-```
+Güncel paketin adı `foundry-local-sdk`ve içe aktarma adı `foundry_local_sdk`&#39;dir&#46; Eski `foundry_local` içe aktarma ve oluşturucuyla önyükleme, eski SDK&#39;ya aittir; bkz&#46; [geçiş kılavuzu](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -74,1153 +82,270 @@ print("SDK installed successfully")
 <summary><h3>📘 JavaScript</h3></summary>
 
 ```bash
-npm install foundry-local-sdk
+cd javascript
+npm install
 ```
 
-Kurulumu doğrulayın:
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-console.log("SDK installed successfully");
-```
+Atölyenin `package.json` sürümü `foundry-local-sdk` 2&#46;5&#46;0&#39;a sabitler&#46; v2 JavaScript kaynak kodu şu konumdadır&#58; [`sdk_v2/js`](https://github.com/microsoft/Foundry-Local/tree/v2.5.0/sdk_v2/js); eski `sdk/js` dizini eski uygulamayı açıklar&#46; Farklı ana paket sürümlerine ait örnekleri bir arada kullanmayın&#46;
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-İki NuGet paketi bulunmaktadır:
-
-| Paket | Platform | Açıklama |
-|---------|----------|-------------|
-| `Microsoft.AI.Foundry.Local` | Platformlar arası | Windows, Linux, macOS üzerinde çalışır |
-| `Microsoft.AI.Foundry.Local.WinML` | Sadece Windows | WinML donanım hızlandırması ekler; eklenti yürütme sağlayıcılarını indirir ve kurar (örnek: Qualcomm NPU için QNN) |
-
-**Windows kurulumu:**
-
 ```bash
-dotnet new console -n foundry-sdk-demo
-cd foundry-sdk-demo
-```
-
-`.csproj` dosyasını düzenleyin:
-
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <!-- Windows: windows-specific TFM so WinML (QNN EP plugin) can load -->
-    <TargetFramework Condition="$([MSBuild]::IsOSPlatform('Windows'))">net9.0-windows10.0.26100</TargetFramework>
-    <!-- Non-Windows: plain TFM (WinML is not available) -->
-    <TargetFramework Condition="!$([MSBuild]::IsOSPlatform('Windows'))">net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-  <!-- WinML requires these properties on Windows -->
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
-    <WindowsPackageType>None</WindowsPackageType>
-    <EnableCoreMrtTooling>false</EnableCoreMrtTooling>
-  </PropertyGroup>
-
-  <!-- Windows: WinML is a superset (base SDK + QNN EP plugin) -->
-  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local.WinML" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <!-- Non-Windows: base SDK only -->
-  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.10" />
-  </ItemGroup>
-</Project>
-```
-
-> **Not:** Windows'ta WinML paketi temel SDK'ya ek olarak QNN yürütme sağlayıcısını içerir. Linux/macOS'ta temel SDK kullanılır. Koşullu hedef framework ve paket referansları projeyi tamamen platformlar arası kılar.
-
-Proje kökünde `nuget.config` oluşturun:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<configuration>
-  <packageSources>
-    <clear />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-    <add key="ORT" value="https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/ORT/nuget/v3/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="nuget.org">
-      <package pattern="*" />
-    </packageSource>
-    <packageSource key="ORT">
-      <package pattern="*Foundry*" />
-    </packageSource>
-  </packageSourceMapping>
-</configuration>
-```
-
-Paketleri geri yükleyin:
-
-```bash
+cd csharp
 dotnet restore
+dotnet build
 ```
+
+Yeni bir proje için [güncel SDK başvurusu](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) şunu kullanır&#58; `Microsoft.AI.Foundry.Local`&#46; Platforma özel proje ayarları, çalışma zamanı tanımlayıcısı ve isteğe bağlı Linux GPU bağımlılıkları önemlidir&#58; bu başvuruyu ve [resmî web sunucusu projesini](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server)izleyin; eski bir WinML paket aralığını kopyalamayın&#46; [NuGet paket sayfası](https://www.nuget.org/packages/Microsoft.AI.Foundry.Local) yayımlanmış sürümleri listeler&#46;
+
+> **Not:** Resmî örneğin proje yapılandırması &#46;NET 9&#39;u hedefliyor olabilir&#46; Yeni bir proje için kullanmadan önce hedef sürümünü kontrol edin ve desteklenen bir çerçeveye uyarlayın; sonucu platformunuzda doğrulayın&#46;
 
 </details>
 
----
+### Alıştırma 2&#58; Kataloğu Keşfetme
 
-### Egzersiz 2: Servisi Başlatın ve Kataloğu Listeleyin
+Bir **katalog** SDK&#39;nın kullanabildiği modelleri listeler; bu, her modelin indirilmiş olduğu anlamına gelmez&#46; Dilinize uygun kısa hızlı başlangıç kılavuzuyla başlayın&#58; [güncel SDK başvurusu](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current#quickstart)&#46; Bu kılavuz bir yönetici oluşturur ve herhangi bir modeli yüklemeden modelleri listeler&#46;
 
-Her uygulamanın yaptığı ilk iş Foundry Local servisini başlatmak ve hangi modellerin mevcut olduğunu keşfetmektir.
+| Dil | Başlatma ve katalog |
+|----------|------------------------------|
+| Python | `FoundryLocalManager.initialize(Configuration(app_name="app-name"))`ardından `FoundryLocalManager.instance.catalog.list_models()` |
+| JavaScript | `const manager = FoundryLocalManager.create({ appName: "app-name" })`ardından `await manager.catalog.getModels()` |
+| C# | `CreateAsync(config, logger)`ardından `FoundryLocalManager.Instance.GetCatalogAsync()` ve `ListModelsAsync()` |
+
+Python&#39;daki tekil erişimi güncel Python API&#39;sinin bir parçasıdır&#46; JavaScript 2&#46;5&#46;0&#39;da döndürülen yöneticiyi kullanın&#58; `create()` ve işiniz bittiğinde kaynağı serbest bırakın&#46;
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+Bu örneği şu adla kaydedin&#58; `inspect_catalog.py` dizinine `python`ardından o dizinden çalıştırın&#58; `python inspect_catalog.py` şu dizinden&#58;
+
 ```python
-from foundry_local import FoundryLocalManager
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
-# Bir yönetici oluşturun ve servisi başlatın
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Katalogda mevcut tüm modelleri listeleyin
-catalog = manager.list_catalog_models()
-print(f"Models available in catalog: {len(catalog)}")
-
-for model in catalog:
-    print(f"  - {model.alias} ({model.id})")
-    print(f"    Task: {model.task}, Size: {model.file_size_mb} MB")
-    print(f"    Device: {model.device_type}, Provider: {model.publisher}")
+FoundryLocalManager.initialize(Configuration(app_name="CatalogExercise"))
+manager = FoundryLocalManager.instance
+try:
+    models = manager.catalog.list_models()
+    print(f"Available aliases: {len(models)}")
+    for model in models[:10]:
+        print(model.alias)
+finally:
+    manager.close()
 ```
 
-#### Python SDK - Servis Yönetimi Metodları
-
-| Metod | İmza | Açıklama |
-|--------|-----------|-------------|
-| `is_service_running()` | `() -> bool` | Servisin çalışıp çalışmadığını kontrol et |
-| `start_service()` | `() -> None` | Foundry Local servisini başlat |
-| `service_uri` | `@property -> str` | Temel servis URI'si |
-| `endpoint` | `@property -> str` | API uç noktası (servis URI + `/v1`) |
-| `api_key` | `@property -> str` | API anahtarı (env veya varsayılan yer tutucu) |
-
-#### Python SDK - Katalog Yönetimi Metodları
-
-| Metod | İmza | Açıklama |
-|--------|-----------|-------------|
-| `list_catalog_models()` | `() -> list[FoundryModelInfo]` | Kataloğundaki tüm modelleri listele |
-| `refresh_catalog()` | `() -> None` | Kataloğu servisten yenile |
-| `get_model_info()` | `(alias_or_model_id: str, raise_on_not_found=False) -> FoundryModelInfo \| None` | Belirli bir modelin bilgilerini al |
+**Beklenen sonuç:** Sayı ve en fazla on takma ad görüntülenir&#46; Bu listeleme sırasında hiçbir model indirilmez&#46; Listeleme başarısız olsa bile yönetici kapatılır&#46;
 
 </details>
 
 <details>
 <summary><h3>📘 JavaScript</h3></summary>
 
+Atölye bağımlılıklarını yükledikten sonra bu eksiksiz JavaScript 2&#46;5&#46;0 örneğini deneyin&#46; Şu adla kaydedin&#58; `inspect-catalog.mjs` dizinine `javascript`ardından çalıştırın&#58; `node inspect-catalog.mjs`:
+
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 
-// Bir yönetici oluşturun ve servisi başlatın
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const manager = FoundryLocalManager.create({ appName: "CatalogExercise" });
+try {
+  const catalog = manager.catalog;
+  const models = await catalog.getModels();
+  console.log(`Available aliases: ${models.length}`);
 
-// Kataloğu gözden geçirin
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Model alias: ${model.alias}`);
-console.log(`Model ID:    ${model.id}`);
-console.log(`Cached:      ${model.isCached}`);
+  const model = await catalog.getModel("phi-3.5-mini");
+  console.log(`Alias: ${model.alias}; selected ID: ${model.id}`);
+  for (const variant of model.variants) {
+    const info = variant.info;
+    console.log(`${variant.id}: ${info.runtime?.deviceType ?? "unknown device"}`);
+    console.log(`  Provider: ${info.runtime?.executionProvider ?? "unknown"}`);
+    console.log(`  Size (MB): ${info.fileSizeMb ?? "unknown"}; licence: ${info.license ?? "unknown"}`);
+  }
+} finally {
+  manager.dispose();
+}
 ```
 
-#### JavaScript SDK - Yönetici Metodları
-
-| Metod | İmza | Açıklama |
-|--------|-----------|-------------|
-| `FoundryLocalManager.create()` | `(options: { appName: string }) => void` | SDK tekil örneğini başlat |
-| `FoundryLocalManager.instance` | `FoundryLocalManager` | Tekil yöneticiye erişim |
-| `manager.startWebService()` | `() => Promise<void>` | Foundry Local web servisini başlat |
-| `manager.urls` | `string[]` | Servisin temel URL dizisi |
-
-#### JavaScript SDK - Katalog ve Model Metodları
-
-| Metod | İmza | Açıklama |
-|--------|-----------|-------------|
-| `manager.catalog` | `Catalog` | Model kataloğuna erişim |
-| `catalog.getModel()` | `(alias: string) => Promise<Model>` | Bir takma ada göre model nesnesi al |
+**Beklenen sonuç:** Takma adların sayısını, seçilen kimliği ve bu takma adın varyantlarına ait kimlikleri ve kullanılabilir meta verileri görürsünüz&#46; Sayı ve alanlar cihaza ve kataloğa göre değişir&#46; Bu takma ad yoksa şu listeden birini seçin&#58; `foundry model list`&#46; Kataloğu incelemek modeli indirmez&#46; Bu örnek, [sürümlenmiş JavaScript model API&#39;sini](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/imodel.ts) ve [meta veri türlerini](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/types.ts).
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-C# SDK v0.8.0+ nesne yönelimli mimari kullanır: `Configuration`, `Catalog` ve `Model` nesneleri:
+dosyasında, [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs)hemen ardından aşağıdakini ekleyin&#58; `var catalog = await manager.GetCatalogAsync(default);`:
 
 ```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// Step 1: Configure
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-// Step 2: Create the manager
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 3: Browse the catalog
-var catalog = await manager.GetCatalogAsync(default);
 var models = await catalog.ListModelsAsync(default);
-
-Console.WriteLine($"Models available in catalog: {models.Count()}");
-
-foreach (var model in models)
-{
-    Console.WriteLine($"  - {model.Alias} ({model.ModelId})");
-}
+Console.WriteLine($"Available aliases: {models.Count}");
+foreach (var entry in models.Take(10))
+    Console.WriteLine(entry.Alias);
 ```
 
-#### C# SDK - Temel Sınıflar
-
-| Sınıf | Amaç |
-|-------|---------|
-| `Configuration` | Uygulama adı, günlük seviyesi, önbellek dizini, web sunucu URL'leri ayarı |
-| `FoundryLocalManager` | Ana giriş noktası - `CreateAsync()` ile oluşturulur, `.Instance` ile erişilir |
-| `Catalog` | Katalogda gezinme, arama ve modelleri alma |
-| `Model` | Belirli bir modeli temsil eder - indir, yükle, istemcileri al |
-
-#### C# SDK - Yönetici ve Katalog Metodları
-
-| Metod | Açıklama |
-|--------|-------------|
-| `FoundryLocalManager.CreateAsync(config, logger)` | Yöneticiyi başlatır |
-| `FoundryLocalManager.Instance` | Tekil yöneticiye erişim |
-| `manager.GetCatalogAsync()` | Model kataloğunu al |
-| `catalog.ListModelsAsync()` | Kullanılabilir tüm modelleri listele |
-| `catalog.GetModelAsync(alias: "alias")` | Belirli bir modeli takma ada göre al |
-| `catalog.GetCachedModelsAsync()` | İndirilen modelleri listele |
-| `catalog.GetLoadedModelsAsync()` | Şu anda yüklü modelleri listele |
-
-> **C# Mimari Notu:** C# SDK v0.8.0+ yeniden tasarımı uygulamayı **kendi kendine yeten** hale getirir; son kullanıcı makinesinde Foundry Local CLI gerekmez. SDK model yönetimini ve çıkarımı yerel olarak yapar.
+Şunu çalıştırın&#58; `dotnet run chat` konumundan `csharp`. **Beklenen sonuç:** Örnek seçtiği modeli indirmeye ve yüklemeye devam etmeden önce sayı ve en fazla on takma ad görüntülenir&#46; Bu kod parçacığı bağımsız bir program değil, mevcut yönteme eklenen bir bölümdür&#46;
 
 </details>
 
----
+Farklı izlerdeki meta verileri incelemek için şunları kullanın&#58; `foundry model info phi-3.5-mini` ve `foundry model list --variants` eski `FoundryModelInfo` API&#39;sindeki alanlara güvenmeden&#46;
 
-### Egzersiz 3: Bir Model İndirin ve Yükleyin
+### Alıştırma 3&#58; İndirme, Yükleme ve Kaldırma
 
-SDK indirmeyi (diske) ve yüklemeyi (belleğe) ayırır. Böylece modelleri kurulum sırasında önceden indirip, isteğe bağlı yükleyebilirsiniz.
+Şimdi modelin izlediği süreci takip edin&#46; Bir **önbellek** diskteki depolama alanıdır; yükleme, seçilen modeli çıkarım için çalışma zamanına taşır&#46; Modeli kaldırmak belleği boşaltır ancak önbelleğe alınmış indirmeyi silmez&#46;
 
-<details>
-<summary><h3>🐍 Python</h3></summary>
+1. Şuradan bir takma ad seçin&#58; `foundry model list` veya SDK kataloğundan&#46; Bir **takma ad** şunun gibi kısa bir addır&#58; `phi-4-mini`, `phi-3.5-mini`ya da `qwen2.5-0.5b`.
+2. Şunu kullanarak model nesnesini alın&#58; `manager.catalog.get_model(alias)` Python&#39;da, `await manager.catalog.getModel(alias)` JavaScript&#39;te veya `await catalog.GetModelAsync(alias)` C#.
+3. Aramanın başarılı olduğunu kontrol edin&#46; Gerekirse indirin, ardından yükleyin&#46; Kullandıktan sonra modeli kaldırın ve kaynakları temizleyin&#46;
 
-```python
-from foundry_local import FoundryLocalManager
+Eksiksiz bir sohbet örneği için eşleşen atölye örneğini okuyun&#58; [`python/foundry-local.py`](../../../python/foundry-local.py), [`javascript/foundry-local.mjs`](../../../javascript/foundry-local.mjs)ya da [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs)&#46; Bölüm 3, örneği çalıştırma konusunda size rehberlik eder&#46; Python ve JavaScript örnekleri temizleme için `finally` kullanır; C# örneği normal akışta modeli kaldırır, bu yüzden uyarlarken hatalara karşı güvenli temizleme ekleyin&#46;
 
-alias = "phi-3.5-mini"
+| Adım | Python | JavaScript | C# |
+|------|--------|------------|----|
+| İndir | `model.download()` | `await model.download()` | `await model.DownloadAsync()` |
+| Yükle | `model.load()` | `await model.load()` | `await model.LoadAsync()` |
+| Kaldır | `model.unload()` | `await model.unload()` | `await model.UnloadAsync()` |
 
-# Seçenek A: El ile adım adım
-manager = FoundryLocalManager()
-manager.start_service()
+Bunlar, 2&#46; adımda edindiğiniz model üzerinde yapılan tekil işlemlerdir; bağımsız programlar değildir&#46; İndirilen kopya, model kaldırıldıktan sonra da önbellekte kalır ve sonraki çalıştırmalarda yeniden kullanılabilir&#46;
 
-# Önce önbelleği kontrol et
-cached = manager.list_cached_models()
-model_info = manager.get_model_info(alias)
-is_cached = any(m.id == model_info.id for m in cached) if model_info else False
+Önce CLI ile tüm yaşam döngüsünü deneyin; kullanılabilir değilse takma adı değiştirin&#58;
 
-if not is_cached:
-    print(f"Downloading {alias}...")
-    manager.download_model(alias)
-
-print(f"Loading {alias}...")
-loaded = manager.load_model(alias)
-print(f"Loaded: {loaded.id}")
-print(f"Endpoint: {manager.endpoint}")
-
-# Seçenek B: Tek satırlık bootstrap (önerilir)
-# Yapıcıya alias geçir - servis başlar, indirir ve otomatik olarak yükler
-manager = FoundryLocalManager(alias)
-print(f"Ready! Endpoint: {manager.endpoint}")
+```bash
+foundry model download phi-3.5-mini
+foundry cache list
+foundry model load phi-3.5-mini
+foundry model list --loaded
+foundry model unload phi-3.5-mini
+foundry cache list
 ```
 
-#### Python - Model Yönetimi Metodları
+**Beklenen sonuç:** Model kaldırıldıktan sonra da önbelleğe alınmış olarak listelenir&#46; İlk indirme zaman alabilir&#46; Bu komutlar CLI arka plan hizmetini yönetir; SDK uygulamaları kendi süreç içi çalışma zamanlarını yönetir ve farklı yapılandırma veya önbellek konumlarına sahip olabilir&#46; Arka plan hizmetinin yüklenmiş model listesinin SDK uygulamasının yüklenmiş modelleriyle aynı olduğunu varsaymayın&#46; Bkz&#46; [CLI başvurusu](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli).
 
-| Metod | İmza | Açıklama |
-|--------|-----------|-------------|
-| `download_model()` | `(alias_or_model_id, token=None, force=False) -> FoundryModelInfo` | Yerel önbelleğe model indir |
-| `load_model()` | `(alias_or_model_id, ttl=600) -> FoundryModelInfo` | İstemd dışı sunucuya modeli yükle |
-| `unload_model()` | `(alias_or_model_id, force=False) -> None` | Modeli sunucudan boşalt |
-| `list_loaded_models()` | `() -> list[FoundryModelInfo]` | Halihazırda yüklü modelleri listele |
+Aynı yaşam döngüsünü SDK üzerinden görmek için aşağıdaki 5&#46; Alıştırma&#39;daki eksiksiz JavaScript örneğini kullanın&#46; İşlemden önce ve sonra kendi yöneticisi aracılığıyla önbelleğe alınmış ve yüklenmiş modelleri kontrol eder&#46;
 
-#### Python - Önbellek Yönetimi Metodları
+> **İpucu:** İlk indirme birkaç dakika sürebilir ve önemli miktarda disk alanı kullanabilir&#46; Kullanılabilirlik, model boyutu ve uyumlu donanım değişebilir; bu nedenle sabit bir listeye güvenmek yerine güncel kataloğu kontrol edin&#46; [Yukarı akış projesi](https://github.com/microsoft/Foundry-Local) GPT&#45;OSS, Qwen, DeepSeek, Mistral ve Phi gibi model ailelerini açıklar; her model veya varyant her cihazda kullanılamaz&#46;
 
-| Metod | İmza | Açıklama |
-|--------|-----------|-------------|
-| `get_cache_location()` | `() -> str` | Önbellek dizini yolunu al |
-| `list_cached_models()` | `() -> list[FoundryModelInfo]` | İndirilen tüm modelleri listele |
+### Alıştırma 4&#58; Varyantları ve Donanımı Anlama
 
-</details>
+Bir **varyant** belirli bir çalışma zamanı veya cihaz için hazırlanmış modeldir&#46; Bir **yürütme sağlayıcısı** (&#40;EP&#41;) çıkarımı CPU, GPU veya NPU gibi donanımlara bağlar&#46; Takma ad, SDK&#39;nın uygun ve kullanılabilir bir varyant seçmesini sağlar; her yapılandırmada belirli bir cihazı veya en iyi performansı garanti etmez&#46;
 
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
+Çalıştırın&#58; `foundry model list --variants` ve `foundry model info <alias>` kullanılabilir seçenekleri incelemek için&#46; SDK&#39;ya özgü meta veriler ve seçim yöntemleri için yüklediğiniz sürüme ait başvuruya bakın&#46;
+
+Meta veriler, indirmeden önce modelin görevini, boyutunu, lisansını ve kullanılabilir varyantlarını karşılaştırmanıza yardımcı olabilir&#46; Bu ayrıntıları güncel katalogda kontrol edin; sohbete uygun bir model, konuşma dökümü veya araç çağırma için mutlaka uygun olmayabilir&#46;
+
+Güncel [çıkarım tümleştirme kılavuzu](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) örneklerinde yürütme sağlayıcısı kaydı da bulunur&#46; Donanım desteği ve kurulum, platforma ve paket sürümüne göre değişir&#46; Ayrı bir WinML paketi bulunduğunu veya belirli bir NPU sağlayıcısının mevcut olduğunu varsaymayın&#58; resmî proje yapılandırmasını ve cihazınızda kullanılabilen sağlayıcıları kontrol edin&#46;
+
+### Alıştırma 5&#58; Yerel Çıkarım mı, Yerel HTTP mi?
+
+Yerel çıkarım uygulama sürecinde çalışır&#46; Modeli yalnızca bu uygulamanın kullanması gerektiğinde iyi bir başlangıç noktasıdır&#46; [yerel sohbet kılavuzu](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) her dil için güncel ve eksiksiz örnekler sunar&#46;
+
+Yerel web hizmeti, OpenAI uyumlu bir REST uç noktası sunar&#46; Bir OpenAI SDK&#39;sı veya başka bir HTTP istemcisi modelle iletişim kuracaksa bunu kullanın&#46; Atanan URL&#39;yi okumadan önce hizmeti başlatın ve 3&#46; Bölüm&#39;de gösterildiği gibi OpenAI istemcisi için sonuna `/v1` ekleyin&#46; Dinamik olarak atanan bir bağlantı noktası, sabit bir bağlantı noktasının boş olduğunu varsayma ihtiyacını ortadan kaldırır&#46;
+
+> **Not:** JavaScript SDK 2&#46;5&#46;0, aşağıdaki yerel örnek için `ChatSession` kullanır&#46; Eski doğrudan `ChatClient` kullanımı kullanımdan kaldırılmıştır ve farklı bir yanıt biçimine sahiptir&#46; Bkz&#46; [yerel sohbet kılavuzu](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions).
+
+Yerel akış özelliğini ve SDK yaşam döngüsü denetimini birlikte deneyin&#46; Bu eksiksiz JavaScript 2&#46;5&#46;0 örneğini şu adla kaydedin&#58; `native-lifecycle.mjs` dizinine `javascript` ve çalıştırın&#58; `node native-lifecycle.mjs`:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-// Adım adım yaklaşım
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (!model.isCached) {
-  console.log(`Downloading ${alias}...`);
-  await model.download();
-}
-
-console.log(`Loading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-```
-
-#### JavaScript - Model Metodları
-
-| Metod | İmza | Açıklama |
-|--------|-----------|-------------|
-| `model.isCached` | `boolean` | Modelin önceden indirilip indirilmediği |
-| `model.download()` | `() => Promise<void>` | Modeli yerel önbelleğe indir |
-| `model.load()` | `() => Promise<void>` | İstemd dışı sunucuya yükle |
-| `model.unload()` | `() => Promise<void>` | İstemd dışı sunucudan boşalt |
-| `model.id` | `string` | Modelin benzersiz tanımlayıcısı |
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "phi-3.5-mini";
-
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// View available variants
-Console.WriteLine($"Model: {model.Alias}");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  Variant: {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load into memory
-Console.WriteLine("Loading...");
-await model.LoadAsync(default);
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-#### C# - Model Metodları
-
-| Metod | Açıklama |
-|--------|-------------|
-| `model.DownloadAsync(progress?)` | Seçilen varyantı indir |
-| `model.LoadAsync()` | Modeli belleğe yükle |
-| `model.UnloadAsync()` | Modeli boşalt |
-| `model.SelectVariant(variant)` | Belirli bir varyantı seç (CPU/GPU/NPU) |
-| `model.SelectedVariant` | Şu anda seçili varyant |
-| `model.Variants` | Bu model için mevcut tüm varyantlar |
-| `model.GetPathAsync()` | Yerel dosya yolunu al |
-| `model.GetChatClientAsync()` | Yerel sohbet istemcisi al (OpenAI SDK gerekmez) |
-| `model.GetAudioClientAsync()` | Transkripsiyon için ses istemcisi al |
-
-</details>
-
----
-
-### Egzersiz 4: Model Meta Verilerini İnceleyin
-
-`FoundryModelInfo` nesnesi her model hakkında zengin meta veri içerir. Bu alanları anlamak uygulamanız için doğru modeli seçmenize yardımcı olur.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Belirli bir model hakkında detaylı bilgi alın
-info = manager.get_model_info("phi-3.5-mini")
-if info:
-    print(f"Alias:              {info.alias}")
-    print(f"Model ID:           {info.id}")
-    print(f"Version:            {info.version}")
-    print(f"Task:               {info.task}")
-    print(f"Device Type:        {info.device_type}")
-    print(f"Execution Provider: {info.execution_provider}")
-    print(f"File Size (MB):     {info.file_size_mb}")
-    print(f"Publisher:          {info.publisher}")
-    print(f"License:            {info.license}")
-    print(f"Tool Calling:       {info.supports_tool_calling}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Alias:              ${model.alias}`);
-console.log(`Model ID:           ${model.id}`);
-console.log(`Cached:             ${model.isCached}`);
-```
-
-</details>
-
-#### FoundryModelInfo Alanları
-
-| Alan | Tür | Açıklama |
-|-------|------|-------------|
-| `alias` | string | Kısa isim (ör. `phi-3.5-mini`) |
-| `id` | string | Benzersiz model kimliği |
-| `version` | string | Model versiyonu |
-| `task` | string | `chat-completions` veya `automatic-speech-recognition` |
-| `device_type` | DeviceType | CPU, GPU, veya NPU |
-| `execution_provider` | string | Çalışma zamanı altyapısı (CUDA, CPU, QNN, WebGPU, vb.) |
-| `file_size_mb` | int | Diskte MB cinsinden boyut |
-| `supports_tool_calling` | bool | Modelin fonksiyon/araç çağırmayı destekleyip desteklemediği |
-| `publisher` | string | Modeli yayınlayan |
-| `license` | string | Lisans adı |
-| `uri` | string | Model URI'si |
-| `prompt_template` | dict/null | Prompt şablonu, varsa |
-
----
-
-### Egzersiz 5: Model Yaşam Döngüsünü Yönetin
-
-Tam yaşam döngüsünü uygulayın: listele → indir → yükle → kullan → boşalt.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-alias = "qwen2.5-0.5b"  # Hızlı test için küçük model
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 1. Kataloğda ne olduğunu kontrol et
-catalog = manager.list_catalog_models()
-print(f"Catalog: {len(catalog)} models")
-
-# 2. Zaten indirilenleri kontrol et
-cached = manager.list_cached_models()
-print(f"Cached: {len(cached)} models")
-for m in cached:
-    print(f"  - {m.alias} ({m.file_size_mb} MB)")
-
-# 3. Bir modeli indir
-print(f"\nDownloading {alias}...")
-manager.download_model(alias)
-print("Download complete")
-
-# 4. Şimdi önbellekte olduğunu doğrula
-cached = manager.list_cached_models()
-print(f"Cached after download: {len(cached)} models")
-
-# 5. Onu yükle
-print(f"\nLoading {alias}...")
-loaded_info = manager.load_model(alias)
-print(f"Loaded: {loaded_info.id}")
-
-# 6. Nelerin yüklendiğini kontrol et
-loaded = manager.list_loaded_models()
-print(f"\nLoaded models: {len(loaded)}")
-for m in loaded:
-    print(f"  - {m.alias} ({m.id})")
-
-# 7. Onu boşalt
-print(f"\nUnloading {alias}...")
-manager.unload_model(alias)
-loaded = manager.list_loaded_models()
-print(f"Loaded models after unload: {len(loaded)}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "qwen2.5-0.5b"; // Hızlı test için küçük model
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// 1. Modeli katalogdan al
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.alias} (${model.id})`);
-console.log(`Cached: ${model.isCached}`);
-
-// 2. Gerekirse indir
-if (!model.isCached) {
-  console.log(`\nDownloading ${alias}...`);
-  await model.download();
-  console.log("Download complete");
-}
-
-// 3. Yükle
-console.log(`\nLoading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-
-// 4. Yüklemeyi kaldır
-console.log(`\nUnloading ${alias}...`);
-await model.unload();
-console.log("Unloaded");
-```
-
-</details>
-
----
-
-### Egzersiz 6: Hızlı Başlangıç Desenleri
-
-Her dil, hizmeti başlatmak ve bir modeli tek bir çağrıda yüklemek için bir kısayol sağlar. Bunlar çoğu uygulama için **önerilen desenlerdir**.
-
-<details>
-<summary><h3>🐍 Python - Kurucu Başlatıcı</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-# Yapıcıya bir takma ad verin - her şeyi halleder:
-# 1. Hizmet çalışmıyorsa başlatır
-# 2. Model önbelleğe alınmamışsa indirir
-# 3. Modeli çıkarım sunucusuna yükler
-manager = FoundryLocalManager("phi-3.5-mini")
-
-# Hemen kullanıma hazır
-print(f"Endpoint: {manager.endpoint}")
-print(f"Model ID: {manager.get_model_info('phi-3.5-mini').id}")
-```
-
-`bootstrap` parametresi (varsayılan `True`), bu davranışı kontrol eder. Manuel kontrol istiyorsanız `bootstrap=False` olarak ayarlayın:
-
-```python
-# Manuel mod - hiçbir şey otomatik olarak gerçekleşmez
-manager = FoundryLocalManager(bootstrap=False)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript - `create()` + Katalog</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// create() + startWebService() + catalog.getModel() her şeyi halleder:
-// 1. Servisi başlatır
-// 2. Katalogdan modeli alır
-// 3. Gerekirse indirir ve modeli yükler
-FoundryLocalManager.create({ appName: "QuickStart" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// Hemen kullanıma hazır
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-console.log(`Model ID: ${model.id}`);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - `CreateAsync()` + Katalog</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var config = new Configuration
-{
-    AppName = "QuickStart",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-> **C# Notu:** C# SDK, uygulama adı, günlükleme, önbellek dizinleri ve hatta belirli bir web sunucu portunu sabitlemeyi kontrol etmek için `Configuration` kullanır. Bu, üç SDK arasında en yapılandırılabilir olanıdır.
-
-</details>
-
----
-
-### Egzersiz 7: Yerel ChatClient (Ayrı OpenAI SDK'sı Gerekmez)
-
-JavaScript ve C# SDK'ları, OpenAI SDK'sını ayrı kurmaya veya yapılandırmaya gerek kalmadan yerel bir sohbet istemcisi döndüren `createChatClient()` kolaylık metodunu sağlar.
-
-<details>
-<summary><h3>📘 JavaScript - <code>model.createChatClient()</code></h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// Modelden doğrudan bir ChatClient oluşturun — OpenAI içe aktarımına gerek yok
-const chatClient = model.createChatClient();
-
-// completeChat, OpenAI ile uyumlu bir yanıt nesnesi döner
-const response = await chatClient.completeChat([
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// Akış, bir geri arama deseni kullanır
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "Explain quantum computing briefly." }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
+import { ChatSession, FoundryLocalManager, Item, Request } from "foundry-local-sdk";
+
+const manager = FoundryLocalManager.create({ appName: "NativeLifecycle" });
+let model;
+let session;
+let loaded = false;
+try {
+  const catalog = manager.catalog;
+  model = await catalog.getModel("phi-3.5-mini");
+  console.log("Cached before:", (await catalog.getCachedModels()).map(m => m.id));
+  if (!model.isCached) await model.download();
+  await model.load();
+  loaded = true;
+  console.log("Loaded:", (await catalog.getLoadedModels()).map(m => m.id));
+  session = new ChatSession(model);
+  const request = new Request().addItem(Item.userMessage("What is the golden ratio?"));
+  const stream = session.processStreamingRequest(request);
+  for await (const item of stream) {
+    if (item.type === "text" && item.textType === "default") process.stdout.write(item.text);
+  }
+  await stream.response;
+  console.log();
+  session.dispose();
+  session = undefined;
+  await model.unload();
+  loaded = false;
+  console.log("Loaded after unload:", (await catalog.getLoadedModels()).map(m => m.id));
+  console.log("Cached after unload:", (await catalog.getCachedModels()).map(m => m.id));
+} finally {
+  try {
+    session?.dispose();
+  } finally {
+    try {
+      if (loaded) await model.unload();
+    } finally {
+      manager.dispose();
     }
   }
-);
-```
-
-`ChatClient` ayrıca araç çağrısını da destekler — araçları ikinci argüman olarak iletin:
-
-```javascript
-const response = await chatClient.completeChat(messages, tools);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - <code>model.GetChatClientAsync()</code></h3></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// Get a native chat client — no OpenAI NuGet package needed
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it exactly like the OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **Hangi deseni ne zaman kullanmalı:**
-> - **`createChatClient()`** — Hızlı prototipleme, daha az bağımlılık, daha basit kod
-> - **OpenAI SDK** — Tam parametre kontrolü (sıcaklık, top_p, durdurma tokenları vb.), üretim uygulamaları için daha iyi
-
----
-
-### Egzersiz 8: Model Varyantları ve Donanım Seçimi
-
-Modeller farklı donanımlar için optimize edilmiş birden fazla **varyant** içerebilir. SDK en iyi varyantı otomatik olarak seçer, ancak siz elle inceleyip seçebilirsiniz.
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "VariantDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-
-// Tüm mevcut varyantları listele
-console.log(`Model: ${model.alias}`);
-console.log(`Variants: ${model.variants.length}`);
-for (const variant of model.variants) {
-  console.log(`  - ${variant.modelId}`);
-  console.log(`    Device: ${variant.deviceType}, Provider: ${variant.executionProvider}`);
-}
-
-// SDK, donanımınız için en iyi varyantı otomatik olarak seçer
-// Geçersiz kılmak için selectVariant() kullanın:
-// model.selectVariant(model.variants[0]);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-Console.WriteLine($"Model: {model.Alias}");
-Console.WriteLine($"Selected variant: {model.SelectedVariant?.Info.ModelId}");
-Console.WriteLine($"All variants:");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  - {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// To select a specific variant:
-// model.SelectVariant(model.Variants.First());
-```
-
-</details>
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-Python'da SDK donanıma göre en iyi varyantı otomatik seçer. Seçilen varyantı görmek için `get_model_info()` kullanın:
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected model: {info.id}")
-print(f"Device: {info.device_type}")
-print(f"Provider: {info.execution_provider}")
-```
-
-</details>
-
-#### NPU Varyantlarına Sahip Modeller
-
-Bazı modeller, Sinir İşleme Birimleri (Qualcomm Snapdragon, Intel Core Ultra) içeren cihazlar için NPU-optimise varyantlara sahiptir:
-
-| Model | NPU Varyantı Mevcut |
-|-------|:---:|
-| phi-3.5-mini | ✅ |
-| phi-3-mini-128k | ✅ |
-| phi-3-mini-4k | ✅ |
-| deepseek-r1-14b | ✅ |
-| deepseek-r1-7b | ✅ |
-| qwen2.5-1.5b | ✅ |
-| qwen2.5-7b | ✅ |
-
-> **İpucu:** NPU destekli donanımlarda, SDK mevcutsa otomatik olarak NPU varyantını seçer. Kodunuzu değiştirmenize gerek yoktur. Windows için C# projelerinde, QNN yürütme sağlayıcısını etkinleştirmek için `Microsoft.AI.Foundry.Local.WinML` NuGet paketini ekleyin — QNN, WinML üzerinden eklenti EP olarak sunulur.
-
----
-
-### Egzersiz 9: Model Yükseltmeleri ve Katalog Yenileme
-
-Model kataloğu periyodik olarak güncellenir. Güncellemeleri kontrol etmek ve uygulamak için bu yöntemleri kullanın.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-alias = "phi-3.5-mini"
-
-# En son model listesi için kataloğu yenileyin
-manager.refresh_catalog()
-
-# Önbelleğe alınmış bir modelin daha yeni bir sürümü olup olmadığını kontrol edin
-if manager.is_model_upgradeable(alias):
-    print(f"{alias} has a newer version available!")
-    manager.upgrade_model(alias)
-    print("Upgrade complete")
-else:
-    print(f"{alias} is up to date")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "UpgradeDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// En son model listesini almak için kataloğu yenile
-await manager.catalog.updateModels();
-console.log("Catalog refreshed");
-
-// Yenileme sonrası tüm mevcut modelleri listele
-const models = await manager.catalog.getModels();
-console.log(`${models.length} models available`);
-```
-
-</details>
-
----
-
-### Egzersiz 10: Akıl Yürütme Modelleriyle Çalışmak
-
-**phi-4-mini-reasoning** modeli, düşünce zinciri akıl yürütmesini içerir. Son cevabını üretmeden önce iç düşüncesini `<think>...</think>` etiketleri içinde sarar. Bu, çok adımlı mantık, matematik veya problem çözme gerektiren görevler için faydalıdır.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-import openai
-from foundry_local import FoundryLocalManager
-
-# phi-4-mini-reasoning yaklaşık 4,6 GB'dir
-manager = FoundryLocalManager("phi-4-mini-reasoning")
-
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-model_id = manager.get_model_info("phi-4-mini-reasoning").id
-
-response = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "What is 17 × 23?"}],
-)
-
-content = response.choices[0].message.content
-
-# Model düşüncelerini <think>...</think> etiketleri içinde sarar
-if "<think>" in content and "</think>" in content:
-    think_start = content.index("<think>") + len("<think>")
-    think_end = content.index("</think>")
-    thinking = content[think_start:think_end].strip()
-    answer = content[think_end + len("</think>"):].strip()
-    print(f"Thinking: {thinking}")
-    print(f"Answer: {answer}")
-else:
-    print(content)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ReasoningDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-4-mini-reasoning");
-if (!model.isCached) await model.download();
-await model.load();
-
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-const response = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is 17 × 23?" }],
-});
-
-const content = response.choices[0].message.content;
-
-// Düşünce zinciri mantığını çözümle
-const thinkMatch = content.match(/<think>([\s\S]*?)<\/think>/);
-if (thinkMatch) {
-  console.log(`Thinking: ${thinkMatch[1].trim()}`);
-  console.log(`Answer: ${content.replace(/<think>[\s\S]*?<\/think>/, "").trim()}`);
-} else {
-  console.log(content);
 }
 ```
 
-</details>
+**Beklenen sonuç:** Metin parçalar hâlinde gelir&#46; Model kaldırıldıktan sonra bu yönetici tarafından yüklenmiş olarak görünmez ancak önbellekte kalır&#46; Listelerde başka modeller de görünebilir&#46; Bu örnek web hizmetini başlatmaz&#46; Cihazınız ek yürütme sağlayıcısı kurulumu gerektiriyorsa şu kaynağa bakın&#58; [resmî tümleştirme kılavuzu](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
 
-> **Akıl yürütme modelleri ne zaman kullanılmalı:**
-> - Matematik ve mantık problemleri
-> - Çok adımlı planlama görevleri
-> - Karmaşık kod oluşturma
-> - Çalışmayı göstermek doğruluğu artıran görevler
->
-> **Takas:** Akıl yürütme modelleri daha fazla token üretir (`<think>` bölümü) ve daha yavaştır. Basit soru-cevap için phi-3.5-mini gibi standart modeller daha hızlıdır.
+> **Sorun Giderme:** Modelin bağlam önbelleği için yerel oluşturma işlemi önemli miktarda bellek gerektirebilir. Bellek ayrılamazsa bellek yoğun kullanan diğer uygulamaları kapatın veya daha küçük bir model deneyin; örneğin `qwen2.5-0.5b`, takma adı değiştirerek. Sonuçlar ve bellek gereksinimleri modele ve cihaza göre değişir.
 
----
+Python ve C# öğrencileri, [yerel sohbet kılavuzundaki](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)tam örnekleri izleyebilir, ardından sonuçları 3. Bölüm HTTP örnekleriyle karşılaştırabilir.
 
-### Egzersiz 11: Takma Adları ve Donanım Seçimini Anlamak
+### Alıştırma 6: Model Sürümlerini ve Katalog Güncellemelerini Kontrol Etme
 
-Bir tam model kimliği yerine bir **takma ad** (örneğin `phi-3.5-mini`) ilettiğinizde, SDK donanımınız için en iyi varyantı otomatik olarak seçer:
-
-| Donanım | Seçilen Yürütme Sağlayıcısı |
-|----------|---------------------------|
-| NVIDIA GPU (CUDA) | `CUDAExecutionProvider` |
-| Qualcomm NPU | `QNNExecutionProvider` (WinML eklentisiyle) |
-| Intel NPU | `OpenVINOExecutionProvider` |
-| AMD GPU | `VitisAIExecutionProvider` |
-| NVIDIA RTX | `NvTensorRTRTXExecutionProvider` |
-| Herhangi bir cihaz (yedek) | `CPUExecutionProvider` veya `WebGpuExecutionProvider` |
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Takma ad DONANIMINIZ için en iyi varyanta çözülür
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected variant: {info.id}")
-print(f"Execution provider: {info.execution_provider}")
-print(f"Device type: {info.device_type}")
-```
-
-> **İpucu:** Uygulama kodunuzda her zaman takma adları kullanın. Bir kullanıcının makinesine dağıttığınızda, SDK çalışma zamanında en uygun varyantı seçer — NVIDIA için CUDA, Qualcomm için QNN, diğerleri için CPU.
-
----
-
-### Egzersiz 12: C# Konfigürasyon Seçenekleri
-
-C# SDK'nın `Configuration` sınıfı çalışma zamanını ince ayar kontrolü sağlar:
-
-```csharp
-var config = new Configuration
-{
-    AppName = "MyApp",
-    LogLevel = Microsoft.AI.Foundry.Local.LogLevel.Information,
-
-    // Pin a specific port (useful for debugging)
-    Web = new Configuration.WebService
-    {
-        Urls = "http://127.0.0.1:55588"
-    },
-
-    // Custom directories
-    AppDataDir = "./foundry_local_data",
-    ModelCacheDir = "{AppDataDir}/model_cache",
-    LogsDir = "{AppDataDir}/logs"
-};
-```
-
-| Özellik | Varsayılan | Açıklama |
-|----------|---------|-------------|
-| `AppName` | (gerekli) | Uygulamanızın adı |
-| `LogLevel` | `Information` | Günlükleme ayrıntı seviyesi |
-| `Web.Urls` | (dinamik) | Web sunucusu için belirli bir port sabitleme |
-| `AppDataDir` | OS varsayılanı | Uygulama verileri için temel dizin |
-| `ModelCacheDir` | `{AppDataDir}/model_cache` | Modellerin depolandığı yer |
-| `LogsDir` | `{AppDataDir}/logs` | Günlüklerin yazıldığı yer |
-
----
-
-### Egzersiz 13: Tarayıcı Kullanımı (Sadece JavaScript)
-
-JavaScript SDK'sı tarayıcı uyumlu bir sürüm içerir. Tarayıcıda, hizmeti CLI ile manuel başlatmalı ve ana bilgisayar URL'sini belirtmelisiniz:
+Kullanılabilir model kataloğu zaman içinde değişir. JavaScript 2.5.0 katalog alıştırmasında, `model` seçilen varyantı katalogdaki en güncel eşleşen sürümle karşılaştırmak için aşağıdakini ekleyin:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk/browser";
-
-// Servisi önce manuel olarak başlatın:
-//   foundry service start
-// Daha sonra CLI çıktısındaki URL'yi kullanın
-FoundryLocalManager.create({ appName: "BrowserDemo" });
-const manager = FoundryLocalManager.instance;
-
-// Kataloğa göz atın
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-
-if (!model.isCached) {
-  await model.download();
-}
-await model.load();
+const latest = await catalog.getLatestVersion(model);
+console.log(`Selected: ${model.id}; latest matching version: ${latest.id}`);
 ```
 
-> **Tarayıcı sınırlamaları:** Tarayıcı sürümü `startWebService()` metodunu desteklemez. SDK'yı tarayıcıda kullanmadan önce Foundry Local hizmetinin zaten çalışıyor olması gerekir.
+**Beklenen sonuç:** Kimlikler eşleşebilir veya farklı olabilir. Bu işlem SDK'nın katalog meta verilerini kontrol eder; yenileme, indirme, yükleme veya model yükseltmesini zorlamaz. Farklı bir sürüm seçmeden önce varyantı, boyutu, lisansı ve donanım uyumluluğunu inceleyin. Yöntem şu kaynakta belgelenmiştir: [sürümlenmiş katalog kaynağı](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/catalog.ts).
 
----
+Eski Python `refresh_catalog()`, `is_model_upgradeable()`, ve `upgrade_model()` örnekleri eski bir API'ye aittir. Açık bir yenileme veya yükseltme denemeden önce yüklü sürümünüzün [güncel başvuru kaynağını](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) ve geçiş kılavuzunu inceleyin; bu laboratuvar, doğrulanmış bir API olmadan eşdeğer bir herkese açık işlem bulunduğunu iddia etmez.
 
-## Tam API Referansı
+### Alıştırma 7: Akıl Yürütme Modelini Karşılaştırma
 
-### Python
+Cihazınızda bulunan ikinci bir sohbet modeli takma adını deneyin. Katalogda `phi-4-mini-reasoning` donanımınız için varsa, aynı matematik sorusunu kullanarak bunu kullanılabilir başka bir sohbet modeliyle karşılaştırın. Microsoft'un [model kartı](https://huggingface.co/microsoft/Phi-4-mini-reasoning) matematiksel akıl yürütmeye odaklandığını açıklar.
 
-| Kategori | Metod | Açıklama |
-|----------|--------|-------------|
-| **Init** | `FoundryLocalManager(alias?, bootstrap=True)` | Yönetici oluşturur; isteğe bağlı olarak bir model ile başlatır |
-| **Hizmet** | `is_service_running()` | Hizmetin çalışıp çalışmadığını kontrol eder |
-| **Hizmet** | `start_service()` | Hizmeti başlatır |
-| **Hizmet** | `endpoint` | API uç nokta URL'si |
-| **Hizmet** | `api_key` | API anahtarı |
-| **Katalog** | `list_catalog_models()` | Mevcut tüm modelleri listeler |
-| **Katalog** | `refresh_catalog()` | Kataloğu yeniler |
-| **Katalog** | `get_model_info(alias_or_model_id)` | Model meta verisini alır |
-| **Önbellek** | `get_cache_location()` | Önbellek dizin yolu |
-| **Önbellek** | `list_cached_models()` | İndirilen modelleri listeler |
-| **Model** | `download_model(alias_or_model_id)` | Bir modeli indirir |
-| **Model** | `load_model(alias_or_model_id, ttl=600)` | Bir modeli yükler |
-| **Model** | `unload_model(alias_or_model_id)` | Bir modeli boşaltır |
-| **Model** | `list_loaded_models()` | Yüklü modelleri listeler |
-| **Model** | `is_model_upgradeable(alias_or_model_id)` | Daha yeni bir sürümün mevcut olup olmadığını kontrol eder |
-| **Model** | `upgrade_model(alias_or_model_id)` | Modeli en son sürüme yükseltir |
-| **Hizmet** | `httpx_client` | Doğrudan API çağrıları için ön yapılandırılmış HTTPX istemcisi |
+Örneğin, `foundry model list`içindeki takma adları kontrol ettikten sonra aşağıdakileri ayrı ayrı çalıştırın:
 
-### JavaScript
+```bash
+foundry complete phi-3.5-mini "What is 17 times 23?"
+foundry complete phi-4-mini-reasoning "What is 17 times 23?"
+```
 
-| Kategori | Metod | Açıklama |
-|----------|--------|-------------|
-| **Init** | `FoundryLocalManager.create(options)` | SDK singleton'ını başlatır |
-| **Init** | `FoundryLocalManager.instance` | Singleton yöneticisine erişim |
-| **Hizmet** | `manager.startWebService()` | Web hizmetini başlatır |
-| **Hizmet** | `manager.urls` | Hizmet için temel URL dizisi |
-| **Katalog** | `manager.catalog` | Model kataloğuna erişim |
-| **Katalog** | `catalog.getModel(alias)` | Takma ada göre model nesnesi alır (Promise döner) |
-| **Model** | `model.isCached` | Modelin indirilip indirilmediği |
-| **Model** | `model.download()` | Modeli indirir |
-| **Model** | `model.load()` | Modeli yükler |
-| **Model** | `model.unload()` | Modeli boşaltır |
-| **Model** | `model.id` | Modelin benzersiz tanımlayıcısı |
-| **Model** | `model.alias` | Modelin takma adı |
-| **Model** | `model.createChatClient()` | Yerel chat istemcisi alır (OpenAI SDK gerekmez) |
-| **Model** | `model.createAudioClient()` | Transkripsiyon için ses istemcisi alır |
-| **Model** | `model.removeFromCache()` | Modeli yerel önbellekten kaldırır |
-| **Model** | `model.selectVariant(variant)` | Belirli bir donanım varyantını seçer |
-| **Model** | `model.variants` | Bu model için mevcut varyantlar dizisi |
-| **Model** | `model.isLoaded()` | Modelin şu anda yüklü olup olmadığını kontrol eder |
-| **Katalog** | `catalog.getModels()` | Mevcut tüm modelleri listeler |
-| **Katalog** | `catalog.getCachedModels()` | İndirilen modelleri listeler |
-| **Katalog** | `catalog.getLoadedModels()` | Şu anda yüklü modelleri listeler |
-| **Katalog** | `catalog.updateModels()` | Hizmetten kataloğu yeniler |
-| **Hizmet** | `manager.stopWebService()` | Foundry Local web hizmetini durdurur |
+**Beklenen sonuç:** Yanıtları 391 ile karşılaştırın ve yanıt süresini ve çıktı uzunluğunu gözlemleyin. Modeller farklı veya yanlış yanıtlar verebilir. Bir akıl yürütme modeli kendine özgü işaretleyiciler içerebilir; tüm modellerin akıl yürütme sürecini gösterdiğini veya aynı etiketleri kullandığını varsaymayın. Akıl yürütme takma adı kullanılamıyorsa bunun yerine kullanılabilir iki sohbet modelini karşılaştırın.
 
-### C# (v0.8.0+)
-
-| Kategori | Metod | Açıklama |
-|----------|--------|-------------|
-| **Init** | `FoundryLocalManager.CreateAsync(config, logger)` | Yöneticiyi başlatır |
-| **Init** | `FoundryLocalManager.Instance` | Singleton'a erişim |
-| **Katalog** | `manager.GetCatalogAsync()` | Kataloğu alır |
-| **Katalog** | `catalog.ListModelsAsync()` | Tüm modelleri listeler |
-| **Katalog** | `catalog.GetModelAsync(alias)` | Belirli bir modeli alır |
-| **Katalog** | `catalog.GetCachedModelsAsync()` | Önbelleğe alınan modelleri listeler |
-| **Katalog** | `catalog.GetLoadedModelsAsync()` | Yüklü modelleri listeler |
-| **Model** | `model.DownloadAsync(progress?)` | Model indirir |
-| **Model** | `model.LoadAsync()` | Model yükler |
-| **Model** | `model.UnloadAsync()` | Model boşaltır |
-| **Model** | `model.SelectVariant(variant)` | Donanım varyantı seçer |
-| **Model** | `model.GetChatClientAsync()` | Yerel chat istemcisi alır |
-| **Model** | `model.GetAudioClientAsync()` | Ses transkripsiyon istemcisi alır |
-| **Model** | `model.GetPathAsync()` | Yerel dosya yolunu alır |
-| **Katalog** | `catalog.GetModelVariantAsync(alias, variant)` | Belirli bir donanım varyantını alır |
-| **Katalog** | `catalog.UpdateModelsAsync()` | Kataloğu yeniler |
-| **Sunucu** | `manager.StartWebServerAsync()` | REST web sunucusunu başlatır |
-| **Sunucu** | `manager.StopWebServerAsync()` | REST web sunucusunu durdurur |
-| **Konfig** | `config.ModelCacheDir` | Önbellek dizini |
+Bir model bulunamazsa veya yüklenmezse kataloğu yeniden listeleyip uyumlu bir varyant deneyin. Donanım ayarlarını değiştirmeden önce [CLI başvuru kaynağını](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) ve yüklü sürümünüzün SDK başvuru kaynağını kontrol edin.
 
 ---
 
 ## Temel Çıkarımlar
 
 | Kavram | Öğrendikleriniz |
-|---------|-----------------|
-| **SDK vs CLI** | SDK, uygulamalar için programatik kontrol sağlar |
-| **Kontrol düzlemi** | SDK, hizmetleri, modelleri ve önbellekleme işlemlerini yönetir |
-| **Dinamik portlar** | Portu asla sabitlemeyin, daima `manager.endpoint` (Python) veya `manager.urls[0]` (JS/C#) kullanın |
-| **Takma adlar** | Otomatik donanım-optimal model seçimi için takma adlar kullanın |
-| **Hızlı başlangıç** | Python: `FoundryLocalManager(alias)`, JS: `FoundryLocalManager.create()` + `await catalog.getModel(alias)` |
-| **C# yeniden tasarımı** | v0.8.0+ kendi kendine yetiyor - son kullanıcı makinelerinde CLI gerekli değil |
-| **Model yaşam döngüsü** | Katalog → İndir → Yükle → Kullan → Boşalt |
-| **FoundryModelInfo** | Zengin meta veriler: görev, cihaz, boyut, lisans, araç çağrı desteği |
-| **ChatClient** | OpenAI ücretsiz kullanımı için `createChatClient()` (JS) / `GetChatClientAsync()` (C#) |
-| **Varyantlar** | Modellerin donanıma özel varyantları var (CPU, GPU, NPU); otomatik seçilir |
-| **Yükseltmeler** | Python: modelleri güncel tutmak için `is_model_upgradeable()` + `upgrade_model()` |
-| **Katalog yenileme** | Yeni modelleri keşfetmek için `refresh_catalog()` (Python) / `updateModels()` (JS) |
-
----
+|---------|------------------|
+| Katalog ve önbellek | Kullanılabilir modeller ile indirilmiş modeller farklı listelerdir. |
+| Yaşam döngüsü | Keşfet → indir → yükle → kullan → bellekten kaldır. |
+| Takma adlar | Kısa adlar, uygun ve kullanılabilir bir donanım varyantı seçmeye yardımcı olur. |
+| Yerel ve REST | Süreç içi çıkarım bir web hizmeti gerektirmez; OpenAI uyumlu istemciler isteğe bağlı yerel uç noktayı kullanır. |
+| Sürümler | SDK nesillerinin API'leri farklıdır; yüklü paketinizle eşleşen örnekleri kullanın. |
 
 ## Kaynaklar
 
-| Kaynak | Bağlantı |
-|----------|------|
-| SDK Referansı (tüm diller) | [Microsoft Learn - Foundry Local SDK Referansı](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Çıkarım SDK'ları ile entegrasyon | [Microsoft Learn - Çıkarım SDK Entegrasyonu](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) |
-| C# SDK API Referansı | [Foundry Local C# API Referansı](https://aka.ms/fl-csharp-api-ref) |
-| C# SDK Örnekleri | [GitHub - Foundry Local SDK Örnekleri](https://aka.ms/foundrylocalSDK) |
-| Foundry Local web sitesi | [foundrylocal.ai](https://foundrylocal.ai) |
-
----
+- [Güncel SDK başvuru kaynağı](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [SDK geçiş kılavuzu](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [Çıkarım SDK'sı entegrasyonu](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Yerel sohbet tamamlama işlemleri](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
 
 ## Sonraki Adımlar
 
-SDK'yı OpenAI istemci kitaplığına bağlamak ve ilk sohbet tamamlama uygulamanızı oluşturmak için [Bölüm 3: OpenAI ile SDK Kullanımı](part3-sdk-and-apis.md) bölümüne devam edin.
+Şuraya devam edin: [3. Bölüm: OpenAI ile SDK'yı Kullanma](part3-sdk-and-apis.md) bir OpenAI istemcisini yerel modele bağlamak için.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Feragatname**:
+Bu belge, AI çeviri hizmeti [Co-op Translator](https://github.com/Azure/co-op-translator) kullanılarak çevrilmiştir. Doğruluk için çaba sarf etsek de, otomatik çevirilerin hata veya yanlışlık içerebileceğini lütfen unutmayınız. Orijinal belge, kendi dilinde yetkili kaynak olarak kabul edilmelidir. Kritik bilgiler için profesyonel insan çevirisi önerilir. Bu çevirinin kullanımı sonucu ortaya çıkabilecek yanlış anlamalardan veya yanlış yorumlamalardan sorumlu değiliz.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

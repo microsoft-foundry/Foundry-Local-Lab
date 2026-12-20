@@ -1,10 +1,10 @@
-# Pokyny pre kódovacieho agenta
+# Pokyny pre kódovacích agentov
 
-Tento súbor poskytuje kontext pre AI kódovacie agentov (GitHub Copilot, Copilot Workspace, Codex atď.) pracujúcich v tomto repozitári.
+Tento súbor poskytuje kontext pre AI kódovacích agentov (GitHub Copilot, Copilot Workspace, Codex atď.) pracujúcich v tomto repozitári.
 
 ## Prehľad projektu
 
-Toto je **praktický workshop** na vytváranie AI aplikácií s [Foundry Local](https://foundrylocal.ai) — ľahké runtime, ktoré sťahuje, spravuje a poskytuje jazykové modely kompletne na zariadení cez API kompatibilné s OpenAI. Workshop obsahuje detailné lab príručky a spustiteľné ukážky kódu v Pythone, JavaScripte a C#.
+Ide o **praktický workshop** na vytváranie aplikácií s umelou inteligenciou pomocou [Foundry Local](https://foundrylocal.ai) — odľahčeného modulu runtime, ktorý sťahuje, spravuje a poskytuje jazykové modely výhradne v zariadení prostredníctvom rozhrania API kompatibilného s OpenAI. Workshop obsahuje podrobné návody na cvičenia a spustiteľné ukážky kódu v jazykoch Python, JavaScript a C#.
 
 ## Štruktúra repozitára
 
@@ -12,7 +12,7 @@ Toto je **praktický workshop** na vytváranie AI aplikácií s [Foundry Local](
 ├── labs/                              # Markdown lab guides (Parts 1–13)
 ├── python/                            # Python code samples (Parts 2–6, 8–9, 11)
 ├── javascript/                        # JavaScript/Node.js code samples (Parts 2–6, 8–9, 11)
-├── csharp/                            # C# / .NET 9 code samples (Parts 2–6, 8–9, 11)
+├── csharp/                            # C# / .NET 10 code samples (Parts 2–6, 8–9, 11)
 ├── zava-creative-writer-local/        # Part 7 capstone app + Part 12 UI (Python/JS/C#)
 │   ├── ui/                            # Shared browser UI (vanilla HTML/CSS/JS)
 │   └── src/
@@ -33,121 +33,128 @@ Toto je **praktický workshop** na vytváranie AI aplikácií s [Foundry Local](
 ### Python
 - **Umiestnenie:** `python/`, `zava-creative-writer-local/src/api/`
 - **Závislosti:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
-- **Kľúčové balíčky:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
-- **Minimálna verzia:** Python 3.9+
+- **Kľúčové balíky:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
+- **Podporované verzie pre workshop:** Python 3.11–3.14 (Požiadavka na konektor Agent Framework)
 - **Spustenie:** `cd python && pip install -r requirements.txt && python foundry-local.py`
 
 ### JavaScript
 - **Umiestnenie:** `javascript/`, `zava-creative-writer-local/src/javascript/`
 - **Závislosti:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
-- **Kľúčové balíčky:** `foundry-local-sdk`, `openai`
-- **Modulový systém:** ES moduly (`.mjs` súbory, `"type": "module"`)
-- **Minimálna verzia:** Node.js 18+
+- **Kľúčové balíky:** `foundry-local-sdk`, `openai`
+- **Súprava SDK Foundry Local:** V oboch manifestoch JavaScriptu je pevne nastavená verzia `foundry-local-sdk` 2.5.0.
+- **Modulový systém:** Moduly ES (`.mjs` súbory, `"type": "module"`)
+- **Minimálna verzia:** Node.js 22+
 - **Spustenie:** `cd javascript && npm install && node foundry-local.mjs`
 
 ### C#
 - **Umiestnenie:** `csharp/`, `zava-creative-writer-local/src/csharp/`
-- **Projektové súbory:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
-- **Kľúčové balíčky:** `Microsoft.AI.Foundry.Local` (non-Windows), `Microsoft.AI.Foundry.Local.WinML` (Windows — superset s QNN EP), `OpenAI`, `Microsoft.Agents.AI.OpenAI`
-- **Cieľ:** .NET 9.0 (podmienený TFM: `net9.0-windows10.0.26100` na Windows, `net9.0` inde)
+- **Súbory projektu:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
+- **Kľúčové balíky:** `Microsoft.AI.Foundry.Local`, `OpenAI`, `Microsoft.Agents.AI.OpenAI`
+- **Cieľ:** .NET 10.0 (podmienený TFM: `net10.0-windows10.0.26100` v systéme Windows, `net10.0` inde)
 - **Spustenie:** `cd csharp && dotnet run [chat|rag|agent|multi]`
 
-## Kódovacie konvencie
+## Konvencie kódovania
 
 ### Všeobecné
-- Všetky ukážky sú **samostatné jednosúborové príklady** — bez spoločných utilitných knižníc alebo abstrakcií.
-- Každý príklad beží nezávisle po inštalácii svojich závislostí.
-- API kľúče sú vždy nastavené na `"foundry-local"` — Foundry Local používa túto hodnotu ako zástupný symbol.
-- Základné URL sú `http://localhost:<port>/v1` — port je dynamický a zisti sa za behu pomocou SDK (`manager.urls[0]` v JS, `manager.endpoint` v Pythone).
-- Foundry Local SDK spravuje štart služby a zisťovanie endpointov; uprednostňujte SDK mechanizmy pred pevne zakódovanými portami.
+- Všetky ukážky kódu sú **samostatné príklady v jednom súbore** — nepoužívajú zdieľané pomocné knižnice ani abstrakcie.
+- Každá ukážka sa po nainštalovaní vlastných závislostí spúšťa samostatne.
+- Kľúče API sú zreteľne označené ako fiktívne zástupné hodnoty, napríklad `"foundry-local"` alebo `"not-required"`.
+- Dynamickú URL miestnej služby zisťujte za behu (`manager.urls[0]` v jazykoch Python a JavaScript), potom pridajte `/v1` pre klienta OpenAI.
+- Súprava SDK Foundry Local zabezpečuje spustenie služby a zisťovanie koncového bodu; uprednostňujte vzory používania SDK pred pevne zadanými portmi.
 
 ### Python
-- Používajte `openai` SDK s `OpenAI(base_url=..., api_key="not-required")`.
-- Používajte `FoundryLocalManager()` z `foundry_local` na spravovanie životného cyklu služby cez SDK.
-- Streaming: iterujte cez `stream` objekt pomocou `for chunk in stream:`.
-- V ukážkach nechýbajú typové anotácie (zachovajte príklady stručné pre účastníkov workshopu).
+- Použite `openai` SDK s `OpenAI(base_url=..., api_key="not-required")`.
+- Inicializujte `FoundryLocalManager` pomocou `Configuration` z `foundry_local_sdk`a potom použite `FoundryLocalManager.instance` na spravovanie životného cyklu cez SDK.
+- Pri streamovaní iterujte cez `stream` objekt s `for chunk in stream:`.
+- V ukážkových súboroch sa nepoužívajú typové anotácie (ukážky majú byť stručné, aby sa v nich účastníci workshopu ľahko zorientovali).
 
 ### JavaScript
-- Syntax ES modulu: `import ... from "..."`.
-- Používajte `OpenAI` z `"openai"` a `FoundryLocalManager` z `"foundry-local-sdk"`.
-- Init vzor SDK: `FoundryLocalManager.create({ appName })` → `FoundryLocalManager.instance` → `manager.startWebService()` → `await catalog.getModel(alias)`.
-- Streaming: `for await (const chunk of stream)`.
-- Používa sa top-level `await` všade.
+- Syntax modulov ES: `import ... from "..."`.
+- Vytvorte správcu pomocou `FoundryLocalManager.create({ appName })`, potom získajte a načítajte model prostredníctvom `manager.catalog`.
+- Pri natívnom chate použite `ChatSession`, `Request` a `Item`; spracúvajte `processStreamingRequest()` pomocou `for await` a uvoľnite reláciu aj správcu.
+- Ukážka Whisper používa `AudioSession` a `Item.audioFromUri()`; skontrolujte vrátený `speechResult` text.
+- V ukážkach HTTP kompatibilných s OpenAI spustite webovú službu a použite `OpenAI` z `"openai"` s nájdenou URL.
+- Najvyššia úroveň `await` sa používa v celom projekte.
 
 ### C#
-- Povolené nullable, implicitné usingy, .NET 9.
-- Používajte `FoundryLocalManager.StartServiceAsync()` na spravovanie životného cyklu cez SDK.
-- Streaming: `CompleteChatStreaming()` s `foreach (var update in completionUpdates)`.
-- Hlavný súbor `csharp/Program.cs` je CLI smerovač volajúci statické metódy `RunAsync()`.
+- Nullable je zapnuté, implicitné using direktívy, .NET 10.
+- Použite `FoundryLocalManager.CreateAsync()` a `manager.StartWebServiceAsync()` na spravovanie životného cyklu cez SDK.
+- Pri streamovaní: `CompleteChatStreaming()` s `foreach (var update in completionUpdates)`.
+- Hlavný `csharp/Program.cs` je smerovač CLI, ktorý volá statické `RunAsync()` metódy.
 
 ### Volanie nástrojov
-- Iba určité modely podporujú volanie nástrojov: **Qwen 2.5** rodina (`qwen2.5-*`) a **Phi-4-mini** (`phi-4-mini`).
-- Schémy nástrojov používajú OpenAI JSON formát pre volanie funkcií (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
-- Konverzácia používa vzor s viacerými kolami: používateľ → asistent (tool_calls) → nástroj (výsledky) → asistent (konečná odpoveď).
-- `tool_call_id` v správach s výsledkami nástroja musí zodpovedať `id` z volania nástroja modelom.
-- Python používa priamo OpenAI SDK; JavaScript natívny ChatClient SDK (`model.createChatClient()`); C# OpenAI SDK s `ChatTool.CreateFunctionTool()`.
+- Podpora volania nástrojov sa líši podľa modelu a jeho variantu; skontrolujte aktuálne metadáta katalógu.
+- Schémy nástrojov používajú formát JSON pre volanie funkcií v OpenAI (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
+- Konverzácia používa vzor s viacerými ťahmi: používateľ → asistent (tool_calls) → nástroj (výsledky) → asistent (záverečná odpoveď).
+- Hodnota `tool_call_id` v správach s výsledkami nástrojov sa musí zhodovať s hodnotou `id` z volania nástroja modelom.
+- Ukážky používajú klientov kompatibilných s OpenAI; v jazyku C# sa nástroje definujú pomocou `ChatTool.CreateFunctionTool()`.
 
-### ChatClient (natívny klient SDK)
-- JavaScript: `model.createChatClient()` vracia `ChatClient` s metódami `completeChat(messages, tools?)` a `completeStreamingChat(messages, callback)`.
-- C#: `model.GetChatClientAsync()` vracia štandardný `ChatClient`, ktorý je použiteľný bez importovania balíka OpenAI NuGet.
-- Python natívny ChatClient nemá — používa sa OpenAI SDK s `manager.endpoint` a `manager.api_key`.
-- **Dôležité:** JavaScript `completeStreamingChat` používa **callback vzor**, nie asynchrónnu iteráciu.
+### Natívni klienti SDK
+- Súprava SDK JavaScript 2.5.0 podporuje natívne `ChatSession` a `AudioSession`. Jej staršie priame `ChatClient` a `AudioClient` sú zastarané; `completeStreamingChat()` vracia asynchrónny iterovateľný objekt.
+- Ukážka volania nástrojov v JavaScripte naďalej používa HTTP kompatibilné s OpenAI, pretože priame `ChatClient` overovanie správ odmieta volania nástrojov asistenta s nulovým obsahom.
+- Natívne rozhrania API sa líšia podľa verzie SDK; použite príklady z [aktuálnej referenčnej dokumentácie SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) pre nainštalovaný balík.
 
-### Modely na rozumovanie
-- `phi-4-mini-reasoning` obalí svoje uvažovanie do značiek `<think>...</think>` pred finálnou odpoveďou.
-- Pri potrebe sa značenie parsuje na oddelenie uvažovania od odpovede.
+### Modely s uvažovaním
+- Značky uvažovania závisia od modelu. Pred ich spracovaním si pozrite dokumentáciu vybraného modelu.
 
-## Lab príručky
+## Návody na cvičenia
 
-Lab súbory sú v `labs/` ako Markdown. Majú konzistentnú štruktúru:
-- Logo na hlavičke
-- Názov a cieľ
-- Prehľad, učené ciele, predpoklady
-- Vysvetľujúce sekcie s diagramami
-- Číslované cvičenia s kódovými blokmi a očakávaným výstupom
+Súbory cvičení sa nachádzajú v adresári `labs/` vo formáte Markdown. Majú jednotnú štruktúru:
+- Obrázok loga v záhlaví
+- Názov a výzva s cieľom
+- Prehľad, vzdelávacie ciele, predpoklady
+- Časti s vysvetlením konceptov a diagramami
+- Očíslované cvičenia s blokmi kódu a očakávaným výstupom
 - Súhrnná tabuľka, kľúčové poznatky, ďalšie čítanie
-- Navigačný odkaz na ďalšiu časť
+- Odkaz na ďalšiu časť
 
-Pri úprave obsahu labov:
-- Zachovajte existujúci štýl Markdown formátovania a hierarchiu sekcií.
-- Kódové bloky vždy so špecifikovaním jazyka (`python`, `javascript`, `csharp`, `bash`, `powershell`).
-- Poskytnite variácie príkazov v bash aj PowerShell, ak má OS vplyv.
-- Používajte výzvy `> **Note:**`, `> **Tip:**`, a `> **Troubleshooting:**`.
-- Tabuľky vo formáte so zvislými čiarami `| Hlavička | Hlavička |`.
+Pri úprave obsahu cvičení:
+- Zachovajte existujúci štýl formátovania Markdownu a hierarchiu sekcií.
+- V blokoch kódu musí byť uvedený jazyk (`python`, `javascript`, `csharp`, `bash`, `powershell`).
+- Ak záleží na operačnom systéme, uveďte pre príkazy shellu varianty pre bash aj PowerShell.
+- Používajte `> **Note:**`, `> **Tip:**`, ako aj `> **Troubleshooting:**` štýly výziev.
+- Tabuľky používajú formát `| Header | Header |` s oddeľovačmi zvislou čiarou.
 
 ## Príkazy na zostavenie a testovanie
 
 | Akcia | Príkaz |
 |--------|---------|
-| **Python ukážky** | `cd python && pip install -r requirements.txt && python <script>.py` |
-| **JS ukážky** | `cd javascript && npm install && node <script>.mjs` |
+| **Ukážky Pythonu** | `cd python && pip install -r requirements.txt && python <script>.py` |
+| **Ukážky JS** | `cd javascript && npm install && node <script>.mjs` |
 | **C# ukážky** | `cd csharp && dotnet run [chat\|rag\|agent\|multi\|eval\|whisper\|toolcall]` |
 | **Zava Python** | `cd zava-creative-writer-local/src/api && pip install -r requirements.txt && uvicorn main:app` |
 | **Zava JS** | `cd zava-creative-writer-local/src/javascript && npm install && node main.mjs` |
 | **Zava JS (web)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
 | **Zava C#** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
 | **Zava C# (web)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
-| **Foundry Local CLI** | `foundry model list`, `foundry model run <model>`, `foundry service status` |
-| **Generovanie diagramov** | `npx mmdc -i <input>.mmd -o <output>.svg` (vyžaduje globálnu inštaláciu `npm install -g @mermaid-js/mermaid-cli`) |
+| **CLI Foundry Local** | `foundry model list`, `foundry run <model>`, `foundry server status` |
+| **Generovanie diagramov** | `npx mmdc -i <input>.mmd -o <output>.svg` (vyžaduje práva správcu `npm install`) |
 
 ## Externé závislosti
 
-- **Foundry Local CLI** musí byť nainštalovaný na vývojárskom stroji (`winget install Microsoft.FoundryLocal` alebo `brew install foundrylocal`).
-- **Foundry Local služba** beží lokálne a vystavuje OpenAI-kompatibilné REST API na dynamickom porte.
-- Na spustenie žiadneho príkladu nie sú potrebné cloudové služby, API kľúče ani predplatné Azure.
-- Časť 10 (vlastné modely) navyše vyžaduje `onnxruntime-genai` a sťahuje váhy modelov z Hugging Face.
+- **CLI Foundry Local** sa používa pri cvičeniach s CLI (`winget install Microsoft.FoundryLocal` alebo `brew tap microsoft/foundrylocal && brew install foundrylocal`).
+- Voliteľná súčasť SDK, **webová služba Foundry Local** poskytuje REST API kompatibilné s OpenAI na dynamickom porte.
+- Na spustenie ktorejkoľvek ukážky nie sú potrebné cloudové služby, kľúče API ani predplatné Azure.
+- Časť 10 (vlastné modely) vyžaduje aj `onnxruntime-genai` a sťahuje váhy modelov zo služby Hugging Face.
 
-## Súbory, ktoré by sa nemali commitovať
+## Súbory, ktoré by sa nemali odovzdávať do repozitára
 
-`.gitignore` by mal vylúčiť (a väčšina to aj robí):
-- `.venv/` — Python virtuálne prostredia
-- `node_modules/` — npm závislosti
-- `models/` — skompilované ONNX modely (veľké binárne súbory, generované časťou 10)
-- `cache_dir/` — cache sťahovaných modelov z Hugging Face
+Súbor `.gitignore` by mal vylúčiť (a pri väčšine z nich to aj robí):
+- `.venv/` — virtuálne prostredia Pythonu
+- `node_modules/` — závislosti npm
+- `models/` — skompilovaný výstup modelu ONNX (veľké binárne súbory vytvorené v časti 10)
+- `cache_dir/` — vyrovnávacia pamäť stiahnutých modelov Hugging Face
 - `.olive-cache/` — pracovný adresár Microsoft Olive
-- `samples/audio/*.wav` — generované zvukové ukážky (generované znova cez `python samples/audio/generate_samples.py`)
-- Štandardné Python build artefakty (`__pycache__/`, `*.egg-info/`, `dist/` atď.)
+- `samples/audio/*.wav` — vygenerované zvukové ukážky (opätovne vytvorené pomocou `python samples/audio/generate_samples.py`)
+- Štandardné artefakty zostavenia Pythonu (`__pycache__/`, `*.egg-info/`, `dist/`, atď.)
 
 ## Licencia
 
-MIT — pozri `LICENSE`.
+MIT — pozrite si `LICENSE`.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Vyhlásenie o zodpovednosti**:
+Tento dokument bol preložený pomocou AI prekladateľskej služby [Co-op Translator](https://github.com/Azure/co-op-translator). Hoci sa snažíme o presnosť, vezmite prosím na vedomie, že automatické preklady môžu obsahovať chyby alebo nepresnosti. Pôvodný dokument v jeho natívnom jazyku by mal byť považovaný za autoritatívny zdroj. Pre kritické informácie sa odporúča profesionálny ľudský preklad. Nie sme zodpovední za žiadne nedorozumenia alebo nesprávne interpretácie vyplývajúce z použitia tohto prekladu.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

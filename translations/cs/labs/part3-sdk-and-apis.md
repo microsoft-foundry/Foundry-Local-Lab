@@ -1,70 +1,67 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Část 3: Použití Foundry Local SDK s OpenAI
+# Část 3: Použití sady Foundry Local SDK s OpenAI
+
+> **Cíl:** Připojte se k místnímu modelu a sledujte streamovanou odpověď.
 
 ## Přehled
 
-V části 1 jste používali Foundry Local CLI k interaktivnímu spouštění modelů. V části 2 jste prozkoumali kompletní rozhraní SDK API. Nyní se naučíte **integrovat Foundry Local do svých aplikací** pomocí SDK a OpenAI-kompatibilního API.
+V části 2 jste zjistili, jak Foundry Local SDK připravuje model. V tomto cvičení mu položíte otázku prostřednictvím nativní relace nebo klienta kompatibilního s OpenAI.
 
-Foundry Local poskytuje SDK pro tři jazyky. Vyberte si ten, se kterým vám to nejvíce vyhovuje – koncepty jsou ve všech třech shodné.
+SDK spravuje **řídicí rovinu**: vyhledání, stažení a načtení modelu. Pro **datovou rovinu**, může klient OpenAI odeslat chatovací požadavek volitelné místní webové službě, zatímco nativní relace běží v procesu. Zvolte Python, JavaScript nebo C#.
 
-## Cíle učení
+![Architektura SDK](../../../translated_images/cs/part3-sdk-architecture.9925e51f20a277e5.webp)
 
-Na konci tohoto cvičení budete schopni:
+## Cíle vzdělávání
 
-- Nainstalovat Foundry Local SDK pro váš jazyk (Python, JavaScript nebo C#)
-- Inicializovat `FoundryLocalManager` pro spuštění služby, kontrolu cache, stažení a načtení modelu
-- Připojit se k lokálnímu modelu pomocí OpenAI SDK
-- Posílat dokončení chatu a zpracovávat streamované odpovědi
-- Pochopit architekturu dynamických portů
+Na konci tohoto cvičení budete umět:
 
----
-
-## Požadavky
-
-Nejdříve dokončete [Část 1: Začínáme s Foundry Local](part1-getting-started.md) a [Část 2: Hluboký ponor do Foundry Local SDK](part2-foundry-local-sdk.md).
-
-Nainstalujte **jeden** z následujících jazykových runtime:
-- **Python 3.9+** - [python.org/downloads](https://www.python.org/downloads/)
-- **Node.js 18+** - [nodejs.org](https://nodejs.org/)
-- **.NET 9.0+** - [dot.net/download](https://dotnet.microsoft.com/download)
+- Připravit model pomocí Foundry Local SDK.
+- Popsat volitelnou webovou službu a její místní adresu URL.
+- Odeslat požadavek na dokončení chatu pomocí nativní relace nebo klienta OpenAI SDK.
+- Vysvětlit rozdíl mezi streamováním a přijetím celé odpovědi.
+- Porovnat nativní chat běžící v procesu s rozhraním HTTP kompatibilním s OpenAI.
 
 ---
 
-## Koncept: Jak SDK funguje
+## Předpoklady
 
-Foundry Local SDK spravuje **řídicí rovinu** (spouštění služby, stahování modelů), zatímco OpenAI SDK zpracovává **datovou rovinu** (posílání promptů, přijímání dokončení).
+Dokončete [část 1](part1-getting-started.md) a [část 2](part2-foundry-local-sdk.md). Nainstalujte Python 3.11–3.14, Node.js 22 nebo novější, případně .NET 10 SDK podle zvolené varianty. Uvedený rozsah verzí Pythonu zahrnuje také závislost Agent Framework v požadavcích workshopu.
 
-![SDK Architecture](../../../translated_images/cs/part3-sdk-architecture.9925e51f20a277e5.webp)
+Projekt C# je zaměřen na .NET 10. Viz [životní cyklus .NET](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
+
+Pro první stažení balíčků a modelu potřebujete přístup k internetu. Dostupnost modelů a podpora hardwaru se liší; použijte `foundry model list` a zobrazte aliasy dostupné pro vaše zařízení.
 
 ---
 
 ## Cvičení v laboratoři
 
-### Cvičení 1: Nastavte své prostředí
+### Cvičení 1: Nastavení prostředí
+
+Použijte manifest závislostí, který je součástí ukázky podle vašeho výběru. Zajistíte tak, že nainstalované API a ukázka budou vzájemně odpovídat, místo abyste kombinovali různé generace SDK.
 
 <details>
 <summary><b>🐍 Python</b></summary>
 
-```bash
+V kořenovém adresáři úložiště vytvořte a aktivujte virtuální prostředí:
+
+```powershell
 cd python
-python -m venv venv
-
-# Aktivujte virtuální prostředí:
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# Windows (Příkazový řádek):
-venv\Scripts\activate.bat
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-Soubor `requirements.txt` instaluje:
-- `foundry-local-sdk` - Foundry Local SDK (importováno jako `foundry_local`)
-- `openai` - OpenAI Python SDK
-- `agent-framework` - Microsoft Agent Framework (používá se v pozdějších částech)
+V systému macOS nebo Linux:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Aktuální balíček Foundry je `foundry-local-sdk`a importuje se jako `foundry_local_sdk`; `openai` poskytuje klienta. Staré `foundry_local` import a `FoundryLocalManager(alias)` bootstrap jsou zastaralá API. Viz [průvodce migrací](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -76,9 +73,7 @@ cd javascript
 npm install
 ```
 
-Soubor `package.json` instaluje:
-- `foundry-local-sdk` - Foundry Local SDK
-- `openai` - OpenAI Node.js SDK
+Projekt nainstaluje `foundry-local-sdk` a `openai`. Verzi SDK určuje `package.json` : zkontrolujte ji před použitím příkladu z jiné verze.
 
 </details>
 
@@ -91,443 +86,108 @@ dotnet restore
 dotnet build
 ```
 
-Soubor `csharp.csproj` používá:
-- `Microsoft.AI.Foundry.Local` - Foundry Local SDK (NuGet)
-- `OpenAI` - OpenAI C# SDK (NuGet)
-
-> **Struktura projektu:** C# projekt používá směrovač příkazové řádky v `Program.cs`, který přeposílá do samostatných souborů s příklady. Pro tuto část spusťte `dotnet run chat` (nebo jen `dotnet run`). Jiné části používají `dotnet run rag`, `dotnet run agent` a `dotnet run multi`.
+Projekt používá balíčky Foundry Local a OpenAI NuGet. V novém projektu použijte [aktuální konfiguraci projektu SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) a pokyny k poskytovatelům spouštění specifické pro platformu. Starší soubory projektu odkazující na balíček `0.9.x` WinML jsou zastaralé; nekombinujte jejich nastavení s aktuálními pokyny pro SDK, pokud jste je nepřevedli.
 
 </details>
 
----
+### Cvičení 2: Spuštění streamovaného dokončení chatu
 
-### Cvičení 2: Základní dokončení chatu
+Otevřete úplnou ukázku pro svou variantu a před spuštěním si projděte tyto kroky:
 
-Otevřete základní příklad chatu pro váš jazyk a prostudujte si kód. Každý skript následuje stejný tříkrokový vzor:
-
-1. **Spuštění služby** – `FoundryLocalManager` spustí runtime Foundry Local
-2. **Stažení a načtení modelu** – zkontrolovat cache, případně stáhnout a pak načíst do paměti
-3. **Vytvoření OpenAI klienta** – připojit se k lokálnímu endpointu a poslat streamované dokončení chatu
+1. **Inicializujte správce** a získejte model podle aliasu z jeho katalogu.
+2. **Stáhněte a načtěte model** aby byl připraven k inferenci.
+3. **Zvolte cestu požadavku:** Python a C# používají místní webovou službu a klienta OpenAI. JavaScript vytvoří nativní `ChatSession`, takže webovou službu nespouští.
+4. **Odešlete dokončení chatu** pomocí načteného modelu. Vypisujte každý textový úsek hned po jeho přijetí a poté proveďte úklid.
 
 <details>
-<summary><b>🐍 Python - <code>python/foundry-local.py</code></b></summary>
+<summary><b>🐍 Python – <code>python/foundry-local.py</code></b></summary>
 
-```python
-import sys
-import openai
-from foundry_local import FoundryLocalManager
+Projděte si [`foundry-local.py`](../../../python/foundry-local.py)a poté jej spusťte z adresáře `python` :
 
-alias = "phi-3.5-mini"
-
-# Krok 1: Vytvořte FoundryLocalManager a spusťte službu
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Krok 2: Zkontrolujte, zda je model již stažen
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(alias)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if is_cached:
-    print(f"Model already downloaded: {alias}")
-else:
-    print(f"Downloading model: {alias} (this may take several minutes)...")
-    manager.download_model(alias)
-    print(f"Download complete: {alias}")
-
-# Krok 3: Načtěte model do paměti
-print(f"Loading model: {alias}...")
-manager.load_model(alias)
-
-# Vytvořte klienta OpenAI směřující na lokální službu Foundry
-client = openai.OpenAI(
-    base_url=manager.endpoint,   # Dynamický port - nikdy nepoužívejte pevně zakódované hodnoty!
-    api_key=manager.api_key
-)
-
-# Vygenerujte dokončení chatu s průběžným přenosem dat
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-**Spuštění:**
 ```bash
 python foundry-local.py
 ```
 
+Hledejte `Configuration`, `FoundryLocalManager.initialize`, `manager.catalog.get_model`, `model.download()` / `model.load()`a `manager.start_web_service()`. Po `manager.urls[0]`. Ukázka sestaví základní adresu URL OpenAI z
+
 </details>
 
 <details>
-<summary><b>📘 JavaScript - <code>javascript/foundry-local.mjs</code></b></summary>
+<summary><b>📘 JavaScript – <code>javascript/foundry-local.mjs</code></b></summary>
 
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
+Projděte si [`foundry-local.mjs`](../../../javascript/foundry-local.mjs)a poté jej spusťte z adresáře `javascript` :
 
-const alias = "phi-3.5-mini";
-
-// Krok 1: Spusťte službu Foundry Local
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Krok 2: Zkontrolujte, zda je model již stažen
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (model.isCached) {
-  console.log(`Model already downloaded: ${alias}`);
-} else {
-  console.log(`Downloading model: ${alias} (this may take several minutes)...`);
-  await model.download();
-  console.log(`Download complete: ${alias}`);
-}
-
-// Krok 3: Načtěte model do paměti
-console.log(`Loading model: ${alias}...`);
-await model.load();
-console.log(`Model loaded: ${model.id}`);
-
-// Vytvořte OpenAI klienta směřujícího na místní službu Foundry
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",   // Dynamický port – nikdy nezadávejte napevno!
-  apiKey: "foundry-local",
-});
-
-// Vygenerujte proudovou konverzační odpověď
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-**Spuštění:**
 ```bash
 node foundry-local.mjs
 ```
+
+Správce je návratovou hodnotou volání `FoundryLocalManager.create()`. Ukázka získá a načte model prostřednictvím `manager.catalog`, poté vytvoří `ChatSession` a `Request`. Její smyčka `for await` vypisuje textové položky z `processStreamingRequest()`. Relace, model a správce se uklidí v `finally`.
 
 </details>
 
 <details>
 <summary><b>💜 C# - <code>csharp/BasicChat.cs</code></b></summary>
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
+Projděte si [`BasicChat.cs`](../../../csharp/BasicChat.cs). Směrovač v úložišti spouští tuto ukázku z adresáře `csharp` :
 
-var alias = "phi-3.5-mini";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// Step 3: Check if the model is already downloaded
-var isCached = await model.IsCachedAsync(default);
-
-if (isCached)
-{
-    Console.WriteLine($"Model already downloaded: {alias}");
-}
-else
-{
-    Console.WriteLine($"Downloading model: {alias} (this may take several minutes)...");
-    await model.DownloadAsync(null, default);
-    Console.WriteLine($"Download complete: {alias}");
-}
-
-// Step 4: Load the model into memory
-Console.WriteLine($"Loading model: {alias}...");
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-Console.WriteLine($"Endpoint: {manager.Urls[0]}");
-
-// Create OpenAI client pointing to the LOCAL Foundry service
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")  // Dynamic port - never hardcode!
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Stream a chat completion
-var completionUpdates = chatClient.CompleteChatStreaming("What is the golden ratio?");
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-**Spuštění:**
 ```bash
 dotnet run chat
 ```
 
+Postupujte podle `CreateAsync`, vyhledání v katalogu, stažení a načtení a poté volání OpenAI `ChatClient` . Další aktuální příklad najdete v [oficiální ukázce webového serveru pro C# webový server](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server).
+
 </details>
+
+Měli byste vidět odpověď na otázku o zlatém řezu. Přesné znění se může lišit. Při prvním spuštění může stahování modelu nebo poskytovatelů spouštění chvíli trvat; pokud alias není dostupný, vyberte z katalogu jiný chatovací model.
+
+> **Řešení potíží:** Pokud se klient OpenAI nemůže připojit, ověřte, že se webová služba spustila před načtením její adresy URL a že klient tuto adresu používá s `/v1`. Nenahrazujte ji odhadnutým portem. Aktuální nastavení a registraci poskytovatele porovnejte s [oficiálními příklady integrace](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
+
+V systému Windows, pokud přesměrovaný výstup Pythonu vyvolá `UnicodeEncodeError`, nastavte `$env:PYTHONIOENCODING = "utf-8"` v PowerShellu před spuštěním ukázky. Odpovědi modelu mohou obsahovat znaky, které nejsou součástí výchozího kódování terminálu.
+
+### Cvičení 3: Experimentování s výzvami
+
+Jakmile ukázka funguje, měňte vždy jen jednu věc a porovnávejte výsledky:
+
+1. Změňte uživatelskou otázku. Jaké informace model potřebuje, aby na ni odpověděl?
+2. Přidejte systémovou zprávu popisující roli asistenta a ponechte stejnou uživatelskou otázku.
+3. Vyzkoušejte dokončení bez streamování: klient vrátí celou odpověď, místo aby vypisoval jednotlivé úseky hned po jejich přijetí. Postupujte podle [průvodce integrací](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) pro svůj jazyk a nainstalované SDK.
+4. Změňte alias na jiný dostupný chatovací model. Porovnejte dobu odezvy a kvalitu, nejen velikost stažení.
+
+Alias je krátký název používaný při vyhledávání v katalogu; `model.id` označuje vybranou variantu. Klienti HTTP používají toto ID ve svých požadavcích, zatímco nativní relace JavaScriptu se vytváří z objektu modelu.
+
+### Cvičení 4: Vyzkoušení nativního chatu
+
+Příklady v Pythonu a C# výše používají místní koncový bod HTTP. Příklad v JavaScriptu používá nativní chat, který běží v procesu a nevyžaduje spuštění tohoto koncového bodu. To se hodí, když vaše aplikace nepotřebuje externího klienta HTTP.
+
+Rozhraní API se liší podle generace SDK. Balíček JavaScriptu 2.5.0 podporuje `ChatSession`; jeho starší přímé `ChatClient` je zastaralé. Průvodce [nativním chatem](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) ukazuje nativní relace. Použijte úplný příklad a verze závislostí odpovídající zvolenému API.
 
 ---
 
-### Cvičení 3: Experimentujte s promptami
+## Klíčové poznatky
 
-Jakmile váš základní příklad poběží, zkuste změnit kód:
+| Pojem | Co jste se naučili |
+|---------|------------------|
+| Řídicí rovina | Foundry Local připravuje model a spravuje jej. |
+| Datová rovina | Klient inference odešle výzvu a přijme odpověď. |
+| Dynamický koncový bod | Po spuštění zjistěte adresu URL služby a použijte ji s `/v1`. |
+| Streamování | Odpověď přichází po částech místo jako jedna úplná zpráva. |
+| Kompatibilita | Foundry Local podporuje rozhraní kompatibilní s OpenAI; jednotlivé funkce a modely se mohou lišit. |
+| Nativní chat | Inference běžící v procesu je alternativou k místnímu klientovi HTTP. |
 
-1. **Změňte uživatelskou zprávu** – vyzkoušejte různé otázky
-2. **Přidejte systémový prompt** – dejte modelu osobnost
-3. **Vypněte streamování** – nastavte `stream=False` a vytiskněte celý výsledek najednou
-4. **Vyzkoušejte jiný model** – změňte alias z `phi-3.5-mini` na jiný model ze seznamu `foundry model list`
+## Zdroje
 
-<details>
-<summary><b>🐍 Python</b></summary>
-
-```python
-# Přidejte systémový výzvu - dejte modelu osobnost:
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[
-        {"role": "system", "content": "You are a pirate. Answer everything in pirate speak."},
-        {"role": "user", "content": "What is the golden ratio?"}
-    ],
-    stream=True,
-)
-
-# Nebo vypněte streamování:
-response = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=False,
-)
-print(response.choices[0].message.content)
-```
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript</b></summary>
-
-```javascript
-// Přidejte systémový prompt - dejte modelu osobnost:
-const stream = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [
-    { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-    { role: "user", content: "What is the golden ratio?" },
-  ],
-  stream: true,
-});
-
-// Nebo vypněte streamování:
-const response = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: false,
-});
-console.log(response.choices[0].message.content);
-```
-
-</details>
-
-<details>
-<summary><b>💜 C#</b></summary>
-
-```csharp
-// Add a system prompt - give the model a persona:
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a pirate. Answer everything in pirate speak."),
-        new UserChatMessage("What is the golden ratio?")
-    }
-);
-
-// Or turn off streaming:
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
----
-
-### Reference metod SDK
-
-<details>
-<summary><b>🐍 Python SDK metody</b></summary>
-
-| Metoda | Účel |
-|--------|------|
-| `FoundryLocalManager()` | Vytvoří instanci správce |
-| `manager.start_service()` | Spustí službu Foundry Local |
-| `manager.list_cached_models()` | Vyjmenuje modely uložené v zařízení |
-| `manager.get_model_info(alias)` | Získá ID modelu a metadata |
-| `manager.download_model(alias, progress_callback=fn)` | Stáhne model s volitelným callbackem pro průběh |
-| `manager.load_model(alias)` | Načte model do paměti |
-| `manager.endpoint` | Získá dynamickou URL endpointu |
-| `manager.api_key` | Získá API klíč (placeholder pro lokální provoz) |
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript SDK metody</b></summary>
-
-| Metoda | Účel |
-|--------|------|
-| `FoundryLocalManager.create({ appName })` | Vytvoří instanci správce |
-| `FoundryLocalManager.instance` | Přístup k singleton správci |
-| `await manager.startWebService()` | Spustí službu Foundry Local |
-| `await manager.catalog.getModel(alias)` | Získá model z katalogu |
-| `model.isCached` | Zjistí, zda je model již stažený |
-| `await model.download()` | Stáhne model |
-| `await model.load()` | Načte model do paměti |
-| `model.id` | Získá ID modelu pro volání OpenAI API |
-| `manager.urls[0] + "/v1"` | Získá dynamickou URL endpointu |
-| `"foundry-local"` | API klíč (placeholder pro lokální) |
-
-</details>
-
-<details>
-<summary><b>💜 C# SDK metody</b></summary>
-
-| Metoda | Účel |
-|--------|------|
-| `FoundryLocalManager.CreateAsync(config)` | Vytvoří a inicializuje správce |
-| `manager.StartWebServiceAsync()` | Spustí webovou službu Foundry Local |
-| `manager.GetCatalogAsync()` | Získá katalog modelů |
-| `catalog.ListModelsAsync()` | Vypíše všechny dostupné modely |
-| `catalog.GetModelAsync(alias)` | Získá konkrétní model podle aliasu |
-| `model.IsCachedAsync()` | Zjistí, zda je model stažený |
-| `model.DownloadAsync()` | Stáhne model |
-| `model.LoadAsync()` | Načte model do paměti |
-| `manager.Urls[0]` | Získá dynamickou URL endpointu |
-| `new ApiKeyCredential("foundry-local")` | API klíč pro lokální provoz |
-
-</details>
-
----
-
-### Cvičení 4: Použití nativního ChatClienta (alternativa k OpenAI SDK)
-
-V cvičeních 2 a 3 jste použili OpenAI SDK pro dokončení chatu. JavaScript a C# SDK také poskytují **nativní ChatClient**, který úplně eliminuje potřebu OpenAI SDK.
-
-<details>
-<summary><b>📘 JavaScript - <code>model.createChatClient()</code></b></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel(alias);
-if (!model.isCached) await model.download();
-await model.load();
-
-// Není potřeba import OpenAI — získejte klienta přímo z modelu
-const chatClient = model.createChatClient();
-
-// Dokončení bez streamování
-const response = await chatClient.completeChat([
-  { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// Dokončení se streamováním (používá zpětné volání)
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "What is the golden ratio?" }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
-    }
-  }
-);
-console.log();
-```
-
-> **Poznámka:** Metoda `completeStreamingChat()` v ChatClientu používá **callback** vzor, nikoliv async iterátor. Předáte funkci jako druhý argument.
-
-</details>
-
-<details>
-<summary><b>💜 C# - <code>model.GetChatClientAsync()</code></b></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// No OpenAI NuGet needed — get a client directly from the model
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it like a standard OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **Kdy použít který přístup:**
-> | Přístup | Nejvhodnější pro |
-> |---------|-----------------|
-> | OpenAI SDK | Plná kontrola parametrů, produkční aplikace, existující kód OpenAI |
-> | Nativní ChatClient | Rychlé prototypování, méně závislostí, jednodušší nastavení |
-
----
-
-## Hlavní poznatky
-
-| Koncept | Co jste se naučili |
-|---------|--------------------|
-| Řídicí rovina | Foundry Local SDK zajišťuje spuštění služby a načtení modelů |
-| Datová rovina | OpenAI SDK zpracovává dokončení chatu a streamování |
-| Dynamické porty | Vždy používejte SDK k získání endpointu; nikdy nehardcodeujte URL |
-| Napříč jazyky | Stejný vzor kódu funguje v Pythonu, JavaScriptu i C# |
-| Kompatibilita OpenAI | Plná kompatibilita s OpenAI API znamená, že stávající kód funguje s minimálními změnami |
-| Nativní ChatClient | `createChatClient()` (JS) / `GetChatClientAsync()` (C#) je alternativa k OpenAI SDK |
-
----
+- [Aktuální reference SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [Průvodce migrací SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [Integrace inference kompatibilní s OpenAI](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Nativní dokončování chatu](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
 
 ## Další kroky
 
-Pokračujte v [Část 4: Vytváření RAG aplikace](part4-rag-fundamentals.md) a naučte se, jak postavit pipeline Retrieval-Augmented Generation, která běží kompletně na vašem zařízení.
+Pokračujte na [Část 4: Vytvoření aplikace RAG](part4-rag-fundamentals.md) a zjistěte, jak opřít odpovědi místního modelu o vlastní dokumenty.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Prohlášení o omezení odpovědnosti**:
+Tento dokument byl přeložen pomocí AI překladatelské služby [Co-op Translator](https://github.com/Azure/co-op-translator). Přestože usilujeme o co největší přesnost, mějte prosím na paměti, že automatizované překlady mohou obsahovat chyby nebo nepřesnosti. Originální dokument v jeho mateřském jazyce by měl být považován za autoritativní zdroj. Pro kritické informace se doporučuje profesionální lidský překlad. Nejsme odpovědní za jakékoli nedorozumění nebo nesprávné interpretace vzniklé použitím tohoto překladu.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

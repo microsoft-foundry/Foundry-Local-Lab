@@ -1,98 +1,100 @@
-# Tuntud probleemid — Foundry kohalik töögrupp
+# Teadaolevad probleemid — Foundry Locali töötuba
 
-Probleemid, mis tekkisid selle töötoa ehitamisel ja testimisel **Snapdragon X Elite (ARM64)** seadmel, kus töötab Windows, Foundry Local SDK v0.9.0, CLI v0.8.117 ja .NET SDK 10.0.
+Probleemid, mis ilmnesid selle töötoa koostamisel ja testimisel seadmel **Snapdragon X Elite (ARM64)** seadmes, kus töötab Windows ning Foundry Local SDK v0.9.0, CLI v0.8.117 ja .NET SDK 10.0.
 
-> **Viimati kontrollitud:** 2026-03-11
+> **Viimane riistvara valideerimine:** 2026-03-11. Need aruanded kirjeldavad allpool loetletud versioone, mitte tingimata praegust SDK-d. Pärast SDK migreerimist pole neid Snapdragon-riistvaral veel uuesti valideeritud. Praegused JavaScripti näited kasutavad SDK-d 2.5.0.
+
+Windowsis käivitage `.\validate-npu-workaround.ps1` hoidla juurkataloogist C# näidete koostamiseks ja käivitamiseks. Näited võivad mudeleid alla laadida. Skript salvestab kõik NPU-ga seotud logitähised, kuid need üksi ei tõesta, milline riistvara järelduste tegemiseks kasutusel oli.
 
 ---
 
-## 1. Snapdragon X Elite protsessorit ONNX Runtime ei tunnusta
+## 1. ONNX Runtime ei tuvasta Snapdragon X Elite protsessorit
 
-**Staatus:** Avatud  
-**Tõsidus:** Hoiatusteade (mitte-blokeeriv)  
-**Komponent:** ONNX Runtime / cpuinfo  
-**Taastamine:** Iga Foundry Local teenuse käivitamine Snapdragon X Elite riistvaral
+**Olek:** Ajalooline ülesvoolu raport [microsoft/Foundry-Local#492](https://github.com/microsoft/Foundry-Local/issues/492) suleti; praegust käitumist pole uuesti valideeritud
+**Tõsidus:** Hoiatus (mittetakistav)
+**Komponent:** ONNX Runtime / cpuinfo
+**Ajalooline taasesitus:** Foundry Locali teenuse iga käivitamine testitud Snapdragon X Elite seadmes
 
-Iga kord, kui Foundry Local teenus käivitatakse, kuvatakse kaks hoiatust:
+Varasema SDK-ga väljastas iga Foundry Locali teenuse käivitamine kaks hoiatust:
 
 ```
 Error in cpuinfo: Unknown chip model name 'Snapdragon(R) X Elite - X1E78100 - Qualcomm(R) Oryon(TM) CPU'.
 Please add new Windows on Arm SoC/chip support to arm/windows/init.c!
 onnxruntime cpuid_info warning: Unknown CPU vendor. cpuinfo_vendor value: 0
 ```
-  
-**Mõju:** Hoiatused on kosmeetilised — järeldamine töötab korrektselt. Kuid need ilmuvad igal käivitamisel ja võivad segadust tekitada töötoa osalejates. ONNX Runtime cpuinfo raamatukogu vajab värskendust, et tunnustada Qualcomm Oryon CPU tuumasid.
 
-**Oodatud:** Snapdragon X Elite tuleks tunnustada toetatud ARM64 protsessorina ilma veatasemeliste sõnumiteta.
+**Ajalooline mõju:** Hoiatustest hoolimata töötas järelduste tegemine. Praeguse SDK ja seadme kombinatsiooni pole kontrollitud.
+
+**Oodatav:** Snapdragon X Elite tuleks tuvastada toetatud ARM64 protsessorina, ilma veataseme sõnumiteta.
 
 ---
 
-## 2. SingleAgent NullReferenceException esimesel käivitamisel
+## 2. SingleAgenti NullReferenceException esmakordsel käivitamisel
 
-**Staatus:** Avatud (vahelduv)  
-**Tõsidus:** Kriitiline (krahh)  
-**Komponent:** Foundry Local C# SDK + Microsoft Agent Framework  
-**Taastamine:** Käivita `dotnet run agent` — krahh otse pärast mudeli laadimist
+**Olek:** Ajalooline ülesvoolu raport [microsoft/Foundry-Local#496](https://github.com/microsoft/Foundry-Local/issues/496) suleti; praegust käitumist pole uuesti valideeritud
+**Tõsidus:** Kriitiline (krahh)
+**Komponent:** Foundry Locali C# SDK + Microsoft Agent Framework
+**Ajalooline taasesitus:** Allpool loetletud versioonidega `dotnet run agent` jooksis pärast mudeli laadimist kohe kokku.
 
 ```
 System.NullReferenceException: Object reference not set to an instance of an object.
    at Examples.SingleAgent.RunAsync() in SingleAgent.cs:line 37
 ```
-  
-**Kontekst:** Rida 37 kutsub `model.IsCachedAsync(default)`. Krahh toimus agendi esimesel käivitamisel pärast värsket `foundry service stop`. Järgmised samade koodidega jooksud õnnestusid.
 
-**Mõju:** Vahelduv — viitab "race condition" olukorrale SDK teenuse initsialiseerimisel või kataloogi päringul. `GetModelAsync()` kutsumine võib tagastada enne, kui teenus on täielikult valmis.
+**Taust:** Ajaloolises versioonis kutsus rida 37 välja `model.IsCachedAsync(default)`. Krahh toimus esimesel käivitamisel pärast teenuse peatamist. Sama koodiga hilisemad käivitused õnnestusid. Näidis ja CLI-käsud on vahepeal muutunud; praegune versioon vajab endiselt riistvaralist valideerimist.
 
-**Oodatud:** `GetModelAsync()` peab kas blokeerima, kuni teenus on valmis, või tagastama selge veateate, kui teenus pole veel initsialiseeritud.
+**Mõju:** Vahelduv — viitab võistlusolukorrale SDK teenuse lähtestamisel või kataloogi päringul. Väljakutse `GetModelAsync()` võib naasta enne, kui teenus on täielikult valmis.
+
+**Oodatav:** `GetModelAsync()` peaks kas ootama teenuse valmimiseni või tagastama selge veateate, kui teenuse lähtestamine pole veel lõppenud.
 
 ---
 
-## 3. C# SDK vajab selgesõnalist RuntimeIdentifierit
+## 3. C# SDK nõuab sõnaselget RuntimeIdentifier-it
 
-**Staatus:** Avatud — jälgitakse aadressil [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497)  
-**Tõsidus:** Dokumenteerimise puudujääk  
-**Komponent:** `Microsoft.AI.Foundry.Local` NuGet pakett  
-**Taastamine:** Loo .NET 8+ projekt ilma `<RuntimeIdentifier>` määramata `.csproj` failis
+**Olek:** Ajalooline ülesvoolu raport [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497) suleti. Windowsi x64-s ehitati SDK-d 2.5.0 kasutav näidise koopia ja käivitati vahemällu salvestatud mudeliga vestlus ilma sõnaselge RID-ita. ARM64 ja macOS pole kontrollitud.
+**Tõsidus:** Dokumentatsioonilünk
+**Komponent:** `Microsoft.AI.Foundry.Local` NuGeti pakett
+**Ajalooline taasesitus:** Loo .NET 8+ projekt ilma `<RuntimeIdentifier>` failis `.csproj`
 
-Kompileerimine ebaõnnestub järgmise veaga:
+Järk ebaõnnestub järgmise veaga:
 
 ```
 NETSDK1047: Assets file doesn't have a target for 'net8.0/win-arm64'.
 ```
-  
-**Põhjus:** Runtime Identifieri nõue on ootuspärane — SDK tarnib natiivseid binaare (P/Invoke `Microsoft.AI.Foundry.Local.Core` ja ONNX Runtime'i), seega peab .NET teadma, millist platvormispetsiifilist raamatukogu lahendada.
 
-See on dokumenteeritud MS Learningus ([Kuidas kasutada natiivseid jutukomplekte](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp)), kus käsklused näitavad:
+**Ajalooline taust:** Varasem SDK tarniti omakäitatavate binaarfailidega ning nõudis platvormikohaste varade lahendamist. Ülaltoodud Windowsi x64 kontroll ei näita, kas sama lahendust on vaja ka teistel platvormidel või muude SDK versioonidega.
+
+See on dokumenteeritud MS Learnis ([Natiivsete vestluse lõpuleviimiste kasutamine](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp))kus käivitamisjuhised näitavad järgmist:
 
 ```bash
 dotnet run -r:win-x64
 dotnet run -r:win-arm64
 ```
-  
-Kuid kasutajad peavad igal korral meeles pidama `-r` lippu, mis võib kergesti ununeda.
 
-**Lahendus:** Lisa `.csproj`-i automaatse tuvastuse varuplaan, nii et `dotnet run` töötab ilma täiendavate lippudeta:
+Kasutajad peavad aga meeles pidama `-r` lippu iga kord, mida on lihtne unustada.
+
+**Lahendus:** Lisa oma `.csproj` juurde automaattuvastuse varuvariant, et `dotnet run` töötaks ilma lippudeta:
 
 ```xml
 <PropertyGroup Condition="'$(RuntimeIdentifier)'==''">
   <RuntimeIdentifier>$(NETCoreSdkRuntimeIdentifier)</RuntimeIdentifier>
 </PropertyGroup>
 ```
-  
-`$(NETCoreSdkRuntimeIdentifier)` on MSBuild sisseehitatud atribuut, mis tuvastab automaatselt hostmasina RIDi. SDK enda testprojektid kasutavad juba seda mustrit. Selgesõnalised `-r` lipud jäävad endiselt kehtima, kui neid antakse.
 
-> **Märkus:** Töötoa `.csproj` sisaldab seda varuplaani, nii et `dotnet run` töötab igal platvormil kohe.
+`$(NETCoreSdkRuntimeIdentifier)` on sisseehitatud MSBuildi atribuut, mis määrab automaatselt hostmasina RID-i. SDK enda testprojektid kasutavad juba seda mustrit. Sõnaselged `-r` lipud toimivad nende määramisel endiselt.
 
-**Oodatud:** MS Learn'i dokumentatsiooni `.csproj` mall peaks sisaldama seda automaatse tuvastuse mustrit, nii et kasutajad ei pea `-r` lippu meeles pidama.
+> **Märkus:** Töötuba `.csproj` sisaldab seda varuvarianti, nii et `dotnet run` töötab kohe kõigil platvormidel.
+
+**Oodatav:** MS Learni dokumentatsiooni `.csproj` mall peaks sisaldama seda automaattuvastuse mustrit, et kasutajad ei peaks `-r` lippu meeles pidama.
 
 ---
 
-## 4. JavaScript Whisper — heli transkriptsioon tagastab tühja või binaarse väljundi
+## 4. JavaScripti Whisper — heli transkriptsioon tagastab tühja/binaarväljundi
 
-**Staatus:** Avatud (regressioon — on halvenenud alates algsest raportist)  
-**Tõsidus:** Suur  
-**Komponent:** JavaScript Whisper rakendus (`foundry-local-whisper.mjs`) / `model.createAudioClient()`  
-**Taastamine:** Käivita `node foundry-local-whisper.mjs` — kõik helifailid tagastavad tühja või binaarse väljundi teksti asemel
+**Olek:** Ajalooline tühi/binaarväljund ei kordunud Windowsi x64-s JavaScripti SDK 1.2.4 ja vahemällu salvestatud `whisper-tiny`abil; teise lühikese WAV-faili põhjal saadi teksti koos mõne tuvastusveaga ning 23,4-sekundilise salvestise kestuseks teatati null. Ka lühikese faili SDK 2.5.0 `AudioSession` kontroll tagastas teksti, kuid tuvastas tootenimed valesti ega tagastanud kestust. Algset ajaloolist faili pole endiselt kontrollitud.
+**Tõsidus:** Suur
+**Komponent:** JavaScripti Whisperi teostus (`foundry-local-whisper.mjs`) / `AudioSession`
+**Ajalooline taasesitus:** JavaScripti SDK v0.9.x korral `node foundry-local-whisper.mjs` tagastas teksti transkriptsiooni asemel tühja või binaarväljundi.
 
 ```
 ============================================================
@@ -101,82 +103,52 @@ File: zava-product-description.wav
 �
 (1.2s)
 ```
-  
-Alguses tagastas ainult 5. helifail tühja; alates v0.9.x-st tagastavad kõik 5 faili ühe baidi (`\ufffd`), mitte transkribeeritud teksti. Python Whisper rakendus OpenAI SDK-ga transkribeerib samad failid korrektselt.
 
-**Oodatud:** `createAudioClient()` peaks tagastama teksti transkriptsiooni, mis vastab Python/C# rakendustele.
+Algselt tagastas tühja tulemuse ainult viies helifail; alates versioonist v0.9.x tagastasid kõik viis faili transkribeeritud teksti asemel ühe baidi (`\ufffd`) Hilisemas x64 kontrollis `zava-customer-inquiry.wav` andis mittetühja transkriptsiooni ilma asendusmärkideta, kuid tuvastas tootenimed valesti. Ajaloolist `zava-product-description.wav` praegustes testandmetes pole.
+
+**Oodatav:** `AudioSession` peaks tagastama kasutatava teksti transkriptsiooni. Võrdle nimesid ja muid üksikasju salvestisega; täpsus võib mudelite ja lugude lõikes erineda.
 
 ---
 
-## 5. C# SDK tarnib ainult net8.0 — ametlikku .NET 9 või .NET 10 sihtmärki pole
+## 5. Ajalooline C# SDK 0.9.0 sihtraamistik
 
-**Staatus:** Avatud  
-**Tõsidus:** Dokumenteerimise puudujääk  
-**Komponent:** `Microsoft.AI.Foundry.Local` NuGet pakk v0.9.0  
-**Paigalduskäsk:** `dotnet add package Microsoft.AI.Foundry.Local`
+**Olek:** SDK 0.9.0 ajalooline tähelepanek; seotud ülesvoolu raport [microsoft/Foundry-Local#499](https://github.com/microsoft/Foundry-Local/issues/499) suleti
+**Tõsidus:** Dokumentatsioonilünk
+**Komponent:** `Microsoft.AI.Foundry.Local` NuGeti pakett v0.9.0
+**Installikäsk:** `dotnet add package Microsoft.AI.Foundry.Local`
 
-NuGet pakett tarnib ainult ühe sihtraamistiku:
+NuGeti pakett sisaldab ainult üht sihtraamistikku:
 
 ```
 lib/
   net8.0/
     Microsoft.AI.Foundry.Local.dll
 ```
-  
-`net9.0` või `net10.0` sihtraamistikke ei ole kaasatud. Võrdluseks kaaslaseks on `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3), mis tarnib `net8.0`, `net9.0`, `net10.0`, `net472` ja `netstandard2.0`.
+
+Ühtegi `net9.0` ega `net10.0` TFM-i pole kaasatud. Seevastu kaaslispakett `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) sisaldab `net8.0`, `net9.0`, `net10.0`, `net472`ning `netstandard2.0`.
 
 ### Ühilduvuse testimine
 
-| Sihtraamistik | Koosta | Käivita | Märkused |
-|---------------|--------|---------|----------|
+| Sihtraamistik | Koostamine | Käivitamine | Märkused |
+|-----------------|-------|-----|-------|
 | net8.0 | ✅ | ✅ | Ametlikult toetatud |
-| net9.0 | ✅ | ✅ | Koostatakse edasiühilduvusega — kasutatud töötoa näidetes |
-| net10.0 | ✅ | ✅ | Koostatakse ja käivitub edasiühilduvusega .NET 10.0.3 runtime'iga |
+| net9.0 | ✅ | ✅ | Koostub edasiühilduvuse kaudu — kasutatakse töötoa näidistes |
+| net10.0 | ✅ | ✅ | Koostub ja töötab edasiühilduvuse kaudu .NET 10.0.3 käitusajaga |
 
-net8.0 kooslus laetakse uuematel runtime'idel läbi .NET edasiühilduvuse mehhanismi, nii et ehitus õnnestub. Kuid see pole SDK meeskonna poolt dokumenteeritud ega testitud.
+net8.0 assembler laaditakse uuemates käituskeskkondades .NET-i edasiühilduvuse mehhanismi kaudu, mistõttu koostamine õnnestub. SDK meeskond pole seda aga dokumenteerinud ega testinud.
 
-### Miks näited sihivad net9.0
-
-1. **.NET 9 on uusim stabiilne versioon** — enamikel töötoa osalejatel on see paigaldatud  
-2. **Edasiühilduvus töötab** — NuGet paketi net8.0 kooslus töötab .NET 9 runtime'is ilma probleemideta  
-3. **.NET 10 (eelvaade/RC)** on liiga uus, et sihtida töötoas, mis peaks töötama kõigil
-
-**Oodatud:** Tulevikes peaks SDK versioonid kaaluma `net9.0` ja `net10.0` TFM lisamist koos `net8.0`-ga, sarnaselt `Microsoft.Agents.AI.OpenAI` mustrile, et pakkuda uuemate runtime'ide toetust, mille on testinud SDK meeskond.
-
----
-
-## 6. JavaScript ChatClient striimimine kasutab tagasikutsumisi (callback), mitte asünkroonseid iteraatoreid
-
-**Staatus:** Avatud  
-**Tõsidus:** Dokumenteerimise puudujääk  
-**Komponent:** `foundry-local-sdk` JavaScript v0.9.x — `ChatClient.completeStreamingChat()`
-
-`ChatClient`, mille tagastab `model.createChatClient()`, pakub `completeStreamingChat()` meetodit, kuid see kasutab **tagasikutsumise mustrit** asemel, et tagastada asünkroonset itereeritavat objekti:
-
-```javascript
-// ❌ See EI tööta — viskab "stream ei ole asünkroonne iteratiivne"
-for await (const chunk of chatClient.completeStreamingChat(messages)) { ... }
-
-// ✅ Õige muster — anna edasi tagasikutsumine
-await chatClient.completeStreamingChat(messages, (chunk) => {
-  process.stdout.write(chunk.choices?.[0]?.delta?.content ?? "");
-});
-```
-  
-**Mõju:** Arendajad, kes on harjunud OpenAI SDK asünkroonse iteratsiooniga (`for await`), saavad segaseid veateateid. Tagasikutsumine peab olema kehtiv funktsioon, vastasel juhul viskab SDK veateate "Callback must be a valid function."
-
-**Oodatud:** Kirjeldada SDK viites tagasikutsumise mustrit. Või toetada asünkroonse iteraatori mustrit, et tagada kooskõla OpenAI SDK-ga.
+Installitud SDK 2.5.0 pakett sisaldab `net8.0`, `net9.0` ja `netstandard2.0` koosteid. Töötuba sihib .NET 10-t; kõik kolm projekti koostati Windowsi x64-s, kuid praegust käituskäitumist ajaloolises ARM64-seadmes pole uuesti valideeritud. Tabelis on kirjas ainult varasemad testid.
 
 ---
 
 ## Keskkonna üksikasjad
 
 | Komponent | Versioon |
-|-----------|----------|
-| OS | Windows 11 ARM64 |
+|-----------|---------|
+| Operatsioonisüsteem | Windows 11 ARM64 |
 | Riistvara | Snapdragon X Elite (X1E78100) |
-| Foundry Local CLI | 0.8.117 |
-| Foundry Local SDK (C#) | 0.9.0 |
+| Foundry Locali CLI | 0.8.117 |
+| Foundry Locali SDK (C#) | 0.9.0 |
 | Microsoft.Agents.AI.OpenAI | 1.0.0-rc3 |
 | OpenAI C# SDK | 2.9.0 |
 | .NET SDK | 9.0.312, 10.0.104 |
@@ -184,3 +156,10 @@ await chatClient.completeStreamingChat(messages, (chunk) => {
 | foundry-local-sdk (JS) | 0.9.x |
 | Node.js | 18+ |
 | ONNX Runtime | 1.18+ |
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Lahtiütlus**:
+See dokument on tõlgitud kasutades AI tõlketeenust [Co-op Translator](https://github.com/Azure/co-op-translator). Kuigi me püüdleme täpsuse poole, palun pange tähele, et automatiseeritud tõlgetes võib esineda vigu või ebatäpsusi. Originaaldokument selle emakeeles tuleks pidada autoriteetseks allikaks. Olulise teabe puhul soovitatakse kasutada professionaalset inimtõlget. Me ei vastuta selle tõlkega seotud eksimustest või valesti mõistmistest.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

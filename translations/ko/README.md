@@ -2,22 +2,22 @@
   <img src="https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg" alt="Foundry Local" width="280" />
 </p>
 
-# Foundry Local 워크숍 - 기기 내에서 AI 앱 구축하기
+# Foundry Local 워크숍 - 온디바이스 AI 앱 빌드
 
-자신의 머신에서 언어 모델을 실행하고 [Foundry Local](https://foundrylocal.ai) 및 [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/)와 함께 지능형 애플리케이션을 구축하는 실습 워크숍입니다.
+자신의 컴퓨터에서 언어 모델을 실행하고 다음을 사용해 지능형 애플리케이션을 빌드하는 실습형 워크숍 [Foundry Local](https://foundrylocal.ai) 및 [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
 
-> **Foundry Local이란?** Foundry Local은 경량 런타임으로, 언어 모델을 완전히 자신의 하드웨어에서 다운로드, 관리 및 제공할 수 있게 해줍니다. OpenAI 호환 API를 제공하므로 OpenAI를 사용하는 도구나 SDK와 연결할 수 있으며, 클라우드 계정이 필요하지 않습니다.
+> **Foundry Local이란??** Foundry Local은 하드웨어에서 언어 모델을 완전히 다운로드하고 관리하며 제공할 수 있는 경량 런타임입니다. 다음을 제공하므로 **OpenAI 호환 API** OpenAI와 통신하는 모든 도구나 SDK를 연결할 수 있으며, 클라우드 계정이 필요하지 않습니다.
 
 ### 🌐 다국어 지원
 
-#### GitHub Action을 통해 지원 (자동화 및 항상 최신 상태 유지)
+#### GitHub Action을 통해 지원 (자동 업데이트로 항상 최신 상태 유지)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabic](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgarian](../bg/README.md) | [Burmese (Myanmar)](../my/README.md) | [Chinese (Simplified)](../zh-CN/README.md) | [Chinese (Traditional, Hong Kong)](../zh-HK/README.md) | [Chinese (Traditional, Macau)](../zh-MO/README.md) | [Chinese (Traditional, Taiwan)](../zh-TW/README.md) | [Croatian](../hr/README.md) | [Czech](../cs/README.md) | [Danish](../da/README.md) | [Dutch](../nl/README.md) | [Estonian](../et/README.md) | [Finnish](../fi/README.md) | [French](../fr/README.md) | [German](../de/README.md) | [Greek](../el/README.md) | [Hebrew](../he/README.md) | [Hindi](../hi/README.md) | [Hungarian](../hu/README.md) | [Indonesian](../id/README.md) | [Italian](../it/README.md) | [Japanese](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korean](./README.md) | [Lithuanian](../lt/README.md) | [Malay](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian Pidgin](../pcm/README.md) | [Norwegian](../no/README.md) | [Persian (Farsi)](../fa/README.md) | [Polish](../pl/README.md) | [Portuguese (Brazil)](../pt-BR/README.md) | [Portuguese (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romanian](../ro/README.md) | [Russian](../ru/README.md) | [Serbian (Cyrillic)](../sr/README.md) | [Slovak](../sk/README.md) | [Slovenian](../sl/README.md) | [Spanish](../es/README.md) | [Swahili](../sw/README.md) | [Swedish](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkish](../tr/README.md) | [Ukrainian](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamese](../vi/README.md)
+[아랍어](../ar/README.md) | [벵골어](../bn/README.md) | [불가리아어](../bg/README.md) | [버마어 (미얀마)](../my/README.md) | [중국어 (간체)](../zh-CN/README.md) | [중국어 (번체, 홍콩)](../zh-HK/README.md) | [중국어 (번체, 마카오)](../zh-MO/README.md) | [중국어 (번체, 대만)](../zh-TW/README.md) | [크로아티아어](../hr/README.md) | [체코어](../cs/README.md) | [덴마크어](../da/README.md) | [네덜란드어](../nl/README.md) | [에스토니아어](../et/README.md) | [핀란드어](../fi/README.md) | [프랑스어](../fr/README.md) | [독일어](../de/README.md) | [그리스어](../el/README.md) | [히브리어](../he/README.md) | [힌디어](../hi/README.md) | [헝가리어](../hu/README.md) | [인도네시아어](../id/README.md) | [이탈리아어](../it/README.md) | [일본어](../ja/README.md) | [칸나다어](../kn/README.md) | [크메르어](../km/README.md) | [한국어](./README.md) | [리투아니아어](../lt/README.md) | [말레이어](../ms/README.md) | [말라얄람어](../ml/README.md) | [마라티어](../mr/README.md) | [네팔어](../ne/README.md) | [나이지리아 피진어](../pcm/README.md) | [노르웨이어](../no/README.md) | [페르시아어 (파르시어)](../fa/README.md) | [폴란드어](../pl/README.md) | [포르투갈어 (브라질)](../pt-BR/README.md) | [포르투갈어 (포르투갈)](../pt-PT/README.md) | [펀자브어 (구르무키)](../pa/README.md) | [루마니아어](../ro/README.md) | [러시아어](../ru/README.md) | [세르비아어 (키릴 문자)](../sr/README.md) | [슬로바키아어](../sk/README.md) | [슬로베니아어](../sl/README.md) | [스페인어](../es/README.md) | [스와힐리어](../sw/README.md) | [스웨덴어](../sv/README.md) | [타갈로그어 (필리핀어)](../tl/README.md) | [타밀어](../ta/README.md) | [텔루구어](../te/README.md) | [태국어](../th/README.md) | [터키어](../tr/README.md) | [우크라이나어](../uk/README.md) | [우르두어](../ur/README.md) | [베트남어](../vi/README.md)
 
-> **로컬에 복제하는 것을 선호하시나요?**
+> **로컬에서 직접 복제하려면?**
 >
-> 이 저장소에는 50개 이상의 언어 번역본이 포함되어 있어 다운로드 크기가 크게 증가합니다. 번역 없이 복제하려면 sparse checkout을 사용하세요:
+> 이 저장소에는 50개 이상의 언어 번역이 포함되어 있어 다운로드 크기가 크게 늘어납니다. 번역 없이 복제하려면 스파스 체크아웃을 사용하세요:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -33,56 +33,56 @@
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> 훨씬 더 빠른 다운로드로 과정 완료에 필요한 모든 것을 얻을 수 있습니다.
+> 이렇게 하면 훨씬 빠르게 다운로드하면서 과정을 완료하는 데 필요한 모든 파일을 가져올 수 있습니다.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ---
 
 ## 학습 목표
 
-이 워크숍을 완료하면 다음을 수행할 수 있습니다:
+이 워크숍을 마치면 다음을 할 수 있습니다:
 
 | # | 목표 |
 |---|-----------|
-| 1 | Foundry Local 설치 및 CLI로 모델 관리하기 |
-| 2 | 프로그래밍 방식 모델 관리를 위한 Foundry Local SDK API 마스터하기 |
-| 3 | Python, JavaScript, C# SDK를 사용하여 로컬 추론 서버에 연결하기 |
-| 4 | 자신의 데이터를 기반으로 답변을 생성하는 RAG(검색 증강 생성) 파이프라인 구축하기 |
-| 5 | 영속적인 지침과 페르소나를 가진 AI 에이전트 생성하기 |
-| 6 | 피드백 루프를 가진 다중 에이전트 워크플로우 조율하기 |
-| 7 | 프로덕션 캡스톤 앱 - Zava Creative Writer 탐험하기 |
-| 8 | 골든 데이터셋과 LLM 판사 채점법으로 평가 프레임워크 구축하기 |
-| 9 | Foundry Local SDK를 사용하여 기기 내에서 Whisper로 음성-텍스트 전사하기 |
-| 10 | ONNX Runtime GenAI 및 Foundry Local로 맞춤형 또는 Hugging Face 모델 컴파일 및 실행하기 |
-| 11 | 도구 호출 패턴으로 로컬 모델이 외부 함수를 호출하도록 활성화하기 |
-| 12 | 실시간 스트리밍이 가능한 브라우저 기반 UI로 Zava Creative Writer 구축하기 |
+| 1 | Foundry Local을 설치하고 CLI로 모델 관리 |
+| 2 | Foundry Local SDK API를 익혀 프로그래밍 방식으로 모델 관리 |
+| 3 | Python, JavaScript 및 C SDK를 사용해 로컬 추론 서버에 연결# SDK |
+| 4 | 검색 증강 생성 (RAG) 파이프라인을 구축해 자체 데이터에 근거한 답변 생성 |
+| 5 | 지속적인 지침과 페르소나를 갖춘 AI 에이전트 생성 |
+| 6 | 피드백 루프를 포함한 다중 에이전트 워크플로 오케스트레이션 |
+| 7 | 프로덕션 수준의 캡스톤 앱인 Zava Creative Writer 살펴보기 |
+| 8 | 골든 데이터셋과 LLM 심판 채점으로 평가 프레임워크 구축 |
+| 9 | Whisper로 오디오 전사 - Foundry Local SDK를 사용해 음성을 텍스트로 온디바이스 변환 |
+| 10 | ONNX Runtime GenAI와 Foundry Local로 사용자 지정 모델이나 Hugging Face 모델을 컴파일하고 실행 |
+| 11 | 도구 호출 패턴을 통해 로컬 모델이 외부 함수를 호출하도록 설정 |
+| 12 | 실시간 스트리밍을 지원하는 Zava Creative Writer 브라우저 기반 UI 구축 |
 
 ---
 
-## 사전 준비 사항
+## 사전 요구 사항
 
-| 요구 사항 | 세부 사항 |
+| 요구 사항 | 세부 정보 |
 |-------------|---------|
-| <strong>하드웨어</strong> | 최소 8 GB RAM (권장 16 GB); AVX2 지원 CPU 또는 지원되는 GPU |
-| <strong>운영체제</strong> | Windows 10/11 (x64/ARM), Windows Server 2025, 또는 macOS 13 이상 |
-| **Foundry Local CLI** | Windows에서는 `winget install Microsoft.FoundryLocal`로, macOS에서는 `brew tap microsoft/foundrylocal && brew install foundrylocal`로 설치하세요. 자세한 내용은 [시작 가이드](https://learn.microsoft.com/en-us/azure/foundry-local/get-started)를 참조하십시오. |
-| **언어 런타임** | **Python 3.9+** 및/또는 **.NET 9.0+** 및/또는 **Node.js 18+** |
-| **Git** | 이 저장소를 복제하기 위해 필요 |
+| <strong>하드웨어</strong> | 요구 사항은 모델 및 실행 공급자에 따라 다릅니다. 선택한 변형 모델에 맞는 메모리와 디스크 공간을 충분히 확보하세요. |
+| **OS** | Windows, Apple silicon 기반 macOS 또는 지원되는 Linux. 자세한 내용은 [지원 플랫폼](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
+| **Foundry Local CLI** | 다음을 통해 설치 `winget install Microsoft.FoundryLocal` (Windows) 또는 `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS). 설치 세부 정보는 [CLI 참조](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) 및 [릴리스](https://github.com/microsoft/Foundry-Local/releases) 를 확인하세요. |
+| **언어 런타임** | **Python 3.11–3.14**, **.NET 10 SDK**, 또는 **Node.js 22+**, 선택한 트랙에 따라 |
+| **Git** | 이 저장소를 복제하는 데 필요 |
 
 ---
 
 ## 시작하기
 
 ```bash
-# 1. 저장소를 복제합니다
-git clone https://github.com/microsoft-foundry/foundry-local-lab.git
-cd foundry-local-lab
+# 1. Clone the repository
+git clone https://github.com/microsoft-foundry/Foundry-Local-Lab.git
+cd Foundry-Local-Lab
 
-# 2. Foundry Local이 설치되었는지 확인합니다
-foundry model list              # 사용 가능한 모델 목록
-foundry model run phi-3.5-mini  # 대화형 채팅 시작
+# 2. Verify Foundry Local is installed
+foundry model list              # List available models
+foundry run phi-3.5-mini        # Start an interactive chat
 
-# 3. 언어 트랙을 선택하세요 (전체 설정은 2부 실습 참조)
+# 3. Choose your language track (see Part 2 lab for full setup)
 ```
 
 | 언어 | 빠른 시작 |
@@ -93,59 +93,59 @@ foundry model run phi-3.5-mini  # 대화형 채팅 시작
 
 ---
 
-## 워크숍 구성
+## 워크숍 파트
 
-### 1부: Foundry Local 시작하기
+### 파트 1: Foundry Local 시작하기
 
 **실습 가이드:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
 
-- Foundry Local이란 무엇이며 어떻게 동작하는가
-- Windows와 macOS에 CLI 설치하기
-- 모델 탐색하기 - 목록, 다운로드, 실행
-- 모델 별칭과 동적 포트 이해하기
+- Foundry Local이란 무엇이며 어떻게 작동하는가
+- Windows 및 macOS에 CLI 설치
+- 모델 살펴보기 - 목록 보기, 다운로드, 실행
+- 모델 별칭 및 동적 포트 이해
 
 ---
 
-### 2부: Foundry Local SDK 심층 분석
+### 파트 2: Foundry Local SDK 심층 분석
 
 **실습 가이드:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
 
-- 애플리케이션 개발에서 CLI 대신 SDK를 사용하는 이유
-- Python, JavaScript, C#용 전체 SDK API 참조
-- 서비스 관리, 카탈로그 탐색, 모델 라이프사이클(다운로드, 로드, 언로드)
-- 빠른 시작 패턴: Python 생성자 부트스트랩, JavaScript `init()`, C# `CreateAsync()`
-- `FoundryModelInfo` 메타데이터, 별칭, 하드웨어 최적 모델 선택
+- 애플리케이션 개발에 CLI 대신 SDK를 사용하는 이유
+- Python, JavaScript 및 C의 최신 SDK 패턴#
+- 서비스 관리, 카탈로그 탐색, 모델 수명 주기 (다운로드, 로드, 언로드)
+- 빠른 시작 패턴: Python `initialize()`, JavaScript `create()`, C# `CreateAsync()`
+- 모델 메타데이터, 별칭, 하드웨어에 따른 변형 선택
 
 ---
 
-### 3부: SDK 및 API
+### 파트 3: SDK 및 API
 
 **실습 가이드:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
 
-- Python, JavaScript, C#에서 Foundry Local에 연결하기
-- Foundry Local SDK로 서비스를 프로그래밍 방식으로 관리하기
-- OpenAI 호환 API를 통한 스트리밍 채팅 완성
-- 각 언어별 SDK 메서드 참조
+- Python, JavaScript 및 C에서 Foundry Local에 연결#
+- Foundry Local SDK를 사용해 프로그래밍 방식으로 서비스 관리
+- OpenAI 호환 API를 통한 스트리밍 채팅 완료
+- 각 언어의 SDK 메서드 참조
 
 **코드 샘플:**
 
 | 언어 | 파일 | 설명 |
 |----------|------|-------------|
 | Python | `python/foundry-local.py` | 기본 스트리밍 채팅 |
-| C# | `csharp/BasicChat.cs` | .NET 스트리밍 채팅 |
-| JavaScript | `javascript/foundry-local.mjs` | Node.js 스트리밍 채팅 |
+| C# | `csharp/BasicChat.cs` | .NET을 사용한 스트리밍 채팅 |
+| JavaScript | `javascript/foundry-local.mjs` | Node.js를 사용한 스트리밍 채팅 |
 
 ---
 
-### 4부: 검색 증강 생성 (RAG)
+### 파트 4: 검색 증강 생성 (RAG)
 
 **실습 가이드:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
 
 - RAG란 무엇이며 왜 중요한가
-- 메모리 내 지식 기반 구축
-- 점수 기반 키워드 중복 검색
-- 기반이 되는 시스템 프롬프트 작성
-- 기기 내에서 완전한 RAG 파이프라인 실행
+- 메모리 내 지식 베이스 구축
+- 점수를 활용한 키워드 중복 검색
+- 근거를 갖춘 시스템 프롬프트 구성
+- 온디바이스에서 전체 RAG 파이프라인 실행
 
 **코드 샘플:**
 
@@ -157,52 +157,52 @@ foundry model run phi-3.5-mini  # 대화형 채팅 시작
 
 ---
 
-### 5부: AI 에이전트 구축
+### 파트 5: AI 에이전트 빌드
 
 **실습 가이드:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
 
-- AI 에이전트란 무엇인가(LM 직접 호출과 비교)
-- `ChatAgent` 패턴과 Microsoft Agent Framework
+- AI 에이전트란 무엇인가 (일반적인 LLM 호출과 비교)
+- 패턴 및 Microsoft Agent Framework `ChatAgent` 패턴과 Microsoft Agent Framework
 - 시스템 지침, 페르소나, 다중 턴 대화
-- 에이전트에서의 구조화된 출력 (JSON)
+- 구조화된 출력 (JSON) 에이전트에서
 
 **코드 샘플:**
 
 | 언어 | 파일 | 설명 |
 |----------|------|-------------|
-| Python | `python/foundry-local-with-agf.py` | Agent Framework를 이용한 단일 에이전트 |
+| Python | `python/foundry-local-with-agf.py` | Agent Framework를 사용하는 단일 에이전트 |
 | C# | `csharp/SingleAgent.cs` | 단일 에이전트 (ChatAgent 패턴) |
 | JavaScript | `javascript/foundry-local-with-agent.mjs` | 단일 에이전트 (ChatAgent 패턴) |
 
 ---
 
-### 6부: 다중 에이전트 워크플로우
+### 파트 6: 다중 에이전트 워크플로
 
 **실습 가이드:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
 
-- 다중 에이전트 파이프라인: 연구자 → 작가 → 편집자
-- 순차적 조율과 피드백 루프
-- 공유 구성 및 구조화된 인수 인계
-- 자신만의 다중 에이전트 워크플로우 설계하기
+- 다중 에이전트 파이프라인: 조사자 → 작성자 → 편집자
+- 순차적 오케스트레이션과 피드백 루프
+- 공유 구성 및 구조화된 인계
+- 나만의 다중 에이전트 워크플로 설계
 
 **코드 샘플:**
 
 | 언어 | 파일 | 설명 |
 |----------|------|-------------|
-| Python | `python/foundry-local-multi-agent.py` | 3 에이전트 파이프라인 |
-| C# | `csharp/MultiAgent.cs` | 3 에이전트 파이프라인 |
-| JavaScript | `javascript/foundry-local-multi-agent.mjs` | 3 에이전트 파이프라인 |
+| Python | `python/foundry-local-multi-agent.py` | 3개 에이전트 파이프라인 |
+| C# | `csharp/MultiAgent.cs` | 3개 에이전트 파이프라인 |
+| JavaScript | `javascript/foundry-local-multi-agent.mjs` | 3개 에이전트 파이프라인 |
 
 ---
 
-### 7부: Zava Creative Writer - 캡스톤 애플리케이션
+### 파트 7: Zava Creative Writer - 캡스톤 애플리케이션
 
 **실습 가이드:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
 
-- 4개의 전문화된 에이전트가 포함된 프로덕션 스타일 다중 에이전트 앱
-- 평가자 주도 피드백 루프가 포함된 순차적 파이프라인
-- 스트리밍 출력, 제품 카탈로그 검색, 구조화된 JSON 인수 인계
-- Python (FastAPI), JavaScript (Node.js CLI), C# (.NET 콘솔)에서 완전 구현
+- 특화 에이전트 4개로 구성된 프로덕션 스타일의 다중 에이전트 앱
+- 평가자 주도 피드백 루프를 갖춘 순차 파이프라인
+- 스트리밍 출력, 제품 카탈로그 검색, 구조화된 JSON 인계
+- Python으로 전체 구현 (FastAPI), JavaScript (Node.js CLI), C# (.NET 콘솔)
 
 **코드 샘플:**
 
@@ -210,19 +210,19 @@ foundry model run phi-3.5-mini  # 대화형 채팅 시작
 |----------|-----------|-------------|
 | Python | `zava-creative-writer-local/src/api/` | 오케스트레이터가 포함된 FastAPI 웹 서비스 |
 | JavaScript | `zava-creative-writer-local/src/javascript/` | Node.js CLI 애플리케이션 |
-| C# | `zava-creative-writer-local/src/csharp/` | .NET 9 콘솔 애플리케이션 |
+| C# | `zava-creative-writer-local/src/csharp/` | .NET 10 콘솔 애플리케이션 |
 
 ---
 
-### 8부: 평가 주도 개발
+### 파트 8: 평가 주도 개발
 
 **실습 가이드:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
 
-- 골든 데이터셋을 사용하여 AI 에이전트를 위한 체계적 평가 프레임워크 구축
-- 규칙 기반 검사(길이, 키워드 범위, 금지 용어) + LLM 판사 채점법
-- 프롬프트 변형의 나란한 비교 및 종합 점수표
-- 7부 Zava Editor 에이전트 패턴을 오프라인 테스트 스위트로 확장
-- Python, JavaScript, C# 트랙
+- 골든 데이터셋을 사용해 AI 에이전트의 체계적인 평가 프레임워크 구축
+- 규칙 기반 검사 (길이, 키워드 포함 범위, 금지 용어) + LLM 심판 채점
+- 프롬프트 변형을 나란히 비교하고 종합 점수표 작성
+- 파트 7의 Zava Editor 에이전트 패턴을 오프라인 테스트 모음으로 확장
+- Python, JavaScript 및 C# 트랙
 
 **코드 샘플:**
 
@@ -234,94 +234,95 @@ foundry model run phi-3.5-mini  # 대화형 채팅 시작
 
 ---
 
-### 9부: Whisper로 음성 전사
+### 파트 9: Whisper를 사용한 음성 전사
 
 **실습 가이드:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
+
 - 로컬에서 실행되는 OpenAI Whisper를 사용한 음성-텍스트 전사
-- 프라이버시 우선 오디오 처리 - 오디오가 기기를 벗어나지 않음
-- Python, JavaScript, C# 트랙에서 `client.audio.transcriptions.create()` (Python/JS) 및 `AudioClient.TranscribeAudioAsync()` (C#) 사용
-- 실습용 Zava 테마 샘플 오디오 파일 포함
+- 개인정보 보호 우선 오디오 처리 - 오디오는 기기 외부로 전송되지 않습니다
+- Python, JavaScript 및 C# 트랙; JavaScript 샘플은 기본 제공 `AudioSession`
+- 실습에 사용할 Zava 테마 샘플 오디오 파일 포함
 
 **코드 샘플:**
 
-| Language | File | Description |
+| 언어 | 파일 | 설명 |
 |----------|------|-------------|
 | Python | `python/foundry-local-whisper.py` | Whisper 음성 전사 |
 | C# | `csharp/WhisperTranscription.cs` | Whisper 음성 전사 |
 | JavaScript | `javascript/foundry-local-whisper.mjs` | Whisper 음성 전사 |
 
-> **Note:** 이 실습은 <strong>Foundry Local SDK</strong>를 사용하여 Whisper 모델을 프로그래밍 방식으로 다운로드하고 로드한 후, 로컬 OpenAI 호환 엔드포인트에 오디오를 전사용으로 전송합니다. Whisper 모델(`whisper`)은 Foundry Local 카탈로그에 등록되어 있으며 완전히 기기 내에서 실행되므로 클라우드 API 키나 네트워크 접근이 필요하지 않습니다.
+> **참고:** 이 샘플에서는 Foundry Local SDK를 사용해 Whisper 모델을 다운로드하고 로드한 다음, 기본 오디오 세션 또는 클라이언트로 전사합니다. 사용 가능한 Whisper 별칭은 카탈로그에서 확인하세요. 모델을 다운로드하려면 인터넷에 연결되어 있어야 하며, 추론은 로컬에서 실행됩니다.
 
 ---
 
-### 10부: 맞춤형 또는 Hugging Face 모델 사용
+### 파트 10: 사용자 지정 모델 또는 Hugging Face 모델 사용
 
-**실습 안내:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
+**실습 가이드:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
 
-- Hugging Face 모델을 ONNX Runtime GenAI 모델 빌더를 사용해 최적화된 ONNX 형식으로 컴파일
-- 하드웨어별 컴파일(CPU, NVIDIA GPU, DirectML, WebGPU) 및 양자화(int4, fp16, bf16)
-- Foundry Local용 채팅 템플릿 구성 파일 작성
+- ONNX Runtime GenAI 모델 빌더를 사용해 Hugging Face 모델을 최적화된 ONNX 형식으로 컴파일
+- 하드웨어별 컴파일 (CPU, NVIDIA GPU, DirectML, WebGPU) 및 양자화 (int4, fp16, bf16)
+- Foundry Local용 채팅 템플릿 구성 파일 만들기
 - 컴파일된 모델을 Foundry Local 캐시에 추가
-- CLI, REST API, OpenAI SDK를 통한 맞춤형 모델 실행
-- 참고 예시: Qwen/Qwen3-0.6B 모델의 엔드 투 엔드 컴파일
+- CLI, REST API, OpenAI SDK를 통해 사용자 지정 모델 실행
+- 참조 예제: Qwen 컴파일/Qwen3-0.6B 엔드투엔드
 
 ---
 
-### 11부: 로컬 모델의 도구 호출
+### 파트 11: 로컬 모델을 사용한 도구 호출
 
-**실습 안내:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
+**실습 가이드:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
 
-- 로컬 모델이 외부 함수(도구/함수 호출)를 호출하도록 활성화
-- OpenAI 함수 호출 포맷으로 도구 스키마 정의
-- 다회차 도구 호출 대화 흐름 처리
-- 도구 호출을 로컬에서 실행하고 결과를 모델에 반환
-- 도구 호출 시나리오에 적합한 모델 선택(Qwen 2.5, Phi-4-mini)
-- SDK의 네이티브 `ChatClient`를 사용한 도구 호출 (JavaScript)
+- 로컬 모델에서 외부 함수를 호출할 수 있도록 설정 (도구/함수 호출)
+- OpenAI 함수 호출 형식을 사용해 도구 스키마 정의
+- 여러 차례에 걸친 도구 호출 대화 흐름 처리
+- 로컬에서 도구 호출을 실행하고 결과를 모델에 반환
+- 도구 호출을 사용하기 전에 모델 기능 확인
+- 도구 호출에 OpenAI 호환 클라이언트 사용
 
 **코드 샘플:**
 
-| Language | File | Description |
+| 언어 | 파일 | 설명 |
 |----------|------|-------------|
-| Python | `python/foundry-local-tool-calling.py` | 날씨/인구 통계 도구 호출 |
+| Python | `python/foundry-local-tool-calling.py` | 날씨 도구를 사용한 도구 호출/인구 도구 |
 | C# | `csharp/ToolCalling.cs` | .NET을 사용한 도구 호출 |
-| JavaScript | `javascript/foundry-local-tool-calling.mjs` | ChatClient를 사용한 도구 호출 |
+| JavaScript | `javascript/foundry-local-tool-calling.mjs` | OpenAI 클라이언트를 사용한 도구 호출 |
 
 ---
 
-### 12부: Zava 크리에이티브 작가용 웹 UI 구축
+### 파트 12: Zava Creative Writer용 웹 UI 만들기
 
-**실습 안내:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
+**실습 가이드:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
 
-- 브라우저 기반 프런트엔드를 Zava 크리에이티브 작가에 추가
-- Python(FastAPI), JavaScript(Node.js HTTP), C#(ASP.NET Core)에서 공유 UI 제공
-- Fetch API와 ReadableStream을 사용하여 브라우저 내 스트리밍 NDJSON 처리
-- 라이브 에이전트 상태 뱃지 및 실시간 기사 텍스트 스트리밍
+- Zava Creative Writer에 브라우저 기반 프런트엔드 추가
+- Python에서 공유 UI 제공 (FastAPI), JavaScript (Node.js HTTP), 및 C# (ASP.NET Core)
+- Fetch API와 ReadableStream을 사용해 브라우저에서 스트리밍 NDJSON 처리
+- 실시간 에이전트 상태 배지 및 기사 텍스트 스트리밍
 
 **코드 (공유 UI):**
 
-| File | Description |
+| 파일 | 설명 |
 |------|-------------|
 | `zava-creative-writer-local/ui/index.html` | 페이지 레이아웃 |
-| `zava-creative-writer-local/ui/style.css` | 스타일링 |
+| `zava-creative-writer-local/ui/style.css` | 스타일 지정 |
 | `zava-creative-writer-local/ui/app.js` | 스트림 리더 및 DOM 업데이트 로직 |
 
-**백엔드 추가사항:**
+**백엔드 추가 항목:**
 
-| Language | File | Description |
+| 언어 | 파일 | 설명 |
 |----------|------|-------------|
-| Python | `zava-creative-writer-local/src/api/main.py` | 정적 UI 제공을 위해 업데이트 |
-| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | 오케스트레이터를 래핑하는 새 HTTP 서버 |
-| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | 새 ASP.NET Core 미니멀 API 프로젝트 |
+| Python | `zava-creative-writer-local/src/api/main.py` | 정적 UI 제공 기능 추가 |
+| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | 오케스트레이터를 감싸는 새 HTTP 서버 |
+| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | 새 ASP.NET Core 최소 API 프로젝트 |
 
 ---
 
-### 13부: 워크숍 완료
+### 파트 13: 워크숍 완료
 
-**실습 안내:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
+**실습 가이드:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
 
-- 12개 파트 전부를 아우르는 구축 요약
-- 애플리케이션 확장에 관한 추가 아이디어
-- 참고 자료 및 문서 링크
+- 전체 12개 파트에서 만든 모든 항목 요약
+- 애플리케이션을 확장하는 추가 아이디어
+- 리소스 및 문서 링크
 
 ---
 
@@ -373,10 +374,10 @@ foundry model run phi-3.5-mini  # 대화형 채팅 시작
 │       │   ├── server.mjs         # HTTP server with UI (Part 12)
 │       │   ├── foundryConfig.mjs
 │       │   └── package.json
-│       ├── csharp/                # .NET 9 console app
+│       ├── csharp/                # .NET 10 console app
 │       │   ├── Program.cs
 │       │   └── ZavaCreativeWriter.csproj
-│       └── csharp-web/            # .NET 9 web API (Part 12)
+│       └── csharp-web/            # .NET 10 web API (Part 12)
 │           ├── Program.cs
 │           └── ZavaCreativeWriterWeb.csproj
 ├── labs/                          # Step-by-step lab guides
@@ -405,16 +406,16 @@ foundry model run phi-3.5-mini  # 대화형 채팅 시작
 
 ---
 
-## 자료
+## 리소스
 
-| Resource | Link |
+| 리소스 | 링크 |
 |----------|------|
 | Foundry Local 웹사이트 | [foundrylocal.ai](https://foundrylocal.ai) |
 | 모델 카탈로그 | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
 | Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
 | 시작 가이드 | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Foundry Local SDK 참조 | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Microsoft 에이전트 프레임워크 | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
+| Foundry Local SDK 참조 | [Microsoft Learn - SDK 참조](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) |
+| Microsoft Agent Framework | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
 
@@ -422,15 +423,15 @@ foundry model run phi-3.5-mini  # 대화형 채팅 시작
 
 ## 라이선스
 
-이 워크숍 자료는 교육 목적으로 제공됩니다.
+이 프로젝트는 다음 라이선스에 따라 제공됩니다 [MIT 라이선스](../../LICENSE).
 
 ---
 
-**행복한 개발 되세요! 🚀**
+**즐겁게 만들어 보세요!! 🚀**
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**면책 조항**:  
-이 문서는 AI 번역 서비스 [Co-op Translator](https://github.com/Azure/co-op-translator)를 사용하여 번역되었습니다. 정확성을 위해 노력하고 있으나, 자동 번역에는 오류나 부정확성이 포함될 수 있음을 알려드립니다. 원문 문서는 해당 언어의 권위 있는 출처로 간주되어야 합니다. 중요한 정보에 대해서는 전문가의 인간 번역을 권장합니다. 본 번역 사용으로 인한 오해나 잘못된 해석에 대해 당사는 책임을 지지 않습니다.
+**면책 조항**:
+이 문서는 AI 번역 서비스 [Co-op Translator](https://github.com/Azure/co-op-translator)를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역은 오류나 부정확한 부분이 있을 수 있음을 유의하시기 바랍니다. 원본 문서의 원어본이 권위 있는 자료로 간주되어야 합니다. 중요한 정보의 경우, 전문가의 인간 번역을 권장합니다. 이 번역 사용으로 인해 발생하는 오해나 잘못된 해석에 대해 당사는 책임을 지지 않습니다.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

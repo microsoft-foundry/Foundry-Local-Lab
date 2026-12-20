@@ -1,851 +1,366 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Osa 9: Hääle transkriptsioon Whisperi ja Foundry Localiga
+# 9. osa: kõne transkribeerimine Whisperi ja Foundry Localiga
 
-> **Eesmärk:** Kasutada OpenAI Whisper mudelit, mis töötab lokaalselt Foundry Locali kaudu, et transkribeerida helifaile – täiesti seadmes, pilve ühendust pole vaja.
+> **Eesmärk:** Kasuta kohalikku Whisperi mudelit helisalvestise tekstiks teisendamiseks ja võrdle seejärel transkriptsiooni öelduga.
 
 ## Ülevaade
 
-Foundry Local ei ole ainult teksti genereerimiseks; see toetab ka **häälest tekstiks** mudeleid. Selles laboris kasutad **OpenAI Whisper Medium** mudelit, et transkribeerida helifaile täielikult oma arvutis. See sobib ideaalselt olukordadele, kus tuleb transkribeerida Zava klienditeeninduse kõnesid, tooteülevaadete salvestusi või töötoa planeerimissessioone, kus helidata ei tohi kunagi seadmest väljuda.
+Varasemates laborites saatsid teksti vestlusmudelile. Siin kasutad selle asemel kõnest tekstiks teisendamise mudelit: see võtab salvestise ja tagastab tuvastatud sõnad.
+
+Pythoni, JavaScripti ja C# näited laadivad `whisper-medium` mudeli Foundry Locali kaudu ja transkribeerivad sinu seadmes olevaid faile. Esimesel käivitamisel võib SDK sõltuvuste ja mudeli allalaadimiseks vaja minna internetiühendust.
 
 ---
 
 ## Õpieesmärgid
 
-Selle labori lõpuks oskad:
+Labori lõpuks oskad:
 
-- Mõista Whisper häälest tekstiks mudelit ja selle võimalusi
-- Laadida alla ja käivitada Whisper mudelit kasutades Foundry Locali
-- Transkribeerida helifaile Foundry Local SDK-ga Pythonis, JavaScriptis ja C#-s
-- Luua lihtne transkriptsiooniteenus, mis töötab täielikult seadmes
-- Mõista erinevusi chat-/tekstimudelite ja helimudelite vahel Foundry Localis
+- Selgitada vestluse genereerimise ja kõnest tekstiks teisendamise erinevust.
+- Valmistada ette helimudeli ja käivitada valitud keeles transkriptsiooninäite.
+- Võrrelda transkriptsiooni algmaterjaliga ja tuvastada tuvastusvigu.
+- Kirjeldada näidetes kasutatavaid pika heli töötlemise eri lähenemisviise.
 
 ---
 
 ## Eeldused
 
-| Nõue | Detailid |
-|-------------|---------|
-| **Foundry Local CLI** | Versioon **0.8.101 või uuem** (Whisper mudelid on saadaval alates v0.8.101) |
-| **Operatsioonisüsteem** | Windows 10/11 (x64 või ARM64) |
-| **Keele käituskeskkond** | **Python 3.9+** ja/või **Node.js 18+** ja/või **.NET 9 SDK** ([Laadi alla .NET](https://dotnet.microsoft.com/download/dotnet/9.0)) |
-| **Läbitud** | [Osa 1: Alustamine](part1-getting-started.md), [Osa 2: Foundry Local SDK süvaülevaade](part2-foundry-local-sdk.md) ja [Osa 3: SDKd ja APId](part3-sdk-and-apis.md) |
+Läbi [2. osa: Foundry Local SDK põhjalik tutvustus](part2-foundry-local-sdk.md) ja [3. osa: SDK-d ja API-d](part3-sdk-and-apis.md). Vali üks keelevariant ja veendu, et sinu seadmes oleks mudeli jaoks piisavalt kettaruumi.
 
-> **Märkus:** Whisper mudeleid tuleb alla laadida läbi **SDK** (mitte CLI). CLI ei toeta helitranskriptsiooni lõpp-punkti. Kontrolli oma versiooni käsuga:
-> ```bash
-> foundry --version
-> ```
+| Variant | Käituskeskkond | Näide |
+|-------|---------|--------|
+| Python | Töötoa nõuete jaoks Python 3.11–3.14 | `python/foundry-local-whisper.py` |
+| JavaScript | Node.js 22 või uuem | `javascript/foundry-local-whisper.mjs` |
+| C# | .NET 10 SDK | `csharp/WhisperTranscription.cs` |
+
+> **Märkus:** Mudeli saadavus, allalaadimise maht ja ühilduv riistvara võivad erineda. Näidetes taotletakse `whisper-medium` pseudonüümi; SDK valib saadaoleva variandi. C# näide tuvastab käitusteenuse pakkujad ja vajaduse korral registreerib need.
 
 ---
 
-## Kontseptsioon: Kuidas Whisper töötab Foundry Localiga
+## Kuidas transkribeerimine töötab
 
-OpenAI Whisper mudel on üldotstarbeline kõnetuvastuse mudel, mis on treenitud suurel mitmekesise helimaterjaliga andmestikul. Kui see töötab läbi Foundry Locali:
+Kujutle mudelit kuulajana, kes teeb märkmeid. Salvestis antakse kõnemudelile, mis koostab tekstilise transkriptsiooni. Erinevalt vestlusnäidetest ei alga see ülesanne vestlusmudelile saadetavast kasutaja sõnumist.
 
-- Mudel töötab **täielikult sinu CPU-l** – GPU-d pole vaja
-- Heli ei jäta kunagi sinu seadet – **täielik privaatsus**
-- Foundry Local SDK haldab mudeli allalaadimist ja vahemälu
-- **JavaScript ja C#** pakuvad SDK-s sisseehitatud `AudioClient`i, mis tegeleb kogu transkriptsioonitoruga – ONNX seadistust pole vaja käsitsi teha
-- **Python** kasutab SDK-d mudeli haldamiseks ja ONNX Runtime’i otseseks inference’ks encoder/decoder ONNX mudelitega
+```text
+WAV file → prepare local Whisper model → transcribe → compare the text
+```
 
-### Kuidas torujuhtme töö toimib (JavaScript ja C#) — SDK AudioClient
+Näited loovad failitee põhjal heliüksuse ja saadavad selle omakeelsele `AudioSession`. Kõik kolm taotlevad ingliskeelset transkriptsiooni. C# töötleb voogedastatavaid kõnesegmente sisemiselt ja prindib seejärel iga faili või lõigu täieliku transkriptsiooni.
 
-1. **Foundry Local SDK** laadib alla ja salvestab Whisper mudeli vahemällu
-2. `model.createAudioClient()` (JS) või `model.GetAudioClientAsync()` (C#) loob `AudioClient`i
-3. `audioClient.transcribe(path)` (JS) või `audioClient.TranscribeAudioAsync(path)` (C#) haldab kogu torujuhtme sisemisi protsesse — helitöötlus, encoder, decoder ja tokeni dekodeerimine
-4. `AudioClient`il on `settings.language` omadus (mille saab seada `"en"` inglise keele jaoks), et transkriptsioon oleks täpsem
+| Samm | Pythoni näide | JavaScripti näide | C# näide |
+|------|---------------|-------------------|-----------|
+| Vali mudel | `manager.catalog.get_model()` | `catalog.getModel()` | `catalog.GetModelAsync()` |
+| Valmista see ette | `model.download()` ja `model.load()` | `model.download()` ja `model.load()` | `model.DownloadAsync()` ja `model.LoadAsync()` |
+| Transkribeeri | `AudioSession.process_request()` | `session.processRequest()` | `AudioSession.ProcessStreamingRequestAsync()` |
+| Loe tekst | `transcription_text(response)` eraldab vastuseüksustest teksti | Leia `speechResult` üksus ja loe `result.text` | Näide ühendab `SpeechSegmentItem.Text` väärtused |
 
-### Kuidas torujuhtme töö toimib (Python) — ONNX Runtime
-
-1. **Foundry Local SDK** laadib alla ja salvestab Whisper ONNX mudelifailid vahemällu
-2. **Helitöötlus** teisendab WAV heli mel spektribrogrammiks (80 mel vahemikku x 3000 kaadrit)
-3. **Encoder** töötleb mel spektribrogrammi ja toodab peidetud seisundid ning risttaju võtme-/väärtusmatriksid
-4. **Decoder** töötab autoregressiivselt, genereerides ühe tokeni korraga kuni lõputeksti tokenini
-5. **Tokenisaator** dekodeerib väljund tokeni ID-d tagasi loetavaks tekstiks
-
-### Whisperi mudelivariandid
-
-| Alias | Mudeli ID | Seade | Suurus | Kirjeldus |
-|-------|----------|--------|------|-------------|
-| `whisper-medium` | `openai-whisper-medium-cuda-gpu:1` | GPU | 1.53 GB | GPU kiirendusega (CUDA) |
-| `whisper-medium` | `openai-whisper-medium-generic-cpu:1` | CPU | 3.05 GB | CPU-le optimeeritud (soovitatav enamikele seadmetele) |
-
-> **Märkus:** Erinevalt vaikimisi loetletavatest chat mudelitest on Whisper mudelid kategoriseeritud `automatic-speech-recognition` ülesande alla. Vaata üksikasju käsuga `foundry model info whisper-medium`.
+> **Märkus:** [Microsoft Learn audio juhised](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-transcribe-audio) tutvustab omakeelseid heliseansse ja heliüksusi. Pythoni näide käsitleb ka teksti `MessageItem` vastustes.
 
 ---
 
-## Laboratoorse töö harjutused
+## Harjutus 1 – heli ettevalmistamine
 
-### Harjutus 0 - Hangi näidis helifailid
+Võid kasutada enda lühikest WAV-salvestist või luua töötoa kuus Zava salvestist. Genereerija kasutab `pyttsx3` ja installitud süsteemi tekst-kõneks muutmise häält; dokumenteeritud Windowsi seadistus kasutab SAPI5. Genereeritud hääle ja heli omadused sõltuvad arvutist.
 
-Labor sisaldab ettevalmistatud WAV-faile, mis põhinevad Zava DIY tootekohtadel. Loo need kaasasoleva skriptiga:
+Loo hoidla juurkaustas Pythoni keskkond ja genereeri failid. Kui sul on juba sobiv WAV-fail, võid selle sammu vahele jätta.
 
-```bash
-# Repopuu juurest - loo ja aktiveeri esmalt .venv
+**Windows PowerShell:**
+```powershell
 python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install pyttsx3
+python samples\audio\generate_samples.py
+```
 
-# Windows (PowerShell):
-.venv\Scripts\Activate.ps1
-# macOS:
+**macOS/Linux:**
+```bash
+python -m venv .venv
 source .venv/bin/activate
-
-pip install openai
+python -m pip install pyttsx3
 python samples/audio/generate_samples.py
 ```
 
-See loob kuus WAV-faili kaustas `samples/audio/`:
+> **Tõrkeotsing:** Vaja on töötavat süsteemi kõnemootorit ja häält. Kui genereerimine ebaõnnestub, kasuta selle asemel enda lühikest PCM WAV-faili. Generaator jätab olemasolevad mittetühjad näidisfailid vahele.
 
-| Fail | Stsenaarium |
-|------|-------------|
-| `zava-customer-inquiry.wav` | Klient küsib **Zava ProGrip juhtmevaba puurmasina** kohta |
-| `zava-product-review.wav` | Klient annab tagasisidet **Zava UltraSmooth sisevärvi** kohta |
-| `zava-support-call.wav` | Tugikõne **Zava TitanLock tööriistakapi** kohta |
-| `zava-project-planning.wav` | Tee-ise projekt plaane rõdu jaoks kasutades **Zava EcoBoard komposiitmaterjali** |
-| `zava-workshop-setup.wav` | Töötuba kõigi **viie Zava tootega** tutvustuseks |
-| `zava-full-project-walkthrough.wav` | Pikem garaaži renoveerimise läbivaatus kõigi Zava toodetega (~4 minutit, pikkade helide testimiseks) |
+Failid kirjutatakse asukohta `samples/audio/`:
 
-> **Nipp:** Võid kasutada ka oma WAV/MP3/M4A faile või salvestada end Windows Voice Recorderiga.
+| Fail | Olukord |
+|------|----------|
+| `zava-customer-inquiry.wav` | Juhtmeta trelli puudutav küsimus |
+| `zava-product-review.wav` | Sisevärvi arvustus |
+| `zava-support-call.wav` | Tööriistakasti puudutav tugiteenuse päring |
+| `zava-project-planning.wav` | Terrassiprojekti kavandamine |
+| `zava-workshop-setup.wav` | Töötoa kirjeldus |
+| `zava-full-project-walkthrough.wav` | Pikem renoveerimistööde ülevaade |
+
+Oodatud sõnad leiad failist `samples/audio/generate_samples.py`. Hoia see käepärast, et kontrollida, mida mudel kuulis.
+
+### Tutvu WAV-failiga
+
+WAV-fail on helikonteiner. **PCM** on üks viis tihendamata heli selles salvestada. The **diskreetimissagedus** näitab helimõõtmiste arvu sekundis: 16 kHz tähendab 16 000 mõõtmist sekundis. **Mono** tähendab üht helikanalit.
+
+Alustuseks proovi lühikest, selgelt räägitud, 16 kHz, mono, 16-bitist PCM WAV-faili. See on praktiline testisisend, mitte ühilduvuse ega täpsuse garantii. Näited ei muuda sisendi diskreetimissagedust selgesõnaliselt. Python loeb PCM WAV-faile standardse `wave` mooduli abil. JavaScript ja C# loevad WAV-faili RIFF-tükke, et leida vorming ja heliandmed, ka siis, kui fail sisaldab lisatükke.
+
+PCM WAV-faili omadusi saad kontrollida Pythoni standardse `wave` mooduli abil. Käivita hoidla juurkaustas järgmine käsk ja vajaduse korral asenda näidistee enda failiga:
+
+```bash
+python -c "import wave; w = wave.open('samples/audio/zava-customer-inquiry.wav', 'rb'); print('channels:', w.getnchannels(), 'rate:', w.getframerate(), 'Hz; sample width:', w.getsampwidth(), 'bytes; duration:', round(w.getnframes() / w.getframerate(), 1), 'seconds'); w.close()"
+```
+
+Sama käsk töötab PowerShellis; jäta Pythoni stringi sisse kaldkriipsud. 16-bitise näidise laius on kaks baiti. See kontroll kuvab põhiomadused, kuid ei taga, et mudel heli vastu võtab või selle täpselt transkribeerib. Kui `wave` ei suuda sinu salvestist avada, ekspordi ühilduv PCM WAV-fail ja proovi uuesti.
 
 ---
 
-### Harjutus 1 - Laadi Whisper mudel SDK-ga alla
+## Harjutus 2 – näite käivitamine
 
-Kuna uuemates Foundry Local versioonides ei toeta CLI Whisper mudelitega töötamist, kasuta mudeli allalaadimiseks ja laadimiseks **SDK-d**. Vali oma keel:
+Iga näide võtab vastu ühe failitee. Kui teed pole antud, otsib see kõiki `zava-*.wav` faile asukohast `samples/audio/`. Alusta lühikese salvestisega, et saaksid tulemust kontrollida, enne kui pikemat proovid.
 
-<details>
-<summary><b>🐍 Python</b></summary>
+### Python
 
-**Paigalda SDK:**
+Installi nõuded valitud Pythoni keskkonnas ja käivita seejärel näide hoidla juurkaustast:
+
 ```bash
-pip install foundry-local-sdk
+python -m pip install -r python/requirements.txt
+python python/foundry-local-whisper.py samples/audio/zava-customer-inquiry.wav
 ```
 
-```python
-from foundry_local import FoundryLocalManager
+PowerShellis kasuta samaväärseid radu, kus eraldajaks on längkriips:
 
+```powershell
+python -m pip install -r python\requirements.txt
+python python\foundry-local-whisper.py samples\audio\zava-customer-inquiry.wav
+```
+
+Programm laadib mudeli alla, kui see pole vahemällu salvestatud, laadib selle, prindib tuvastatud teksti ja sulgeb heliseansi. Üle 30 sekundi pikkuste failide puhul loob see ajutised PCM WAV-lõigud ja ühendab nende transkriptsioonid. Ajutine kataloog koristatakse lõikude konteksti sulgemisel ning mudel laaditakse maha ja haldur suletakse plokis `finally` .
+
+### JavaScript
+
+Installi sõltuvused JavaScripti kataloogis ja käivita seejärel näide hoidla juurkaustast:
+
+```bash
+cd javascript
+npm install
+cd ..
+node javascript/foundry-local-whisper.mjs samples/audio/zava-customer-inquiry.wav
+```
+
+PowerShellis kasuta samu käske, kuid lisa `javascript\foundry-local-whisper.mjs` ja `samples\audio\zava-customer-inquiry.wav` lõppkäsule.
+
+Näide loob `AudioSession`ning määrab päringu keeleks `"en"`ja prindib `speechResult` üksuse teksti. See vabastab seansi ja halduri ning laadib mudeli maha kohas `finally`; veebiteenust see ei käivita.
+
+### C#
+
+Käivita olemasolev projekt hoidla juurkaustast. `whisper` valib selle harjutuse projekti käsuruuteri kaudu:
+
+```bash
+dotnet run --project csharp -- whisper samples/audio/zava-customer-inquiry.wav
+```
+
+Samaväärne PowerShelli tee on:
+
+```powershell
+dotnet run --project csharp -- whisper samples\audio\zava-customer-inquiry.wav
+```
+
+Näide loob omakeelse `AudioSession`ja määrab keeleks `"en"` parameetri kaudu `RequestOptions`ning lubab voogedastuse. See kogub `SpeechSegmentItem` teksti enne transkriptsiooni printimist. Pärast edukat töötlemist seanss suletakse ja mudel laaditakse maha.
+
+> **Tõrkeotsing:** Kui mudel kataloogist puudub või seda ei saa laadida, kontrolli oma seadet, käituskeskkonda, kettaruumi ja Foundry Locali installi. Esimese mudeli allalaadimine võib võtta mitu minutit.
+
+---
+
+## Harjutus 3 – koodi jälgimine
+
+Jälgi nüüd salvestise teekonda mudeli valimisest transkriptsioonini. Allolevad koodilõigud on väljavõtted olemasolevatest näidetest, mitte eraldiseisvad programmid; nende seadistuse ja puhastuse nägemiseks käivita harjutuse 2 failid.
+
+### Alusta mudelist
+
+Pythonis on pseudonüüm sõbralik nimi, mille abil mudelit kataloogist otsitakse:
+
+```python
 alias = "whisper-medium"
-
-# Käivita teenus
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Kontrolli kataloogi teavet
-info = manager.get_model_info(alias)
-print(f"Model: {info.id}")
-print(f"Task:  {info.task}")
-
-# Kontrolli, kas juba vahemällu salvestatud
-cached = manager.list_cached_models()
-is_cached = any(m.id == info.id for m in cached) if info else False
-
-if is_cached:
-    print("Whisper model already downloaded.")
-else:
-    print("Downloading Whisper model (this may take several minutes)...")
-    manager.download_model(alias)
-    print("Download complete.")
-
-# Laadi mudel mällu
-manager.load_model(alias)
-print(f"Whisper model loaded. Endpoint: {manager.endpoint}")
+model = manager.catalog.get_model(alias)
 ```
 
-Salvesta faili nimega `download_whisper.py` ja käivita:
-```bash
-python download_whisper.py
-```
+Täielik näide kontrollib, kas mudel puudub, laadib selle vajaduse korral alla ja laadib seejärel kasutamiseks. Nii muutub mudel heliseansi jaoks kättesaadavaks.
 
-</details>
+### Lisa päring
 
-<details>
-<summary><b>📘 JavaScript</b></summary>
-
-**Paigalda SDK:**
-```bash
-npm install foundry-local-sdk
-```
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "whisper-medium";
-
-// Loo haldur ja alusta teenust
-FoundryLocalManager.create({ appName: "WhisperDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Hangi mudel kataloogist
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.id}`);
-
-if (model.isCached) {
-  console.log("Whisper model already downloaded.");
-} else {
-  console.log("Downloading Whisper model (this may take several minutes)...");
-  await model.download();
-  console.log("Download complete.");
-}
-
-// Laadi mudel mällu
-await model.load();
-console.log(`Whisper model loaded. Service URL: ${manager.urls[0]}`);
-```
-
-Salvesta faili nimega `download-whisper.mjs` ja käivita:
-```bash
-node download-whisper.mjs
-```
-
-</details>
-
-<details>
-<summary><b>💜 C#</b></summary>
-
-**Paigalda SDK:**
-```bash
-dotnet add package Microsoft.AI.Foundry.Local
-```
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "whisper-medium";
-
-// Start the service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-Console.WriteLine($"Model: {model.Id}");
-
-// Check if already cached
-var isCached = await model.IsCachedAsync(default);
-
-if (isCached)
-{
-    Console.WriteLine("Whisper model already downloaded.");
-}
-else
-{
-    Console.WriteLine("Downloading Whisper model (this may take several minutes)...");
-    await model.DownloadAsync(null, default);
-    Console.WriteLine("Download complete.");
-}
-
-// Load the model into memory
-await model.LoadAsync(default);
-Console.WriteLine($"Whisper model loaded: {model.Id}");
-```
-
-</details>
-
-> **Miks SDK, mitte CLI?** Foundry Local CLI ei toeta Whisper mudelite otsest allalaadimist või võimalust neid teenindada. SDK pakub usaldusväärset viisi audio mudelite programmimiseks allalaadimiseks ja haldamiseks. JavaScripti ja C# SDK sisaldavad sisseehitatud `AudioClient`i, mis tegeleb kogu transkriptsioonitoruga. Python kasutab ONNX Runtime’i otseseks inference’ks vahemällu salvestatud mudelifailide kallal.
-
----
-
-### Harjutus 2 - Mõista Whisper SDK-d
-
-Whisper transkriptsioon kasutab keelte lõikes erinevaid lähenemisi. **JavaScript ja C#** pakuvad Foundry Local SDK-s sisseehitatud `AudioClient`i, mis haldab kogu torujuhtme (helitöötlus, encoder, decoder, tokeni dekodeerimine) ühe meetodi kaudu. **Python** kasutab Foundry Local SDK-d mudelihalduseks ja ONNX Runtime’i encoder-/decoder ONNX mudelite otseseks inference’ks.
-
-| Komponent | Python | JavaScript | C# |
-|-----------|--------|------------|----|
-| **SDK paketid** | `foundry-local-sdk`, `onnxruntime`, `transformers`, `librosa` | `foundry-local-sdk` | `Microsoft.AI.Foundry.Local` |
-| **Mudeli haldus** | `FoundryLocalManager(alias)` | `FoundryLocalManager.create()` + `catalog.getModel()` | `FoundryLocalManager.CreateAsync()` + kataloog |
-| **Tunnuste ekstraheerimine** | `WhisperFeatureExtractor` + `librosa` | SDK `AudioClient`i poolt hallatud | SDK `AudioClient`i poolt hallatud |
-| **Inference** | `ort.InferenceSession` (encoder + decoder) | `audioClient.transcribe()` | `audioClient.TranscribeAudioAsync()` |
-| **Tokenite dekodeerimine** | `WhisperTokenizer` | SDK `AudioClient`i poolt hallatud | SDK `AudioClient`i poolt hallatud |
-| **Keele seadistus** | Seatakse `forced_ids` kaudu decoder tokenites | `audioClient.settings.language = "en"` | `audioClient.Settings.Language = "en"` |
-| **Sisend** | WAV faili tee | WAV faili tee | WAV faili tee |
-| **Väljund** | Dekodeeritud tekst | `result.text` | `result.Text` |
-
-> **Oluline:** Sea alati `AudioClienti` keel (nt `"en"` inglise jaoks). Keeleseadistuseta võib mudel toota ebaõiget väljundit, püüdes automaatselt keelt tuvastada.
-
-> **SDK muster:** Python kasutab `FoundryLocalManager(alias)` algatamiseks ja seejärel `get_cache_location()` ONNX mudelifailide leidmiseks. JavaScript ja C# kasutavad SDK sisseehitatud `AudioClient`i — mida saab `model.createAudioClient()` (JS) või `model.GetAudioClientAsync()` (C#) kaudu — mis haldab täielikku transkriptsioonitoru. Täpsem info [Osa 2: Foundry Local SDK süvaülevaade](part2-foundry-local-sdk.md).
-
----
-
-### Harjutus 3 - Ehita lihtne transkriptsioonirakendus
-
-Vali endale sobiv keel ja loo minimaalne rakendus, mis transkribeerib helifaili.
-
-> **Toetatavad helivormingud:** WAV, MP3, M4A. Parim tulemus saavutatakse 16kHz proovivõtusagedusega WAV-failidega.
-
-<details>
-<summary><h3>Python rada</h3></summary>
-
-#### Eeltingimused
-
-```bash
-cd python
-python -m venv venv
-
-# Aktiveeri virtuaalne keskkond:
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install foundry-local-sdk onnxruntime transformers librosa
-```
-
-#### Transkriptsioonikood
-
-Loo fail `foundry-local-whisper.py`:
+Pythoni näide esitab salvestise või lõigu heliüksusena. Selles väljavõttes kasutatakse valitud `audio_path`:
 
 ```python
-import sys
-import os
-import numpy as np
-import onnxruntime as ort
-import librosa
-from transformers import WhisperFeatureExtractor, WhisperTokenizer
-from foundry_local import FoundryLocalManager
-
-model_alias = "whisper-medium"
-audio_file = sys.argv[1] if len(sys.argv) > 1 else "sample.wav"
-
-if not os.path.exists(audio_file):
-    print(f"Audio file not found: {audio_file}")
-    sys.exit(1)
-
-# Samm 1: Bootstrap - käivitab teenuse, allalaadib ja laadib mudeli
-print(f"Initialising Foundry Local with model: {model_alias}...")
-manager = FoundryLocalManager(model_alias)
-model_info = manager.get_model_info(model_alias)
-cache_location = manager.get_cache_location()
-
-# Koosta tee vahemällu salvestatud ONNX mudelifailidele
-model_dir = os.path.join(
-    cache_location, "Microsoft",
-    model_info.id.replace(":", "-"), "cpu-fp32"
-)
-
-# Samm 2: Lae ONNX sessioonid ja omaduste väljavõtja
-encoder = ort.InferenceSession(
-    os.path.join(model_dir, "whisper-medium_encoder_fp32.onnx"),
-    providers=["CPUExecutionProvider"]
-)
-decoder = ort.InferenceSession(
-    os.path.join(model_dir, "whisper-medium_decoder_fp32.onnx"),
-    providers=["CPUExecutionProvider"]
-)
-fe = WhisperFeatureExtractor.from_pretrained(model_dir)
-tokenizer = WhisperTokenizer.from_pretrained(model_dir)
-
-# Samm 3: Eemalda mel-spektrogrammi omadused
-audio, _ = librosa.load(audio_file, sr=16000)
-features = fe(audio, sampling_rate=16000, return_tensors="np")
-input_features = features.input_features.astype(np.float32)
-
-# Samm 4: Käivita kodeerija
-enc_out = encoder.run(None, {"audio_features": input_features})
-# Esimene väljund on peidetud olekud; ülejäänud on rist-tähelepanu KV paarid
-cross_kv = {
-    f"past_key_cross_{i}": enc_out[1 + 2 * i]
-    for i in range(24)
-}
-cross_kv.update({
-    f"past_value_cross_{i}": enc_out[2 + 2 * i]
-    for i in range(24)
-})
-
-# Samm 5: Autoregressiivne dekodeerimine
-initial_tokens = [50258, 50259, 50359, 50363]  # sot, en, transkribeeri, ilma ajastusteta
-input_ids = np.array([initial_tokens], dtype=np.int32)
-
-# Tühi ise-tähelepanu KV vahemälu
-self_kv = {}
-for i in range(24):
-    self_kv[f"past_key_self_{i}"] = np.zeros((1, 16, 0, 64), dtype=np.float32)
-    self_kv[f"past_value_self_{i}"] = np.zeros((1, 16, 0, 64), dtype=np.float32)
-
-generated = []
-for _ in range(448):
-    feeds = {"input_ids": input_ids, **cross_kv, **self_kv}
-    outputs = decoder.run(None, feeds)
-    logits = outputs[0]
-    next_token = int(np.argmax(logits[0, -1, :]))
-
-    if next_token == 50257:  # teksti lõpp
-        break
-    generated.append(next_token)
-
-    # Uuenda ise-tähelepanu KV vahemälu
-    for i in range(24):
-        self_kv[f"past_key_self_{i}"] = outputs[1 + 2 * i]
-        self_kv[f"past_value_self_{i}"] = outputs[2 + 2 * i]
-    input_ids = np.array([[next_token]], dtype=np.int32)
-
-print(tokenizer.decode(generated, skip_special_tokens=True))
+audio_item = AudioItem.from_uri(os.path.abspath(audio_path))
+with Request().add_item(audio_item) as request:
+    # Process the request as shown below.
+    pass
 ```
 
-#### Käivita see
+`AudioItem.from_uri()` määrab transkribeeritava faili. Täielik näide loob päringu ja sulgeb selle kontekstihalduris, nagu näidatud järgmises osas.
 
-```bash
-# Kirjuta ümber Zava toote stsenaarium
-python foundry-local-whisper.py ../samples/audio/zava-customer-inquiry.wav
+### Töötle päringut
 
-# Või proovi teisi:
-python foundry-local-whisper.py ../samples/audio/zava-product-review.wav
-python foundry-local-whisper.py ../samples/audio/zava-workshop-setup.wav
-```
-
-#### Olulised Python punktid
-
-| Meetod | Eesmärk |
-|--------|---------|
-| `FoundryLocalManager(alias)` | Algatamine: käivitab teenuse, laeb alla ja laadib mudeli |
-| `manager.get_cache_location()` | Leiab vahemällu salvestatud ONNX mudelifailide asukoha |
-| `WhisperFeatureExtractor.from_pretrained()` | Laeb mel spektribrogrammi tunnuste ekstraheerija |
-| `ort.InferenceSession()` | Loob ONNX Runtime sessioonid encoderi ja decoderi jaoks |
-| `tokenizer.decode()` | Muudab väljund tokeni ID-d tekstiks |
-
-</details>
-
-<details>
-<summary><h3>JavaScript rada</h3></summary>
-
-#### Eeltingimused
-
-```bash
-cd javascript
-npm install foundry-local-sdk onnxruntime-node
-```
-
-#### Transkriptsioonikood
-
-Loo fail `foundry-local-whisper.mjs`:
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-import fs from "node:fs";
-
-const modelAlias = "whisper-medium";
-const audioFile = process.argv[2] || "sample.wav";
-
-if (!fs.existsSync(audioFile)) {
-  console.error(`Audio file not found: ${audioFile}`);
-  process.exit(1);
-}
-
-// Samm 1: Bootstrap - loo haldur, käivita teenus ja laadi mudel
-console.log(`Initialising Foundry Local with model: ${modelAlias}...`);
-FoundryLocalManager.create({ appName: "WhisperDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-
-if (!model.isCached) {
-  console.log("Downloading Whisper model...");
-  await model.download();
-}
-await model.load();
-
-// Samm 2: Loo audio klient ja transkribeeri
-const audioClient = model.createAudioClient();
-audioClient.settings.language = "en";
-
-console.log(`Transcribing: ${audioFile}`);
-const result = await audioClient.transcribe(audioFile);
-
-console.log("\n--- Transcription ---");
-console.log(result.text);
-console.log("---------------------");
-
-// Puhasta
-await model.unload();
-```
-
-> **Märkus:** Foundry Local SDK pakub sisseehitatud `AudioClient`i läbi `model.createAudioClient()`, mis haldab kogu ONNX inference torujuhet – eraldi `onnxruntime-node` importi pole vaja. Sea alati `audioClient.settings.language = "en"`, et tagada täpne ingliskeelne transkriptsioon.
-
-#### Käivita see
-
-```bash
-# Transkribeeri Zava toote stsenaarium
-node foundry-local-whisper.mjs ../samples/audio/zava-customer-inquiry.wav
-
-# Või proovi teisi:
-node foundry-local-whisper.mjs ../samples/audio/zava-support-call.wav
-node foundry-local-whisper.mjs ../samples/audio/zava-project-planning.wav
-```
-
-#### Olulised JavaScripti punktid
-
-| Meetod | Eesmärk |
-|--------|---------|
-| `FoundryLocalManager.create({ appName })` | Loob juhtivateenuse singletoni |
-| `await catalog.getModel(alias)` | Hangib mudeli kataloogist |
-| `model.download()` / `model.load()` | Laeb alla ja laadib Whisper mudeli |
-| `model.createAudioClient()` | Loob transkriptsiooniks audio kliendi |
-| `audioClient.settings.language = "en"` | Seadistab keele (täpseks väljundiks vajalik) |
-| `audioClient.transcribe(path)` | Transkribeerib helifaili, tagastab `{ text, duration }` |
-
-</details>
-
-<details>
-<summary><h3>C# rada</h3></summary>
-
-#### Eeltingimused
-
-```bash
-mkdir whisper-demo
-cd whisper-demo
-dotnet new console --framework net9.0
-dotnet add package Microsoft.AI.Foundry.Local
-```
-
-> **Märkus:** C# rada kasutab `Microsoft.AI.Foundry.Local` paketti, mis omab sisseehitatud `AudioClient`i läbi `model.GetAudioClientAsync()`. See haldab kogu transkriptsioonitoru lokaalselt – ONNX Runtime’i eraldi seadistust pole vaja.
-
-#### Transkriptsioonikood
-
-Asenda faili `Program.cs` sisu:
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// --- Configuration ---
-var modelAlias = "whisper-medium";
-var audioFile = args.Length > 0 ? args[0] : "sample.wav";
-
-if (!File.Exists(audioFile))
-{
-    Console.WriteLine($"Audio file not found: {audioFile}");
-    Console.WriteLine("Usage: dotnet run <path-to-audio-file>");
-    return;
-}
-
-// --- Step 1: Initialize Foundry Local ---
-Console.WriteLine("Initializing Foundry Local...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "WhisperDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// --- Step 2: Load the Whisper model ---
-Console.WriteLine($"Loading model: {modelAlias}...");
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(modelAlias, default);
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading model...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load model into memory
-Console.WriteLine("Loading model into memory...");
-await model.LoadAsync(default);
-
-// --- Step 3: Transcribe audio ---
-Console.WriteLine($"Transcribing: {audioFile}");
-
-var audioClient = await model.GetAudioClientAsync();
-audioClient.Settings.Language = "en";
-
-var result = await audioClient.TranscribeAudioAsync(audioFile);
-
-Console.WriteLine("\n--- Transcription ---");
-Console.WriteLine(result.Text);
-Console.WriteLine("---------------------");
-```
-
-#### Käivita see
-
-```bash
-# Kirjuta Zava toote stsenaarium
-dotnet run -- ..\samples\audio\zava-customer-inquiry.wav
-
-# Või proovi teisi:
-dotnet run -- ..\samples\audio\zava-product-review.wav
-dotnet run -- ..\samples\audio\zava-workshop-setup.wav
-```
-
-#### Olulised C# punktid
-
-| Meetod | Eesmärk |
-|--------|---------|
-| `FoundryLocalManager.CreateAsync(config)` | Algatab Foundry Locali koos konfiguratsiooniga |
-| `catalog.GetModelAsync(alias)` | Hangib mudeli kataloogist |
-| `model.DownloadAsync()` | Laeb alla Whisper mudeli |
-| `model.GetAudioClientAsync()` | Hangib AudioClienti (mitte ChatClienti!) |
-| `audioClient.Settings.Language = "en"` | Seadistab keele (täpseks väljundiks vajalik) |
-| `audioClient.TranscribeAudioAsync(path)` | Transkribeerib helifaili |
-| `result.Text` | Transkribeeritud tekst |
-
-
-> **C# vs Python/JS:** C# SDK pakub sisseehitatud `AudioClient`-i protsessi sees toimuvaks transkriptsiooniks `model.GetAudioClientAsync()` abil, sarnaselt JavaScript SDK-le. Python kasutab ONNX Runtime'i otse ennustamiseks vahemällu salvestatud kodeerija/dekodeerija mudelite vastu.
-
-</details>
-
----
-
-### Harjutus 4 - Kõikide Zava näidiste hulgiline transkriptsioon
-
-Nüüd, kui sul on töötab transkriptsiooni rakendus, transkribeeri kõik viis Zava näidiste faili ja võrdle tulemusi.
-
-<details>
-<summary><h3>Python rajahoidja</h3></summary>
-
-Täismahus näide `python/foundry-local-whisper.py` toetab juba hulgilõiku transkriptsiooni. Kui seda käivitada ilma argumentideta, transkribeeritakse kõik `samples/audio/` kaustas olevad `zava-*.wav` failid:
-
-```bash
-cd python
-python foundry-local-whisper.py
-```
-
-Näide kasutab käivitamiseks `FoundryLocalManager(alias)`, seejärel täidab kodeerija ja dekodeerija ONNX sessioonid iga faili kohta.
-
-</details>
-
-<details>
-<summary><h3>JavaScript rajahoidja</h3></summary>
-
-Täismahus näide `javascript/foundry-local-whisper.mjs` toetab juba hulgilõiku transkriptsiooni. Kui seda käivitada ilma argumentideta, transkribeeritakse kõik `samples/audio/` kaustas olevad `zava-*.wav` failid:
-
-```bash
-cd javascript
-node foundry-local-whisper.mjs
-```
-
-Näide kasutab SDK initsialiseerimiseks `FoundryLocalManager.create()` ja `catalog.getModel(alias)`, seejärel kasutab transkriptsiooniks `AudioClient`-i (seades `settings.language = "en"`).
-
-</details>
-
-<details>
-<summary><h3>C# rajahoidja</h3></summary>
-
-Täismahus näide `csharp/WhisperTranscription.cs` toetab juba hulgilõiku transkriptsiooni. Kui seda käivitada ilma konkreetse faili argumendita, transkribeeritakse kõik `samples/audio/` kaustas olevad `zava-*.wav` failid:
-
-```bash
-cd csharp
-dotnet run whisper
-```
-
-Näide kasutab `FoundryLocalManager.CreateAsync()` ja SDK `AudioClient`-i (seades `Settings.Language = "en"`) protsessi sees toimuvaks transkriptsiooniks.
-
-</details>
-
-**Mida jälgida:** Võrdle transkriptsiooni väljundit originaaltekstiga failis `samples/audio/generate_samples.py`. Kui täpselt Whisper tabab tootenimesid nagu "Zava ProGrip" ja tehnilisi termineid nagu "brushless motor" või "composite decking"?
-
----
-
-### Harjutus 5 - Sõnumikoodi mustrite mõistmine
-
-Uuri, kuidas Whisperi transkriptsioon erineb juturobotitest kõigis kolmes keeles:
-
-<details>
-<summary><b>Python – võtmeerinevused juturobotist</b></summary>
+Seanss haldab transkribeerimistoimingut. The `audio_chunks()` kontekstihaldur annab lühikese faili korral algse tee või pikema faili korral ajutiste lõikude teed; päringu ja vastuse kontekstihaldurid vabastavad pärast kasutamist ressursid:
 
 ```python
-# Vestluse täiendamine (osad 2-6):
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-stream = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "Hello"}],
-    stream=True,
-)
-
-# Audio transkriptsioon (see osa):
-# Kasutab otse ONNX Runtime'i, mitte OpenAI klienti
-encoder = ort.InferenceSession(encoder_path, providers=["CPUExecutionProvider"])
-decoder = ort.InferenceSession(decoder_path, providers=["CPUExecutionProvider"])
-
-audio, _ = librosa.load("audio.wav", sr=16000)
-features = feature_extractor(audio, sampling_rate=16000, return_tensors="np")
-enc_out = encoder.run(None, {"audio_features": features.input_features})
-# ... autoregressiivne dekoodri tsükkel ...
-print(tokenizer.decode(generated_tokens))
+with AudioSession(model) as session:
+    session.set_options(RequestOptions(additional_options={"language": "en"}))
+    parts = []
+    with audio_chunks(audio_path) as chunks:
+        for chunk in chunks:
+            with (
+                Request().add_item(AudioItem.from_uri(os.path.abspath(chunk))) as request,
+                session.process_request(request) as response,
+            ):
+                parts.append(transcription_text(response))
+    text = " ".join(part.strip() for part in parts if part.strip())
+print(text)
 ```
 
-**Võtmetolmu:** Juturobotite mudelid kasutavad OpenAI ühilduvat API-d `manager.endpoint` kaudu. Whisper kasutab SDK-d, et leida vahemällu salvestatud ONNX mudelfailid, ja käivitab ennustamise otse ONNX Runtime’iga.
+Seansisuvandid taotlevad ingliskeelset transkriptsiooni. Abifunktsioon loeb WAV-kaadrid funktsiooniga `wave` ja koristab konteksti sulgemisel ajutise kataloogi, ka erandi korral. Näite `transcription_text()` abifunktsioon ühendab teksti `SpeechResultItem` ja `TextItem` vastustest ning `TextItem` osadest `MessageItem`. See annab vea, kui transkriptsiooniteksti üksusi ei tagastata.
 
-</details>
+### Võrdle JavaScripti seanssi
 
-<details>
-<summary><b>JavaScript – võtmeerinevused juturobotist</b></summary>
+Ka JavaScripti näide kasutab omakeelset seanssi. See väljavõte eeldab, et `AudioSession`, `Request`ja `Item` on imporditud ning mudel juba laaditud:
 
 ```javascript
-// Vestluse lõpetamine (osad 2-6):
-const client = new OpenAI({ baseURL: manager.urls[0] + "/v1", apiKey: "foundry-local" });
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "Hello" }],
-  stream: true,
-});
-
-// Hääle ülekirjutus (see osa):
-// Kasutab SDK sisseehitatud AudioClienti
-const audioClient = model.createAudioClient();
-audioClient.settings.language = "en"; // Parimate tulemuste saamiseks seadke alati keel
-const result = await audioClient.transcribe("audio.wav");
-console.log(result.text);
+const session = new AudioSession(model);
+try {
+  const request = new Request()
+    .addItem(Item.audioFromUri(audioPath))
+    .setOptions({ additionalOptions: { language: "en" } });
+  const response = await session.processRequest(request);
+  const result = response.output.find(item => item.type === "speechResult");
+  if (!result) throw new Error("Audio session returned no transcription.");
+  console.log(result.text);
+} finally {
+  session.dispose();
+}
 ```
 
-**Võtmetolmu:** Juturobotite mudelid kasutavad OpenAI ühilduvat API-d aadressil `manager.urls[0] + "/v1"`. Whisperi transkriptsioon kasutab SDK `AudioClient`-i, mida hangitakse `model.createAudioClient()` kaudu. Seadista `settings.language`, et vältida automaattuvastusel tekkivat kribu.
+The `audioPath` osutab algsele lühikesele WAV-failile või pikema salvestise ühele ajutisele lõigule. Täielik näide loob ühe seansi ja kasutab seda iga faili või lõigu jaoks uuesti.
 
-</details>
+### Võrdle C# seanssi
 
-<details>
-<summary><b>C# – võtmeerinevused juturobotist</b></summary>
-
-C# kasutab SDK sisseehitatud `AudioClient`-i protsessi sees toimuvaks transkriptsiooniks:
-
-**Mudeli initsialiseerimine:**
+C# näide kasutab samuti omakeelset seanssi, kuid taotleb voogedastatavaid tulemusi. Abifunktsioon kogub iga segmendi transkriptsiooniks, selle asemel et segmente nende saabumisel printida. See väljavõte eeldab, et seanss on juba loodud ja voogedastus lubatud:
 
 ```csharp
-// 1. Create the manager with configuration
-await FoundryLocalManager.CreateAsync(
-    new Configuration
+using var request = new Request();
+request.AddItem(new AudioItem(audioPath));
+await using var response = audioSession.ProcessStreamingRequestAsync(request);
+var transcript = new System.Text.StringBuilder();
+await foreach (var item in response)
+{
+    using (item)
     {
-        AppName = "WhisperDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// 2. Get model from catalog, download, and load
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("whisper-medium", default);
-await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
+        if (item is SpeechSegmentItem segment)
+            transcript.Append(segment.Text);
+    }
+}
+using var finalResponse = await response.FinalResponse;
 ```
 
-**Transkriptsioon:**
+Täielik abifunktsioon tagastab `transcript.ToString()`. Vastuseüksuste, lõpliku vastuse ja seansi sulgemine vabastab nende ressursid.
 
-```csharp
-// Get the audio client (not a chat client!)
-var audioClient = await model.GetAudioClientAsync();
-audioClient.Settings.Language = "en"; // Always set language for best results
+---
 
-// Transcribe - returns an object with a .Text property
-var response = await audioClient.TranscribeAudioAsync(filePath);
-Console.WriteLine(response.Text);
+## Harjutus 4 – lühikeste ja pikkade salvestiste võrdlemine
+
+Võrdle esmalt lühikest transkriptsiooni generaatori tekstiga. Pööra erilist tähelepanu tootenimedele, numbritele ja tehnilistele terminitele. Mudeli väljund võib erineda, seega ei pruugi usutav transkriptsioon olla õige.
+
+Windowsi x64 kontrollis JavaScripti SDK versiooniga 2.5.0 andis lühike salvestis teksti, kuid tootenimed tuvastati valesti; heli kestust ei tagastatud. Näite prinditud kulunud aeg näitab töötlemisaega, mitte salvestise kestust.
+
+Proovi seejärel pikemat salvestist ja pane tähele teostuste erinevusi:
+
+| Variant | Hoidlas kasutatav pika heli lähenemisviis |
+|-------|---------------------------------------|
+| Python | Kasutab `wave` PCM WAV-kaadrite lugemiseks, kirjutab üle 30 sekundi pikkuste failide jaoks ajutised lõigud ja ühendab nende transkriptsioonid. |
+| JavaScript | Leiavad PCM WAV-failist vormingu- ja andmetükid, kirjutavad üle 30 sekundi pikkuste failide jaoks ajutised lõigud ja ühendavad nende transkriptsioonid. |
+| C# | Leiavad PCM WAV-failist vormingu- ja andmetükid ning kasutavad tulemuste ühendamiseks ajutisi 30-sekundilisi lõike. |
+
+> **Tähtis:** Tükeldamine ei taga täielikku transkriptsiooni. Windowsi x64 testis jõudsid Pythoni ja JavaScripti `whisper-medium` näited pika salvestise lõpuni, kuid jätsid vahelt välja olulisi lõike. 15-sekundiline võrdlus taastas sellest salvestisest rohkem, kuid jättis kahes teises rohkem sõnu vahele. Vaata kogu transkriptsioon algmaterjaliga võrreldes üle, mitte ainult algust ja lõppu. Tulemused võivad mudeli ja seadme järgi erineda.
+
+JavaScripti ja C# tükeldajad toetavad tihendamata PCM WAV-faile 8-, 16-, 24- või 32-bitiste näidistega; vigased või toetamata vormingud lükatakse tagasi. Nende hoidla näidete põhjal pole tihendatud heli, MP3 ja M4A tugi kinnitatud. Kõik kolm näidet puhastavad ajutised lõikefailid pärast töötlemist, ka siis, kui transkribeerimine ebaõnnestub. Kasuta ainult salvestisi, mille töötlemiseks sul on luba.
+
+### Proovi partiitöötluse näiteid
+
+Kui lühike fail töötab, käivita valitud näide **ilma failiparameetrita** hoidla juurkaustast. See leiab kõik `zava-*.wav` failid, sealhulgas pikema ülevaate, kui see on olemas:
+
+```bash
+# Choose one track:
+python python/foundry-local-whisper.py
+node javascript/foundry-local-whisper.mjs
+dotnet run --project csharp -- whisper
 ```
 
-**Võtmetolmu:** C# kasutab `FoundryLocalManager.CreateAsync()` ja hangib `AudioClient` otse — ONNX Runtime’i sätted pole vajalikud. Seadista `Settings.Language`, et vältida automaattuvastusel tekkivat kribu.
+PowerShellis kasuta `python python\foundry-local-whisper.py` või `node javascript\foundry-local-whisper.mjs`; C# käsk on sama. Nende käskude täitmine võib võtta palju aega: käivita ainult variant, mida soovid uurida.
 
-</details>
+### Võrdle kuulduga
 
-> **Kokkuvõte:** Python kasutab mudelite haldamiseks Foundry Local SDK-d ja ennustamiseks ONNX Runtime’i, töötades otse kodeerija/dekodeerija mudelitega. JavaScript ja C# kasutavad mõlemad SDK sisseehitatud `AudioClient`-i sujuvaks transkriptsiooniks — loo klient, sea keel ja kutsu `transcribe()` / `TranscribeAudioAsync()`. Keeleseadet AudioClient'il tuleb alati määrata täpsemate tulemuste saamiseks.
+1. Vali lühike näidis ja leia selle `text` asukohast `samples/audio/generate_samples.py`. Loe algteksti salvestist kuulates.
+2. Võrdle transkriptsiooni selle tekstiga. Pane tähele üht tootenime, numbrit või tehnilist terminit, mille mudel õigesti ära tundis, ja üht, millest ta valesti aru sai. Kui vigu pole, proovi teist salvestist.
+3. Kui sul on konfigureeritud veel üks keelerada, käivita **sama WAV** sellega ning võrdle väljajätte ja sõnastust. Erinevused võivad tuleneda päringuteest või mudeli variandist; see on vaatlusülesanne, mitte vastavustest.
+4. Soovi korral transkribeeri `zava-full-project-walkthrough.wav` see eraldi. Jälgi valitud raja tükisõnumeid ning võrdle seejärel algse salvestisega algust, näilist piirikohta ja lõppu. Kui töötlemine ebaõnnestub, peatu ja uuri põhjust; edukas väljund ei tõesta, et kogu salvestis töödeldi.
 
----
+> **Nõuanne:** Helilõik on salvestise lühike osa. Kõik kolm näidet jagavad pika heli kindlate 30-sekundiliste piiride, mitte lausepiiride järgi, mistõttu võivad lõike lähedal olevad sõnad või kontekst kaduma minna või muutuda.
 
-### Harjutus 6 – Katseta
+### Küsimused, mille üle mõelda
 
-Proovi neid muudatusi, et süvendada oma arusaamist:
-
-1. **Proovi erinevaid helifaile** – salvestada end kõnelemas Windows Voice Recorderiga, salvesta WAV-ina ja transkribeeri
-
-2. **Võrdle mudelivariante** – kui sul on NVIDIA GPU, proovi CUDA varianti:
-   ```bash
-   foundry model download whisper-medium --device GPU
-   ```
-   Võrdle CPU variandiga transkriptsiooni kiirust.
-
-3. **Lisa väljundi vormindus** – JSON-vastus võib sisaldada:
-   ```json
-   {
-     "text": "Welcome to Zava Home Improvement. I'd like to learn more about the ProGrip Cordless Drill.",
-     "language": "en",
-     "duration": 10.5
-   }
-   ```
-
-4. **Loo REST API** – pane oma transkriptsioonikood veebiserverisse:
-
-   | Keel | Raamistik | Näide |
-   |----------|-----------|--------|
-   | Python | FastAPI | `@app.post("/v1/audio/transcriptions")` koos `UploadFile`-iga |
-   | JavaScript | Express.js | `app.post("/v1/audio/transcriptions")` koos `multer`-iga |
-   | C# | ASP.NET Minimal API | `app.MapPost("/v1/audio/transcriptions")` koos `IFormFile`-iga |
-
-5. **Mitme vooru vestlus koos transkriptsiooniga** – ühenda Whisper osaga vestlusagendist (osa 4): kõigepealt transkribeeri heli, seejärel edasta tekst analüüsi või kokkuvõtte tegemiseks agendile.
+1. Milliseid sõnu kuulis mudel valesti ja kuidas saaksid neid kontrollida?
+2. Milline teave võib kaduma minna, kui lause ületab lõigu piiri?
+3. Miks võib transkriptsioon enne jagamist vajada inimese ülevaatust?
 
 ---
 
-## SDK Audio API viited
+## Harjutus 5 – katsetamine ja tõrkeotsing
 
-> **JavaScript AudioClient:**
-> - `model.createAudioClient()` — loob `AudioClient` näite
-> - `audioClient.settings.language` — sea transkriptsiooni keel (nt `"en"`)
-> - `audioClient.settings.temperature` — juhuslikkuse kontroll (valikuline)
-> - `audioClient.transcribe(filePath)` — transkribeeri fail, tagastab `{ text, duration }`
-> - `audioClient.transcribeStreaming(filePath, callback)` — voogedasta transkriptsiooni tükke läbi tagasikutse
->
-> **C# AudioClient:**
-> - `await model.GetAudioClientAsync()` — loob `OpenAIAudioClient` näite
-> - `audioClient.Settings.Language` — sea transkriptsiooni keel (nt `"en"`)
-> - `audioClient.Settings.Temperature` — juhuslikkuse kontroll (valikuline)
-> - `await audioClient.TranscribeAudioAsync(filePath)` — transkribeeri fail, tagastab objekti koos `.Text`
-> - `audioClient.TranscribeAudioStreamingAsync(filePath)` — tagastab `IAsyncEnumerable` transkriptsiooni tükkidest
+Muuda sisendis midagi väikest ja jälgi tulemust. Vaikne ruum, selge kõne ja lühike salvestis aitavad paremini aru saada, kas töövoog toimib.
 
-> **Nipp:** Sea keeleseade enne transkribeerimist alati paika. Ilma selleta proovib Whisper automaatselt keelt tuvastada, mis võib anda segase väljundi (üks asendusmärk tekstireale asemel).
+1. **Salvesta lühike lause:** Salvesta PCM WAV oma tavapärase salvestustööriistaga, kontrolli selle omadusi nagu harjutuses 1 ning anna faili asukoht ühele näitele. Võrdle transkriptsiooni oma lausega.
+2. **Vaheta teemat:** Proovi teist Zava näidet või enda salvestist, mille kasutamiseks sul on luba. Kontrolli, kas nimed ja numbrid tuntakse usaldusväärselt ära.
+3. **Kasuta teksti vestlusülesandes:** Pärast transkriptsiooni vigade kontrollimist kleebi lühike osa 3. osa vestlusnäitesse ja palu sellest kokkuvõtet. Võrdle kokkuvõtet transkriptsiooniga; kokkuvõttesse võib lisanduda uusi vigu.
 
----
+Kui tulemus pole ootuspärane, kasuta järgmist sümptomit järgmise sammu kitsendamiseks:
 
-## Võrdlus: juturobotite mudelid vs Whisper
-
-| Aspekt | Juturobotite mudelid (osa 3-7) | Whisper – Python | Whisper – JS / C# |
-|--------|------------------------|--------------------|--------------------|
-| **Ülesande tüüp** | `chat` | `automatic-speech-recognition` | `automatic-speech-recognition` |
-| **Sisend** | Tekstisõnumid (JSON) | Helifailid (WAV/MP3/M4A) | Helifailid (WAV/MP3/M4A) |
-| **Väljund** | Genereeritud tekst (voogedastus) | Transkribeeritud tekst (täielik) | Transkribeeritud tekst (täielik) |
-| **SDK pakett** | `openai` + `foundry-local-sdk` | `foundry-local-sdk` + `onnxruntime` | `foundry-local-sdk` (JS) / `Microsoft.AI.Foundry.Local` (C#) |
-| **API meetod** | `client.chat.completions.create()` | ONNX Runtime otse | `audioClient.transcribe()` (JS) / `audioClient.TranscribeAudioAsync()` (C#) |
-| **Keele seadistus** | Puudub | Dekodeerija sissetulevad tokenid | `audioClient.settings.language` (JS) / `audioClient.Settings.Language` (C#) |
-| **Voogedastus** | Jah | Ei | `transcribeStreaming()` (JS) / `TranscribeAudioStreamingAsync()` (C#) |
-| **Privaatsuse eelis** | Kood/andmed jäävad kohalikuks | Helimaterjal jääb kohalikuks | Helimaterjal jääb kohalikuks |
+| Sümptom | Mida kontrollida |
+|---------|---------------|
+| Faili ei leita või näiteid pole | Käivita käsk hoidla juurkaustast, kontrolli asukohta ja faililaiendit või loo harjutuses 1 näidis-WAV-failid. |
+| Mudeli allalaadimine või laadimine ebaõnnestub | Kontrolli esmakordseks allalaadimiseks internetiühendust, vaba kettaruumi, käituskeskkonna versiooni ja seadme tuge. C# väljund näitab ka täitmisteenuse pakkuja seadistuse olekut. |
+| WAV-faili ei saa lugeda ega osadeks jagada | Kontrolli vormingut ja kestust; ekspordi tihendamata PCM WAV-fail ning proovi uuesti. |
+| Transkriptsioon on tühi või ebatäpne | Proovi lühikest ja selget ingliskeelset salvestist, kontrolli keeleseadet ning võrdle tulemust algsega. Python annab veateate, kui vastuses pole transkriptsiooniteksti sisaldavaid üksusi. |
+| Pikk väljund näib poolik | Võrdle kogu transkriptsiooni algallikaga. Proovi lühemaid salvestisi või käsitsi ettevalmistatud lühemaid lõike ning vaata ka need tulemused üle; lühemad lõigud ei pruugi tingimata olla täielikud. |
 
 ---
 
-## Peamised õppetunnid
+## Peamised järeldused
 
-| Mõiste | Mida sa õppisid |
-|---------|-----------------|
-| **Whisper seadmes** | Kõnetekstiks muutmine toimub täielikult lokaalselt, ideaalne Zava kliendikõnede ja tootearvustuste seadmes töötlemiseks |
-| **SDK AudioClient** | JavaScript ja C# SDK-d pakuvad sisseehitatud `AudioClient`-i, mis haldab transkriptsiooniprotsessi ühe kõnega |
-| **Keele seadistus** | Sea alati AudioClient'i keel (nt `"en"`) — ilma selleta võib automaattuvastus anda ebaõigeid tulemusi |
-| **Python** | Kasutab mudelite haldamiseks `foundry-local-sdk` + `onnxruntime` + `transformers` + `librosa` otse ONNX ennustamiseks |
-| **JavaScript** | Kasutab `foundry-local-sdk` koos `model.createAudioClient()` — sea keel, siis kutsu `transcribe()` |
-| **C#** | Kasutab `Microsoft.AI.Foundry.Local` koos `model.GetAudioClientAsync()` — sea keel, siis kutsu `TranscribeAudioAsync()` |
-| **Voogedastuse tugi** | JS ja C# SDK pakuvad ka `transcribeStreaming()` / `TranscribeAudioStreamingAsync()` tükikaupa väljundi saamiseks |
-| **CPU-optimiseeritud** | CPU variant (3,05 GB) töötab mis tahes Windowsi seadmes ilma GPU-ta |
-| **Privaatsus esikohal** | Täiuslik Zava kliendisuhtluse ja ärisaladuste hoimiseks seadmes |
+Liikusid tekstipäringult helisisendile, hoides järeldamise kohalikuna. Mudelite kataloog aitab endiselt mudelit leida ja laadida, kuid transkriptsioon kasutab helipõhiseid API-sid.
+
+Hoidla näited kasutavad erinevaid heli päringuteid ja pikkade failide käsitlemise viise. Võrdle nende tulemusi, selle asemel et eeldada, et täpsus või katvus on sama.
+
+| Mõiste | Mida meeles pidada |
+|---------|------------------|
+| Mudeli ettevalmistamine | Vali mudel, laadi see vajaduse korral alla ja laadi see sisse `whisper-medium`. |
+| Keel | Kõik kolm näidet kasutavad inglise keelt. Vaata väljund alati üle. |
+| Heli käsitlemine | Kõik kolm jagavad pikemad PCM WAV-failid tükkideks; Python kasutab `wave`, JavaScript ja C# tuvastavad RIFF-vormingu ja andmetükid. |
+| Kontrollimine | Pika heli töötlemise vastavust ja transkriptsiooni täpsust pole kindlaks tehtud. |
 
 ---
 
-## Ressursid
+## Allikad
 
-| Ressurss | Link |
-|----------|------|
-| Foundry Local dokumentatsioon | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Foundry Local SDK viited | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| OpenAI Whisper mudel | [github.com/openai/whisper](https://github.com/openai/whisper) |
-| Foundry Local veebisait | [foundrylocal.ai](https://foundrylocal.ai) |
+- [Microsoft Learn: helifailide transkribeerimine Foundry Localiga](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-transcribe-audio)
+- [Microsoft Learn: järeldamise SDK-dega integreerimine](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Foundry Local Python SDK](https://github.com/microsoft/Foundry-Local/tree/main/sdk/python)
+- [OpenAI Whisper](https://github.com/openai/whisper)
 
 ---
 
 ## Järgmine samm
 
-Jätka [osa 10: kohandatud või Hugging Face mudelite kasutamine](part10-custom-models.md), et kompileerida enda mudeleid Hugging Face’ist ja käivitada neid Foundry Local-is.
+Jätka jaotisega [10. osa: kohandatud või Hugging Face'i mudelite kasutamine](part10-custom-models.md) et uurida, kuidas tuua Foundry Locali teistsugune mudel.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Lahtiütlus**:
+See dokument on tõlgitud kasutades AI tõlketeenust [Co-op Translator](https://github.com/Azure/co-op-translator). Kuigi me püüdleme täpsuse poole, palun pange tähele, et automatiseeritud tõlgetes võib esineda vigu või ebatäpsusi. Originaaldokument selle emakeeles tuleks pidada autoriteetseks allikaks. Olulise teabe puhul soovitatakse kasutada professionaalset inimtõlget. Me ei vastuta selle tõlkega seotud eksimustest või valesti mõistmistest.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

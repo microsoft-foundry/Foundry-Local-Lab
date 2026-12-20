@@ -1,304 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# भाग 6: मल्टी-एजेंट वर्कफ़्लोज़
+# भाग 6: बहु-एजेंट वर्कफ़्लो
 
-> **लक्ष्य:** कई विशिष्ट एजेंट्स को समन्वित पाइपलाइनों में मिलाएं जो सहयोगी एजेंट्स के बीच जटिल कार्यों का विभाजन करें - यह सब Foundry Local के साथ स्थानीय रूप से चलता है।
+> **लक्ष्य:** विशिष्ट एजेंटों को एक स्थानीय, क्रमिक वर्कफ़्लो में जोड़ें और समझें कि उनके बीच जानकारी कैसे जाती है।
 
-## मल्टी-एजेंट क्यों?
+## बहु-एजेंट क्यों?
 
-एक अकेला एजेंट कई कार्य संभाल सकता है, लेकिन जटिल वर्कफ़्लोज़ को **विशेषीकरण** का लाभ होता है। एक एजेंट के रिसर्च, लेखन, और संपादन एक साथ करने की बजाय, आप काम को केंद्रित भूमिकाओं में विभाजित करते हैं:
+भाग 5 में आपने एक एजेंट को एक भूमिका दी थी। बहु-एजेंट वर्कफ़्लो किसी बड़े कार्य को छोटी भूमिकाओं में बाँटता है: उदाहरण के लिए, एक एजेंट नोट्स सुझाता है, दूसरा मसौदा लिखता है और तीसरा उसकी समीक्षा करता है।
 
-![Multi-Agent Workflow](../../../translated_images/hi/part6-multi-agent-flow.8814fb729ce55c93.webp)
+इस विभाजन से हर चरण का निरीक्षण करना आसान होता है, लेकिन इससे परिणाम अपने-आप सटीक नहीं हो जाते। हर एजेंट गलतियों को दोहरा सकता है या नई गलतियाँ कर सकता है, इसलिए महत्वपूर्ण दावों को विश्वसनीय स्रोतों से सत्यापित करें।
+
+![बहु-एजेंट वर्कफ़्लो](../../../translated_images/hi/part6-multi-agent-flow.8814fb729ce55c93.webp)
 
 | पैटर्न | विवरण |
 |---------|-------------|
-| **अनुक्रमिक** | एजेंट A का आउटपुट एजेंट B → एजेंट C में जाता है |
-| **फीडबैक लूप** | एक मूल्यांकन एजेंट काम को संशोधन के लिए वापस भेज सकता है |
-| **साझा संदर्भ** | सभी एजेंट एक ही मॉडल/एंडपॉइंट का उपयोग करते हैं, लेकिन अलग निर्देशों के साथ |
-| **टाइप किया हुआ आउटपुट** | एजेंट संरचित परिणाम (JSON) उत्पन्न करते हैं ताकि विश्वसनीय हस्तांतरण हो सके |
+| क्रमिक | एक चरण का आउटपुट अगले चरण का इनपुट बनता है। |
+| फ़ीडबैक लूप | मूल्यांकनकर्ता का फ़ीडबैक संशोधन शुरू करता है, जो एक रोकने के नियम के अधीन होता है। |
+| साझा मॉडल | एजेंट अलग-अलग निर्देशों के साथ एक ही स्थानीय मॉडल या एंडपॉइंट का उपयोग करते हैं। इससे उनकी बातचीत का इतिहास अपने-आप साझा नहीं होता। |
+| संरचित हस्तांतरण | JSON ऑब्जेक्ट जैसी मान्य संरचना आउटपुट को संसाधित करना आसान बना सकती है। |
 
 ---
 
 ## अभ्यास
 
-### अभ्यास 1 - मल्टी-एजेंट पाइपलाइन चलाएं
+### अभ्यास 1 - बहु-एजेंट पाइपलाइन चलाएँ
 
-कार्यशाला में एक पूरा Researcher → Writer → Editor वर्कफ़्लो शामिल है।
+नमूनों में Researcher → Writer → Editor क्रम का उपयोग किया गया है। कोई भाषा चुनें और रिपॉज़िटरी के रूट से पूरा नमूना चलाएँ। पहली बार मॉडल और निष्पादन प्रदाता डाउनलोड होने में समय लग सकता है।
 
 <details>
-<summary><strong>🐍 पायथन</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
-**सेटअप:**
-```bash
+Python 3.11–3.14 के साथ वर्कशॉप का परिवेश सेट अप करें:
+
+```powershell
 cd python
-python -m venv venv
-
-# विंडोज़ (पॉवरशेल):
-venv\Scripts\Activate.ps1
-# मैकओएस:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**चलाएं:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**क्या होता है:**
-1. **Researcher** को विषय मिलता है और वह बुलेट-पॉइंट तथ्यों को लौटाता है
-2. **Writer** रिसर्च लेकर ब्लॉग पोस्ट का मसौदा तैयार करता है (3-4 पैराग्राफ़)
-3. **Editor** लेख की गुणवत्ता की समीक्षा करता है और ACCEPT या REVISE लौटाता है
+macOS या Linux पर:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+पढ़ें [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py)। यह तीन Agent Framework `Agent` ऑब्जेक्ट बनाता है, जो एक ही `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
-<summary><strong>📦 जावास्क्रिप्ट</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
-**सेटअप:**
 ```bash
 cd javascript
 npm install
-```
-
-**चलाएं:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**वही तीन-चरणीय पाइपलाइन** - Researcher → Writer → Editor।
+पढ़ें [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs)का उपयोग करते हैं। इसमें नमूने के हाथ से लिखे गए `ChatAgent`के तीन इंस्टेंस हैं, Microsoft Agent Framework के नहीं। ये इंस्टेंस स्थानीय सेवा की ओर निर्देशित एक OpenAI क्लाइंट साझा करते हैं; यह बहु-एजेंट रैपर बातचीत का इतिहास सहेजकर नहीं रखता।
+
+वर्कशॉप के `package.json`.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**सेटअप:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**चलाएं:**
-```bash
 dotnet run multi
 ```
 
-**वही तीन-चरणीय पाइपलाइन** - Researcher → Writer → Editor।
+पढ़ें [`MultiAgent.cs`](../../../csharp/MultiAgent.cs)का उपयोग करके `AsAIAgent()` एक स्थानीय OpenAI चैट क्लाइंट से तीन Agent Framework एजेंट बनाता है। यह प्रोजेक्ट .NET 10 को लक्षित करता है।
 
 </details>
 
----
+**अपेक्षित परिणाम:** प्रोग्राम रिसर्च नोट्स, एक मसौदा और संपादकीय निर्णय प्रिंट करता है। Python नमूना `phi-4-mini`का उपयोग करता है; JavaScript और C नमूने# का उपयोग करते `phi-3.5-mini`हैं। आउटपुट और मॉडल की उपलब्धता अलग-अलग हो सकती है। ज़रूरत पड़ने पर कोई अन्य उपलब्ध चैट उपनाम चुनें।
 
-### अभ्यास 2 - पाइपलाइन की संरचना
+### अभ्यास 2 - हस्तांतरणों का पता लगाएँ
 
-देखें कि एजेंट कैसे परिभाषित और जुड़े हुए हैं:
+अपने नमूने में ये तीन कॉल खोजें और डेटा का अनुसरण करें:
 
-**1. साझा मॉडल क्लाइंट**
+1. यह **Researcher** विषय प्राप्त करता है और नोट्स तैयार करता है।
+2. यह **Writer** वे नोट्स प्राप्त करता है और लेख का मसौदा लिखता है।
+3. यह **Editor** नोट्स और मसौदा, दोनों प्राप्त करता है और निर्णय देता है।
 
-सभी एजेंट एक ही Foundry Local मॉडल साझा करते हैं:
+Python और JavaScript में हस्तांतरण, पिछले परिणाम के `.text`का उपयोग करते हैं; C# प्राप्त प्रतिक्रिया ऑब्जेक्ट को अगले प्रॉम्प्ट में इंटरपोलेट करता है। कोड हर एजेंट को स्पष्ट रूप से क्रम से कॉल करता है। हालाँकि Python और C# Agent Framework **एजेंटों**, का उपयोग करते हैं, लेकिन इन तीन उदाहरणों में से कोई भी Agent Framework वर्कफ़्लो नहीं बनाता: क्रमबद्धता हाथ से लिखे गए एप्लिकेशन कोड में है।
 
-```python
-# Python - FoundryLocalClient सब कुछ संभालता है
-from agent_framework_foundry_local import FoundryLocalClient
+**अपेक्षित परिणाम:** आप ठीक-ठीक पहचान सकते हैं कि हर एजेंट को कौन-सा टेक्स्ट मिलता है। इन नमूनों में Researcher के पास वेब-खोज टूल नहीं है: उसका “अनुसंधान” मॉडल के मौजूदा ज्ञान से तैयार होता है, सत्यापित साक्ष्य से नहीं। Editor मसौदे की नोट्स से तुलना कर सकता है, लेकिन स्वतंत्र रूप से यह स्थापित नहीं कर सकता कि नोट्स सही हैं।
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
-
-```javascript
-// JavaScript - OpenAI SDK फाउंड्री लोकल की ओर इशारा कर रहा है
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
-
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
-
-**2. विशिष्ट निर्देश**
-
-प्रत्येक एजेंट की अलग पर्सोना है:
-
-| एजेंट | निर्देश (संक्षेप) |
-|-------|----------------------|
-| Researcher | "प्रमुख तथ्य, आँकड़े, और पृष्ठभूमि प्रदान करें। इन्हें बुलेट पॉइंट्स में व्यवस्थित करें।" |
-| Writer | "रिसर्च नोट्स से एक आकर्षक ब्लॉग पोस्ट (3-4 पैराग्राफ़) लिखें। तथ्यों का आविष्कार न करें।" |
-| Editor | "स्पष्टता, व्याकरण और तथ्यात्मक सुसंगतता की समीक्षा करें। निर्णय: ACCEPT या REVISE।" |
-
-**3. एजेंटों के बीच डेटा प्रवाह**
-
-```python
-# चरण 1 - शोधकर्ता का आउटपुट लेखक के लिए इनपुट बन जाता है
-research_result = await researcher.run(f"Research: {topic}")
-
-# चरण 2 - लेखक का आउटपुट संपादक के लिए इनपुट बन जाता है
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# चरण 3 - संपादक शोध और लेख दोनों की समीक्षा करता है
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **मुख्य अंतर्दृष्टि:** प्रत्येक एजेंट को पिछले एजेंटों का संचयी संदर्भ प्राप्त होता है। संपादक दोनों - मूल रिसर्च और ड्राफ्ट - देखता है ताकि वह तथ्यात्मक सुसंगतता जांच सके।
-
----
+> **सुझाव:** यहाँ `ACCEPT` या `REVISE` का निर्णय केवल जनरेट किया गया टेक्स्ट है। नमूने इसे प्रिंट करते हैं; वे इसे पार्स नहीं करते, दोबारा प्रयास नहीं करते और प्रकाशन नियम लागू नहीं करते।
 
 ### अभ्यास 3 - चौथा एजेंट जोड़ें
 
-पाइपलाइन का विस्तार करें एक नए एजेंट को जोड़कर। चुनें एक:
+अपने चुने हुए नमूने की एक कॉपी में Editor कॉल के बाद एक शीर्षक लेखक जोड़ें। उसे तीन अलग-अलग शीर्षक सुझाने के निर्देश दें और मसौदा दें। मौजूदा एजेंटों जैसा ही निर्माण पैटर्न अपनाएँ: Python `Agent(client=client, ...)`, JavaScript `new ChatAgent({ client, modelId: model.id, ... })`, या C# `chatClient.AsAIAgent(...)`.
 
-| एजेंट | उद्देश्य | निर्देश |
-|-------|---------|-------------|
-| **Fact-Checker** | लेख के दावों का सत्यापन करें | `"आप तथ्यात्मक दावों को सत्यापित करते हैं। प्रत्येक दावे के लिए बताएं कि वह रिसर्च नोट्स द्वारा समर्थित है या नहीं। सत्यापित/असत्यापित आइटम वाले JSON लौटाएं।"` |
-| **Headline Writer** | आकर्षक शीर्षक बनाएं | `"लेख के लिए 5 शीर्षक विकल्प उत्पन्न करें। शैली में विविधता: सूचनात्मक, क्लिकबैट, प्रश्न, सूची, भावनात्मक।"` |
-| **Social Media** | प्रचारात्मक पोस्ट बनाएं | `"इस लेख को प्रचारित करने वाले 3 सोशल मीडिया पोस्ट बनाएं: एक Twitter के लिए (280 अक्षर), एक LinkedIn के लिए (पेशेवर स्वर), और एक Instagram के लिए (सहज, इमोजी सुझाव के साथ)।"` |
+मेल खाने वाला उदाहरण Editor का निर्णय प्रिंट होने के बाद, लेकिन सफ़ाई से पहले डालें। इन स्निपेट में नमूनों में पहले से बनाए गए वेरिएबल का उपयोग होता है; ये स्वतंत्र प्रोग्राम नहीं हैं।
 
 <details>
-<summary><strong>🐍 पायथन - Headline Writer जोड़ना</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# संपादक द्वारा स्वीकार करने के बाद, शीर्षक उत्पन्न करें
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+स्निपेट को मौजूदा `try` ब्लॉक के भीतर रखें, ताकि क्लाइंट खुला रहे।
 
 </details>
 
 <details>
-<summary><strong>📦 जावास्क्रिप्ट - Headline Writer जोड़ना</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# - Headline Writer जोड़ना</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
+**अपेक्षित परिणाम:** नया चरण मसौदे के आधार पर शीर्षक सुझाव प्रिंट करता है। मौजूदा क्रम में, यह Editor के निर्णय की परवाह किए बिना चलता है। यदि आप चाहते हैं कि यह केवल स्वीकृति के बाद चले, तो टेक्स्ट निर्णय पर भरोसा करने के बजाय उस निर्णय को स्पष्ट रूप से लागू और सत्यापित करें।
+
+इसके बजाय, आप एक “तथ्य-जाँचकर्ता” जोड़ सकते हैं, जो दावों की दी गई नोट्स से तुलना करे। इसे **संगति जाँचकर्ता** कहें, जब तक कि इसकी पहुँच स्वतंत्र, भरोसेमंद स्रोतों तक न हो।
+
+### अभ्यास 4 - वर्कफ़्लो डिज़ाइन करें
+
+कोड लिखने से पहले कोई क्षेत्र चुनें और हर भूमिका के इनपुट तथा आउटपुट का वर्णन करें:
+
+| क्षेत्र | उदाहरण क्रम |
+|--------|------------------|
+| कोड समीक्षा | विश्लेषक → समीक्षक → सारांशकर्ता |
+| ग्राहक सहायता | वर्गीकारक → उत्तरदाता → गुणवत्ता जाँचकर्ता |
+| शिक्षा | प्रश्नोत्तरी निर्माता → उत्तरदाता → मूल्यांकनकर्ता |
+| डेटा विश्लेषण | व्याख्याकार → विश्लेषक → रिपोर्टर |
+
+1. तीन भूमिकाएँ और उनके निर्देश तय करें।
+2. तय करें कि हर चरण को कौन-सी जानकारी दी जाएगी और प्रतिक्रिया न मिलने पर क्या होगा।
+3. अपनी भाषा के नमूने का उपयोग करके क्रमिक संस्करण लागू करें।
+4. वैकल्पिक रूप से, अधिकतम प्रयासों की संख्या और सीमा पूरी होने पर स्पष्ट परिणाम के साथ संशोधन लूप जोड़ें।
+
+**अपेक्षित परिणाम:** आप कॉल का क्रम, हर भूमिका को मिलने वाला संदर्भ और वर्कफ़्लो कब रुकता है, यह समझा सकते हैं। फ़ीडबैक लूप जोड़ना एक विस्तार है, नमूने में पहले से मौजूद सुविधा नहीं।
+
 ---
 
-### अभ्यास 4 - अपनी स्वयं की वर्कफ़्लो डिजाइन करें
+## ऑर्केस्ट्रेशन पैटर्न
 
-एक अलग डोमेन के लिए मल्टी-एजेंट पाइपलाइन डिज़ाइन करें। यहाँ कुछ आइडियाज हैं:
+### क्रमिक पाइपलाइन
 
-| डोमेन | एजेंट | फ्लो |
-|--------|--------|------|
-| **कोड समीक्षा** | Analyser → Reviewer → Summariser | कोड संरचना का विश्लेषण → मुद्दों की समीक्षा → सारांश रिपोर्ट बनाएं |
-| **कस्टमर सपोर्ट** | Classifier → Responder → QA | टिकट वर्गीकरण → प्रतिक्रिया मसौदा → गुणवत्ता जांच |
-| **शिक्षा** | Quiz Maker → Student Simulator → Grader | क्विज़ जनरेट करें → उत्तर सिमुलेट करें → ग्रेड और व्याख्या करें |
-| **डेटा विश्लेषण** | Interpreter → Analyst → Reporter | डेटा अनुरोध की व्याख्या करें → पैटर्न विश्लेषण करें → रिपोर्ट लिखें |
+![क्रमिक पाइपलाइन](../../../translated_images/hi/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-**कदम:**
-1. 3+ एजेंट परिभाषित करें जिनके अलग `निर्देश` हों
-2. डेटा फ्लो तय करें - प्रत्येक एजेंट क्या प्राप्त और उत्पादन करता है?
-3. अभ्यास 1-3 के पैटर्न का उपयोग करके पाइपलाइन लागू करें
-4. यदि कोई एजेंट अन्य के काम का मूल्यांकन करता है तो फीडबैक लूप जोड़ें
+क्रमिक पाइपलाइन में हर चरण पिछले चरण के बाद चलता है। इसे डीबग करना आसान है, क्योंकि आप हर हस्तांतरण का निरीक्षण कर सकते हैं।
 
----
+### फ़ीडबैक लूप
 
-## संचालन पैटर्न
+![फ़ीडबैक लूप](../../../translated_images/hi/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-यहाँ संचालन के पैटर्न हैं जो किसी भी मल्टी-एजेंट सिस्टम पर लागू होते हैं ([भाग 7](part7-zava-creative-writer.md) में विस्तार से):
-
-### अनुक्रमिक पाइपलाइन
-
-![Sequential Pipeline](../../../translated_images/hi/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
-
-प्रत्येक एजेंट पिछले एजेंट के आउटपुट को प्रक्रिया करता है। सरल और पूर्वानुमेय।
-
-### फीडबैक लूप
-
-![Feedback Loop](../../../translated_images/hi/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
-
-एक मूल्यांकन एजेंट पहले के चरणों को पुनः निष्पादित करने के लिए ट्रिगर कर सकता है। Zava Writer इसका उपयोग करता है: संपादक रिसर्चर और राइटर को फीडबैक वापस भेज सकता है।
+समीक्षक एक और प्रयास का अनुरोध कर सकता है। स्पष्ट निर्णय, प्रयासों की सीमा और त्रुटि प्रबंधन लागू करें; केवल मॉडल का निर्णय नियंत्रण के भरोसेमंद तरीके के रूप में पर्याप्त नहीं है।
 
 ### साझा संदर्भ
 
-![Shared Context](../../../translated_images/hi/part6-shared-context.63704188ab4995e4.webp)
+![साझा संदर्भ](../../../translated_images/hi/part6-shared-context.63704188ab4995e4.webp)
 
-सभी एजेंट एक ही `foundry_config` साझा करते हैं ताकि वे एक ही मॉडल और एंडपॉइंट का उपयोग करें।
+साझा क्लाइंट या मॉडल सेटअप बचाता है, लेकिन इससे बातचीत का इतिहास साझा नहीं होता। नमूने प्रॉम्प्ट में नोट्स और मसौदा स्पष्ट रूप से भेजते हैं। बड़ी पाइपलाइन के लिए, [Agent Framework का क्रमिक ऑर्केस्ट्रेशन](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) वर्कफ़्लो बिल्डर उपलब्ध कराता है; इसमें बातचीत का हस्तांतरण हाथ से लिखे गए इन प्रॉम्प्ट से अलग होता है, इसलिए समान व्यवहार मान लेने के बजाय गाइड देखें।
 
 ---
 
-## मुख्य निष्कर्ष
+## मुख्य बातें
 
-| अवधारणा | आप ने क्या सीखा |
+| अवधारणा | आपने क्या सीखा |
 |---------|-----------------|
-| एजेंट विशेषीकरण | प्रत्येक एजेंट केंद्रित निर्देशों के साथ एक काम अच्छे से करता है |
-| डेटा हेंडऑफ़ | एक एजेंट का आउटपुट अगले का इनपुट बनता है |
-| फीडबैक लूप | एक मूल्यांकनकर्ता उच्च गुणवत्ता के लिए पुनः प्रयास को ट्रिगर कर सकता है |
-| संरचित आउटपुट | JSON-फॉर्मेटेड प्रतिक्रियाएँ एजेंट-से-एजेंट विश्वसनीय संचार सक्षम करती हैं |
-| संचालन | एक समन्वयक पाइपलाइन अनुक्रम और त्रुटि प्रबंधन संभालता है |
-| उत्पादन पैटर्न | [भाग 7: Zava Creative Writer](part7-zava-creative-writer.md) में लागू किए गए |
+| विशेषज्ञता | निर्देश हर एजेंट को एक विशिष्ट भूमिका देते हैं। |
+| हस्तांतरण | एप्लिकेशन कोड चुने हुए आउटपुट अगले चरणों तक पहुँचाता है। |
+| ऑर्केस्ट्रेशन | नमूने एजेंटों को क्रम से कॉल करते हैं; वे किसी फ़्रेमवर्क वर्कफ़्लो बिल्डर का उपयोग नहीं करते। |
+| सत्यापन | जनरेट किए गए अनुसंधान और संपादकीय निर्णयों की स्वतंत्र जाँच आवश्यक है। |
+| फ़ीडबैक | दोबारा प्रयास और रोकने की शर्तें स्पष्ट रूप से लागू करनी होंगी। |
+
+## संसाधन
+
+- [Agent Framework के लिए Foundry Local एकीकरण](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [Agent Framework के लिए OpenAI एकीकरण](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [क्रमिक ऑर्केस्ट्रेशन](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
+
+## अगले चरण
+
+आगे बढ़ें [भाग 7: Zava Creative Writer](part7-zava-creative-writer.md) एक बड़ा बहु-एजेंट एप्लिकेशन देखने के लिए।
 
 ---
 
-## अगले कदम
-
-[भाग 7: Zava Creative Writer - कैपस्टोन एप्लिकेशन](part7-zava-creative-writer.md) पर जाएं और देखें कि कैसे एक प्रोडक्शन-शैली मल्टी-एजेंट ऐप 4 विशिष्ट एजेंटों, स्ट्रीमिंग आउटपुट, उत्पाद खोज, और फीडबैक लूप्स के साथ बनाया जाता है - जो Python, JavaScript, और C# में उपलब्ध है।
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**अस्वीकरण**:
+इस दस्तावेज़ का अनुवाद AI अनुवाद सेवा [Co-op Translator](https://github.com/Azure/co-op-translator) का उपयोग करके किया गया है। जबकि हम सटीकता के लिए प्रयास करते हैं, कृपया ध्यान दें कि स्वचालित अनुवादों में त्रुटियाँ या अशुद्धियाँ हो सकती हैं। मूल दस्तावेज़ अपनी मूल भाषा में ही प्रामाणिक स्रोत माना जाना चाहिए। महत्वपूर्ण जानकारी के लिए, पेशेवर मानव अनुवाद की सिफारिश की जाती है। इस अनुवाद के उपयोग से उत्पन्न किसी भी गलतफहमी या गलत व्याख्या के लिए हम उत्तरदायी नहीं हैं।
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

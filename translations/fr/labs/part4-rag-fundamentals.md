@@ -1,60 +1,60 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Partie 4 : Construire une application RAG avec Foundry Local
+# Partie 4 : Créer une application RAG avec Foundry Local
 
 ## Présentation
 
-Les grands modèles de langage sont puissants, mais ils ne connaissent que ce qui figure dans leurs données d'entraînement. **La génération augmentée par récupération (RAG)** résout ce problème en fournissant au modèle un contexte pertinent au moment de la requête - extrait de vos propres documents, bases de données ou bases de connaissances.
+Les grands modèles de langage sont puissants, mais ils ne connaissent que les informations présentes dans leurs données d’entraînement. **La génération augmentée par récupération (RAG)** résout ce problème en fournissant au modèle un contexte pertinent au moment de la requête, extrait de vos propres documents, bases de données ou bases de connaissances.
 
-Dans ce laboratoire, vous allez construire un pipeline RAG complet qui fonctionne **entièrement sur votre appareil** en utilisant Foundry Local. Pas de services cloud, pas de bases de données vectorielles, pas d'API d'incorporation - juste une récupération locale et un modèle local.
+Dans cet atelier, vous allez créer un pipeline RAG complet qui s’exécute **entièrement sur votre appareil** avec Foundry Local. Aucun service cloud, aucune base de données vectorielle, aucune API d’embeddings : uniquement une récupération locale et un modèle local.
 
-## Objectifs d'apprentissage
+## Objectifs d’apprentissage
 
-À la fin de ce laboratoire, vous serez capable de :
+À la fin de cet atelier, vous serez en mesure de :
 
-- Expliquer ce qu'est le RAG et pourquoi il est important pour les applications d'IA
-- Construire une base de connaissances locale à partir de documents texte
+- Expliquer ce qu’est le RAG et pourquoi il est important pour les applications d’IA
+- Créer une base de connaissances locale à partir de documents texte
 - Implémenter une fonction de récupération simple pour trouver un contexte pertinent
-- Composer une invite système qui ancre le modèle sur des faits récupérés
-- Exécuter le pipeline complet Récupérer → Augmenter → Générer sur appareil
-- Comprendre les compromis entre une récupération par mots-clés simple et une recherche vectorielle
+- Composer une invite système qui ancre le modèle dans les faits récupérés
+- Exécuter sur l’appareil le pipeline complet Récupérer → Augmenter → Générer
+- Comprendre les compromis entre la récupération simple par mots-clés et la recherche vectorielle
 
 ---
 
 ## Prérequis
 
-- Avoir complété la [Partie 3 : Utiliser le Foundry Local SDK avec OpenAI](part3-sdk-and-apis.md)
-- Installer Foundry Local CLI et avoir téléchargé le modèle `phi-3.5-mini`
+- Terminer [Partie 3 : Utiliser le SDK Foundry Local avec OpenAI](part3-sdk-and-apis.md)
+- La CLI Foundry Local est installée et le `phi-3.5-mini` modèle est téléchargé
 
 ---
 
-## Concept : Qu'est-ce que le RAG ?
+## Concept : qu’est-ce que le RAG ?
 
-Sans RAG, un LLM ne peut répondre qu'à partir de ses données d'entraînement - qui peuvent être obsolètes, incomplètes ou manquer vos informations privées :
+Sans RAG, un LLM ne peut répondre qu’à partir de ses données d’entraînement, qui peuvent être obsolètes, incomplètes ou ne pas contenir vos informations privées :
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-Avec le RAG, vous **récupérez** d'abord les documents pertinents, puis **augmentez** l'invite avec ce contexte avant de **générer** une réponse :
+Avec le RAG, vous **récupérez** d’abord des documents pertinents, puis vous **augmentez** l’invite avec ce contexte avant de **générer** une réponse :
 
-![RAG Pipeline](../../../translated_images/fr/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![Pipeline RAG](../../../translated_images/fr/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-L'idée clé : **le modèle n'a pas besoin de "connaître" la réponse ; il doit juste lire les bons documents.**
+L’idée essentielle : **le modèle n’a pas besoin de « connaître » la réponse ; il lui suffit de lire les bons documents.**
 
 ---
 
-## Exercices du laboratoire
+## Exercices pratiques
 
-### Exercice 1 : Comprendre la base de connaissances
+### Exercice 1 : comprendre la base de connaissances
 
-Ouvrez l'exemple RAG pour votre langage et examinez la base de connaissances :
+Ouvrez l’exemple RAG correspondant à votre langage et examinez la base de connaissances :
 
 <details>
 <summary><b>🐍 Python : <code>python/foundry-local-rag.py</code></b></summary>
 
-La base de connaissances est une simple liste de dictionnaires avec des champs `title` et `content` :
+La base de connaissances est une simple liste de dictionnaires contenant les champs `title` et `content` :
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,18 +73,18 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... plus d'entrées
+    # ... more entries
 ]
 ```
 
-Chaque entrée représente un "morceau" de connaissance - une information ciblée sur un sujet précis.
+Chaque entrée représente un « fragment » de connaissances, c’est-à-dire une information ciblée sur un sujet.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript : <code>javascript/foundry-local-rag.mjs</code></b></summary>
 
-La base de connaissances utilise la même structure sous forme de tableau d'objets :
+La base de connaissances utilise la même structure sous forme de tableau d’objets :
 
 ```javascript
 const KNOWLEDGE_BASE = [
@@ -100,14 +100,14 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... plus d'entrées
+  // ... more entries
 ];
 ```
 
 </details>
 
 <details>
-<summary><b>💜 C# : <code>csharp/RagPipeline.cs</code></b></summary>
+<summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
 
 La base de connaissances utilise une liste de tuples nommés :
 
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **Dans une application réelle**, la base de connaissances proviendrait de fichiers sur disque, d'une base de données, d'un index de recherche ou d'une API. Pour ce labo, nous utilisons une liste en mémoire pour simplifier.
+> **Dans une application réelle**, la base de connaissances proviendrait de fichiers sur disque, d’une base de données, d’un index de recherche ou d’une API. Pour cet atelier, nous utilisons une liste en mémoire afin de simplifier les choses.
 
 ---
 
-### Exercice 2 : Comprendre la fonction de récupération
+### Exercice 2 : comprendre la fonction de récupération
 
-L'étape de récupération trouve les morceaux les plus pertinents pour la question de l'utilisateur. Cet exemple utilise le **recoupement de mots-clés** - en comptant combien de mots de la requête apparaissent dans chaque morceau :
+L’étape de récupération trouve les fragments les plus pertinents pour la question de l’utilisateur. Cet exemple utilise le **chevauchement des mots-clés** : il compte le nombre de mots de la requête qui apparaissent également dans chaque fragment :
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -201,19 +201,19 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 
 </details>
 
-**Comment ça fonctionne :**
-1. Séparer la requête en mots individuels
-2. Pour chaque morceau de connaissance, compter combien de mots de la requête y apparaissent
-3. Trier par score de recoupement (le plus élevé en premier)
-4. Retourner les top-k morceaux les plus pertinents
+**Fonctionnement:**
+1. Diviser la requête en mots individuels
+2. Pour chaque fragment de connaissances, compter le nombre de mots de la requête qui y apparaissent
+3. Trier selon le score de chevauchement (du plus élevé au plus faible)
+4. Renvoyer les k fragments les plus pertinents
 
-> **Compromis :** Le recoupement de mots-clés est simple mais limité ; il ne comprend pas les synonymes ni le sens. Les systèmes RAG en production utilisent typiquement des **vecteurs d'incorporation** et une **base de données vectorielle** pour la recherche sémantique. Cependant, le recoupement de mots-clés est un excellent point de départ et ne nécessite aucune dépendance supplémentaire.
+> **Compromis:** Le chevauchement des mots-clés est simple, mais limité ; il ne comprend ni les synonymes ni le sens. Les systèmes RAG de production utilisent généralement des **vecteurs d’embeddings** et une **base de données vectorielle** pour la recherche sémantique. Toutefois, le chevauchement des mots-clés est un excellent point de départ et ne nécessite aucune dépendance supplémentaire.
 
 ---
 
-### Exercice 3 : Comprendre l'invite augmentée
+### Exercice 3 : comprendre l’invite augmentée
 
-Le contexte récupéré est injecté dans l'**invite système** avant d'être envoyé au modèle :
+Le contexte récupéré est injecté dans l’ **invite système** avant l’envoi au modèle :
 
 ```python
 system_prompt = (
@@ -224,41 +224,41 @@ system_prompt = (
 )
 ```
 
-Décisions clés de conception :
-- **"SEULEMENT les informations fournies"** - empêche le modèle d'halluciner des faits hors contexte
-- **"Si le contexte ne contient pas assez d'informations, dites-le"** - encourage des réponses honnêtes du type "je ne sais pas"
-- Le contexte est placé dans le message système afin d'influencer toutes les réponses
+Principales décisions de conception :
+- **"UNIQUEMENT les informations fournies"** - empêche le modèle d’halluciner des faits absents du contexte
+- **"Si le contexte ne contient pas suffisamment d’informations, dites-le"** - encourage des réponses honnêtes du type « Je ne sais pas »
+- Le contexte est placé dans le message système afin d’influencer toutes les réponses
 
 ---
 
-### Exercice 4 : Exécuter le pipeline RAG
+### Exercice 4 : exécuter le pipeline RAG
 
-Lancez l'exemple complet :
+Exécutez l’exemple complet :
 
-**Python :**
+**Python:**
 ```bash
 cd python
 python foundry-local-rag.py
 ```
 
-**JavaScript :**
+**JavaScript:**
 ```bash
 cd javascript
 node foundry-local-rag.mjs
 ```
 
-**C# :**
+**C#:**
 ```bash
 cd csharp
 dotnet run rag
 ```
 
-Vous devriez voir trois éléments affichés :
+Trois éléments devraient s’afficher :
 1. **La question** posée
-2. **Le contexte récupéré** – les morceaux sélectionnés dans la base de connaissances
-3. **La réponse** – générée par le modèle en utilisant uniquement ce contexte
+2. **Le contexte récupéré** - les fragments sélectionnés dans la base de connaissances
+3. **La réponse** - générée par le modèle en utilisant uniquement ce contexte
 
-Exemple de sortie :
+Exemple de résultat :
 ```
 Question: How do I install Foundry Local and what hardware does it support?
 
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-Notez comment la réponse du modèle est **ancrée** dans le contexte récupéré – il ne mentionne que des faits provenant des documents de la base de connaissances.
+Remarquez que la réponse du modèle est **ancrée** dans le contexte récupéré : elle ne mentionne que des faits provenant des documents de la base de connaissances.
 
 ---
 
-### Exercice 5 : Expérimentez et étendez
+### Exercice 5 : expérimenter et développer
 
-Testez ces modifications pour approfondir votre compréhension :
+Essayez les modifications suivantes pour approfondir votre compréhension :
 
-1. **Changez la question** - posez quelque chose qui EST dans la base de connaissances contre quelque chose qui N’EST PAS :
+1. **Modifier la question** - posez une question dont la réponse figure dans la base de connaissances, puis une autre dont la réponse n’y figure PAS :
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← Dans le contexte
-   question = "How much does Foundry Local cost?"                       # ← Pas dans le contexte
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Le modèle dit-il correctement "Je ne sais pas" lorsque la réponse n’est pas dans le contexte ?
+   Le modèle répond-il correctement « Je ne sais pas » lorsque la réponse ne figure pas dans le contexte ?
 
-2. **Ajoutez un nouveau morceau de connaissance** - ajoutez une nouvelle entrée à `KNOWLEDGE_BASE` :
+2. **Ajouter un nouveau fragment de connaissances** - ajoutez une nouvelle entrée à `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Posez à nouveau la question sur les tarifs.
+   Posez ensuite à nouveau la question sur les tarifs.
 
-3. **Modifiez `top_k`** - récupérez plus ou moins de morceaux :
+3. **Modifier `top_k`** - le nombre de fragments récupérés :
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Plus de contexte
-   context_chunks = retrieve(question, top_k=1)  # Moins de contexte
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
-   Comment la quantité de contexte affecte-t-elle la qualité de la réponse ?
+   Comment la quantité de contexte influe-t-elle sur la qualité de la réponse ?
 
-4. **Supprimez l'instruction d'ancrage** - changez l'invite système en "Vous êtes un assistant utile." et voyez si le modèle commence à halluciner des faits.
+4. **Supprimer l’instruction d’ancrage** - remplacez l’invite système par « Vous êtes un assistant serviable. » et observez si le modèle commence à halluciner des faits.
 
 ---
 
-## Approfondissement : Optimiser le RAG pour la performance sur appareil
+## Analyse approfondie : optimiser le RAG pour les performances sur l’appareil
 
-Exécuter le RAG sur appareil introduit des contraintes inexistantes sur le cloud : RAM limitée, absence de GPU dédié (exécution CPU/NPU), et une fenêtre de contexte de modèle petite. Les décisions de conception ci-dessous répondent directement à ces contraintes et sont basées sur les pratiques de systèmes RAG locaux en production construits avec Foundry Local.
+L’exécution du RAG sur l’appareil impose des contraintes absentes du cloud : RAM limitée, absence de GPU dédié (CPU/ou d’exécution sur NPU), et une fenêtre de contexte réduite pour le modèle. Les décisions de conception ci-dessous répondent directement à ces contraintes et s’appuient sur des modèles issus d’applications RAG locales de type production, conçues avec Foundry Local.
 
 ### Stratégie de découpage : fenêtre glissante de taille fixe
 
-Le découpage - comment vous segmentez les documents - est une des décisions les plus impactantes dans tout système RAG. Pour les scénarios sur appareil, une **fenêtre glissante de taille fixe avec chevauchement** est le point de départ recommandé :
+Le découpage — la manière de répartir les documents en morceaux — est l’une des décisions les plus déterminantes dans tout système RAG. Pour les scénarios sur appareil, une **fenêtre glissante de taille fixe avec chevauchement** constitue le point de départ recommandé :
 
 | Paramètre | Valeur recommandée | Pourquoi |
-|-----------|--------------------|----------|
-| **Taille des morceaux** | ~200 tokens | Garde le contexte récupéré compact, laissant de la place dans la fenêtre de contexte de Phi-3.5 Mini pour l'invite système, l'historique des conversations, et la sortie générée |
-| **Chevauchement** | ~25 tokens (12,5%) | Évite la perte d'information aux frontières des morceaux – important pour les procédures et les instructions étape par étape |
-| **Tokenisation** | Séparation par espaces | Pas de dépendances, pas besoin de bibliothèque de tokenizer. Tout le budget compute est pour le LLM |
+|-----------|------------------|-----|
+| **Taille des fragments** | ~200 tokens | Garde le contexte récupéré compact et laisse de la place dans la fenêtre de contexte de Phi-3.5 Mini pour l’invite système, l’historique de la conversation et la sortie générée |
+| **Chevauchement** | ~25 tokens (12.5%) | Évite la perte d’informations aux limites des fragments, ce qui est important pour les procédures et les instructions étape par étape |
+| **Tokenisation** | Découpage sur les espaces blancs | Aucune dépendance ; aucune bibliothèque de tokenisation nécessaire. Toute la capacité de calcul reste disponible pour le LLM |
 
-Le chevauchement fonctionne comme une fenêtre glissante : chaque nouveau morceau commence 25 tokens avant la fin du précédent, donc les phrases qui traversent les frontières apparaissent dans les deux morceaux.
+Le chevauchement fonctionne comme une fenêtre glissante : chaque nouveau fragment commence 25 tokens avant la fin du précédent, de sorte que les phrases qui traversent les limites des fragments apparaissent dans les deux.
 
-> **Pourquoi pas d'autres stratégies ?**
-> - **Découpage basé sur les phrases** produit des tailles de morceaux imprévisibles ; certaines procédures de sécurité sont des phrases longues qui ne se diviseraient pas bien
-> - **Découpage basé sur les sections** (aux titres `##`) crée des tailles très variables - certaines trop petites, d'autres trop grandes pour la fenêtre de contexte du modèle
-> - **Découpage sémantique** (détection de sujets basée sur embeddings) offre la meilleure qualité de récupération, mais nécessite un second modèle en mémoire aux côtés de Phi-3.5 Mini - risqué sur du matériel avec 8-16 Go de mémoire partagée
+> **Pourquoi ne pas choisir d’autres stratégies?**
+> - **Découpage par phrases** produit des fragments de taille imprévisible ; certaines procédures de sécurité sont constituées d’une seule longue phrase qui se découperait mal
+> - **Découpage tenant compte des sections** (fondé sur les `##` titres) produit des fragments de tailles très différentes, certains trop petits, d’autres trop grands pour la fenêtre de contexte du modèle
+> - **Découpage sémantique** (détection thématique basée sur les embeddings) offre la meilleure qualité de récupération, mais nécessite un second modèle en mémoire en plus de Phi-3.5 Mini, ce qui est risqué sur du matériel doté de 8 à 16 Go de mémoire partagée
 
-### Amélioration de la récupération : vecteurs TF-IDF
+### Améliorer la récupération : vecteurs TF-IDF
 
-L’approche de recoupement par mots-clés de ce labo fonctionne, mais si vous voulez une récupération meilleure sans ajouter un modèle d'incorporation, **TF-IDF (Fréquence Terme-Fréquence Inverse Document)** est un excellent compromis :
+L’approche par chevauchement des mots-clés utilisée dans cet atelier fonctionne, mais si vous souhaitez améliorer la récupération sans ajouter de modèle d’embeddings, **TF-IDF (fréquence des termes–fréquence inverse des documents)** constitue un excellent compromis :
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,54 +343,54 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-TF-IDF convertit chaque morceau en un vecteur numérique basé sur l’importance de chaque mot dans ce morceau *par rapport à tous les morceaux*. Lors d'une requête, la question est vectorisée de la même façon et comparée en utilisant la similarité cosinus. Vous pouvez implémenter cela avec SQLite et du pur JavaScript/Python - pas de base vectorielle, pas d'API d'incorporation.
+TF-IDF convertit chaque fragment en un vecteur numérique fondé sur l’importance de chaque mot dans ce fragment *par rapport à tous les fragments*. Au moment de la requête, la question est vectorisée de la même manière et comparée à l’aide de la similarité cosinus. Vous pouvez implémenter cela avec SQLite et JavaScript pur/ou Python, sans base de données vectorielle ni API d’embeddings.
 
-> **Performance :** La similarité cosinus TF-IDF sur des morceaux de taille fixe atteint typiquement **~1ms de récupération**, contre 100-500 ms lorsqu’un modèle d’incorporation encode chaque requête. Plus de 20 documents peuvent être découpés et indexés en moins d’une seconde.
+> **Performances:** La similarité cosinus TF-IDF sur des fragments de taille fixe permet généralement une **~récupération en 1 ms**, contre ~100 à 500 ms lorsqu’un modèle d’embeddings encode chaque requête. Les 20 documents ou plus peuvent être découpés et indexés en moins d’une seconde.
 
-### Mode Edge/Compact pour appareils contraints
+### Mode/compact Edge pour les appareils aux ressources limitées
 
-Quand vous travaillez sur du matériel très contraint (anciens ordinateurs portables, tablettes, appareils de terrain), vous pouvez réduire la consommation en ajustant trois paramètres :
+Lorsque vous utilisez du matériel aux ressources très limitées (ordinateurs portables anciens, tablettes, appareils de terrain), vous pouvez réduire la consommation de ressources en ajustant trois paramètres :
 
-| Réglage | Mode standard | Mode Edge/Compact |
-|---------|---------------|------------------|
+| Paramètre | Mode standard | Mode Edge/compact |
+|---------|--------------|-------------------|
 | **Invite système** | ~300 tokens | ~80 tokens |
-| **Max tokens de sortie** | 1024 | 512 |
-| **Morceaux récupérés (top-k)** | 5 | 3 |
+| **Nombre maximal de tokens générés** | 1024 | 512 |
+| **Fragments récupérés (top-k)** | 5 | 3 |
 
-Moins de morceaux récupérés signifie moins de contexte à traiter pour le modèle, ce qui réduit la latence et la pression mémoire. Une invite système plus courte libère plus de place dans la fenêtre de contexte pour la réponse proprement dite. Ce compromis vaut la peine sur des appareils où chaque token de la fenêtre de contexte compte.
+Un nombre inférieur de fragments récupérés fournit moins de contexte à traiter par le modèle, ce qui réduit la latence et la pression sur la mémoire. Une invite système plus courte libère davantage d’espace dans la fenêtre de contexte pour la réponse proprement dite. Ce compromis est intéressant sur les appareils où chaque token de la fenêtre de contexte compte.
 
 ### Un seul modèle en mémoire
 
-Un des principes les plus importants pour le RAG sur appareil : **garder un seul modèle chargé**. Si vous utilisez un modèle d'incorporation pour la récupération *et* un modèle de langage pour la génération, vous divisez les ressources NPU/RAM limitées entre deux modèles. La récupération légère (recoupement de mots-clés, TF-IDF) évite cela entièrement :
+L’un des principes les plus importants du RAG sur appareil : **ne charger qu’un seul modèle à la fois**. Si vous utilisez un modèle d’embeddings pour la récupération *et* un modèle de langage pour la génération, vous répartissez les ressources limitées du NPU et de la/RAM entre deux modèles. La récupération légère par (chevauchement des mots-clés ou TF-IDF) évite entièrement ce problème :
 
-- Pas de modèle d'incorporation en compétition pour la mémoire avec le LLM
-- Démarrage à froid plus rapide - un seul modèle à charger
-- Usage mémoire prévisible - le LLM a toutes les ressources disponibles
-- Fonctionne sur des machines avec seulement 8 Go de RAM
+- Aucun modèle d’embeddings ne concurrence le LLM pour la mémoire
+- Démarrage à froid plus rapide : un seul modèle à charger
+- Utilisation prévisible de la mémoire : le LLM dispose de toutes les ressources disponibles
+- Fonctionne sur des machines disposant d’à peine 8 Go de RAM
 
 ### SQLite comme magasin vectoriel local
 
-Pour des collections de documents petites à moyennes (des centaines à quelques milliers de morceaux), **SQLite est suffisamment rapide** pour une recherche par similarité cosinus brute-force et ajoute zéro infrastructure :
+Pour les collections de documents petites ou moyennes (de quelques centaines à quelques milliers de fragments), **SQLite est suffisamment rapide** pour une recherche par similarité cosinus exhaustive et n’ajoute aucune infrastructure :
 
-- Un seul fichier `.db` sur disque - pas de serveur, pas de configuration
-- Distribué avec tous les principaux runtimes (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
-- Stocke les morceaux de documents avec leurs vecteurs TF-IDF dans une table unique
-- Pas besoin de Pinecone, Qdrant, Chroma ou FAISS à cette échelle
+- Un seul `.db` fichier sur disque : aucun processus serveur, aucune configuration
+- Fourni avec les principaux environnements d’exécution des langages (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
+- Stocke les fragments de documents et leurs vecteurs TF-IDF dans une seule table
+- Inutile d’utiliser Pinecone, Qdrant, Chroma ou FAISS à cette échelle
 
 ### Résumé des performances
 
-Ces choix de conception combinés offrent un RAG réactif sur matériel grand public :
+Ces choix de conception permettent d’obtenir un RAG réactif sur du matériel grand public :
 
-| Indicateur | Performance sur appareil |
-|------------|-------------------------|
-| **Latence récupération** | ~1ms (TF-IDF) à ~5ms (recoupement mots-clés) |
-| **Vitesse ingestion** | 20 documents découpés et indexés en < 1 seconde |
-| **Modèles en mémoire** | 1 (LLM uniquement - pas de modèle d'incorporation) |
-| **Espace de stockage** | < 1 Mo pour morceaux + vecteurs dans SQLite |
-| **Démarrage à froid** | Chargement d'un seul modèle, pas de lancement d’API d’incorporation |
-| **Plancher matériel** | 8 Go RAM, CPU seulement (GPU non requis) |
+| Mesure | Performances sur appareil |
+|--------|----------------------|
+| **Latence de récupération** | ~1 ms (TF-IDF) à ~5 ms (pour le chevauchement des mots-clés) |
+| **Vitesse d’ingestion** | 20 documents découpés et indexés en < 1 seconde |
+| **Modèles en mémoire** | 1 (LLM uniquement, sans modèle d’embeddings) |
+| **Espace de stockage supplémentaire** | < 1 Mo pour les fragments et les vecteurs dans SQLite |
+| **Démarrage à froid** | Chargement d’un seul modèle, sans démarrage de l’environnement d’exécution des embeddings |
+| **Configuration matérielle minimale** | 8 Go de RAM, CPU uniquement (aucun GPU requis) |
 
-> **Quand évoluer :** Si vous passez à des centaines de documents longs, des contenus mixtes (tables, code, prose) ou que vous avez besoin de compréhension sémantique des requêtes, envisagez d’ajouter un modèle d’incorporation et de basculer vers une recherche par similarité vectorielle. Pour la plupart des cas d’usage sur appareil avec des ensembles documentaires ciblés, TF-IDF + SQLite offre d’excellents résultats avec un minimum de ressources.
+> **Quand passer à une solution supérieure:** Si vous traitez des centaines de longs documents, des types de contenu mixtes (tableaux, code, prose), ou si vous avez besoin d’une compréhension sémantique des requêtes, envisagez d’ajouter un modèle d’embeddings et de passer à une recherche par similarité vectorielle. Pour la plupart des cas d’utilisation sur appareil avec des ensembles de documents ciblés, TF-IDF et SQLite offrent d’excellents résultats avec une consommation minimale de ressources.
 
 ---
 
@@ -398,50 +398,57 @@ Ces choix de conception combinés offrent un RAG réactif sur matériel grand pu
 
 | Concept | Description |
 |---------|-------------|
-| **Récupération** | Trouver des documents pertinents dans une base de connaissances selon la requête de l’utilisateur |
-| **Augmentation** | Insérer les documents récupérés dans l’invite comme contexte |
+| **Récupération** | Recherche de documents pertinents dans une base de connaissances à partir de la requête de l’utilisateur |
+| **Augmentation** | Insertion des documents récupérés dans l’invite en tant que contexte |
 | **Génération** | Le LLM produit une réponse ancrée dans le contexte fourni |
-| **Découpage** | Diviser de grands documents en morceaux plus petits et ciblés |
-| **Ancrage** | Contraindre le modèle à n’utiliser que le contexte fourni (réduit les hallucinations) |
-| **Top-k** | Le nombre de morceaux les plus pertinents à récupérer |
+| **Découpage** | Division de documents volumineux en fragments plus petits et ciblés |
+| **Ancrage** | Restriction du modèle à l’utilisation du seul contexte fourni (réduit les hallucinations) |
+| **Top-k** | Nombre de fragments les plus pertinents à récupérer |
 
 ---
 
-## RAG en production vs. ce laboratoire
+## Le RAG en production par rapport à cet atelier
 
-| Aspect | Ce laboratoire | Optimisé On-Device | Production Cloud |
-|--------|----------------|--------------------|------------------|
+| Aspect | Cet atelier | Optimisé pour appareil | Production cloud |
+|--------|----------|--------------------|-----------------|
 | **Base de connaissances** | Liste en mémoire | Fichiers sur disque, SQLite | Base de données, index de recherche |
-| **Récupération** | Recoupement mots-clés | TF-IDF + similarité cosinus | Embeddings vecteurs + recherche par similarité |
-| **Embeddings** | Aucun nécessaire | Aucun - vecteurs TF-IDF | Modèle d’incorporation (local ou cloud) |
-| **Magasin vectoriel** | Aucun nécessaire | SQLite (fichier `.db` unique) | FAISS, Chroma, Azure AI Search, etc. |
-| **Découpage** | Manuel | Fenêtre glissante taille fixe (~200 tokens, chevauchement 25 tokens) | Découpage sémantique ou récursif |
-| **Modèles en mémoire** | 1 (LLM) | 1 (LLM) | 2+ (incorporation + LLM) |
-| **Latence de récupération** | ~5ms | ~1ms | ~100-500ms |
+| **Récupération** | Chevauchement des mots-clés | TF-IDF et similarité cosinus | Embeddings vectoriels et recherche par similarité |
+| **Embeddings** | Aucun nécessaire | Aucun : vecteurs TF-IDF | Modèle d’embeddings (local ou cloud) |
+| **Magasin vectoriel** | Aucun nécessaire | SQLite (un seul `.db` fichier) | FAISS, Chroma, Azure AI Search, etc. |
+| **Découpage** | Manuel | Fenêtre glissante de taille fixe (~200 tokens, chevauchement de 25 tokens) | Découpage sémantique ou récursif |
+| **Modèles en mémoire** | 1 (LLM) | 1 (LLM) | 2+ (embeddings + LLM) |
+| **Latence de récupération** | ~5 ms | ~1 ms | ~100–500 ms |
 | **Échelle** | 5 documents | Des centaines de documents | Des millions de documents |
 
-Les modèles que vous apprenez ici (récupérer, augmenter, générer) sont les mêmes à toute échelle. La méthode de récupération s'améliore, mais l'architecture globale reste identique. La colonne du milieu montre ce qui est réalisable sur appareil avec des techniques légères, souvent le compromis idéal pour les applications locales où vous sacrifiez l'échelle cloud pour la confidentialité, la capacité hors ligne, et une latence zéro vers les services externes.
+Les modèles que vous découvrez ici (récupérer, enrichir, générer) sont les mêmes quelle que soit l’échelle. La méthode de récupération s’améliore, mais l’architecture globale reste identique. La colonne du milieu montre ce qui est réalisable sur l’appareil à l’aide de techniques légères, souvent le meilleur compromis pour les applications locales, où vous échangez l’échelle du cloud contre la confidentialité, le fonctionnement hors ligne et l’absence de latence liée aux services externes.
 
 ---
 
 ## Points clés à retenir
 
 | Concept | Ce que vous avez appris |
-|---------|-------------------------|
-| Modèle RAG | Récupérer + Augmenter + Générer : donnez au modèle le bon contexte et il peut répondre aux questions sur vos données |
-| Sur appareil | Tout fonctionne localement sans API cloud ni abonnement à une base de données vectorielle |
-| Instructions d'ancrage | Les contraintes de la prompt système sont cruciales pour éviter les hallucinations |
-| Chevauchement de mots-clés | Un point de départ simple mais efficace pour la récupération |
-| TF-IDF + SQLite | Une voie de mise à niveau légère qui maintient la récupération sous 1 ms sans modèle d'encodage |
-| Un modèle en mémoire | Évitez de charger un modèle d'encodage en plus du LLM sur un matériel contraint |
-| Taille des segments | Environ 200 tokens avec chevauchement équilibre la précision de récupération et l'efficacité de la fenêtre de contexte |
-| Mode Edge/compact | Utilisez moins de segments et des prompts plus courts pour les appareils très contraints |
-| Modèle universel | La même architecture RAG fonctionne pour toute source de données : documents, bases de données, API ou wikis |
+|---------|------------------|
+| Modèle RAG | Récupérer + enrichir + générer : donnez au modèle le bon contexte et il pourra répondre aux questions sur vos données |
+| Sur l’appareil | Tout s’exécute localement, sans API cloud ni abonnement à une base de données vectorielle |
+| Consignes d’ancrage | Les contraintes de l’invite système sont essentielles pour éviter les hallucinations |
+| Chevauchement des mots-clés | Un point de départ simple, mais efficace, pour la récupération |
+| TF-IDF + SQLite | Une mise à niveau légère qui maintient la récupération sous la milliseconde sans modèle d’intégration |
+| Un seul modèle en mémoire | Évitez de charger un modèle d’intégration en plus du LLM sur du matériel aux ressources limitées |
+| Taille des fragments | Environ 200 jetons, avec chevauchement, offre un bon équilibre entre la précision de la récupération et l’efficacité de la fenêtre de contexte |
+| Périphérie/mode compact | Utilisez moins de fragments et des invites plus courtes sur les appareils aux ressources très limitées |
+| Modèle universel | La même architecture RAG fonctionne avec n’importe quelle source de données : documents, bases de données, API ou wikis |
 
-> **Vous voulez voir une application RAG complète sur appareil ?** Découvrez [Gas Field Local RAG](https://github.com/leestott/local-rag), un agent RAG hors ligne de style production construit avec Foundry Local et Phi-3.5 Mini qui démontre ces modèles d'optimisation avec un ensemble de documents réel.
+> **Vous souhaitez découvrir une application RAG complète sur l’appareil?** Découvrez [Gas Field Local RAG](https://github.com/leestott/local-rag), un agent RAG hors ligne de qualité production, conçu avec Foundry Local et Phi-3.5 Mini, qui illustre ces modèles d’optimisation à l’aide d’un ensemble de documents du monde réel.
 
 ---
 
-## Prochaines étapes
+## Étapes suivantes
 
-Continuez vers [Partie 5 : Construire des agents IA](part5-single-agents.md) pour apprendre comment construire des agents intelligents avec des personas, des instructions et des conversations à plusieurs tours en utilisant le Microsoft Agent Framework.
+Poursuivez avec [Partie 5 : créer des agents d’IA](part5-single-agents.md) pour découvrir comment créer des agents intelligents dotés de personas et d’instructions, et capables de mener des conversations à plusieurs tours avec Microsoft Agent Framework.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Avertissement** :
+Ce document a été traduit à l'aide du service de traduction automatique [Co-op Translator](https://github.com/Azure/co-op-translator). Bien que nous nous efforçions d'assurer l'exactitude, veuillez noter que les traductions automatisées peuvent contenir des erreurs ou des inexactitudes. Le document original dans sa langue native doit être considéré comme la source faisant autorité. Pour les informations critiques, il est recommandé de recourir à une traduction professionnelle réalisée par un humain. Nous ne saurions être tenus responsables des malentendus ou erreurs d'interprétation découlant de l'utilisation de cette traduction.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,538 +1,194 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Partea 5: Construirea Agenților AI cu Agent Framework
+# Partea 5: Construirea agenților AI cu Agent Framework
 
-> **Scop:** Construiește-ți primul agent AI cu instrucțiuni persistente și o persona definită, alimentat de un model local prin Foundry Local.
+> **Obiectiv:** Construiți un agent cu instrucțiuni și un rol definit, bazat pe un model Foundry Local local.
 
-## Ce este un Agent AI?
+## Ce este un agent AI?
 
-Un agent AI înfășoară un model de limbaj cu **instrucțiuni de sistem** care definesc comportamentul, personalitatea și constrângerile sale. Spre deosebire de un singur apel de completare chat, un agent oferă:
+În Partea 3, ați trimis un prompt unui model. Un agent adaugă instrucțiuni și o modalitate de a executa sarcini folosind acel model: de exemplu, îi puteți cere să acționeze ca un recenzor de cod de ajutor. Unii agenți pot folosi și instrumente sau pot păstra istoricul conversației, dar aceste capabilități trebuie configurate; simplul cuvânt „agent” nu le garantează.
 
-- **Persona** - o identitate consecventă („Ești un recenzor de cod util”)
-- **Memorie** - istoricul conversației pe mai multe schimburi
-- **Specializare** - comportament focalizat, condus de instrucțiuni bine construite
+În acest laborator, veți rula un agent, îi veți schimba rolul și veți explora cum să păstrați contextul între schimburile de replici. Modelul generează în continuare răspunsul, așa că verificați rezultatele importante.
 
-![ChatAgent Pattern](../../../translated_images/ro/part5-agent-pattern.36289d1421169525.webp)
-
----
+![Modelul ChatAgent](../../../translated_images/ro/part5-agent-pattern.36289d1421169525.webp)
 
 ## Microsoft Agent Framework
 
-**Microsoft Agent Framework** (AGF) oferă o abstracție standard de agent care funcționează peste diferite backend-uri de modele. În acest atelier îl combinăm cu Foundry Local astfel încât totul să ruleze pe mașina ta – fără cloud necesar.
+[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) oferă abstracții pentru agenți pentru diferiți furnizori de modele. Python folosește integrarea Foundry Local. C# învelește un client de chat generic compatibil cu OpenAI, direcționat către serviciul local; documentația [ghidului de integrare Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) nu listează în prezent un furnizor .NET nativ. În schimb, exemplul JavaScript implementează un mic **scris manual** `ChatAgent` în jurul clientului OpenAI; nu este o integrare Agent Framework.
 
-| Concept | Descriere |
-|---------|-----------|
-| `FoundryLocalClient` | Python: gestionează începutul serviciului, descărcarea/încărcarea modelului și creează agenți |
-| `client.as_agent()` | Python: creează un agent din clientul Foundry Local |
-| `AsAIAgent()` | C#: metodă extensie pe `ChatClient` - creează un `AIAgent` |
-| `instructions` | Prompt de sistem care modelează comportamentul agentului |
-| `name` | Etichetă ușor de citit, utilă în scenarii cu mai mulți agenți |
-| `agent.run(prompt)` / `RunAsync()` | Trimite un mesaj utilizator și returnează răspunsul agentului |
-
-> **Notă:** Agent Framework are SDK-uri Python și .NET. Pentru JavaScript, implementăm o clasă ușoară `ChatAgent` care reflectă același tipar folosind direct SDK-ul OpenAI.
+| Concept | În acest atelier |
+|---------|------------------|
+| Client | Conectează agentul la un model local. |
+| Instrucțiuni | Descriu rolul și comportamentul dorit. |
+| Rulare | Trimite o sarcină și primește un răspuns. |
+| Sesiune sau istoric | Păstrează schimburile anterioare când este reutilizat în mod explicit. |
 
 ---
 
 ## Exerciții
 
-### Exercițiul 1 - Înțelege Tiparul Agentului
+### Exercițiul 1 - Înțelegeți modelul agentului
 
-Înainte de a scrie cod, studiază componentele cheie ale unui agent:
+Un agent combină un client de model cu instrucțiuni și o invocare. Instrucțiunile diferă de mesajul utilizatorului: ele descriu rolul permanent al agentului, în timp ce mesajul utilizatorului îi atribuie o sarcină pentru rularea respectivă.
 
-1. **Clientul modelului** - conectează la API-ul compatibil OpenAI al Foundry Local
-2. **Instrucțiuni de sistem** - promptul „personalitate”
-3. **Bucle de rulare** - trimite intrarea utilizatorului, primește ieșirea
+Luați în considerare un recenzor de cod. Instrucțiunile sale i-ar putea cere să ofere feedback constructiv; mesajul utilizatorului îi furnizează codul de analizat. Cum s-ar putea schimba răspunsul dacă instrucțiunile i-ar cere, în schimb, un rezumat scurt?
 
-> **Gândește-te:** Cum diferă instrucțiunile de sistem față de un mesaj obișnuit al utilizatorului? Ce se întâmplă dacă le schimbi?
+### Exercițiul 2 - Rulați exemplul cu un singur agent
 
----
-
-### Exercițiul 2 - Rulează Exemplul cu Agent Unic
+Alegeți un limbaj. Prima rulare poate descărca un model și furnizori de execuție, așa că alocați suficient timp și spațiu pe disc. Exemplele folosesc aliasuri diferite: Python folosește `phi-4-mini`; JavaScript și C# folosesc `phi-3.5-mini`. Dacă un alias nu este disponibil, alegeți un model de chat compatibil din `foundry model list`.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Prerechizite:**
-```bash
+Folosiți Python 3.11–3.14. Din rădăcina depozitului, configurați mediul atelierului:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Rulare:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
 
-**Parcurgere cod** (`python/foundry-local-with-agf.py`):
+Pe macOS sau Linux:
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    alias = "phi-4-mini"
-
-    # FoundryLocalClient gestionează pornirea serviciului, descărcarea modelului și încărcarea
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # Creează un agent cu instrucțiuni de sistem
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # Non-streaming: obține răspunsul complet dintr-o dată
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # Streaming: obține rezultatele pe măsură ce sunt generate
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
 
-**Puncte cheie:**
-- `FoundryLocalClient(model_id=alias)` gestionează începutul serviciului, descărcarea și încărcarea modelului într-un singur pas
-- `client.as_agent()` creează un agent cu instrucțiuni de sistem și un nume
-- `agent.run()` suportă moduri atât fără streaming, cât și cu streaming
-- Instalează cu `pip install agent-framework-foundry-local --pre`
+Citiți [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py). Acesta importă `Agent` din `agent_framework` și `FoundryLocalClient` din `agent_framework.foundry`, creează `FoundryLocalClient(model=alias)`și îl transmite către `Agent(client=client, ...)`. Afișează `result.text`, apoi folosește `agent.run(..., stream=True)` pentru un răspuns transmis în flux. Clientul pregătește modelul și serviciul HTTP local; exemplul închide clientul și managerul la oprire. Consultați [integrarea oficială Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Prerechizite:**
 ```bash
 cd javascript
 npm install
-```
-
-**Rulare:**
-```bash
 node foundry-local-with-agent.mjs
 ```
 
-**Parcurgere cod** (`javascript/foundry-local-with-agent.mjs`):
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // Păstrează istoricul conversației pentru interacțiuni cu mai multe runde
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-
-**Puncte cheie:**
-- JavaScript construiește propria clasă `ChatAgent` care reflectă modelul AGF Python
-- `this.history` stochează schimburile conversației pentru suport multi-turn
-- `startWebService()` explicit → verificare cache → `model.download()` → `model.load()` oferă vizibilitate completă
+Folosiți Node.js 22 sau o versiune ulterioară. Citiți [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` returnează managerul, care pornește serviciul web. Exemplul încarcă modelul și construiește un client OpenAI folosind adresa URL descoperită, împreună cu `/v1`. Metoda sa `ChatAgent` transmite instrucțiunile, istoricul salvat și mesajul utilizatorului; salvează fiecare schimb de replici într-un tablou păstrat în memorie.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Prerechizite:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Rulare:**
-```bash
 dotnet run agent
 ```
 
-**Parcurgere cod** (`csharp/SingleAgent.cs`):
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-
-**Puncte cheie:**
-- `AsAIAgent()` este o metodă extensie din `Microsoft.Agents.AI.OpenAI` - nu este nevoie de clasă `ChatAgent` personalizată
-- `RunAsync()` returnează răspunsul complet; `RunStreamingAsync()` transmite token cu token
-- Instalează cu `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3`
+Citiți [`SingleAgent.cs`](../../../csharp/SingleAgent.cs). Exemplul pregătește furnizorii de execuție și un model, pornește un serviciu local și creează un client OpenAI `ChatClient` direcționat către adresa URL descoperită a serviciului. `AsAIAgent()` încapsulează clientul respectiv într-un agent Agent Framework `AIAgent`. `RunAsync()` returnează un răspuns; `RunStreamingAsync()` generează actualizări. Proiectul vizează .NET 10 și face referire la `Microsoft.Agents.AI.OpenAI` 1.28.0. Pentru versiunile mai noi, consultați [notele de lansare Agent Framework](https://github.com/microsoft/agent-framework/releases) și [integrarea oficială OpenAI](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**Rezultatul așteptat:** Python și C# afișează o glumă completă și un răspuns transmis în flux. Exemplul JavaScript afișează un singur răspuns complet. Formularea diferă în funcție de model și de rulare.
 
-### Exercițiul 3 - Schimbă Persona
+> **Depanare:** Dacă modelul nu este găsit sau nu se încarcă, verificați aliasurile disponibile și hardware-ul din Părțile 1–2. Verificați versiunile dependențelor în manifestul proiectului ales, în loc să combinați exemple din SDK-uri mai vechi.
 
-Modifică `instructions` ale agentului pentru a crea o altă persoană. Încearcă fiecare și observă cum se schimbă răspunsul:
+### Exercițiul 3 - Schimbați persona
 
-| Persona | Instrucțiuni |
-|---------|--------------|
-| Recenzor Cod | `"Ești un expert recenzor de cod. Oferă feedback constructiv concentrat pe lizibilitate, performanță și corectitudine."` |
-| Ghid Turistic | `"Ești un ghid turistic prietenos. Oferă recomandări personalizate pentru destinații, activități și bucătărie locală."` |
-| Tutor Socratic | `"Ești un tutor socratic. Nu dai niciodată răspunsuri directe – în schimb, ghidează studentul cu întrebări bine gândite."` |
-| Redactor Tehnic | `"Ești un redactor tehnic. Explică conceptele clar și concis. Folosește exemple. Evită jargonul."` |
+Instrucțiunile contribuie la modelarea răspunsului unui agent. Încercați unul dintre rolurile următoare înlocuind `instructions` textul din exemplul ales:
 
-**Încearcă:**
-1. Alege o persoană din tabelul de mai sus
-2. Înlocuiește șirul `instructions` în cod
-3. Ajustează promptul utilizatorului pentru a se potrivi (de ex. cere recenzorului să revizuiască o funcție)
-4. Rulează din nou exemplul și compară ieșirea
+| Persona | Exemplu de instrucțiuni |
+|---------|----------------------|
+| Recenzor de cod | „Oferă feedback constructiv despre lizibilitate și corectitudine.” |
+| Ghid de călătorie | „Sugerează activități pentru un vizitator și explică pe scurt fiecare alegere.” |
+| Tutor socratic | „Ghidează cursantul prin întrebări, în loc să dai răspunsul imediat.” |
+| Redactor tehnic | „Explică limpede ideile tehnice și include un exemplu scurt.” |
 
-> **Sfat:** Calitatea unui agent depinde mult de instrucțiuni. Instrucțiunile specifice și bine structurate generează rezultate mai bune decât cele vagi.
+1. Schimbați promptul utilizatorului pentru a se potrivi rolului.
+2. Rulați din nou exemplul și comparați răspunsul cu cel inițial.
+3. Faceți instrucțiunile mai specifice și încercați încă o dată.
 
----
+**Rezultatul așteptat:** Răspunsul ar trebui să reflecte noul rol, deși o instrucțiune nu garantează un rezultat corect sau conform.
 
-### Exercițiul 4 - Adaugă Conversație Multi-Turn
+### Exercițiul 4 - Păstrați contextul între schimburile de replici
 
-Extinde exemplul pentru a suporta un chat multi-turn astfel încât să poți avea o conversație dus-întors cu agentul.
+Instrucțiunile unui agent nu înseamnă automat că apelurile independente partajează o conversație. O **sesiune** păstrează contextul unei conversații; reutilizați-o pentru ambele apeluri. Exemplele atelierului cu un singur agent pentru Python și C# nu transmit o sesiune partajată, așa că cele două apeluri nu trebuie prezentate ca o demonstrație de memorie. Pentru acest exercițiu, schimbați instrucțiunile agentului în „Ești un asistent de ajutor” înainte de a înlocui apelurile.
 
-<details>
-<summary><strong>🐍 Python - buclă multi-turn</strong></summary>
+În exemplul Python, după crearea `agent`, înlocuiți blocurile demonstrative fără transmitere în flux și cu transmitere în flux din interiorul `try` cu:
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+În exemplul C# , după crearea `joker`, înlocuiți codul începând de la `var prompt` până la ieșirea transmisă în flux cu:
 
-<details>
-<summary><strong>📦 JavaScript - buclă multi-turn</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+Acestea sunt adăugiri în metodele existente ale exemplului, nu fișiere autonome. În JavaScript, exemplul cu un singur agent păstrează deja `this.history`. Înlocuiți apelul existent `agent.run()` și instrucțiunea de afișare, înainte de curățare, cu:
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// (refolosește clasa ChatAgent din Exercițiul 2)
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+Ambele apeluri folosesc aceeași instanță de agent. Istoricul acesteia există doar în memorie și se pierde la încheierea procesului.
 
-<details>
-<summary><strong>💜 C# - buclă multi-turn</strong></summary>
+**Rezultatul așteptat:** Al doilea răspuns poate folosi numele din primul schimb de replici. Dacă nu o face, inspectați mesajele sau sesiunea și încercați din nou; răspunsurile generate nu sunt deterministe. Consultați [conversațiile și memoria Agent Framework](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### Exercițiul 5 - Solicitați un rezultat structurat
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-Observă cum agentul își amintește schimbările anterioare – pune o întrebare de urmărire și vezi cum contextul persistă.
-
----
-
-### Exercițiul 5 - Ieșire Structurată
-
-Instrucționează agentul să răspundă întotdeauna într-un format specific (ex. JSON) și parsează rezultatul:
-
-<details>
-<summary><strong>🐍 Python - ieșire JSON</strong></summary>
+Cereți agentului să returneze un obiect JSON cu câmpurile `sentiment` și `summary` pentru o propoziție scurtă. Următorul exercițiu Python se bazează pe exemplul existent cu un singur agent: adăugați `import json` lângă importuri, schimbați instrucțiunile agentului în `Return only JSON with string fields sentiment and summary.`și înlocuiți apelurile demonstrative din interiorul `try` cu:
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+În JavaScript sau C#, aplicați aceeași modificare instrucțiunilor și folosiți textul returnat de exemplu cu `JSON.parse` sau `System.Text.Json.JsonDocument.Parse`, respectiv. Gestionați erorile de analizare și verificați dacă ambele câmpuri există și conțin șiruri înainte de a le folosi. Rulați exemplul de mai multe ori și comparați răspunsurile brute dacă validarea eșuează.
 
-<details>
-<summary><strong>💜 C# - ieșire JSON</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **Notă:** Modelele locale mici pot să nu genereze întotdeauna JSON perfect valid. Poți îmbunătăți fiabilitatea incluzând un exemplu în instrucțiuni și fiind foarte explicit cu privire la formatul așteptat.
+**Rezultatul așteptat:** Puteți obține un obiect JSON util, dar instrucțiunile singure nu impun o schemă și nu garantează un răspuns valid. Nu considerați niciodată încrederea declarată de model ca fiind o probabilitate calibrată. Pentru opțiunile acceptate de ieșire structurată, consultați [ghidul de ieșire structurată Agent Framework](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
-## Ce am reținut
+## Idei principale
 
-| Concept | Ce ai învățat |
-|---------|---------------|
-| Agent vs apel simplu LLM | Un agent înfășoară un model cu instrucțiuni și memorie |
-| Instrucțiuni de sistem | Palanca cea mai importantă pentru controlul comportamentului agentului |
-| Conversație multi-turn | Agenții pot păstra contextul pe mai multe interacțiuni cu utilizatorul |
-| Ieșire structurată | Instrucțiunile pot impune un format specific al răspunsului (JSON, markdown, etc.) |
-| Executare locală | Totul rulează pe dispozitiv prin Foundry Local – fără cloud necesar |
-
----
+| Concept | Ce ați învățat |
+|---------|-----------------|
+| Rol | Instrucțiunile ghidează comportamentul, dar nu îl garantează. |
+| Framework și cod personalizat | Python și C# folosesc Agent Framework; JavaScript își implementează propriul wrapper. |
+| Conversație | Reutilizați o sesiune sau păstrați explicit istoricul pentru a conserva contextul. |
+| Ieșire structurată | Analizați și validați rezultatul modelului, chiar și atunci când solicitați JSON. |
+| Execuție locală | Foundry Local rulează modelul pe dispozitiv; descărcările inițiale necesită conectivitate. |
 
 ## Pașii următori
 
-În **[Partea 6: Fluxuri multi-agent](part6-multi-agent-workflows.md)**, vei combina mai mulți agenți într-un flux coordonat unde fiecare agent are un rol specializat.
+Continuați cu [Partea 6: Fluxuri de lucru cu mai mulți agenți](part6-multi-agent-workflows.md) pentru a conecta agenți specializați într-un flux de lucru.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Declinare a responsabilității**:
+Acest document a fost tradus folosind serviciul de traducere AI [Co-op Translator](https://github.com/Azure/co-op-translator). În timp ce ne străduim pentru acuratețe, vă rugăm să rețineți că traducerile automate pot conține erori sau inexactități. Documentul original în limba sa nativă trebuie considerat sursa autorizată. Pentru informații critice, se recomandă traducerea profesională realizată de un om. Nu ne asumăm responsabilitatea pentru eventualele neînțelegeri sau interpretări greșite care decurg din utilizarea acestei traduceri.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

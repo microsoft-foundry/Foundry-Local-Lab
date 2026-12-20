@@ -1,304 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# حصہ 6: ملٹی ایجنٹ ورک فلو
+# حصہ 6: متعدد ایجنٹوں کے ورک فلو
 
-> **مقصد:** متعدد ماہر ایجنٹس کو مربوط پائیپ لائنز میں ایک ساتھ جوڑنا جو پیچیدہ کاموں کو مل کر کام کرنے والے ایجنٹس کے درمیان تقسیم کریں - تمام کام Foundry Local پر لوکل سطح پر چل رہے ہوں۔
+> **مقصد:** خصوصی ایجنٹوں کو ایک مقامی، مرحلہ وار ورک فلو میں جوڑیں اور سمجھیں کہ معلومات ان کے درمیان کیسے منتقل ہوتی ہیں۔
 
-## ملٹی ایجنٹ کیوں؟
+## متعدد ایجنٹ کیوں؟
 
-ایک واحد ایجنٹ بہت سے کام سنبھال سکتا ہے، لیکن پیچیدہ ورک فلو **تخصص** سے فائدہ اٹھاتے ہیں۔ ایک ایجنٹ کے ایک ساتھ تحقیق، تحریر، اور تدوین کرنے کی بجائے، کام کو مخصوص کرداروں میں تقسیم کیا جاتا ہے:
+حصہ 5 میں آپ نے ایک ایجنٹ کو ایک کردار دیا تھا۔ متعدد ایجنٹوں کا ورک فلو ایک بڑے کام کو چھوٹے کرداروں میں تقسیم کرتا ہے: مثلاً، ایک ایجنٹ نوٹس تجویز کرتا ہے، دوسرا مسودہ لکھتا ہے، اور تیسرا اس کا جائزہ لیتا ہے۔
 
-![ملٹی ایجنٹ ورک فلو](../../../translated_images/ur/part6-multi-agent-flow.8814fb729ce55c93.webp)
+اس تقسیم سے ہر مرحلے کا معائنہ آسان ہو جاتا ہے، لیکن نتائج خود بخود درست نہیں ہو جاتے۔ ہر ایجنٹ غلطیوں کو دہرا سکتا ہے یا نئی غلطیاں پیدا کر سکتا ہے، اس لیے اہم دعووں کی تصدیق قابلِ اعتماد ذرائع سے کریں۔
 
-| نمونہ | وضاحت |
+![متعدد ایجنٹوں کا ورک فلو](../../../translated_images/ur/part6-multi-agent-flow.8814fb729ce55c93.webp)
+
+| نمونہ | تفصیل |
 |---------|-------------|
-| **ترتیبی** | ایجنٹ A کا آؤٹ پٹ ایجنٹ B میں جاتا ہے → پھر ایجنٹ C میں |
-| **فیڈبیک لوپ** | ایک جائزہ لینے والا ایجنٹ کام کو نظرثانی کے لیے واپس بھیج سکتا ہے |
-| **مشترکہ سیاق و سباق** | تمام ایجنٹس ایک ہی ماڈل/اینڈ پوائنٹ استعمال کرتے ہیں، لیکن مختلف ہدایات کے ساتھ |
-| **ٹائپڈ آؤٹ پٹ** | ایجنٹس منظم نتائج (JSON) پیدا کرتے ہیں تاکہ قابل اعتماد حوالگی ہو |
+| مرحلہ وار | ایک مرحلے کا نتیجہ اگلے مرحلے کا اِن پٹ بن جاتا ہے۔ |
+| فیڈبیک لوپ | جانچنے والے کی رائے نظرثانی کا سبب بنتی ہے، جو ایک اختتامی اصول سے مشروط ہوتی ہے۔ |
+| مشترکہ ماڈل | ایجنٹ ایک ہی مقامی ماڈل یا اینڈپوائنٹ استعمال کرتے ہیں، لیکن ان کی ہدایات مختلف ہوتی ہیں۔ اس سے ان کی گفتگو کی ہسٹری خود بخود مشترک نہیں ہوتی۔ |
+| منظم حوالگی | ایک توثیق شدہ ساخت، مثلاً JSON آبجیکٹ، نتائج کو پراسیس کرنا آسان بنا سکتی ہے۔ |
 
 ---
 
 ## مشقیں
 
-### مشق 1 - ملٹی ایجنٹ پائپ لائن چلائیں
+### مشق 1 - متعدد ایجنٹوں کی پائپ لائن چلائیں
 
-ورکشاپ میں مکمل Researcher → Writer → Editor ورک فلو شامل ہے۔
+نمونوں میں محقق → مصنف → مدیر کی ترتیب استعمال ہوتی ہے۔ ایک زبان منتخب کریں اور ریپوزٹری کی روٹ ڈائریکٹری سے پورا نمونہ چلائیں۔ پہلی بار ماڈل اور ایگزیکیوشن فراہم کنندہ ڈاؤن لوڈ ہونے میں وقت لگ سکتا ہے۔
 
 <details>
-<summary><strong>🐍 پائتھون</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
-**سیٹ اپ:**
-```bash
+Python 3.11–3.14 کے ساتھ، ورکشاپ کا ماحول ترتیب دیں:
+
+```powershell
 cd python
-python -m venv venv
-
-# ونڈوز (پاور شیل):
-venv\Scripts\Activate.ps1
-# میک او ایس:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**چلائیں:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**کیا ہوتا ہے:**
-1. **ریسرچر** ایک موضوع وصول کرتا ہے اور بلٹ پوائنٹ حقائق واپس دیتا ہے
-2. **رائٹر** تحقیق کا استعمال کر کے بلاگ پوسٹ کا مسودہ تیار کرتا ہے (3-4 پیراگراف)
-3. **ایڈیٹر** معیار کے لیے آرٹیکل کا جائزہ لیتا ہے اور قبول (ACCEPT) یا نظر ثانی (REVISE) واپس کرتا ہے
+macOS یا Linux پر:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+پڑھیں [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py)۔ یہ ایک ہی `Agent` استعمال کرتے ہوئے تین Agent Framework آبجیکٹس بناتا ہے `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
-<summary><strong>📦 جاوا اسکرپٹ</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
-**سیٹ اپ:**
 ```bash
 cd javascript
 npm install
-```
-
-**چلائیں:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**وہی تین مرحلوں والی پائپ لائن** - Researcher → Writer → Editor۔
+پڑھیں [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs)۔ یہ نمونے کے اپنے ہاتھ سے لکھے ہوئے `ChatAgent`کی تین مثالیں استعمال کرتا ہے، Microsoft Agent Framework کی نہیں۔ یہ مثالیں ایک OpenAI کلائنٹ استعمال کرتی ہیں جو مقامی سروس کی طرف اشارہ کرتا ہے؛ متعدد ایجنٹوں کا یہ ریپر گفتگو کی ہسٹری محفوظ نہیں رکھتا۔
+
+Node.js 22 یا اس کے بعد کا ورژن استعمال کریں، جیسا کہ ورکشاپ کی `package.json`.
 
 </details>
 
 <details>
-<summary><strong>💜 سی شارپ</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
-**سیٹ اپ:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**چلائیں:**
-```bash
 dotnet run multi
 ```
 
-**وہی تین مرحلوں والی پائپ لائن** - Researcher → Writer → Editor۔
+پڑھیں [`MultiAgent.cs`](../../../csharp/MultiAgent.cs)۔ یہ `AsAIAgent()` کو استعمال کرتے ہوئے ایک مقامی OpenAI چیٹ کلائنٹ سے تین Agent Framework ایجنٹ بناتا ہے۔ یہ پروجیکٹ .NET 10 کو ہدف بناتا ہے۔
 
 </details>
 
----
+**متوقع نتیجہ:** پروگرام تحقیقی نوٹس، ایک مسودہ، اور مدیر کا فیصلہ پرنٹ کرتا ہے۔ Python نمونہ استعمال کرتا ہے `phi-4-mini`؛ JavaScript اور C# نمونے استعمال کرتے ہیں `phi-3.5-mini`۔ آؤٹ پٹ اور ماڈل کی دستیابی مختلف ہو سکتی ہے۔ ضرورت پڑنے پر کوئی اور دستیاب چیٹ عرف منتخب کریں۔
 
-### مشق 2 - پائپ لائن کا تجزیہ
+### مشق 2 - حوالگی کے مراحل کا سراغ لگائیں
 
-مطالعہ کریں کہ ایجنٹس کو کیسے پرکھا اور منسلک کیا جاتا ہے:
+اپنے نمونے میں یہ تین کالز تلاش کریں اور ڈیٹا کی پیروی کریں:
 
-**1. مشترکہ ماڈل کلائنٹ**
+1. کو **محقق** موضوع دیا جاتا ہے اور وہ نوٹس تیار کرتا ہے۔
+2. کو **مصنف** وہ نوٹس دیے جاتے ہیں اور وہ مضمون کا مسودہ تیار کرتا ہے۔
+3. کو **مدیر** نوٹس اور مسودہ دونوں دیے جاتے ہیں اور وہ فیصلہ تیار کرتا ہے۔
 
-تمام ایجنٹس ایک ہی Foundry Local ماڈل استعمال کرتے ہیں:
+Python اور JavaScript میں حوالگی پچھلے نتیجے کی `.text`استعمال کرتی ہے؛ C# اگلے پرامپٹ میں واپس آنے والے response آبجیکٹس کو شامل کرتا ہے۔ کوڈ واضح طور پر ہر ایجنٹ کو ترتیب سے کال کرتا ہے۔ اگرچہ Python اور C# Agent Framework **ایجنٹ**, استعمال کرتے ہیں، ان تینوں مثالوں میں سے کوئی بھی Agent Framework ورک فلو نہیں بناتی: ترتیب بندی ہاتھ سے لکھے گئے ایپلیکیشن کوڈ کے ذریعے ہوتی ہے۔
 
-```python
-# پائتھن - FoundryLocalClient سب کچھ سنبھالتا ہے
-from agent_framework_foundry_local import FoundryLocalClient
+**متوقع نتیجہ:** آپ ٹھیک ٹھیک شناخت کر سکتے ہیں کہ ہر ایجنٹ کو کون سا متن ملتا ہے۔ ان نمونوں میں محقق کے پاس ویب تلاش کا کوئی ٹول نہیں ہے: اس کی ’تحقیق‘ ماڈل کے موجودہ علم سے تیار ہوتی ہے، تصدیق شدہ شواہد سے نہیں۔ مدیر مسودے کا نوٹس سے موازنہ تو کر سکتا ہے، لیکن آزادانہ طور پر یہ ثابت نہیں کر سکتا کہ نوٹس درست ہیں۔
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
-
-```javascript
-// جاوا اسکرپٹ - OpenAI SDK جو Foundry Local کی طرف اشارہ کر رہا ہے
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
-
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
-
-**2. تخصص شدہ ہدایات**
-
-ہر ایجنٹ کا ایک منفرد کردار ہوتا ہے:
-
-| ایجنٹ | ہدایات (خلاصہ) |
-|-------|----------------------|
-| Researcher | "اہم حقائق، اعداد و شمار، اور پس منظر فراہم کریں۔ بلٹ پوائنٹس کی شکل میں ترتیب دیں۔" |
-| Writer | "تحقیقی نوٹس سے ایک پرکشش بلاگ پوسٹ لکھیں (3-4 پیراگراف)۔ حقائق ایجاد نہ کریں۔" |
-| Editor | "وضاحت، گرامر، اور حقائق کی مطابقت کے لیے نظر ثانی کریں۔ فیصلہ: قبول کریں یا نظرثانی کریں۔" |
-
-**3. ایجنٹس کے درمیان ڈیٹا کا بہاؤ**
-
-```python
-# مرحلہ 1 - محقق کی پیداوار مصنف کے لیے ان پٹ بن جاتی ہے
-research_result = await researcher.run(f"Research: {topic}")
-
-# مرحلہ 2 - مصنف کی پیداوار مدیر کے لیے ان پٹ بن جاتی ہے
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# مرحلہ 3 - مدیر تحقیق اور مضمون دونوں کا جائزہ لیتا ہے
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **اہم بصیرت:** ہر ایجنٹ پچھلے ایجنٹس کا مجموعی سیاق و سباق وصول کرتا ہے۔ ایڈیٹر اور تو تحقیق اور مسودے دونوں دیکھتا ہے—یہ حقائق کی مطابقت چیک کرنے دیتا ہے۔
-
----
+> **مشورہ:** یہاں `ACCEPT` یا `REVISE` کا فیصلہ محض تیار کردہ متن ہے۔ نمونے اسے پرنٹ کرتے ہیں؛ وہ اسے پارس نہیں کرتے، دوبارہ کوشش نہیں کرتے، اور نہ ہی اشاعت کے قواعد نافذ کرتے ہیں۔
 
 ### مشق 3 - چوتھا ایجنٹ شامل کریں
 
-پائپ لائن میں ایک نیا ایجنٹ شامل کریں۔ انتخاب کریں:
+اپنے منتخب کردہ نمونے کی ایک نقل میں مدیر کی کال کے بعد سرخی لکھنے والا ایجنٹ شامل کریں۔ اسے تین الگ الگ سرخیاں تجویز کرنے کی ہدایت دیں اور اسے مسودہ دیں۔ موجودہ ایجنٹوں جیسا ہی طریقۂ تعمیر استعمال کریں: Python `Agent(client=client, ...)`، JavaScript `new ChatAgent({ client, modelId: model.id, ... })`، یا C# `chatClient.AsAIAgent(...)`.
 
-| ایجنٹ | مقصد | ہدایات |
-|-------|---------|-------------|
-| **Fact-Checker** | مضمون میں دعوؤں کی تصدیق کریں | `"آپ حقائق کی تصدیق کرتے ہیں۔ ہر دعوے کے لئے بتائیں کہ آیا وہ تحقیقی نوٹس سے ثابت ہوتا ہے یا نہیں۔ JSON میں تصدیق شدہ/غیر تصدیق شدہ اشیاء واپس کریں۔"` |
-| **Headline Writer** | دلکش عنوانات تخلیق کریں | `"مضمون کے لیے 5 مختلف عنوانات تیار کریں۔ انداز مختلف کریں: معلوماتی، کلک بیٹ، سوالیہ، لسٹیکل، جذباتی۔"` |
-| **Social Media** | تشہیری پوسٹس بنائیں | `"مضمون کی تشہیر کے لیے 3 سوشل میڈیا پوسٹیں بنائیں: ایک ٹویٹر کے لیے (280 حروف)، ایک لنکڈ اِن (پروفیشنل انداز)، ایک انسٹاگرام (آرام دہ انداز ایموجی تجاویز کے ساتھ)۔"` |
+مطابق مثال مدیر کا فیصلہ پرنٹ ہونے کے بعد، لیکن صفائی کے عمل سے پہلے شامل کریں۔ یہ کوڈ کے ٹکڑے نمونوں میں پہلے سے بنائے گئے متغیرات استعمال کرتے ہیں؛ یہ الگ سے چلنے والے پروگرام نہیں ہیں۔
 
 <details>
-<summary><strong>🐍 پائتھون - Headline Writer شامل کرنا</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# ایڈیٹر کی منظوری کے بعد، سرخیاں تیار کریں
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+اس کوڈ کے ٹکڑے کو موجودہ `try` بلاک کے اندر رکھیں تاکہ کلائنٹ کھلا رہے۔
 
 </details>
 
 <details>
-<summary><strong>📦 جاوا اسکرپٹ - Headline Writer شامل کرنا</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 سی شارپ - Headline Writer شامل کرنا</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
----
+**متوقع نتیجہ:** نیا مرحلہ مسودے کی بنیاد پر سرخیوں کی تجاویز پرنٹ کرتا ہے۔ موجودہ ترتیب میں یہ مدیر کے فیصلے سے قطع نظر چلتا ہے۔ اگر آپ چاہتے ہیں کہ یہ صرف منظوری کے بعد چلے، تو اس فیصلے کو واضح طور پر نافذ اور توثیق کریں؛ یہ فرض نہ کریں کہ متنی فیصلہ قابلِ اعتماد ہے۔
 
-### مشق 4 - اپنا ورک فلو ڈیزائن کریں
+اس کے بجائے آپ ایک ’حقائق جانچنے والا‘ شامل کر سکتے ہیں جو دعووں کا فراہم کردہ نوٹس سے موازنہ کرے۔ اسے **تسلسل جانچنے والا** کہیں، جب تک اسے آزاد اور قابلِ اعتماد ذرائع تک رسائی حاصل نہ ہو۔
 
-کسی مختلف شعبے کے لیے ملٹی ایجنٹ پائپ لائن ڈیزائن کریں۔ یہاں کچھ مثالیں ہیں:
+### مشق 4 - ایک ورک فلو ڈیزائن کریں
 
-| شعبہ | ایجنٹس | بہاؤ |
-|--------|--------|------|
-| **کوڈ کا جائزہ** | Analyser → Reviewer → Summariser | کوڈ کی ساخت کا تجزیہ → مسائل کی جانچ → خلاصے کی رپورٹ بنائیں |
-| **کسٹمر سپورٹ** | Classifier → Responder → QA | ٹکٹ کی درجہ بندی کریں → جواب کا مسودہ تیار کریں → معیار چیک کریں |
-| **تعلیم** | Quiz Maker → Student Simulator → Grader | کوئز تیار کریں → جوابات کی نقل کریں → گریڈ کریں اور وضاحت کریں |
-| **ڈیٹا تجزیہ** | Interpreter → Analyst → Reporter | ڈیٹا کی درخواست کی تشریح کریں → نمونوں کا تجزیہ کریں → رپورٹ لکھیں |
+کوڈ لکھنے سے پہلے ایک شعبہ منتخب کریں اور ہر کردار کے اِن پٹس اور آؤٹ پٹس بیان کریں:
 
-**مراحل:**
-1. 3+ ایجنٹس کو واضح `instructions` کے ساتھ تعریف کریں
-2. ڈیٹا کے بہاؤ کا تعین کریں - ہر ایجنٹ کیا وصول کرے گا اور کیا پیدا کرے گا؟
-3. مشق 1-3 کے نمونوں کو استعمال کر کے پائپ لائن نافذ کریں
-4. اگر کوئی ایجنٹ دوسرے کے کام کا جائزہ لے تو فیڈبیک لوپ شامل کریں
+| شعبہ | مثالی ترتیب |
+|--------|------------------|
+| کوڈ کا جائزہ | تجزیہ کار → جائزہ کار → خلاصہ نگار |
+| کسٹمر سپورٹ | درجہ بند کرنے والا → جواب دینے والا → معیار جانچنے والا |
+| تعلیم | کوئز بنانے والا → جواب دینے والا → نمبر دینے والا |
+| ڈیٹا کا تجزیہ | تشریح کار → تجزیہ کار → رپورٹ کنندہ |
+
+1. تین کردار اور ان کی ہدایات متعین کریں۔
+2. طے کریں کہ ہر مرحلے کو کون سی معلومات منتقل ہوں گی اور اگر کوئی جواب نہ ملے تو کیا ہوگا۔
+3. اپنی زبان کے نمونے کا استعمال کرتے ہوئے ایک مرحلہ وار ورژن نافذ کریں۔
+4. اختیاری طور پر، کوششوں کی زیادہ سے زیادہ تعداد اور حد پوری ہونے پر واضح نتیجے کے ساتھ نظرثانی کا لوپ شامل کریں۔
+
+**متوقع نتیجہ:** آپ کالز کی ترتیب، ہر کردار کو ملنے والے سیاق و سباق، اور ورک فلو کے رکنے کے وقت کی وضاحت کر سکتے ہیں۔ فیڈبیک لوپ شامل کرنا ایک توسیع ہے، نمونے میں پہلے سے موجود خصوصیت نہیں۔
 
 ---
 
 ## آرکیسٹریشن کے نمونے
 
-یہاں آرکیسٹریشن کے ایسے نمونے پیش کیے گئے ہیں جو کسی بھی ملٹی ایجنٹ سسٹم پر لاگو ہوتے ہیں (گہرائی میں [حصہ 7](part7-zava-creative-writer.md) میں دیکھے گئے):
+### مرحلہ وار پائپ لائن
 
-### ترتیبی پائپ لائن
+![مرحلہ وار پائپ لائن](../../../translated_images/ur/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-![ترتیبی پائپ لائن](../../../translated_images/ur/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
-
-ہر ایجنٹ پچھلے ایجنٹ کے آؤٹ پٹ کو پروسیس کرتا ہے۔ سادہ اور پیش گوئی کے قابل۔
+مرحلہ وار پائپ لائن میں ہر مرحلہ پچھلے مرحلے کے بعد چلتا ہے۔ اسے ڈیبگ کرنا آسان ہے کیونکہ آپ ہر حوالگی کا معائنہ کر سکتے ہیں۔
 
 ### فیڈبیک لوپ
 
 ![فیڈبیک لوپ](../../../translated_images/ur/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-ایک جائزہ لینے والا ایجنٹ شروع کے مراحل کو دوبارہ چلانے کا سبب بن سکتا ہے۔ زوا رائٹر اس کا استعمال کرتا ہے: ایڈیٹر تحقیق کار اور رائٹر کو فیڈبیک بھیج سکتا ہے۔
+جائزہ کار ایک اور کوشش کی درخواست کر سکتا ہے۔ ایک واضح فیصلہ، کوششوں کی حد، اور خرابیوں سے نمٹنے کا طریقہ نافذ کریں؛ صرف ماڈل کا فیصلہ قابلِ اعتماد کنٹرول کا طریقہ نہیں ہے۔
 
 ### مشترکہ سیاق و سباق
 
 ![مشترکہ سیاق و سباق](../../../translated_images/ur/part6-shared-context.63704188ab4995e4.webp)
 
-تمام ایجنٹس ایک ہی `foundry_config` شیئر کرتے ہیں تاکہ وہ ایک ہی ماڈل اور اینڈ پوائنٹ استعمال کریں۔
+مشترکہ کلائنٹ یا ماڈل سیٹ اپ کا کام بچاتا ہے، لیکن اس سے گفتگو کی ہسٹری خود بخود مشترک نہیں ہوتی۔ نمونے پرامپٹس میں نوٹس اور مسودہ واضح طور پر منتقل کرتے ہیں۔ بڑی پائپ لائنوں کے لیے، [Agent Framework کی مرحلہ وار آرکیسٹریشن](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) ورک فلو بنانے والے ٹولز فراہم کرتی ہے؛ اس میں گفتگو کی حوالگیاں ہاتھ سے لکھے گئے ان پرامپٹس سے مختلف ہیں، اس لیے یکساں رویے کا مفروضہ قائم کرنے کے بجائے رہنما دیکھیں۔
 
 ---
 
-## کلیدی نکات
+## اہم نکات
 
 | تصور | آپ نے کیا سیکھا |
 |---------|-----------------|
-| ایجنٹ کی تخصص | ہر ایجنٹ مخصوص ہدایات کے ساتھ ایک کام اچھی طرح کرتا ہے |
-| ڈیٹا حوالہ جات | ایک ایجنٹ کا آؤٹ پٹ اگلے کا ان پٹ بن جاتا ہے |
-| فیڈبیک لوپس | جائزہ لینے والا اعلی معیار کے لیے دوبارہ کوشش کروا سکتا ہے |
-| منظم آؤٹ پٹ | JSON فارمٹڈ جوابات ایجنٹس کے درمیان قابل اعتماد رابطہ فراہم کرتے ہیں |
-| آرکیسٹریشن | ایک کوآرڈینیٹر پائپ لائن کی ترتیب اور ایرر ہینڈلنگ کا انتظام کرتا ہے |
-| پروڈکشن کے نمونے | [حصہ 7: زوا کریئیٹو رائٹر](part7-zava-creative-writer.md) میں استعمال شدہ |
+| تخصص | ہدایات ہر ایجنٹ کو ایک منفرد کردار دیتی ہیں۔ |
+| حوالگیاں | ایپلیکیشن کوڈ منتخب شدہ نتائج اگلے مراحل تک پہنچاتا ہے۔ |
+| آرکیسٹریشن | نمونے ایجنٹوں کو ترتیب وار کال کرتے ہیں؛ وہ کسی فریم ورک کے ورک فلو بنانے والے ٹول کا استعمال نہیں کرتے۔ |
+| توثیق | تیار کردہ تحقیق اور ادارتی فیصلوں کے لیے آزادانہ جانچ ضروری ہے۔ |
+| فیڈبیک | دوبارہ کوششیں اور رکنے کی شرائط واضح طور پر نافذ کرنا ضروری ہے۔ |
 
----
+## وسائل
+
+- [Agent Framework کے لیے Foundry Local انٹیگریشن](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [Agent Framework کے لیے OpenAI انٹیگریشن](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [مرحلہ وار آرکیسٹریشن](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
 
 ## اگلے مراحل
 
-[حصہ 7: زوا کریئیٹو رائٹر - کیپ اسٹون ایپلیکیشن](part7-zava-creative-writer.md) پر جائیں تاکہ ایک پروڈکشن طرز کا ملٹی ایجنٹ اپلیکیشن دریافت کریں جس میں 4 تخصص شدہ ایجنٹس، سٹریمنگ آؤٹ پٹ، پروڈکٹ سرچ، اور فیڈبیک لوپ شامل ہیں - دستیاب پائتھون، جاوا اسکرپٹ، اور سی شارپ میں۔
+جاری رکھیں [حصہ 7: Zava Creative Writer](part7-zava-creative-writer.md) اور ایک بڑی متعدد ایجنٹوں والی ایپلیکیشن کا جائزہ لیں۔
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**ڈس کلیمر**:
+یہ دستاویز AI ترجمہ سروس [Co-op Translator](https://github.com/Azure/co-op-translator) کے ذریعے ترجمہ کی گئی ہے۔ جبکہ ہم درستگی کے لیے کوشاں ہیں، براہ کرم اس بات سے آگاہ رہیں کہ خودکار ترجمے میں غلطیاں یا عدم درستیاں ہو سکتی ہیں۔ اصل دستاویز اپنے مادری زبان میں مستند ماخذ سمجھی جائے گی۔ حساس معلومات کے لیے پیشہ ور انسانی ترجمہ کی سفارش کی جاتی ہے۔ اس ترجمے کے استعمال سے پیدا ہونے والی کسی بھی غلط فہمی یا غلط تشریح کی ذمہ داری ہم قبول نہیں کرتے۔
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

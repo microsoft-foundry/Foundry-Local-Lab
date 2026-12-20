@@ -1,10 +1,10 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Část 12: Vytváření webového UI pro Zava Creative Writer
+# Část 12: Tvorba webového rozhraní pro Zava Creative Writer
 
-> **Cíl:** Přidat do Zava Creative Writer prohlížečem ovládané front-end rozhraní, abyste mohli sledovat běh multi-agentního pipeline v reálném čase, s živými odznaky stavu agentů a streamovaným textem článku, vše servírované z jednoho místního webového serveru.
+> **Cíl:** Přidat do Zava Creative Writeru front-end v prohlížeči, abyste mohli sledovat běh víceagentního procesu v reálném čase, včetně živých odznaků stavu agentů a postupně zobrazovaného textu článku, vše obsluhované jediným místním webovým serverem.
 
-V [Části 7](part7-zava-creative-writer.md) jste prozkoumali Zava Creative Writer jako **CLI aplikaci** (JavaScript, C#) a **headless API** (Python). V tomto labu připojíte sdílený **vanilkový HTML/CSS/JavaScript** front-end k jednotlivým backendům, aby uživatelé mohli interagovat s pipeline přes prohlížeč místo terminálu.
+V [části 7](part7-zava-creative-writer.md) jste prozkoumali Zava Creative Writer jako **aplikaci CLI** (JavaScriptu, C#) a jako **bezhlavé API** (Pythonu). V tomto cvičení propojíte sdílený front-end vytvořený pomocí **čistého HTML/CSS/JavaScriptu** s každým back-endem, aby uživatelé mohli s procesem pracovat v prohlížeči místo v terminálu.
 
 ---
 
@@ -12,66 +12,72 @@ V [Části 7](part7-zava-creative-writer.md) jste prozkoumali Zava Creative Writ
 
 | Cíl | Popis |
 |-----------|-------------|
-| Servírovat statické soubory z backendu | Připojit HTML/CSS/JS adresář vedle vaší API routy |
-| Spotřebovávat streaming NDJSON v prohlížeči | Použít Fetch API s `ReadableStream` pro čtení JSON odděleného novými řádky |
-| Jednotný streamingový protokol | Zajistit, aby Python, JavaScript i C# backendy vydávaly stejný formát zpráv |
+| Obsluhovat statické soubory z back-endu | Připojit adresář s HTML/CSS/a JS vedle trasy API |
+| Zpracovávat streamované NDJSON v prohlížeči | Použít Fetch API s `ReadableStream` ke čtení JSON odděleného znaky nového řádku |
+| Streamované zprávy | Porovnat zprávy o průběhu jednotlivých back-endů a známé rozdíly mezi nimi |
 | Postupné aktualizace UI | Aktualizovat odznaky stavu agentů a streamovat text článku token po tokenu |
-| Přidat HTTP vrstvu ke CLI aplikaci | Zabalit existující orchestrátorskou logiku do serveru ve stylu Express (JS) nebo ASP.NET Core minimal API (C#) |
+| Přidat vrstvu HTTP do aplikace CLI | Zabalit stávající logiku orchestrace do serveru ve stylu Express (JS) nebo minimalistického rozhraní API ASP.NET Core (C#) |
 
 ---
 
 ## Architektura
 
-UI je jediná sada statických souborů (`index.html`, `style.css`, `app.js`) sdílená všemi třemi backendy. Každý backend zpřístupňuje stejné dvě routy:
+Uživatelské rozhraní tvoří jedna sada statických souborů (`index.html`, `style.css`, `app.js`) sdílená všemi třemi back-endy. Každý back-end zpřístupňuje stejné dvě trasy:
 
-![Zava UI architektura — sdílený front end se třemi backendy](../../../images/part12-architecture.svg)
+![Architektura UI Zava — sdílený front-end se třemi back-endy](../../../images/part12-architecture.svg)
 
 | Trasa | Metoda | Účel |
 |-------|--------|---------|
-| `/` | GET | Slouží statické UI |
-| `/api/article` | POST | Spouští multi-agentní pipeline a streamuje NDJSON |
+| `/` | GET | Zpřístupňuje statické UI |
+| `/api/article` | POST | Spouští víceagentní proces a streamuje zprávy o průběhu |
 
-Front end odesílá JSON tělo a čte odpověď jako stream JSON zpráv oddělených novými řádky. Každá zpráva má pole `type`, které UI používá k aktualizaci správného panelu:
+Front-end odesílá tělo požadavku ve formátu JSON a čte odpověď jako JSON oddělený znaky nového řádku (NDJSON). Zpracovává řádky s objekty obsahujícími pole `type` a aktualizuje správný panel; ostatní řádky JSON ignoruje:
+
+Tělo požadavku obsahuje `research`, `products`, a také `assignment` řetězcová pole. Ačkoli back-endy nastavují typ média odpovědi na `text/event-stream`, nepoužívají formátování Server-Sent Events (`data:` řádky a oddělovače prázdného řádku).
+
+Pythonový back-end vypisuje každou zprávu o průběhu a závěrečné pole hodnocení na vlastní řádek JSON. Nebylo ověřeno, že se všechny tři back-endy chovají totožně.
 
 | Typ zprávy | Význam |
 |-------------|---------|
-| `message` | Aktualizace stavu (např. "Spouštím úlohu agenta badatele...") |
-| `researcher` | Výsledky výzkumu jsou připravené |
-| `marketing` | Výsledky hledání produktu jsou připravené |
-| `writer` | Spuštění nebo dokončení psaní (obsahuje `{ start: true }` nebo `{ complete: true }`) |
-| `partial` | Jeden token ze streamu od Writer (obsahuje `{ text: "..." }`) |
-| `editor` | Rozhodnutí editora je připravené |
-| `error` | Něco se pokazilo |
+| `message` | Aktualizace stavu (např. „Spouští se úloha výzkumného agenta...“) |
+| `researcher` | Výsledky výzkumu jsou připraveny |
+| `marketing` | Výsledky hledání produktů jsou připraveny |
+| `writer` | Spisovatel začal nebo skončil (obsahuje `{ start: true }` nebo `{ complete: true }`) |
+| `partial` | Jeden streamovaný token od agenta Writer (obsahuje `{ text: "..." }`) |
+| `editor` | Verdikt editora je připraven |
+| `error` | Došlo k chybě |
 
-![Smerovani typu zpráv v prohlížeči](../../../images/part12-message-types.svg)
+![Směrování podle typu zprávy v prohlížeči](../../../images/part12-message-types.svg)
 
-![Sekvence streamování — komunikace prohlížeče s backendem](../../../images/part12-streaming-sequence.svg)
+![Průběh streamování — komunikace mezi prohlížečem a back-endem](../../../images/part12-streaming-sequence.svg)
 
 ---
 
-## Požadavky
+## Předpoklady
 
-- Dokončit [Část 7: Zava Creative Writer](part7-zava-creative-writer.md)
-- Nainstalovaný Foundry Local CLI a stažený model `phi-3.5-mini`
+- Dokončete [část 7: Zava Creative Writer](part7-zava-creative-writer.md)
+- Podporovaná platforma Foundry Local: Windows 11, verze 24H2 (sestavení 26100) nebo novější, případně macOS/Linux na podporované architektuře. Podrobnosti o platformách najdete v [referenční příručce SDK Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) .
+- Prostředí pro back-end, který chcete spustit: **Python 3.11–3.14**, **Node.js 22 nebo novější**, nebo **.SDK .NET 10**.
+- Přístup k internetu a dostatek místa na disku pro první spuštění. Každý back-end používá SDK ke stažení `phi-3.5-mini` , pokud ještě není v mezipaměti; instalace CLI Foundry Local ani předběžné stažení modelu nejsou nutné.
 - Moderní webový prohlížeč (Chrome, Edge, Firefox nebo Safari)
 
 ---
 
 ## Sdílené UI
 
-Než se pustíte do kódu backendu, věnujte chvíli prozkoumání front endu, který bude používat všechna tři jazyková řešení. Soubory jsou umístěné v `zava-creative-writer-local/ui/`:
+Než začnete upravovat kód některého z back-endů, chvíli prozkoumejte front-end, který budou používat všechny tři jazykové varianty. Soubory se nacházejí v `zava-creative-writer-local/ui/`:
 
 | Soubor | Účel |
 |------|---------|
-| `index.html` | Rozložení stránky: vstupní formulář, odznaky stavu agentů, výstupní oblast článku, skládací panely s detaily |
-| `style.css` | Minimální stylování s barevnými stavovými odznaky (čeká, běží, hotovo, chyba) |
-| `app.js` | Volání Fetch, line reader přes `ReadableStream`, a logika aktualizace DOM |
+| `index.html` | Rozvržení stránky: vstupní formulář, odznaky stavu agentů, oblast výstupu článku a sbalitelné panely s podrobnostmi |
+| `style.css` | Základní stylování s barevnými stavy odznaků (čekání, běží, hotovo, chyba) |
+| `app.js` | Volání Fetch, `ReadableStream` čtečka řádků a logika aktualizace DOM |
 
-> **Tip:** Otevřete `index.html` přímo v prohlížeči pro náhled rozložení. Nic nebude fungovat bez backendu, ale uvidíte strukturu.
+> **Tip:** Otevřete `index.html` přímo v prohlížeči a zobrazte si náhled rozvržení. Zatím nic fungovat nebude, protože není k dispozici back-end, ale můžete si prohlédnout strukturu.
 
-### Jak funguje stream reader
+### Jak funguje čtečka streamu
 
-Klíčová funkce v `app.js` čte odpověď po kusech a dělí ji na řádky podle nových řádků:
+Následující ukázka z `app.js` čte tělo odpovědi po částech a rozděluje ho na hranicích řádků:
 
 ```javascript
 async function readStream(response) {
@@ -84,32 +90,40 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // ponechat neúplný koncový řádek
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-Každá zpracovaná zpráva je předána do `handleMessage()`, která aktualizuje příslušný DOM prvek podle hodnoty `msg.type`.
+Každá parsovaná zpráva se předává funkci `handleMessage()`, která aktualizuje příslušný prvek DOM podle `msg.type`. V celé funkci v `app.js` se podívejte, jak po ukončení streamu zpracovává zbývající vyrovnávací paměť.
 
 ---
 
 ## Cvičení
 
-### Cvičení 1: Spuštění Python backendu s UI
+### Cvičení 1: Spuštění Pythonového back-endu s UI
 
-Python (FastAPI) varianta už má streamingové API endpoint. Jedinou změnou je připojení složky `ui/` jako statických souborů.
+Pythonová (varianta FastAPI) už obsahuje koncový bod streamovacího API. Jedinou změnou je připojení složky `ui/` jako statických souborů.
 
-**1.1** Přejděte do adresáře Python API a nainstalujte závislosti:
+**1.1** Přejděte do adresáře Pythonového API a nainstalujte závislosti:
 
 ```bash
 cd zava-creative-writer-local/src/api
@@ -131,27 +145,29 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** Otevřete v prohlížeči `http://localhost:8000`. Měli byste vidět UI Zava Creative Writer s třemi textovými poli a tlačítkem "Generate Article".
+**1.3** Otevřete v prohlížeči adresu `http://localhost:8000`. Mělo by se zobrazit UI Zava Creative Writer se třemi textovými poli a tlačítkem „Generate Article“.
 
-**1.4** Klikněte na **Generate Article** s výchozími hodnotami. Sledujte, jak se odznaky stavu agentů mění z "Waiting" na "Running" až "Done", jakmile každý agent dokončí svou práci, a text článku se token po tokenu streamuje do výstupního panelu.
+**1.4** Klikněte na **Generate Article** s výchozími hodnotami. Sledujte změny stavu agentů a text článku ve výstupním panelu. Pokud editor požádá o úpravu, spisovatel a editor spustí další běh.
 
-> **Řešení potíží:** Pokud stránka místo UI zobrazí JSON odpověď, ujistěte se, že běžíte aktualizovaný `main.py`, který připojuje statické soubory. Endpunkt `/api/article` stále funguje na původní cestě; statické soubory zajišťují UI na všech ostatních trasách.
+Pokud editor vrátí neplatný JSON nebo nerozpoznané rozhodnutí, back-end odešle chybu, místo aby předpokládal, že je článek schválen.
 
-**Jak to funguje:** Aktualizovaný `main.py` přidává na konec jeden řádek:
+> **Řešení potíží:** Pokud se místo UI zobrazí odpověď JSON, ujistěte se, že používáte aktualizovaný `main.py` který připojuje statické soubory. Koncový bod `/api/article` funguje i nadále na původní cestě; připojení statických souborů obsluhuje UI na všech ostatních trasách.
+
+**Jak to funguje:** Aktualizovaný `main.py` přidává na konec jediný řádek:
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-Tímto se obsluhují všechny soubory ze složky `zava-creative-writer-local/ui/` jako statické assety s `index.html` jako výchozím dokumentem. POST trasa `/api/article` je registrována před mountem statiky, takže má prioritu.
+Ten obsluhuje každý soubor z `zava-creative-writer-local/ui/` jako statický prostředek, přičemž `index.html` slouží jako výchozí dokument. Trasa `/api/article` POST je zaregistrována před připojením statických souborů, takže má přednost.
 
 ---
 
-### Cvičení 2: Přidání webového serveru k JavaScript variantě
+### Cvičení 2: Přidání webového serveru do varianty JavaScript
 
-JavaScript varianta je aktuálně CLI aplikace (`main.mjs`). Nový soubor `server.mjs` obaluje stávající agentní moduly za HTTP server a slouží sdílené UI.
+Varianta JavaScriptu je nyní aplikací CLI (`main.mjs`). Nový soubor `server.mjs`, zpřístupňuje stejné moduly agentů prostřednictvím serveru HTTP a obsluhuje sdílené UI.
 
-**2.1** Přejděte do adresáře JavaScript a nainstalujte závislosti:
+**2.1** Přejděte do adresáře JavaScriptu a nainstalujte závislosti:
 
 ```bash
 cd zava-creative-writer-local/src/javascript
@@ -173,7 +189,7 @@ node server.mjs
 node server.mjs
 ```
 
-Měli byste vidět:
+Mělo by se zobrazit:
 
 ```
 Starting Foundry Local service...
@@ -184,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** Otevřete `http://localhost:3000` v prohlížeči a klikněte na **Generate Article**. Stejné UI funguje stejně i s JavaScript backendem.
+**2.3** Otevřete `http://localhost:3000` v prohlížeči a klikněte na **Generate Article**. Back-end JavaScriptu obsluhuje stejné UI; porovnejte jeho stavové zprávy s Pythonovým back-endem.
 
-**Prostudujte kód:** Otevřete `server.mjs` a všimněte si klíčových postupů:
+**Prostudujte kód:** Otevřete `server.mjs` a všimněte si těchto důležitých vzorů:
 
-- **Servování statických souborů** používá vestavěné moduly Node.js `http`, `fs` a `path` bez externích frameworků.
-- **Ochrana proti průchodu cestou (path traversal)** normalizuje požadovanou cestu a ověřuje, že zůstává ve složce `ui/`.
-- **Streaming NDJSON** používá pomocnou funkci `sendLine()`, která serializuje každý objekt, odstraní vnitřní nové řádky a přidá na konec nový řádek.
-- **Orchestrace agentů** znovu používá existující moduly `researcher.mjs`, `product.mjs`, `writer.mjs` a `editor.mjs` beze změn.
+- **Obsluha statických souborů** používá vestavěné moduly Node.js `http`, `fs`, a `path` bez nutnosti externího frameworku.
+- **Ochrana před průchodem cestou** normalizuje požadovanou cestu a ověřuje, že zůstává v rámci adresáře `ui/` .
+- **Streamování NDJSON** používá pomocnou funkci `sendLine()` která serializuje každý objekt, odstraňuje interní nové řádky a přidává na konec nový řádek.
+- **Orchestrace agentů** znovu používá stávající moduly `researcher.mjs`, `product.mjs`, `writer.mjs`, a `editor.mjs` beze změn.
 
 <details>
-<summary>Vybraný úryvek ze server.mjs</summary>
+<summary>Klíčová ukázka ze souboru server.mjs</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// Výzkumník
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// Spisovatel (streamování)
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -216,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### Cvičení 3: Přidání Minimal API k C# variantě
+### Cvičení 3: Přidání minimalistického API do varianty C# #
 
-C# varianta je aktuálně konzolová aplikace. Nový projekt `csharp-web` používá ASP.NET Core minimal APIs, aby zpřístupnil stejný pipeline jako webovou službu.
+Varianta C# je nyní konzolovou aplikací. Nový projekt `csharp-web`, zpřístupňuje stejný proces jako webovou službu pomocí minimalistických API ASP.NET Core.
 
-**3.1** Přejděte do C# webového projektu a obnovte balíčky:
+**3.1** Přejděte do webového projektu C# a obnovte balíčky:
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -242,7 +258,7 @@ dotnet run
 dotnet run
 ```
 
-Měli byste vidět:
+Mělo by se zobrazit:
 
 ```
 Starting Foundry Local service...
@@ -253,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**3.3** Otevřete v prohlížeči `http://localhost:5000` a klikněte na **Generate Article**.
+**3.3** Otevřete `http://localhost:5000` v prohlížeči a klikněte na **Generate Article**.
 
 **Prostudujte kód:** Otevřete `Program.cs` v adresáři `csharp-web` a všimněte si:
 
-- Projektový soubor používá `Microsoft.NET.Sdk.Web` místo `Microsoft.NET.Sdk`, což přidává podporu ASP.NET Core.
-- Statické soubory jsou servírovány přes `UseDefaultFiles` a `UseStaticFiles` ukazující na sdílenou složku `ui/`.
-- Endpunkt `/api/article` zapisuje NDJSON řádky přímo do `HttpContext.Response` a po každém řádku provádí flush pro streamování v reálném čase.
+- Soubor projektu používá `Microsoft.NET.Sdk.Web` místo `Microsoft.NET.Sdk`, čímž přidává podporu ASP.NET Core.
+- Statické soubory se obsluhují prostřednictvím `UseDefaultFiles` a `UseStaticFiles` odkazují na sdílený adresář `ui/` .
+- Koncový bod `/api/article` zapisuje řádky NDJSON přímo do `HttpContext.Response` a po každém řádku provádí vyprázdnění vyrovnávací paměti, aby streamování probíhalo v reálném čase.
 - Veškerá logika agentů (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) je stejná jako v konzolové verzi.
 
 <details>
-<summary>Vybraný úryvek z csharp-web/Program.cs</summary>
+<summary>Klíčová ukázka z projektu csharp-web/Program.cs</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -298,33 +314,33 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ---
 
-### Cvičení 4: Prozkoumejte odznaky stavu agentů
+### Cvičení 4: Prozkoumání odznaků stavu agentů
 
-Nyní, když máte funkční UI, podívejte se, jak front end aktualizuje stavové odznaky.
+Nyní, když jste prozkoumali UI, podívejte se, jak front-end aktualizuje odznaky stavu. Skutečný průběh závisí na tom, zda back-end a model úspěšně dokončí práci a zda se úspěšně dokončí stream.
 
-**4.1** Otevřete `zava-creative-writer-local/ui/app.js` ve vašem editoru.
+**4.1** Otevřete `zava-creative-writer-local/ui/app.js` v editoru.
 
-**4.2** Najděte funkci `handleMessage()`. Všimněte si, jak mapuje typy zpráv na aktualizace DOM:
+**4.2** Najděte funkci `handleMessage()` . Všimněte si, jak mapuje typy zpráv na aktualizace DOM:
 
 | Typ zprávy | Akce v UI |
 |-------------|-----------|
-| `message` obsahující "researcher" | Nastaví odznak badatele na "Running" |
-| `researcher` | Nastaví odznak badatele na "Done" a naplní panel Výsledky výzkumu |
-| `marketing` | Nastaví odznak hledání produktu na "Done" a naplní panel Produktové shody |
-| `writer` s `data.start` | Nastaví odznak pisatele na "Running" a vyčistí výstup článku |
-| `partial` | Přidá tokenový text do výstupu článku |
-| `writer` s `data.complete` | Nastaví odznak pisatele na "Done" |
-| `editor` | Nastaví odznak editora na "Done" a naplní panel Editorova zpětná vazba |
+| `message` obsahující „researcher“ | Nastaví odznak Researcher na „Running“ |
+| `researcher` | Nastaví odznak Researcher na „Done“ a vyplní panel Research Results |
+| `marketing` | Nastaví odznak Product Search na „Done“ a vyplní panel Product Matches |
+| `writer` s `data.start` | Nastaví odznak Writer na „Running“ a vymaže výstup článku |
+| `partial` | Připojí text tokenu k výstupu článku |
+| `writer` s `data.complete` | Nastaví odznak Writer na „Done“ |
+| `editor` | Nastaví odznak Editor na „Done“ a vyplní panel Editor Feedback |
 
-**4.3** Otevřete skládací panely "Výsledky výzkumu", "Produktové shody" a "Editorova zpětná vazba" pod článkem a podívejte se na surový JSON, který každý agent vytvořil.
+**4.3** Pod článkem otevřete sbalitelné panely „Research Results“, „Product Matches“ a „Editor Feedback“ a prohlédněte si nezpracovaný JSON vytvořený jednotlivými agenty.
 
 ---
 
-### Cvičení 5: Přizpůsobení UI (Rozšíření)
+### Cvičení 5: Úprava UI (Rozšiřující úkol)
 
-Vyzkoušejte jednu nebo více z těchto vylepšení:
+Vyzkoušejte jedno nebo více z těchto vylepšení:
 
-**5.1 Přidat počítadlo slov.** Po dokončení pisatele zobrazte počet slov článku pod panelem výstupu. Můžete to spočítat v `handleMessage` když `type === "writer"` a `data.complete` je pravda:
+**5.1 Přidání počtu slov.** Po dokončení práce agenta Writer zobrazte pod výstupním panelem počet slov článku. Můžete ho vypočítat v `handleMessage` když `type === "writer"` a `data.complete` mají hodnotu true:
 
 ```javascript
 case "writer":
@@ -336,47 +352,55 @@ case "writer":
   break;
 ```
 
-**5.2 Přidat indikátor opakování.** Když editor požaduje revizi, pipeline se znovu spustí. Zobrazte banner "Revision 1" nebo "Revision 2" v panelu stavu. Naslouchejte zprávám typu `message` obsahujícím "Revision" a aktualizujte nový DOM prvek.
+**5.2 Přidání indikátoru opakování.** Když editor požádá o úpravu, proces se spustí znovu. Zobrazte v panelu stavu banner „Revision 1“ nebo „Revision 2“. Sledujte zprávu `message` typu obsahující „Revision“ a aktualizujte nový prvek DOM.
 
-**5.3 Tmavý režim.** Přidejte přepínač a třídu `.dark` na `<body>`. Přepište barvy pozadí, textu a panelů v `style.css` pomocí selektoru `body.dark`.
+**5.3 Tmavý režim.** Přidejte přepínací tlačítko a třídu `.dark` do `<body>`. Přepište barvy pozadí, textu a panelů v `style.css` pomocí selektoru `body.dark` .
 
 ---
 
-## Souhrn
+## Shrnutí
 
 | Co jste udělali | Jak |
 |-------------|-----|
-| Servírování UI z Python backendu | Připojením složky `ui/` pomocí `StaticFiles` ve FastAPI |
-| Přidání HTTP serveru k JavaScript variantě | Vytvořením `server.mjs` pomocí vestavěného Node.js modulu `http` |
-| Přidání webového API k C# variantě | Vytvořením nového projektu `csharp-web` s ASP.NET Core minimal APIs |
-| Spotřebování streamingového NDJSON v prohlížeči | Použitím `fetch()` s `ReadableStream` a parsováním JSON po řádcích |
-| Aktualizace UI v reálném čase | Mapováním typů zpráv na aktualizace DOM (odznaky, text, skládací panely) |
+| Zpřístupnili UI z Pythonového back-endu | Připojili složku `ui/` pomocí `StaticFiles` ve FastAPI jako statické soubory |
+| Přidali HTTP server do varianty JavaScript | Vytvořili `server.mjs` pomocí vestavěného modulu Node.js `http` modul |
+| Přidáno webové API k C# variantě | Vytvořen nový `csharp-web` projekt s minimálními rozhraními API ASP.NET Core |
+| Spotřebovávání streamovaného NDJSON v prohlížeči | Použito `fetch()` s `ReadableStream` a parsování JSONu po jednotlivých řádcích |
+| Aktualizace uživatelského rozhraní v reálném čase | Mapování typů zpráv na aktualizace DOM (odznaky, text, sbalitelné panely) |
 
 ---
 
 ## Klíčové poznatky
 
-1. **Sdílený statický front-end** funguje s jakýmkoliv backendem, který používá stejný streamingový protokol, potvrzující hodnotu OpenAI-kompatibilního API vzoru.
-2. **JSON oddělený novými řádky (NDJSON)** je jednoduchý streamingový formát, který nativně funguje s browserovým `ReadableStream` API.
-3. **Python varianta** potřebovala nejméně úprav, protože už měla endpoint ve FastAPI; JavaScript a C# varianty potřebovaly tenkou HTTP vrstvu.
-4. Zachování UI jako **vanilkový HTML/CSS/JS** eliminuje potřebu build nástrojů, frameworkových závislostí a složitosti pro účastníky workshopu.
-5. Stejné agentní moduly (Researcher, Product, Writer, Editor) jsou znovu použity beze změn; mění se pouze transportní vrstva.
+1. Sdílený **statický frontend** může fungovat s jakýmkoli backendem, který používá stejný streamovací protokol, což potvrzuje hodnotu vzoru API kompatibilního s OpenAI.
+2. **JSON oddělený novými řádky (NDJSON)** je přímočarý streamovací formát, který nativně funguje v prohlížečovém `ReadableStream` API.
+3. Varianta **v Pythonu** vyžadovala nejméně změn, protože již měla endpoint FastAPI; varianty JavaScriptu a C# vyžadovaly tenkou vrstvu HTTP.
+4. Ponechání uživatelského rozhraní jako **čistého HTML/CSS/JS** eliminuje potřebu nástrojů pro sestavení, závislostí na frameworku a další složitosti pro účastníky workshopu.
+5. Stejné moduly agentů (Researcher, Product, Writer, Editor) se znovu používají beze změn; mění se pouze transportní vrstva.
 
 ---
 
-## Další čtení
+## Další četba
 
 | Zdroj | Odkaz |
 |----------|------|
-| MDN: Použití Readable Streams | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
-| FastAPI Statické soubory | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
-| ASP.NET Core Statické soubory | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
+| MDN: Použití čitelných streamů | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
+| Statické soubory FastAPI | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
+| Statické soubory ASP.NET Core | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
 | Specifikace NDJSON | [ndjson.org](https://ndjson.org) |
 | Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 
 ---
 
-Pokračujte do [Části 13: Workshop dokončen](part13-workshop-complete.md) pro shrnutí všeho, co jste během workshopu vybudovali.
+Pokračujte na [část 13: Workshop dokončen](part13-workshop-complete.md) kde najdete shrnutí všeho, co jste během tohoto workshopu vytvořili.
 
 ---
-[← Část 11: Volání nástroje](part11-tool-calling.md) | [Část 13: Workshop dokončen →](part13-workshop-complete.md)
+
+[← Část 11: Volání nástrojů](part11-tool-calling.md) | [Část 13: Workshop dokončen →](part13-workshop-complete.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Prohlášení o omezení odpovědnosti**:
+Tento dokument byl přeložen pomocí AI překladatelské služby [Co-op Translator](https://github.com/Azure/co-op-translator). Přestože usilujeme o co největší přesnost, mějte prosím na paměti, že automatizované překlady mohou obsahovat chyby nebo nepřesnosti. Originální dokument v jeho mateřském jazyce by měl být považován za autoritativní zdroj. Pro kritické informace se doporučuje profesionální lidský překlad. Nejsme odpovědní za jakékoli nedorozumění nebo nesprávné interpretace vzniklé použitím tohoto překladu.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

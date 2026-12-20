@@ -1,70 +1,67 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# အပိုင်း ၃: Foundry Local SDK ကို OpenAI နှင့်အတူ အသုံးပြုခြင်း
+# အပိုင်း ၃- Foundry Local SDK ကို OpenAI နှင့် အသုံးပြုခြင်း
 
-## အနှစ်ချုပ်
+> **ရည်မှန်းချက်:** ဒေသတွင်း မော်ဒယ်တစ်ခုသို့ ချိတ်ဆက်ပြီး streaming တုံ့ပြန်မှုကို ကြည့်ရှုပါ။
 
-အပိုင်း ၁ တွင် သင်သည် Foundry Local CLI ကို အသုံးပြုပြီး မော်ဒယ်များကို သက်ဆိုင်ရာအတိုင်း ပြုလုပ်ခြင်းကို လေ့လာခဲ့သည်။ အပိုင်း ၂ တွင် SDK API အပြည့်အစုံကို ရှာဖွေကြည့်ရှုခဲ့သည်။ ယခု သင်မှာ SDK နှင့် OpenAI ကို ညီညွတ်သော API ကို အသုံးပြုပြီး **Foundry Local ကို သင်၏ အပလီကေးရှင်းများထဲတွင် ပေါင်းစည်းနည်းကို သင်ယူပါမည်**။
+## ခြုံငုံသုံးသပ်ချက်
 
-Foundry Local သည် ဘာသာစကားသုံးမျိုးအတွက် SDK များ မျှဝေထားသည်။ သင်အဆင်ပြေသောတစ်ခုကိုရွေးပါ -  အတွေးအခေါ်များသည် သုံးခုလုံးတွင် တူညီသည်။
+အပိုင်း ၂ တွင် Foundry Local SDK က မော်ဒယ်တစ်ခုကို မည်သို့ပြင်ဆင်ပေးသည်ကို လေ့လာခဲ့သည်။ ဤလက်တွေ့လေ့ကျင့်ခန်းတွင် native session သို့မဟုတ် OpenAI နှင့်ကိုက်ညီသော client မှတစ်ဆင့် မေးခွန်းတစ်ခု မေးပါမည်။
 
-## သင်ယူရမည့် အဓိက ရည်ရွယ်ချက်များ
+SDK သည် **control plane**: ဖြစ်သော မော်ဒယ်ကို ရှာဖွေခြင်း၊ ဒေါင်းလုဒ်လုပ်ခြင်းနှင့် တင်ပေးခြင်းတို့ကို စီမံခန့်ခွဲသည်။ **data plane**, အတွက် OpenAI client တစ်ခုက ရွေးချယ်နိုင်သော ဒေသတွင်း web service သို့ chat တောင်းဆိုချက် ပေးပို့နိုင်ပြီး၊ native session သည် process အတွင်းတွင် လုပ်ဆောင်သည်။ Python၊ JavaScript သို့မဟုတ် C ကို ရွေးချယ်ပါ#.
 
-ဤ လေ့ကျင့်မှု၏ အဆုံးတွင် သင်သည် အောက်ပါလုပ်ဆောင်နိုင်မည်ဖြစ်သည် -
+![SDK ဗိသုကာ](../../../translated_images/my/part3-sdk-architecture.9925e51f20a277e5.webp)
 
-- သင်၏ဘာသာစကားအတွက် Foundry Local SDK ကို ထည့်သွင်းတပ်ဆင်ခြင်း (Python, JavaScript သို့မဟုတ် C#)
-- `FoundryLocalManager` ကို စတင်ရန် initialisation ပြုလုပ်ခြင်း၊ cache စစ်ဆေးခြင်း၊ မော်ဒယ်ဒေါင်းလုပ်ဆွဲခြင်းနှင့် loading ပြုလုပ်ခြင်း
-- OpenAI SDK ကို အသုံးပြုပြီး ဒေသခံ မော်ဒယ်နှင့် ချိတ်ဆက်ခြင်း
-- Chat completions များ ပို့ဆောင်ခြင်းနှင့် streaming အဖြေများကို ကိုင်တွယ်ထိန်းချုပ်ခြင်း
-- dynamic port အဆောက်အအုံကို နားလည်ခြင်း
+## သင်ယူရမည့် ရည်မှန်းချက်များ
+
+ဤလက်တွေ့လေ့ကျင့်ခန်း အဆုံးတွင် သင်သည် အောက်ပါတို့ကို လုပ်ဆောင်နိုင်ပါမည်-
+
+- Foundry Local SDK ဖြင့် မော်ဒယ်တစ်ခုကို ပြင်ဆင်ပါ။
+- ရွေးချယ်နိုင်သော web service နှင့် ၎င်း၏ ဒေသတွင်း URL ကို ရှင်းပြပါ။
+- native session သို့မဟုတ် OpenAI SDK client ကို အသုံးပြု၍ chat completion တောင်းဆိုချက် ပေးပို့ပါ။
+- streaming နှင့် ပြည့်စုံသော တုံ့ပြန်မှုကို လက်ခံရရှိခြင်းတို့ မည်သို့ကွာခြားသည်ကို ရှင်းပြပါ။
+- process အတွင်း native chat နှင့် OpenAI နှင့်ကိုက်ညီသော HTTP ကို နှိုင်းယှဉ်ပါ။
 
 ---
 
 ## လိုအပ်ချက်များ
 
-[အပိုင်း ၁: Foundry Local သို့ စတင်မိတ်ဆက်ခြင်း](part1-getting-started.md) နှင့် [အပိုင်း ၂: Foundry Local SDK အနက်ရှိုင်းဆုံး စူးစမ်းခြင်း](part2-foundry-local-sdk.md) ကို အပြီးသတ်ပါ။
+ပြီးမြောက်အောင်လုပ်ပါ [အပိုင်း ၁](part1-getting-started.md) နှင့် [အပိုင်း ၂](part2-foundry-local-sdk.md)။ ရွေးချယ်ထားသော လမ်းကြောင်းအတွက် Python 3.11–3.14၊ Node.js 22 နှင့်အထက် သို့မဟုတ် .NET 10 SDK ကို ထည့်သွင်းပါ။ Python ဗားရှင်းအပိုင်းအခြားတွင် workshop လိုအပ်ချက်များရှိ Agent Framework dependency လည်း ပါဝင်သည်။
 
-အောက်ပါ ဘာသာစကား runtime တစ်ခုကို ထည့်သွင်းပါ -
-- **Python 3.9+** - [python.org/downloads](https://www.python.org/downloads/)
-- **Node.js 18+** - [nodejs.org](https://nodejs.org/)
-- **.NET 9.0+** - [dot.net/download](https://dotnet.microsoft.com/download)
+C# ပရောဂျက်သည် .NET 10 ကို ရည်ရွယ်ထားသည်။ [.NET lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
 
----
-
-## ယူဆချက်: SDK မှ မည်သို့ လည်ပတ်သည်
-
-Foundry Local SDK သည် **control plane** ကို စီမံခန့်ခွဲသည် (ဝန်ဆောင်မှု စတင်ခြင်း၊ မော်ဒယ်များ ဒေါင်းလုပ်ဆွဲခြင်း)၊ အချိန်တိုင် OpenAI SDK သည် **data plane** ကို ကိုင်တွယ်သည် (prompts ပို့ခြင်း၊ completions လက်ခံခြင်း)။
-
-![SDK Architecture](../../../translated_images/my/part3-sdk-architecture.9925e51f20a277e5.webp)
+ကို ကြည့်ပါ။ ပထမအကြိမ် package နှင့် မော်ဒယ်များ ဒေါင်းလုဒ်လုပ်ရန် အင်တာနက်အသုံးပြုခွင့် လိုအပ်သည်။ မော်ဒယ်ရရှိနိုင်မှုနှင့် ဟာ့ဒ်ဝဲပံ့ပိုးမှုသည် ကွဲပြားနိုင်သည်။ `foundry model list` သင့်စက်တွင် ရရှိနိုင်သော alias များကို ကြည့်ရန် အသုံးပြုပါ။
 
 ---
 
-## လေ့ကျင့်ခန်းများ
+## လက်တွေ့လေ့ကျင့်ခန်းများ
 
-### လေ့ကျင့်ခန်း ၁: သင့် ပတ်ဝန်းကျင်ကို ပြင်ဆင်ခြင်း
+### လေ့ကျင့်ခန်း ၁- ပတ်ဝန်းကျင်ကို စတင်ပြင်ဆင်ခြင်း
+
+သင်ရွေးချယ်ထားသော နမူနာနှင့်အတူပါလာသည့် dependency manifest ကို အသုံးပြုပါ။ ယင်းကြောင့် SDK မျိုးဆက်များကို ရောနှောမသုံးဘဲ ထည့်သွင်းထားသော API နှင့် နမူနာကို တစ်တွဲတည်း အသုံးပြုနိုင်သည်။
 
 <details>
 <summary><b>🐍 Python</b></summary>
 
-```bash
+repository ၏ အမြစ်လမ်းကြောင်းမှ virtual environment တစ်ခု ဖန်တီးပြီး အသက်သွင်းပါ-
+
+```powershell
 cd python
-python -m venv venv
-
-# အမှန်တကယ်ဝန်ဆောင်မှုပတ်ဝန်းကျင်ကို ဖွင့်ပါ။
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# Windows (Command Prompt):
-venv\Scripts\activate.bat
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-`requirements.txt` မှ တပ်ဆင်သောအရာများ -
-- `foundry-local-sdk` - Foundry Local SDK (သိုလှောင်ရန် `foundry_local` အဖြစ် import ပြုလုပ်သည်)
-- `openai` - OpenAI Python SDK
-- `agent-framework` - Microsoft Agent Framework (နောက်ပိုင်း အပိုင်းများတွင် အသုံးပြုမည်)
+macOS သို့မဟုတ် Linux တွင်-
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+လက်ရှိ Foundry package သည် `foundry-local-sdk`ဖြစ်ပြီး၊ ၎င်းကို `foundry_local_sdk`; `openai` ဖြင့် import လုပ်ထားသည်။ client ကို ပံ့ပိုးပေးသည်။ ယခင် `foundry_local` import နှင့် `FoundryLocalManager(alias)` bootstrap တို့သည် legacy API များဖြစ်သည်။ [migration guide](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -76,9 +73,7 @@ cd javascript
 npm install
 ```
 
-`package.json` မှတပ်ဆင်သော အရာများ -
-- `foundry-local-sdk` - Foundry Local SDK
-- `openai` - OpenAI Node.js SDK
+ပရောဂျက်တွင် `foundry-local-sdk` နှင့် `openai`တို့ကို ထည့်သွင်းထားသည်။ ၎င်း၏ `package.json` က SDK ဗားရှင်းကို သတ်မှတ်ပေးသည်- အခြား release တစ်ခုမှ ဥပမာကို အသုံးမပြုမီ ၎င်းကို စစ်ဆေးပါ။
 
 </details>
 
@@ -91,450 +86,108 @@ dotnet restore
 dotnet build
 ```
 
-`csharp.csproj` မှ အသုံးပြုသော အရာများ -
-- `Microsoft.AI.Foundry.Local` - Foundry Local SDK (NuGet)
-- `OpenAI` - OpenAI C# SDK (NuGet)
-
-> **Project ဖွဲ့စည်းပုံ:** C# project သည် `Program.cs` တွင် command-line router တစ်ခုကို အသုံးပြုပြီး အပိုင်းနှင့် မျှဝေသော ဇယားဖိုင်များကို ခွဲထုတ်သွားသည်။ ယခုအပိုင်းအတွက် `dotnet run chat` (သို့) `dotnet run` ကို အသုံးပြုပါ။ အပိုင်းများအတွက် `dotnet run rag`, `dotnet run agent` နှင့် `dotnet run multi` ကို အသုံးပြုသည်။
+ပရောဂျက်သည် Foundry Local နှင့် OpenAI NuGet package များကို အသုံးပြုသည်။ ပရောဂျက်အသစ်တစ်ခုအတွက် [လက်ရှိ SDK ပရောဂျက်ဖွဲ့စည်းပုံ](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) နှင့် platform အလိုက် execution provider လမ်းညွှန်ချက်များကို အသုံးပြုပါ။ `0.9.x` WinML package ကို ရည်ညွှန်းထားသည့် ပရောဂျက်ဖိုင်အဟောင်းများသည် legacy ဖြစ်သည်။ ရွှေ့ပြောင်းမလုပ်ဘဲ ၎င်းတို့၏ setting များကို လက်ရှိ SDK ညွှန်ကြားချက်များနှင့် မရောနှောပါနှင့်။
 
 </details>
 
----
+### လေ့ကျင့်ခန်း ၂- Streaming Chat Completion ကို လုပ်ဆောင်ခြင်း
 
-### လေ့ကျင့်ခန်း ၂: မူရင်း Chat Completion
+သင့်လမ်းကြောင်းအတွက် နမူနာအပြည့်အစုံကို ဖွင့်ပြီး မလုပ်ဆောင်မီ ဤအဆင့်များကို လိုက်ကြည့်ပါ-
 
-သင်၏ ဘာသာစကားအတွက် အခြေခံ chat ဥပမာဖိုင်ကို ဖွင့်ပြီး ကုဒ်ကို ထောက်လှမ်းကြည့်ပါ။ script တစ်ခုလိုက်ပြီး လုပ်ဆောင်မှုပုံစံ သုံးခြေလမ်းကို လိုက်နာသည် -
-
-1. **ဝန်ဆောင်မှု စတင်ခြင်း** - `FoundryLocalManager` သည် Foundry Local runtime ကို စတင်သည်
-2. **မော်ဒယ် ဒေါင်းလုပ်ဆွဲခြင်းနှင့် မော်ဒယ် ထည့်ခြင်း** - cache ထဲရှိမော်ဒယ်များစစ်ဆေးပြီး မလိုအပ်ပါက ဒေါင်းလုပ်ဆွဲပြီးဖတ်ရန် memory သို့ load ပြုလုပ်သည်
-3. **OpenAI client ဖန်တီးခြင်း** - ဒေသခံ endpoint နှင့် ချိတ်ဆက်ပြီး streaming chat completion ပို့သည်
+1. **manager ကို စတင်ဖန်တီးပါ** ပြီး ၎င်း၏ catalog မှ alias ဖြင့် မော်ဒယ်တစ်ခု ရယူပါ။
+2. **မော်ဒယ်ကို ဒေါင်းလုဒ်လုပ်ပြီး တင်ပါ** သို့မှသာ inference အတွက် အဆင်သင့်ဖြစ်ပါမည်။
+3. **တောင်းဆိုမှုပုံစံကို ရွေးချယ်ပါ:** Python နှင့် C# တို့သည် ဒေသတွင်း web service နှင့် OpenAI client ကို အသုံးပြုသည်။ JavaScript သည် native `ChatSession`တစ်ခုကို ဖန်တီးသောကြောင့် web service ကို မစတင်ပါ။
+4. **chat completion တစ်ခု ပေးပို့ပါ** တင်ထားသော မော်ဒယ်ကို အသုံးပြုပါ။ ရောက်လာသည့်အခါ စာသားအပိုင်းတစ်ခုစီကို ပြသပြီးနောက် အရင်းအမြစ်များကို ရှင်းလင်းပါ။
 
 <details>
 <summary><b>🐍 Python - <code>python/foundry-local.py</code></b></summary>
 
-```python
-import sys
-import openai
-from foundry_local import FoundryLocalManager
+ဖတ်ပြီး [`foundry-local.py`](../../../python/foundry-local.py)နောက်၊ ၎င်းကို `python` လမ်းကြောင်းမှ လုပ်ဆောင်ပါ-
 
-alias = "phi-3.5-mini"
-
-# အဆင့် ၁: FoundryLocalManager တစ်ခု ဖန်တီးပြီး ဝန်ဆောင်မှုကို စတင်ပါ
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# အဆင့် ၂: မော်ဒယ်ကို ဖျတ်ထားပြီးသားဖြစ်မဖြစ် စစ်ဆေးပါ
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(alias)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if is_cached:
-    print(f"Model already downloaded: {alias}")
-else:
-    print(f"Downloading model: {alias} (this may take several minutes)...")
-    manager.download_model(alias)
-    print(f"Download complete: {alias}")
-
-# အဆင့် ၃: မော်ဒယ်ကို မေမရီထဲသို့ ထည့်ပါ
-print(f"Loading model: {alias}...")
-manager.load_model(alias)
-
-# LOCAL Foundry ဝန်ဆောင်မှုကို ဦးတည်သော OpenAI client ကို ဖန်တီးပါ
-client = openai.OpenAI(
-    base_url=manager.endpoint,   # ဒိုင်နမစ်ပို့တ် - မလှုပ်မရှား မသတ်မှတ်ပါနဲ့!
-    api_key=manager.api_key
-)
-
-# စတရီးမင်းချတ် ပြီးစီးမှုပြုလုပ်ပါ
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-**Run it:**
 ```bash
 python foundry-local.py
 ```
+
+ကို ရှာကြည့်ပါ `Configuration`, `FoundryLocalManager.initialize`, `manager.catalog.get_model`နှင့် `model.download()` / `model.load()`။ `manager.start_web_service()`ပြီးနောက် နမူနာသည် OpenAI base URL ကို `manager.urls[0]`မှ တည်ဆောက်သည်။ API key သည် ဤဒေသတွင်း endpoint အတွက် placeholder ဖြစ်သည်။
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript - <code>javascript/foundry-local.mjs</code></b></summary>
 
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
+ဖတ်ပြီး [`foundry-local.mjs`](../../../javascript/foundry-local.mjs)နောက်၊ ၎င်းကို `javascript` လမ်းကြောင်းမှ လုပ်ဆောင်ပါ-
 
-const alias = "phi-3.5-mini";
-
-// အဆင့် ၁: Foundry Local ဝန်ဆောင်မှုကို စတင်ပါ
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// အဆင့် ၂: မော်ဒယ်ကို ယခင်က ဒေါင်းလုတ်လုပ်ထားကြောင်း စစ်ဆေးပါ
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (model.isCached) {
-  console.log(`Model already downloaded: ${alias}`);
-} else {
-  console.log(`Downloading model: ${alias} (this may take several minutes)...`);
-  await model.download();
-  console.log(`Download complete: ${alias}`);
-}
-
-// အဆင့် ၃: မော်ဒယ်ကို မှတ်ဉာဏ်ထဲသို့ တင်ပါ
-console.log(`Loading model: ${alias}...`);
-await model.load();
-console.log(`Model loaded: ${model.id}`);
-
-// LOCAL Foundry ဝန်ဆောင်မှုကို ဦးတည်သည့် OpenAI client တစ်ခု ဖန်တီးပါ
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",   // အလျောက်ပြောင်းလဲနိုင်သော ပေါ့(တ်) - ယခုကို မမြှုပ်နှံပါနဲ့!
-  apiKey: "foundry-local",
-});
-
-// စီးရီးအတွင်း စကားပြောပြီးဆုံးမှု ဖန်တီးပါ
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-**Run it:**
 ```bash
 node foundry-local.mjs
 ```
 
+manager သည် `FoundryLocalManager.create()`၏ return value ဖြစ်သည်။ နမူနာသည် `manager.catalog`မှတစ်ဆင့် မော်ဒယ်တစ်ခု ရယူပြီး တင်ကာ၊ ထို့နောက် `ChatSession` တစ်ခုနှင့် `Request`တစ်ခုကို ဖန်တီးသည်။ ၎င်း၏ `for await` loop သည် `processStreamingRequest()`မှ စာသား item များကို ပြသသည်။ session၊ မော်ဒယ်နှင့် manager တို့ကို `finally`.
+
 </details>
 
 <details>
-<summary><b>💜 C# - <code>csharp/BasicChat.cs</code></b></summary>
+<summary><b>အတွင်း ရှင်းလင်းသည်။# - <code>💜 C/csharp</code></b></summary>
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
+BasicChat.cs [`BasicChat.cs`](../../../csharp/BasicChat.cs)ဖတ်ပါ။ repository ၏ router သည် ဤနမူနာကို `csharp` လမ်းကြောင်းမှ လုပ်ဆောင်သည်-
 
-var alias = "phi-3.5-mini";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// Step 3: Check if the model is already downloaded
-var isCached = await model.IsCachedAsync(default);
-
-if (isCached)
-{
-    Console.WriteLine($"Model already downloaded: {alias}");
-}
-else
-{
-    Console.WriteLine($"Downloading model: {alias} (this may take several minutes)...");
-    await model.DownloadAsync(null, default);
-    Console.WriteLine($"Download complete: {alias}");
-}
-
-// Step 4: Load the model into memory
-Console.WriteLine($"Loading model: {alias}...");
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-Console.WriteLine($"Endpoint: {manager.Urls[0]}");
-
-// Create OpenAI client pointing to the LOCAL Foundry service
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")  // Dynamic port - never hardcode!
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Stream a chat completion
-var completionUpdates = chatClient.CompleteChatStreaming("What is the golden ratio?");
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-**Run it:**
 ```bash
 dotnet run chat
 ```
 
+ကို လိုက်နာပါ `CreateAsync`၊ catalog မှ ရှာဖွေခြင်း၊ ဒေါင်းလုဒ်လုပ်ခြင်းနှင့် တင်ခြင်း၊ ထို့နောက် OpenAI `ChatClient` ခေါ်ဆိုမှုတို့ ဖြစ်သည်။ လက်ရှိနမူနာတစ်ခုကို ထပ်ကြည့်ရန် [တရားဝင် C# web-server နမူနာ](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server).
+
 </details>
+
+ရွှေဖြတ်အချိုးအကြောင်း မေးခွန်းတစ်ခုကို ဖြေထားသည့် တုံ့ပြန်မှုကို မြင်ရပါမည်။ စကားလုံးအတိအကျသည် ကွဲပြားနိုင်သည်။ ပထမအကြိမ်တွင် မော်ဒယ် သို့မဟုတ် execution provider များကို ဒေါင်းလုဒ်လုပ်ရန် အချိန်ယူနိုင်သည်။ alias တစ်ခု မရရှိပါက catalog မှ အခြား chat မော်ဒယ်တစ်ခုကို ရွေးချယ်ပါ။
+
+> **ပြဿနာဖြေရှင်းခြင်း:** OpenAI client ချိတ်ဆက်၍မရပါက၊ URL ကို မဖတ်မီ web service စတင်ပြီးကြောင်းနှင့် client သည် ထို URL ကို `/v1`နှင့်အတူ အသုံးပြုနေကြောင်း စစ်ဆေးပါ။ ခန့်မှန်းထားသော port တစ်ခုကို အစားထိုးအသုံးမပြုပါနှင့်။ လက်ရှိ စတင်တပ်ဆင်ခြင်းနှင့် provider မှတ်ပုံတင်ခြင်းအတွက် [တရားဝင် integration နမူနာများ](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
+
+ကို နှိုင်းယှဉ်ကြည့်ပါ။ Windows တွင် Python output ကို redirect လုပ်ထားချိန် `UnicodeEncodeError`ဖြစ်ပေါ်ပါက၊ နမူနာကို လုပ်ဆောင်မီ PowerShell တွင် `$env:PYTHONIOENCODING = "utf-8"` ကို သတ်မှတ်ပါ။ မော်ဒယ်တုံ့ပြန်မှုများတွင် terminal ၏ မူလ encoding ပြင်ပမှ အက္ခရာများ ပါဝင်နိုင်သည်။
+
+### လေ့ကျင့်ခန်း ၃- Prompt များကို စမ်းသပ်ခြင်း
+
+နမူနာကို လုပ်ဆောင်နိုင်သည်နှင့် တစ်ပြိုင်နက် အရာတစ်ခုစီကို တစ်ကြိမ်ပြောင်းပြီး ရလဒ်များကို နှိုင်းယှဉ်ပါ-
+
+1. အသုံးပြုသူ၏ မေးခွန်းကို ပြောင်းပါ။ ၎င်းကို ဖြေရန် မော်ဒယ်က မည်သည့်အချက်အလက်ကို လိုအပ်သနည်း။
+2. assistant ၏ အခန်းကဏ္ဍကို ဖော်ပြသည့် system message တစ်ခု ထည့်ပြီး အသုံးပြုသူ၏ မေးခွန်းကို မပြောင်းပါနှင့်။
+3. streaming မလုပ်သော completion တစ်ခုကို စမ်းပါ- client သည် အပိုင်းများ ရောက်လာသည့်အခါ ပြသမည့်အစား အဖြေအပြည့်အစုံကို ပြန်ပေးသည်။ သင့်ဘာသာစကားနှင့် [integration လမ်းညွှန်](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) အတွက် ထည့်သွင်းထားသော SDK ကို လိုက်နာပါ။
+4. alias ကို ရရှိနိုင်သော အခြား chat မော်ဒယ်တစ်ခုသို့ ပြောင်းပါ။ ဒေါင်းလုဒ်အရွယ်အစားတင်မကဘဲ တုံ့ပြန်ချိန်နှင့် အရည်အသွေးကိုပါ နှိုင်းယှဉ်ပါ။
+
+Alias သည် catalog မှ ရှာဖွေရန် အသုံးပြုသော အတိုကောက်အမည်ဖြစ်ပြီး၊ `model.id` က ရွေးချယ်ထားသော variant ကို သတ်မှတ်ပေးသည်။ HTTP client များသည် ၎င်း ID ကို တောင်းဆိုချက်များတွင် အသုံးပြုပြီး JavaScript native session ကို မော်ဒယ် object မှ ဖန်တီးသည်။
+
+### လေ့ကျင့်ခန်း ၄- Native Chat ကို စမ်းသုံးခြင်း
+
+အထက်ပါ Python နှင့် C# ဥပမာများသည် ဒေသတွင်း HTTP endpoint ကို အသုံးပြုသည်။ JavaScript ဥပမာသည် process အတွင်း လုပ်ဆောင်ပြီး ထို endpoint ကို စတင်ရန် မလိုအပ်သော native chat ကို အသုံးပြုသည်။ သင့်အက်ပ်တွင် ပြင်ပ HTTP client မလိုအပ်ပါက ဤနည်းလမ်းသည် အသုံးဝင်သည်။
+
+API များသည် SDK မျိုးဆက်အလိုက် ကွဲပြားသည်။ JavaScript package 2.5.0 သည် `ChatSession`ကို ပံ့ပိုးသည်။ ၎င်း၏ ယခင်တိုက်ရိုက် `ChatClient` ကို အသုံးပြုခြင်းသည် မထောက်ခံတော့ပါ။ [native chat လမ်းညွှန်](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) တွင် native session များကို ပြသထားသည်။ သင်ရွေးချယ်သည့် API နှင့် သက်ဆိုင်သည့် ဥပမာအပြည့်အစုံနှင့် dependency ဗားရှင်းများကို အသုံးပြုပါ။
 
 ---
 
-### လေ့ကျင့်ခန်း ၃: Prompts များနှင့် လေ့လာခြင်း
+## အဓိက မှတ်သားရန်အချက်များ
 
-မူရင်း ဥပမာကို တပြိုင်နက် ပြေးထားပါက၊ ကုဒ်ကို ပြောင်းလဲကြည့်ပါ -
+| အယူအဆ | သင်လေ့လာခဲ့သည့်အရာ |
+|---------|------------------|
+| Control plane | Foundry Local သည် မော်ဒယ်ကို ပြင်ဆင်ပြီး စီမံခန့်ခွဲသည်။ |
+| Data plane | Inference client သည် prompt တစ်ခု ပေးပို့ပြီး အဖြေတစ်ခုကို လက်ခံရရှိသည်။ |
+| ပြောင်းလဲနိုင်သော endpoint | service စတင်ပြီးနောက် service URL ကို ဖတ်ကာ ၎င်းကို `/v1`. |
+| Streaming | တုံ့ပြန်မှုသည် ပြည့်စုံသော မက်ဆေ့ချ်တစ်ခုတည်းအဖြစ်မဟုတ်ဘဲ အပိုင်းများအလိုက် ရောက်ရှိလာသည်။ |
+| လိုက်ဖက်ညီမှု | Foundry Local သည် OpenAI နှင့်ကိုက်ညီသော interface များကို ပံ့ပိုးသော်လည်း သီးခြား feature များနှင့် မော်ဒယ်များ ကွဲပြားနိုင်သည်။ |
+| Native chat | process အတွင်း inference သည် ဒေသတွင်း HTTP client အစား အသုံးပြုနိုင်သည့် နည်းလမ်းတစ်ခုဖြစ်သည်။ |
 
-1. **အသုံးပြုသူ စကားကို ပြောင်းလဲပါ** - မေးခွန်းအမျိုးမျိုး 試ပုံ ကြည့်ပါ
-2. **system prompt ကို ထည့်ပါ** - မော်ဒယ်အား persona ပေးပါ
-3. **streaming ကို ဖြုတ်ချပါ** - `stream=False` သတ်မှတ်ပြီး အဖြေကို တပြေးညီ print ထုတ်ပါ
-4. **မော်ဒယ်ကို အခြားတစ်ခုသို့ ပြောင်းပါ** - `phi-3.5-mini` မှ တခြား `foundry model list` မှ ရွေးချယ်ပါ
+## အရင်းအမြစ်များ
 
-<details>
-<summary><b>🐍 Python</b></summary>
+- [လက်ရှိ SDK ကိုးကားချက်](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [SDK ရွှေ့ပြောင်းခြင်းလမ်းညွှန်](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [OpenAI နှင့်ကိုက်ညီသော inference ပေါင်းစည်းမှု](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Native chat completion များ](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
 
-```python
-# စနစ်ပရော့မ့်စ်တစ်ခုထည့်ပါ - မော်ဒယ်ကို ပုဂ္ဂိုလ်ရေးပုံစံများပေးပါ။
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[
-        {"role": "system", "content": "You are a pirate. Answer everything in pirate speak."},
-        {"role": "user", "content": "What is the golden ratio?"}
-    ],
-    stream=True,
-)
+## နောက်တစ်ဆင့်များ
 
-# ဒါမှမဟုတ် သုံးစွဲမှု ပြန်လည်လှုပ်ရှားမှုကို ပိတ်လိုက်ပါ။
-response = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=False,
-)
-print(response.choices[0].message.content)
-```
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript</b></summary>
-
-```javascript
-// စနစ် prompt တစ်ခု ထည့်ပါ - မော်ဒယ်ကို ပုဂ္ဂိုလ်လက္ခဏာပေးပါ:
-const stream = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [
-    { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-    { role: "user", content: "What is the golden ratio?" },
-  ],
-  stream: true,
-});
-
-// ဒါမှမဟုတ် streaming ကို ပိတ်ပါ:
-const response = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: false,
-});
-console.log(response.choices[0].message.content);
-```
-
-</details>
-
-<details>
-<summary><b>💜 C#</b></summary>
-
-```csharp
-// Add a system prompt - give the model a persona:
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a pirate. Answer everything in pirate speak."),
-        new UserChatMessage("What is the golden ratio?")
-    }
-);
-
-// Or turn off streaming:
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
----
-
-### SDK Method အညွှန်း
-
-<details>
-<summary><b>🐍 Python SDK Methods</b></summary>
-
-| Method | ရည်ရွယ်ချက် |
-|--------|-------------|
-| `FoundryLocalManager()` | manager instance ဖန်တီးခြင်း |
-| `manager.start_service()` | Foundry Local ဝန်ဆောင်မှု စတင်ခြင်း |
-| `manager.list_cached_models()` | သင့်စက်တွင် ဒေါင်းလုပ်ဆွဲထားသော မော်ဒယ်များ စာရင်းပြုလုပ်ရန် |
-| `manager.get_model_info(alias)` | မော်ဒယ် ID နှင့် metadata ရယူရန် |
-| `manager.download_model(alias, progress_callback=fn)` | မော်ဒယ် ဒေါင်းလုပ်ဆွဲခြင်း (progress callback ဖြင့်) |
-| `manager.load_model(alias)` | မော်ဒယ်ကို memory ထဲ load ပြုလုပ်ရန် |
-| `manager.endpoint` | dynamic endpoint URL ရယူရန် |
-| `manager.api_key` | API key ရယူရန် (local အတွက် placeholder) |
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript SDK Methods</b></summary>
-
-| Method | ရည်ရွယ်ချက် |
-|--------|-------------|
-| `FoundryLocalManager.create({ appName })` | manager instance ဖန်တီးခြင်း |
-| `FoundryLocalManager.instance` | singleton manager ကိုအသုံးပြုခြင်း |
-| `await manager.startWebService()` | Foundry Local ဝန်ဆောင်မှု စတင်ခြင်း |
-| `await manager.catalog.getModel(alias)` | catalog မှ မော်ဒယ် ရယူခြင်း |
-| `model.isCached` | မော်ဒယ် ရှိ/မရှိ စစ်ဆေးခြင်း |
-| `await model.download()` | မော်ဒယ် ဒေါင်းလုပ်ဆွဲခြင်း |
-| `await model.load()` | မော်ဒယ်ကို memory ထဲ load ပြုလုပ်ခြင်း |
-| `model.id` | OpenAI API အသုံးပြုမှုအတွက် မော်ဒယ် ID ရယူခြင်း |
-| `manager.urls[0] + "/v1"` | dynamic endpoint URL ရယူခြင်း |
-| `"foundry-local"` | API key (local အတွက် placeholder) |
-
-</details>
-
-<details>
-<summary><b>💜 C# SDK Methods</b></summary>
-
-| Method | ရည်ရွယ်ချက် |
-|--------|-------------|
-| `FoundryLocalManager.CreateAsync(config)` | manager ကို ဖန်တီးပြီး initialize ပြုလုပ်ခြင်း |
-| `manager.StartWebServiceAsync()` | Foundry Local ဝန်ဆောင်မှု စတင်ခြင်း |
-| `manager.GetCatalogAsync()` | မော်ဒယ် catalog ရယူခြင်း |
-| `catalog.ListModelsAsync()` | ရရှိနိုင်သည့် မော်ဒယ်များ စာရင်းပြုလုပ်ခြင်း |
-| `catalog.GetModelAsync(alias)` | မော်ဒယ် တစ်ခုကို alias ဖြင့် ရယူခြင်း |
-| `model.IsCachedAsync()` | မော်ဒယ် ဒေါင်းလုပ်ထားရှိ/မရှိ စစ်ဆေးခြင်း |
-| `model.DownloadAsync()` | မော်ဒယ် ဒေါင်းလုပ်ဆွဲခြင်း |
-| `model.LoadAsync()` | မော်ဒယ်ကို memory ထဲ load ပြုလုပ်ခြင်း |
-| `manager.Urls[0]` | dynamic endpoint URL ရယူခြင်း |
-| `new ApiKeyCredential("foundry-local")` | local အတွက် API key credential |
-
-</details>
-
----
-
-### လေ့ကျင့်ခန်း ၄: ဒေသခံ ChatClient အသုံးပြုခြင်း (OpenAI SDK မလိုအပ်ပါ)
-
-လေ့ကျင့်ခန်း ၂ နှင့် ၃ တွင် သင် သုံးစွဲခဲ့သော OpenAI SDK ၏ chat completions အစား JavaScript နှင့် C# SDK များတွင် **native ChatClient** ကို အသုံးပြုပြီး OpenAI SDK လုံးဝမလိုဘဲ အသုံးပြုနိုင်သည်။
-
-<details>
-<summary><b>📘 JavaScript - <code>model.createChatClient()</code></b></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel(alias);
-if (!model.isCached) await model.download();
-await model.load();
-
-// OpenAI ကိုတင်ရန် မလိုပါ — မော်ဒယ်ထဲမှတိုက်ရိုက် client ရယူပါ
-const chatClient = model.createChatClient();
-
-// မစီးရီးဖြစ်သော ပြီးစီးမှု
-const response = await chatClient.completeChat([
-  { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// စီးရီးဖြစ်သော ပြီးစီးမှု (callback ပုံစံကို အသုံးပြုသည်)
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "What is the golden ratio?" }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
-    }
-  }
-);
-console.log();
-```
-
-> **မှတ်ချက်:** ChatClient ၏ `completeStreamingChat()` သည် **callback** ပုံစံဖြစ်ပြီး async iterator မဟုတ်ပါ။ ယင်းအတွက် function ကို ဒုတိယ အချက်အလက်အဖြစ် ပေးပို့ရန်လိုသည်။
-
-</details>
-
-<details>
-<summary><b>💜 C# - <code>model.GetChatClientAsync()</code></b></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// No OpenAI NuGet needed — get a client directly from the model
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it like a standard OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **ဘယ်အခါ ဘယ်ဟာ အသုံးပြုမလဲ:**
-> | နည်းလမ်း | အကောင်းဆုံး အသုံးပြုရန် ဖြစ်သော အချက် |
-> |----------|------------------------|
-> | OpenAI SDK | parameter များကို ပြည့်စုံစွာ ထိန်းချုပ်ချင်၊ ဖွံ့ဖြိုးမှုအတွက်၊ ရှိပြီးသား OpenAI code များနှင့် အတူ |
-> | Native ChatClient | လျင်မြန်သည့် prototype တည်ဆောက်မှု၊ dependency များနည်းသော အသုံးပြုမှု၊ setup လွယ်ကူမှု |
-
----
-
-## အဓိကသို့ ထိရောက်စွာ မွမ်းမံချက်များ
-
-| ယူဆချက် | သင် ယခု သင်ယူနိုင်ခဲ့သည် |
-|---------|------------------------------|
-| Control plane | Foundry Local SDK သည် ဝန်ဆောင်မှု စတင်ခြင်းနှင့် မော်ဒယ်များ loading ကို စီမံသည် |
-| Data plane | OpenAI SDK သည် chat completions နှင့် streaming ကို ကိုင်တွယ်သည် |
-| Dynamic ports | SDK ကို အသုံးပြုပြီး dynamic endpoint ရှာဖွေရန်သာ အသုံးပြုပါ၊ URL များကို တိုက်ရိုက်မသတ်မှတ်ပါနှင့် |
-| ဘာသာစကား ရိုးရာ | Python, JavaScript နှင့် C# တွင် တူညီသောကုဒ်ပုံစံ လည်ပတ်နိုင်သည် |
-| OpenAI ကို ညီညွတ်မှု | ပြည့်စုံတဲ့ OpenAI API ညီညွတ်မှုကြောင့် ရှိပြီးသား OpenAI ကုတ်များ နည်းငယ် ပြင်ဆင်ခြင်းဖြင့် ပြောင်းရွှေ့နိုင်သည် |
-| Native ChatClient | `createChatClient()` (JS) / `GetChatClientAsync()` (C#) သည် OpenAI SDK အစား အခြားနည်းလမ်းတစ်ခုဖြစ်သည် |
-
----
-
-## နောက်ထပ် အဆင့်များ
-
-သင့် စက်ပစ္စည်းပေါ်တွင် လုံးဝပြေးနိုင်သော Retrieval-Augmented Generation (RAG) pipeline တည်ဆောက်နည်းကို သင်ယူရန် [အပိုင်း ၄: RAG Application တည်ဆောက်ခြင်း](part4-rag-fundamentals.md) ဆက်လက်လေ့လာပါ။
+ဆက်လက်သွားရန် [အပိုင်း ၄- RAG အက်ပ်တစ်ခု တည်ဆောက်ခြင်း](part4-rag-fundamentals.md) သင့်ကိုယ်ပိုင်စာရွက်စာတမ်းများကို အခြေခံ၍ ဒေသတွင်း မော်ဒယ်၏ အဖြေများကို မည်သို့တည်ဆောက်ရမည်ကို လေ့လာပါ။
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**အကြံပြုချက်**  
-ဤစာရွက်ကို AI ဘာသာပြန် ဝန်ဆောင်မှုဖြစ်သော [Co-op Translator](https://github.com/Azure/co-op-translator) ကို အသုံးပြုပြီး ဘာသာပြန်ထားပါသည်။ တိကျမှန်ကန်မှုရှိစေရန် သင်ယူကြပေမယ့်၊ စက်ရုပ်ဘာသာပြန်မှုများတွင် အမှားများ သို့မဟုတ် မှားယွင်းမှုများ ဖြစ်ပေါ်နိုင်မှုရှိသည်ကို သတိပြုရန် မေတ္တာရပ်ခံပါသည်။ မူလစာရွက်ကို မိမိဘာသာစကားဖြင့် အတည်ပြုခဲ့သည့် မူရင်းစာရွက်အနေဖြင့် ယုံကြည်စိတ်ချရသည်ဟု ထောက်ခံရမည်ဖြစ်သည်။ အရေးကြီးသောသတင်းအချက်အလက်များအတွက် လူမှုဘာသာပြန်ကျွမ်းကျင်သူအကြောင်းကြားမှုကို အကြံပြုပါသည်။ ဤဘာသာပြန်မှုအသုံးပြုခြင်းမှ ဖြစ်ပေါ်လာနိုင်သည့် နားလည်မှုကွဲလွဲမှု သို့မဟုတ် မှားယွင်းမှုများအတွက် ကျွန်ုပ်တို့ တာဝန်မရှိပါ။
+**ပြောကြားချက်**
+ဤစာတမ်းကို AI ဘာသာပြန်ဝန်ဆောင်မှု [Co-op Translator](https://github.com/Azure/co-op-translator) အသုံးပြု၍ ဘာသာပြန်ထားပါသည်။ ကျွန်ုပ်တို့သည် တိကျမှန်ကန်မှုအတွက် ကြိုးပမ်းနေသော်လည်း၊ စက်ကိရိယာဘာသာပြန်ခြင်းများတွင် အမှားများ သို့မဟုတ် မှားယွင်းချက်များ ပါဝင်နိုင်ကြောင်း သတိပြုပါရန် လိုအပ်ပါသည်။ မူလစာတမ်းကို မူရင်းဘာသာဖြင့်သာ ယုံကြည်စိတ်ချရသော အချက်အလက်အဖြစ် သတ်မှတ်သင့်သည်။ အရေးကြီးသည့် သတင်းအချက်အလက်များအတွက် ပရော်ဖက်ရှင်နယ် လူသားဘာသာပြန်သူဝန်ဆောင်မှုကို အကြံပြုပါသည်။ ဤဘာသာပြန်ချက်ကို အသုံးပြုခြင်းမှ ဖြစ်ပေါ်လာသော နားလည်မှုကွာခြားမှုများ သို့မဟုတ် မမှန်ကန်သော အသုံးပြုမှုများအတွက် ကျွန်ုပ်တို့ တာဝန်မခံပါ။
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,77 +1,83 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Teil 12: Aufbau einer Web-Benutzeroberfläche für den Zava Creative Writer
+# Teil 12: Erstellen einer Web-UI für den Zava Creative Writer
 
-> **Ziel:** Fügen Sie dem Zava Creative Writer eine browserbasierte Benutzeroberfläche hinzu, damit Sie die Multi-Agenten-Pipeline in Echtzeit beobachten können – mit Live-Agentenstatus-Abzeichen und gestreamtem Artikeltext, alles bereitgestellt von einem einzelnen lokalen Webserver.
+> **Ziel:** Fügen Sie dem Zava Creative Writer ein browserbasiertes Frontend hinzu, damit Sie die Ausführung der Multi-Agenten-Pipeline in Echtzeit verfolgen können – mit Live-Statusanzeigen für Agenten und gestreamtem Artikeltext, alles bereitgestellt von einem einzigen lokalen Webserver.
 
-In [Teil 7](part7-zava-creative-writer.md) haben Sie den Zava Creative Writer als **CLI-Anwendung** (JavaScript, C#) und als **headless API** (Python) erkundet. In diesem Labor verbinden Sie eine gemeinsame **Vanilla HTML/CSS/JavaScript**-Benutzeroberfläche mit jedem Backend, sodass Nutzer über einen Browser statt über ein Terminal mit der Pipeline interagieren können.
+In [Teil 7](part7-zava-creative-writer.md) haben Sie den Zava Creative Writer als **CLI-Anwendung** (JavaScript, C#) und als **Headless-API** (Python)kennengelernt. In diesem Lab verbinden Sie ein gemeinsames Frontend aus **reinem HTML/CSS/JavaScript** mit jedem Backend, damit Benutzer über einen Browser statt über ein Terminal mit der Pipeline interagieren können.
 
 ---
 
-## Was Sie lernen werden
+## Das lernen Sie
 
 | Ziel | Beschreibung |
 |-----------|-------------|
-| Statische Dateien vom Backend bedienen | Ein HTML/CSS/JS-Verzeichnis neben Ihrer API-Route bereitstellen |
-| Streaming NDJSON im Browser konsumieren | Verwenden der Fetch-API mit `ReadableStream`, um Zeilen-getrenntes JSON zu lesen |
-| Einheitliches Streaming-Protokoll | Sicherstellen, dass Python-, JavaScript- und C#-Backends dasselbe Nachrichtenformat senden |
-| Fortschreitende UI-Aktualisierungen | Agentenstatus-Abzeichen aktualisieren und Artikeltext Token für Token streamen |
-| HTTP-Schicht zu einer CLI-App hinzufügen | Bestehende Orchestrierungslogik in einem Express-Stil Server (JS) oder ASP.NET Core Minimal-API (C#) einbinden |
+| Statische Dateien von einem Backend bereitstellen | Ein HTML-/CSS-/und JS-Verzeichnis neben Ihrer API-Route einbinden |
+| Streaming-NDJSON im Browser verarbeiten | Die Fetch API mit `ReadableStream` verwenden, um zeilengetrenntes JSON zu lesen |
+| Nachrichten streamen | Die Fortschrittsmeldungen der Backends und ihre bekannten Unterschiede vergleichen |
+| Schrittweise UI-Aktualisierungen | Statusanzeigen der Agenten aktualisieren und Artikeltext Token für Token streamen |
+| Einer CLI-Anwendung eine HTTP-Ebene hinzufügen | Vorhandene Orchestrator-Logik in einen Server im Express-Stil einbinden (JS) oder eine minimale ASP.NET-Core-API (C#) |
 
 ---
 
 ## Architektur
 
-Die UI ist eine einzige Sammlung von statischen Dateien (`index.html`, `style.css`, `app.js`), die von allen drei Backends gemeinsam genutzt wird. Jedes Backend stellt dieselben zwei Routen bereit:
+Die UI besteht aus einem einzigen Satz statischer Dateien (`index.html`, `style.css`, `app.js`) der von allen drei Backends gemeinsam genutzt wird. Jedes Backend stellt dieselben zwei Routen bereit:
 
-![Zava UI-Architektur — gemeinsame Benutzeroberfläche mit drei Backends](../../../images/part12-architecture.svg)
+![Zava-UI-Architektur – gemeinsames Frontend mit drei Backends](../../../images/part12-architecture.svg)
 
 | Route | Methode | Zweck |
 |-------|--------|---------|
-| `/` | GET | Dient die statische UI aus |
-| `/api/article` | POST | Führt die Multi-Agenten-Pipeline aus und streamt NDJSON |
+| `/` | GET | Stellt die statische UI bereit |
+| `/api/article` | POST | Führt die Multi-Agenten-Pipeline aus und streamt Fortschrittsmeldungen |
 
-Die Benutzeroberfläche sendet einen JSON-Body und liest die Antwort als Stream zeilengetrennter JSON-Nachrichten. Jede Nachricht hat ein `type`-Feld, das die UI nutzt, um das richtige Panel zu aktualisieren:
+Das Frontend sendet einen JSON-Body und liest die Antwort als zeilengetrenntes JSON (NDJSON). Es verarbeitet Objektzeilen mit einem `type` Feld, um das richtige Panel zu aktualisieren, und ignoriert andere JSON-Zeilen:
+
+Der Request-Body enthält `research`, `products`, und `assignment` String-Felder. Obwohl die Backends den Antwortmedientyp auf `text/event-stream`setzen, verwenden sie kein Server-Sent-Events-Framing (`data:` Zeilen und Trennzeichen aus Leerzeilen).
+
+Das Python-Backend gibt jede Fortschrittsmeldung und das abschließende Auswertungsarray in einer eigenen JSON-Zeile aus. Es wurde nicht überprüft, ob sich die drei Backends identisch verhalten.
 
 | Nachrichtentyp | Bedeutung |
 |-------------|---------|
-| `message` | Statusaktualisierung (z. B. „Starting researcher agent task...“) |
-| `researcher` | Forschungsergebnisse stehen bereit |
-| `marketing` | Produktsuchergebnisse stehen bereit |
+| `message` | Statusaktualisierung (z. B. „Forschungsagent-Aufgabe wird gestartet …“) |
+| `researcher` | Forschungsergebnisse sind bereit |
+| `marketing` | Produktsuchergebnisse sind bereit |
 | `writer` | Writer gestartet oder abgeschlossen (enthält `{ start: true }` oder `{ complete: true }`) |
-| `partial` | Ein einzeln gestreamtes Token vom Writer (enthält `{ text: "..." }`) |
-| `editor` | Redakteursentscheid steht bereit |
-| `error` | Etwas ist schiefgelaufen |
+| `partial` | Ein einzelnes gestreamtes Token des Writers (enthält `{ text: "..." }`) |
+| `editor` | Bewertung des Editors ist bereit |
+| `error` | Ein Fehler ist aufgetreten |
 
 ![Nachrichtentyp-Routing im Browser](../../../images/part12-message-types.svg)
 
-![Streaming-Sequenz — Browser zu Backend-Kommunikation](../../../images/part12-streaming-sequence.svg)
+![Streaming-Ablauf – Kommunikation zwischen Browser und Backend](../../../images/part12-streaming-sequence.svg)
 
 ---
 
 ## Voraussetzungen
 
-- Abgeschlossen [Teil 7: Zava Creative Writer](part7-zava-creative-writer.md)
-- Foundry Local CLI installiert und das Modell `phi-3.5-mini` heruntergeladen
+- Abschluss von [Teil 7: Zava Creative Writer](part7-zava-creative-writer.md)
+- Eine unterstützte Foundry-Local-Plattform: Windows 11, Version 24H2 (Build 26100) oder höher oder macOS/Linux auf einer unterstützten Architektur. Weitere Informationen finden Sie in der [Foundry-Local-SDK-Referenz](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) zu den Plattformen.
+- Die Laufzeitumgebung für das Backend, das Sie ausführen möchten: **Python 3.11–3.14**, **Node.js 22 oder höher**, oder das **.NET-10-SDK**.
+- Internetzugang und ausreichend Speicherplatz für den ersten Start. Jedes Backend verwendet das SDK, um `phi-3.5-mini` herunterzuladen, falls es nicht bereits im Cache vorhanden ist. Die Installation der Foundry-Local-CLI oder das vorherige Herunterladen des Modells ist nicht erforderlich.
 - Ein moderner Webbrowser (Chrome, Edge, Firefox oder Safari)
 
 ---
 
 ## Die gemeinsame UI
 
-Bevor Sie Backend-Code ändern, nehmen Sie sich einen Moment, um die Benutzeroberfläche zu erkunden, die alle drei Sprachvarianten nutzen werden. Die Dateien befinden sich in `zava-creative-writer-local/ui/`:
+Bevor Sie Backend-Code ändern, nehmen Sie sich einen Moment Zeit, um das Frontend kennenzulernen, das in allen drei Sprachvarianten verwendet wird. Die Dateien befinden sich in `zava-creative-writer-local/ui/`:
 
 | Datei | Zweck |
 |------|---------|
-| `index.html` | Seiten-Layout: Eingabeformular, Agentenstatus-Abzeichen, Ausgabebereich für Artikel, klappbare Detail-Panels |
-| `style.css` | Minimales Styling mit Statusabzeichen-Farben (wartend, laufend, fertig, Fehler) |
-| `app.js` | Fetch-Aufruf, `ReadableStream`-Zeilenleser und DOM-Aktualisierungslogik |
+| `index.html` | Seitenlayout: Eingabeformular, Statusanzeigen der Agenten, Artikelausgabebereich und einklappbare Detailbereiche |
+| `style.css` | Minimales Styling mit farbigen Statusanzeigen (wartend, laufend, fertig, Fehler) |
+| `app.js` | Fetch-Aufruf, `ReadableStream` Zeilenleser und DOM-Aktualisierungslogik |
 
-> **Tipp:** Öffnen Sie `index.html` direkt im Browser, um das Layout zu sehen. Noch funktioniert nichts, da kein Backend vorhanden ist, aber Sie sehen die Struktur.
+> **Tipp:** Öffnen Sie `index.html` direkt in Ihrem Browser, um eine Vorschau des Layouts anzuzeigen. Noch funktioniert nichts, da es kein Backend gibt, aber Sie können sich die Struktur ansehen.
 
 ### Funktionsweise des Stream-Readers
 
-Die Schlüssel-Funktion in `app.js` liest den Antwort-Body Stück für Stück und teilt ihn an Zeilenumbrüchen auf:
+Der folgende Auszug aus `app.js` liest den Antwort-Body stückweise und teilt ihn an Zeilengrenzen auf:
 
 ```javascript
 async function readStream(response) {
@@ -84,32 +90,40 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // die unvollständige letzte Zeile beibehalten
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-Jede geparste Nachricht wird an `handleMessage()` übergeben, die das jeweilige DOM-Element anhand von `msg.type` aktualisiert.
+Jede geparste Nachricht wird an `handleMessage()`weitergeleitet, das anhand von `msg.type`das entsprechende DOM-Element aktualisiert. Lesen Sie die vollständige Funktion in `app.js` um zu sehen, wie der verbleibende Puffer nach Ende des Streams verarbeitet wird.
 
 ---
 
 ## Übungen
 
-### Übung 1: Führen Sie das Python-Backend mit der UI aus
+### Übung 1: Python-Backend mit der UI ausführen
 
-Die Python (FastAPI) Variante hat bereits einen Streaming-API-Endpunkt. Die einzige Änderung ist das Einbinden des `ui/` Ordners als statische Dateien.
+Die Python-Variante mit (FastAPI) verfügt bereits über einen Streaming-API-Endpunkt. Die einzige Änderung besteht darin, den `ui/` Ordner als statische Dateien einzubinden.
 
-**1.1** Wechseln Sie in das Python-API-Verzeichnis und installieren Sie Abhängigkeiten:
+**1.1** Wechseln Sie zum Python-API-Verzeichnis und installieren Sie die Abhängigkeiten:
 
 ```bash
 cd zava-creative-writer-local/src/api
@@ -131,27 +145,29 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** Öffnen Sie Ihren Browser unter `http://localhost:8000`. Sie sollten die Zava Creative Writer UI mit drei Textfeldern und einem „Generate Article“-Button sehen.
+**1.3** Öffnen Sie in Ihrem Browser `http://localhost:8000`. Sie sollten die Zava-Creative-Writer-UI mit drei Textfeldern und einer Schaltfläche „Artikel generieren“ sehen.
 
-**1.4** Klicken Sie auf **Generate Article** mit den Standardwerten. Beobachten Sie, wie die Agentenstatus-Abzeichen sich von „Waiting“ über „Running“ zu „Done“ ändern, während jeder Agent seine Aufgaben abschließt, und wie der Artikeltext Token für Token in das Ausgabefenster gestreamt wird.
+**1.4** Klicken Sie auf **Artikel generieren** mit den Standardwerten. Beobachten Sie die Statusänderungen der Agenten und den Artikeltext im Ausgabebereich. Wenn der Editor eine Überarbeitung anfordert, werden Writer und Editor erneut ausgeführt.
 
-> **Fehlersuche:** Wenn die Seite eine JSON-Antwort anzeigt statt der UI, stellen Sie sicher, dass Sie die aktualisierte `main.py` ausführen, die die statischen Dateien einbindet. Der `/api/article` Endpunkt funktioniert weiterhin unter dem ursprünglichen Pfad; das statische Mounting dient der UI auf allen anderen Routen.
+Wenn der Editor ungültiges JSON oder eine nicht erkannte Entscheidung zurückgibt, sendet das Backend einen Fehler, statt anzunehmen, dass der Artikel freigegeben wurde.
 
-**Funktionsweise:** Die aktualisierte `main.py` fügt eine Zeile am Ende hinzu:
+> **Fehlerbehebung:** Wenn auf der Seite statt der UI eine JSON-Antwort angezeigt wird, vergewissern Sie sich, dass Sie die aktualisierte `main.py` ausführen, die die statischen Dateien einbindet. Der `/api/article` Endpunkt ist weiterhin unter seinem ursprünglichen Pfad verfügbar; der Mount für statische Dateien stellt die UI auf allen anderen Routen bereit.
+
+**Funktionsweise:** Die aktualisierte `main.py` fügt am Ende eine einzelne Zeile hinzu:
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-Dies bedient jede Datei aus `zava-creative-writer-local/ui/` als statisches Asset, wobei `index.html` als Standarddokument dient. Die `/api/article` POST-Route ist vor dem statischen Mount registriert und hat Vorrang.
+Dadurch wird jede Datei aus `zava-creative-writer-local/ui/` als statische Ressource bereitgestellt, wobei `index.html` als Standarddokument dient. Die `/api/article` POST-Route wird vor dem Mount der statischen Dateien registriert und hat daher Vorrang.
 
 ---
 
-### Übung 2: Fügen Sie dem JavaScript-Variant einen Webserver hinzu
+### Übung 2: Dem JavaScript-Backend einen Webserver hinzufügen
 
-Die JavaScript-Variante ist derzeit eine CLI-Anwendung (`main.mjs`). Eine neue Datei `server.mjs` umgibt dieselben Agentenmodule mit einem HTTP-Server und dient der gemeinsamen UI.
+Die JavaScript-Variante ist derzeit eine CLI-Anwendung (`main.mjs`). Eine neue Datei, `server.mjs`, bindet dieselben Agentenmodule hinter einem HTTP-Server ein und stellt die gemeinsame UI bereit.
 
-**2.1** Wechseln Sie in das JavaScript-Verzeichnis und installieren Sie Abhängigkeiten:
+**2.1** Wechseln Sie zum JavaScript-Verzeichnis und installieren Sie die Abhängigkeiten:
 
 ```bash
 cd zava-creative-writer-local/src/javascript
@@ -173,7 +189,7 @@ node server.mjs
 node server.mjs
 ```
 
-Sie sollten sehen:
+Sie sollten Folgendes sehen:
 
 ```
 Starting Foundry Local service...
@@ -184,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** Öffnen Sie `http://localhost:3000` in Ihrem Browser und klicken Sie auf **Generate Article**. Dieselbe UI funktioniert identisch gegen das JavaScript-Backend.
+**2.3** Öffnen Sie `http://localhost:3000` in Ihrem Browser und klicken Sie auf **Artikel generieren**. Das JavaScript-Backend stellt dieselbe UI bereit. Vergleichen Sie seine Statusmeldungen mit denen des Python-Backends.
 
-**Studieren Sie den Code:** Öffnen Sie `server.mjs` und beachten Sie die wichtigsten Muster:
+**Sehen Sie sich den Code an:** Öffnen Sie `server.mjs` und beachten Sie die wichtigsten Muster:
 
-- **Statische Dateien bedienen** verwendet die eingebauten Node.js-Module `http`, `fs` und `path` ohne externes Framework.
-- **Pfad-Traversal-Schutz** normalisiert den angeforderten Pfad und prüft, dass er im `ui/` Verzeichnis bleibt.
-- **NDJSON-Streaming** nutzt eine Hilfsfunktion `sendLine()`, die jedes Objekt serialisiert, interne Zeilenumbrüche entfernt und eine abschließende neue Zeile anhängt.
-- **Agentenorchestrierung** nutzt unverändert die bestehenden Module `researcher.mjs`, `product.mjs`, `writer.mjs` und `editor.mjs`.
+- **Bereitstellung statischer Dateien** verwendet die integrierten Node.js- `http`, `fs`und `path` Module, ohne dass ein externes Framework erforderlich ist.
+- **Schutz vor Pfad-Traversal** normalisiert den angeforderten Pfad und prüft, ob er innerhalb des `ui/` Verzeichnisses bleibt.
+- **NDJSON-Streaming** verwendet eine `sendLine()` Hilfsfunktion, die jedes Objekt serialisiert, interne Zeilenumbrüche entfernt und einen abschließenden Zeilenumbruch anhängt.
+- **Agentenorchestrierung** verwendet die vorhandenen `researcher.mjs`, `product.mjs`, `writer.mjs`und `editor.mjs` Module unverändert wieder.
 
 <details>
-<summary>Wichtiger Auszug aus server.mjs</summary>
+<summary>Wichtiger Codeauszug aus server.mjs</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// Forscher
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// Schriftsteller (Streaming)
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -216,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### Übung 3: Fügen Sie der C#-Variante eine Minimal-API hinzu
+### Übung 3: Eine Minimal-API zur C# -Variante hinzufügen
 
-Die C#-Variante ist derzeit eine Konsolenanwendung. Ein neues Projekt `csharp-web` verwendet ASP.NET Core Minimal-APIs, um dieselbe Pipeline als Webservice anzubieten.
+Die C# -Variante ist derzeit eine Konsolenanwendung. Ein neues Projekt, `csharp-web`, verwendet ASP.NET-Core-Minimal-APIs, um dieselbe Pipeline als Webdienst bereitzustellen.
 
-**3.1** Wechseln Sie in das C#-Web-Projekt und stellen Sie Pakete wieder her:
+**3.1** Wechseln Sie zum C# -Webprojekt und stellen Sie die Pakete wieder her:
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -232,7 +248,7 @@ cd zava-creative-writer-local\src\csharp-web
 dotnet restore
 ```
 
-**3.2** Starten Sie den Webserver:
+**3.2** Führen Sie den Webserver aus:
 
 ```bash
 dotnet run
@@ -242,7 +258,7 @@ dotnet run
 dotnet run
 ```
 
-Sie sollten sehen:
+Sie sollten Folgendes sehen:
 
 ```
 Starting Foundry Local service...
@@ -253,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**3.3** Öffnen Sie `http://localhost:5000` in Ihrem Browser und klicken Sie auf **Generate Article**.
+**3.3** Öffnen Sie `http://localhost:5000` in Ihrem Browser und klicken Sie auf **Artikel generieren**.
 
-**Studieren Sie den Code:** Öffnen Sie `Program.cs` im Verzeichnis `csharp-web` und beachten Sie:
+**Sehen Sie sich den Code an:** Öffnen Sie `Program.cs` im `csharp-web` Verzeichnis und beachten Sie Folgendes:
 
-- Die Projektdatei verwendet `Microsoft.NET.Sdk.Web` statt `Microsoft.NET.Sdk`, was ASP.NET Core unterstützt.
-- Statische Dateien werden über `UseDefaultFiles` und `UseStaticFiles` angeboten, die auf das gemeinsame `ui/` Verzeichnis zeigen.
-- Der `/api/article` Endpunkt schreibt NDJSON-Zeilen direkt in `HttpContext.Response` und spült nach jeder Zeile für Echtzeit-Streaming.
-- Die gesamte Agenten-Logik (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) ist identisch zur Konsolenversion.
+- Die Projektdatei verwendet `Microsoft.NET.Sdk.Web` anstelle von `Microsoft.NET.Sdk`, wodurch ASP.NET Core-Unterstützung hinzugefügt wird.
+- Statische Dateien werden über `UseDefaultFiles` bereitgestellt und `UseStaticFiles` verweisen auf das gemeinsame `ui/` Verzeichnis.
+- Der `/api/article` Endpunkt schreibt NDJSON-Zeilen direkt in `HttpContext.Response` und leert den Puffer nach jeder Zeile, um Echtzeit-Streaming zu ermöglichen.
+- Die gesamte Agentenlogik (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) ist dieselbe wie in der Konsolenversion.
 
 <details>
-<summary>Wichtiger Auszug aus csharp-web/Program.cs</summary>
+<summary>Wichtiger Codeauszug aus csharp-web/Program.cs</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -298,33 +314,33 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ---
 
-### Übung 4: Erkunden Sie die Agentenstatus-Abzeichen
+### Übung 4: Statusanzeigen der Agenten untersuchen
 
-Nun, da Sie eine funktionierende UI haben, sehen Sie sich an, wie das Frontend die Status-Abzeichen aktualisiert.
+Nachdem Sie sich mit der UI vertraut gemacht haben, sehen Sie sich an, wie das Frontend die Statusanzeigen aktualisiert. Der tatsächliche Fortschritt hängt davon ab, ob Backend, Modell und Stream erfolgreich abgeschlossen werden.
 
 **4.1** Öffnen Sie `zava-creative-writer-local/ui/app.js` in Ihrem Editor.
 
-**4.2** Finden Sie die Funktion `handleMessage()`. Beachten Sie, wie sie Nachrichtentypen DOM-Aktualisierungen zuordnet:
+**4.2** Suchen Sie die `handleMessage()` Funktion. Beachten Sie, wie sie Nachrichtentypen DOM-Aktualisierungen zuordnet:
 
 | Nachrichtentyp | UI-Aktion |
 |-------------|-----------|
-| `message` mit "researcher" | Setzt das Researcher-Abzeichen auf „Running“ |
-| `researcher` | Setzt das Researcher-Abzeichen auf „Done“ und füllt das Research Results Panel |
-| `marketing` | Setzt das Product Search Abzeichen auf „Done“ und füllt das Product Matches Panel |
-| `writer` mit `data.start` | Setzt das Writer-Abzeichen auf „Running“ und leert die Artikelausgabe |
-| `partial` | Fügt den Token-Text zur Artikelausgabe hinzu |
-| `writer` mit `data.complete` | Setzt das Writer-Abzeichen auf „Done“ |
-| `editor` | Setzt das Editor-Abzeichen auf „Done“ und füllt das Editor Feedback Panel |
+| `message` mit „researcher“ | Setzt die Statusanzeige für Researcher auf „Läuft“ |
+| `researcher` | Setzt die Statusanzeige für Researcher auf „Fertig“ und füllt den Bereich „Forschungsergebnisse“ |
+| `marketing` | Setzt die Statusanzeige für Product Search auf „Fertig“ und füllt den Bereich „Produktübereinstimmungen“ |
+| `writer` mit `data.start` | Setzt die Statusanzeige für Writer auf „Läuft“ und leert die Artikelausgabe |
+| `partial` | Fügt den Token-Text an die Artikelausgabe an |
+| `writer` mit `data.complete` | Setzt die Statusanzeige für Writer auf „Fertig“ |
+| `editor` | Setzt die Statusanzeige für Editor auf „Fertig“ und füllt den Bereich „Editor-Feedback“ |
 
-**4.3** Öffnen Sie die aufklappbaren Panels „Research Results“, „Product Matches“ und „Editor Feedback“ unter dem Artikel, um die rohen JSON-Daten jedes Agenten zu inspizieren.
+**4.3** Öffnen Sie die einklappbaren Bereiche „Forschungsergebnisse“, „Produktübereinstimmungen“ und „Editor-Feedback“ unter dem Artikel, um das von den einzelnen Agenten erzeugte Roh-JSON zu untersuchen.
 
 ---
 
-### Übung 5: UI anpassen (Stretch)
+### Übung 5: UI anpassen (Zusatzaufgabe)
 
-Probieren Sie eine oder mehrere der folgenden Verbesserungen:
+Probieren Sie eine oder mehrere dieser Erweiterungen aus:
 
-**5.1 Zählen Sie Wörter.** Nach Abschluss des Writers zeigen Sie die Wortanzahl unterhalb des Ausgabefensters an. Sie können dies in `handleMessage` berechnen, wenn `type === "writer"` und `data.complete` wahr ist:
+**5.1 Wortanzahl hinzufügen.** Zeigen Sie nach Abschluss des Writers unter dem Ausgabebereich die Wortanzahl des Artikels an. Sie können sie in `handleMessage` berechnen, wenn `type === "writer"` und `data.complete` wahr ist:
 
 ```javascript
 case "writer":
@@ -336,30 +352,30 @@ case "writer":
   break;
 ```
 
-**5.2 Fügen Sie einen Wiederholungsindikator hinzu.** Wenn der Editor eine Überarbeitung anfordert, läuft die Pipeline erneut. Zeigen Sie im Statuspanel ein Banner mit „Revision 1“ oder „Revision 2“ an. Hören Sie auf einen `message`-Typ mit „Revision“ und aktualisieren Sie ein neues DOM-Element.
+**5.2 Überarbeitungsanzeige hinzufügen.** Wenn der Editor eine Überarbeitung anfordert, wird die Pipeline erneut ausgeführt. Zeigen Sie im Statusbereich ein Banner „Überarbeitung 1“ oder „Überarbeitung 2“ an. Reagieren Sie auf einen `message` Typ, der „Revision“ enthält, und aktualisieren Sie ein neues DOM-Element.
 
-**5.3 Dunkelmodus.** Fügen Sie einen Umschalter und eine `.dark`-Klasse zum `<body>` hinzu. Überschreiben Sie Hintergrund-, Text- und Panelfarben in `style.css` mit einem `body.dark`-Selektor.
+**5.3 Dunkelmodus.** Fügen Sie eine Umschaltfläche und eine `.dark` Klasse zu `<body>`hinzu. Überschreiben Sie Hintergrund-, Text- und Panel-Farben in `style.css` mit einem `body.dark` Selektor.
 
 ---
 
 ## Zusammenfassung
 
-| Was Sie gemacht haben | Wie |
+| Ihre Aufgabe | Vorgehensweise |
 |-------------|-----|
-| UI wurde vom Python-Backend bereitgestellt | `ui/` Ordner mit `StaticFiles` in FastAPI eingebunden |
-| HTTP-Server zur JavaScript-Variante hinzugefügt | `server.mjs` mit eingebautem Node.js `http`-Modul erstellt |
-| Web-API zur C#-Variante hinzugefügt | Neues `csharp-web`-Projekt mit ASP.NET Core Minimal-APIs erstellt |
-| Streaming NDJSON im Browser konsumiert | `fetch()` mit `ReadableStream` und zeilenweiser JSON-Zerlegung verwendet |
-| UI in Echtzeit aktualisiert | Nachrichtentypen zu DOM-Aktualisierungen gemappt (Abzeichen, Text, klappbare Panels) |
+| UI über das Python-Backend bereitgestellt | Den `ui/` Ordner mit `StaticFiles` in FastAPI eingebunden |
+| Dem JavaScript-Backend einen HTTP-Server hinzugefügt | Erstellt `server.mjs` unter Verwendung des integrierten Node.js- `http` Moduls |
+| Web-API zur C# Variante hinzugefügt | Ein neues `csharp-web` Projekt mit ASP.NET Core-Minimal-APIs |
+| NDJSON-Streaming im Browser verwendet | Verwendete `fetch()` mit `ReadableStream` und zeilenweiser JSON-Analyse |
+| Benutzeroberfläche in Echtzeit aktualisiert | Nachrichtentypen DOM-Aktualisierungen zugeordnet (Badges, Text und einklappbare Bereiche) |
 
 ---
 
-## Wichtige Erkenntnisse
+## Wichtigste Erkenntnisse
 
-1. Eine **gemeinsame statische Benutzeroberfläche** kann mit jedem Backend funktionieren, das dasselbe Streaming-Protokoll spricht, was den Wert des OpenAI-kompatiblen API-Musters bestätigt.
-2. **Zeilengetrenntes JSON (NDJSON)** ist ein einfaches Streaming-Format, das nativ mit der Browser-`ReadableStream` API funktioniert.
-3. Die **Python-Variante** benötigte die wenigsten Änderungen, da sie bereits einen FastAPI-Endpunkt hatte; JavaScript und C# benötigten eine dünne HTTP-Hülle.
-4. Die Benutzeroberfläche als **Vanilla HTML/CSS/JS** zu belassen, vermeidet Build-Tools, Framework-Abhängigkeiten und zusätzliche Komplexität für Workshop-Teilnehmer.
+1. Eine **gemeinsame statische Frontend-Oberfläche** kann mit jedem Backend verwendet werden, das dasselbe Streaming-Protokoll unterstützt, und unterstreicht damit den Wert des OpenAI-kompatiblen API-Musters.
+2. **Zeilengetrenntes JSON (NDJSON)** ist ein unkompliziertes Streaming-Format, das nativ mit der Browser `ReadableStream` -API funktioniert.
+3. Die **Python-Variante** erforderte die wenigsten Änderungen, da sie bereits über einen FastAPI-Endpunkt verfügte; die JavaScript- und C# Varianten benötigten einen schlanken HTTP-Wrapper.
+4. Die Benutzeroberfläche als **Vanilla-HTML/-CSS/-JS** beizubehalten, vermeidet Build-Tools, Framework-Abhängigkeiten und zusätzliche Komplexität für Workshop-Teilnehmende.
 5. Dieselben Agentenmodule (Researcher, Product, Writer, Editor) werden unverändert wiederverwendet; nur die Transportschicht ändert sich.
 
 ---
@@ -368,15 +384,23 @@ case "writer":
 
 | Ressource | Link |
 |----------|------|
-| MDN: Verwendung von Readable Streams | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
-| FastAPI statische Dateien | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
-| ASP.NET Core statische Dateien | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
-| NDJSON Spezifikation | [ndjson.org](https://ndjson.org) |
+| MDN: Readable Streams verwenden | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
+| Statische Dateien in FastAPI | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
+| Statische Dateien in ASP.NET Core | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
+| NDJSON-Spezifikation | [ndjson.org](https://ndjson.org) |
 | Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 
 ---
 
-Fahren Sie fort zu [Teil 13: Workshop abgeschlossen](part13-workshop-complete.md) für eine Zusammenfassung von allem, was Sie im Workshop aufgebaut haben.
+Weiter mit [Teil 13: Workshop abgeschlossen](part13-workshop-complete.md) für eine Zusammenfassung aller Inhalte, die Sie in diesem Workshop erstellt haben.
 
 ---
-[← Teil 11: Werkzeugaufruf](part11-tool-calling.md) | [Teil 13: Workshop abgeschlossen →](part13-workshop-complete.md)
+
+[← Teil 11: Tool-Aufrufe](part11-tool-calling.md) | [Teil 13: Workshop abgeschlossen →](part13-workshop-complete.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Haftungsausschluss**:
+Dieses Dokument wurde mit dem KI-Übersetzungsdienst [Co-op Translator](https://github.com/Azure/co-op-translator) übersetzt. Obwohl wir uns um Genauigkeit bemühen, beachten Sie bitte, dass automatisierte Übersetzungen Fehler oder Ungenauigkeiten enthalten können. Das Originaldokument in seiner Ursprungssprache gilt als maßgebliche Quelle. Bei kritischen Informationen wird eine professionelle menschliche Übersetzung empfohlen. Wir übernehmen keine Haftung für Missverständnisse oder Fehlinterpretationen, die aus der Verwendung dieser Übersetzung entstehen.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

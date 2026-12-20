@@ -1,311 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Del 6: Multi-Agent Arbetsflöden
+# Del 6: arbetsflöden med flera agenter
 
-> **Mål:** Kombinera flera specialiserade agenter till koordinerade pipelines som delar upp komplexa uppgifter mellan samarbetande agenter - alla körs lokalt med Foundry Local.
+> **Mål:** Koppla samman specialiserade agenter i ett lokalt, sekventiellt arbetsflöde och förstå hur information överförs mellan dem.
 
-## Varför Multi-Agent?
+## Varför flera agenter?
 
-En enskild agent kan hantera många uppgifter, men komplexa arbetsflöden gynnas av **Specialisering**. Istället för att en agent försöker forska, skriva och redigera samtidigt, delar du upp arbetet i fokuserade roller:
+I del 5 gav du en agent en roll. Ett arbetsflöde med flera agenter delar upp en större uppgift i mindre roller: till exempel föreslår en agent anteckningar, en annan skriver ett utkast och en tredje granskar det.
 
-![Multi-Agent Workflow](../../../translated_images/sv/part6-multi-agent-flow.8814fb729ce55c93.webp)
+Den här uppdelningen gör varje steg lättare att granska, men den gör inte resultaten automatiskt korrekta. Varje agent kan upprepa eller introducera fel, så kontrollera viktiga påståenden mot tillförlitliga källor.
+
+![Arbetsflöde med flera agenter](../../../translated_images/sv/part6-multi-agent-flow.8814fb729ce55c93.webp)
 
 | Mönster | Beskrivning |
 |---------|-------------|
-| **Sekventiell** | Utdata från Agent A matas in i Agent B → Agent C |
-| **Feedbackloop** | En utvärderingsagent kan skicka arbete tillbaka för revidering |
-| **Delad kontext** | Alla agenter använder samma modell/endpoint, men olika instruktioner |
-| **Typad output** | Agenter producerar strukturerade resultat (JSON) för pålitliga överlämningar |
+| Sekventiellt | Utdata från ett steg blir indata till nästa. |
+| Återkopplingsloop | En utvärderares återkoppling utlöser en revidering, enligt en stoppregel. |
+| Delad modell | Agenter använder samma lokala modell eller slutpunkt men olika instruktioner. Deras konversationshistorik delas inte automatiskt. |
+| Strukturerad överlämning | En validerad struktur, till exempel ett JSON-objekt, kan göra utdata enklare att bearbeta. |
 
 ---
 
 ## Övningar
 
-### Övning 1 - Kör Multi-Agent Pipeline
+### Övning 1 – Kör pipeline med flera agenter
 
-Workshoppen inkluderar ett komplett Researcher → Writer → Editor arbetsflöde.
+Exemplen använder en sekvens med Researcher → Writer → Editor. Välj ett språk och kör hela exemplet från rotkatalogen i lagringsplatsen. Nedladdningar av modeller och körningsleverantörer kan ta tid första gången.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Setup:**
-```bash
+Konfigurera workshopmiljön med Python 3.11–3.14:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Kör:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**Vad som händer:**
-1. **Researcher** får ett ämne och returnerar punkter med fakta
-2. **Writer** tar forskningen och skriver ett blogginlägg (3-4 stycken)
-3. **Editor** granskar artikeln för kvalitet och returnerar ACCEPT eller REVISE
+På macOS eller Linux:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+Läs [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py). Den skapar tre Agent Framework `Agent` -objekt med en `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Setup:**
 ```bash
 cd javascript
 npm install
-```
-
-**Kör:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**Samma tredelade pipeline** - Researcher → Writer → Editor.
+Läs [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs). Det använder tre instanser av exempelprogrammets handskrivna `ChatAgent`, inte Microsoft Agent Framework. Instanserna delar en OpenAI-klient som pekar på den lokala tjänsten; den här omslutningen för flera agenter behåller ingen konversationshistorik.
+
+Använd Node.js 22 eller senare, enligt workshopens `package.json`.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Setup:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Kör:**
-```bash
 dotnet run multi
 ```
 
-**Samma tredelade pipeline** - Researcher → Writer → Editor.
+Läs [`MultiAgent.cs`](../../../csharp/MultiAgent.cs). Det använder `AsAIAgent()` för att skapa tre Agent Framework-agenter från en lokal OpenAI-chattklient. Projektet har som målplattform .NET 10.
 
 </details>
 
----
+**Förväntat resultat:** Programmet skriver ut forskningsanteckningar, ett utkast och ett redaktionellt utlåtande. Python-exemplet använder `phi-4-mini`; JavaScript- och C#-# exemplen använder `phi-3.5-mini`. Utdata och tillgängliga modeller varierar. Välj vid behov ett annat tillgängligt chattalias.
 
-### Övning 2 - Pipeline-analys
+### Övning 2 – Följ överlämningarna
 
-Studera hur agenter definieras och kopplas ihop:
+Hitta de här tre anropen i ditt exempel och följ dataflödet:
 
-**1. Delad modelklient**
+1. Den **Researcher** tar emot ämnet och skapar anteckningar.
+2. Den **Writer** tar emot anteckningarna och skriver ett utkast till en artikel.
+3. Den **Editor** tar emot både anteckningarna och utkastet och ger ett utlåtande.
 
-Alla agenter delar samma Foundry Local-modell:
+I Python och JavaScript använder överlämningarna det föregående resultatets `.text`; C## interpolerar de returnerade svarsobjekten i nästa prompt. Koden anropar uttryckligen varje agent i tur och ordning. Även om Python och C## använder Agent Framework **-agenter**, bygger inget av de här tre exemplen ett Agent Framework-arbetsflöde: sekvenseringen är handskriven programkod.
 
-```python
-# Python - FoundryLocalClient hanterar allt
-from agent_framework_foundry_local import FoundryLocalClient
+**Förväntat resultat:** Du kan identifiera exakt vilken text varje agent får. Researcher har inget webbsökningsverktyg i de här exemplen: dess ”forskning” genereras utifrån modellens befintliga kunskap och är inte verifierade belägg. Editor kan jämföra utkastet med anteckningarna, men kan inte självständigt fastställa att anteckningarna är sanna.
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
+> **Tips:** Ett utlåtande som `ACCEPT` eller `REVISE` är bara genererad text här. Exemplen skriver ut det, men tolkar det inte, försöker igen eller upprätthåller publiceringsregler.
 
-```javascript
-// JavaScript - OpenAI SDK pekad mot Foundry Local
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
+### Övning 3 – Lägg till en fjärde agent
 
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
+Utöka en kopia av exemplet du valt genom att lägga till en rubrikförfattare efter anropet till Editor. Ge den instruktioner att föreslå tre olika rubriker och skicka utkastet till den. Använd samma konstruktionsmönster som för de befintliga agenterna: Python `Agent(client=client, ...)`, JavaScript `new ChatAgent({ client, modelId: model.id, ... })`eller C## `chatClient.AsAIAgent(...)`.
 
-**2. specialiserade instruktioner**
-
-Varje agent har en tydlig persona:
-
-| Agent | Instruktioner (sammanfattning) |
-|-------|-------------------------------|
-| Researcher | "Ge nyckelfakta, statistik och bakgrund. Organisera som punkter." |
-| Writer | "Skriv ett engagerande blogginlägg (3-4 stycken) från forskningsanteckningarna. Hitta inte på fakta." |
-| Editor | "Granska för tydlighet, grammatik och faktakonsistens. Domen: ACCEPT eller REVISE." |
-
-**3. Dataflöden mellan agenter**
-
-```python
-# Steg 1 - forskarens utdata blir ingång till skribenten
-research_result = await researcher.run(f"Research: {topic}")
-
-# Steg 2 - skribentens utdata blir ingång till redaktören
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# Steg 3 - redaktören granskar både forskningen och artikeln
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **Viktig insikt:** Varje agent får det kumulativa sammanhanget från tidigare agenter. Redaktören ser både originalforskningen och utkastet - detta låter den kontrollera faktakonsistens.
-
----
-
-### Övning 3 - Lägg till en fjärde agent
-
-Utöka pipelinen genom att lägga till en ny agent. Välj en:
-
-| Agent | Syfte | Instruktioner |
-|-------|-------|---------------|
-| **Faktakontrollant** | Verifiera påståenden i artikeln | `"Du verifierar faktapåståenden. För varje påstående, ange om det stöds av forskningsanteckningarna. Returnera JSON med verifierade/övervakade objekt."` |
-| **Rubriksättare** | Skapa catchy rubriker | `"Generera 5 rubrikförslag för artikeln. Variera stil: informativ, lockande, fråga, listartikel, känslosam."` |
-| **Social Media** | Skapa kampanjinlägg | `"Skapa 3 kampanjinlägg för sociala medier som marknadsför denna artikel: ett för Twitter (280 tecken), ett för LinkedIn (professionell ton), ett för Instagram (avslappnat med emoji-förslag)."` |
+Infoga det motsvarande exemplet efter att Editors utlåtande har skrivits ut, men före rensningen. Kodsnuttarna använder variabler som redan skapats i exemplen; de är inte fristående program.
 
 <details>
-<summary><strong>🐍 Python - lägger till en Rubriksättare</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# Efter att redigeraren godkänt, skapa rubriker
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+Låt kodsnutten ligga inuti det befintliga `try` -blocket så att klienten fortfarande är öppen.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - lägger till en Rubriksättare</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# - lägger till en Rubriksättare</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
----
+**Förväntat resultat:** Det nya steget skriver ut rubrikförslag baserade på utkastet. I den befintliga sekvensen körs det oavsett Editors utlåtande. Om du vill att det bara ska köras efter ett godkännande måste du implementera och validera det beslutet uttryckligen i stället för att anta att ett textbaserat utlåtande är tillförlitligt.
 
-### Övning 4 - Designa ditt eget arbetsflöde
+Du kan i stället lägga till en ”faktagranskare” som jämför påståenden med tillhandahållna anteckningar. Beskriv den som en **konsekvenskontroll** om den inte har tillgång till oberoende och tillförlitliga källor.
 
-Designa en multi-agent pipeline för ett annat område. Här är några idéer:
+### Övning 4 – Utforma ett arbetsflöde
 
-| Domän | Agenter | Flöde |
-|--------|---------|-------|
-| **Kodgranskning** | Analyser → Granskare → Sammanfattare | Analysera kodstruktur → granska efter problem → skapa sammanfattande rapport |
-| **Kundsupport** | Klassificerare → Svarare → QA | Klassificera ärende → utforma svar → kontrollera kvalitet |
-| **Utbildning** | Quizskapare → Student-simulator → Bedömare | Generera quiz → simulera svar → bedöm och förklara |
-| **Dataanalys** | Tolkare → Analytiker → Rapportör | Tolka dataförfrågan → analysera mönster → skriv rapport |
+Välj ett område och beskriv varje rolls indata och utdata innan du skriver kod:
 
-**Steg:**
-1. Definiera 3+ agenter med tydliga `instruktioner`
-2. Bestäm dataflödet - vad får varje agent och vad producerar den?
-3. Implementera pipelinen med mönstren från övningar 1-3
-4. Lägg till feedbackloop om en agent ska utvärdera en annan
+| Område | Exempelsekvens |
+|--------|------------------|
+| Kodgranskning | Analytiker → Granskare → Sammanfattare |
+| Kundsupport | Klassificerare → Svarsagent → Kvalitetskontrollant |
+| Utbildning | Frågeskapare → Besvarare → Betygsättare |
+| Dataanalys | Tolkare → Analytiker → Rapportör |
+
+1. Definiera tre roller och deras instruktioner.
+2. Bestäm vilken information som överförs till varje steg och vad som händer om ett svar saknas.
+3. Implementera en sekventiell version med hjälp av språkexemplet.
+4. Lägg eventuellt till en revisionsloop med ett maximalt antal försök och ett tydligt resultat när gränsen nås.
+
+**Förväntat resultat:** Du kan förklara anropsordningen, vilket sammanhang varje roll får och när arbetsflödet avslutas. Att lägga till en återkopplingsloop är en utökning, inte en funktion som redan finns i exemplet.
 
 ---
 
 ## Orkestreringsmönster
 
-Här är orkestreringsmönster som gäller för alla multi-agent-system (utforskas i detalj i [Del 7](part7-zava-creative-writer.md)):
-
 ### Sekventiell pipeline
 
-![Sequential Pipeline](../../../translated_images/sv/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
+![Sekventiell pipeline](../../../translated_images/sv/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-Varje agent bearbetar utdata från den föregående. Enkelt och förutsägbart.
+I en sekventiell pipeline körs varje steg efter det föregående. Den är enkel att felsöka eftersom du kan granska varje överlämning.
 
-### Feedbackloop
+### Återkopplingsloop
 
-![Feedback Loop](../../../translated_images/sv/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
+![Återkopplingsloop](../../../translated_images/sv/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-En utvärderingsagent kan trigga omkörning av tidigare steg. Zava Writer använder detta: redaktören kan skicka feedback tillbaka till researcher och writer.
+En granskare kan begära ett nytt försök. Implementera ett uttryckligt beslut, en försöksgräns och felhantering; en modells utlåtande räcker inte som tillförlitlig styrmekanism.
 
-### Delad kontext
+### Delat sammanhang
 
-![Shared Context](../../../translated_images/sv/part6-shared-context.63704188ab4995e4.webp)
+![Delat sammanhang](../../../translated_images/sv/part6-shared-context.63704188ab4995e4.webp)
 
-Alla agenter delar en enda `foundry_config` så att de använder samma modell och endpoint.
-
----
-
-## Viktiga insikter
-
-| Begrepp | Vad du lärde dig |
-|---------|------------------|
-| Agent-specialisering | Varje agent gör en sak väl med fokuserade instruktioner |
-| Dataöverföringar | Utdata från en agent blir indata till nästa |
-| Feedbackloopar | En utvärderare kan trigga omförsök för högre kvalitet |
-| Strukturerad output | JSON-formaterade svar möjliggör pålitlig agent-till-agent-kommunikation |
-| Orkestrering | En koordinator hanterar pipeline-sekvens och felhantering |
-| Produktmönster | Används i [Del 7: Zava Creative Writer](part7-zava-creative-writer.md) |
+En delad klient eller modell sparar inställningsarbete, men delar inte i sig konversationshistorik. Exemplen skickar uttryckligen anteckningar och utkast i promptar. För större pipelines [erbjuder Agent Framework sekventiell orkestrering](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) verktyg för att bygga arbetsflöden; dess konversationsöverlämningar skiljer sig från dessa handskrivna promptar, så läs guiden i stället för att anta att beteendet är identiskt.
 
 ---
+
+## Viktigaste lärdomarna
+
+| Begrepp | Vad du har lärt dig |
+|---------|-----------------|
+| Specialisering | Instruktionerna ger varje agent en egen roll. |
+| Överlämningar | Programkod skickar utvalda utdata vidare till senare steg. |
+| Orkestrering | Exemplen anropar agenter sekventiellt; de använder inte någon ramverksfunktion för att bygga arbetsflöden. |
+| Verifiering | Genererad forskning och redaktionella utlåtanden kräver oberoende kontroller. |
+| Återkoppling | Nya försök och stoppvillkor måste implementeras uttryckligen. |
+
+## Resurser
+
+- [Integration av Foundry Local med Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [OpenAI-integration med Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [Sekventiell orkestrering](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
 
 ## Nästa steg
 
-Fortsätt till [Del 7: Zava Creative Writer - Capstone Application](part7-zava-creative-writer.md) för att utforska en produktionsliknande multi-agent-app med 4 specialiserade agenter, strömmad output, produktsökning och feedbackloopar - tillgänglig i Python, JavaScript och C#.
+Fortsätt till [Del 7: Zava Creative Writer](part7-zava-creative-writer.md) för att utforska en större applikation med flera agenter.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Ansvarsfriskrivning**:  
-Detta dokument har översatts med hjälp av AI-översättningstjänsten [Co-op Translator](https://github.com/Azure/co-op-translator). Även om vi strävar efter noggrannhet, var vänlig observera att automatiska översättningar kan innehålla fel eller brister. Det ursprungliga dokumentet på dess modersmål bör betraktas som den auktoritativa källan. För kritisk information rekommenderas professionell mänsklig översättning. Vi ansvarar inte för några missförstånd eller feltolkningar som uppstår till följd av användningen av denna översättning.
+**Ansvarsfriskrivning**:
+Detta dokument har översatts med hjälp av AI-översättningstjänsten [Co-op Translator](https://github.com/Azure/co-op-translator). Även om vi strävar efter noggrannhet, var vänlig notera att automatiska översättningar kan innehålla fel eller brister. Det ursprungliga dokumentet på dess modersmål bör betraktas som den auktoritativa källan. För kritisk information rekommenderas professionell mänsklig översättning. Vi ansvarar inte för några missförstånd eller feltolkningar som uppstår till följd av användningen av denna översättning.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

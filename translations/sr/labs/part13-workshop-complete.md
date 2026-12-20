@@ -1,60 +1,67 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Deo 13: Radionica završena
+# Део 13: Радионица је завршена
 
-> **Čestitamo!** Završili ste celu Foundry Local radionicu.
+> **Честитамо!** Завршили сте целу радионицу Foundry Local.
 
-Prošli ste od instalacije CLI-ja do pravljenja čat aplikacija, RAG pipeline-a, multi-agentnih sistema, transkripcije govora u tekst, kompajliranja sopstvenih prilagođenih modela, omogućavanja pozivanja alata i povezivanja uživo web UI-ja za vašu multi-agentnu aplikaciju. Sve to radi potpuno na vašem uređaju.
-
----
-
-## Šta ste napravili
-
-| Deo | Šta ste napravili |
-|------|------------------|
-| 1 | Instalirali Foundry Local, istražili modele kroz CLI |
-| 2 | Savladali Foundry Local SDK API za upravljanje servisima, katalogom, kešom i modelima |
-| 3 | Povezali se iz Python, JavaScript i C# koristeći SDK sa OpenAI |
-| 4 | Napravili RAG pipeline sa lokalnim pretraživanjem znanja |
-| 5 | Kreirali AI agente sa ličnostima i strukturiranim izlazom |
-| 6 | Orkestrirali multi-agentne pipeline-ove sa povratnim spregama |
-| 7 | Istražili produkcionu završnu aplikaciju, Zava Creative Writer |
-| 8 | Napravili radne tokove vođene evaluacijom za agente |
-| 9 | Transkribovali audio uz pomoć Whisper, govor u tekst na uređaju |
-| 10 | Kompajlirali i pokrenuli prilagođeni Hugging Face model sa ONNX Runtime GenAI |
-| 11 | Omogućili lokalnim modelima da pozivaju spoljne funkcije pomoću pozivanja alata |
-| 12 | Napravili web UI baziran na pregledaču za Zava Creative Writer sa streamingom u realnom vremenu |
+Путовали сте од инсталирања CLI-ја до израде апликација за ћаскање, RAG цевовода, система са више агената, транскрипције говора у текст, компајлирања сопствених прилагођених модела, омогућавања позивања алата и повезивања веб-корисничког интерфејса уживо за вашу апликацију са више агената. Све то ради у потпуности на вашем уређају.
 
 ---
 
-## Dalje ideje
+## Шта сте направили
 
-- Kombinujte pozivanje alata sa agentima za pravljenje autonomnih radnih tokova
-- Upitujte lokalnu bazu podataka ili pozivajte interne REST API-je iz vaših alata
-- Isprobajte različite modele (`phi-4-mini`, `deepseek-r1-7b`) za poređenje kvaliteta i brzine
-- Dodajte autentifikaciju ili ograničenje brzine na vaš Zava Writer web server
-- Kreirajte sopstvenu multi-agentnu aplikaciju za oblast koja vas zanima
-- Implementirajte u cloud zamenjujući Foundry Local sa Azure AI Foundry, isti kod, drugačiji endpoint
+| Део | Шта сте направили |
+|------|---------------|
+| 1 | Инсталирали Foundry Local, истраживали моделе преко CLI-ја |
+| 2 | Овладали API-јем Foundry Local SDK-а за управљање услугама, каталогом, кешом и моделима |
+| 3 | Повезали се из језика Python, JavaScript и C# користећи SDK са OpenAI-јем |
+| 4 | Направили RAG цевовод са локалним преузимањем знања |
+| 5 | Направили AI агенте са персонама и структурираним излазом |
+| 6 | Оркестрирали цевоводе са више агената и повратним спрегама |
+| 7 | Истражили завршну апликацију за продукциону употребу, Zava Creative Writer |
+| 8 | Изградили развојне токове рада за агенте засноване на евалуацији |
+| 9 | Транскрибовали аудио помоћу Whisper-а, претварајући говор у текст на уређају |
+| 10 | Компајлирали и покренули прилагођени модел са Hugging Face-а помоћу ONNX Runtime GenAI-ја |
+| 11 | Омогућили локалним моделима да позивају спољне функције помоћу позивања алата |
+| 12 | Направили кориснички интерфејс у прегледачу за Zava Creative Writer са стримовањем у реалном времену |
 
 ---
 
-## Resursi
+## Додатне идеје
 
-| Resurs | Link |
+- Комбинујте позивање алата са агентима да бисте изградили аутономне токове рада
+- Претражујте локалну базу података или позивајте интерне REST API-је из својих алата
+- Испробајте различите моделе (`phi-4-mini`, `deepseek-r1-7b`) да бисте упоредили квалитет и брзину
+- Додајте аутентификацију или ограничење броја захтева веб-серверу Zava Writer-а
+- Направите сопствену апликацију са више агената за област која вас занима
+- Примените у облаку тако што ћете заменити Foundry Local са Azure AI Foundry — исти код, друга крајња тачка
+
+---
+
+## Ресурси
+
+| Ресурс | Веза |
 |----------|------|
-| Foundry Local vebsajt | [foundrylocal.ai](https://foundrylocal.ai) |
-| Katalog modela | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
-| Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
-| Vodič za početak | [Microsoft Learn: Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Foundry Local SDK Referenca | [Microsoft Learn: SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
+| Веб-сајт Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
+| Каталог модела | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
+| Foundry Local на GitHub-у | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
+| Водич за почетак | [Microsoft Learn: Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
+| Референца за Foundry Local SDK | [Microsoft Learn: референца за SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
 | Microsoft Agent Framework | [Microsoft Learn: Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
 
 ---
 
-Vratite se na [pregled radionice](../README.md) da pregledate šta ste prošli i istražite dodatne resurse za čitanje.
+Вратите се на [преглед радионице](../README.md) да бисте проверили шта сте обрадили и истражили додатне материјале за читање.
 
 ---
 
-[← Deo 12: Pravljenje web UI-ja za Zava Creative Writer](part12-zava-ui.md) | [Nazad na početak radionice](../README.md)
+[← Део 12: Израда веб-корисничког интерфејса за Zava Creative Writer](part12-zava-ui.md) | [Назад на почетну страницу радионице](../README.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Изјава о одрицању одговорности**:
+Овај документ је преведен коришћењем услуге за аутоматски превод [Co-op Translator](https://github.com/Azure/co-op-translator). Иако тежимо тачности, имајте у виду да аутоматски преводи могу садржати грешке или нетачности. Оригинални документ на његовом изворном језику треба сматрати ауторитативним извором. За критичне информације препоручује се професионални људски превод. Нисмо одговорни за било каква неспоразума или погрешна тумачења која произилазе из коришћења овог превода.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,72 +1,80 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Osa 2: Foundry Local SDK Syventävä Käsittely
+# Osa 2: Foundry Local SDK:n syväsukellus
 
-> **Tavoite:** Hallitse Foundry Local SDK:tä mallien, palveluiden ja välimuistin ohjelmalliseen hallintaan - ja ymmärrä, miksi SDK on suositeltu tapa verrattuna CLI:hin sovellusten rakentamisessa.
+> **Tavoite:** Käytä Foundry Local SDK:ta paikallisten mallien etsimiseen ja hallintaan sekä selvitä, milloin kannattaa käyttää paikallista verkkopalvelua.
 
 ## Yleiskatsaus
 
-Osa 1:ssä käytit **Foundry Local CLI** -työkalua ladataksesi ja ajaaksesi malleja interaktiivisesti. CLI on erinomainen tutkimiseen, mutta oikeiden sovellusten rakentamisessa tarvitset **ohjelmallista hallintaa**. Foundry Local SDK tarjoaa tämän - se hallinnoi **ohjaustasoa** (palvelun käynnistys, mallien löytäminen, lataaminen, kuormaus) jotta sovelluskoodisi voi keskittyä **datatasoon** (kehotteiden lähettäminen, täydentymien vastaanottaminen).
+Osassa 1 käytit Foundry Localin komentorivikäyttöliittymää (CLI) mallien tutkimiseen. Nyt voit tehdä saman sovelluksesta ohjelmistokehityspaketin avulla (SDK). Ajattele SDK:ta sovelluksesi osana, joka valmistelee mallin; sen jälkeen keskustelukoodisi voi käyttää mallia kysymyksiin vastaamiseen.
 
-Tämä harjoitus opettaa sinulle koko SDK:n API-pinnan Pythonissa, JavaScriptissä ja C#:ssa. Lopuksi ymmärrät jokaisen käytettävissä olevan metodin ja milloin kutakin tulee käyttää.
+Tutustut mallin elinkaareen Pythonilla, JavaScriptillä tai C#. Valitse yksi kieli ja tee harjoitukset omaan tahtiisi. Täydellinen API-dokumentaatio löytyy [nykyisestä SDK-viitedokumentaatiosta](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) .
 
 ## Oppimistavoitteet
 
-Tämän harjoituksen jälkeen osaat:
+Tämän harjoituksen päätteeksi osaat:
 
-- Selittää, miksi SDK on parempi kuin CLI sovelluskehityksessä
-- Asentaa Foundry Local SDK:n Pythonille, JavaScriptille tai C#:lle
-- Käyttää `FoundryLocalManager`ia palvelun käynnistämiseen, mallien hallintaan ja katalogin kyselyyn
-- Luetteloida, ladata, kuormata ja purkaa malleja ohjelmallisesti
-- Tutkia mallin metatietoja `FoundryModelInfo`lla
-- Ymmärtää erot katalogin, välimuistin ja ladattujen mallien välillä
-- Käyttää konstruktori-bootstrapia (Python) ja `create()` + katalogi -mallia (JavaScript)
-- Ymmärtää C# SDK:n uudelleensuunnittelun ja sen olio-ohjatun API:n
+- Selittää CLI:n ja SDK:n erot.
+- Alustaa hallintaolion ja etsiä malleja sen luettelosta.
+- Kuvailla mallin lataamisen, käyttöönoton ja vapauttamisen erot.
+- Selittää aliakset, laitteistovariantit ja suorituspalveluntarjoajat.
+- Valita natiivin päättelyn ja valinnaisen paikallisen verkkopalvelun välillä.
 
 ---
 
-## Esivaatimukset
+## Edellytykset
 
-| Vaatimus | Tiedot |
-|----------|--------|
-| **Foundry Local CLI** | Asennettuna ja polulla (`PATH`) ([Osa 1](part1-getting-started.md)) |
-| **Kieliajoalusta** | **Python 3.9+** ja/tai **Node.js 18+** ja/tai **.NET 9.0+** |
+Suorita ensin [Osa 1](part1-getting-started.md). Käytä työpajan esimerkeissä Python-versiota 3.11–3.14, Node.js-versiota 22 tai uudempaa tai .NET 10 SDK:ta. Pythonin versioväli huomioi myös myöhemmissä harjoituksissa käytettävän Agent Framework -riippuvuuden.
 
----
+CLI on hyödyllinen luettelon tutkimiseen, mutta nykyinen SDK ei edellytä CLI:n asentamista sovelluksen loppukäyttäjän laitteelle. Tarvitset internetyhteyden ensimmäisten pakettien, mallien ja mahdollisesti suorituspalveluntarjoajien lataamiseen.
 
-## Konsepti: SDK vs CLI - Miksi Käyttää SDK:ta?
-
-| Ominaisuus | CLI (`foundry` komento) | SDK (`foundry-local-sdk`) |
-|------------|-------------------------|---------------------------|
-| **Käyttötarkoitus** | Tutkiminen, manuaalinen testaus | Sovelluksen integrointi |
-| **Palvelun hallinta** | Manuaalinen: `foundry service start` | Automaattinen: `manager.start_service()` (Python) / `manager.startWebService()` (JS/C#) |
-| **Portin löytäminen** | Luetaan CLI:n tulosteesta | `manager.endpoint` (Python) / `manager.urls[0]` (JS/C#) |
-| **Mallin lataus** | `foundry model download alias` | `manager.download_model(alias)` (Python) / `model.download()` (JS/C#) |
-| **Virheiden käsittely** | Poistumiskoodit, stderr | Poikkeukset, tyypitetyt virheet |
-| **Automaatio** | Shell-skriptit | Natiivi kielten integraatio |
-| **Jakeluprosessi** | CLI tarvitaan loppukäyttäjän koneella | C# SDK voi olla itsenäinen (ei CLI:tä tarvita) |
-
-> **Keskeinen havainto:** SDK hoitaa koko elinkaaren: palvelun käynnistyksen, välimuistin tarkistuksen, puuttuvien mallien latauksen, niiden kuormauksen ja päätepisteen löytämisen muutamassa koodirivissä. Sovelluksesi ei tarvitse jäsentää CLI:n tulostetta tai hallita aliohjelmia.
+> **Huomautus:** Työpajan C# projekti kohdistuu .NET 10:een, joka on pitkäaikaisen tuen versio. .NET 9:n tuki päättyi 10. marraskuuta 2026; katso [.NETin elinkaari](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
 
 ---
 
-## Labraharkat
+## Käsite: SDK ja CLI
 
-### Harjoitus 1: SDK:n Asennus
+Molemmat työkalut hallitsevat paikallisia malleja, mutta ne palvelevat eri tarpeita. Käytä CLI:tä vuorovaikutteisesti; käytä SDK:ta, kun ohjelmasi tarvitsee hallita malleja itse.
+
+| Tehtävä | CLI | SDK |
+|------|-----|-----|
+| Etsi malleja | `foundry model list` | Selaa hallintaolion luetteloa |
+| Lataa malli | `foundry model download <alias>` | Lataa malli malliolion kautta |
+| Tarkastele palvelinta | `foundry server status` | Käynnistä valinnainen verkkopalvelu ja lue sen URL-osoitteet |
+| Suorita päättely | CLI-komennot | Natiivi, prosessin sisäinen päättely tai paikallinen OpenAI-yhteensopiva päätepiste |
+
+Ohjaustaso **valmistelee mallin: etsii sen, lataa sen ja ottaa sen käyttöön tai vapauttaa sen. Tiedonsiirtotaso** hoitaa päättelyn: lähettää kehotteen ja vastaanottaa tuotetun vastauksen. Natiivi päättely ei tarvitse HTTP-palvelinta; ulkoinen päättely-SDK käyttää valinnaista paikallista verkkopalvelua. **tiedonsiirtotaso** hoitaa päättelyn: lähettää kehotteen ja vastaanottaa tuotetun vastauksen. Natiivi päättely ei tarvitse HTTP-palvelinta; ulkoinen päättely-SDK käyttää valinnaista paikallista verkkopalvelua.
+
+---
+
+## Laboratorioharjoitukset
+
+### Harjoitus 1: Asenna SDK
+
+Käytä työpajaprojektin riippuvuustiedostoa sen sijaan, että yhdistäisit eri SDK-sukupolvien koodia. Tarkista työkopiosi tiedostoista, mitä versioita siihen on asennettu.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+Luo virtuaaliympäristö ja aktivoi se repositorion juuresta:
+
+```powershell
+cd python
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Käytä macOS:ssä tai Linuxissa seuraavaa:
+
 ```bash
-pip install foundry-local-sdk
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Varmista asennus:
-
-```python
-from foundry_local import FoundryLocalManager
-print("SDK installed successfully")
-```
+Nykyinen paketti on `foundry-local-sdk`, joka tuodaan nimellä `foundry_local_sdk`. Vanhaan SDK:hon kuuluvat vanhat `foundry_local` tuonti ja alustava konstruktori; katso [siirto-opas](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -74,1153 +82,270 @@ print("SDK installed successfully")
 <summary><h3>📘 JavaScript</h3></summary>
 
 ```bash
-npm install foundry-local-sdk
+cd javascript
+npm install
 ```
 
-Varmista asennus:
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-console.log("SDK installed successfully");
-```
+Työpajan `package.json` lukitsee version `foundry-local-sdk` 2.5.0. JavaScriptin v2-lähdekoodi on hakemistossa [`sdk_v2/js`](https://github.com/microsoft/Foundry-Local/tree/v2.5.0/sdk_v2/js); vanhempi `sdk/js` hakemisto kuvaa vanhaa toteutusta. Älä sekoita eri pääversioiden esimerkkejä.
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-Näitä on kaksi NuGet-pakettia:
-
-| Paketti | Alusta | Kuvaus |
-|---------|---------|---------|
-| `Microsoft.AI.Foundry.Local` | Monialustainen | Toimii Windowsissa, Linuxissa, macOS:ssä |
-| `Microsoft.AI.Foundry.Local.WinML` | Vain Windows | Lisää WinML-laitteistokiihdytyksen; lataa ja asennus plug-in -suorittajat (esim. QNN Qualcomm NPU:lle) |
-
-**Windowsin asetus:**
-
 ```bash
-dotnet new console -n foundry-sdk-demo
-cd foundry-sdk-demo
-```
-
-Muokkaa `.csproj` -tiedostoa:
-
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <!-- Windows: windows-specific TFM so WinML (QNN EP plugin) can load -->
-    <TargetFramework Condition="$([MSBuild]::IsOSPlatform('Windows'))">net9.0-windows10.0.26100</TargetFramework>
-    <!-- Non-Windows: plain TFM (WinML is not available) -->
-    <TargetFramework Condition="!$([MSBuild]::IsOSPlatform('Windows'))">net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-  <!-- WinML requires these properties on Windows -->
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
-    <WindowsPackageType>None</WindowsPackageType>
-    <EnableCoreMrtTooling>false</EnableCoreMrtTooling>
-  </PropertyGroup>
-
-  <!-- Windows: WinML is a superset (base SDK + QNN EP plugin) -->
-  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local.WinML" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <!-- Non-Windows: base SDK only -->
-  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.10" />
-  </ItemGroup>
-</Project>
-```
-
-> **Huom:** Windowsissa WinML-paketti on laajennettu paketti, johon sisältyy perus-SDK sekä QNN-suorittaja. Linux/macOS-käytössä käytetään perus-SDK:ta. Ehdolliset TFM- ja pakettiviitteet pitävät projektin täysin monialustaisena.
-
-Luo `nuget.config` projektin juureen:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<configuration>
-  <packageSources>
-    <clear />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-    <add key="ORT" value="https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/ORT/nuget/v3/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="nuget.org">
-      <package pattern="*" />
-    </packageSource>
-    <packageSource key="ORT">
-      <package pattern="*Foundry*" />
-    </packageSource>
-  </packageSourceMapping>
-</configuration>
-```
-
-Palauta paketit:
-
-```bash
+cd csharp
 dotnet restore
+dotnet build
 ```
+
+Uudessa projektissa [nykyinen SDK-viitedokumentaatio](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) käyttää `Microsoft.AI.Foundry.Local`. Alustakohtaiset projektiasetukset, suoritustunniste ja valinnaiset Linuxin GPU-riippuvuudet ovat tärkeitä: noudata kyseistä dokumentaatiota ja [virallista verkkopalveluprojektia](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server)sen sijaan, että kopioisit vanhan WinML-pakettiversioalueen. Sivulla [NuGet-paketin tiedot](https://www.nuget.org/packages/Microsoft.AI.Foundry.Local) luetellaan julkaistut versiot.
+
+> **Huomautus:** Virallisen esimerkin projektimääritys saattaa itse kohdistua .NET 9:ään. Tarkista kohdeversio ja muokkaa se tuettuun kehykseen ennen projektin käyttämistä uutena projektina; varmista toiminta omalla alustallasi.
 
 </details>
 
----
+### Harjoitus 2: Tutki luetteloa
 
-### Harjoitus 2: Käynnistä Palvelu ja Listaa Katalogi
+Luettelo **sisältää SDK:n käytettävissä olevat mallit; se ei tarkoita, että kaikki mallit olisi ladattu. Aloita kielesi lyhyestä pikaoppaasta** nykyisessä SDK-viitedokumentaatiossa [nykyisessä SDK-viitedokumentaatiossa](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current#quickstart). Se luo hallintaolion ja luettelee mallit ottamatta yhtäkään käyttöön.
 
-Mikä tahansa sovellus aloittaa Foundry Local -palvelun käynnistämisellä ja saatavilla olevien mallien löytymisellä.
+| Kieli | Alustus ja luettelo |
+|----------|------------------------------|
+| Python | `FoundryLocalManager.initialize(Configuration(app_name="app-name"))`, sitten `FoundryLocalManager.instance.catalog.list_models()` |
+| JavaScript | `const manager = FoundryLocalManager.create({ appName: "app-name" })`, sitten `await manager.catalog.getModels()` |
+| C# | `CreateAsync(config, logger)`, sitten `FoundryLocalManager.Instance.GetCatalogAsync()` ja `ListModelsAsync()` |
+
+Pythonin singleton-olion käyttö on osa nykyistä Python-API:a. JavaScriptin versiossa 2.5.0 käytä hallintaoliota, jonka palauttaa `create()` ja vapauta se, kun olet valmis.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+Tallenna tämä esimerkki nimellä `inspect_catalog.py` sijaintiin `python`, ja suorita sitten `python inspect_catalog.py` kyseisestä hakemistosta:
+
 ```python
-from foundry_local import FoundryLocalManager
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
-# Luo hallinnoija ja käynnistä palvelu
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Listaa kaikki katalogissa saatavilla olevat mallit
-catalog = manager.list_catalog_models()
-print(f"Models available in catalog: {len(catalog)}")
-
-for model in catalog:
-    print(f"  - {model.alias} ({model.id})")
-    print(f"    Task: {model.task}, Size: {model.file_size_mb} MB")
-    print(f"    Device: {model.device_type}, Provider: {model.publisher}")
+FoundryLocalManager.initialize(Configuration(app_name="CatalogExercise"))
+manager = FoundryLocalManager.instance
+try:
+    models = manager.catalog.list_models()
+    print(f"Available aliases: {len(models)}")
+    for model in models[:10]:
+        print(model.alias)
+finally:
+    manager.close()
 ```
 
-#### Python SDK - Palvelun Hallintametodit
-
-| Metodi | Signatuuri | Kuvaus |
-|--------|------------|--------|
-| `is_service_running()` | `() -> bool` | Tarkistaa, onko palvelu käynnissä |
-| `start_service()` | `() -> None` | Käynnistää Foundry Local -palvelun |
-| `service_uri` | `@property -> str` | Palvelun perus-URI |
-| `endpoint` | `@property -> str` | API-päätepiste (palvelun URI + `/v1`) |
-| `api_key` | `@property -> str` | API-avain (ympäristöstä tai oletustilasta) |
-
-#### Python SDK - Katalogin Hallintametodit
-
-| Metodi | Signatuuri | Kuvaus |
-|--------|------------|--------|
-| `list_catalog_models()` | `() -> list[FoundryModelInfo]` | Listaa kaikki mallikatalogin mallit |
-| `refresh_catalog()` | `() -> None` | Päivittää katalogin palvelusta |
-| `get_model_info()` | `(alias_or_model_id: str, raise_on_not_found=False) -> FoundryModelInfo \| None` | Hakee tiedot tietystä mallista |
+**Odotettu tulos:** Näkyviin tulevat lukumäärä ja enintään kymmenen aliasta. Tämä luettelointi ei lataa yhtäkään mallia. Hallintaolio suljetaan, vaikka luettelointi epäonnistuisi.
 
 </details>
 
 <details>
 <summary><h3>📘 JavaScript</h3></summary>
 
+Kokeile tätä kokonaista JavaScript 2.5.0 -esimerkkiä asennettuasi työpajan riippuvuudet. Tallenna se nimellä `inspect-catalog.mjs` sijaintiin `javascript`, ja suorita sitten `node inspect-catalog.mjs`:
+
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 
-// Luo hallinnoija ja käynnistä palvelu
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const manager = FoundryLocalManager.create({ appName: "CatalogExercise" });
+try {
+  const catalog = manager.catalog;
+  const models = await catalog.getModels();
+  console.log(`Available aliases: ${models.length}`);
 
-// Selaa luetteloa
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Model alias: ${model.alias}`);
-console.log(`Model ID:    ${model.id}`);
-console.log(`Cached:      ${model.isCached}`);
+  const model = await catalog.getModel("phi-3.5-mini");
+  console.log(`Alias: ${model.alias}; selected ID: ${model.id}`);
+  for (const variant of model.variants) {
+    const info = variant.info;
+    console.log(`${variant.id}: ${info.runtime?.deviceType ?? "unknown device"}`);
+    console.log(`  Provider: ${info.runtime?.executionProvider ?? "unknown"}`);
+    console.log(`  Size (MB): ${info.fileSizeMb ?? "unknown"}; licence: ${info.license ?? "unknown"}`);
+  }
+} finally {
+  manager.dispose();
+}
 ```
 
-#### JavaScript SDK - Manager-metodit
-
-| Metodi | Signatuuri | Kuvaus |
-|--------|------------|--------|
-| `FoundryLocalManager.create()` | `(options: { appName: string }) => void` | Alustaa SDK:n singleton-instanssin |
-| `FoundryLocalManager.instance` | `FoundryLocalManager` | Pääsy singleton-manageriin |
-| `manager.startWebService()` | `() => Promise<void>` | Käynnistää Foundry Local -web-palvelun |
-| `manager.urls` | `string[]` | Palvelun perus-URL-osoitteiden taulukko |
-
-#### JavaScript SDK - Katalogi- ja Malleihin liittyvät metodit
-
-| Metodi | Signatuuri | Kuvaus |
-|--------|------------|--------|
-| `manager.catalog` | `Catalog` | Pääsy mallikatalogiin |
-| `catalog.getModel()` | `(alias: string) => Promise<Model>` | Hakee mallin aliaksella |
+**Odotettu tulos:** Näet aliasten lukumäärän, valitun tunnuksen sekä kyseisen aliaksen varianttien tunnukset ja saatavilla olevat metatiedot. Lukumäärä ja kentät vaihtelevat laitteen ja luettelon mukaan. Jos alias puuttuu, valitse jokin luettelosta `foundry model list`. Luettelon tarkastelu ei lataa mallia. Tämä esimerkki noudattaa [versioitua JavaScriptin malli-API:a](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/imodel.ts) ja [metatietotyyppejä](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/types.ts).
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-C# SDK v0.8.0+ käyttää olio-ohjaista arkkitehtuuria `Configuration`-, `Catalog`- ja `Model`-olioilla:
+Tiedostossa [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs)lisää seuraava heti kohdan `var catalog = await manager.GetCatalogAsync(default);`:
 
 ```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// Step 1: Configure
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-// Step 2: Create the manager
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 3: Browse the catalog
-var catalog = await manager.GetCatalogAsync(default);
 var models = await catalog.ListModelsAsync(default);
-
-Console.WriteLine($"Models available in catalog: {models.Count()}");
-
-foreach (var model in models)
-{
-    Console.WriteLine($"  - {model.Alias} ({model.ModelId})");
-}
+Console.WriteLine($"Available aliases: {models.Count}");
+foreach (var entry in models.Take(10))
+    Console.WriteLine(entry.Alias);
 ```
 
-#### C# SDK - Keskeiset Luokat
-
-| Luokka | Tarkoitus |
-|--------|-----------|
-| `Configuration` | Aseta sovelluksen nimi, lokitaso, välimuistin hakemisto, web-palvelimen URL:t |
-| `FoundryLocalManager` | Pääsisäänkäynti - luotu `CreateAsync()`-metodilla, käytettävissä `.Instance`-ominaisuudella |
-| `Catalog` | Selaa, hae ja hae malleja katalogista |
-| `Model` | Edustaa tiettyä mallia - lataa, kuormaa, saa asiakkaat |
-
-#### C# SDK - Manager- ja Katalogimetodit
-
-| Metodi | Kuvaus |
-|--------|---------|
-| `FoundryLocalManager.CreateAsync(config, logger)` | Alusta manager |
-| `FoundryLocalManager.Instance` | Pääsy singleton-manageriin |
-| `manager.GetCatalogAsync()` | Hakee mallikatalogin |
-| `catalog.ListModelsAsync()` | Listaa kaikki saatavilla olevat mallit |
-| `catalog.GetModelAsync(alias: "alias")` | Hakee tietyn mallin aliaksella |
-| `catalog.GetCachedModelsAsync()` | Listaa ladatut mallit |
-| `catalog.GetLoadedModelsAsync()` | Listaa tällä hetkellä ladatut mallit |
-
-> **C# Arkkitehtuurimuistiinpano:** C# SDK v0.8.0+ uudelleensuunnittelu tekee sovelluksesta **itsenäisen**; se ei vaadi Foundry Local CLI:tä loppukäyttäjän koneella. SDK hoitaa mallien hallinnan ja inferenssin natiivisti.
+Suorita `dotnet run chat` jälkeen `csharp`. **Odotettu tulos:** Lukumäärä ja enintään kymmenen aliasta näkyvät ennen kuin esimerkki jatkaa valitun mallin lataamiseen ja käyttöönottoon. Tämä koodikatkelma lisätään olemassa olevaan metodiin; se ei ole itsenäinen ohjelma.
 
 </details>
 
----
+Voit tarkastella eri raitojen metatietoja käyttämällä `foundry model info phi-3.5-mini` ja `foundry model list --variants` sen sijaan, että käyttäisit vanhan `FoundryModelInfo` API:n kenttiä.
 
-### Harjoitus 3: Lataa ja Kuormaa Malli
+### Harjoitus 3: Lataa, ota käyttöön ja vapauta
 
-SDK erottaa lataamisen (levylle) ja kuormauksen (muistiin). Tämä mahdollistaa mallien ennakkoon lataamisen asennuksen aikana ja kuormauksen tarpeen mukaan.
+Seuraa nyt mallin matkaa. Välimuisti **on levyllä olevaa tallennustilaa; käyttöönotto siirtää valitun mallin ajonaikaiseen ympäristöön päättelyä varten. Vapauttaminen poistaa mallin muistista, mutta ei poista välimuistiin ladattua kopiota.** on levyllä olevaa tallennustilaa; käyttöönotto siirtää valitun mallin ajonaikaiseen ympäristöön päättelyä varten. Vapauttaminen poistaa mallin muistista, mutta ei poista välimuistiin ladattua kopiota.
 
-<details>
-<summary><h3>🐍 Python</h3></summary>
+1. Valitse alias kohteesta `foundry model list` tai SDK:n luettelosta. Malli **alias** on lyhyt nimi, kuten `phi-4-mini`, `phi-3.5-mini`, tai `qwen2.5-0.5b`.
+2. Hae malliolio käyttämällä `manager.catalog.get_model(alias)` Pythonissa, `await manager.catalog.getModel(alias)` JavaScriptissä tai `await catalog.GetModelAsync(alias)` C#.
+3. Varmista, että haku onnistui. Lataa malli tarvittaessa ja ota se sitten käyttöön. Vapauta se käytön jälkeen ja siivoa resurssit.
 
-```python
-from foundry_local import FoundryLocalManager
+Lue kokonainen keskusteluesimerkki vastaavasta työpajan esimerkistä: [`python/foundry-local.py`](../../../python/foundry-local.py), [`javascript/foundry-local.mjs`](../../../javascript/foundry-local.mjs)tai [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs). Osa 3 opastaa sen suorittamisessa. Python- ja JavaScript-esimerkit käyttävät siivoukseen `finally` ; C# -esimerkki vapauttaa mallin normaalissa suorituksessa, joten lisää virhetilanteet huomioiva siivous, kun muokkaat sitä.
 
-alias = "phi-3.5-mini"
+| Vaihe | Python | JavaScript | C# |
+|------|--------|------------|----|
+| Lataa | `model.download()` | `await model.download()` | `await model.DownloadAsync()` |
+| Ota käyttöön | `model.load()` | `await model.load()` | `await model.LoadAsync()` |
+| Vapauta | `model.unload()` | `await model.unload()` | `await model.UnloadAsync()` |
 
-# Vaihtoehto A: Manuaalinen vaihe vaiheelta
-manager = FoundryLocalManager()
-manager.start_service()
+Nämä ovat yksittäisiä toimintoja vaiheessa 2 hankitulle mallioliolle, eivät itsenäisiä ohjelmia. Ladattu kopio säilyy välimuistissa vapauttamisen jälkeen, joten sen voi ottaa uudelleen käyttöön myöhemmällä suorituskerralla.
 
-# Tarkista välimuisti ensin
-cached = manager.list_cached_models()
-model_info = manager.get_model_info(alias)
-is_cached = any(m.id == model_info.id for m in cached) if model_info else False
+Kokeile ensin koko elinkaarta CLI:llä; vaihda alias, jos se ei ole käytettävissä:
 
-if not is_cached:
-    print(f"Downloading {alias}...")
-    manager.download_model(alias)
-
-print(f"Loading {alias}...")
-loaded = manager.load_model(alias)
-print(f"Loaded: {loaded.id}")
-print(f"Endpoint: {manager.endpoint}")
-
-# Vaihtoehto B: Yksirivinen käynnistys (suositeltu)
-# Anna alias konstruktorille - se käynnistää palvelun, lataa ja lataa automaattisesti
-manager = FoundryLocalManager(alias)
-print(f"Ready! Endpoint: {manager.endpoint}")
+```bash
+foundry model download phi-3.5-mini
+foundry cache list
+foundry model load phi-3.5-mini
+foundry model list --loaded
+foundry model unload phi-3.5-mini
+foundry cache list
 ```
 
-#### Python - Mallien Hallintametodit
+**Odotettu tulos:** Malli näkyy välimuistissa myös vapauttamisen jälkeen. Ensimmäinen lataus voi kestää jonkin aikaa. Nämä komennot hallitsevat CLI:n taustapalvelua; SDK-sovellukset hallitsevat omaa prosessinsisäistä ajonaikaista ympäristöään, ja niiden asetukset tai välimuistin sijainnit voivat olla erilaiset. Älä oleta, että taustapalvelun ladattujen mallien luettelo on sama kuin SDK-sovelluksen luettelo. Katso [CLI-viitedokumentaatio](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli).
 
-| Metodi | Signatuuri | Kuvaus |
-|--------|------------|--------|
-| `download_model()` | `(alias_or_model_id, token=None, force=False) -> FoundryModelInfo` | Lataa malli paikalliseen välimuistiin |
-| `load_model()` | `(alias_or_model_id, ttl=600) -> FoundryModelInfo` | Kuormaa malli inferenssipalvelimelle |
-| `unload_model()` | `(alias_or_model_id, force=False) -> None` | Purkaa malli palvelimelta |
-| `list_loaded_models()` | `() -> list[FoundryModelInfo]` | Listaa kaikki ladatut mallit |
+Voit tarkastella samaa elinkaarta SDK:lla käyttämällä alla olevan harjoituksen 5 kokonaista JavaScript-esimerkkiä. Se tarkistaa välimuistissa olevat ja käyttöön otetut mallit oman hallintaolionsa kautta ennen toimintoa ja sen jälkeen.
 
-#### Python - Välimuistin Hallintametodit
+> **Vinkki:** Ensimmäinen lataus voi kestää useita minuutteja ja vaatia huomattavasti levytilaa. Saatavuus, mallien koko ja yhteensopiva laitteisto voivat muuttua, joten tarkista ajantasainen luettelo sen sijaan, että luottaisit kiinteään listaan. Ylävirran [projekti](https://github.com/microsoft/Foundry-Local) kuvailee malliperheitä, kuten GPT-OSS, Qwen, DeepSeek, Mistral ja Phi; kaikki mallit tai variantit eivät ole saatavilla kaikilla laitteilla.
 
-| Metodi | Signatuuri | Kuvaus |
-|--------|------------|--------|
-| `get_cache_location()` | `() -> str` | Saat välimuistikansion polun |
-| `list_cached_models()` | `() -> list[FoundryModelInfo]` | Listaa kaikki ladatut mallit |
+### Harjoitus 4: Ymmärrä variantit ja laitteisto
 
-</details>
+Variantti **on tiettyä ajonaikaista ympäristöä tai laitetta varten valmisteltu malli. Suorituspalveluntarjoaja** yhdistää päättelyn laitteistoon, kuten suorittimeen, näytönohjaimeen tai NPU:hun. Alias antaa SDK:n valita sopivan saatavilla olevan variantin; se ei takaa tiettyä laitetta tai parasta suorituskykyä kaikissa kokoonpanoissa. **suorituspalveluntarjoaja** (EP) yhdistää päättelyn laitteistoon, kuten suorittimeen, näytönohjaimeen tai NPU:hun. Alias antaa SDK:n valita sopivan saatavilla olevan variantin; se ei takaa tiettyä laitetta tai parasta suorituskykyä kaikissa kokoonpanoissa.
 
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
+Suorita `foundry model list --variants` ja `foundry model info <alias>` tarkastellaksesi saatavilla olevia vaihtoehtoja. SDK-kohtaiset metatiedot ja valintamenetelmät löytyvät asennetun version viitedokumentaatiosta.
+
+Metatietojen avulla voit vertailla mallin tehtävää, kokoa, lisenssiä ja saatavilla olevia variantteja ennen lataamista. Tarkista nämä tiedot ajantasaisesta luettelosta; keskusteluun sopiva malli ei välttämättä sovellu puheen litterointiin tai työkalujen kutsumiseen.
+
+Nykyinen [päättelyn integrointiopas](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) sisältää esimerkeissään suorituspalveluntarjoajien rekisteröinnin. Laitteistotuki ja käyttöönotto vaihtelevat alustan ja pakettiversion mukaan. Älä oleta, että erillinen WinML-paketti tarvitaan tai että tietty NPU-palveluntarjoaja on käytettävissä: tarkista virallisen projektin määritys ja laitteesi saatavilla olevat palveluntarjoajat.
+
+### Harjoitus 5: Natiivi päättely vai paikallinen HTTP?
+
+Natiivi päättely suoritetaan sovellusprosessissa. Se on hyvä lähtökohta, kun vain kyseinen sovellus tarvitsee mallia. Opas [natiivista keskustelusta](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) sisältää ajantasaiset kokonaiset esimerkit kaikille kielille.
+
+Paikallinen verkkopalvelu tarjoaa OpenAI-yhteensopivan REST-päätepisteen. Käytä sitä, kun OpenAI SDK:n tai muun HTTP-asiakasohjelman täytyy kutsua mallia. Käynnistä palvelu ennen sille määritetyn URL-osoitteen lukemista ja lisää loppuun `/v1` OpenAI-asiakasohjelmaa varten osassa 3 esitetyllä tavalla. Dynaamisesti määritetty portti estää olettamasta, että tietty kiinteä portti olisi vapaa.
+
+> **Huomautus:** JavaScript SDK 2.5.0 käyttää natiivissa esimerkissä alla `ChatSession` . Sen vanhempi suora `ChatClient` on vanhentunut, ja sen vastausmuoto on erilainen. Katso [natiivisen keskustelun opas](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions).
+
+Kokeile natiivia suoratoistoa ja SDK:n elinkaaren tarkastelua yhdessä. Tallenna tämä kokonainen JavaScript 2.5.0 -esimerkki nimellä `native-lifecycle.mjs` sijaintiin `javascript` ja suorita `node native-lifecycle.mjs`:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-// Askeltainen lähestymistapa
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (!model.isCached) {
-  console.log(`Downloading ${alias}...`);
-  await model.download();
-}
-
-console.log(`Loading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-```
-
-#### JavaScript - Mallimetodit
-
-| Metodi | Signatuuri | Kuvaus |
-|--------|------------|--------|
-| `model.isCached` | `boolean` | Onko malli jo ladattu |
-| `model.download()` | `() => Promise<void>` | Lataa malli paikalliseen välimuistiin |
-| `model.load()` | `() => Promise<void>` | Kuormaa inferenssipalvelimelle |
-| `model.unload()` | `() => Promise<void>` | Purkaa inferenssipalvelimelta |
-| `model.id` | `string` | Mallin yksilöllinen tunniste |
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "phi-3.5-mini";
-
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// View available variants
-Console.WriteLine($"Model: {model.Alias}");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  Variant: {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load into memory
-Console.WriteLine("Loading...");
-await model.LoadAsync(default);
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-#### C# - Mallimetodit
-
-| Metodi | Kuvaus |
-|--------|---------|
-| `model.DownloadAsync(progress?)` | Lataa valitun variaation |
-| `model.LoadAsync()` | Kuormaa malli muistiin |
-| `model.UnloadAsync()` | Purkaa malli |
-| `model.SelectVariant(variant)` | Valitse tietty variaatio (CPU/GPU/NPU) |
-| `model.SelectedVariant` | Tällä hetkellä valittu variaatio |
-| `model.Variants` | Kaikki saatavilla olevat variaatiot tälle mallille |
-| `model.GetPathAsync()` | Hanki paikallinen tiedostopolku |
-| `model.GetChatClientAsync()` | Hanki natiivi chat-asiakas (ei OpenAI SDK:ta vaadita) |
-| `model.GetAudioClientAsync()` | Hanki ääniasiakas transkriptioon |
-
-</details>
-
----
-
-### Harjoitus 4: Tutki Mallin Metatietoa
-
-`FoundryModelInfo`-objekti sisältää laajat metatiedot jokaisesta mallista. Näiden kenttien ymmärtäminen auttaa valitsemaan oikean mallin sovelluksellesi.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Hanki yksityiskohtaiset tiedot tietystä mallista
-info = manager.get_model_info("phi-3.5-mini")
-if info:
-    print(f"Alias:              {info.alias}")
-    print(f"Model ID:           {info.id}")
-    print(f"Version:            {info.version}")
-    print(f"Task:               {info.task}")
-    print(f"Device Type:        {info.device_type}")
-    print(f"Execution Provider: {info.execution_provider}")
-    print(f"File Size (MB):     {info.file_size_mb}")
-    print(f"Publisher:          {info.publisher}")
-    print(f"License:            {info.license}")
-    print(f"Tool Calling:       {info.supports_tool_calling}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Alias:              ${model.alias}`);
-console.log(`Model ID:           ${model.id}`);
-console.log(`Cached:             ${model.isCached}`);
-```
-
-</details>
-
-#### FoundryModelInfo -kentät
-
-| Kenttä | Tyyppi | Kuvaus |
-|--------|--------|--------|
-| `alias` | string | Lyhyt nimi (esim. `phi-3.5-mini`) |
-| `id` | string | Mallin yksilöllinen tunniste |
-| `version` | string | Mallin versio |
-| `task` | string | `chat-completions` tai `automatic-speech-recognition` |
-| `device_type` | DeviceType | CPU, GPU tai NPU |
-| `execution_provider` | string | Ajonaikaisen taustan tyyppi (CUDA, CPU, QNN, WebGPU jne.) |
-| `file_size_mb` | int | Koko levyllä megatavuina |
-| `supports_tool_calling` | bool | Tukeeko malli toimintojen/työkalujen kutsumista |
-| `publisher` | string | Kuka julkaisi mallin |
-| `license` | string | Lisenssin nimi |
-| `uri` | string | Mallin URI |
-| `prompt_template` | dict/null | Kehotepohja, jos sellainen on |
-
----
-
-### Harjoitus 5: Hallitse Mallin Elinkaarta
-
-Harjoittele koko elinkaari: listaa → lataa → kuormaa → käytä → pura.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-alias = "qwen2.5-0.5b"  # Pieni malli nopeaan testaukseen
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 1. Tarkista, mitä on luettelossa
-catalog = manager.list_catalog_models()
-print(f"Catalog: {len(catalog)} models")
-
-# 2. Tarkista, mitä on jo ladattu
-cached = manager.list_cached_models()
-print(f"Cached: {len(cached)} models")
-for m in cached:
-    print(f"  - {m.alias} ({m.file_size_mb} MB)")
-
-# 3. Lataa malli
-print(f"\nDownloading {alias}...")
-manager.download_model(alias)
-print("Download complete")
-
-# 4. Varmista, että se on nyt välimuistissa
-cached = manager.list_cached_models()
-print(f"Cached after download: {len(cached)} models")
-
-# 5. Lataa se
-print(f"\nLoading {alias}...")
-loaded_info = manager.load_model(alias)
-print(f"Loaded: {loaded_info.id}")
-
-# 6. Tarkista, mitä on ladattu
-loaded = manager.list_loaded_models()
-print(f"\nLoaded models: {len(loaded)}")
-for m in loaded:
-    print(f"  - {m.alias} ({m.id})")
-
-# 7. Poista lataus
-print(f"\nUnloading {alias}...")
-manager.unload_model(alias)
-loaded = manager.list_loaded_models()
-print(f"Loaded models after unload: {len(loaded)}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "qwen2.5-0.5b"; // Pieni malli nopeaa testausta varten
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// 1. Hanki malli katalogista
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.alias} (${model.id})`);
-console.log(`Cached: ${model.isCached}`);
-
-// 2. Lataa tarvittaessa
-if (!model.isCached) {
-  console.log(`\nDownloading ${alias}...`);
-  await model.download();
-  console.log("Download complete");
-}
-
-// 3. Lataa se
-console.log(`\nLoading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-
-// 4. Purkaa se
-console.log(`\nUnloading ${alias}...`);
-await model.unload();
-console.log("Unloaded");
-```
-
-</details>
-
----
-
-### Harjoitus 6: Pika-aloitusmallit
-
-Jokainen kieli tarjoaa pikanäppäimen palvelun käynnistämiseen ja mallin lataamiseen yhdellä kutsulla. Nämä ovat **suositellut mallit** useimmille sovelluksille.
-
-<details>
-<summary><h3>🐍 Python - Konstruktorin Bootstrap</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-# Anna alias konstruktorille - se hoitaa kaiken:
-# 1. Käynnistää palvelun, jos se ei ole käynnissä
-# 2. Lataa mallin, jos sitä ei ole välimuistissa
-# 3. Lataa mallin päättelypalvelimelle
-manager = FoundryLocalManager("phi-3.5-mini")
-
-# Välittömästi käyttövalmis
-print(f"Endpoint: {manager.endpoint}")
-print(f"Model ID: {manager.get_model_info('phi-3.5-mini').id}")
-```
-
-`bootstrap`-parametri (oletus `True`) ohjaa tätä käyttäytymistä. Aseta `bootstrap=False`, jos haluat hallita manuaalisesti:
-
-```python
-# Manuaalitila - mitään ei tapahdu automaattisesti
-manager = FoundryLocalManager(bootstrap=False)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript - `create()` + Luettelo</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// create() + startWebService() + catalog.getModel() hoitaa kaiken:
-// 1. Käynnistää palvelun
-// 2. Hakee mallin luettelosta
-// 3. Lataa tarvittaessa ja lataa mallin
-FoundryLocalManager.create({ appName: "QuickStart" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// Välittömästi käyttövalmis
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-console.log(`Model ID: ${model.id}`);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - `CreateAsync()` + Luettelo</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var config = new Configuration
-{
-    AppName = "QuickStart",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-> **C# Huomautus:** C# SDK käyttää `Configuration`-luokkaa sovelluksen nimen, lokituksen, välimuistihakemiston ja jopa tietyn verkkopalvelinportin lukitsemiseen. Tämä tekee siitä kolmesta SDK:sta monipuolisimman.
-
-</details>
-
----
-
-### Harjoitus 7: Natiivinen ChatClient (Ei OpenAI SDK:ta Tarvittu)
-
-JavaScript- ja C#-SDK:t tarjoavat `createChatClient()` kätevyyden, joka palauttaa natiivin chat-asiakkaan — ei tarvitse asentaa tai määrittää OpenAI SDK:ta erikseen.
-
-<details>
-<summary><h3>📘 JavaScript - <code>model.createChatClient()</code></h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// Luo ChatClient suoraan mallista — OpenAI-importtia ei tarvita
-const chatClient = model.createChatClient();
-
-// completeChat palauttaa OpenAI-yhteensopivan vastausolion
-const response = await chatClient.completeChat([
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// Striimaus käyttää callback-kuviota
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "Explain quantum computing briefly." }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
+import { ChatSession, FoundryLocalManager, Item, Request } from "foundry-local-sdk";
+
+const manager = FoundryLocalManager.create({ appName: "NativeLifecycle" });
+let model;
+let session;
+let loaded = false;
+try {
+  const catalog = manager.catalog;
+  model = await catalog.getModel("phi-3.5-mini");
+  console.log("Cached before:", (await catalog.getCachedModels()).map(m => m.id));
+  if (!model.isCached) await model.download();
+  await model.load();
+  loaded = true;
+  console.log("Loaded:", (await catalog.getLoadedModels()).map(m => m.id));
+  session = new ChatSession(model);
+  const request = new Request().addItem(Item.userMessage("What is the golden ratio?"));
+  const stream = session.processStreamingRequest(request);
+  for await (const item of stream) {
+    if (item.type === "text" && item.textType === "default") process.stdout.write(item.text);
+  }
+  await stream.response;
+  console.log();
+  session.dispose();
+  session = undefined;
+  await model.unload();
+  loaded = false;
+  console.log("Loaded after unload:", (await catalog.getLoadedModels()).map(m => m.id));
+  console.log("Cached after unload:", (await catalog.getCachedModels()).map(m => m.id));
+} finally {
+  try {
+    session?.dispose();
+  } finally {
+    try {
+      if (loaded) await model.unload();
+    } finally {
+      manager.dispose();
     }
   }
-);
-```
-
-`ChatClient` tukee myös työkalujen kutsumista — lähetä työkalut toisena argumenttina:
-
-```javascript
-const response = await chatClient.completeChat(messages, tools);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - <code>model.GetChatClientAsync()</code></h3></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// Get a native chat client — no OpenAI NuGet package needed
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it exactly like the OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **Milloin käyttää mitäkin mallia:**
-> - **`createChatClient()`** — Nopea prototypointi, vähemmän riippuvuuksia, yksinkertaisempi koodi
-> - **OpenAI SDK** — Täysi hallinta parametreihin (lämpötila, top_p, stop-tokenit jne.), parempi tuotantosovelluksille
-
----
-
-### Harjoitus 8: Mallin Variantit ja Laitteistovalinta
-
-Mallilla voi olla useita **variantteja**, jotka on optimoitu erilaisille laitteistoille. SDK valitsee automaattisesti parhaan variantin, mutta voit myös tarkistaa ja valita manuaalisesti.
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "VariantDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-
-// Listaa kaikki saatavilla olevat variantit
-console.log(`Model: ${model.alias}`);
-console.log(`Variants: ${model.variants.length}`);
-for (const variant of model.variants) {
-  console.log(`  - ${variant.modelId}`);
-  console.log(`    Device: ${variant.deviceType}, Provider: ${variant.executionProvider}`);
-}
-
-// SDK valitsee automaattisesti parhaan variantin laitteistollesi
-// Ylikirjoittamiseksi käytä selectVariant()-funktiota:
-// model.selectVariant(model.variants[0]);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-Console.WriteLine($"Model: {model.Alias}");
-Console.WriteLine($"Selected variant: {model.SelectedVariant?.Info.ModelId}");
-Console.WriteLine($"All variants:");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  - {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// To select a specific variant:
-// model.SelectVariant(model.Variants.First());
-```
-
-</details>
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-Pythonissa SDK valitsee automaattisesti parhaan variantin laitteiston perusteella. Käytä `get_model_info()` nähdäksesi mikä valittiin:
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected model: {info.id}")
-print(f"Device: {info.device_type}")
-print(f"Provider: {info.execution_provider}")
-```
-
-</details>
-
-#### Mallit, joissa on NPU-variantit
-
-Joissakin malleissa on NPU-optimoidut variantit laitteille, joissa on Neural Processing Units (Qualcomm Snapdragon, Intel Core Ultra):
-
-| Malli | NPU-variantti saatavilla |
-|-------|:---:|
-| phi-3.5-mini | ✅ |
-| phi-3-mini-128k | ✅ |
-| phi-3-mini-4k | ✅ |
-| deepseek-r1-14b | ✅ |
-| deepseek-r1-7b | ✅ |
-| qwen2.5-1.5b | ✅ |
-| qwen2.5-7b | ✅ |
-
-> **Vinkki:** NPU-tuen omaavilla laitteilla SDK valitsee automaattisesti NPU-variantin, kun se on saatavilla. Sinun ei tarvitse muuttaa koodiasi. Windowsille C#-projekteissa lisää `Microsoft.AI.Foundry.Local.WinML` NuGet-paketti mahdollistamaan QNN-ajon tarjoajan — QNN toimitetaan WinML-pluginina.
-
----
-
-### Harjoitus 9: Mallipäivitykset ja Luettelon Päivitys
-
-Malliluettelo päivitetään säännöllisesti. Käytä näitä metodeja tarkistaaksesi ja soveltaaksesi päivityksiä.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-alias = "phi-3.5-mini"
-
-# Päivitä katalogi saadaksesi viimeisimmän mallilistan
-manager.refresh_catalog()
-
-# Tarkista, onko välimuistissa olevasta mallista saatavilla uudempi versio
-if manager.is_model_upgradeable(alias):
-    print(f"{alias} has a newer version available!")
-    manager.upgrade_model(alias)
-    print("Upgrade complete")
-else:
-    print(f"{alias} is up to date")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "UpgradeDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Päivitä hakemisto saadaksesi uusimman mallilistan
-await manager.catalog.updateModels();
-console.log("Catalog refreshed");
-
-// Listaa kaikki saatavilla olevat mallit päivityksen jälkeen
-const models = await manager.catalog.getModels();
-console.log(`${models.length} models available`);
-```
-
-</details>
-
----
-
-### Harjoitus 10: Työskentely Päättelymalleilla
-
-**phi-4-mini-reasoning**-malli sisältää ketjutetun päättelyn. Se käärii sisäisen ajattelunsa `<think>...</think>`-tageihin ennen lopullisen vastauksen tuottamista. Tämä on hyödyllistä tehtäviin, jotka vaativat monivaiheista logiikkaa, matematiikkaa tai ongelmanratkaisua.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-import openai
-from foundry_local import FoundryLocalManager
-
-# phi-4-mini-päättely on noin 4,6 GB
-manager = FoundryLocalManager("phi-4-mini-reasoning")
-
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-model_id = manager.get_model_info("phi-4-mini-reasoning").id
-
-response = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "What is 17 × 23?"}],
-)
-
-content = response.choices[0].message.content
-
-# Malli käärii ajattelunsa <think>...</think> -tageihin
-if "<think>" in content and "</think>" in content:
-    think_start = content.index("<think>") + len("<think>")
-    think_end = content.index("</think>")
-    thinking = content[think_start:think_end].strip()
-    answer = content[think_end + len("</think>"):].strip()
-    print(f"Thinking: {thinking}")
-    print(f"Answer: {answer}")
-else:
-    print(content)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ReasoningDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-4-mini-reasoning");
-if (!model.isCached) await model.download();
-await model.load();
-
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-const response = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is 17 × 23?" }],
-});
-
-const content = response.choices[0].message.content;
-
-// Jäsennä ketjumaista ajattelua
-const thinkMatch = content.match(/<think>([\s\S]*?)<\/think>/);
-if (thinkMatch) {
-  console.log(`Thinking: ${thinkMatch[1].trim()}`);
-  console.log(`Answer: ${content.replace(/<think>[\s\S]*?<\/think>/, "").trim()}`);
-} else {
-  console.log(content);
 }
 ```
 
-</details>
+**Odotettu tulos:** Teksti saapuu osissa. Vapauttamisen jälkeen malli ei enää näy tämän hallintaolion käyttöön otettujen mallien joukossa, mutta se säilyy välimuistissa. Luetteloissa voi näkyä myös muita malleja. Tämä esimerkki ei käynnistä verkkopalvelua. Jos laitteesi tarvitsee suorituspalveluntarjoajan lisämäärityksiä, katso [virallinen integrointiopas](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
 
-> **Milloin käyttää päättelymalleja:**
-> - Matematiikan ja logiikan ongelmat
-> - Monivaiheiset suunnittelutehtävät
-> - Monimutkainen koodin generointi
-> - Tehtävät, joissa laskentatavan näyttäminen parantaa tarkkuutta
->
-> **Kompromissi:** Päättelymallit tuottavat enemmän tokeneita ( `<think>`-osio) ja ovat hitaampia. Yksinkertaisiin kysymys-vastaus-tehtäviin tavallinen malli kuten phi-3.5-mini on nopeampi.
+> **Vianmääritys:** Natiivin generoinnin mallin kontekstivälimuisti voi vaatia huomattavasti muistia. Jos muistin varaaminen epäonnistuu, sulje muita paljon muistia käyttäviä sovelluksia tai kokeile pienempää mallia, kuten `qwen2.5-0.5b`, vaihtamalla aliasta. Tulokset ja muistivaatimukset vaihtelevat mallin ja laitteen mukaan.
 
----
+Python ja C# oppijat voivat seurata täydellisiä esimerkkejä oppaassa [natiivin chatin opas](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions), ja verrata sitten tuloksia osan 3 HTTP-esimerkkiin.
 
-### Harjoitus 11: Alias-nimien ja Laitteiston Valinnan Ymmärtäminen
+### Harjoitus 6: Tarkista malliversiot ja luettelon päivitykset
 
-Kun annat **alias-nimen** (kuten `phi-3.5-mini`) täyden mallin tunnisteen sijaan, SDK valitsee automaattisesti parhaan variantin laitteistollesi:
-
-| Laitteisto | Valittu Ajon Tarjoaja |
-|------------|----------------------|
-| NVIDIA GPU (CUDA) | `CUDAExecutionProvider` |
-| Qualcomm NPU | `QNNExecutionProvider` (WinML-pluginin kautta) |
-| Intel NPU | `OpenVINOExecutionProvider` |
-| AMD GPU | `VitisAIExecutionProvider` |
-| NVIDIA RTX | `NvTensorRTRTXExecutionProvider` |
-| Mikä tahansa laite (varajärjestelmä) | `CPUExecutionProvider` tai `WebGpuExecutionProvider` |
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Alias ratkaisee parhaan variantin laitteistollesi
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected variant: {info.id}")
-print(f"Execution provider: {info.execution_provider}")
-print(f"Device type: {info.device_type}")
-```
-
-> **Vinkki:** Käytä aina alias-nimiä sovelluskoodissasi. Kun otat sovelluksen käyttöön käyttäjän koneella, SDK valitsee parhaimman variantin ajon aikana - CUDA NVIDIA:lle, QNN Qualcommille, CPU muille.
-
----
-
-### Harjoitus 12: C# Konfigurointivaihtoehdot
-
-C# SDK:n `Configuration`-luokka tarjoaa tarkkaa hallintaa ajon aikana:
-
-```csharp
-var config = new Configuration
-{
-    AppName = "MyApp",
-    LogLevel = Microsoft.AI.Foundry.Local.LogLevel.Information,
-
-    // Pin a specific port (useful for debugging)
-    Web = new Configuration.WebService
-    {
-        Urls = "http://127.0.0.1:55588"
-    },
-
-    // Custom directories
-    AppDataDir = "./foundry_local_data",
-    ModelCacheDir = "{AppDataDir}/model_cache",
-    LogsDir = "{AppDataDir}/logs"
-};
-```
-
-| Ominaisuus | Oletus | Kuvaus |
-|------------|--------|--------|
-| `AppName` | (vaaditaan) | Sovelluksesi nimi |
-| `LogLevel` | `Information` | Lokituksen tarkkuus |
-| `Web.Urls` | (dynaaminen) | Kiinnitä tietty portti verkkopalvelimelle |
-| `AppDataDir` | Käyttöjärjestelmän oletus | Sovellustiedostojen pääkansio |
-| `ModelCacheDir` | `{AppDataDir}/model_cache` | Missä mallit säilytetään |
-| `LogsDir` | `{AppDataDir}/logs` | Missä lokit tallennetaan |
-
----
-
-### Harjoitus 13: Selainkäyttö (Vain JavaScript)
-
-JavaScript SDK sisältää selainyhteensopivan version. Selaimessa sinun täytyy käynnistää palvelu manuaalisesti CLI:n kautta ja määrittää isäntä-URL:
+Saatavilla olevien mallien luettelo muuttuu ajan mittaan. Lisää JavaScript 2.5.0:n luetteloharjoituksessa seuraava koodi sen jälkeen, kun olet hakenut `model` verrataksesi valittua versiota luettelon uusimpaan vastaavaan versioon:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk/browser";
-
-// Käynnistä palvelu ensin manuaalisesti:
-//   foundry service start
-// Käytä sitten CLI-tulosteesta saatavaa URL-osoitetta
-FoundryLocalManager.create({ appName: "BrowserDemo" });
-const manager = FoundryLocalManager.instance;
-
-// Selaa luetteloa
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-
-if (!model.isCached) {
-  await model.download();
-}
-await model.load();
+const latest = await catalog.getLatestVersion(model);
+console.log(`Selected: ${model.id}; latest matching version: ${latest.id}`);
 ```
 
-> **Selaimen rajoitukset:** Selainversio EI tue `startWebService()`-metodia. Sinun on varmistettava, että Foundry Local -palvelu on jo käynnissä ennen SDK:n käyttämistä selaimessa.
+**Odotettu tulos:** Tunnukset voivat olla samat tai erilaiset. Näin tarkistetaan SDK:n luettelon metatiedot; se ei pakota päivittämään luetteloa, lataamaan tai ottamaan mallia käyttöön eikä päivittämään sitä uudempaan versioon. Tarkista versio, koko, lisenssi ja yhteensopivuus laitteiston kanssa, ennen kuin valitset toisen version. Menetelmä on dokumentoitu lähteessä [versioitu luettelo](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/catalog.ts).
+
+Vanha Pythonin `refresh_catalog()`, `is_model_upgradeable()`, ja `upgrade_model()` esimerkit koskevat vanhentunutta rajapintaa. Tarkista asennetun version [nykyinen viiteopas](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) ja siirtymisopas, ennen kuin yrität päivittää luettelon tai mallin nimenomaisesti; tässä harjoituksessa ei väitetä vastaavan julkisen toiminnon olevan käytettävissä ilman varmennettua rajapintaa.
+
+### Harjoitus 7: Vertaa päättelymallia
+
+Kokeile toista laitteellasi saatavilla olevaa chat-mallin aliasta. Jos luettelossa on `phi-4-mini-reasoning` laitteistollesi sopiva malli, vertaa sitä toiseen saatavilla olevaan chat-malliin käyttämällä samaa matematiikkakysymystä. Microsoftin [mallikortissa](https://huggingface.co/microsoft/Phi-4-mini-reasoning) kuvataan sen painottavan matemaattista päättelyä.
+
+Tarkistettuasi esimerkiksi aliakset kohteessa `foundry model list`, suorita seuraava erikseen:
+
+```bash
+foundry complete phi-3.5-mini "What is 17 times 23?"
+foundry complete phi-4-mini-reasoning "What is 17 times 23?"
+```
+
+**Odotettu tulos:** Vertaa vastauksia lukuun 391 ja tarkkaile vastausaikaa sekä tulosteen pituutta. Mallit voivat antaa erilaisia tai virheellisiä vastauksia. Päättelymalli voi sisältää mallikohtaisia merkkejä; älä oleta, että kaikki mallit tuovat päättelyn esiin tai käyttävät samoja tunnisteita. Jos päättelymallin alias ei ole käytettävissä, vertaa sen sijaan kahta saatavilla olevaa chat-mallia.
+
+Jos mallia ei löydy tai se ei lataudu, luettele mallit uudelleen ja kokeile yhteensopivaa versiota. Tarkista [CLI-viiteopas](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) sekä asennetun versiosi SDK-viiteopas ennen laitteistoasetusten muuttamista.
 
 ---
 
-## Täydellinen API-viite
-
-### Python
-
-| Kategoria | Metodi | Kuvaus |
-|-----------|--------|--------|
-| **Init** | `FoundryLocalManager(alias?, bootstrap=True)` | Luo manager; valinnainen mallin bootstrap |
-| **Palvelu** | `is_service_running()` | Tarkista, onko palvelu käynnissä |
-| **Palvelu** | `start_service()` | Käynnistä palvelu |
-| **Palvelu** | `endpoint` | API-päättämis-URL |
-| **Palvelu** | `api_key` | API-avain |
-| **Luettelo** | `list_catalog_models()` | Listaa kaikki saatavilla olevat mallit |
-| **Luettelo** | `refresh_catalog()` | Päivitä luettelo |
-| **Luettelo** | `get_model_info(alias_or_model_id)` | Hanki mallin metatiedot |
-| **Välimuisti** | `get_cache_location()` | Välimuistihakemiston polku |
-| **Välimuisti** | `list_cached_models()` | Listaa ladatut mallit |
-| **Malli** | `download_model(alias_or_model_id)` | Lataa malli |
-| **Malli** | `load_model(alias_or_model_id, ttl=600)` | Lataa malli käyttöön |
-| **Malli** | `unload_model(alias_or_model_id)` | Vapauta malli |
-| **Malli** | `list_loaded_models()` | Listaa ladatut mallit |
-| **Malli** | `is_model_upgradeable(alias_or_model_id)` | Tarkista, onko päivitys saatavilla |
-| **Malli** | `upgrade_model(alias_or_model_id)` | Päivitä malli uusimpaan versioon |
-| **Palvelu** | `httpx_client` | Esikonfiguroitu HTTPX-asiakas suoriin API-kutsuihin |
-
-### JavaScript
-
-| Kategoria | Metodi | Kuvaus |
-|-----------|--------|--------|
-| **Init** | `FoundryLocalManager.create(options)` | Alusta SDK-singe |
-| **Init** | `FoundryLocalManager.instance` | Pääsy singleteen |
-| **Palvelu** | `manager.startWebService()` | Käynnistä verkkopalvelu |
-| **Palvelu** | `manager.urls` | Palvelun perusosoitteiden lista |
-| **Luettelo** | `manager.catalog` | Pääsy malliluetteloon |
-| **Luettelo** | `catalog.getModel(alias)` | Hanki malli alias-nimellä (palauttaa Promise) |
-| **Malli** | `model.isCached` | Onko malli ladattu |
-| **Malli** | `model.download()` | Lataa malli |
-| **Malli** | `model.load()` | Lataa malli käyttöön |
-| **Malli** | `model.unload()` | Vapauta malli |
-| **Malli** | `model.id` | Mallin yksilöllinen tunniste |
-| **Malli** | `model.alias` | Mallin alias |
-| **Malli** | `model.createChatClient()` | Hanki natiivi chat-asiakas (ei OpenAI SDK:ta) |
-| **Malli** | `model.createAudioClient()` | Hanki ääni-asiakas transkriptioon |
-| **Malli** | `model.removeFromCache()` | Poista malli paikallisesta välimuistista |
-| **Malli** | `model.selectVariant(variant)` | Valitse tietty laitteistovariantti |
-| **Malli** | `model.variants` | Saatavilla olevien varianttien lista |
-| **Malli** | `model.isLoaded()` | Onko malli ladattu |
-| **Luettelo** | `catalog.getModels()` | Listaa kaikki mallit |
-| **Luettelo** | `catalog.getCachedModels()` | Listaa ladatut mallit |
-| **Luettelo** | `catalog.getLoadedModels()` | Listaa ladatut mallit |
-| **Luettelo** | `catalog.updateModels()` | Päivitä luettelo palvelusta |
-| **Palvelu** | `manager.stopWebService()` | Pysäytä Foundry Local -verkkopalvelu |
-
-### C# (v0.8.0+)
-
-| Kategoria | Metodi | Kuvaus |
-|-----------|--------|--------|
-| **Init** | `FoundryLocalManager.CreateAsync(config, logger)` | Alusta manager |
-| **Init** | `FoundryLocalManager.Instance` | Pääsy singleteen |
-| **Luettelo** | `manager.GetCatalogAsync()` | Hanki luettelo |
-| **Luettelo** | `catalog.ListModelsAsync()` | Listaa kaikki mallit |
-| **Luettelo** | `catalog.GetModelAsync(alias)` | Hanki tietty malli |
-| **Luettelo** | `catalog.GetCachedModelsAsync()` | Listaa ladatut mallit |
-| **Luettelo** | `catalog.GetLoadedModelsAsync()` | Listaa ladatut mallit |
-| **Malli** | `model.DownloadAsync(progress?)` | Lataa malli |
-| **Malli** | `model.LoadAsync()` | Lataa malli käyttöön |
-| **Malli** | `model.UnloadAsync()` | Vapauta malli |
-| **Malli** | `model.SelectVariant(variant)` | Valitse laitteistovariantti |
-| **Malli** | `model.GetChatClientAsync()` | Hanki natiivi chat-asiakas |
-| **Malli** | `model.GetAudioClientAsync()` | Hanki audio-transkriptioasiakas |
-| **Malli** | `model.GetPathAsync()` | Hanki paikallinen tiedostopolku |
-| **Luettelo** | `catalog.GetModelVariantAsync(alias, variant)` | Hanki tietty laitteistovariantti |
-| **Luettelo** | `catalog.UpdateModelsAsync()` | Päivitä luettelo |
-| **Palvelin** | `manager.StartWebServerAsync()` | Käynnistä REST-verkkopalvelin |
-| **Palvelin** | `manager.StopWebServerAsync()` | Pysäytä REST-verkkopalvelin |
-| **Konfiguraatio** | `config.ModelCacheDir` | Välimuistihakemisto |
-
----
-
-## Tärkeimmät Opit
+## Keskeiset opit
 
 | Käsite | Mitä opit |
-|---------|-----------|
-| **SDK vs CLI** | SDK tarjoaa ohjelmallisen hallinnan - välttämätön sovelluksille |
-| **Ohjauskerros** | SDK hallinnoi palveluita, malleja ja välimuistia |
-| **Dynaamiset portit** | Käytä aina `manager.endpoint` (Python) tai `manager.urls[0]` (JS/C#) - älä kovakoodaa porttia |
-| **Alias-nimet** | Käytä alias-nimiä automaattiseen laitteistolle optimoituun mallivalintaan |
-| **Pika-aloitus** | Python: `FoundryLocalManager(alias)`, JS: `FoundryLocalManager.create()` + `await catalog.getModel(alias)` |
-| **C# uudelleensuunnittelu** | v0.8.0+ on itsenäinen - ei CLI:tä loppukäyttäjän koneilla |
-| **Mallin elinkaari** | Luettelo → Lataa → Lataa muistiin → Käytä → Vapauta muisti |
-| **FoundryModelInfo** | Runsaasti metatietoja: tehtävä, laite, koko, lisenssi, työkalun kutsun tuki |
-| **ChatClient** | `createChatClient()` (JS) / `GetChatClientAsync()` (C#) OpenAI-vapaan käytön tukena |
-| **Variantit** | Mallit sisältävät laitteistokohtaisia versioita (CPU, GPU, NPU); valinta automaattinen |
-| **Päivitykset** | Python: `is_model_upgradeable()` + `upgrade_model()` mallien ajan tasalla pitämiseen |
-| **Luettelon päivitys** | `refresh_catalog()` (Python) / `updateModels()` (JS) uusien mallien löytämiseen |
-
----
+|---------|------------------|
+| Luettelo ja välimuisti | Saatavilla olevat mallit ja ladatut mallit ovat eri luetteloita. |
+| Elinkaari | Etsi → lataa → ota käyttöön → käytä → poista muistista. |
+| Aliakset | Lyhyiden nimien avulla on helppo valita sopiva, laitteella saatavilla oleva versio. |
+| Natiivi ja REST | Prosessin sisäinen päättely ei vaadi verkkopalvelua; OpenAI-yhteensopivat asiakkaat käyttävät valinnaista paikallista päätepistettä. |
+| Versiot | SDK:n eri sukupolvissa on erilaiset rajapinnat; käytä asennettua pakettiasi vastaavia esimerkkejä. |
 
 ## Resurssit
 
-| Resurssi | Linkki |
-|----------|--------|
-| SDK viite (kaikki kielet) | [Microsoft Learn - Foundry Local SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Integrointi inference SDK:hin | [Microsoft Learn - Inference SDK Integration](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) |
-| C# SDK API viite | [Foundry Local C# API Reference](https://aka.ms/fl-csharp-api-ref) |
-| C# SDK näytteet | [GitHub - Foundry Local SDK Samples](https://aka.ms/foundrylocalSDK) |
-| Foundry Local -sivusto | [foundrylocal.ai](https://foundrylocal.ai) |
+- [SDK:n nykyinen viiteopas](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [SDK:n siirtymisopas](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [Inference SDK -integrointi](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Natiivin chatin täydennykset](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
+
+## Seuraavat vaiheet
+
+Jatka osaan [Osa 3: SDK:n käyttö OpenAI:n kanssa](part3-sdk-and-apis.md) yhdistääksesi OpenAI-asiakkaan paikalliseen malliin.
 
 ---
 
-## Seuraavat askeleet
-
-Jatka kohtaan [Osa 3: SDK:n käyttäminen OpenAI:n kanssa](part3-sdk-and-apis.md) yhdistääksesi SDK:n OpenAI-asiakas kirjastoon ja rakentaaksesi ensimmäisen keskustelun täydennissovelluksesi.
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Vastuuvapauslauseke**:
+Tämä asiakirja on käännetty käyttämällä tekoälypohjaista käännöspalvelua [Co-op Translator](https://github.com/Azure/co-op-translator). Vaikka pyrimme tarkkuuteen, otathan huomioon, että automaattiset käännökset saattavat sisältää virheitä tai epätarkkuuksia. Alkuperäinen asiakirja sen alkuperäiskielellä on virallinen lähde. Tärkeissä asioissa suositellaan ammattimaista ihmiskäännöstä. Emme ole vastuussa tämän käännöksen käytöstä aiheutuvista väärinymmärryksistä tai tulkinnoista.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

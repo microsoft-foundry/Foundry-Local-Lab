@@ -1,304 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Partea 6: Fluxuri de lucru multi-agent
+# Partea 6: Fluxuri de lucru cu mai mulți agenți
 
-> **Scop:** Combină mai mulți agenți specializați în conducte coordonate care împart sarcini complexe între agenți colaborativi - toți funcționând local cu Foundry Local.
+> **Obiectiv:** Conectează agenți specializați într-un flux de lucru local, secvențial, și înțelege cum circulă informațiile între ei.
 
-## De ce Multi-Agent?
+## De ce mai mulți agenți?
 
-Un singur agent poate gestiona multe sarcini, dar fluxurile de lucru complexe beneficiază de **Specializare**. În loc ca un agent să încerce să cerceteze, să scrie și să editeze simultan, împarți munca în roluri concentrate:
+În partea 5, ai atribuit un rol unui singur agent. Un flux de lucru cu mai mulți agenți împarte o sarcină mai amplă în roluri mai mici: de exemplu, un agent propune notițe, altul redactează un text, iar un al treilea îl revizuiește.
 
-![Multi-Agent Workflow](../../../translated_images/ro/part6-multi-agent-flow.8814fb729ce55c93.webp)
+Această separare face fiecare etapă mai ușor de inspectat, dar nu garantează automat acuratețea rezultatelor. Fiecare agent poate repeta sau introduce erori, așa că verifică afirmațiile importante cu surse de încredere.
 
-| Model | Descriere |
+![Flux de lucru cu mai mulți agenți](../../../translated_images/ro/part6-multi-agent-flow.8814fb729ce55c93.webp)
+
+| Tipar | Descriere |
 |---------|-------------|
-| **Secvențial** | Ieșirea Agentului A alimentează Agentul B → Agent C |
-| **Buclă de feedback** | Un agent evaluator poate trimite lucrarea înapoi pentru revizuire |
-| **Context partajat** | Toți agenții folosesc același model/endpoint, dar instrucțiuni diferite |
-| **Ieșire tipizată** | Agenții produc rezultate structurate (JSON) pentru transferuri fiabile |
+| Secvențial | Rezultatul unei etape devine intrarea etapei următoare. |
+| Buclă de feedback | Feedbackul unui evaluator declanșează o revizuire, în funcție de o regulă de oprire. |
+| Model partajat | Agenții folosesc același model local sau același endpoint, dar instrucțiuni diferite. Astfel nu își partajează automat istoricul conversațiilor. |
+| Predare structurată | O structură validată, cum ar fi un obiect JSON, poate facilita procesarea rezultatelor. |
 
 ---
 
 ## Exerciții
 
-### Exercițiul 1 - Rulează conductă multi-agent
+### Exercițiul 1 - Rulează fluxul de lucru cu mai mulți agenți
 
-Atelierul include un flux de lucru complet Researcher → Writer → Editor.
+Exemplele folosesc secvența Cercetător → Redactor → Editor. Alege un limbaj și rulează întregul exemplu din rădăcina depozitului. Descărcarea inițială a modelului și a furnizorului de execuție poate dura.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Configurare:**
-```bash
+Cu Python 3.11–3.14, configurează mediul de lucru:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Rulează:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**Ce se întâmplă:**
-1. **Researcher** primește un subiect și returnează fapte punctate
-2. **Writer** ia cercetarea și redactează o postare pe blog (3-4 paragrafe)
-3. **Editor** revizuiește articolul pentru calitate și returnează ACCEPT sau REVISE
+Pe macOS sau Linux:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+Citește [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py). Acesta creează trei obiecte Agent Framework `Agent` folosind un singur `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Configurare:**
 ```bash
 cd javascript
 npm install
-```
-
-**Rulează:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**Aceeași conductă în trei etape** - Researcher → Writer → Editor.
+Citește [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs). Acesta folosește trei instanțe ale `ChatAgent`, scris manual pentru exemplu, nu Microsoft Agent Framework. Instanțele partajează un client OpenAI configurat să folosească serviciul local; acest înveliș pentru mai mulți agenți nu păstrează istoricul conversațiilor.
+
+Folosește Node.js 22 sau o versiune ulterioară, conform specificațiilor din `package.json`.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Configurare:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Rulează:**
-```bash
 dotnet run multi
 ```
 
-**Aceeași conductă în trei etape** - Researcher → Writer → Editor.
+Citește [`MultiAgent.cs`](../../../csharp/MultiAgent.cs). Folosește `AsAIAgent()` pentru a crea trei agenți Agent Framework dintr-un singur client local de chat OpenAI. Proiectul țintește .NET 10.
 
 </details>
 
----
+**Rezultatul așteptat:** Programul afișează notițe de cercetare, o ciornă și un verdict editorial. Exemplul Python folosește `phi-4-mini`; exemplele JavaScript și C folosesc# exemplele folosesc `phi-3.5-mini`. Rezultatele și disponibilitatea modelelor pot varia. Dacă este necesar, alege un alt alias de chat disponibil.
 
-### Exercițiul 2 - Anatomia conductei
+### Exercițiul 2 - Urmărește predările
 
-Studiază cum sunt definiți și conectați agenții:
+Găsește aceste trei apeluri în exemplul tău și urmărește datele:
 
-**1. Client model partajat**
+1. Agentul **Cercetător** primește subiectul și produce notițe.
+2. Agentul **Redactor** primește acele notițe și redactează un articol.
+3. Editorul **Editor** primește atât notițele, cât și ciorna și produce un verdict.
 
-Toți agenții împart același model Foundry Local:
+În Python și JavaScript, predările folosesc rezultatul anteriorului `.text`; C# interpolează obiectele de răspuns returnate în următorul prompt. Codul apelează explicit fiecare agent în ordine. Deși Python și C# folosesc agenți Agent Framework **agenți**, niciunul dintre aceste trei exemple nu construiește un flux de lucru Agent Framework: secvențierea este implementată manual în codul aplicației.
 
-```python
-# Python - FoundryLocalClient se ocupă de tot
-from agent_framework_foundry_local import FoundryLocalClient
+**Rezultatul așteptat:** Poți identifica exact ce text primește fiecare agent. În aceste exemple, Cercetătorul nu are un instrument de căutare pe web: „cercetarea” sa este generată din cunoștințele existente ale modelului, nu din dovezi verificate. Editorul poate compara ciorna cu notițele, dar nu poate stabili independent dacă notițele sunt adevărate.
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
-
-```javascript
-// JavaScript - SDK-ul OpenAI orientat către Foundry Local
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
-
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
-
-**2. instrucțiuni specializate**
-
-Fiecare agent are o personalitate distinctă:
-
-| Agent | Instrucțiuni (sumar) |
-|-------|----------------------|
-| Researcher | "Furnizează fapte cheie, statistici și context. Organizează-le ca puncte." |
-| Writer | "Scrie o postare captivantă pe blog (3-4 paragrafe) pe baza notelor de cercetare. Nu inventa fapte." |
-| Editor | "Revizuiește claritatea, gramatica și consistența factuală. Verdict: ACCEPT sau REVISE." |
-
-**3. Fluxuri de date între agenți**
-
-```python
-# Pasul 1 - rezultatul cercetătorului devine intrare pentru scriitor
-research_result = await researcher.run(f"Research: {topic}")
-
-# Pasul 2 - rezultatul scriitorului devine intrare pentru editor
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# Pasul 3 - editorul revizuiește atât cercetarea, cât și articolul
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **Insight esențial:** Fiecare agent primește contextul cumulativ de la agenții anteriori. Editorul vede atât cercetarea originală, cât și schița - permițând verificarea consistenței factuale.
-
----
+> **Sfat:** Un verdict de tipul `ACCEPT` sau `REVISE` este doar text generat aici. Exemplele îl afișează; nu îl analizează, nu încearcă din nou și nu impun reguli de publicare.
 
 ### Exercițiul 3 - Adaugă un al patrulea agent
 
-Extinde conducta adăugând un agent nou. Alege unul:
+Extinde o copie a exemplului ales, adăugând un redactor de titluri după apelul editorului. Dă-i instrucțiuni să propună trei titluri distincte și transmite-i ciorna. Folosește același tipar de construire ca pentru agenții existenți: Python `Agent(client=client, ...)`, JavaScript `new ChatAgent({ client, modelId: model.id, ... })`, sau C# `chatClient.AsAIAgent(...)`.
 
-| Agent | Scop | Instrucțiuni |
-|-------|---------|-------------|
-| **Fact-Checker** | Verifică afirmațiile din articol | `"Verifici afirmațiile factuale. Pentru fiecare afirmație, afirmă dacă este susținută de notele de cercetare. Returnează JSON cu elemente verificate/neconfirmate."` |
-| **Headline Writer** | Creează titluri atrăgătoare | `"Generează 5 opțiuni de titlu pentru articol. Varietate de stiluri: informativ, clickbait, întrebare, listă, emoțional."` |
-| **Social Media** | Creează postări promoționale | `"Creează 3 postări social media pentru promovarea acestui articol: una pentru Twitter (280 caractere), una pentru LinkedIn (ton profesional), una pentru Instagram (casual cu sugestii de emoji)."` |
+Inserează exemplul corespunzător după afișarea verdictului editorului, dar înainte de curățare. Aceste fragmente folosesc variabilele deja create de exemple; nu sunt programe autonome.
 
 <details>
-<summary><strong>🐍 Python - adăugarea unui Headline Writer</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# După ce editorul acceptă, generează titluri
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+Păstrează fragmentul în interiorul blocului existent `try` astfel încât clientul să rămână deschis.
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - adăugarea unui Headline Writer</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# - adăugarea unui Headline Writer</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
+**Rezultatul așteptat:** Noua etapă afișează sugestii de titluri bazate pe ciornă. În secvența existentă, aceasta se execută indiferent de verdictul editorului. Dacă vrei să ruleze doar după acceptare, implementează și validează explicit acea decizie, în loc să presupui că un verdict textual este de încredere.
+
+Ai putea adăuga în schimb un „verificator de fapte” care compară afirmațiile cu notițele furnizate. Descrie-l drept un **verificator de consistență** dacă nu are acces la surse independente și de încredere.
+
+### Exercițiul 4 - Proiectează un flux de lucru
+
+Alege un domeniu și descrie intrările și ieșirile fiecărui rol înainte de a scrie cod:
+
+| Domeniu | Exemplu de secvență |
+|--------|------------------|
+| Revizuirea codului | Analist → Revizor → Rezumator |
+| Asistență pentru clienți | Clasificator → Respondent → Verificator de calitate |
+| Educație | Creator de teste → Rezolvitor → Evaluator |
+| Analiza datelor | Interpret → Analist → Raportor |
+
+1. Definește trei roluri și instrucțiunile acestora.
+2. Decide ce informații sunt transmise fiecărei etape și ce se întâmplă dacă lipsește un răspuns.
+3. Implementează o versiune secvențială folosind exemplul pentru limbajul tău.
+4. Opțional, adaugă o buclă de revizuire cu un număr maxim de încercări și un rezultat clar pentru situația în care limita este atinsă.
+
+**Rezultatul așteptat:** Poți explica ordinea apelurilor, contextul primit de fiecare rol și momentul în care se oprește fluxul de lucru. Adăugarea unei bucle de feedback este o extensie, nu o funcționalitate deja prezentă în exemplu.
+
 ---
 
-### Exercițiul 4 - Proiectează propriul flux de lucru
+## Tipare de orchestrare
 
-Proiectează o conductă multi-agent pentru un domeniu diferit. Iată câteva idei:
+### Flux secvențial
 
-| Domeniu | Agenți | Flux |
-|--------|--------|------|
-| **Revizuire Cod** | Analyser → Reviewer → Summariser | Analizează structura codului → revizuiește probleme → generează raport sumar |
-| **Suport Clienți** | Clasificator → Respondent → QA | Clasifică tichetul → redactează răspuns → verifică calitatea |
-| **Educație** | Creator Quiz → Simulator Student → Evaluator | Generează quiz → simulează răspunsuri → evaluează și explică |
-| **Analiză Date** | Interpret → Analist → Reporter | Interpretează cererea de date → analizează modele → scrie raport |
+![Flux secvențial](../../../translated_images/ro/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-**Pași:**
-1. Definește 3+ agenți cu `instrucțiuni` distincte
-2. Decide fluxul de date - ce primește și produce fiecare agent?
-3. Implementează conducta folosind modelele din Exercițiile 1-3
-4. Adaugă o buclă de feedback dacă un agent trebuie să evalueze munca altuia
-
----
-
-## Modele de orchestrare
-
-Iată modele de orchestrare aplicabile oricărui sistem multi-agent (explorate în detaliu în [Partea 7](part7-zava-creative-writer.md)):
-
-### Conductă secvențială
-
-![Sequential Pipeline](../../../translated_images/ro/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
-
-Fiecare agent procesează ieșirea celui precedent. Simplu și previzibil.
+Într-un flux secvențial, fiecare etapă rulează după cea precedentă. Este ușor de depanat, deoarece poți inspecta fiecare predare.
 
 ### Buclă de feedback
 
-![Feedback Loop](../../../translated_images/ro/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
+![Buclă de feedback](../../../translated_images/ro/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-Un agent evaluator poate declanșa reluarea etapelor anterioare. Zava Writer folosește asta: editorul poate trimite feedback către researcher și writer.
+Un revizor poate solicita o nouă încercare. Implementează o decizie explicită, o limită de încercări și tratarea erorilor; verdictul unui model, de unul singur, nu este un mecanism de control fiabil.
 
 ### Context partajat
 
-![Shared Context](../../../translated_images/ro/part6-shared-context.63704188ab4995e4.webp)
+![Context partajat](../../../translated_images/ro/part6-shared-context.63704188ab4995e4.webp)
 
-Toți agenții partajează un singur `foundry_config`, deci folosesc același model și endpoint.
+Un client sau un model partajat simplifică configurarea, dar nu partajează de la sine istoricul conversațiilor. Exemplele transmit explicit notițele și ciorna în prompturi. Pentru fluxuri de lucru mai ample, [orchestrarea secvențială Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) oferă instrumente pentru construirea fluxurilor de lucru; predările conversaționale diferă de cele din aceste prompturi scrise manual, așa că consultă ghidul în loc să presupui că se comportă identic.
 
 ---
 
-## Aspecte cheie
+## Idei principale
 
 | Concept | Ce ai învățat |
-|---------|---------------|
-| Specializarea agenților | Fiecare agent face bine un lucru cu instrucțiuni concentrate |
-| Transferuri de date | Ieșirea unui agent devine intrarea următorului |
-| Bucle de feedback | Un evaluator poate declanșa reîncercări pentru calitate mai ridicată |
-| Ieșire structurată | Răspunsuri în format JSON permit comunicare fiabilă între agenți |
-| Orchestrare | Un coordonator gestionează ordinea și tratarea erorilor în conductă |
-| Modele de producție | Aplicate în [Partea 7: Zava Creative Writer](part7-zava-creative-writer.md) |
+|---------|-----------------|
+| Specializare | Instrucțiunile atribuie fiecărui agent un rol distinct. |
+| Predări | Codul aplicației transmite anumite rezultate etapelor ulterioare. |
+| Orchestrare | Exemplele apelează agenții secvențial; nu folosesc un instrument de creare a fluxurilor de lucru dintr-un cadru. |
+| Verificare | Cercetarea generată și verdictele editoriale necesită verificări independente. |
+| Feedback | Reîncercările și condițiile de oprire trebuie implementate explicit. |
 
----
+## Resurse
+
+- [Integrarea Foundry Local pentru Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [Integrarea OpenAI pentru Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [Orchestrare secvențială](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
 
 ## Pașii următori
 
-Continuă cu [Partea 7: Zava Creative Writer - Aplicație Capstone](part7-zava-creative-writer.md) pentru a explora o aplicație multi-agent de tip producție cu 4 agenți specializați, ieșire în streaming, căutare de produse și bucle de feedback - disponibilă în Python, JavaScript și C#.
+Continuă cu [Partea 7: Zava Creative Writer](part7-zava-creative-writer.md) pentru a explora o aplicație mai amplă cu mai mulți agenți.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Declinare a responsabilității**:
+Acest document a fost tradus folosind serviciul de traducere AI [Co-op Translator](https://github.com/Azure/co-op-translator). În timp ce ne străduim pentru acuratețe, vă rugăm să rețineți că traducerile automate pot conține erori sau inexactități. Documentul original în limba sa nativă trebuie considerat sursa autorizată. Pentru informații critice, se recomandă traducerea profesională realizată de un om. Nu ne asumăm responsabilitatea pentru eventualele neînțelegeri sau interpretări greșite care decurg din utilizarea acestei traduceri.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

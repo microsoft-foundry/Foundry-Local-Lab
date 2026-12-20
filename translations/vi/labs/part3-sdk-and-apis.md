@@ -1,41 +1,36 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Phần 3: Sử dụng Foundry Local SDK với OpenAI
+# Phần 3: Sử dụng SDK Foundry Local với OpenAI
+
+> **Mục tiêu:** Kết nối với một mô hình cục bộ và quan sát phản hồi dạng luồng.
 
 ## Tổng quan
 
-Trong Phần 1 bạn đã sử dụng Foundry Local CLI để chạy các mô hình tương tác. Trong Phần 2 bạn đã khám phá toàn bộ bề mặt API của SDK. Bây giờ bạn sẽ học cách **tích hợp Foundry Local vào ứng dụng của bạn** bằng cách sử dụng SDK và API tương thích OpenAI.
+Trong Phần 2, bạn đã tìm hiểu cách SDK Foundry Local chuẩn bị mô hình. Trong bài thực hành này, bạn sẽ đặt câu hỏi cho mô hình thông qua một phiên gốc hoặc một ứng dụng khách tương thích với OpenAI.
 
-Foundry Local cung cấp SDK cho ba ngôn ngữ. Hãy chọn ngôn ngữ bạn cảm thấy thoải mái nhất - các khái niệm là giống nhau ở cả ba.
+SDK quản lý **mặt phẳng điều khiển**: việc tìm, tải xuống và tải mô hình. Đối với **mặt phẳng dữ liệu**, ứng dụng khách OpenAI có thể gửi yêu cầu trò chuyện đến dịch vụ web cục bộ tùy chọn, trong khi phiên gốc chạy trong tiến trình. Chọn Python, JavaScript hoặc C#.
+
+![Kiến trúc SDK](../../../translated_images/vi/part3-sdk-architecture.9925e51f20a277e5.webp)
 
 ## Mục tiêu học tập
 
-Sau phần thực hành này bạn sẽ có thể:
+Đến cuối bài thực hành này, bạn sẽ có thể:
 
-- Cài đặt Foundry Local SDK cho ngôn ngữ của bạn (Python, JavaScript, hoặc C#)
-- Khởi tạo `FoundryLocalManager` để khởi động dịch vụ, kiểm tra bộ nhớ đệm, tải xuống và nạp mô hình
-- Kết nối với mô hình cục bộ bằng SDK OpenAI
-- Gửi yêu cầu hoàn thành trò chuyện và xử lý phản hồi dạng streaming
-- Hiểu kiến trúc cổng động
-
----
-
-## Yêu cầu trước
-
-Hoàn thành trước [Phần 1: Bắt đầu với Foundry Local](part1-getting-started.md) và [Phần 2: Tìm hiểu sâu về Foundry Local SDK](part2-foundry-local-sdk.md).
-
-Cài đặt **một** trong các môi trường ngôn ngữ sau:
-- **Python 3.9+** - [python.org/downloads](https://www.python.org/downloads/)
-- **Node.js 18+** - [nodejs.org](https://nodejs.org/)
-- **.NET 9.0+** - [dot.net/download](https://dotnet.microsoft.com/download)
+- Chuẩn bị mô hình bằng SDK Foundry Local.
+- Mô tả dịch vụ web tùy chọn và URL cục bộ của dịch vụ.
+- Gửi yêu cầu hoàn tất trò chuyện bằng phiên gốc hoặc ứng dụng khách SDK OpenAI.
+- Giải thích sự khác biệt giữa phát trực tuyến và nhận toàn bộ phản hồi.
+- So sánh trò chuyện gốc trong tiến trình với HTTP tương thích OpenAI.
 
 ---
 
-## Khái niệm: Cách SDK hoạt động
+## Điều kiện tiên quyết
 
-Foundry Local SDK quản lý **control plane** (khởi động dịch vụ, tải mô hình), trong khi SDK OpenAI xử lý **data plane** (gửi prompt, nhận hoàn thành).
+Hoàn thành [Phần 1](part1-getting-started.md) và [Phần 2](part2-foundry-local-sdk.md). Cài đặt Python 3.11–3.14, Node.js 22 trở lên hoặc SDK .NET 10 cho lộ trình bạn chọn. Phạm vi phiên bản Python cũng hỗ trợ phần phụ thuộc Agent Framework trong các yêu cầu của hội thảo.
 
-![SDK Architecture](../../../translated_images/vi/part3-sdk-architecture.9925e51f20a277e5.webp)
+Dự án C# nhắm đến .NET 10. Xem [vòng đời .NET](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
+
+Bạn cần truy cập Internet để tải xuống các gói và mô hình lần đầu. Khả năng cung cấp mô hình và hỗ trợ phần cứng có thể khác nhau; dùng `foundry model list` để xem các bí danh có sẵn cho thiết bị của bạn.
 
 ---
 
@@ -43,28 +38,30 @@ Foundry Local SDK quản lý **control plane** (khởi động dịch vụ, tả
 
 ### Bài tập 1: Thiết lập môi trường
 
+Sử dụng tệp kê khai phụ thuộc đi kèm với mẫu bạn chọn. Cách này giúp API đã cài đặt và mẫu tương thích với nhau, thay vì kết hợp các thế hệ SDK khác nhau.
+
 <details>
 <summary><b>🐍 Python</b></summary>
 
-```bash
+Từ thư mục gốc của kho lưu trữ, tạo và kích hoạt môi trường ảo:
+
+```powershell
 cd python
-python -m venv venv
-
-# Kích hoạt môi trường ảo:
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# Windows (Command Prompt):
-venv\Scripts\activate.bat
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-`requirements.txt` cài đặt:
-- `foundry-local-sdk` - Foundry Local SDK (import dưới tên `foundry_local`)
-- `openai` - OpenAI Python SDK
-- `agent-framework` - Microsoft Agent Framework (sử dụng trong các phần sau)
+Trên macOS hoặc Linux:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Gói Foundry hiện tại là `foundry-local-sdk`, được nhập dưới tên `foundry_local_sdk`; `openai` cung cấp ứng dụng khách. Các API cũ `foundry_local` và `FoundryLocalManager(alias)` bootstrap là API đời cũ. Xem [hướng dẫn di chuyển](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -76,9 +73,7 @@ cd javascript
 npm install
 ```
 
-`package.json` cài đặt:
-- `foundry-local-sdk` - Foundry Local SDK
-- `openai` - OpenAI Node.js SDK
+Dự án cài đặt `foundry-local-sdk` và `openai`. Tệp `package.json` xác định phiên bản SDK: hãy kiểm tra tệp này trước khi sử dụng ví dụ từ một bản phát hành khác.
 
 </details>
 
@@ -91,443 +86,108 @@ dotnet restore
 dotnet build
 ```
 
-`tệp csharp.csproj` sử dụng:
-- `Microsoft.AI.Foundry.Local` - Foundry Local SDK (NuGet)
-- `OpenAI` - OpenAI C# SDK (NuGet)
-
-> **Cấu trúc dự án:** Dự án C# dùng bộ định tuyến dòng lệnh trong `Program.cs` để gọi các file ví dụ riêng biệt. Chạy `dotnet run chat` (hoặc chỉ `dotnet run`) cho phần này. Các phần khác dùng `dotnet run rag`, `dotnet run agent`, và `dotnet run multi`.
+Dự án sử dụng các gói NuGet Foundry Local và OpenAI. Với dự án mới, hãy dùng [cấu hình dự án SDK hiện tại](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) và hướng dẫn về nhà cung cấp thực thi dành riêng cho nền tảng. Các tệp dự án cũ tham chiếu đến gói `0.9.x` WinML đã lỗi thời; đừng kết hợp các thiết lập của chúng với hướng dẫn SDK hiện tại nếu chưa di chuyển chúng.
 
 </details>
 
----
+### Bài tập 2: Chạy hoàn tất trò chuyện dạng luồng
 
-### Bài tập 2: Hoàn thành trò chuyện cơ bản
+Mở mẫu hoàn chỉnh cho lộ trình của bạn và theo dõi các bước sau trước khi chạy mẫu:
 
-Mở ví dụ trò chuyện cơ bản cho ngôn ngữ của bạn và xem mã. Mỗi script theo cùng một mẫu ba bước:
-
-1. **Khởi động dịch vụ** - `FoundryLocalManager` khởi động runtime Foundry Local
-2. **Tải xuống và nạp mô hình** - kiểm tra bộ nhớ đệm, tải nếu cần, rồi nạp vào bộ nhớ
-3. **Tạo client OpenAI** - kết nối tới endpoint cục bộ và gửi yêu cầu trò chuyện dạng streaming
+1. **Khởi tạo trình quản lý** và lấy mô hình theo bí danh từ danh mục.
+2. **Tải xuống và tải mô hình** để mô hình sẵn sàng suy luận.
+3. **Chọn đường dẫn yêu cầu:** Python và C# sử dụng dịch vụ web cục bộ và một ứng dụng khách OpenAI. JavaScript tạo một `ChatSession`, vì vậy không khởi động dịch vụ web.
+4. **Gửi yêu cầu hoàn tất trò chuyện** bằng mô hình đã tải. In từng đoạn văn bản khi nhận được, sau đó dọn dẹp.
 
 <details>
 <summary><b>🐍 Python - <code>python/foundry-local.py</code></b></summary>
 
-```python
-import sys
-import openai
-from foundry_local import FoundryLocalManager
+Đọc [`foundry-local.py`](../../../python/foundry-local.py), sau đó chạy từ thư mục `python` :
 
-alias = "phi-3.5-mini"
-
-# Bước 1: Tạo một FoundryLocalManager và khởi động dịch vụ
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Bước 2: Kiểm tra xem mô hình đã được tải xuống chưa
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(alias)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if is_cached:
-    print(f"Model already downloaded: {alias}")
-else:
-    print(f"Downloading model: {alias} (this may take several minutes)...")
-    manager.download_model(alias)
-    print(f"Download complete: {alias}")
-
-# Bước 3: Tải mô hình vào bộ nhớ
-print(f"Loading model: {alias}...")
-manager.load_model(alias)
-
-# Tạo một client OpenAI trỏ đến dịch vụ Foundry LOCAL
-client = openai.OpenAI(
-    base_url=manager.endpoint,   # Cổng động - không bao giờ cứng mã!
-    api_key=manager.api_key
-)
-
-# Tạo một hoàn thành trò chuyện theo luồng
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-**Chạy thử:**
 ```bash
 python foundry-local.py
 ```
+
+Tìm `Configuration`, `FoundryLocalManager.initialize`, `manager.catalog.get_model`, và `model.download()` / `model.load()`. Sau `manager.start_web_service()`, mẫu tạo URL cơ sở OpenAI từ `manager.urls[0]`. Khóa API là giá trị giữ chỗ cho điểm cuối cục bộ này.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript - <code>javascript/foundry-local.mjs</code></b></summary>
 
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
+Đọc [`foundry-local.mjs`](../../../javascript/foundry-local.mjs), sau đó chạy từ thư mục `javascript` :
 
-const alias = "phi-3.5-mini";
-
-// Bước 1: Khởi động dịch vụ Foundry Local
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Bước 2: Kiểm tra xem mô hình đã được tải xuống chưa
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (model.isCached) {
-  console.log(`Model already downloaded: ${alias}`);
-} else {
-  console.log(`Downloading model: ${alias} (this may take several minutes)...`);
-  await model.download();
-  console.log(`Download complete: ${alias}`);
-}
-
-// Bước 3: Tải mô hình vào bộ nhớ
-console.log(`Loading model: ${alias}...`);
-await model.load();
-console.log(`Model loaded: ${model.id}`);
-
-// Tạo client OpenAI trỏ đến dịch vụ Foundry LOCAL
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",   // Cổng động - không bao giờ mã cứng!
-  apiKey: "foundry-local",
-});
-
-// Tạo một hoàn thành chat phát trực tiếp
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-**Chạy thử:**
 ```bash
 node foundry-local.mjs
 ```
+
+Trình quản lý là giá trị trả về từ `FoundryLocalManager.create()`. Mẫu lấy và tải mô hình thông qua `manager.catalog`, sau đó tạo một `ChatSession` và một `Request`. Vòng lặp `for await` in các mục văn bản từ `processStreamingRequest()`. Phiên, mô hình và trình quản lý được dọn dẹp trong `finally`.
 
 </details>
 
 <details>
 <summary><b>💜 C# - <code>csharp/BasicChat.cs</code></b></summary>
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
+Đọc [`BasicChat.cs`](../../../csharp/BasicChat.cs). Bộ định tuyến của kho lưu trữ chạy mẫu này từ thư mục `csharp` :
 
-var alias = "phi-3.5-mini";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// Step 3: Check if the model is already downloaded
-var isCached = await model.IsCachedAsync(default);
-
-if (isCached)
-{
-    Console.WriteLine($"Model already downloaded: {alias}");
-}
-else
-{
-    Console.WriteLine($"Downloading model: {alias} (this may take several minutes)...");
-    await model.DownloadAsync(null, default);
-    Console.WriteLine($"Download complete: {alias}");
-}
-
-// Step 4: Load the model into memory
-Console.WriteLine($"Loading model: {alias}...");
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-Console.WriteLine($"Endpoint: {manager.Urls[0]}");
-
-// Create OpenAI client pointing to the LOCAL Foundry service
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")  // Dynamic port - never hardcode!
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Stream a chat completion
-var completionUpdates = chatClient.CompleteChatStreaming("What is the golden ratio?");
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-**Chạy thử:**
 ```bash
 dotnet run chat
 ```
 
+Làm theo `CreateAsync`, tra cứu danh mục, tải xuống và tải mô hình, sau đó gọi OpenAI `ChatClient` . Để xem một ví dụ hiện tại khác, hãy tham khảo [C# mẫu máy chủ web chính thức](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server).
+
 </details>
+
+Bạn sẽ thấy phản hồi cho câu hỏi về tỷ lệ vàng. Cách diễn đạt chính xác có thể khác nhau. Trong lần chạy đầu tiên, việc tải xuống mô hình hoặc các nhà cung cấp thực thi có thể mất thời gian; nếu bí danh không khả dụng, hãy chọn một mô hình trò chuyện khác trong danh mục.
+
+> **Khắc phục sự cố:** Nếu ứng dụng khách OpenAI không thể kết nối, hãy kiểm tra xem dịch vụ web đã khởi động trước khi đọc URL chưa, đồng thời đảm bảo ứng dụng khách sử dụng URL đó với `/v1`. Đừng thay bằng một cổng phỏng đoán. Để biết cách thiết lập hiện tại và đăng ký nhà cung cấp, hãy đối chiếu với [các ví dụ tích hợp chính thức](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
+
+Trên Windows, nếu đầu ra Python được chuyển hướng gây ra lỗi `UnicodeEncodeError`, hãy đặt `$env:PYTHONIOENCODING = "utf-8"` trong PowerShell trước khi chạy mẫu. Phản hồi của mô hình có thể chứa các ký tự nằm ngoài bảng mã mặc định của thiết bị đầu cuối.
+
+### Bài tập 3: Thử nghiệm với lời nhắc
+
+Khi mẫu đã chạy, hãy thay đổi từng yếu tố một và so sánh kết quả:
+
+1. Thay đổi câu hỏi của người dùng. Mô hình cần thông tin gì để trả lời câu hỏi đó?
+2. Thêm thông điệp hệ thống để mô tả vai trò của trợ lý, sau đó giữ nguyên câu hỏi của người dùng.
+3. Thử hoàn tất không phát trực tuyến: ứng dụng khách trả về toàn bộ câu trả lời thay vì in từng đoạn khi nhận được. Làm theo [hướng dẫn tích hợp](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) cho ngôn ngữ và SDK đã cài đặt của bạn.
+4. Đổi bí danh sang một mô hình trò chuyện khả dụng khác. So sánh thời gian phản hồi và chất lượng, không chỉ kích thước tải xuống.
+
+Bí danh là tên ngắn dùng để tra cứu trong danh mục; `model.id` xác định biến thể được chọn. Ứng dụng khách HTTP sử dụng ID đó trong yêu cầu, còn phiên gốc JavaScript được tạo từ đối tượng mô hình.
+
+### Bài tập 4: Thử trò chuyện gốc
+
+Các ví dụ Python và C# ở trên sử dụng điểm cuối HTTP cục bộ. Ví dụ JavaScript sử dụng trò chuyện gốc, chạy trong tiến trình và không yêu cầu khởi động điểm cuối đó. Cách này hữu ích khi ứng dụng của bạn không cần ứng dụng khách HTTP bên ngoài.
+
+Các API khác nhau tùy theo thế hệ SDK. Gói JavaScript 2.5.0 hỗ trợ `ChatSession`; API `ChatClient` trực tiếp cũ hơn đã bị phản đối. Hướng dẫn [trò chuyện gốc](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) minh họa các phiên gốc. Hãy sử dụng ví dụ hoàn chỉnh và các phiên bản phụ thuộc tương ứng với API bạn chọn.
 
 ---
 
-### Bài tập 3: Thử nghiệm với Prompt
+## Điểm chính cần ghi nhớ
 
-Khi ví dụ cơ bản chạy được, hãy thử sửa mã:
-
-1. **Thay đổi thông điệp người dùng** - thử các câu hỏi khác nhau
-2. **Thêm prompt hệ thống** - đặt mô hình mang một persona
-3. **Tắt streaming** - đặt `stream=False` và in toàn bộ phản hồi cùng lúc
-4. **Thử mô hình khác** - thay alias từ `phi-3.5-mini` sang một mô hình khác trong `foundry model list`
-
-<details>
-<summary><b>🐍 Python</b></summary>
-
-```python
-# Thêm một lời nhắc hệ thống - cung cấp cho mô hình một nhân vật:
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[
-        {"role": "system", "content": "You are a pirate. Answer everything in pirate speak."},
-        {"role": "user", "content": "What is the golden ratio?"}
-    ],
-    stream=True,
-)
-
-# Hoặc tắt phát trực tiếp:
-response = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=False,
-)
-print(response.choices[0].message.content)
-```
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript</b></summary>
-
-```javascript
-// Thêm một lời nhắc hệ thống - cung cấp cho mô hình một cá tính:
-const stream = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [
-    { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-    { role: "user", content: "What is the golden ratio?" },
-  ],
-  stream: true,
-});
-
-// Hoặc tắt phát trực tiếp:
-const response = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: false,
-});
-console.log(response.choices[0].message.content);
-```
-
-</details>
-
-<details>
-<summary><b>💜 C#</b></summary>
-
-```csharp
-// Add a system prompt - give the model a persona:
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a pirate. Answer everything in pirate speak."),
-        new UserChatMessage("What is the golden ratio?")
-    }
-);
-
-// Or turn off streaming:
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
----
-
-### Tham khảo các phương thức SDK
-
-<details>
-<summary><b>🐍 Phương thức Python SDK</b></summary>
-
-| Phương thức | Mục đích |
-|--------|---------|
-| `FoundryLocalManager()` | Tạo thể hiện manager |
-| `manager.start_service()` | Khởi động dịch vụ Foundry Local |
-| `manager.list_cached_models()` | Liệt kê các mô hình đã tải về trên thiết bị |
-| `manager.get_model_info(alias)` | Lấy thông tin mô hình và metadata |
-| `manager.download_model(alias, progress_callback=fn)` | Tải mô hình với callback tiến trình tùy chọn |
-| `manager.load_model(alias)` | Nạp mô hình vào bộ nhớ |
-| `manager.endpoint` | Lấy URL endpoint động |
-| `manager.api_key` | Lấy API key (dùng giá trị giữ chỗ cho local) |
-
-</details>
-
-<details>
-<summary><b>📘 Phương thức JavaScript SDK</b></summary>
-
-| Phương thức | Mục đích |
-|--------|---------|
-| `FoundryLocalManager.create({ appName })` | Tạo thể hiện manager |
-| `FoundryLocalManager.instance` | Truy cập manager singleton |
-| `await manager.startWebService()` | Khởi động dịch vụ Foundry Local |
-| `await manager.catalog.getModel(alias)` | Lấy mô hình từ catalog |
-| `model.isCached` | Kiểm tra nếu mô hình đã tải về |
-| `await model.download()` | Tải mô hình |
-| `await model.load()` | Nạp mô hình vào bộ nhớ |
-| `model.id` | Lấy ID mô hình cho gọi API OpenAI |
-| `manager.urls[0] + "/v1"` | Lấy URL endpoint động |
-| `"foundry-local"` | Khóa API (giữ chỗ cho local) |
-
-</details>
-
-<details>
-<summary><b>💜 Phương thức C# SDK</b></summary>
-
-| Phương thức | Mục đích |
-|--------|---------|
-| `FoundryLocalManager.CreateAsync(config)` | Tạo và khởi tạo manager |
-| `manager.StartWebServiceAsync()` | Khởi động dịch vụ web Foundry Local |
-| `manager.GetCatalogAsync()` | Lấy catalog mô hình |
-| `catalog.ListModelsAsync()` | Liệt kê mọi mô hình có sẵn |
-| `catalog.GetModelAsync(alias)` | Lấy mô hình theo alias |
-| `model.IsCachedAsync()` | Kiểm tra mô hình đã tải chưa |
-| `model.DownloadAsync()` | Tải mô hình |
-| `model.LoadAsync()` | Nạp mô hình vào bộ nhớ |
-| `manager.Urls[0]` | Lấy URL endpoint động |
-| `new ApiKeyCredential("foundry-local")` | Chứng thực API key cho local |
-
-</details>
-
----
-
-### Bài tập 4: Sử dụng Native ChatClient (Thay thế OpenAI SDK)
-
-Trong Bài tập 2 và 3, bạn dùng OpenAI SDK để hoàn thành trò chuyện. SDK JavaScript và C# cũng cung cấp **ChatClient nguyên bản** giúp bỏ qua hoàn toàn việc sử dụng OpenAI SDK.
-
-<details>
-<summary><b>📘 JavaScript - <code>model.createChatClient()</code></b></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel(alias);
-if (!model.isCached) await model.download();
-await model.load();
-
-// Không cần nhập OpenAI — lấy một client trực tiếp từ mô hình
-const chatClient = model.createChatClient();
-
-// Hoàn thành không streaming
-const response = await chatClient.completeChat([
-  { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// Hoàn thành streaming (sử dụng mẫu callback)
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "What is the golden ratio?" }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
-    }
-  }
-);
-console.log();
-```
-
-> **Lưu ý:** `completeStreamingChat()` của ChatClient sử dụng mô hình **callback**, không phải async iterator. Truyền một hàm làm đối số thứ hai.
-
-</details>
-
-<details>
-<summary><b>💜 C# - <code>model.GetChatClientAsync()</code></b></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// No OpenAI NuGet needed — get a client directly from the model
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it like a standard OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **Khi nào nên dùng cái nào:**
-> | Phương án | Phù hợp cho |
-> |----------|-------------|
-> | OpenAI SDK | Kiểm soát tham số đầy đủ, ứng dụng sản xuất, mã OpenAI hiện có |
-> | Native ChatClient | Phát thảo nhanh, ít phụ thuộc, thiết lập đơn giản |
-
----
-
-## Những điểm chính cần ghi nhớ
-
-| Khái niệm | Bạn đã học được gì |
+| Khái niệm | Điều bạn đã học |
 |---------|------------------|
-| Control plane | Foundry Local SDK xử lý khởi động dịch vụ và tải mô hình |
-| Data plane | OpenAI SDK xử lý hoàn thành trò chuyện và streaming |
-| Cổng động | Luôn dùng SDK để phát hiện endpoint; không hardcode URL |
-| Cross-language | Mẫu mã giống nhau dùng được cho Python, JavaScript và C# |
-| Tương thích OpenAI | Tương thích toàn diện API OpenAI giúp mã OpenAI hiện có chạy với thay đổi tối thiểu |
-| Native ChatClient | `createChatClient()` (JS) / `GetChatClientAsync()` (C#) là sự lựa chọn thay thế cho OpenAI SDK |
+| Mặt phẳng điều khiển | Foundry Local chuẩn bị và quản lý mô hình. |
+| Mặt phẳng dữ liệu | Ứng dụng khách suy luận gửi lời nhắc và nhận câu trả lời. |
+| Điểm cuối động | Đọc URL dịch vụ sau khi khởi động và sử dụng URL đó với `/v1`. |
+| Phát trực tuyến | Phản hồi được gửi theo từng đoạn thay vì dưới dạng một thông điệp hoàn chỉnh. |
+| Khả năng tương thích | Foundry Local hỗ trợ các giao diện tương thích OpenAI; từng tính năng và mô hình có thể khác nhau. |
+| Trò chuyện gốc | Suy luận trong tiến trình là một lựa chọn thay thế cho ứng dụng khách HTTP cục bộ. |
+
+## Tài nguyên
+
+- [Tài liệu tham khảo SDK hiện tại](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [Hướng dẫn di chuyển SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [Tích hợp suy luận tương thích OpenAI](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Hoàn tất trò chuyện gốc](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
+
+## Các bước tiếp theo
+
+Tiếp tục đến [Phần 4: Xây dựng ứng dụng RAG](part4-rag-fundamentals.md) để tìm hiểu cách cung cấp căn cứ từ tài liệu của riêng bạn cho câu trả lời của mô hình cục bộ.
 
 ---
 
-## Bước tiếp theo
-
-Tiếp tục tới [Phần 4: Xây dựng Ứng dụng RAG](part4-rag-fundamentals.md) để học cách xây dựng pipeline Retrieval-Augmented Generation chạy hoàn toàn trên thiết bị của bạn.
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Tuyên bố miễn trừ trách nhiệm**:
+Tài liệu này đã được dịch bằng dịch vụ dịch thuật AI [Co-op Translator](https://github.com/Azure/co-op-translator). Mặc dù chúng tôi cố gắng đảm bảo độ chính xác, xin lưu ý rằng bản dịch tự động có thể chứa lỗi hoặc sai sót. Tài liệu gốc bằng ngôn ngữ gốc nên được coi là nguồn tin chính thức. Đối với thông tin quan trọng, nên sử dụng dịch vụ dịch thuật chuyên nghiệp bởi con người. Chúng tôi không chịu trách nhiệm về bất kỳ hiểu lầm hoặc giải thích sai nào phát sinh từ việc sử dụng bản dịch này.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

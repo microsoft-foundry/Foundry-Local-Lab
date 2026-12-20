@@ -1,19 +1,21 @@
-# Kända problem — Foundry Local Workshop
+# Kända problem – Foundry Local Workshop
 
-Problem som uppstod vid uppbyggnad och testning av denna workshop på en **Snapdragon X Elite (ARM64)**-enhet som kör Windows, med Foundry Local SDK v0.9.0, CLI v0.8.117 och .NET SDK 10.0.
+Problem som uppstod när den här workshopen byggdes och testades på en **Snapdragon X Elite (ARM64)** enhet med Windows, med Foundry Local SDK v0.9.0, CLI v0.8.117 och .NET SDK 10.0.
 
-> **Senast verifierad:** 2026-03-11
+> **Senaste hårdvaruvalidering:** 2026-03-11. Dessa rapporter beskriver versionerna som anges nedan, inte nödvändigtvis den aktuella SDK-versionen. De har ännu inte validerats på nytt på Snapdragon-hårdvara efter SDK-migreringen. De aktuella JavaScript-exemplen använder SDK 2.5.0.
+
+I Windows kör du `.\validate-npu-workaround.ps1` från arkivets rot för att bygga och köra C# exemplen. Exemplen kan ladda ned modeller. Skriptet registrerar eventuella NPU-relaterade loggindikatorer, men dessa indikatorer bevisar inte i sig vilken hårdvara som körde inferensen.
 
 ---
 
-## 1. Snapdragon X Elite CPU Känns Inte Igen av ONNX Runtime
+## 1. Snapdragon X Elite-processor identifieras inte av ONNX Runtime
 
-**Status:** Öppen
-**Allvar:** Varning (icke-blockerande)
+**Status:** Historisk rapport uppströms [microsoft/Foundry-Local#492](https://github.com/microsoft/Foundry-Local/issues/492) stängdes; det aktuella beteendet har inte validerats på nytt
+**Allvarlighetsgrad:** Varning (inte blockerande)
 **Komponent:** ONNX Runtime / cpuinfo
-**Reproduktion:** Varje start av Foundry Local-tjänst på Snapdragon X Elite-hårdvara
+**Historisk reproduktion:** Varje start av Foundry Local-tjänsten på den testade Snapdragon X Elite-enheten
 
-Varje gång Foundry Local-tjänsten startar skickas två varningar:
+Med den tidigare SDK-versionen visade varje start av Foundry Local-tjänsten två varningar:
 
 ```
 Error in cpuinfo: Unknown chip model name 'Snapdragon(R) X Elite - X1E78100 - Qualcomm(R) Oryon(TM) CPU'.
@@ -21,38 +23,38 @@ Please add new Windows on Arm SoC/chip support to arm/windows/init.c!
 onnxruntime cpuid_info warning: Unknown CPU vendor. cpuinfo_vendor value: 0
 ```
 
-**Påverkan:** Varningarna är kosmetiska — inferens fungerar korrekt. Dock visas de vid varje körning och kan förvirra workshopdeltagare. ONNX Runtime cpuinfo-biblioteket behöver uppdateras för att känna igen Qualcomm Oryon CPU-kärnor.
+**Historisk påverkan:** Inferensen fungerade trots varningarna. Den aktuella kombinationen av SDK och enhet har inte kontrollerats.
 
-**Förväntat:** Snapdragon X Elite bör kännas igen som en stödjad ARM64-CPU utan att skicka felnivåmeddelanden.
+**Förväntat:** Snapdragon X Elite bör identifieras som en ARM64-processor som stöds, utan att felmeddelanden visas.
 
 ---
 
-## 2. SingleAgent NullReferenceException vid Första Körningen
+## 2. NullReferenceException för SingleAgent vid första körningen
 
-**Status:** Öppen (intermittent)
-**Allvar:** Kritisk (krasch)
+**Status:** Historisk rapport uppströms [microsoft/Foundry-Local#496](https://github.com/microsoft/Foundry-Local/issues/496) stängdes; det aktuella beteendet har inte validerats på nytt
+**Allvarlighetsgrad:** Kritisk (krasch)
 **Komponent:** Foundry Local C# SDK + Microsoft Agent Framework
-**Reproduktion:** Kör `dotnet run agent` — kraschar omedelbart efter modellinläsning
+**Historisk reproduktion:** Med versionerna som anges nedan `dotnet run agent` kraschade direkt efter att modellen lästs in.
 
 ```
 System.NullReferenceException: Object reference not set to an instance of an object.
    at Examples.SingleAgent.RunAsync() in SingleAgent.cs:line 37
 ```
 
-**Kontext:** Rad 37 anropar `model.IsCachedAsync(default)`. Kraschen hände vid första körningen av agenten efter en ny `foundry service stop`. Efterföljande körningar med samma kod lyckades.
+**Kontext:** I den historiska versionen anropade rad 37 `model.IsCachedAsync(default)`. Kraschen inträffade vid den första körningen efter att tjänsten stoppats. Efterföljande körningar med samma kod lyckades. Exemplet och CLI-kommandona har ändrats sedan dess; den aktuella versionen behöver fortfarande valideras på hårdvara.
 
-**Påverkan:** Intermittent — tyder på en tävlingssituation i SDK:ns tjänsteinitialisering eller katalogfråga. Anropet `GetModelAsync()` kan returnera innan tjänsten är helt redo.
+**Påverkan:** Återkommer sporadiskt — tyder på ett kapplöpningstillstånd vid SDK:ns tjänsteinitiering eller katalogfråga. Anropet `GetModelAsync()` kan returnera innan tjänsten är helt klar.
 
-**Förväntat:** `GetModelAsync()` bör antingen blockera tills tjänsten är redo eller ge ett tydligt felmeddelande om tjänsten inte färdigställt initialiseringen.
+**Förväntat:** `GetModelAsync()` bör antingen vänta tills tjänsten är klar eller returnera ett tydligt felmeddelande om tjänsten inte har slutfört initieringen.
 
 ---
 
-## 3. C# SDK Kräver Explicit RuntimeIdentifier
+## 3. C# SDK:n kräver en explicit RuntimeIdentifier
 
-**Status:** Öppen — spåras i [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497)
-**Allvar:** Dokumentationsbrist
+**Status:** Historisk rapport uppströms [microsoft/Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497) stängdes. I Windows x64 byggdes och kördes en kopia av ett exempel med SDK 2.5.0 och chatt med en cachad modell utan någon explicit RID. ARM64 och macOS har inte verifierats.
+**Allvarlighetsgrad:** Dokumentationslucka
 **Komponent:** `Microsoft.AI.Foundry.Local` NuGet-paket
-**Reproduktion:** Skapa ett .NET 8+ projekt utan `<RuntimeIdentifier>` i `.csproj`
+**Historisk reproduktion:** Skapa ett .NET 8+-projekt utan `<RuntimeIdentifier>` i `.csproj`
 
 Bygget misslyckas med:
 
@@ -60,18 +62,18 @@ Bygget misslyckas med:
 NETSDK1047: Assets file doesn't have a target for 'net8.0/win-arm64'.
 ```
 
-**Orsak:** RID-kravet är förväntat — SDK levererar inbyggda binärer (P/Invoke till `Microsoft.AI.Foundry.Local.Core` och ONNX Runtime), så .NET behöver veta vilken plattformspecifik biblioteksfil som ska lösas.
+**Historisk kontext:** Den tidigare SDK-versionen levererades med inbyggda binärfiler och krävde att plattformsspecifika tillgångar identifierades. Kontrollen på Windows x64 ovan fastställer inte om samma lösning behövs på andra plattformar eller med andra SDK-versioner.
 
-Detta dokumenteras på MS Learn ([How to use native chat completions](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp)), där körinstruktionerna visar:
+Detta dokumenteras på MS Learn ([Så här använder du inbyggda chattkompletteringar](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions?tabs=windows&pivots=programming-language-csharp)), där körinstruktionerna visar:
 
 ```bash
 dotnet run -r:win-x64
 dotnet run -r:win-arm64
 ```
 
-Användare måste dock komma ihåg `-r`-flaggan varje gång, vilket är lätt att glömma.
+Användarna måste dock komma ihåg `-r` flaggan varje gång, vilket är lätt att glömma.
 
-**Lösning:** Lägg till en automatisk upptäcktsfallback i din `.csproj` så att `dotnet run` fungerar utan flaggor:
+**Lösning:** Lägg till en automatisk identifieringsreservlösning i din `.csproj` så att `dotnet run` fungerar utan några flaggor:
 
 ```xml
 <PropertyGroup Condition="'$(RuntimeIdentifier)'==''">
@@ -79,20 +81,20 @@ Användare måste dock komma ihåg `-r`-flaggan varje gång, vilket är lätt at
 </PropertyGroup>
 ```
 
-`$(NETCoreSdkRuntimeIdentifier)` är en inbyggd MSBuild-egenskap som automatiskt löser värddatorns RID. SDK:ns egna testprojekt använder redan detta mönster. Explicit angivna `-r`-flaggar respekteras fortfarande.
+`$(NETCoreSdkRuntimeIdentifier)` är en inbyggd MSBuild-egenskap som automatiskt identifierar värddatorns RID. SDK:ns egna testprojekt använder redan detta mönster. Explicit angivna `-r` flaggor används fortfarande om de anges.
 
-> **Obs:** Workshopens `.csproj` inkluderar denna fallback så att `dotnet run` fungerar direkt på alla plattformar.
+> **Obs!:** Workshopen `.csproj` innehåller den här reservlösningen så att `dotnet run` fungerar direkt på alla plattformar.
 
-**Förväntat:** `.csproj`-mallen i MS Learn-dokumentationen bör inkludera detta autodetekteringsmönster så att användare slipper komma ihåg `-r`-flaggan.
+**Förväntat:** Mallen `.csproj` i MS Learn-dokumentationen bör innehålla det här mönstret för automatisk identifiering, så att användarna inte behöver komma ihåg `-r` flaggan.
 
 ---
 
-## 4. JavaScript Whisper — Ljudtranskription Returnerar Tomt/ Binärt Output
+## 4. JavaScript Whisper – ljudtranskribering returnerar tom/binär utdata
 
-**Status:** Öppen (regression — försämrats sedan första rapporten)
-**Allvar:** Stor
-**Komponent:** JavaScript Whisper-implementation (`foundry-local-whisper.mjs`) / `model.createAudioClient()`
-**Reproduktion:** Kör `node foundry-local-whisper.mjs` — alla ljudfiler returnerar tomt eller binärt output istället för texttranskription
+**Status:** Den historiskt tomma/binära utdatan kunde inte återskapas i Windows x64 med JavaScript SDK 1.2.4 och en cachad `whisper-tiny`; en annan kort WAV-fil gav text med några igenkänningsfel och angav en längd på noll för en 23,4 sekunder lång inspelning. En kontroll med SDK 2.5.0 på en kort fil `AudioSession` gav också text, men kände fel på produktnamn och angav ingen längd. Den ursprungliga historiska filen har inte verifierats.
+**Allvarlighetsgrad:** Hög
+**Komponent:** JavaScript-implementeringen av Whisper (`foundry-local-whisper.mjs`) / `AudioSession`
+**Historisk reproduktion:** Med JavaScript SDK v0.9.x `node foundry-local-whisper.mjs` returnerade tom eller binär utdata i stället för en texttranskribering.
 
 ```
 ============================================================
@@ -102,20 +104,20 @@ File: zava-product-description.wav
 (1.2s)
 ```
 
-Ursprungligen var det bara den femte ljudfilen som returnerade tomt; från och med v0.9.x returnerar alla 5 filer en enda byte (`\ufffd`) istället för transkriberad text. Python Whisper-implementeringen som använder OpenAI SDK transkriberar samma filer korrekt.
+Ursprungligen gav bara den femte ljudfilen tom utdata; från och med v0.9.x returnerade alla fem filer en enda byte (`\ufffd`) i stället för transkriberad text. I den senare x64-kontrollen `zava-customer-inquiry.wav` producerade en icke-tom transkribering utan ersättningstecken, även om produktnamnen kändes igen fel. Den historiska `zava-product-description.wav` finns inte bland de aktuella testfilerna.
 
-**Förväntat:** `createAudioClient()` bör returnera texttranskription som matchar Python/C#-implementationerna.
+**Förväntat:** `AudioSession` bör returnera en användbar texttranskribering. Jämför namn och andra detaljer med inspelningen; träffsäkerheten kan variera mellan modeller och spår.
 
 ---
 
-## 5. C# SDK Levererar Endast net8.0 — Ingen Officiell .NET 9 eller .NET 10 Målplattform
+## 5. Historiskt C# SDK 0.9.0-målramverk
 
-**Status:** Öppen
-**Allvar:** Dokumentationsbrist
+**Status:** Historisk observation av SDK 0.9.0; relaterad rapport uppströms [microsoft/Foundry-Local#499](https://github.com/microsoft/Foundry-Local/issues/499) stängdes
+**Allvarlighetsgrad:** Dokumentationslucka
 **Komponent:** `Microsoft.AI.Foundry.Local` NuGet-paket v0.9.0
 **Installationskommando:** `dotnet add package Microsoft.AI.Foundry.Local`
 
-NuGet-paketet levererar endast ett enda målramverk:
+NuGet-paketet levereras endast med ett enda målramverk:
 
 ```
 lib/
@@ -123,57 +125,27 @@ lib/
     Microsoft.AI.Foundry.Local.dll
 ```
 
-Ingen `net9.0` eller `net10.0` TFM ingår. Däremot levererar komplementpaketet `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) `net8.0`, `net9.0`, `net10.0`, `net472` och `netstandard2.0`.
+Ingen `net9.0` eller `net10.0` TFM ingår. Däremot levereras det tillhörande paketet `Microsoft.Agents.AI.OpenAI` (v1.0.0-rc3) med `net8.0`, `net9.0`, `net10.0`, `net472`, och `netstandard2.0`.
 
 ### Kompatibilitetstestning
 
-| Målramverk | Bygg | Kör | Noteringar |
-|------------|------|-----|------------|
-| net8.0     | ✅   | ✅  | Officiellt stöd |
-| net9.0     | ✅   | ✅  | Bygger via bakåtkompatibilitet — används i workshopexempel |
-| net10.0    | ✅   | ✅  | Bygger och kör via bakåtkompatibilitet med .NET 10.0.3-runtime |
+| Målramverk | Bygg | Kör | Kommentarer |
+|-----------------|-------|-----|-------|
+| net8.0 | ✅ | ✅ | Stöds officiellt |
+| net9.0 | ✅ | ✅ | Byggs med hjälp av framåtkompatibilitet – används i workshopens exempel |
+| net10.0 | ✅ | ✅ | Byggs och körs med hjälp av framåtkompatibilitet med .NET 10.0.3-körningen |
 
-net8.0-assemblyn laddas på nyare runtime-versioner genom .NET:s bakåtkompatibilitetsmekanism, så bygget lyckas. Detta är dock odokumenterat och otestat av SDK-teamet.
+net8.0-assemblen läses in i nyare körningar genom .NET:s mekanism för framåtkompatibilitet, så bygget lyckas. Detta är dock inte dokumenterat eller testat av SDK-teamet.
 
-### Varför Exempeln Målinriktar net9.0
-
-1. **.NET 9 är den senaste stabila releasen** — de flesta workshopdeltagare har det installerat
-2. **Bakåtkompatibilitet fungerar** — net8.0-assemblyn i NuGet-paketet körs på .NET 9-runtime utan problem
-3. **.NET 10 (preview/RC)** är för ny för att riktas mot i en workshop som ska fungera för alla
-
-**Förväntat:** Framtida SDK-versioner bör överväga att lägga till `net9.0` och `net10.0` TFM tillsammans med `net8.0` för att matcha mönstret i `Microsoft.Agents.AI.OpenAI` och ge validerat stöd för nyare runtime-versioner.
+Det installerade SDK 2.5.0-paketet innehåller `net8.0`, `net9.0` och `netstandard2.0` assemblies. Workshopen riktar in sig på .NET 10; alla tre projekten byggdes i Windows x64, men det aktuella körningsbeteendet på den historiska ARM64-enheten har inte validerats på nytt. Tabellen visar endast de tidigare testerna.
 
 ---
 
-## 6. JavaScript ChatClient Streaming Använder Callback, Inte Async Iterators
-
-**Status:** Öppen
-**Allvar:** Dokumentationsbrist
-**Komponent:** `foundry-local-sdk` JavaScript v0.9.x — `ChatClient.completeStreamingChat()`
-
-`ChatClient` som returneras av `model.createChatClient()` tillhandahåller en metod `completeStreamingChat()`, men den använder ett **callback-mönster** istället för att returnera en async iterable:
-
-```javascript
-// ❌ Detta fungerar INTE — kastar "strömmen är inte asynkront itererbar"
-for await (const chunk of chatClient.completeStreamingChat(messages)) { ... }
-
-// ✅ Korrekt mönster — skicka en callback
-await chatClient.completeStreamingChat(messages, (chunk) => {
-  process.stdout.write(chunk.choices?.[0]?.delta?.content ?? "");
-});
-```
-
-**Påverkan:** Utvecklare som är vana vid OpenAI SDK:s async iterator-mönster (`for await`) kommer att möta förvirrande fel. Callbacken måste vara en giltig funktion annars kastar SDK-felet "Callback must be a valid function."
-
-**Förväntat:** Dokumentera callback-mönstret i SDK-referensen. Alternativt stödja async iterable-mönstret för konsekvens med OpenAI SDK.
-
----
-
-## Miljödetaljer
+## Miljöinformation
 
 | Komponent | Version |
 |-----------|---------|
-| OS | Windows 11 ARM64 |
+| Operativsystem | Windows 11 ARM64 |
 | Hårdvara | Snapdragon X Elite (X1E78100) |
 | Foundry Local CLI | 0.8.117 |
 | Foundry Local SDK (C#) | 0.9.0 |
@@ -188,6 +160,6 @@ await chatClient.completeStreamingChat(messages, (chunk) => {
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Ansvarsfriskrivning**:  
-Detta dokument har översatts med hjälp av AI-översättningstjänsten [Co-op Translator](https://github.com/Azure/co-op-translator). Även om vi strävar efter noggrannhet, vänligen var medveten om att automatiska översättningar kan innehålla fel eller oegentligheter. Det ursprungliga dokumentet på dess modersmål bör betraktas som den auktoritativa källan. För kritisk information rekommenderas professionell människoorderad översättning. Vi ansvarar inte för några missförstånd eller feltolkningar som uppstår vid användning av denna översättning.
+**Ansvarsfriskrivning**:
+Detta dokument har översatts med hjälp av AI-översättningstjänsten [Co-op Translator](https://github.com/Azure/co-op-translator). Även om vi strävar efter noggrannhet, var vänlig notera att automatiska översättningar kan innehålla fel eller brister. Det ursprungliga dokumentet på dess modersmål bör betraktas som den auktoritativa källan. För kritisk information rekommenderas professionell mänsklig översättning. Vi ansvarar inte för några missförstånd eller feltolkningar som uppstår till följd av användningen av denna översättning.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

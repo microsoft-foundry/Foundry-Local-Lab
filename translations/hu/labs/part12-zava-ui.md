@@ -1,10 +1,10 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 12. rész: Webes UI készítése a Zava Kreatív Íróhoz
+# 12. rész: Webes felület készítése a Zava Creative Writerhez
 
-> **Cél:** Hozz létre egy böngésző-alapú frontendet a Zava Kreatív Íróhoz, hogy valós időben nyomon kövesd a többügynökös folyamat futását, élő ügynök állapotjelzőkkel és folyamatosan érkező cikk szöveggel, mindezt egyetlen helyi web szerverről kiszolgálva.
+> **Cél:** Bővítsd böngészőalapú felülettel a Zava Creative Writert, hogy valós időben figyelhesd a többügynökös folyamat futását, az ügynökök állapotát jelző élő jelvényekkel és a folyamatosan megjelenő cikk szövegével; mindezt egyetlen helyi webszerver szolgálja ki.
 
-A [7. részben](part7-zava-creative-writer.md) megismerted a Zava Kreatív Írót mint **parancssori alkalmazást** (JavaScript, C#) és mint **headless API-t** (Python). Ebben a laborban egy megosztott **vanilla HTML/CSS/JavaScript** frontendet kapcsolsz az egyes backendekhez, hogy a felhasználók böngészőn keresztül, terminál használata nélkül léphessenek interakcióba a folyamattal.
+A [7. részben](part7-zava-creative-writer.md) a Zava Creative Writert **parancssori alkalmazásként** (JavaScript, C#) és egy **fej nélküli API-ként** (Python). Ebben a laborban egy közös **vanilla HTML/CSS/JavaScript** felületet kapcsolsz mindegyik háttérrendszerhez, hogy a felhasználók terminál helyett böngészőn keresztül léphessenek kapcsolatba a folyamattal.
 
 ---
 
@@ -12,66 +12,72 @@ A [7. részben](part7-zava-creative-writer.md) megismerted a Zava Kreatív Író
 
 | Célkitűzés | Leírás |
 |-----------|-------------|
-| Statikus fájlok kiszolgálása backendről | HTML/CSS/JS könyvtár csatolása az API útvonal mellé |
-| Streaming NDJSON feldolgozása böngészőben | A Fetch API és `ReadableStream` használata, hogy soronként olvasd a newline-delimitált JSON-t |
-| Egységes streaming protokoll | Biztosítani, hogy a Python, JavaScript és C# backendek ugyanazt az üzenetformátumot adják ki |
-| Progresszív UI frissítések | Ügynök állapotjelzők frissítése és cikk szöveg tokenenkénti streamelése |
-| HTTP réteg hozzáadása CLI alkalmazáshoz | Meglévő vezérlő logika becsomagolása Express-szerű szerverbe (JS) vagy ASP.NET Core minimális API-ba (C#) |
+| Statikus fájlok kiszolgálása háttérrendszerből | HTML/CSS/JS-könyvtár csatolása az API-útvonal mellé |
+| Folyamatos NDJSON-adatfolyam feldolgozása a böngészőben | A Fetch API használata a `ReadableStream` az újsorral elválasztott JSON olvasásához |
+| Folyamatos üzenetek | A háttérrendszerek folyamatüzeneteinek és ismert eltéréseinek összehasonlítása |
+| Fokozatos felületfrissítések | Az ügynökök állapotjelző jelvényeinek frissítése és a cikk szövegének tokenenkénti megjelenítése |
+| HTTP-réteg hozzáadása egy parancssori alkalmazáshoz | A meglévő vezénylési logika becsomagolása Express-szerű szerverbe (JS) vagy ASP.NET Core minimal API (C#) |
 
 ---
 
 ## Architektúra
 
-A UI egyetlen statikus fájlkészlet (`index.html`, `style.css`, `app.js`), amit mindhárom backend használ. Mindegyik backend ugyanazt a két útvonalat szolgálja ki:
+A felületet egyetlen statikusfájl-készlet alkotja (`index.html`, `style.css`, `app.js`) amelyet mindhárom háttérrendszer megoszt. Mindegyik háttérrendszer ugyanazt a két útvonalat teszi elérhetővé:
 
-![Zava UI architektúra – megosztott front end három backenddel](../../../images/part12-architecture.svg)
+![A Zava felületének architektúrája — közös felület három háttérrendszerrel](../../../images/part12-architecture.svg)
 
-| Útvonal | Metódus | Cél |
-|---------|---------|-----|
-| `/` | GET | A statikus UI kiszolgálása |
-| `/api/article` | POST | Többügynökös folyamat futtatása és NDJSON streamelése |
+| Útvonal | Metódus | Rendeltetés |
+|-------|--------|---------|
+| `/` | GET | A statikus felület kiszolgálása |
+| `/api/article` | POST | A többügynökös folyamat futtatása és a folyamatüzenetek adatfolyamként való továbbítása |
 
-A front end JSON törzset küld és a választ newline-delimitált JSON üzenetek streamjeként olvassa. Minden üzenet rendelkezik egy `type` mezővel, amit a UI használ a megfelelő panel frissítéséhez:
+A felület JSON-törzset küld, és a választ újsorral elválasztott JSON-ként olvassa be (NDJSON). A rendszer az objektumsorokat egy `type` mező alapján dolgozza fel a megfelelő panel frissítéséhez, a többi JSON-sort pedig figyelmen kívül hagyja:
+
+A kérés törzse a következőket tartalmazza: `research`, `products`és `assignment` szöveges mezők. Bár a háttérrendszerek a válasz médiaformátumát erre állítják be: `text/event-stream`, nem használják a Server-Sent Events keretezését (`data:` sorokat és üres soros elválasztókat).
+
+A Python háttérrendszer minden folyamatüzenetet és a végső kiértékelési tömböt külön JSON-sorban küldi el. Nem ellenőriztük, hogy a három háttérrendszer viselkedése azonos-e.
 
 | Üzenettípus | Jelentés |
-|-------------|----------|
-| `message` | Állapotfrissítés (pl. "Kutató ügynök feladat indítása...") |
-| `researcher` | A kutatási eredmények készen állnak |
-| `marketing` | A termék keresési eredmények készen állnak |
-| `writer` | Író indult vagy befejezett (tartalmaz `{ start: true }` vagy `{ complete: true }`) |
-| `partial` | Tegnapi író által küldött egyetlen token (tartalmaz `{ text: "..." }`) |
-| `editor` | Szerkesztői vélemény készen áll |
-| `error` | Valami hiba történt |
+|-------------|---------|
+| `message` | Állapotfrissítés (például: „A kutatóügynök feladatának indítása...”) |
+| `researcher` | Elkészültek a kutatási eredmények |
+| `marketing` | Elkészültek a termékkeresés eredményei |
+| `writer` | Az író elindult vagy befejeződött (tartalmazza a `{ start: true }` vagy a `{ complete: true }`) |
+| `partial` | Az író egyetlen, adatfolyamként továbbított tokenje (tartalmazza a `{ text: "..." }`) |
+| `editor` | Elkészült a szerkesztő értékelése |
+| `error` | Hiba történt |
 
-![Üzenettípus alapú útválasztás a böngészőben](../../../images/part12-message-types.svg)
+![Üzenettípusok kezelése a böngészőben](../../../images/part12-message-types.svg)
 
-![Streaming leképezés — Böngésző és Backend közti kommunikáció](../../../images/part12-streaming-sequence.svg)
+![Adatfolyam-sorrend — kommunikáció a böngésző és a háttérrendszer között](../../../images/part12-streaming-sequence.svg)
 
 ---
 
 ## Előfeltételek
 
-- A [7. rész: Zava Kreatív Író](part7-zava-creative-writer.md) befejezése
-- Foundry Local CLI telepítve és a `phi-3.5-mini` modell letöltve
-- Egy modern webböngésző (Chrome, Edge, Firefox vagy Safari)
+- Végezd el a [7. rész: Zava Creative Writer](part7-zava-creative-writer.md)
+- Támogatott Foundry Local-platform: Windows 11, 24H2 verzió (26100-es build) vagy újabb, illetve macOS/vagy Linux támogatott architektúrán. A platform részleteiért lásd a [Foundry Local SDK-referenciát](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) .
+- A futtatókörnyezet ahhoz a háttérrendszerhez, amelyet használni tervezel: **Python 3.11–3.14**, **Node.js 22 vagy újabb**, vagy a **.NET 10 SDK**.
+- Internet-hozzáférés és elegendő lemezterület az első futtatáshoz. Mindegyik háttérrendszer az SDK-val tölti le a modellt `phi-3.5-mini` , ha még nincs gyorsítótárazva; a Foundry Local CLI telepítése vagy a modell előzetes letöltése nem szükséges.
+- Modern webböngésző (Chrome, Edge, Firefox vagy Safari)
 
 ---
 
-## A megosztott UI
+## A közös felület
 
-Mielőtt bármilyen backend kódhoz nyúlnál, nézd át a frontendet, amit mindhárom nyelvi változat használni fog. A fájlok a `zava-creative-writer-local/ui/` könyvtárban találhatók:
+Mielőtt bármelyik háttérrendszer kódjához nyúlnál, szánj egy percet a felület felfedezésére, amelyet mindhárom nyelvi változat használ. A fájlok itt találhatók: `zava-creative-writer-local/ui/`:
 
-| Fájl | Cél |
-|-------|-----|
-| `index.html` | Oldal felépítés: bemeneti űrlap, ügynök állapotjelzők, cikk megjelenítő terület, összecsukható részletek panel |
-| `style.css` | Minimális stílus állapotjelző színállapotokkal (várakozás, futás, kész, hiba) |
-| `app.js` | Fetch hívás, `ReadableStream` sorolvasó és DOM frissítő logika |
+| Fájl | Rendeltetés |
+|------|---------|
+| `index.html` | Oldalelrendezés: beviteli űrlap, ügynökállapot-jelvények, cikkkimeneti terület és összecsukható részletező panelek |
+| `style.css` | Minimális stílus, különböző színű állapotjelző jelvényekkel (várakozás, futás, kész, hiba) |
+| `app.js` | Fetch-hívás, `ReadableStream` sorolvasó és DOM-frissítési logika |
 
-> **Tipp:** Nyisd meg az `index.html`-t közvetlenül a böngésződben a kinézet megtekintéséhez. Még nem fog működni, mert nincs backend, de láthatod a struktúrát.
+> **Tipp:** Nyisd meg a `index.html` fájlt közvetlenül a böngészőben az elrendezés előnézetéhez. Még semmi sem fog működni, mert nincs háttérrendszer, de megtekintheted a felépítést.
 
-### Hogyan működik az Stream olvasó
+### Az adatfolyam-olvasó működése
 
-Az `app.js` kulcsfunkciója a válasz törzsét darabonként olvassa, és sorelválasztó mentén osztja szét:
+A következő részlet a `app.js` fájlból darabonként olvassa be a válasz törzsét, és az újsorok mentén választja szét:
 
 ```javascript
 async function readStream(response) {
@@ -84,32 +90,40 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // tartsa meg a hiányos lezáró sort
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-Minden feldolgozott üzenetet a `handleMessage()` függvényhez továbbít, ami a `msg.type` alapján frissíti a megfelelő DOM elemet.
+Minden feldolgozott üzenet a `handleMessage()`függvényhez kerül, amely a megfelelő DOM-elemet a `msg.type`alapján frissíti. A teljes függvényt a `app.js` fájlban olvasd el, hogy lásd, hogyan kezeli az adatfolyam lezárulta után megmaradó puffert.
 
 ---
 
-## Gyakorlatok
+## Feladatok
 
-### Gyakorlat 1: A Python backend futtatása a UI-val
+### 1. gyakorlat: A Python-háttérrendszer futtatása a felülettel
 
-A Python (FastAPI) változat már rendelkezik streaming API végponttal. Az egyetlen változás, hogy statikus fájlként csatoljuk az `ui/` mappát.
+A Python (FastAPI) változatában már van adatfolyamot kezelő API-végpont. Csak a `ui/` könyvtárat kell statikus fájlként csatolni.
 
-**1.1** Navigálj a Python API könyvtárba és telepítsd a függőségeket:
+**1.1** Lépj a Python API-könyvtárba, és telepítsd a függőségeket:
 
 ```bash
 cd zava-creative-writer-local/src/api
@@ -131,27 +145,29 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** Nyisd meg a böngésződben a `http://localhost:8000` címet. Látnod kell a Zava Kreatív Író UI-t három szövegmezejével és egy "Generate Article" gombbal.
+**1.3** Nyisd meg a böngészőben a következő címet: `http://localhost:8000`. Meg kell jelennie a Zava Creative Writer felületének három szövegmezővel és egy „Cikk létrehozása” gombbal.
 
-**1.4** Kattints a **Generate Article** gombra az alapértelmezett értékekkel. Figyeld, ahogy az ügynök állapotjelzők „Várakozás”-ból „Futás”-ba, majd „Kész”-be váltanak, miközben a cikk szöveg tokenenként folyamatosan megjelenik a kimeneti panelen.
+**1.4** Kattints a **Cikk létrehozása** gombra az alapértelmezett értékekkel. Figyeld az ügynökök állapotának változását és a cikk szövegének megjelenését a kimeneti panelen. Ha a szerkesztő javítást kér, az író és a szerkesztő újra lefut.
 
-> **Hibaelhárítás:** Ha az oldal JSON választ jelenít meg UI helyett, győződj meg, hogy a frissített `main.py`-t futtatod, amely csatolja a statikus fájlokat. Az `/api/article` végpont továbbra is az eredeti útvonalon működik; a statikus fájlok csatolása minden más útvonalon kiszolgálja az UI-t.
+Ha a szerkesztő érvénytelen JSON-t vagy fel nem ismert döntést ad vissza, a háttérrendszer hibát küld ahelyett, hogy jóváhagyottnak tekintené a cikket.
 
-**Hogyan működik:** A frissített `main.py` a végén egyetlen sort ad hozzá:
+> **Hibaelhárítás:** Ha az oldal felület helyett JSON-választ jelenít meg, ellenőrizd, hogy a frissített `main.py` fájlt futtatod-e, amely csatolja a statikus fájlokat. A `/api/article` végpont továbbra is az eredeti útvonalon működik; a statikusfájl-csatolás az összes többi útvonalon a felületet szolgálja ki.
+
+**Működése:** A frissített `main.py` egyetlen sort ad hozzá a fájl aljához:
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-Ez az összes fájlt a `zava-creative-writer-local/ui/` helyről statikus tartalomként szolgálja ki, az alapértelmezett dokumentum az `index.html`. Az `/api/article` POST útvonal a statikus csatolás előtt van regisztrálva, ezért prioritás élvez.
+Ez az összes fájlt statikus erőforrásként szolgálja ki a `zava-creative-writer-local/ui/` könyvtárból, a `index.html` fájlt használva alapértelmezett dokumentumként. A `/api/article` POST-útvonal a statikus csatolás előtt van regisztrálva, ezért elsőbbséget élvez.
 
 ---
 
-### Gyakorlat 2: Web szerver hozzáadása a JavaScript változathoz
+### 2. gyakorlat: Webszerver hozzáadása a JavaScript-változathoz
 
-A JavaScript változat jelenleg CLI alkalmazás (`main.mjs`). Egy új fájl, `server.mjs`, HTTP szerver mögé csomagolja ugyanazokat az ügynök modulokat és kiszolgálja a megosztott UI-t.
+A JavaScript-változat jelenleg parancssori alkalmazás (`main.mjs`). Egy új fájl, a `server.mjs`, ugyanazokat az ügynökmodulokat egy HTTP-szerver mögé helyezi, és kiszolgálja a közös felületet.
 
-**2.1** Navigálj a JavaScript könyvtárba és telepítsd a függőségeket:
+**2.1** Lépj a JavaScript-könyvtárba, és telepítsd a függőségeket:
 
 ```bash
 cd zava-creative-writer-local/src/javascript
@@ -163,7 +179,7 @@ cd zava-creative-writer-local\src\javascript
 npm install
 ```
 
-**2.2** Indítsd el a web szervert:
+**2.2** Indítsd el a webszervert:
 
 ```bash
 node server.mjs
@@ -173,7 +189,7 @@ node server.mjs
 node server.mjs
 ```
 
-Ezt kell látnod:
+A következőnek kell megjelennie:
 
 ```
 Starting Foundry Local service...
@@ -184,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** Nyisd meg a `http://localhost:3000` címet a böngésződben és kattints a **Generate Article** gombra. Ugyanaz a UI működik ugyanígy a JavaScript backenddel is.
+**2.3** Nyisd meg a `http://localhost:3000` fájlt a böngészőben, majd kattints a **Cikk létrehozása**. gombra. A JavaScript-háttérrendszer ugyanazt a felületet szolgálja ki; hasonlítsd össze az állapotüzeneteit a Python-háttérrendszer üzeneteivel.
 
-**Tanulmányozd a kódot:** Nyisd meg a `server.mjs`-t, és jegyezd meg a kulcsmintákat:
+**A kód áttekintése:** Nyisd meg a `server.mjs` fájlt, és figyeld meg a fontosabb megoldásokat:
 
-- **Statikus fájlok kiszolgálása** Node.js beépített `http`, `fs` és `path` modulokkal, külső keretrendszer nélkül.
-- **Útvonal-védelmi mechanizmus** normalizálja a kért útvonalat és ellenőrzi, hogy az a `ui/` könyvtárban marad.
-- **NDJSON streaming** egy `sendLine()` segédfüggvényt használ, ami objektumokat sorosan JSON-be konvertál, belső sorelválasztókat eltávolít, és egy új sort tesz a végére.
-- **Ügynök vezérlés** újrahasznosítja az eredeti `researcher.mjs`, `product.mjs`, `writer.mjs` és `editor.mjs` modulokat változtatás nélkül.
+- **Statikus fájlok kiszolgálása** a Node.js beépített `http`, `fs`és `path` moduljait használja, külső keretrendszer nélkül.
+- **Útvonalbejárás elleni védelem** normalizálja a kért útvonalat, és ellenőrzi, hogy az a `ui/` könyvtáron belül marad-e.
+- **NDJSON-adatfolyam** egy `sendLine()` segédfüggvényt használ, amely sorosítja az egyes objektumokat, eltávolítja a belső újsorokat, majd a végükhöz újsort fűz.
+- **Ügynökök vezénylése** változatlanul újra felhasználja a meglévő `researcher.mjs`, `product.mjs`, `writer.mjs`és `editor.mjs` modulokat.
 
 <details>
-<summary>Kulcsrészlet a server.mjs-ből</summary>
+<summary>Fontos kódrészlet a server.mjs fájlból</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// Kutató
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// Író (live közvetítés)
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -216,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### Gyakorlat 3: Minimális API hozzáadása a C# változathoz
+### 3. gyakorlat: Minimal API hozzáadása a C# változathoz
 
-A C# változat jelenleg konzolos alkalmazás. Egy új projekt, `csharp-web`, ASP.NET Core minimal API-k segítségével teszi elérhetővé ugyanazt a folyamatot webszolgáltatásként.
+A C# változat jelenleg konzolalkalmazás. Egy új projekt, a `csharp-web`, ASP.NET Core minimal API-k segítségével webszolgáltatásként teszi elérhetővé ugyanezt a folyamatot.
 
-**3.1** Navigálj a C# web projekthez és állítsd vissza a csomagokat:
+**3.1** Lépj a C# webes projekt könyvtárába, és állítsd vissza a csomagokat:
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -232,7 +248,7 @@ cd zava-creative-writer-local\src\csharp-web
 dotnet restore
 ```
 
-**3.2** Indítsd el a web szervert:
+**3.2** Indítsd el a webszervert:
 
 ```bash
 dotnet run
@@ -242,7 +258,7 @@ dotnet run
 dotnet run
 ```
 
-Ezt kell látnod:
+A következőnek kell megjelennie:
 
 ```
 Starting Foundry Local service...
@@ -253,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**3.3** Nyisd meg `http://localhost:5000` címet a böngésződben és kattints a **Generate Article** gombra.
+**3.3** Nyisd meg a `http://localhost:5000` fájlt a böngészőben, majd kattints a **Cikk létrehozása**.
 
-**Tanulmányozd a kódot:** Nyisd meg a `Program.cs` fájlt a `csharp-web` könyvtárban és nézd meg:
+**gombra.:** A kód áttekintése `Program.cs` a `csharp-web` könyvtárban, és figyeld meg a következőket:
 
-- A projekt fájl `Microsoft.NET.Sdk.Web`-et használ `Microsoft.NET.Sdk` helyett, ami ASP.NET Core támogatást ad.
-- Statikus fájlokat a `UseDefaultFiles` és `UseStaticFiles` szolgálja ki, a megosztott `ui/` könyvtár felé mutatva.
-- Az `/api/article` végpont NDJSON sorokat ír közvetlenül az `HttpContext.Response`-re és minden sor után flush-ol, hogy valós idejű legyen a streaming.
-- Minden ügynök logika (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) ugyanaz, mint a konzolos változatban.
+- A projektfájl a `Microsoft.NET.Sdk.Web` helyett a `Microsoft.NET.Sdk`elemet használja, amely ASP.NET Core-támogatást ad hozzá.
+- A statikus fájlok kiszolgálása a `UseDefaultFiles` segítségével történik, a `UseStaticFiles` pedig a közös `ui/` könyvtárra mutat.
+- A `/api/article` végpont közvetlenül a `HttpContext.Response` fájlba írja az NDJSON-sorokat, és valós idejű adatfolyamként való továbbításhoz minden sor után kiüríti a puffert.
+- Az összes ügynöklogika (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) megegyezik a konzolverzióéval.
 
 <details>
-<summary>Kulcsrészlet a csharp-web/Program.cs-ből</summary>
+<summary>Fontos kódrészlet a csharp-web/Program.cs fájlból</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -298,33 +314,33 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ---
 
-### Gyakorlat 4: Fedezd fel az ügynök állapotjelzőket
+### 4. gyakorlat: Az ügynökök állapotjelző jelvényeinek felfedezése
 
-Most, hogy működik a UI, nézd meg, hogyan frissíti a front end az állapotjelzőket.
+Most, hogy megismerted a felületet, nézd meg, hogyan frissíti az előtér az állapotjelző jelvényeket. A tényleges folyamat a háttérrendszer, a modell és az adatfolyam sikeres működésétől függ.
 
-**4.1** Nyisd meg `zava-creative-writer-local/ui/app.js`-t a szerkesztődben.
+**4.1** Nyisd meg a `zava-creative-writer-local/ui/app.js` fájlt a szerkesztődben.
 
-**4.2** Keresd meg a `handleMessage()` függvényt. Figyeld meg, hogyan társítja az üzenettípusokat DOM frissítésekhez:
+**4.2** Keresd meg a `handleMessage()` függvényt. Figyeld meg, hogyan rendeli az üzenettípusokat a DOM-frissítésekhez:
 
-| Üzenettípus | UI művelet |
-|-------------|------------|
-| `message` amely tartalmazza a "researcher" szót | A Researcher jelzőt "Running"-re állítja |
-| `researcher` | A Researcher jelzőt "Done"-ra állítja és kitölti a Kutatási eredmények panelt |
-| `marketing` | A Product Search jelzőt "Done"-ra állítja és kitölti a Termék találatok panelt |
-| `writer` `data.start`-tal | A Writer jelzőt "Running"-re állítja és üríti a cikk kimeneti területet |
-| `partial` | Hozzáfűzi a token szöveget a cikk kimenethez |
-| `writer` `data.complete`-tel | A Writer jelzőt "Done"-ra állítja |
-| `editor` | Az Editor jelzőt "Done"-ra állítja és kitölti a Szerkesztői visszajelzés panelt |
+| Üzenettípus | Felületi művelet |
+|-------------|-----------|
+| `message` „researcher” szöveget tartalmazó | A Kutató jelvényt „Fut” állapotúra állítja |
+| `researcher` | A Kutató jelvényt „Kész” állapotúra állítja, és feltölti a Kutatási eredmények panelt |
+| `marketing` | A Termékkeresés jelvényt „Kész” állapotúra állítja, és feltölti a Terméktalálatok panelt |
+| `writer` és `data.start` | A Szerző jelvényt „Fut” állapotúra állítja, és kiüríti a cikk kimenetét |
+| `partial` | A token szövegét a cikk kimenetéhez fűzi |
+| `writer` és `data.complete` | A Szerző jelvényt „Kész” állapotúra állítja |
+| `editor` | A Szerkesztő jelvényt „Kész” állapotúra állítja, és feltölti a Szerkesztői visszajelzés panelt |
 
-**4.3** Nyisd ki az összecsukható "Research Results", "Product Matches" és "Editor Feedback" paneleket a cikk alatt, hogy megtekintsd az ügynökök által generált nyers JSON-t.
+**4.3** Nyisd meg a cikk alatti összecsukható „Kutatási eredmények”, „Terméktalálatok” és „Szerkesztői visszajelzés” paneleket az egyes ügynökök által létrehozott nyers JSON megtekintéséhez.
 
 ---
 
-### Gyakorlat 5: Testreszabás (Kihívás)
+### 5. gyakorlat: A felület testreszabása (Haladó feladat)
 
-Próbálj ki egy vagy több fejlesztést:
+Próbáld ki az alábbi fejlesztések közül egyet vagy többet:
 
-**5.1 Szó számláló hozzáadása.** Miután az Író befejezte, jelenítsd meg a cikk szó számát a kimeneti panel alatt. Ezt a `handleMessage`-ben számolhatod ki, amikor a `type === "writer"` és `data.complete` igaz:
+**5.1 Szószám hozzáadása.** Az író befejezése után jelenítsd meg a cikk szószámát a kimeneti panel alatt. Ezt a következőben számíthatod ki: `handleMessage` amikor `type === "writer"` és `data.complete` igaz:
 
 ```javascript
 case "writer":
@@ -336,47 +352,55 @@ case "writer":
   break;
 ```
 
-**5.2 Újrapróbálkozás jelző.** Amikor a Szerkesztő javítást kér, a folyamat újraindul. Mutass egy "Revision 1" vagy "Revision 2" címkét az állapotpanelen. Hallgass egy `message` típust, amely tartalmazza a "Revision" szót, és frissíts egy új DOM elemet.
+**5.2 Újrapróbálkozás jelzése.** Amikor a szerkesztő javítást kér, a folyamat újra lefut. Jeleníts meg egy „1. javítás” vagy „2. javítás” jelzést az állapotpanelen. Figyelj egy `message` típusra, amely „Revision” szöveget tartalmaz, majd frissíts egy új DOM-elemet.
 
-**5.3 Sötét mód.** Adj hozzá egy kapcsoló gombot és egy `.dark` osztályt a `<body>`-hoz. A `style.css`-ben írd felül a háttér, szöveg és panel színeket a `body.dark` szelektorral.
-
----
-
-## Összefoglaló
-
-| Mit csináltál | Hogyan |
-|---------------|--------|
-| UI kiszolgálása Python backendről | Az `ui/` könyvtár csatolása `StaticFiles`-el FastAPI alatt |
-| HTTP szerver hozzáadása JavaScript változathoz | `server.mjs` létrehozása Node.js beépített `http` moduljával |
-| Web API hozzáadása C# változathoz | Új `csharp-web` projekt ASP.NET Core minimal API-kkal |
-| Streaming NDJSON fogyasztása böngészőben | `fetch()` és `ReadableStream` soronkénti JSON feldolgozás használata |
-| UI valós idejű frissítése | Üzenettípusok leképezése DOM frissítésekre (jelzők, szöveg, összecsukható panelek) |
+**5.3 Sötét mód.** Adj hozzá egy váltógombot és egy `.dark` osztályt a `<body>`elemhez. A háttér, a szöveg és a panelek színeit a `style.css` fájlban írd felül egy `body.dark` választóval.
 
 ---
 
-## Fő tanulságok
+## Összefoglalás
 
-1. Egy **megosztott statikus front end** bármilyen backenddel működhet, amely azonos streaming protokollt használ, megerősítve az OpenAI-kompatibilis API minta értékét.
-2. A **newline-delimitált JSON (NDJSON)** egyszerű streaming formátum, amely natívan működik a böngésző `ReadableStream` API-jával.
-3. A **Python változat** igényelte a legkevesebb változtatást, mert már volt FastAPI végpontja; a JavaScript és C# változatoknak egy vékony HTTP csomagoló kellett.
-4. A UI **vanilla HTML/CSS/JS** marad, így elkerüli az építőeszközöket, a keretrendszer-függőségeket és nem növeli a bonyolultságot a workshop résztvevőinek.
-5. Ugyanazokat az ügynök modulokat (Researcher, Product, Writer, Editor) változatlanul újrahasznosítjuk; csak a szállítási réteg változik.
+| Amit elvégeztél | Hogyan |
+|-------------|-----|
+| A felület kiszolgálása a Python-háttérrendszerből | A `ui/` könyvtár csatolása a `StaticFiles` segítségével a FastAPI-ban |
+| HTTP-szerver hozzáadása a JavaScript-változathoz | A `server.mjs` létrehozása a beépített Node.js `http` modul használatával |
+| Webes API-t adtunk a C# változathoz | Létrehoztunk egy új `csharp-web` projektet ASP.NET Core minimal API-kkal |
+| Folyamatos NDJSON-adatfolyamot dolgoztunk fel a böngészőben | Használtuk a `fetch()` segítségével és a `ReadableStream` használatával, valamint soronkénti JSON-elemzéssel |
+| Valós időben frissítettük a felhasználói felületet | Az üzenettípusokat DOM-frissítésekhez rendeltük (jelvényekkel, szöveggel és összecsukható panelekkel) |
 
 ---
 
-## További olvasmányok
+## Legfontosabb tanulságok
 
-| Forrás | Link |
-|--------|------|
-| MDN: Readable Stream-ek használata | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
+1. Egy **megosztott statikus frontend** bármely olyan háttérrendszerrel működhet, amely ugyanazt a streamelési protokollt használja, megerősítve az OpenAI-kompatibilis API-minta értékét.
+2. **Újsorokkal elválasztott JSON (NDJSON)** egyszerű streamelési formátum, amely natívan működik a böngésző `ReadableStream` API-jával.
+3. A **Python-változat** igényelte a legkevesebb módosítást, mert már rendelkezett FastAPI-végponttal; a JavaScript- és C# változatokhoz egy vékony HTTP-burkoló rétegre volt szükség.
+4. Ha a felhasználói felületet **vanilla HTML-ként,/CSS-ként/és JS-ként** tartjuk meg, elkerülhetők az összeállító eszközök, a keretrendszer-függőségek és a workshop résztvevőinek okozott további bonyodalmak.
+5. Ugyanazokat az ügynökmodulokat ((Researcher, Product, Writer, Editor)) módosítás nélkül használjuk újra; csak az átviteli réteg változik.
+
+---
+
+## További olvasnivaló
+
+| Forrás | Hivatkozás |
+|----------|------|
+| MDN: Olvasható adatfolyamok használata | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
 | FastAPI statikus fájlok | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
 | ASP.NET Core statikus fájlok | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
-| NDJSON specifikáció | [ndjson.org](https://ndjson.org) |
+| NDJSON-specifikáció | [ndjson.org](https://ndjson.org) |
 | Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 
 ---
 
-Folytasd a [13. résszel: Workshop befejezve](part13-workshop-complete.md), ahol összefoglaljuk az egész workshop során felépített megoldásokat.
+Folytatás: [13. rész: A workshop befejezése](part13-workshop-complete.md) a workshop során elkészített összes elem összefoglalásáért.
 
 ---
-[← 11. rész: Eszközhívás](part11-tool-calling.md) | [13. rész: Műhely teljes →](part13-workshop-complete.md)
+
+[← 11. rész: Eszközhívás](part11-tool-calling.md) | [13. rész: A workshop befejezése →](part13-workshop-complete.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Jogi nyilatkozat**:
+Ez a dokumentum az AI fordítási szolgáltatás, a [Co-op Translator](https://github.com/Azure/co-op-translator) segítségével készült. Bár az pontosságra törekszünk, kérjük, vegye figyelembe, hogy az automatikus fordítások hibákat vagy pontatlanságokat tartalmazhatnak. Az eredeti dokumentum az anyanyelvén tekintendő hiteles forrásnak. Fontos információk esetén professzionális emberi fordítást javasolunk. Nem vállalunk felelősséget semmilyen félreértésért vagy téves értelmezésért, amely ebből a fordításból ered.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

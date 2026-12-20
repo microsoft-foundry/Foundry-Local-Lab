@@ -1,77 +1,83 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 第12部分：為 Zava 創意作家打造網頁使用者介面
+# 第 12 部分：為 Zava Creative Writer 建立網頁介面
 
-> **目標：** 為 Zava 創意作家新增瀏覽器前端，讓您可以即時觀看多代理管線的執行狀態，包含即時代理狀態徽章與串流文章文字，所有功能由一個本地 Web 伺服器提供服務。
+> **目標:** 為 Zava Creative Writer 加入以瀏覽器為基礎的前端，讓您可以即時查看多代理程式流程執行，並顯示即時代理程式狀態標籤和串流輸出的文章文字；所有內容均由單一本機網頁伺服器提供。
 
-在[第7部分](part7-zava-creative-writer.md)中，您探索了 Zava 創意作家的 **CLI 應用程式**（JavaScript、C#）和 **無頭 API**（Python）。在本實驗中，您將為每個後端連接一個共用的 **原生 HTML/CSS/JavaScript** 前端，讓使用者能透過瀏覽器與管線互動，而不是透過終端機。
+在 [第 7 部分](part7-zava-creative-writer.md) 中，您探索了 Zava Creative Writer 作為 **CLI 應用程式** (JavaScript、C#) 以及 **無介面 API** (Python)。在本實驗中，您會將共用的 **原生 HTML/CSS/JavaScript** 前端連接至各個後端，讓使用者透過瀏覽器而非終端機與流程互動。
 
 ---
 
-## 您將學到什麼
+## 您將學到的內容
 
 | 目標 | 說明 |
 |-----------|-------------|
-| 從後端提供靜態檔案 | 在 API 路徑旁掛載 HTML/CSS/JS 目錄 |
-| 在瀏覽器使用串流 NDJSON | 使用 Fetch API 搭配 `ReadableStream` 讀取以換行分隔的 JSON |
-| 統一的串流協定 | 確保 Python、JavaScript 和 C# 後端輸出相同格式的訊息 |
-| 逐步更新使用者介面 | 更新代理狀態徽章並逐字串流文章文字 |
-| 將 HTTP 層加入 CLI 應用 | 用 Express 風格伺服器 (JS) 或 ASP.NET Core minimal API (C#) 包裝現有的協作邏輯 |
+| 由後端提供靜態檔案 | 在 API 路由旁掛載 HTML/CSS/JS 目錄 |
+| 在瀏覽器中讀取串流 NDJSON | 使用 Fetch API 配合 `ReadableStream` 讀取以換行符號分隔的 JSON |
+| 串流訊息 | 比較各後端的進度訊息及其已知差異 |
+| 漸進式 UI 更新 | 更新代理程式狀態標籤，並逐個 token 串流輸出文章文字 |
+| 為 CLI 應用程式加入 HTTP 層 | 以 Express 風格的伺服器封裝現有的協調器邏輯 (JS) 或 ASP.NET Core 最小 API (C#) |
 
 ---
 
 ## 架構
 
-介面是一組靜態檔案（`index.html`、`style.css`、`app.js`）共用於三個後端。每個後端都會暴露相同的兩個路由：
+UI 是一組靜態檔案 (`index.html`, `style.css`, `app.js`) 由三個後端共用。每個後端均提供相同的兩個路由：
 
-![Zava UI 架構 — 三個後端共用前端](../../../images/part12-architecture.svg)
+![Zava UI 架構 — 三個後端共用同一個前端](../../../images/part12-architecture.svg)
 
-| 路由 | 方法 | 目的 |
+| 路由 | 方法 | 用途 |
 |-------|--------|---------|
 | `/` | GET | 提供靜態 UI |
-| `/api/article` | POST | 執行多代理管線並串流 NDJSON |
+| `/api/article` | POST | 執行多代理程式流程並串流傳送進度訊息 |
 
-前端會傳送 JSON 主體，並以串流方式讀取以換行分隔的 JSON 訊息。每條訊息都包含 `type` 欄位，介面依此更新對應面板：
+前端會傳送 JSON 主體，並以換行符號分隔的 JSON (NDJSON)格式讀取回應。它會處理包含 `type` 欄位的物件行，以更新相應的面板，並忽略其他 JSON 行：
 
-| 訊息類型 | 意義 |
+請求主體包含 `research`, `products`以及 `assignment` 字串欄位。雖然各後端會將回應媒體類型設為 `text/event-stream`，但它們並未使用伺服器傳送事件的框架格式 (`data:` 行和空白行分隔符).
+
+Python 後端會將每則進度訊息和最終評估陣列各自輸出到一行 JSON。尚未確認三個後端的行為完全一致。
+
+| 訊息類型 | 含義 |
 |-------------|---------|
-| `message` | 狀態更新（例如「啟動研究員代理任務...」） |
-| `researcher` | 研究結果已準備好 |
-| `marketing` | 產品搜尋結果已準備好 |
-| `writer` | 作家啟動或完成（包含 `{ start: true }` 或 `{ complete: true }`） |
-| `partial` | 作家串流傳送的單一文字標記（包含 `{ text: "..." }`） |
-| `editor` | 編輯判斷已完成 |
+| `message` | 狀態更新 (例如：「正在啟動研究員代理程式工作……」) |
+| `researcher` | 研究結果已就緒 |
+| `marketing` | 產品搜尋結果已就緒 |
+| `writer` | Writer 已啟動或已完成 (包含 `{ start: true }` 或 `{ complete: true }`) |
+| `partial` | Writer 串流輸出的一個 token (包含 `{ text: "..." }`) |
+| `editor` | Editor 判斷結果已就緒 |
 | `error` | 發生錯誤 |
 
 ![瀏覽器中的訊息類型路由](../../../images/part12-message-types.svg)
 
-![串流序列 — 瀏覽器到後端通訊](../../../images/part12-streaming-sequence.svg)
+![串流順序 — 瀏覽器與後端之間的通訊](../../../images/part12-streaming-sequence.svg)
 
 ---
 
 ## 先決條件
 
-- 完成[第7部分：Zava 創意作家](part7-zava-creative-writer.md)
-- 安裝 Foundry Local CLI 且下載 `phi-3.5-mini` 模型
-- 一個現代瀏覽器（Chrome、Edge、Firefox 或 Safari）
+- 完成 [第 7 部分：Zava Creative Writer](part7-zava-creative-writer.md)
+- 受支援的 Foundry Local 平台：Windows 11，版本 24H2 (組建 26100) 或更新版本，或 macOS/支援架構上的 Linux。平台詳情請參閱 [Foundry Local SDK 參考資料](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) 。
+- 您計劃執行的後端所需的執行環境： **Python 3.11–3.14**, **Node.js 22 或更新版本**, 或 **.NET 10 SDK**.
+- 可連接互聯網，並有足夠的磁碟空間供首次執行使用。每個後端都會使用 SDK 下載 `phi-3.5-mini` （如果尚未快取）；無須安裝 Foundry Local CLI 或預先下載模型。
+- 新式網頁瀏覽器 (Chrome、Edge、Firefox 或 Safari)
 
 ---
 
-## 共用使用者介面
+## 共用 UI
 
-在改動任何後端程式之前，先花點時間探索所有三個語言路線共用的前端。檔案位於 `zava-creative-writer-local/ui/`：
+在修改任何後端程式碼之前，先花點時間探索所有三種語言路線都會使用的前端。檔案位於 `zava-creative-writer-local/ui/`:
 
 | 檔案 | 用途 |
 |------|---------|
-| `index.html` | 頁面布局：輸入表單、代理狀態徽章、文章輸出區、可摺疊詳細面板 |
-| `style.css` | 最小樣式，包含狀態徽章顏色狀態（等待、執行中、完成、錯誤） |
-| `app.js` | Fetch 呼叫、`ReadableStream` 行讀取器與 DOM 更新邏輯 |
+| `index.html` | 頁面版面：輸入表單、代理程式狀態標籤、文章輸出區域和可摺疊的詳細資料面板 |
+| `style.css` | 基本樣式，包含不同狀態的標籤顏色 (等待中、執行中、已完成、錯誤) |
+| `app.js` | Fetch 呼叫、 `ReadableStream` 行讀取器和 DOM 更新邏輯 |
 
-> **提示：** 直接在瀏覽器中開啟 `index.html` 預覽布局。目前未連接後端，功能無法使用，但可查看結構。
+> **提示:** 在瀏覽器中直接開啟 `index.html` 即可預覽版面。目前尚未連接後端，因此無法使用任何功能，但您可以先查看整體結構。
 
-### 流讀取器的運作方式
+### 串流讀取器的運作方式
 
-`app.js` 中的關鍵函式逐塊讀取回應主體，並依換行界定拆分：
+以下摘錄自 `app.js` 會逐塊讀取回應主體，並以換行符號為界進行分割：
 
 ```javascript
 async function readStream(response) {
@@ -84,32 +90,40 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // 保留未完成的尾行
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-每個解析後的訊息會傳送到 `handleMessage()`，此函式根據 `msg.type` 更新相應的 DOM 元素。
+每則已解析的訊息都會傳送至 `handleMessage()`，然後根據 `msg.type`更新相關的 DOM 元素。請閱讀 `app.js` 中的完整函式，了解串流結束後如何處理剩餘的緩衝區。
 
 ---
 
 ## 練習
 
-### 練習 1：用 UI 運行 Python 後端
+### 練習 1：使用 UI 執行 Python 後端
 
-Python（FastAPI）版本已有串流 API 路由。唯一改動是在於掛載 `ui/` 資料夾作為靜態檔案。
+Python (FastAPI) 版本已具備串流 API 端點。唯一需要的改動是將 `ui/` 資料夾掛載為靜態檔案。
 
-**1.1** 進入 Python API 目錄並安裝相依：
+**1.1** 前往 Python API 目錄並安裝相依項目：
 
 ```bash
 cd zava-creative-writer-local/src/api
@@ -131,27 +145,29 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**1.3** 在瀏覽器開啟 `http://localhost:8000`。您應會看到含三個文字欄位及「Generate Article」按鈕的 Zava 創意作家 UI。
+**1.3** 在瀏覽器中前往 `http://localhost:8000`。您應會看到 Zava Creative Writer UI，其中有三個文字欄位和一個「Generate Article」按鈕。
 
-**1.4** 使用預設值點擊 **Generate Article**。觀察代理狀態徽章由「Waiting」轉成「Running」再到「Done」，並隨代理完成任務而更新。文章文字則逐字串流進輸出面板。
+**1.4** 按下 **Generate Article** 並使用預設值。留意代理程式狀態的變化，以及輸出面板中的文章文字。如果 Editor 要求修訂，Writer 和 Editor 會再次執行。
 
-> **疑難排解：** 若頁面顯示 JSON 回應而非 UI，請確認您執行的是掛載靜態檔案的更新版 `main.py`。`/api/article` 路由仍在原位置提供服務；靜態檔案掛載讓 UI 在其他路由都能提供。
+如果 Editor 傳回無效 JSON 或無法識別的決定，後端會傳送錯誤，而不會假定文章已獲批准。
 
-**運作方式：** 更新後的 `main.py` 在底部加入一行：
+> **疑難排解:** 如果頁面顯示 JSON 回應而非 UI，請確保您執行的是已更新、 `main.py` 會掛載靜態檔案的版本。 `/api/article` 端點仍可透過原有路徑使用；靜態檔案掛載會在其他所有路由提供 UI。
+
+**運作方式:** 已更新的 `main.py` 在底部加入一行：
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-此行將 `zava-creative-writer-local/ui/` 下的所有檔案作為靜態資源服務，`index.html` 為預設文件。`/api/article` POST 路由在靜態檔案前註冊，因此優先被處理。
+這會將 `zava-creative-writer-local/ui/` 中的所有檔案作為靜態資產提供，並以 `index.html` 作為預設文件。 `/api/article` POST 路由在靜態掛載之前註冊，因此會優先處理請求。
 
 ---
 
-### 練習 2：為 JavaScript 版本加入 Web 伺服器
+### 練習 2：為 JavaScript 版本加入網頁伺服器
 
-JavaScript 版本目前是 CLI 應用程式（`main.mjs`）。新增一個檔案 `server.mjs`，將同樣的代理模組包裝成 HTTP 伺服器，並提供共用 UI。
+JavaScript 版本目前是 CLI 應用程式 (`main.mjs`)。新增的檔案 `server.mjs`會在 HTTP 伺服器後方封裝相同的代理程式模組，並提供共用 UI。
 
-**2.1** 進入 JavaScript 目錄並安裝相依：
+**2.1** 前往 JavaScript 目錄並安裝相依項目：
 
 ```bash
 cd zava-creative-writer-local/src/javascript
@@ -163,7 +179,7 @@ cd zava-creative-writer-local\src\javascript
 npm install
 ```
 
-**2.2** 啟動 Web 伺服器：
+**2.2** 啟動網頁伺服器：
 
 ```bash
 node server.mjs
@@ -184,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**2.3** 在瀏覽器打開 `http://localhost:3000`，點擊 **Generate Article**。相同 UI 即可在 JavaScript 後端正常運作。
+**2.3** 在瀏覽器中開啟 `http://localhost:3000` 並按下 **Generate Article**. JavaScript 後端提供相同的 UI；請比較其狀態訊息與 Python 後端的差異。
 
-**研讀程式碼：** 開啟 `server.mjs`，注意以下重點：
+**研讀程式碼:** 開啟 `server.mjs` 並留意以下重要模式：
 
-- <strong>靜態檔案提供</strong> 使用 Node.js 內建的 `http`、`fs` 與 `path` 模組，無需第三方框架。
-- <strong>路徑穿越防護</strong> 正規化請求路徑，確保檔案在 `ui/` 目錄內。
-- **NDJSON 串流** 使用 `sendLine()` 幫助函式，將物件序列化、移除內部換行字元並加上尾部換行。
-- <strong>代理協調</strong> 重複使用既有的 `researcher.mjs`、`product.mjs`、`writer.mjs` 與 `editor.mjs` 模組，無改動。
+- <strong>提供靜態檔案</strong> 使用 Node.js 內建的 `http`, `fs`和 `path` 模組，無須外部框架。
+- <strong>路徑穿越防護</strong> 會正規化所要求的路徑，並確認路徑仍位於 `ui/` 目錄之內。
+- **NDJSON 串流** 使用 `sendLine()` 輔助函式，將每個物件序列化、移除內部換行符號，並在末尾附加換行符號。
+- <strong>代理程式協調</strong> 會直接沿用現有的 `researcher.mjs`, `product.mjs`, `writer.mjs`和 `editor.mjs` 模組。
 
 <details>
-<summary>server.mjs 重要節錄</summary>
+<summary>server.mjs 中的重要程式碼摘錄</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// 研究員
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// 作家（串流）
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -216,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### 練習 3：為 C# 版本新增 Minimal API
+### 練習 3：為 C# 版本加入最小 API
 
-C# 版本目前是主控台應用程式。一個新專案 `csharp-web` 使用 ASP.NET Core minimal API 將同樣的管線暴露為 Web 服務。
+C# 版本目前是主控台應用程式。新增的專案 `csharp-web`會使用 ASP.NET Core 最小 API，將相同的流程公開為網頁服務。
 
-**3.1** 進入 C# Web 專案並還原套件：
+**3.1** 前往 C# 網頁專案並還原套件：
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -232,7 +248,7 @@ cd zava-creative-writer-local\src\csharp-web
 dotnet restore
 ```
 
-**3.2** 執行 Web 伺服器：
+**3.2** 執行網頁伺服器：
 
 ```bash
 dotnet run
@@ -253,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**3.3** 在瀏覽器開啟 `http://localhost:5000` ，點擊 **Generate Article**。
+**3.3** 在瀏覽器中開啟 `http://localhost:5000` 並按下 **Generate Article**.
 
-**研讀程式碼：** 開啟 `csharp-web` 目錄的 `Program.cs`，注意：
+**研讀程式碼:** 開啟 `Program.cs` 目錄中的 `csharp-web` 並留意以下內容：
 
-- 專案檔使用 `Microsoft.NET.Sdk.Web`，取代 `Microsoft.NET.Sdk`，支援 ASP.NET Core。
-- 靜態檔案透過 `UseDefaultFiles` 和 `UseStaticFiles` 從共用的 `ui/` 目錄提供。
-- `/api/article` 路由直接向 `HttpContext.Response` 寫入 NDJSON 行並在每行後立即刷新，以實現即時串流。
-- 所有代理邏輯（`RunResearcher`、`RunProductSearch`、`RunEditor`、`BuildWriterMessages`）與主控台版本相同。
+- 專案檔使用 `Microsoft.NET.Sdk.Web` 而非 `Microsoft.NET.Sdk`，以加入 ASP.NET Core 支援。
+- 靜態檔案透過 `UseDefaultFiles` 提供，並由 `UseStaticFiles` 指向共用的 `ui/` 目錄。
+- 端點會將 NDJSON 行直接寫入 `/api/article` ，並在每行之後刷新，以實現即時串流。 `HttpContext.Response` 所有代理程式邏輯
+- 均與主控台版本相同。 (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) csharp-web
 
 <details>
-<summary>csharp-web/Program.cs 重要節錄</summary>
+<summary>Program.cs 中的重要程式碼摘錄/Program.cs</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -298,33 +314,33 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ---
 
-### 練習 4：探究代理狀態徽章
+### 練習 4：探索代理程式狀態標籤
 
-現在您已有運作中的 UI，看看前端如何更新狀態徽章。
+現在您已探索 UI，請看看前端如何更新狀態標籤。實際進度取決於後端、模型和串流能否順利完成。
 
-**4.1** 用編輯器開啟 `zava-creative-writer-local/ui/app.js`。
+**4.1** 在編輯器中開啟 `zava-creative-writer-local/ui/app.js` 。
 
-**4.2** 找出 `handleMessage()` 函式。注意它如何將訊息類型映射到 DOM 更新：
+**4.2** 找出 `handleMessage()` 函式。留意它如何將訊息類型對應至 DOM 更新：
 
 | 訊息類型 | UI 動作 |
 |-------------|-----------|
-| 含 "researcher" 的 `message` | 將 Researcher 徽章設為「Running」 |
-| `researcher` | 將 Researcher 徽章設為「Done」並填充研究結果面板 |
-| `marketing` | 將 Product Search 徽章設為「Done」並填充產品匹配面板 |
-| `writer` 且帶 `data.start` | 將 Writer 徽章設為「Running」並清空文章輸出 |
-| `partial` | 將文字標記追加到文章輸出 |
-| `writer` 且帶 `data.complete` | 將 Writer 徽章設為「Done」 |
-| `editor` | 將 Editor 徽章設為「Done」並填充編輯反饋面板 |
+| `message` 包含「researcher」 | 將 Researcher 標籤設為「Running」 |
+| `researcher` | 將 Researcher 標籤設為「Done」，並填入 Research Results 面板 |
+| `marketing` | 將 Product Search 標籤設為「Done」，並填入 Product Matches 面板 |
+| `writer` 與 `data.start` | 將 Writer 標籤設為「Running」，並清空文章輸出 |
+| `partial` | 將 token 文字附加至文章輸出 |
+| `writer` 與 `data.complete` | 將 Writer 標籤設為「Done」 |
+| `editor` | 將 Editor 標籤設為「Done」，並填入 Editor Feedback 面板 |
 
-**4.3** 開啟文章下方的可摺疊面板「Research Results」、「Product Matches」及「Editor Feedback」，檢視各代理產出的原始 JSON。
+**4.3** 開啟文章下方可摺疊的「Research Results」、「Product Matches」和「Editor Feedback」面板，查看各代理程式產生的原始 JSON。
 
 ---
 
-### 練習 5：自訂 UI（進階）
+### 練習 5：自訂 UI (進階挑戰)
 
-嘗試以下一項或多項增強功能：
+嘗試進行以下一項或多項改進：
 
-**5.1 新增字數計數。** Writer 完成後，在輸出面板下顯示文章字數。您可在 `handleMessage` 處理 `type === "writer"` 且 `data.complete` 為 true 時，計算字數：
+**5.1 加入字數統計.** Writer 完成後，在輸出面板下方顯示文章字數。您可以在 `handleMessage` 中，當 `type === "writer"` 和 `data.complete` 為 true 時進行計算：
 
 ```javascript
 case "writer":
@@ -336,31 +352,31 @@ case "writer":
   break;
 ```
 
-**5.2 新增重試指示器。** 編輯請求修改時，管線會重新執行。於狀態面板顯示「Revision 1」或「Revision 2」橫幅。監聽含「Revision」的 `message` 類型訊息，更新一個新的 DOM 元素。
+**5.2 加入修訂指示器.** Editor 要求修訂時，流程會重新執行。在狀態面板中顯示「Revision 1」或「Revision 2」橫幅。監聽 `message` 類型中包含「Revision」的訊息，並更新新的 DOM 元素。
 
-**5.3 深色模式。** 新增切換按鈕與 `<body>` 的 `.dark` 類別。在 `style.css` 透過 `body.dark` 選擇器覆蓋背景、文字與面板顏色。
+**5.3 深色模式.** 加入切換按鈕，並為 `.dark` 加入 `<body>`類別。在 `style.css` 中使用 `body.dark` 選擇器覆寫背景、文字和面板顏色。
 
 ---
 
 ## 總結
 
-| 您做了什麼 | 如何做的 |
+| 您完成的項目 | 方法 |
 |-------------|-----|
-| 從 Python 後端提供 UI | 在 FastAPI 中用 `StaticFiles` 掛載 `ui/` 目錄 |
-| 為 JavaScript 版本新增 HTTP 伺服器 | 用 Node.js 內建 `http` 模組建立 `server.mjs` |
-| 為 C# 版本新增 Web API | 建立新 `csharp-web` 專案，使用 ASP.NET Core minimal API |
-| 在瀏覽器消費串流 NDJSON | 使用 `fetch()` 搭配 `ReadableStream` 及行式 JSON 解析 |
-| 即時更新 UI | 根據訊息類型映射至 DOM 更新（徽章、文字、可摺疊面板） |
+| 透過 Python 後端提供 UI | 使用 `ui/` 資料夾，並以 FastAPI 的 `StaticFiles` 掛載該資料夾 |
+| 為 JavaScript 版本加入 HTTP 伺服器 | 使用內建的 Node.js `server.mjs` 模組建立 `http` 模組 |
+| 為 C# 版本新增了 Web API | 建立了一個新的 `csharp-web` 使用 ASP.NET Core 最小 API 的專案 |
+| 在瀏覽器中使用串流 NDJSON | 使用 `fetch()` 搭配 `ReadableStream` 及逐行 JSON 剖析 |
+| 即時更新 UI | 將訊息類型對應至 DOM 更新 (徽章、文字、可摺疊面板) |
 
 ---
 
-## 重要重點
+## 重點摘要
 
-1. <strong>共用靜態前端</strong> 能與任何遵循相同串流協定的後端搭配，強化 OpenAI 兼容 API 模式的價值。
-2. **以換行分隔的 JSON（NDJSON）** 是簡單的串流格式，原生支援瀏覽器 `ReadableStream` API。
-3. **Python 版本** 改動最少，因已有 FastAPI 路由；JavaScript 和 C# 版本則需要一層輕量 HTTP 包裝器。
-4. 保持 UI 為 **原生 HTML/CSS/JS**，避免構建工具、框架相依，以及增加學習複雜度。
-5. 相同代理模組（Researcher、Product、Writer、Editor）重複使用未改動，僅改變傳輸層。
+1. 一個 <strong>共用的靜態前端</strong> 可配合任何使用相同串流通訊協定的後端運作，進一步彰顯 OpenAI 相容 API 模式的價值。
+2. **以換行分隔的 JSON (NDJSON)** 是一種簡單直接的串流格式，可在瀏覽器中原生運作 `ReadableStream` API。
+3. 這個 **Python 版本** 所需的改動最少，因為它已經有 FastAPI 端點；JavaScript 和 C# 版本則需要一個精簡的 HTTP 包裝層。
+4. 將 UI 保持為 **原生 HTML/CSS/JS** 可避免建置工具、框架相依性，以及為工作坊學員帶來額外複雜性。
+5. 相同的代理模組 (Researcher、Product、Writer、Editor) 會原樣重用；只有傳輸層有所變更。
 
 ---
 
@@ -368,15 +384,23 @@ case "writer":
 
 | 資源 | 連結 |
 |----------|------|
-| MDN：使用 Readable Streams | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
+| MDN：使用可讀串流 | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
 | FastAPI 靜態檔案 | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
 | ASP.NET Core 靜態檔案 | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
-| NDJSON 規範 | [ndjson.org](https://ndjson.org) |
+| NDJSON 規格 | [ndjson.org](https://ndjson.org) |
 | Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 
 ---
 
-繼續前往[第13部分：工作坊完成](part13-workshop-complete.md) 瀏覽整個工作坊的建置總結。
+繼續前往 [第 13 部分：工作坊已完成](part13-workshop-complete.md) ，查看你在本工作坊中建構的所有內容摘要。
 
 ---
-[← 第11部分：工具調用](part11-tool-calling.md) | [第13部分：工作坊完成 →](part13-workshop-complete.md)
+
+[← 第 11 部分：工具呼叫](part11-tool-calling.md) | [第 13 部分：工作坊已完成 →](part13-workshop-complete.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**免責聲明**：
+本文件使用 AI 翻譯服務 [Co-op Translator](https://github.com/Azure/co-op-translator) 進行翻譯。雖然我們力求準確，但請注意，自動翻譯可能包含錯誤或不準確之處。原始文件的母語版本應被視為權威來源。對於重要資訊，建議尋求專業人工翻譯。我們不對因使用本翻譯而引起的任何誤解或曲解承擔責任。
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

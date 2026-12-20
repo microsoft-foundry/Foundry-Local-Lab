@@ -1,139 +1,173 @@
-# Sürüm Notları — Foundry Local Atölye
+# Değişiklik Günlüğü — Foundry Local Workshop
 
 Bu atölyedeki tüm önemli değişiklikler aşağıda belgelenmiştir.
 
 ---
 
-## 2026-03-11 — Bölüm 12 ve 13, Web UI, Whisper Yeniden Yazımı, WinML/QNN Düzeltmesi ve Doğrulama
-
-### Eklendi
-- **Bölüm 12: Zava Creative Writer için Web UI Oluşturma** — akış NDJSON, tarayıcı `ReadableStream`, canlı ajan durum rozeti ve gerçek zamanlı makale metni akışı içeren egzersizlerle yeni laboratuvar rehberi (`labs/part12-zava-ui.md`)
-- **Bölüm 13: Atölye Tamamlandı** — tüm 12 bölümün özeti, ileri fikirler ve kaynak bağlantıları içeren yeni özet laboratuvar (`labs/part13-workshop-complete.md`)
-- **Zava UI ön yüzü:** `zava-creative-writer-local/ui/index.html`, `style.css`, `app.js` — üç backend tarafından kullanılan vanilla HTML/CSS/JS tarayıcı arayüzü
-- **JavaScript HTTP sunucusu:** `zava-creative-writer-local/src/javascript/server.mjs` — tarayıcı tabanlı erişim için düzenleyici etrafında yeni Express tarzı HTTP sunucusu
-- **C# ASP.NET Core backend:** `zava-creative-writer-local/src/csharp-web/Program.cs` ve `ZavaCreativeWriterWeb.csproj` — UI ve NDJSON akışı sağlayan yeni minimal API projesi
-- **Ses örneği üreticisi:** `samples/audio/generate_samples.py` — Bölüm 9 için Zava temalı WAV dosyaları üretmek için `pyttsx3` kullanan çevrimdışı TTS betiği
-- **Ses örneği:** `samples/audio/zava-full-project-walkthrough.wav` — transkripsiyon testi için yeni daha uzun ses örneği
-- **Doğrulama betiği:** `validate-npu-workaround.ps1` — tüm C# örneklerinde NPU/QNN geçici çözümünü doğrulamak için otomatik PowerShell betiği
-- **Mermaid diyagram SVG’leri:** `images/part12-architecture.svg`, `part12-message-types.svg`, `part12-streaming-sequence.svg`
-- **WinML çapraz platform desteği:** 3 C# `.csproj` dosyası (`csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`, `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj`) artık çapraz platform desteği için koşullu TFM ve birbirini dışlayan paket referansları kullanmakta. Windows üzerinde: `net9.0-windows10.0.26100` TFM + `Microsoft.AI.Foundry.Local.WinML` (QNN EP eklentisini içeren süper set). Windows dışı platformlarda: `net9.0` TFM + `Microsoft.AI.Foundry.Local` (temel SDK). Zava projelerindeki sabit `win-arm64` RID otomatik algılama ile değiştirildi. Kırık win-arm64 referansı olan `Microsoft.ML.OnnxRuntime.Gpu.Linux` içindeki yerel varlıkları dışlayan geçirimsel bağımlılık geçici çözümü eklendi. Önceki try/catch NPU geçici çözümü tüm 7 C# dosyasından kaldırıldı.
+## Yayınlanmamış — SDK ve atölye yenilemesi
 
 ### Değiştirildi
-- **Bölüm 9 (Whisper):** Büyük yeniden yazım — JavaScript artık SDK’nın yerleşik `AudioClient` (`model.createAudioClient()`) kullanıyor; elle ONNX Runtime çıkarımı yerine; JS/C# `AudioClient` yaklaşımı ile Python ONNX Runtime yaklaşımını yansıtan mimari açıklamalar, karşılaştırma tabloları ve işlem adımları güncellendi
-- **Bölüm 11:** Navigasyon bağlantıları güncellendi (şimdi Bölüm 12’ye yönlendiriyor); araç çağrısı akışı ve ardışık diyagramların renderlenmiş SVG’leri eklendi
-- **Bölüm 10:** Navigasyon, atölyeyi bitirmek yerine Bölüm 12 üzerinden yönlendirecek şekilde güncellendi
-- **Python Whisper (`foundry-local-whisper.py`):** Ek ses örnekleri ve geliştirilmiş hata işleme ile genişletildi
-- **JavaScript Whisper (`foundry-local-whisper.mjs`):** Elle ONNX Runtime oturumları yerine `model.createAudioClient()` ve `audioClient.transcribe()` kullanacak şekilde yeniden yazıldı
-- **Python FastAPI (`zava-creative-writer-local/src/api/main.py`):** API ile birlikte statik UI dosyalarını sunacak şekilde güncellendi
-- **Zava C# konsol (`zava-creative-writer-local/src/csharp/Program.cs`):** NPU geçici çözümü kaldırıldı (şimdi WinML paketi tarafından yönetiliyor)
-- **README.md:** Bölüm 12 için kod örneği tabloları ve backend eklemeleri eklendi; Bölüm 13 bölümü eklendi; öğrenme hedefleri ve proje yapısı güncellendi
-- **KNOWN-ISSUES.md:** Çözülmüş Sorun #7 (C# SDK NPU Model Varyantı — şimdi WinML paketi tarafından yönetiliyor) kaldırıldı. Kalan sorunlar #1–#6 olarak yeniden numaralandırıldı. Ortam detayları .NET SDK 10.0.104 ile güncellendi
-- **AGENTS.md:** Proje yapı ağacı yeni `zava-creative-writer-local` girdileri (`ui/`, `csharp-web/`, `server.mjs`) ile güncellendi; C# ana paketler ve koşullu TFM detayları güncellendi
-- **labs/part2-foundry-local-sdk.md:** `.csproj` örneği tam çapraz platform desenini koşullu TFM, birbirini dışlayan paket referansları ve açıklayıcı not ile gösterecek şekilde güncellendi
+- Python, JavaScript ve C# örnekleri ile Zava arka uçları, Python Agent Framework bağlayıcısı ve yerel ses oturumları da dahil olmak üzere güncel Foundry Local SDK API'lerine geçirildi.
+- Atölye önkoşulları Python 3.11–3.14, Node.js 22+ ve .NET 10 olarak güncellendi ve JavaScript paket motoru gereksinimleriyle uyumlu hâle getirildi.
+- İngilizce laboratuvar kılavuzları ve README; güncel CLI komutları, model yeteneklerinin keşfi, SDK yaşam döngüsü ve özel model kaydı için yenilendi.
+- Geçmişteki bilinen sorunlardan hangilerinin güncel SDK sürümleri ve donanımla doğrulanması gerektiği açıklandı.
+- Doğrulama raporu eklendi ve yönlendirmeli SDK ve aracı alıştırmaları geri yüklendi.
+- NPU doğrulama betiği belirli bir checkout'a ve donanım açıklamasına bağımlı olmaktan çıkarıldı.
+- Ana C# projesi için Agent Framework 1.28.0 seçildi ve sürüm tek aracılı laboratuvarda belirtildi.
+- JavaScript SDK 2.5.0'a güncellendi ve sohbet ile döküm için yerel oturumlar kullanıldı.
+
+### Düzeltildi
+- Değerlendirme örneklerinde beklenmeyen yargı yanıtlarını, varsayılan puanlar uydurmadan tutarlı biçimde ele al.
+- Kullanılamayan Olive tarifleri bağlantısı, erişilebilir Olive belgeleriyle değiştirildi.
+- JavaScript web sunucusunun paylaşılan Zava kullanıcı arayüzüne giden yolu düzeltildi.
+- Yukarı akıştaki bağlantı noktası değiştikten sonra platform bilgisi bağlantısı güncellendi.
+- Yeni oluşturulan örnek WAV dosyalarını ve yerel ortam dosyası varyantlarını yoksay.
+- Eksik veya boş oluşturulmuş ses dosyalarını hata olarak bildir ve mevcut dosyaları ayrı say.
+- Python örnekleri ile bitirme projesindeki lint bulguları çözüldü.
+- Python bitirme projesi revizyonu ve son değerlendirme olaylarının NDJSON biçiminde doğru şekilde çerçevelenmesi sağlandı.
+- Geçersiz bitirme projesi düzenleyici kararları kabul olarak değerlendirilmek yerine reddedildi.
+- JavaScript ve C# döküm örneklerinde, genişletilmiş veya ek RIFF parçaları içeren WAV dosyalarındaki PCM ses korundu.
+- Örnek ses kılavuzundaki bölüm numarası, süreler ve oluşturma yönergeleri düzeltildi.
+
+---
+
+## 2026-03-11 — Bölüm 12 ve 13, Web Kullanıcı Arayüzü, Whisper Yeniden Yazımı, WinML/QNN Düzeltmesi ve Doğrulama
+
+### Eklendi
+- **Bölüm 12: Zava Creative Writer için Web Kullanıcı Arayüzü Oluşturma** — yeni laboratuvar kılavuzu (`labs/part12-zava-ui.md`) NDJSON akışı, tarayıcı `ReadableStream`üzerinde canlı aracı durum rozetleri ve makale metninin gerçek zamanlı akışı konularını içeren alıştırmalarla
+- **Bölüm 13: Atölye Tamamlandı** — yeni özet laboratuvarı (`labs/part13-workshop-complete.md`) 12 bölümün tamamının özeti, ileriye dönük fikirler ve kaynak bağlantılarıyla
+- **Zava kullanıcı arayüzü ön yüzü:** `zava-creative-writer-local/ui/index.html`, `style.css`, `app.js` — paylaşılan yalın HTML/CSS/JS tarayıcı arayüzü; üç arka ucun tamamı tarafından kullanılır
+- **JavaScript HTTP sunucusu:** `zava-creative-writer-local/src/javascript/server.mjs` — tarayıcı tabanlı erişim için düzenleyiciyi saran yeni Express tarzı HTTP sunucusu
+- **C# ASP.NET Core arka ucu:** `zava-creative-writer-local/src/csharp-web/Program.cs` ve `ZavaCreativeWriterWeb.csproj` — kullanıcı arayüzünü sunan ve NDJSON akışı sağlayan yeni minimal API projesi
+- **Ses örneği oluşturucu:** `samples/audio/generate_samples.py` — çevrimdışı TTS betiği; `pyttsx3` kullanarak Bölüm 9 için Zava temalı WAV dosyaları oluşturur
+- **Ses örneği:** `samples/audio/zava-full-project-walkthrough.wav` — döküm testi için yeni, daha uzun bir ses örneği
+- **Doğrulama betiği:** `validate-npu-workaround.ps1` — NPU'yu doğrulayan otomatik PowerShell betiği/QNN geçici çözümünü tüm C# örneklerinde
+- **Mermaid diyagramı SVG'leri:** `images/part12-architecture.svg`, `part12-message-types.svg`, `part12-streaming-sequence.svg`
+- **WinML için platformlar arası destek:** Üç C# `.csproj` dosyanın tamamı (`csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`, `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj`) platformlar arası destek için artık koşullu TFM ve birbirini dışlayan paket başvuruları kullanıyor. Windows'ta: `net9.0-windows10.0.26100` TFM + `Microsoft.AI.Foundry.Local.WinML` (QNN EP eklentisini içeren üst küme). Windows dışındaysa: `net9.0` TFM + `Microsoft.AI.Foundry.Local` (temel SDK). Zava projelerindeki sabit kodlanmış `win-arm64` RID, otomatik algılamayla değiştirildi. Bozuk bir win-arm64 başvurusu olan `Microsoft.ML.OnnxRuntime.Gpu.Linux` dosyasındaki yerel varlıkları hariç tutmak için geçişli bağımlılık geçici çözümü eklendi. Önceki try/catch NPU geçici çözümü yedi C# dosyanın tamamından kaldırıldı.
+
+### Değiştirildi
+- **Bölüm 9 (Whisper):** Büyük ölçüde yeniden yazıldı — JavaScript artık elle ONNX Runtime çıkarımı yerine SDK'nın yerleşik `AudioClient` (`model.createAudioClient()`) özelliğini kullanıyor; mimari açıklamaları, karşılaştırma tabloları ve işlem hattı diyagramları JS/C# `AudioClient` yaklaşımını Python ONNX Runtime yaklaşımıyla karşılaştıracak şekilde güncellendi
+- **Bölüm 11:** Gezinme bağlantıları güncellendi (artık Bölüm 12'ye yönlendiriyor); araç çağırma akışı ve sıralaması için oluşturulmuş SVG diyagramları eklendi
+- **Bölüm 10:** Atölyenin sonunda bitmek yerine Bölüm 12 üzerinden devam edecek şekilde gezinme güncellendi
+- **Python Whisper (`foundry-local-whisper.py`):** Ek ses örnekleri ve iyileştirilmiş hata işleme ile genişletildi
+- **JavaScript Whisper (`foundry-local-whisper.mjs`):** Kullanacak şekilde yeniden yazıldı `model.createAudioClient()` ile `audioClient.transcribe()` elle oluşturulan ONNX Runtime oturumları yerine
+- **Python FastAPI (`zava-creative-writer-local/src/api/main.py`):** API'nin yanında statik kullanıcı arayüzü dosyalarını da sunacak şekilde güncellendi
+- **Zava C# konsolu (`zava-creative-writer-local/src/csharp/Program.cs`):** NPU geçici çözümü kaldırıldı (artık WinML paketi tarafından ele alınıyor)
+- **README.md:** Kod örneği tabloları ve arka uç eklemeleriyle Bölüm 12 kısmı eklendi; Bölüm 13 kısmı eklendi; öğrenme hedefleri ve proje yapısı güncellendi
+- **KNOWN-ISSUES.md:** Çözülen Sorun kaldırıldı: #7 (C# SDK NPU Model Varyantı — artık WinML paketi tarafından ele alınıyor). Kalan sorunlar yeniden numaralandırılarak #1–#6 olarak güncellendi. Ortam ayrıntıları .NET SDK 10.0.104 ile güncellendi
+- **AGENTS.md:** Yeni öğelerle proje yapısı ağacı güncellendi: `zava-creative-writer-local` girdileri (`ui/`, `csharp-web/`, `server.mjs`); C# ana paketleri ve koşullu TFM ayrıntıları güncellendi
+- **laboratuvarlar/part2-foundry-local-sdk.md:** Güncellendi `.csproj` koşullu TFM, birbirini dışlayan paket başvuruları ve açıklayıcı not içeren platformlar arası örneğin tamamını gösterecek şekilde
 
 ### Doğrulandı
-- Tüm 3 C# projesi (`csharp`, `ZavaCreativeWriter`, `ZavaCreativeWriterWeb`) Windows ARM64 üzerinde başarılı şekilde derlendi
-- Sohbet örneği (`dotnet run chat`): model WinML/QNN aracılığıyla `phi-3.5-mini-instruct-qnn-npu:1` olarak yüklendi — NPU varyantı CPU düşme olmadan doğrudan yüklendi
-- Ajan örneği (`dotnet run agent`): çok tur konuşmalı uçtan uca başarılı işletim, çıkış kodu 0
-- Foundry Local CLI v0.8.117 ve SDK v0.9.0 .NET SDK 9.0.312 üzerinde
+- Üç C# proje (`csharp`, `ZavaCreativeWriter`, `ZavaCreativeWriterWeb`) Windows ARM64'te başarıyla derleniyor
+- Sohbet örneği (`dotnet run chat`): model şu şekilde yükleniyor: `phi-3.5-mini-instruct-qnn-npu:1` WinML üzerinden/QNN — NPU varyantı doğrudan yükleniyor, CPU'ya geri dönüş yok
+- Aracı örneği (`dotnet run agent`): çok turlu konuşmayla baştan sona çalışıyor, çıkış kodu 0
+- Foundry Local CLI v0.8.117 ve .NET SDK 9.0.312 üzerinde SDK v0.9.0
 
 ---
 
 ## 2026-03-11 — Kod Düzeltmeleri, Model Temizliği, Mermaid Diyagramları ve Doğrulama
 
 ### Düzeltildi
-- **Tüm 21 kod örneği (7 Python, 7 JavaScript, 7 C#):** Çıkışta OGA bellek sızıntısı uyarılarını çözmek için `model.unload()` / `unload_model()` / `model.UnloadAsync()` temizliği eklendi (Bilinen Sorun #4)
-- **csharp/WhisperTranscription.cs:** Kırılgan `AppContext.BaseDirectory` göreli yolu, `samples/audio` dizinini güvenilir şekilde bulmak için yukarı doğru dizinlerde dolaşan `FindSamplesDirectory()` ile değiştirildi (Bilinen Sorun #7)
-- **csharp/csharp.csproj:** Sabit `<RuntimeIdentifier>win-arm64</RuntimeIdentifier>` otomatik algılama geri dönüşü ile `$(NETCoreSdkRuntimeIdentifier)` kullanılarak değiştirildi; böylece `dotnet run` platformdan bağımsız `-r` bayrağı olmadan çalışıyor ([Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497))
+- **21 kod örneğinin tamamı (7 Python, 7 JavaScript, 7 C#):** Çıkışta bellek sızıntısı OGA uyarılarını gidermek için temizleme eklendi `model.unload()` / `unload_model()` / `model.UnloadAsync()` (7 C# örneği) (Bilinen Sorun #4)
+- **csharp/WhisperTranscription.cs:** Dayanıksız `AppContext.BaseDirectory` göreli yol, `FindSamplesDirectory()` dosyasını bulmak için dizinlerde yukarı doğru ilerleyen `samples/audio` bir yaklaşımla değiştirildi (Bilinen Sorun #7)
+- **csharp/csharp.csproj:** Sabit kodlanmış `<RuntimeIdentifier>win-arm64</RuntimeIdentifier>` değeri, `$(NETCoreSdkRuntimeIdentifier)` kullanılarak otomatik algılama geri dönüşüyle değiştirildi; böylece `dotnet run` her platformda `-r` bayrağı olmadan çalışıyor ([Foundry-Local#497](https://github.com/microsoft/Foundry-Local/issues/497))
 
 ### Değiştirildi
-- **Bölüm 8:** ASCII kutu diyagramından işleyen SVG görüntüsüne dönüştürülmüş değerlendirme tabanlı yineleme döngüsü
-- **Bölüm 10:** ASCII oklarından işleyen SVG görüntüsüne dönüştürülmüş derleme hattı diyagramı
-- **Bölüm 11:** Araç çağrısı akışı ve ardışık diyagramlar işleyen SVG şeklinde dönüştürüldü
-- **Bölüm 10:** “Atölye Tamamlandı!” bölümü Bölüm 11’e taşındı (son laboratuvar); yerine “Sonraki Adımlar” bağlantısı eklendi
-- **KNOWN-ISSUES.md:** CLI v0.8.117’ye karşı tüm sorunlar yeniden doğrulandı. Çözülenler kaldırıldı: OGA Bellek Sızıntısı (temizlik eklendi), Whisper yolu (FindSamplesDirectory), HTTP 500 sürekli çıkarım (tekrarlanamadı, [#494](https://github.com/microsoft/Foundry-Local/issues/494)), tool_choice kısıtlamaları (şimdi `"required"` ve qwen2.5-0.5b’ye özgü fonksiyon hedeflemesi ile çalışıyor). JavaScript Whisper sorunu güncellendi — tüm dosyalar boş/ikili çıktı dönüyor (v0.9.x’den regresyon, ciddiyet Major olarak yükseltildi). #4 C# RID otomatik algılama geçici çözümü ve [#497](https://github.com/microsoft/Foundry-Local/issues/497) bağlantısı ile güncellendi. 7 açık sorun kaldı.
-- **javascript/foundry-local-whisper.mjs:** Temizlik değişken adı düzeltildi (`whisperModel` → `model`)
+- **Bölüm 8:** Değerlendirme odaklı yineleme döngüsü ASCII kutu diyagramından oluşturulmuş SVG görseline dönüştürüldü
+- **Bölüm 10:** Derleme işlem hattı diyagramı ASCII oklarından oluşturulmuş SVG görseline dönüştürüldü
+- **Bölüm 11:** Araç çağırma akışı ve sıralama diyagramları oluşturulmuş SVG görsellerine dönüştürüldü
+- **Bölüm 10:** "Atölye Tamamlandı!" bölümü Bölüm 11'e taşındı (son laboratuvar); yerine "Sonraki Adımlar" bağlantısı eklendi
+- **KNOWN-ISSUES.md:** Tüm sorunlar CLI v0.8.117 ile yeniden doğrulandı. Çözülenler kaldırıldı: OGA Bellek Sızıntısı (temizleme eklendi), Whisper yolu (FindSamplesDirectory), sürekli HTTP 500 çıkarım hatası (yeniden üretilemedi, [#494](https://github.com/microsoft/Foundry-Local/issues/494)), tool_choice sınırlamalar (artık şununla çalışıyor: `"required"` ve qwen2.5-0.5b üzerinde belirli işlev hedeflemesi). JS Whisper sorunu güncellendi — artık tüm dosyalar boş/ikili çıktı döndürüyor (v0.9.x'ten kaynaklanan gerileme, önem derecesi Major olarak yükseltildi). Güncellendi: #4 C# otomatik algılama geçici çözümüyle RID ve [#497](https://github.com/microsoft/Foundry-Local/issues/497) bağlantısı. Açık kalan 7 sorun var.
+- **javascript/foundry-local-whisper.mjs:** Temizleme değişkeninin adı düzeltildi (`whisperModel` → `model`)
 
 ### Doğrulandı
-- Python: `foundry-local.py`, `foundry-local-rag.py`, `foundry-local-tool-calling.py` — temizlikle başarılı şekilde çalışıyor
-- JavaScript: `foundry-local.mjs`, `foundry-local-rag.mjs`, `foundry-local-tool-calling.mjs` — temizlikle başarılı şekilde çalışıyor
-- C#: `dotnet build` net9.0 hedefi ile 0 uyarı, 0 hata ile başarılı
-- Tüm 7 Python dosyası `py_compile` sözdizimi kontrolünden geçti
-- Tüm 7 JavaScript dosyası `node --check` sözdizimi doğrulamasından geçti
+- Python: `foundry-local.py`, `foundry-local-rag.py`, `foundry-local-tool-calling.py` — temizlemeyle başarıyla çalıştırıldı
+- JavaScript: `foundry-local.mjs`, `foundry-local-rag.mjs`, `foundry-local-tool-calling.mjs` — temizlemeyle başarıyla çalıştırıldı
+- C#: `dotnet build` 0 uyarı ve 0 hatayla başarıyla çalışıyor (net9.0 hedefi)
+- Yedi Python dosyasının tamamı `py_compile` sözdizimi denetiminden geçiyor
+- Yedi JavaScript dosyasının tamamı `node --check` sözdizimi doğrulamasından geçiyor
 
 ---
 
-## 2026-03-10 — Bölüm 11: Araç Çağrısı, SDK API Genişlemesi ve Model Kapsamı
+## 2026-03-10 — Bölüm 11: Araç Çağırma, SDK API Genişletmesi ve Model Kapsamı
 
 ### Eklendi
-- **Bölüm 11: Yerel Modellerle Araç Çağrısı** — araç şemaları, çok tur akışı, birden fazla araç çağrısı, özel araçlar, ChatClient araç çağrısı ve `tool_choice` içeren 8 egzersiz ile yeni laboratuvar rehberi (`labs/part11-tool-calling.md`)
-- **Python örneği:** `python/foundry-local-tool-calling.py` — OpenAI SDK ile `get_weather`/`get_population` araç çağrısı
-- **JavaScript örneği:** `javascript/foundry-local-tool-calling.mjs` — SDK’nın yerel `ChatClient` (`model.createChatClient()`) kullanarak araç çağrısı
-- **C# örneği:** `csharp/ToolCalling.cs` — OpenAI C# SDK ile `ChatTool.CreateFunctionTool()` kullanarak araç çağrısı
-- **Bölüm 2, Egzersiz 7:** Yerel `ChatClient` — `model.createChatClient()` (JS) ve `model.GetChatClientAsync()` (C#), OpenAI SDK’ya alternatifler olarak
-- **Bölüm 2, Egzersiz 8:** Model varyantları ve donanım seçimi — `selectVariant()`, `variants`, NPU varyant tablosu (7 model)
-- **Bölüm 2, Egzersiz 9:** Model yükseltmeleri ve katalog yenileme — `is_model_upgradeable()`, `upgrade_model()`, `updateModels()`
-- **Bölüm 2, Egzersiz 10:** Akıl yürütme modelleri — `<think>` etiketi ayrıştırma örnekleri ile `phi-4-mini-reasoning`
-- **Bölüm 3, Egzersiz 4:** OpenAI SDK’ya alternatif olarak `createChatClient`, akış çağrısı geri arama deseni belgeleri ile
-- **AGENTS.md:** Araç Çağrısı, ChatClient ve Akıl Yürütme Modelleri kodlama konvansiyonları eklendi
+- **Bölüm 11: Yerel Modellerle Araç Çağırma** — yeni laboratuvar kılavuzu (`labs/part11-tool-calling.md`) araç şemaları, çok turlu akış, birden fazla araç çağrısı, özel araçlar, ChatClient araç çağırma ve konularını kapsayan 8 alıştırmayla `tool_choice`
+- **Python örneği:** `python/foundry-local-tool-calling.py` — araç çağırma; `get_weather`/`get_population` OpenAI SDK kullanılarak araçlarla
+- **JavaScript örneği:** `javascript/foundry-local-tool-calling.mjs` — SDK'nın yerel özelliği kullanılarak araç çağırma: `ChatClient` (`model.createChatClient()`)
+- **C# örneği:** `csharp/ToolCalling.cs` — araç çağırma; `ChatTool.CreateFunctionTool()` OpenAI C# SDK'sıyla
+- **Bölüm 2, Alıştırma 7:** Yerel `ChatClient` — `model.createChatClient()` (JS) ve `model.GetChatClientAsync()` (C#) OpenAI SDK'ya alternatif olarak
+- **Bölüm 2, Alıştırma 8:** Model varyantları ve donanım seçimi — `selectVariant()`, `variants`, NPU varyant tablosu (7 model)
+- **Bölüm 2, Alıştırma 9:** Model yükseltmeleri ve katalog yenilemesi — `is_model_upgradeable()`, `upgrade_model()`, `updateModels()`
+- **Bölüm 2, Alıştırma 10:** Akıl yürütme modelleri — `phi-4-mini-reasoning` ile `<think>` etiket ayrıştırma örnekleri
+- **Bölüm 3, Alıştırma 4:** `createChatClient` OpenAI SDK'ya alternatif; akış geri çağrısı düzeni belgeleriyle
+- **AGENTS.md:** Araç Çağırma, ChatClient ve Akıl Yürütme Modelleri için kodlama kuralları eklendi
 
 ### Değiştirildi
-- **Bölüm 1:** Model kataloğu genişletildi — phi-4-mini-reasoning, gpt-oss-20b, phi-4, qwen2.5-7b, qwen2.5-coder-7b, whisper-large-v3-turbo eklendi
-- **Bölüm 2:** API referans tabloları genişletildi — `createChatClient`, `createAudioClient`, `removeFromCache`, `selectVariant`, `variants`, `isLoaded`, `stopWebService`, `is_model_upgradeable`, `upgrade_model`, `httpx_client`, `getModels`, `getCachedModels`, `getLoadedModels`, `updateModels`, `GetModelVariantAsync`, `UpdateModelsAsync` eklendi
-- **Bölüm 2:** Egzersizler 7-9 → 10-13 olarak yeniden numaralandırıldı
-- **Bölüm 3:** Yerel ChatClient dâhil edilerek Önemli Çıkarımlar tablosu güncellendi
-- **README.md:** Bölüm 11 kod örneği tablosu eklendi; öğrenme hedefi #11 eklendi; proje yapı ağacı güncellendi
-- **csharp/Program.cs:** CLI yönlendiriciye `toolcall` durumu eklendi ve yardım metni güncellendi
+- **Bölüm 1:** Model kataloğu genişletildi — phi-4-mini-reasoning, gpt-oss-20b, phi-4, qwen2.5-7b, qwen2.5-coder-7b ve whisper-large-v3-turbo eklendi
+- **Bölüm 2:** API başvuru tabloları genişletildi — şunlar eklendi: `createChatClient`, `createAudioClient`, `removeFromCache`, `selectVariant`, `variants`, `isLoaded`, `stopWebService`, `is_model_upgradeable`, `upgrade_model`, `httpx_client`, `getModels`, `getCachedModels`, `getLoadedModels`, `updateModels`, `GetModelVariantAsync`, `UpdateModelsAsync`
+- **Bölüm 2:** Yeni alıştırmalara yer açmak için 7–9 numaralı alıştırmalar 10–13 olarak yeniden numaralandırıldı
+- **Bölüm 3:** Önemli Çıkarımlar tablosu yerel ChatClient'ı içerecek şekilde güncellendi
+- **README.md:** Kod örneği tablosu ve öğrenme hedefiyle Bölüm 11 kısmı eklendi #11; proje yapısı ağacı güncellendi
+- **csharp/Program.cs:** eklendi `toolcall` CLI yönlendiricisine durumu eklendi ve yardım metni güncellendi
 
 ---
 
-## 2026-03-09 — SDK v0.9.0 Güncellemesi, Britanya İngilizcesi ve Doğrulama
+## 2026-03-09 — SDK v0.9.0 Güncellemesi, Britanya İngilizcesi ve Doğrulama Turu
 
 ### Değiştirildi
-- **Tüm kod örnekleri (Python, JavaScript, C#):** Foundry Local SDK v0.9.0 API’sına güncellendi — `await catalog.getModel()` düzeltildi (await eksikti), `FoundryLocalManager` başlangıç desenleri güncellendi, endpoint keşfi düzeltildi
-- **Tüm laboratuvar rehberleri (Bölümler 1-10):** Britanya İngilizcesine dönüştürüldü (colour, catalogue, optimised vb.)
-- **Tüm laboratuvar rehberleri:** SDK kod örnekleri v0.9.0 API yüzeyi ile uyumlu hale getirildi
-- **Tüm laboratuvar rehberleri:** API referans tabloları ve egzersiz kod blokları güncellendi
-- **JavaScript kritik düzeltme:** `catalog.getModel()` üzerindeki eksik `await` eklendi — `Promise` döndürüyordu, `Model` nesnesi değil; bu nedeniyle sessiz hatalar oluşuyordu
+- **Tüm kod örnekleri (Python, JavaScript, C#):** Foundry Local SDK v0.9.0 API'sine güncellendi — eksik olan `await catalog.getModel()` (düzeltildi `await`), güncellendi `FoundryLocalManager` başlatma düzenleri ve uç nokta keşfi düzeltildi
+- **Tüm laboratuvar kılavuzları (1–10. bölümler):** Britanya İngilizcesine çevrildi (colour, catalogue, optimised vb.)
+- **Tüm laboratuvar kılavuzları:** SDK kod örnekleri v0.9.0 API yüzeyiyle eşleşecek şekilde güncellendi
+- **Tüm laboratuvar kılavuzları:** API referans tabloları ve alıştırma kod blokları güncellendi
+- **JavaScript için kritik düzeltme:** Eksik `await` üzerinde eklendi `catalog.getModel()` — bir `Promise` değil, bir `Model` nesnesi döndürdü; bu da sonraki aşamalarda sessiz hatalara yol açtı
 
 ### Doğrulandı
-- Tüm Python örnekleri Foundry Local servisine karşı başarıyla çalışıyor
+- Tüm Python örnekleri Foundry Local hizmetinde başarıyla çalışıyor
 - Tüm JavaScript örnekleri başarıyla çalışıyor (Node.js 18+)
-- C# projesi .NET 9.0 üzerinde derleniyor ve çalışıyor (net8.0 SDK paketinden ileriye uyumlu)
-- Atölye genelinde toplam 29 dosya değiştirilip doğrulandı
+- C# projesi .NET 9.0'da derlenip çalışıyor (net8.0 SDK derlemesiyle ileriye dönük uyumluluk)
+- Atölye genelinde 29 dosya değiştirildi ve doğrulandı
 
 ---
 
 ## Dosya Dizini
 
 | Dosya | Son Güncelleme | Açıklama |
-|------|---------------|----------|
+|------|-------------|-------------|
 | `labs/part1-getting-started.md` | 2026-03-10 | Genişletilmiş model kataloğu |
-| `labs/part2-foundry-local-sdk.md` | 2026-03-10 | Yeni egzersizler 7-10, genişletilmiş API tabloları |
-| `labs/part3-sdk-and-apis.md` | 2026-03-10 | Yeni Egzersiz 4 (ChatClient), güncellenmiş çıkarımlar |
+| `labs/part2-foundry-local-sdk.md` | 2026-03-10 | Yeni 7–10. alıştırmalar, genişletilmiş API tabloları |
+| `labs/part3-sdk-and-apis.md` | 2026-03-10 | Yeni 4. Alıştırma (ChatClient), güncellenmiş çıkarımlar |
 | `labs/part4-rag-fundamentals.md` | 2026-03-09 | SDK v0.9.0 + Britanya İngilizcesi |
 | `labs/part5-single-agents.md` | 2026-03-09 | SDK v0.9.0 + Britanya İngilizcesi |
-| `labs/part6-multi-agent-workflows.md` | 2026-03-09 | SDK v0.9.0 + British English |
-| `labs/part7-zava-creative-writer.md` | 2026-03-09 | SDK v0.9.0 + British English |
+| `labs/part6-multi-agent-workflows.md` | 2026-03-09 | SDK v0.9.0 + Britanya İngilizcesi |
+| `labs/part7-zava-creative-writer.md` | 2026-03-09 | SDK v0.9.0 + Britanya İngilizcesi |
 | `labs/part8-evaluation-led-development.md` | 2026-03-11 | Mermaid diyagramı |
-| `labs/part9-whisper-voice-transcription.md` | 2026-03-09 | SDK v0.9.0 + British English |
-| `labs/part10-custom-models.md` | 2026-03-11 | Mermaid diyagramı, Atölye Tamamlandı bölümü 11. Bölüme taşındı |
+| `labs/part9-whisper-voice-transcription.md` | 2026-03-09 | SDK v0.9.0 + Britanya İngilizcesi |
+| `labs/part10-custom-models.md` | 2026-03-11 | Mermaid diyagramı, Atölye Tamamlandı bölümü 11. Kısma taşındı |
 | `labs/part11-tool-calling.md` | 2026-03-11 | Yeni laboratuvar, Mermaid diyagramları, Atölye Tamamlandı bölümü |
 | `python/foundry-local-tool-calling.py` | 2026-03-10 | Yeni: araç çağırma örneği |
 | `javascript/foundry-local-tool-calling.mjs` | 2026-03-10 | Yeni: araç çağırma örneği |
 | `csharp/ToolCalling.cs` | 2026-03-10 | Yeni: araç çağırma örneği |
-| `csharp/Program.cs` | 2026-03-10 | `toolcall` CLI komutu eklendi |
-| `README.md` | 2026-03-10 | 11. Bölüm, proje yapısı |
-| `AGENTS.md` | 2026-03-10 | Araç çağırma + ChatClient kullanımları |
-| `KNOWN-ISSUES.md` | 2026-03-11 | Çözülen Sorun #7 kaldırıldı, 6 açık sorun kaldı |
-| `csharp/csharp.csproj` | 2026-03-11 | Platformlar arası TFM, WinML/temel SDK koşullu referanslar |
-| `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj` | 2026-03-11 | Platformlar arası TFM, otomatik RID algılama |
-| `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj` | 2026-03-11 | Platformlar arası TFM, otomatik RID algılama |
-| `csharp/BasicChat.cs` | 2026-03-11 | NPU try/catch çözümü kaldırıldı |
-| `csharp/SingleAgent.cs` | 2026-03-11 | NPU try/catch çözümü kaldırıldı |
-| `csharp/MultiAgent.cs` | 2026-03-11 | NPU try/catch çözümü kaldırıldı |
-| `csharp/RagPipeline.cs` | 2026-03-11 | NPU try/catch çözümü kaldırıldı |
-| `csharp/AgentEvaluation.cs` | 2026-03-11 | NPU try/catch çözümü kaldırıldı |
-| `labs/part2-foundry-local-sdk.md` | 2026-03-11 | Platformlar arası .csproj örneği |
-| `AGENTS.md` | 2026-03-11 | Güncellenmiş C# paketleri ve TFM detayları |
+| `csharp/Program.cs` | 2026-03-10 | Eklendi `toolcall` CLI komutu |
+| `README.md` | 2026-03-10 | 11. Kısım, proje yapısı |
+| `AGENTS.md` | 2026-03-10 | Araç çağırma + ChatClient kuralları |
+| `KNOWN-ISSUES.md` | 2026-03-11 | Çözüme kavuşan Sorun kaldırıldı #7; geriye 6 açık sorun kaldı |
+| `csharp/csharp.csproj` | 2026-03-11 | Çapraz platformlu TFM, WinML/temel SDK koşullu başvuruları |
+| `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj` | 2026-03-11 | Çapraz platformlu TFM, RID otomatik algılama |
+| `zava-creative-writer-local/src/csharp-web/ZavaCreativeWriterWeb.csproj` | 2026-03-11 | Çapraz platformlu TFM, RID otomatik algılama |
+| `csharp/BasicChat.cs` | 2026-03-11 | NPU try/catch geçici çözümü kaldırıldı |
+| `csharp/SingleAgent.cs` | 2026-03-11 | NPU try/catch geçici çözümü kaldırıldı |
+| `csharp/MultiAgent.cs` | 2026-03-11 | NPU try/catch geçici çözümü kaldırıldı |
+| `csharp/RagPipeline.cs` | 2026-03-11 | NPU try/catch geçici çözümü kaldırıldı |
+| `csharp/AgentEvaluation.cs` | 2026-03-11 | NPU try/catch geçici çözümü kaldırıldı |
+| `labs/part2-foundry-local-sdk.md` | 2026-03-11 | Çapraz platformlu .csproj örneği |
+| `AGENTS.md` | 2026-03-11 | Güncellenmiş C# paket ve TFM ayrıntıları |
 | `CHANGELOG.md` | 2026-03-11 | Bu dosya |
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Feragatname**:
+Bu belge, AI çeviri hizmeti [Co-op Translator](https://github.com/Azure/co-op-translator) kullanılarak çevrilmiştir. Doğruluk için çaba sarf etsek de, otomatik çevirilerin hata veya yanlışlık içerebileceğini lütfen unutmayınız. Orijinal belge, kendi dilinde yetkili kaynak olarak kabul edilmelidir. Kritik bilgiler için profesyonel insan çevirisi önerilir. Bu çevirinin kullanımı sonucu ortaya çıkabilecek yanlış anlamalardan veya yanlış yorumlamalardan sorumlu değiliz.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

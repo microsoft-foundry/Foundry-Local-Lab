@@ -2,22 +2,22 @@
   <img src="https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg" alt="Foundry Local" width="280" />
 </p>
 
-# Foundry Local কর্মশালা - ডিভাইস-এআই অ্যাপ তৈরি করুন
+# Foundry Local কর্মশালা - ডিভাইসেই AI অ্যাপ তৈরি করুন
 
-নিজের মেশিনে ভাষা মডেল চালানোর জন্য এবং [Foundry Local](https://foundrylocal.ai) এবং [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) এর সাথে বুদ্ধিমান অ্যাপ্লিকেশন তৈরি করার জন্য একটি হাতেকলমে কর্মশালা।
+নিজের কম্পিউটারে ভাষার মডেল চালানো এবং বুদ্ধিমান অ্যাপ্লিকেশন তৈরির হাতে-কলমে কর্মশালা, যেখানে ব্যবহার করা হবে [Foundry Local](https://foundrylocal.ai) এবং [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/).
 
-> **Foundry Local কি?** Foundry Local একটি হালকা ওজনের রানটাইম যা আপনাকে আপনার হার্ডওয়্যারে সম্পূর্ণ ভাষা মডেল ডাউনলোড, পরিচালনা এবং সার্ভ করার সুযোগ দেয়। এটি একটি **OpenAI-সমর্থিত API** প্রকাশ করে যাতে OpenAI কথা বলার যেকোনো টুল বা SDK সংযোগ করতে পারে - কোন ক্লাউড অ্যাকাউন্টের প্রয়োজন নেই।
+> **Foundry Local কী?** Foundry Local একটি হালকা রানটাইম, যা আপনাকে সম্পূর্ণ নিজের হার্ডওয়্যারে ভাষার মডেল ডাউনলোড, পরিচালনা এবং পরিবেশন করতে দেয়। এটি একটি **OpenAI-সামঞ্জস্যপূর্ণ API** প্রদান করে, তাই OpenAI সমর্থন করে এমন যেকোনো টুল বা SDK সংযোগ করতে পারে—ক্লাউড অ্যাকাউন্টের প্রয়োজন নেই।
 
-### 🌐 বহু-ভাষা সমর্থন
+### 🌐 বহুভাষিক সহায়তা
 
-#### GitHub Action এর মাধ্যমে সমর্থিত (স্বয়ংক্রিয় ও সর্বদা আপ-টু-ডেট)
+#### GitHub Action-এর মাধ্যমে সমর্থিত (স্বয়ংক্রিয় ও সর্বদা হালনাগাদ)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabic](../ar/README.md) | [Bengali](./README.md) | [Bulgarian](../bg/README.md) | [Burmese (Myanmar)](../my/README.md) | [Chinese (Simplified)](../zh-CN/README.md) | [Chinese (Traditional, Hong Kong)](../zh-HK/README.md) | [Chinese (Traditional, Macau)](../zh-MO/README.md) | [Chinese (Traditional, Taiwan)](../zh-TW/README.md) | [Croatian](../hr/README.md) | [Czech](../cs/README.md) | [Danish](../da/README.md) | [Dutch](../nl/README.md) | [Estonian](../et/README.md) | [Finnish](../fi/README.md) | [French](../fr/README.md) | [German](../de/README.md) | [Greek](../el/README.md) | [Hebrew](../he/README.md) | [Hindi](../hi/README.md) | [Hungarian](../hu/README.md) | [Indonesian](../id/README.md) | [Italian](../it/README.md) | [Japanese](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korean](../ko/README.md) | [Lithuanian](../lt/README.md) | [Malay](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian Pidgin](../pcm/README.md) | [Norwegian](../no/README.md) | [Persian (Farsi)](../fa/README.md) | [Polish](../pl/README.md) | [Portuguese (Brazil)](../pt-BR/README.md) | [Portuguese (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romanian](../ro/README.md) | [Russian](../ru/README.md) | [Serbian (Cyrillic)](../sr/README.md) | [Slovak](../sk/README.md) | [Slovenian](../sl/README.md) | [Spanish](../es/README.md) | [Swahili](../sw/README.md) | [Swedish](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkish](../tr/README.md) | [Ukrainian](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamese](../vi/README.md)
+[আরবি](../ar/README.md) | [বাংলা](./README.md) | [বুলগেরীয়](../bg/README.md) | [বার্মিজ (মিয়ানমার)](../my/README.md) | [চীনা (সরলীকৃত)](../zh-CN/README.md) | [চীনা (ঐতিহ্যবাহী, হংকং)](../zh-HK/README.md) | [চীনা (ঐতিহ্যবাহী, ম্যাকাও)](../zh-MO/README.md) | [চীনা (ঐতিহ্যবাহী, তাইওয়ান)](../zh-TW/README.md) | [ক্রোয়েশীয়](../hr/README.md) | [চেক](../cs/README.md) | [ড্যানিশ](../da/README.md) | [ডাচ](../nl/README.md) | [এস্তোনীয়](../et/README.md) | [ফিনিশ](../fi/README.md) | [ফরাসি](../fr/README.md) | [জার্মান](../de/README.md) | [গ্রিক](../el/README.md) | [হিব্রু](../he/README.md) | [হিন্দি](../hi/README.md) | [হাঙ্গেরীয়](../hu/README.md) | [ইন্দোনেশীয়](../id/README.md) | [ইতালীয়](../it/README.md) | [জাপানি](../ja/README.md) | [কন্নড়](../kn/README.md) | [খমের](../km/README.md) | [কোরীয়](../ko/README.md) | [লিথুয়ানীয়](../lt/README.md) | [মালয়](../ms/README.md) | [মালয়ালম](../ml/README.md) | [মারাঠি](../mr/README.md) | [নেপালি](../ne/README.md) | [নাইজেরিয়ান পিডজিন](../pcm/README.md) | [নরওয়েজীয়](../no/README.md) | [ফারসি (ফারসি)](../fa/README.md) | [পোলিশ](../pl/README.md) | [পর্তুগিজ (ব্রাজিল)](../pt-BR/README.md) | [পর্তুগিজ (পর্তুগাল)](../pt-PT/README.md) | [পাঞ্জাবি (গুরুমুখী)](../pa/README.md) | [রোমানীয়](../ro/README.md) | [রুশ](../ru/README.md) | [সার্বীয় (সিরিলিক)](../sr/README.md) | [স্লোভাক](../sk/README.md) | [স্লোভেনীয়](../sl/README.md) | [স্প্যানিশ](../es/README.md) | [সোয়াহিলি](../sw/README.md) | [সুইডিশ](../sv/README.md) | [তাগালগ (ফিলিপিনো)](../tl/README.md) | [তামিল](../ta/README.md) | [তেলুগু](../te/README.md) | [থাই](../th/README.md) | [তুর্কি](../tr/README.md) | [ইউক্রেনীয়](../uk/README.md) | [উর্দু](../ur/README.md) | [ভিয়েতনামি](../vi/README.md)
 
-> **স্থানীয়ভাবে ক্লোন করতে চান?**
+> **স্থানীয়ভাবে ক্লোন করতে চান??**
 >
-> এই রিপোজিটরিতে ৫০+ ভাষার অনুবাদ রয়েছে যা ডাউনলোড আকার অনেক বড় করে তোলে। অনুবাদ ছাড়া ক্লোন করার জন্য sparse checkout ব্যবহার করুন:
+> এই রিপোজিটরিতে ৫০টিরও বেশি ভাষার অনুবাদ রয়েছে, যা ডাউনলোডের আকার উল্লেখযোগ্যভাবে বাড়ায়। অনুবাদ ছাড়া ক্লোন করতে sparse checkout ব্যবহার করুন:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -33,40 +33,40 @@
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> এটি আপনাকে কোর্স সম্পন্ন করার জন্য প্রয়োজনীয় সবকিছু অনেক দ্রুত ডাউনলোডের মাধ্যমে দেয়।
+> এতে অনেক দ্রুত ডাউনলোডের মাধ্যমে কোর্সটি সম্পন্ন করার জন্য প্রয়োজনীয় সবকিছু পাবেন।
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ---
 
-## শেখার উদ্দেশ্যসমূহ
+## শেখার লক্ষ্য
 
-এই কর্মশালার শেষে আপনি করতে পারবেন:
+এই কর্মশালার শেষে আপনি পারবেন:
 
-| # | উদ্দেশ্য |
+| # | লক্ষ্য |
 |---|-----------|
-| 1 | Foundry Local ইনস্টল করা এবং CLI দিয়ে মডেলগুলি পরিচালনা করা |
-| 2 | প্রোগ্রাম্যাটিক মডেল ব্যবস্থাপনার জন্য Foundry Local SDK API দক্ষতার সাথে ব্যবহার করা |
-| 3 | Python, JavaScript, এবং C# SDK গুলোর মাধ্যমে লোকাল ইনফারেন্স সার্ভারের সাথে সংযোগ স্থাপন করা |
-| 4 | আপনার নিজস্ব তথ্য ভিত্তিতে উত্তর প্রদান করার জন্য Retrieval-Augmented Generation (RAG) পাইপলাইন তৈরি করা |
-| 5 | স্থায়ী নির্দেশনা এবং পার্সোনাস সহ AI এজেন্ট তৈরি করা |
-| 6 | ফিডব্যাক লুপ সহ বহু-এজেন্ট ওয়ার্কফ্লো পরিচালনা করা |
-| 7 | একটি প্রোডাকশন ক্যাপস্টোন অ্যাপ - Zava Creative Writer অন্বেষণ করা |
-| 8 | গোল্ডেন ডেটাসেট এবং LLM-as-judge স্কোরিং সহ মূল্যায়ন কাঠামো তৈরি করা |
-| 9 | Whisper দিয়ে অডিও ট্রান্সক্রিপশন - Foundry Local SDK ব্যবহার করে ডিভাইস-এ স্পিচ-টু-টেক্সট |
+| 1 | Foundry Local ইনস্টল করা এবং CLI দিয়ে মডেল পরিচালনা করা |
+| 2 | প্রোগ্রামগতভাবে মডেল পরিচালনার জন্য Foundry Local SDK API আয়ত্ত করা |
+| 3 | Python, JavaScript এবং C SDK ব্যবহার করে স্থানীয় ইনফারেন্স সার্ভারের সঙ্গে সংযোগ করা# SDK |
+| 4 | Retrieval-Augmented Generation (RAG) পাইপলাইন তৈরি করা, যা আপনার নিজস্ব ডেটার ভিত্তিতে উত্তর দেয় |
+| 5 | স্থায়ী নির্দেশনা ও ব্যক্তিত্বসহ AI এজেন্ট তৈরি করা |
+| 6 | ফিডব্যাক লুপসহ বহু-এজেন্ট কর্মপ্রবাহ সমন্বয় করা |
+| 7 | একটি প্রোডাকশন ক্যাপস্টোন অ্যাপ—Zava Creative Writer—অন্বেষণ করা |
+| 8 | গোল্ডেন ডেটাসেট এবং LLM-as-judge স্কোরিং দিয়ে মূল্যায়ন কাঠামো তৈরি করা |
+| 9 | Whisper দিয়ে অডিও প্রতিলিপি করা—Foundry Local SDK ব্যবহার করে ডিভাইসেই স্পিচ-টু-টেক্সট |
 | 10 | ONNX Runtime GenAI এবং Foundry Local দিয়ে কাস্টম বা Hugging Face মডেল কম্পাইল ও চালানো |
-| 11 | টুল-কলিং প্যাটার্নের মাধ্যমে লোকাল মডেলকে বাহ্যিক ফাংশন কল করার সক্ষমতা দেওয়া |
-| 12 | বাস্তব সময় স্ট্রিমিং সহ Zava Creative Writer এর জন্য ব্রাউজার-ভিত্তিক UI তৈরি করা |
+| 11 | টুল-কলিং প্যাটার্ন ব্যবহার করে স্থানীয় মডেলকে বাহ্যিক ফাংশন কল করার সক্ষমতা দেওয়া |
+| 12 | রিয়েল-টাইম স্ট্রিমিংসহ Zava Creative Writer-এর জন্য ব্রাউজার-ভিত্তিক UI তৈরি করা |
 
 ---
 
-## পূর্বশর্তসমূহ
+## পূর্বশর্ত
 
 | প্রয়োজনীয়তা | বিবরণ |
 |-------------|---------|
-| **হার্ডওয়্যার** | কমপক্ষে ৮ GB RAM (১৬ GB সুপারিশ করা হয়); AVX2-সক্ষম CPU অথবা একটি সমর্থিত GPU |
-| **অপারেটিং সিস্টেম** | Windows 10/11 (x64/ARM), Windows Server 2025, অথবা macOS 13+ |
-| **Foundry Local CLI** | Windows-এর জন্য `winget install Microsoft.FoundryLocal` অথবা macOS-এর জন্য `brew tap microsoft/foundrylocal && brew install foundrylocal` কমান্ড দিয়ে ইনস্টল করুন। বিস্তারিত দেখুন [getting started guide](https://learn.microsoft.com/en-us/azure/foundry-local/get-started)। |
-| **ভাষা রানটাইম** | **Python 3.9+** এবং/অথবা **.NET ৯.০+** এবং/অথবা **Node.js ১৮+** |
+| **হার্ডওয়্যার** | প্রয়োজনীয়তা মডেল ও এক্সিকিউশন প্রোভাইডারভেদে আলাদা; নির্বাচিত ভ্যারিয়েন্টের জন্য পর্যাপ্ত মেমরি ও ডিস্ক স্পেস রাখুন। |
+| **OS** | Windows, Apple silicon-এ macOS, অথবা সমর্থিত Linux। দেখুন [সমর্থিত প্ল্যাটফর্ম](https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local#what-platforms-are-supported). |
+| **Foundry Local CLI** | ইনস্টল করুন `winget install Microsoft.FoundryLocal` (Windows) অথবা `brew tap microsoft/foundrylocal && brew install foundrylocal` (macOS)। ইনস্টলেশনের বিবরণ দেখুন [CLI রেফারেন্স](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) এবং [রিলিজসমূহ](https://github.com/microsoft/Foundry-Local/releases) । |
+| **ভাষার রানটাইম** | **Python 3.11–3.14**, **.NET 10 SDK**, অথবা **Node.js 22+**, আপনার নির্বাচিত ট্র্যাকের ওপর নির্ভর করে |
 | **Git** | এই রিপোজিটরি ক্লোন করার জন্য |
 
 ---
@@ -74,18 +74,18 @@
 ## শুরু করা যাক
 
 ```bash
-# 1. রিপোজিটরি ক্লোন করুন
-git clone https://github.com/microsoft-foundry/foundry-local-lab.git
-cd foundry-local-lab
+# 1. Clone the repository
+git clone https://github.com/microsoft-foundry/Foundry-Local-Lab.git
+cd Foundry-Local-Lab
 
-# 2. নিশ্চিত করুন যে ফাউন্ড্রি লোকাল ইনস্টল করা আছে
-foundry model list              # উপলব্ধ মডেলগুলি তালিকা করুন
-foundry model run phi-3.5-mini  # একটি ইন্টারেক্টিভ চ্যাট শুরু করুন
+# 2. Verify Foundry Local is installed
+foundry model list              # List available models
+foundry run phi-3.5-mini        # Start an interactive chat
 
-# 3. আপনার ভাষা ট্র্যাক নির্বাচন করুন (পূর্ন সেটআপের জন্য পার্ট 2 ল্যাব দেখুন)
+# 3. Choose your language track (see Part 2 lab for full setup)
 ```
 
-| ভাষা | দ্রুত শুরু করুন |
+| ভাষা | দ্রুত শুরু |
 |----------|-------------|
 | **Python** | `cd python && pip install -r requirements.txt && python foundry-local.py` |
 | **C#** | `cd csharp && dotnet run` |
@@ -95,59 +95,59 @@ foundry model run phi-3.5-mini  # একটি ইন্টারেক্টি
 
 ## কর্মশালার অংশসমূহ
 
-### অংশ ১: Foundry Local দিয়ে শুরু করা
+### পর্ব 1: Foundry Local দিয়ে শুরু করা
 
-**ল্যাব গাইড:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
+**ল্যাব নির্দেশিকা:** [`labs/part1-getting-started.md`](labs/part1-getting-started.md)
 
-- Foundry Local কি এবং এটি কীভাবে কাজ করে
-- Windows এবং macOS-এ CLI ইনস্টল করা
-- মডেলগুলি অন্বেষণ করা - তালিকা, ডাউনলোড, চালানো
-- মডেল এলিয়াস এবং ডায়নামিক পোর্ট বোঝা
-
----
-
-### অংশ ২: Foundry Local SDK গভীরতর জানাক
-
-**ল্যাব গাইড:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
-
-- অ্যাপ্লিকেশন ডেভেলপমেন্টে CLI এর বদলে SDK কেন ব্যবহার করবেন
-- Python, JavaScript, এবং C# এর জন্য সম্পূর্ণ SDK API রেফারেন্স
-- সার্ভিস ম্যানেজমেন্ট, ক্যাটালগ ব্রাউজিং, মডেল লাইফসাইকেল (ডাউনলোড, লোড, আনলোড)
-- দ্রুত শুরু প্যাটার্ন: Python কন্সট্রাক্টর বুটস্ট্রাপ, JavaScript এর `init()`, C# এর `CreateAsync()`
-- `FoundryModelInfo` মেটাডেটা, এলিয়াস এবং হার্ডওয়্যার-সর্বোত্তম মডেল নির্বাচন
+- Foundry Local কী এবং এটি কীভাবে কাজ করে
+- Windows ও macOS-এ CLI ইনস্টল করা
+- মডেল অন্বেষণ—তালিকাভুক্ত করা, ডাউনলোড করা, চালানো
+- মডেলের অ্যালিয়াস এবং ডায়নামিক পোর্ট বোঝা
 
 ---
 
-### অংশ ৩: SDK এবং API গুলি
+### পর্ব 2: Foundry Local SDK-এর গভীর বিশ্লেষণ
 
-**ল্যাব গাইড:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
+**ল্যাব নির্দেশিকা:** [`labs/part2-foundry-local-sdk.md`](labs/part2-foundry-local-sdk.md)
 
-- Python, JavaScript, এবং C# থেকে Foundry Local এ সংযোগ করা
-- Foundry Local SDK ব্যবহার করে সার্ভিস প্রোগ্রাম্যাটিক্যালি পরিচালনা করা
-- OpenAI-কম্প্যাটিবল API দিয়ে স্ট্রিমিং চ্যাট কমপ্লিশন
-- প্রতিটি ভাষার SDK মেথড রেফারেন্স
+- অ্যাপ্লিকেশন ডেভেলপমেন্টে CLI-এর পরিবর্তে SDK কেন ব্যবহার করবেন
+- Python, JavaScript এবং C-এর বর্তমান SDK প্যাটার্ন#
+- সার্ভিস পরিচালনা, ক্যাটালগ ব্রাউজ করা, মডেলের জীবনচক্র (ডাউনলোড, লোড, আনলোড)
+- দ্রুত-শুরুর প্যাটার্ন: Python `initialize()`, JavaScript `create()`, C# `CreateAsync()`
+- মডেলের মেটাডেটা, অ্যালিয়াস এবং হার্ডওয়্যার-নির্ভর ভ্যারিয়েন্ট নির্বাচন
 
-**কোড নমুনা:**
+---
 
-| ভাষা | ফাইল | বর্ণনা |
+### পর্ব 3: SDK ও API
+
+**ল্যাব নির্দেশিকা:** [`labs/part3-sdk-and-apis.md`](labs/part3-sdk-and-apis.md)
+
+- Python, JavaScript এবং C থেকে Foundry Local-এ সংযোগ করা#
+- প্রোগ্রামগতভাবে সার্ভিস পরিচালনার জন্য Foundry Local SDK ব্যবহার করা
+- OpenAI-সামঞ্জস্যপূর্ণ API-এর মাধ্যমে চ্যাট কমপ্লিশন স্ট্রিম করা
+- প্রতিটি ভাষার জন্য SDK মেথড রেফারেন্স
+
+**কোডের নমুনা:**
+
+| ভাষা | ফাইল | বিবরণ |
 |----------|------|-------------|
-| Python | `python/foundry-local.py` | বেসিক স্ট্রিমিং চ্যাট |
-| C# | `csharp/BasicChat.cs` | .NET এর সাথে স্ট্রিমিং চ্যাট |
-| JavaScript | `javascript/foundry-local.mjs` | Node.js এর সাথে স্ট্রিমিং চ্যাট |
+| Python | `python/foundry-local.py` | মৌলিক স্ট্রিমিং চ্যাট |
+| C# | `csharp/BasicChat.cs` | .NET-এ স্ট্রিমিং চ্যাট |
+| JavaScript | `javascript/foundry-local.mjs` | Node.js-এ স্ট্রিমিং চ্যাট |
 
 ---
 
-### অংশ ৪: Retrieval-Augmented Generation (RAG)
+### পর্ব 4: Retrieval-Augmented Generation (RAG)
 
-**ল্যাব গাইড:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
+**ল্যাব নির্দেশিকা:** [`labs/part4-rag-fundamentals.md`](labs/part4-rag-fundamentals.md)
 
-- RAG কি এবং কেন তা গুরুত্বপূর্ণ
-- ইন-মেমোরি জ্ঞানভিত্তিক ডাটাবেস তৈরি করা
-- স্কোরিং সহ কীওয়ার্ড-ওভারল্যাপ রিট্রিভাল
-- গ্রাউন্ডেড সিস্টেম প্রম্পট কম্পোজ করা
+- RAG কী এবং কেন এটি গুরুত্বপূর্ণ
+- মেমরিতে জ্ঞানভান্ডার তৈরি করা
+- স্কোরিংসহ কীওয়ার্ড-ওভারল্যাপ পুনরুদ্ধার
+- ভিত্তিসম্পন্ন সিস্টেম প্রম্পট তৈরি করা
 - ডিভাইসে সম্পূর্ণ RAG পাইপলাইন চালানো
 
-**কোড নমুনা:**
+**কোডের নমুনা:**
 
 | ভাষা | ফাইল |
 |----------|------|
@@ -157,37 +157,37 @@ foundry model run phi-3.5-mini  # একটি ইন্টারেক্টি
 
 ---
 
-### অংশ ৫: AI এজেন্ট তৈরি
+### পর্ব 5: AI এজেন্ট তৈরি করা
 
-**ল্যাব গাইড:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
+**ল্যাব নির্দেশিকা:** [`labs/part5-single-agents.md`](labs/part5-single-agents.md)
 
-- একটি AI এজেন্ট কি (কাঁচা LLM কলের তুলনায়)
-- `ChatAgent` প্যাটার্ন এবং Microsoft Agent Framework
-- সিস্টেম নির্দেশনা, পার্সোনাস, ও বহু-বার্তা কথোপকথন
-- এজেন্ট থেকে কাঠামোবদ্ধ আউটপুট (JSON)
+- AI এজেন্ট কী (কাঁচা LLM কলের তুলনায়)
+- প্যাটার্ন এবং Microsoft Agent Framework `ChatAgent` সিস্টেম নির্দেশনা, ব্যক্তিত্ব এবং বহু-ধাপের কথোপকথন
+- সিস্টেম নির্দেশনা, ব্যক্তিত্ব এবং বহু-ধাপের কথোপকথন
+- গঠিত আউটপুট (JSON) এজেন্ট থেকে
 
-**কোড নমুনা:**
+**কোডের নমুনা:**
 
-| ভাষা | ফাইল | বর্ণনা |
+| ভাষা | ফাইল | বিবরণ |
 |----------|------|-------------|
-| Python | `python/foundry-local-with-agf.py` | Agent Framework সহ একক এজেন্ট |
+| Python | `python/foundry-local-with-agf.py` | Agent Framework-সহ একক এজেন্ট |
 | C# | `csharp/SingleAgent.cs` | একক এজেন্ট (ChatAgent প্যাটার্ন) |
 | JavaScript | `javascript/foundry-local-with-agent.mjs` | একক এজেন্ট (ChatAgent প্যাটার্ন) |
 
 ---
 
-### অংশ ৬: বহু-এজেন্ট ওয়ার্কফ্লো
+### পর্ব 6: বহু-এজেন্ট কর্মপ্রবাহ
 
-**ল্যাব গাইড:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
+**ল্যাব নির্দেশিকা:** [`labs/part6-multi-agent-workflows.md`](labs/part6-multi-agent-workflows.md)
 
 - বহু-এজেন্ট পাইপলাইন: গবেষক → লেখক → সম্পাদক
-- ধারাবাহিক নির্দেশনা ও ফিডব্যাক লুপ
-- শেয়ার করা কনফিগারেশন এবং কাঠামোবদ্ধ হ্যান্ড-অফ
-- আপনার নিজস্ব বহু-এজেন্ট ওয়ার্কফ্লো ডিজাইন করা
+- ক্রমিক সমন্বয় এবং ফিডব্যাক লুপ
+- শেয়ার করা কনফিগারেশন এবং গঠিত হ্যান্ড-অফ
+- নিজস্ব বহু-এজেন্ট কর্মপ্রবাহ ডিজাইন করা
 
-**কোড নমুনা:**
+**কোডের নমুনা:**
 
-| ভাষা | ফাইল | বর্ণনা |
+| ভাষা | ফাইল | বিবরণ |
 |----------|------|-------------|
 | Python | `python/foundry-local-multi-agent.py` | তিন-এজেন্ট পাইপলাইন |
 | C# | `csharp/MultiAgent.cs` | তিন-এজেন্ট পাইপলাইন |
@@ -195,38 +195,38 @@ foundry model run phi-3.5-mini  # একটি ইন্টারেক্টি
 
 ---
 
-### অংশ ৭: Zava Creative Writer - ক্যাপস্টোন অ্যাপ্লিকেশন
+### পর্ব 7: Zava Creative Writer - ক্যাপস্টোন অ্যাপ্লিকেশন
 
-**ল্যাব গাইড:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
+**ল্যাব নির্দেশিকা:** [`labs/part7-zava-creative-writer.md`](labs/part7-zava-creative-writer.md)
 
-- ৪টি বিশেষায়িত এজেন্ট সহ প্রোডাকশন-স্টাইল বহু-এজেন্ট অ্যাপ
-- ধারাবাহিক পাইপলাইন এবং মূল্যায়ক দ্বারা পরিচালিত ফিডব্যাক লুপ
-- স্ট্রিমিং আউটপুট, পণ্য ক্যাটালগ অনুসন্ধান, কাঠামোবদ্ধ JSON হ্যান্ড-অফ
-- Python (FastAPI), JavaScript (Node.js CLI), এবং C# (.NET কনসোল) এ সম্পূর্ণ বাস্তবায়ন
+- বিশেষায়িত ৪টি এজেন্টসহ প্রোডাকশন-ধাঁচের বহু-এজেন্ট অ্যাপ
+- মূল্যায়নকারী-নির্দেশিত ফিডব্যাক লুপসহ ক্রমিক পাইপলাইন
+- স্ট্রিমিং আউটপুট, পণ্য ক্যাটালগ অনুসন্ধান, গঠিত JSON হ্যান্ড-অফ
+- Python-এ সম্পূর্ণ বাস্তবায়ন (FastAPI), JavaScript (Node.js CLI), এবং C# (.NET কনসোল)
 
-**কোড নমুনা:**
+**কোডের নমুনা:**
 
-| ভাষা | ডিরেক্টরি | বর্ণনা |
+| ভাষা | ডিরেক্টরি | বিবরণ |
 |----------|-----------|-------------|
-| Python | `zava-creative-writer-local/src/api/` | FastAPI ওয়েব সার্ভিস সহ অর্থনীতি পরিচালক |
+| Python | `zava-creative-writer-local/src/api/` | অর্কেস্ট্রেটরসহ FastAPI ওয়েব সার্ভিস |
 | JavaScript | `zava-creative-writer-local/src/javascript/` | Node.js CLI অ্যাপ্লিকেশন |
-| C# | `zava-creative-writer-local/src/csharp/` | .NET 9 কনসোল অ্যাপ্লিকেশন |
+| C# | `zava-creative-writer-local/src/csharp/` | .NET 10 কনসোল অ্যাপ্লিকেশন |
 
 ---
 
-### অংশ ৮: মূল্যায়ন-নির্ভর উন্নয়ন
+### পর্ব 8: মূল্যায়ন-নির্দেশিত ডেভেলপমেন্ট
 
-**ল্যাব গাইড:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
+**ল্যাব নির্দেশিকা:** [`labs/part8-evaluation-led-development.md`](labs/part8-evaluation-led-development.md)
 
 - গোল্ডেন ডেটাসেট ব্যবহার করে AI এজেন্টের জন্য একটি পদ্ধতিগত মূল্যায়ন কাঠামো তৈরি করুন
-- নিয়ম-ভিত্তিক চেক (দৈর্ঘ্য, কীওয়ার্ড কাভারেজ, নিষিদ্ধ শব্দ) + LLM-as-judge স্কোরিং
-- প্রম্পট ভেরিয়েন্টের পার্শ্বাত পার্শ্ব তুলনা ও সমষ্টিগত স্কোরকার্ড
-- অংশ ৭ থেকে Zava Editor এজেন্ট প্যাটার্নকে অফলাইন টেস্ট স্যুটে প্রসারিত করে
-- Python, JavaScript, এবং C# ট্র্যাক
+- নিয়ম-ভিত্তিক পরীক্ষা (দৈর্ঘ্য, কীওয়ার্ড কভারেজ, নিষিদ্ধ শব্দ) + LLM-as-judge স্কোরিং
+- সমষ্টিগত স্কোরকার্ডসহ প্রম্পট ভ্যারিয়েন্টগুলোর পাশাপাশি তুলনা
+- পর্ব 7-এর Zava Editor এজেন্ট প্যাটার্নকে অফলাইন টেস্ট স্যুটে সম্প্রসারিত করে
+- Python, JavaScript এবং C# ট্র্যাক
 
-**কোড নমুনা:**
+**কোডের নমুনা:**
 
-| ভাষা | ফাইল | বর্ণনা |
+| ভাষা | ফাইল | বিবরণ |
 |----------|------|-------------|
 | Python | `python/foundry-local-eval.py` | মূল্যায়ন কাঠামো |
 | C# | `csharp/AgentEvaluation.cs` | মূল্যায়ন কাঠামো |
@@ -234,98 +234,99 @@ foundry model run phi-3.5-mini  # একটি ইন্টারেক্টি
 
 ---
 
-### অংশ ৯: Whisper সহ ভয়েস ট্রান্সক্রিপশন
+### পর্ব 9: Whisper দিয়ে কণ্ঠস্বর প্রতিলিপি
 
-**ল্যাব গাইড:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
-- OpenAI Whisper ব্যবহার করে স্থানীয়ভাবে স্পিচ-টু-টেক্সট ট্রান্সক্রিপশন
-- প্রাইভেসি-ফার্স্ট অডিও প্রসেসিং - অডিও কখনোই আপনার ডিভাইস ছাড়ে না
-- Python, JavaScript, এবং C# ট্র্যাকসমূহ `client.audio.transcriptions.create()` (Python/JS) এবং `AudioClient.TranscribeAudioAsync()` (C#) এর মাধ্যমে
-- হাতে কলমে অভ্যাসের জন্য Zava-থিমযুক্ত স্যাম্পল অডিও ফাইল অন্তর্ভুক্ত
+**ল্যাব নির্দেশিকা:** [`labs/part9-whisper-voice-transcription.md`](labs/part9-whisper-voice-transcription.md)
 
-**কোড নমুনা:**
+- স্থানীয়ভাবে চালিত OpenAI Whisper ব্যবহার করে স্পিচ-টু-টেক্সট প্রতিলিপি
+- গোপনীয়তাকে অগ্রাধিকার দিয়ে অডিও প্রক্রিয়াকরণ—অডিও কখনোই আপনার ডিভাইস ছেড়ে যায় না
+- Python, JavaScript এবং C# ট্র্যাক; JavaScript নমুনায় নেটিভ `AudioSession`
+- হাতে-কলমে অনুশীলনের জন্য Zava-থিমযুক্ত নমুনা অডিও ফাইল অন্তর্ভুক্ত রয়েছে
 
-| Language | File | Description |
+**কোডের নমুনা:**
+
+| ভাষা | ফাইল | বিবরণ |
 |----------|------|-------------|
-| Python | `python/foundry-local-whisper.py` | Whisper ভয়েস ট্রান্সক্রিপশন |
+| Python | `python/foundry-local-whisper.py` | Whisper দিয়ে কণ্ঠস্বর প্রতিলিপি |
 | C# | `csharp/WhisperTranscription.cs` | Whisper ভয়েস ট্রান্সক্রিপশন |
 | JavaScript | `javascript/foundry-local-whisper.mjs` | Whisper ভয়েস ট্রান্সক্রিপশন |
 
-> **Note:** এই ল্যাবটি **Foundry Local SDK** ব্যবহার করে প্রোগ্রাম্যাটিক্যালি Whisper মডেল ডাউনলোড ও লোড করে, তারপর ট্রান্সক্রিপশনের জন্য অডিও স্থানীয় OpenAI-সঙ্গতিপূর্ণ এন্ডপয়েন্টে পাঠায়। Whisper মডেল (`whisper`) Foundry Local ক্যাটালগে তালিকাভুক্ত এবং সম্পূর্ণভাবে ডিভাইসে চলে - কোন ক্লাউড API কী বা নেটওয়ার্ক অ্যাক্সেস প্রয়োজন হয় না।
+> **দ্রষ্টব্য:** নমুনাগুলো Foundry Local SDK ব্যবহার করে একটি Whisper মডেল ডাউনলোড ও লোড করে, তারপর নেটিভ অডিও সেশন বা ক্লায়েন্ট ব্যবহার করে ট্রান্সক্রাইব করে। উপলভ্য Whisper অ্যালিয়াসগুলো দেখতে ক্যাটালগ দেখুন। মডেল ডাউনলোডের জন্য ইন্টারনেট সংযোগ প্রয়োজন; ইনফারেন্স স্থানীয়ভাবে চলে।
 
 ---
 
-### পার্ট ১০: কাস্টম বা Hugging Face মডেল ব্যবহার
+### পর্ব ১০: কাস্টম বা Hugging Face মডেল ব্যবহার
 
-**ল্যাব গাইড:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
+**ল্যাব নির্দেশিকা:** [`labs/part10-custom-models.md`](labs/part10-custom-models.md)
 
-- Hugging Face মডেলসমূহকে ONNX Runtime GenAI মডেল বিল্ডার ব্যবহার করে অপ্টিমাইজড ONNX ফরম্যাটে কম্পাইল করা
+- ONNX Runtime GenAI মডেল বিল্ডার ব্যবহার করে Hugging Face মডেলগুলোকে অপ্টিমাইজ করা ONNX ফরম্যাটে কম্পাইল করা
 - হার্ডওয়্যার-নির্দিষ্ট কম্পাইলেশন (CPU, NVIDIA GPU, DirectML, WebGPU) এবং কোয়ান্টাইজেশন (int4, fp16, bf16)
-- Foundry Local এর জন্য চ্যাট-টেমপ্লেট কনফিগারেশন ফাইল তৈরি করা
+- Foundry Local-এর জন্য চ্যাট-টেমপ্লেট কনফিগারেশন ফাইল তৈরি
 - কম্পাইল করা মডেলগুলো Foundry Local ক্যাশে যোগ করা
-- কাস্টম মডেল CLI, REST API ও OpenAI SDK মাধ্যমে চালানো
-- রেফারেন্স উদাহরণ: Qwen/Qwen3-0.6B সম্পূর্ণ কম্পাইলেশন
+- CLI, REST API এবং OpenAI SDK-এর মাধ্যমে কাস্টম মডেল চালানো
+- রেফারেন্স উদাহরণ: Qwen কম্পাইল করা/Qwen3-0.6B শুরু থেকে শেষ পর্যন্ত
 
 ---
 
-### পার্ট ১১: লোকাল মডেল দিয়ে টুল কলিং
+### পর্ব ১১: স্থানীয় মডেল দিয়ে টুল কলিং
 
-**ল্যাব গাইড:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
+**ল্যাব নির্দেশিকা:** [`labs/part11-tool-calling.md`](labs/part11-tool-calling.md)
 
-- লোকাল মডেলগুলোকে বাহ্যিক ফাংশন কল (টুল/ফাংশন কলিং) সক্ষম করা
-- OpenAI ফাংশন-কলিং ফরম্যাট ব্যবহার করে টুল স্কিমা সংজ্ঞায়িত করা
-- মাল্টি-টার্ন টুল-কলিং কথোপকথন প্রবাহ পরিচালনা করা
-- টুল কলগুলো লোকালি এক্সিকিউট করে ফলাফল মডেলে ফেরত পাঠানো
-- টুল-কলিং পরিস্থিতির জন্য সঠিক মডেল নির্বাচন (Qwen 2.5, Phi-4-mini)
-- SDK এর নেটিভ `ChatClient` ব্যবহার করে টুল কলিং (JavaScript)
+- স্থানীয় মডেলগুলোকে বাহ্যিক ফাংশন কল করার সুবিধা দিন (টুল/ফাংশন কলিং)
+- OpenAI ফাংশন-কলিং ফরম্যাট ব্যবহার করে টুল স্কিমা নির্ধারণ করুন
+- একাধিক পালার টুল-কলিং কথোপকথনের ধারা পরিচালনা করুন
+- স্থানীয়ভাবে টুল কলগুলো সম্পাদন করুন এবং ফলাফল মডেলে ফেরত দিন
+- টুল কলিং ব্যবহারের আগে মডেলের সক্ষমতা যাচাই করুন
+- টুল কলিংয়ের জন্য OpenAI-সামঞ্জস্যপূর্ণ ক্লায়েন্ট ব্যবহার করুন
 
-**কোড নমুনা:**
+**কোডের নমুনা:**
 
-| Language | File | Description |
+| ভাষা | ফাইল | বিবরণ |
 |----------|------|-------------|
-| Python | `python/foundry-local-tool-calling.py` | আবহাওয়া/জনসংখ্যা টুল দিয়ে টুল কলিং |
+| Python | `python/foundry-local-tool-calling.py` | আবহাওয়া টুলসহ টুল কলিং/জনসংখ্যা টুল |
 | C# | `csharp/ToolCalling.cs` | .NET দিয়ে টুল কলিং |
-| JavaScript | `javascript/foundry-local-tool-calling.mjs` | ChatClient দিয়ে টুল কলিং |
+| JavaScript | `javascript/foundry-local-tool-calling.mjs` | OpenAI ক্লায়েন্ট দিয়ে টুল কলিং |
 
 ---
 
-### পার্ট ১২: Zava ক্রিয়েটিভ রাইটারের জন্য ওয়েব UI তৈরি
+### পর্ব ১২: Zava Creative Writer-এর জন্য ওয়েব UI তৈরি
 
-**ল্যাব গাইড:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
+**ল্যাব নির্দেশিকা:** [`labs/part12-zava-ui.md`](labs/part12-zava-ui.md)
 
-- Zava ক্রিয়েটিভ রাইটারের জন্য ব্রাউজার-ভিত্তিক ফ্রন্টএন্ড যোগ করা
-- Python (FastAPI), JavaScript (Node.js HTTP) এবং C# (ASP.NET Core) থেকে শেয়ার্ড UI সার্ভ করা
-- ব্রাউজারে Fetch API এবং ReadableStream দিয়ে স্ট্রিমিং NDJSON গ্রহণ করা
-- লাইভ এজেন্ট স্ট্যাটাস ব্যাজ এবং রিয়েল-টাইম আর্টিকেল টেক্সট স্ট্রিমিং
+- Zava Creative Writer-এ ব্রাউজার-ভিত্তিক ফ্রন্ট এন্ড যোগ করুন
+- Python থেকে শেয়ার করা UI পরিবেশন করুন (FastAPI), JavaScript (Node.js HTTP)এবং C# (ASP.NET Core)
+- Fetch API এবং ReadableStream ব্যবহার করে ব্রাউজারে স্ট্রিমিং NDJSON ব্যবহার করুন
+- লাইভ এজেন্ট স্ট্যাটাস ব্যাজ এবং রিয়েল-টাইমে নিবন্ধের টেক্সট স্ট্রিমিং
 
-**কোড (শেয়ার্ড UI):**
+**কোড (শেয়ার করা UI):**
 
-| File | Description |
+| ফাইল | বিবরণ |
 |------|-------------|
-| `zava-creative-writer-local/ui/index.html` | পেজ লে-আউট |
+| `zava-creative-writer-local/ui/index.html` | পৃষ্ঠার বিন্যাস |
 | `zava-creative-writer-local/ui/style.css` | স্টাইলিং |
-| `zava-creative-writer-local/ui/app.js` | স্ট্রিম রিডার ও DOM আপডেট লজিক |
+| `zava-creative-writer-local/ui/app.js` | স্ট্রিম রিডার এবং DOM আপডেটের লজিক |
 
-**ব্যাকএন্ড সংযোজন:**
+**ব্যাকএন্ডে সংযোজন:**
 
-| Language | File | Description |
+| ভাষা | ফাইল | বিবরণ |
 |----------|------|-------------|
-| Python | `zava-creative-writer-local/src/api/main.py` | স্ট্যাটিক UI সার্ভ করার জন্য আপডেটেড |
-| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | নতুন HTTP সার্ভার যা অর্কেস্ট্রেটরকে র‍্যাপ করে |
-| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | নতুন ASP.NET Core মিনিমাল API প্রজেক্ট |
+| Python | `zava-creative-writer-local/src/api/main.py` | স্ট্যাটিক UI পরিবেশনের জন্য আপডেট করা হয়েছে |
+| JavaScript | `zava-creative-writer-local/src/javascript/server.mjs` | অর্কেস্ট্রেটরকে মোড়ানো নতুন HTTP সার্ভার |
+| C# | `zava-creative-writer-local/src/csharp-web/Program.cs` | নতুন ASP.NET Core মিনিমাল API প্রকল্প |
 
 ---
 
-### পার্ট ১৩: ওয়ার্কশপ সমাপ্ত
+### পর্ব ১৩: কর্মশালা সম্পন্ন
 
-**ল্যাব গাইড:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
+**ল্যাব নির্দেশিকা:** [`labs/part13-workshop-complete.md`](labs/part13-workshop-complete.md)
 
-- আপনি যা কিছু ১২টি পার্ট জুড়ে নির্মাণ করেছেন তার সারাংশ
-- আপনার অ্যাপ্লিকেশন সম্প্রসারণের জন্য অতিরিক্ত ধারণা
-- রিসোর্স ও ডকুমেন্টেশনের লিঙ্কসমূহ
+- সব ১২টি পর্বে আপনি যা তৈরি করেছেন তার সারসংক্ষেপ
+- আপনার অ্যাপ্লিকেশনগুলো আরও সম্প্রসারণের ধারণা
+- সম্পদ ও ডকুমেন্টেশনের লিংক
 
 ---
 
-## প্রজেক্ট স্ট্রাকচার
+## প্রকল্পের কাঠামো
 
 ```
 ├── python/                        # Python examples
@@ -373,10 +374,10 @@ foundry model run phi-3.5-mini  # একটি ইন্টারেক্টি
 │       │   ├── server.mjs         # HTTP server with UI (Part 12)
 │       │   ├── foundryConfig.mjs
 │       │   └── package.json
-│       ├── csharp/                # .NET 9 console app
+│       ├── csharp/                # .NET 10 console app
 │       │   ├── Program.cs
 │       │   └── ZavaCreativeWriter.csproj
-│       └── csharp-web/            # .NET 9 web API (Part 12)
+│       └── csharp-web/            # .NET 10 web API (Part 12)
 │           ├── Program.cs
 │           └── ZavaCreativeWriterWeb.csproj
 ├── labs/                          # Step-by-step lab guides
@@ -405,16 +406,16 @@ foundry model run phi-3.5-mini  # একটি ইন্টারেক্টি
 
 ---
 
-## রিসোর্সসমূহ
+## সম্পদ
 
-| Resource | Link |
+| সম্পদ | লিংক |
 |----------|------|
-| Foundry Local ওয়েবসাইট | [foundrylocal.ai](https://foundrylocal.ai) |
+| Foundry Local ওয়েবসাইট | [foundrylocal.ai](https://foundrylocal.ai) |
 | মডেল ক্যাটালগ | [foundrylocal.ai/models](https://www.foundrylocal.ai/models) |
 | Foundry Local GitHub | [github.com/microsoft/foundry-local](https://github.com/microsoft/foundry-local) |
-| শুরু করার গাইড | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
-| Foundry Local SDK রেফারেন্স | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Microsoft Agent ফ্রেমওয়ার্ক | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
+| শুরু করার নির্দেশিকা | [Microsoft Learn - Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/get-started) |
+| Foundry Local SDK রেফারেন্স | [Microsoft Learn - SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) |
+| Microsoft Agent Framework | [Microsoft Learn - Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) |
 | OpenAI Whisper | [github.com/openai/whisper](https://github.com/openai/whisper) |
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
 
@@ -422,15 +423,15 @@ foundry model run phi-3.5-mini  # একটি ইন্টারেক্টি
 
 ## লাইসেন্স
 
-এই ওয়ার্কশপ উপকরণ শিক্ষা উদ্দেশ্যে প্রদান করা হয়েছে।
+এই প্রকল্পটি নিম্নলিখিত লাইসেন্সের অধীনে লাইসেন্সপ্রাপ্ত: [MIT লাইসেন্স](../../LICENSE).
 
 ---
 
-**আপনি সফলভাবে তৈরি করুন! 🚀**
+**তৈরি করতে থাকুন! 🚀! 🚀**
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**স্বীকৃতি**:  
-এই নথিটি AI অনুবাদ সেবা [Co-op Translator](https://github.com/Azure/co-op-translator) ব্যবহার করে অনূদিত হয়েছে। আমরা যথাসাধ্য সঠিকতার জন্য চেষ্টা করি, তবে দয়া করে মনে রাখবেন যে স্বয়ংক্রিয় অনুবাদে ভুল বা অসংগতি থাকতে পারে। মূল নথি তার নিজস্ব ভাষায় প্রামাণিক উৎস হিসাবে বিবেচিত হওয়া উচিত। গুরুত্বপূর্ণ তথ্যের জন্য পেশাদার মানব অনুবাদের পরামর্শ দেওয়া হয়। এই অনুবাদের ব্যবহার থেকে যে কোনো ভুল বোঝাবুঝি বা ভুল ব্যাখ্যার জন্য আমরা দায়বদ্ধ নই।
+**অস্বীকৃতি**:
+এই নথিটি AI অনুবাদ পরিষেবা [Co-op Translator](https://github.com/Azure/co-op-translator) ব্যবহার করে অনূদিত হয়েছে। যদিও আমরা শুদ্ধতার জন্য চেষ্টা করি, অনুগ্রহ করে মনে রাখবেন যে স্বয়ংক্রিয় অনুবাদে ত্রুটি বা অসঙ্গতি থাকতে পারে। মূল নথিটি তার স্বভাষায় কর্তৃত্বপূর্ণ উৎস হিসেবে বিবেচিত হওয়া উচিত। গুরুত্বপূর্ণ তথ্যের জন্য পেশাদার মানব অনুবাদ সুপারিশ করা হয়। এই অনুবাদের ব্যবহারে প্রয়োজনীয় ভুল বোঝাবুঝি বা ভুল ব্যাখ্যার জন্য আমরা দায়বদ্ধ নই।
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

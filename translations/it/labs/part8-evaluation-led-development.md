@@ -1,81 +1,82 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Parte 8: Sviluppo guidato dalla valutazione con Foundry Local
+# Parte 8: sviluppo guidato dalla valutazione con Foundry Local
 
-> **Obiettivo:** Costruire un framework di valutazione che testa e valuta in modo sistematico i tuoi agenti AI, utilizzando lo stesso modello locale sia come agente in prova sia come giudice, così potrai iterare sui prompt con sicurezza prima di distribuire.
+> **Obiettivo:** Creare un framework di valutazione che testi e assegni punteggi sistematicamente ai tuoi agenti IA, usando lo stesso modello locale sia come agente da valutare sia come giudice, così da poter perfezionare i prompt con fiducia prima della distribuzione.
 
 ## Perché lo sviluppo guidato dalla valutazione?
 
-Quando si costruiscono agenti AI, "sembra ok" non è abbastanza. **Lo sviluppo guidato dalla valutazione** tratta le risposte dell’agente come codice: si scrivono prima i test, si misura la qualità e si distribuisce solo quando i punteggi raggiungono una soglia.
+Quando si creano agenti IA, «sembra abbastanza giusto» non è sufficiente. **Lo sviluppo guidato dalla valutazione** tratta gli output degli agenti come codice: si scrivono prima i test, si misura la qualità e si distribuisce solo quando i punteggi raggiungono una soglia.
 
-Nel Zava Creative Writer (Parte 7), l’**agente Editor** agisce già come valutatore leggero; decide ACCETTA o RIFAI. Questo laboratorio formalizza quel modello in un framework di valutazione ripetibile che puoi applicare a qualsiasi agente o pipeline.
+Nello Zava Creative Writer (Parte 7), l' **agente Editor** funge già da valutatore leggero: decide se accettare o rivedere. Questo laboratorio formalizza questo schema in un framework di valutazione ripetibile, applicabile a qualsiasi agente o pipeline.
 
 | Problema | Soluzione |
 |---------|----------|
-| Le modifiche al prompt rompono silenziosamente la qualità | Il **golden dataset** rileva le regressioni |
-| Bias "funziona su un solo esempio" | I **molteplici casi di test** rivelano casi limite |
-| Valutazione della qualità soggettiva | La valutazione **basata su regole + LLM come giudice** fornisce numeri |
-| Nessun modo per confrontare varianti di prompt | **Esecuzioni di valutazione affiancate** con punteggi aggregati |
+| Le modifiche ai prompt compromettono la qualità senza che ce ne si accorga | **Dataset di riferimento** rileva le regressioni |
+| Distorsione del «funziona con un solo esempio» | **Più casi di test** rivelano i casi limite |
+| Valutazione soggettiva della qualità | **Valutazione basata su regole + LLM come giudice** fornisce dati numerici |
+| Nessun modo per confrontare le varianti dei prompt | **Esecuzioni di valutazione affiancate** con punteggi aggregati |
 
 ---
 
 ## Concetti chiave
 
-### 1. Golden Dataset
+### 1. Dataset di riferimento
 
-Un **golden dataset** è un insieme curato di casi di test con output attesi noti. Ogni caso di test include:
+Un **dataset di riferimento** è un insieme selezionato di casi di test con output attesi noti. Ogni caso di test include:
 
-- **Input**: Il prompt o la domanda da inviare all’agente
+- **Input**: Il prompt o la domanda da inviare all'agente
 - **Output atteso**: Cosa dovrebbe contenere una risposta corretta o di alta qualità (parole chiave, struttura, fatti)
-- **Categoria**: Raggruppamento per reportistica (es. "precisione fattuale", "tono", "completezza")
+- **Categoria**: Raggruppamento per la rendicontazione (ad es. «accuratezza fattuale», «tono», «completezza»)
 
-### 2. Verifiche Basate su Regole
+### 2. Controlli basati su regole
 
-Verifiche rapide, deterministiche che non richiedono un LLM:
+Controlli rapidi e deterministici che non richiedono un LLM:
 
-| Verifica | Cosa testa |
-|---------|------------|
-| **Limiti di lunghezza** | La risposta non è troppo breve (pigra) o troppo lunga (logorroica) |
-| **Parole chiave richieste** | La risposta menziona termini o entità attese |
-| **Validazione del formato** | JSON è analizzabile, sono presenti intestazioni Markdown |
-| **Contenuto proibito** | Nessun nome di marca allucinato, nessun riferimento a concorrenti |
+| Controllo | Cosa verifica |
+|-------|--------------|
+| **Limiti di lunghezza** | La risposta non è troppo breve (sbrigativa) né troppo lunga (prolissa) |
+| **Parole chiave obbligatorie** | La risposta menziona i termini o le entità attesi |
+| **Convalida del formato** | Il JSON è analizzabile, sono presenti intestazioni Markdown |
+| **Contenuti vietati** | Nessun nome di marchio inventato, nessuna menzione di concorrenti |
 
-### 3. LLM come Giudice
+### 3. LLM come giudice
 
-Usa lo **stesso modello locale** per valutare i propri output (o quelli di una variante diversa del prompt). Il giudice riceve:
+Usa lo **stesso modello locale** per valutare i propri output (o gli output di una variante di prompt diversa). Il giudice riceve:
 
 - La domanda originale
-- La risposta dell’agente
+- La risposta dell'agente
 - I criteri di valutazione
 
-E restituisce un punteggio strutturato. Questo riflette il modello Editor della Parte 7 ma applicato sistematicamente a una suite di test.
+E restituisce un punteggio strutturato. Questo riprende lo schema dell'Editor della Parte 7, ma lo applica sistematicamente a una suite di test.
 
-### 4. Ciclo Iterativo Guidato dalla Valutazione
+### 4. Ciclo di iterazione guidato dalla valutazione
 
-![Ciclo iterativo guidato dalla valutazione](../../../images/eval-loop-flowchart.svg)
+![Ciclo di iterazione guidato dalla valutazione](../../../images/eval-loop-flowchart.svg)
 
 ---
 
 ## Prerequisiti
 
 | Requisito | Dettagli |
-|-----------|----------|
-| **Foundry Local CLI** | Installato con un modello scaricato |
-| **Runtime linguaggio** | **Python 3.9+** e/o **Node.js 18+** e/o **.NET 9+ SDK** |
-| **Completato** | [Parte 5: Agenti Singoli](part5-single-agents.md) e [Parte 6: Workflow Multi-Agente](part6-multi-agent-workflows.md) |
+|-------------|---------|
+| **SDK Foundry Local** | Gli esempi usano direttamente l'SDK; l'installazione dell'interfaccia a riga di comando Foundry Local è facoltativa. Scaricano `phi-3.5-mini` il modello se non è già nella cache, quindi alla prima esecuzione assicurati di avere accesso a Internet e spazio su disco sufficiente. |
+| **Piattaforma supportata** | Windows 11, versione 24H2 (build 26100) o successiva; l'SDK supporta anche macOS e Linux sulle architetture supportate. Consulta il [riferimento dell'SDK Foundry Local](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) per i dettagli sulle piattaforme. |
+| **Runtime del linguaggio** | Usa il runtime per il percorso scelto: **Python 3.11–3.14**, **Node.js 22 o successivo**, oppure l' **.SDK .NET 10**. |
+| **Completate** | [Parte 5: Agenti singoli](part5-single-agents.md) e [Parte 6: Flussi di lavoro multi-agente](part6-multi-agent-workflows.md) |
 
 ---
 
-## Esercizi del laboratorio
+## Esercizi di laboratorio
 
-### Esercizio 1 - Esegui il framework di valutazione
+### Esercizio 1 - Eseguire il framework di valutazione
 
-Il workshop include un esempio completo di valutazione che testa un agente Foundry Local contro un golden dataset di domande relative a Zava DIY.
+Il workshop include un esempio completo di valutazione che testa un agente Foundry Local con un dataset di riferimento di domande relative al fai da te di Zava.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Setup:**
+**Configurazione:**
 ```bash
 cd python
 python -m venv venv
@@ -95,18 +96,18 @@ python foundry-local-eval.py
 
 **Cosa succede:**
 1. Si connette a Foundry Local e carica il modello
-2. Definisce un golden dataset di 5 casi di test (domande sui prodotti Zava)
-3. Esegue due varianti di prompt su ogni caso di test
-4. Valuta ogni risposta con **verifiche basate su regole** (lunghezza, parole chiave, formato)
-5. Valuta ogni risposta con **LLM come giudice** (lo stesso modello assegna qualità da 1 a 5)
-6. Stampa una scheda punteggi che confronta entrambe le varianti di prompt
+2. Definisce un dataset di riferimento di 5 casi di test (domande sui prodotti Zava)
+3. Esegue due varianti del prompt per ogni caso di test
+4. Assegna un punteggio a ogni risposta con **controlli basati su regole** (lunghezza, parole chiave, formato)
+5. Assegna un punteggio a ogni risposta con **LLM come giudice** (lo stesso modello valuta la qualità da 1 a 5)
+6. Stampa una scheda dei punteggi che confronta entrambe le varianti del prompt
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Setup:**
+**Configurazione:**
 ```bash
 cd javascript
 npm install
@@ -117,14 +118,14 @@ npm install
 node foundry-local-eval.mjs
 ```
 
-**Stessa pipeline di valutazione:** golden dataset, doppia esecuzione dei prompt, punteggi basati su regole + LLM, scheda punteggi.
+**Stessa pipeline di valutazione:** dataset di riferimento, esecuzione di due prompt, valutazione basata su regole + LLM, scheda dei punteggi.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Setup:**
+**Configurazione:**
 ```bash
 cd csharp
 dotnet restore
@@ -135,15 +136,15 @@ dotnet restore
 dotnet run eval
 ```
 
-**Stessa pipeline di valutazione:** golden dataset, doppia esecuzione dei prompt, punteggi basati su regole + LLM, scheda punteggi.
+**Stessa pipeline di valutazione:** dataset di riferimento, esecuzione di due prompt, valutazione basata su regole + LLM, scheda dei punteggi.
 
 </details>
 
 ---
 
-### Esercizio 2 - Comprendere il Golden Dataset
+### Esercizio 2 - Comprendere il dataset di riferimento
 
-Esamina i casi di test definiti nell’esempio di valutazione. Ogni caso di test ha:
+Esamina i casi di test definiti nell'esempio di valutazione. Ogni caso di test contiene:
 
 ```
 {
@@ -154,17 +155,17 @@ Esamina i casi di test definiti nell’esempio di valutazione. Ogni caso di test
 ```
 
 **Domande da considerare:**
-1. Perché i valori attesi sono **parole chiave** e non frasi complete?
-2. Quanti casi di test servono per una valutazione affidabile?
+1. Perché i valori attesi sono **parole chiave** anziché frasi complete?
+2. Di quanti casi di test hai bisogno per una valutazione affidabile?
 3. Quali categorie aggiungeresti per la tua applicazione?
 
 ---
 
-### Esercizio 3 - Comprendere la valutazione basata su regole vs LLM come giudice
+### Esercizio 3 - Comprendere la valutazione basata su regole rispetto a quella con LLM come giudice
 
-Il framework di valutazione utilizza **due livelli di punteggio**:
+Il framework di valutazione usa **due livelli di valutazione**:
 
-#### Verifiche basate su regole (veloci, deterministiche)
+#### Controlli basati su regole (rapidi e deterministici)
 
 ```
 ✓ Length: 50-500 words       → 1 point
@@ -174,9 +175,9 @@ Il framework di valutazione utilizza **due livelli di punteggio**:
 Rule score: 0.58 / 1.0
 ```
 
-#### LLM come giudice (sfumata, qualitativa)
+#### LLM come giudice (sfumati e qualitativi)
 
-Lo stesso modello locale agisce come giudice con una rubrica strutturata:
+Lo stesso modello locale funge da giudice usando una rubrica strutturata:
 
 ```
 Rate this response on a scale of 1-5:
@@ -192,22 +193,22 @@ and provides practical advice, but could include safety equipment.
 ```
 
 **Domande da considerare:**
-1. Quando ti fideresti di più delle verifiche basate su regole rispetto all’LLM come giudice?
-2. Un modello può giudicare affidabilmente il proprio output? Quali sono i limiti?
-3. Come si confronta questo con il modello Editor della Parte 7?
+1. Quando ti fideresti dei controlli basati su regole più che di un LLM come giudice?
+2. Un modello può valutare in modo affidabile il proprio output? Quali sono i limiti?
+3. In che modo questo si confronta con lo schema dell'agente Editor della Parte 7?
 
 ---
 
-### Esercizio 4 - Confronta le varianti di prompt
+### Esercizio 4 - Confrontare le varianti dei prompt
 
-L’esempio esegue **due varianti di prompt** sugli stessi casi di test:
+L'esempio esegue **due varianti del prompt** sugli stessi casi di test:
 
 | Variante | Stile del prompt di sistema |
-|----------|-----------------------------|
-| **Base** | Generico: "Sei un assistente utile" |
-| **Specializzato** | Dettagliato: "Sei un esperto Zava DIY che raccomanda prodotti specifici e fornisce guide passo-passo" |
+|---------|-------------------|
+| **Di base** | Generico: «Sei un assistente utile» |
+| **Specializzata** | Dettagliato: «Sei un esperto di fai da te Zava che consiglia prodotti specifici e fornisce istruzioni dettagliate passo dopo passo» |
 
-Dopo l’esecuzione, vedrai una scheda punteggi come:
+Dopo l'esecuzione, vedrai una scheda dei punteggi simile a questa:
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
@@ -220,74 +221,76 @@ Dopo l’esecuzione, vedrai una scheda punteggi come:
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
+Questi numeri sono illustrativi, non sono risultati attesi. Se il giudice restituisce un numero JSON da 1 a 5 invece dell'oggetto richiesto, gli esempi registrano il punteggio senza motivazione. Segnalano anche una risposta non JSON con un unico punteggio etichettato o con un punteggio sulla prima riga. Altre risposte non valide interrompono la valutazione anziché inventare un punteggio. Il completamento di un'esecuzione non garantisce che un'esecuzione successiva termini o produca gli stessi punteggi. I punteggi non dimostrano l'accuratezza fattuale: esamina quindi le risposte e confrontale con fonti attendibili.
+
 **Esercizi:**
-1. Esegui la valutazione e annota i punteggi di ogni variante
-2. Modifica il prompt specializzato per renderlo ancora più specifico. Il punteggio migliora?
-3. Aggiungi una terza variante di prompt e confronta tutte e tre.
-4. Prova a cambiare l’alias del modello (ad es. `phi-4-mini` vs `phi-3.5-mini`) e confronta i risultati.
+1. Esegui la valutazione e annota i punteggi di ciascuna variante
+2. Rendi ancora più specifico il prompt specializzato. Il punteggio migliora?
+3. Aggiungi una terza variante del prompt e confrontale tutte e tre.
+4. Prova a modificare l'alias del modello (ad es. `phi-4-mini` rispetto a `phi-3.5-mini`) e confronta i risultati.
 
 ---
 
-### Esercizio 5 - Applica la valutazione al tuo agente
+### Esercizio 5 - Applicare la valutazione al proprio agente
 
 Usa il framework di valutazione come modello per i tuoi agenti:
 
-1. **Definisci il tuo golden dataset**: scrivi da 5 a 10 casi di test con parole chiave attese.
-2. **Scrivi il tuo prompt di sistema**: le istruzioni agenti che vuoi testare.
-3. **Esegui la valutazione**: ottieni i punteggi di base.
-4. **Itera**: modifica il prompt, riesegui e confronta.
-5. **Imposta una soglia**: ad esempio "non distribuire sotto punteggio combinato 0.75".
+1. **Definisci il tuo dataset di riferimento**: scrivi da 5 a 10 casi di test con parole chiave attese.
+2. **Scrivi il prompt di sistema**: le istruzioni dell'agente che vuoi testare.
+3. **Esegui la valutazione**: e ottieni i punteggi di riferimento.
+4. **Itera**: modifica il prompt, eseguilo di nuovo e confronta i risultati.
+5. **Imposta una soglia**: ad es. «non distribuire se il punteggio combinato è inferiore a 0,75».
 
 ---
 
-### Esercizio 6 - Connessione al modello Editor di Zava
+### Esercizio 6 - Collegamento con lo schema dell'Editor Zava
 
-Guarda l’agente Editor del Zava Creative Writer (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
+Ripensa all'agente Editor di Zava Creative Writer (`zava-creative-writer-local/src/api/agents/editor/editor.py`):
 
 ```python
-# L'editor è un LLM-come-giudice in produzione:
+# The editor is an LLM-as-judge in production:
 {"decision": "accept/revise", "editorFeedback": "...", "researchFeedback": "..."}
 ```
 
-Questo è lo **stesso concetto** dell’LLM come giudice della Parte 8, ma integrato nella pipeline di produzione anziché in una suite di test offline. Entrambi i modelli:
+Questo è lo **stesso concetto** dell'LLM come giudice della Parte 8, ma integrato nella pipeline di produzione anziché in una suite di test offline. Entrambi gli schemi:
 
-- Usano output JSON strutturato dal modello.
+- Usano output JSON strutturato del modello.
 - Applicano criteri di qualità definiti nel prompt di sistema.
-- Prendono una decisione di pass/fail.
+- Prendono una decisione di/superamento o fallimento.
 
-**La differenza:** L’editor gira in produzione (ad ogni richiesta). Il framework di valutazione gira in sviluppo (prima della distribuzione).
+**La differenza:** L'editor viene eseguito in produzione (a ogni richiesta). Il framework di valutazione viene eseguito durante lo sviluppo (prima della distribuzione).
 
 ---
 
-## Punti chiave da ricordare
+## Punti chiave
 
-| Concetto | Riassunto |
-|----------|-----------|
-| **Golden dataset** | Cura i casi di test fin dall’inizio; sono i tuoi test di regressione per l’AI |
-| **Verifiche basate su regole** | Veloci, deterministiche, individuano fallimenti evidenti (lunghezza, parole chiave, formato) |
-| **LLM come giudice** | Valutazione di qualità sfumata usando lo stesso modello locale |
-| **Confronto prompt** | Esegui più varianti sulla stessa suite per scegliere la migliore |
-| **Vantaggio on-device** | Tutta la valutazione avviene localmente: nessun costo API, nessun limite di rate, nessun dato fuori dal computer |
-| **Valuta prima della distribuzione** | Imposta soglie di qualità e controlla le versioni in base ai punteggi di valutazione |
+| Concetto | Punto chiave |
+|---------|----------|
+| **Dataset di riferimento** | Seleziona i casi di test fin dall'inizio: saranno i test di regressione per l'IA |
+| **Controlli basati su regole** | Rapidi, deterministici e in grado di rilevare errori evidenti (lunghezza, parole chiave, formato) |
+| **LLM come giudice** | Valutazione qualitativa sfumata usando lo stesso modello locale |
+| **Confronto dei prompt** | Esegui più varianti sulla stessa suite di test per scegliere la migliore |
+| **Vantaggio dell'esecuzione sul dispositivo** | Tutte le valutazioni vengono eseguite localmente: nessun costo API, nessun limite di frequenza, nessun dato lascia il tuo dispositivo |
+| **Valutare prima di distribuire** | Imposta soglie di qualità e vincola le versioni ai punteggi di valutazione |
 
 ---
 
 ## Prossimi passi
 
-- **Scala**: aggiungi più casi di test e categorie al tuo golden dataset.
-- **Automatizza**: integra la valutazione nella tua pipeline CI/CD.
-- **Giudici avanzati**: usa un modello più grande come giudice mentre testi output di un modello più piccolo.
-- **Monitora nel tempo**: salva i risultati delle valutazioni per confrontare prompt e versioni modello.
+- **Amplia**: Aggiungi altri casi di test e categorie al tuo dataset di riferimento.
+- **Automatizza**: Integra la valutazione nella pipeline CI/CD.
+- **Giudici avanzati**: Usa un modello più grande come giudice mentre testi l'output di un modello più piccolo.
+- **Tieni traccia nel tempo**: Salva i risultati delle valutazioni per confrontare le versioni dei prompt e dei modelli.
 
 ---
 
 ## Prossimo laboratorio
 
-Continua a [Parte 9: Trascrizione vocale con Whisper](part9-whisper-voice-transcription.md) per esplorare il riconoscimento vocale on-device usando il Foundry Local SDK.
+Continua con la [Parte 9: Trascrizione vocale con Whisper](part9-whisper-voice-transcription.md) per esplorare la conversione da parlato a testo sul dispositivo con l'SDK Foundry Local.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Disclaimer**:  
-Questo documento è stato tradotto utilizzando il servizio di traduzione AI [Co-op Translator](https://github.com/Azure/co-op-translator). Sebbene ci impegniamo per l'accuratezza, si prega di notare che le traduzioni automatiche possono contenere errori o imprecisioni. Il documento originale nella sua lingua nativa deve essere considerato la fonte autorevole. Per informazioni critiche, si raccomanda una traduzione professionale effettuata da un umano. Non siamo responsabili per eventuali malintesi o interpretazioni errate derivanti dall'uso di questa traduzione.
+**Disclaimer**:
+Questo documento è stato tradotto utilizzando il servizio di traduzione AI [Co-op Translator](https://github.com/Azure/co-op-translator). Sebbene ci impegniamo per garantire la precisione, si prega di notare che le traduzioni automatizzate possono contenere errori o imprecisioni. Il documento originale nella sua lingua nativa deve essere considerato la fonte autorevole. Per informazioni critiche, si raccomanda una traduzione professionale effettuata da un essere umano. Non siamo responsabili per eventuali malintesi o interpretazioni errate derivanti dall’uso di questa traduzione.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

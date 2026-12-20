@@ -1,60 +1,60 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Del 4: Bygge en RAG-applikasjon med Foundry Local
+# Del 4: Bygging av en RAG-applikasjon med Foundry Local
 
 ## Oversikt
 
-Store språkmodeller er kraftige, men de kjenner bare til det som var i treningsdataene deres. **Retrieval-Augmented Generation (RAG)** løser dette ved å gi modellen relevant kontekst ved spørringstidspunktet – hentet fra dine egne dokumenter, databaser eller kunnskapsbaser.
+Store språkmodeller er kraftige, men de kjenner bare til det som var med i treningsdataene deres. **Hentingsforsterket generering (RAG)** løser dette ved å gi modellen relevant kontekst på forespørselstidspunktet – hentet fra dine egne dokumenter, databaser eller kunnskapsbaser.
 
-I dette laboratoriet skal du bygge en komplett RAG-pipeline som kjører **helt på din enhet** ved hjelp av Foundry Local. Ingen skytjenester, ingen vektordatabaser, ingen embeddings-API – bare lokal henting og en lokal modell.
+I denne øvingen skal du bygge en komplett RAG-pipeline som kjøres **utelukkende på enheten din** med Foundry Local. Ingen skytjenester, ingen vektordatabaser, ingen API for innebygginger – bare lokal henting og en lokal modell.
 
 ## Læringsmål
 
-Innen slutten av dette laboratoriet vil du kunne:
+Når du er ferdig med denne øvingen, skal du kunne:
 
-- Forklare hva RAG er og hvorfor det er viktig for AI-applikasjoner
-- Bygge en lokal kunnskapsbase fra tekst-dokumenter
-- Implementere en enkel hentingsfunksjon for å finne relevant kontekst
-- Sette sammen et system-prompt som forankrer modellen på hentede fakta
-- Kjøre hele Retrieve → Augment → Generate-pipelinen på enheten
+- Forklare hva RAG er, og hvorfor det er viktig for KI-applikasjoner
+- Bygge en lokal kunnskapsbase fra tekstdokumenter
+- Implementere en enkel hente-funksjon for å finne relevant kontekst
+- Sette sammen en systeminstruksjon som forankrer modellen i hentede fakta
+- Kjøre hele pipelinen Hent → Utvid → Generer på enheten
 - Forstå avveiningene mellom enkel nøkkelordhenting og vektorsøk
 
 ---
 
 ## Forutsetninger
 
-- Fullfør [Del 3: Bruke Foundry Local SDK med OpenAI](part3-sdk-and-apis.md)
-- Foundry Local CLI installert og `phi-3.5-mini` modellen lastet ned
+- Fullfør [Del 3: Bruk av Foundry Local SDK med OpenAI](part3-sdk-and-apis.md)
+- Foundry Local CLI er installert og `phi-3.5-mini` modellen er lastet ned
 
 ---
 
 ## Konsept: Hva er RAG?
 
-Uten RAG kan en LLM bare svare ut fra treningsdataene – som kan være utdaterte, ufullstendige eller mangle din private informasjon:
+Uten RAG kan en LLM bare svare ut fra treningsdataene sine – som kan være utdaterte, ufullstendige eller mangle privat informasjon:
 
 ```
 User: "What is Zava's return policy?"
 LLM:  "I do not have information about Zava's return policy."  ← No context!
 ```
 
-Med RAG **henter du** relevante dokumenter først, deretter **utvider du** prompten med den konteksten før du **genererer** et svar:
+Med RAG **henter du** først relevante dokumenter, og **utvider** deretter instruksjonen med denne konteksten før du **genererer** et svar:
 
-![RAG Pipeline](../../../translated_images/no/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
+![RAG-pipeline](../../../translated_images/no/part4-rag-pipeline.74ac3b5ea63d8b92.webp)
 
-Kjernen i dette: **modellen trenger ikke å "vite" svaret; den må bare lese de riktige dokumentene.**
+Den viktigste innsikten: **modellen trenger ikke å «vite» svaret; den trenger bare å lese de riktige dokumentene.**
 
 ---
 
-## Laboratorieøvelser
+## Øvelser
 
-### Øvelse 1: Forstå kunnskapsbasen
+### Øvelse 1: Bli kjent med kunnskapsbasen
 
-Åpne RAG-eksemplet for ditt språk og undersøk kunnskapsbasen:
+Åpne RAG-eksemplet for språket ditt, og undersøk kunnskapsbasen:
 
 <details>
 <summary><b>🐍 Python: <code>python/foundry-local-rag.py</code></b></summary>
 
-Kunnskapsbasen er en enkel liste av ordbøker med feltene `title` og `content`:
+Kunnskapsbasen er en enkel liste med ordbøker som har feltene `title` og `content` :
 
 ```python
 KNOWLEDGE_BASE = [
@@ -73,18 +73,18 @@ KNOWLEDGE_BASE = [
             "CUDA-optimized model..."
         ),
     },
-    # ... flere oppføringer
+    # ... more entries
 ]
 ```
 
-Hver oppføring representerer en "bit" av kunnskap – en fokusert informasjonsdel om ett emne.
+Hver oppføring representerer en «del» av kunnskapen – en avgrenset informasjonsbit om ett emne.
 
 </details>
 
 <details>
 <summary><b>📘 JavaScript: <code>javascript/foundry-local-rag.mjs</code></b></summary>
 
-Kunnskapsbasen bruker samme struktur som et array av objekter:
+Kunnskapsbasen bruker samme struktur som en matrise med objekter:
 
 ```javascript
 const KNOWLEDGE_BASE = [
@@ -100,7 +100,7 @@ const KNOWLEDGE_BASE = [
       "Foundry Local automatically selects the best model variant for " +
       "your hardware...",
   },
-  // ... flere oppføringer
+  // ... more entries
 ];
 ```
 
@@ -109,7 +109,7 @@ const KNOWLEDGE_BASE = [
 <details>
 <summary><b>💜 C#: <code>csharp/RagPipeline.cs</code></b></summary>
 
-Kunnskapsbasen bruker en liste av navngitte tuples:
+Kunnskapsbasen bruker en liste med navngitte tupler:
 
 ```csharp
 private static readonly List<(string Title, string Content)> KnowledgeBase =
@@ -128,13 +128,13 @@ private static readonly List<(string Title, string Content)> KnowledgeBase =
 
 </details>
 
-> **I en ekte applikasjon** vil kunnskapsbasen komme fra filer på disk, en database, en søkeindeks eller et API. For dette laboratoriet bruker vi en liste i minnet for å holde det enkelt.
+> **I en virkelig applikasjon**, ville kunnskapsbasen kommet fra filer på disk, en database, en søkeindeks eller et API. I denne øvingen bruker vi en liste i minnet for å holde det enkelt.
 
 ---
 
-### Øvelse 2: Forstå hentingsfunksjonen
+### Øvelse 2: Forstå hente-funksjonen
 
-Hentetrinnet finner de mest relevante kunnskapsbitene for brukerens spørsmål. Dette eksempelet bruker **nøkkelordoverlapping** – teller hvor mange ord i spørringen som også vises i hver bit:
+Hentetrinnet finner de mest relevante delene for brukerens spørsmål. Dette eksemplet bruker **overlapp mellom nøkkelord** – det teller hvor mange ord i spørsmålet som også finnes i hver del:
 
 <details>
 <summary><b>🐍 Python</b></summary>
@@ -201,19 +201,19 @@ private static List<(string Title, string Content)> Retrieve(string query, int t
 
 </details>
 
-**Hvordan det fungerer:**
-1. Del opp spørringen i individuelle ord
-2. For hver kunnskapsbit teller du hvor mange spørringsord som forekommer i den biten
-3. Sorter etter overlappingsscore (høyest først)
-4. Returner de øverste k mest relevante bitene
+**Slik fungerer det:**
+1. Del spørsmålet opp i enkeltord
+2. Tell hvor mange av spørsmålsordene som forekommer i hver kunnskapsdel
+3. Sorter etter overlappscore (høyest først)
+4. Returner de k mest relevante delene
 
-> **Avveining:** Nøkkelordoverlapping er enkelt, men begrenset; det forstår ikke synonymer eller mening. Produksjonssystemer for RAG bruker vanligvis **embedding-vektorer** og en **vektordatabasesøk** for semantisk søk. Men nøkkelordoverlapping er et flott utgangspunkt og krever ingen ekstra avhengigheter.
+> **Avveining:** Overlapp mellom nøkkelord er enkelt, men begrenset; det forstår ikke synonymer eller betydning. RAG-systemer i produksjon bruker vanligvis **vektorrepresentasjoner** og en **vektordatabase** til semantisk søk. Overlapp mellom nøkkelord er likevel et godt utgangspunkt og krever ingen ekstra avhengigheter.
 
 ---
 
-### Øvelse 3: Forstå det utvidede promptet
+### Øvelse 3: Forstå den utvidede instruksjonen
 
-Den hentede konteksten settes inn i **systempromptet** før det sendes til modellen:
+Den hentede konteksten settes inn i **systeminstruksjonen** før den sendes til modellen:
 
 ```python
 system_prompt = (
@@ -224,16 +224,16 @@ system_prompt = (
 )
 ```
 
-Viktige designbeslutninger:
-- **"KUN informasjonen som er oppgitt"** – hindrer modellen i å finne på fakta som ikke finnes i konteksten
-- **"Hvis konteksten ikke inneholder nok informasjon, si det"** – oppmuntrer til ærlige svar som "jeg vet ikke"
-- Konteksten plasseres i systemmeldingen slik at den former alle svarene
+Viktige designvalg:
+- **"BARE informasjonen som er oppgitt"** – hindrer modellen i å dikte opp fakta som ikke finnes i konteksten
+- **"Hvis konteksten ikke inneholder nok informasjon, skal du si det"** – oppmuntrer til ærlige svar av typen «Jeg vet ikke»
+- Konteksten plasseres i systemmeldingen, slik at den påvirker alle svar
 
 ---
 
 ### Øvelse 4: Kjør RAG-pipelinen
 
-Kjør det komplette eksempelet:
+Kjør hele eksemplet:
 
 **Python:**
 ```bash
@@ -253,12 +253,12 @@ cd csharp
 dotnet run rag
 ```
 
-Du skal se tre ting skrevet ut:
+Du skal se tre ting bli skrevet ut:
 1. **Spørsmålet** som stilles
-2. **Den hentede konteksten** – de valgte bitene fra kunnskapsbasen
-3. **Svaret** – generert av modellen basert på bare den konteksten
+2. **Den hentede konteksten** – delene som er valgt fra kunnskapsbasen
+3. **Svaret** – generert av modellen ved bruk av bare denne konteksten
 
-Eksempelutskrift:
+Eksempel på utdata:
 ```
 Question: How do I install Foundry Local and what hardware does it support?
 
@@ -275,65 +275,65 @@ on your operating system: On Windows, run `winget install Microsoft.FoundryLocal
 On macOS, use `brew install microsoft/foundrylocal/foundrylocal`...
 ```
 
-Legg merke til hvordan modellens svar er **forankret** i den hentede konteksten – den nevner kun fakta fra dokumentene i kunnskapsbasen.
+Legg merke til at modellens svar er **forankret** i den hentede konteksten – det nevner bare fakta fra dokumentene i kunnskapsbasen.
 
 ---
 
-### Øvelse 5: Eksperimenter og utvid
+### Øvelse 5: Eksperimenter og bygg videre
 
-Prøv disse endringene for å utdype forståelsen din:
+Prøv disse endringene for å få en dypere forståelse:
 
-1. **Endre spørsmålet** – spør om noe som ER i kunnskapsbasen versus noe som IKKE ER:
+1. **Endre spørsmålet** – spør om noe som FINNES i kunnskapsbasen, og deretter om noe som IKKE FINNES:
    ```python
-   question = "What programming languages does Foundry Local support?"  # ← I kontekst
-   question = "How much does Foundry Local cost?"                       # ← Ikke i kontekst
+   question = "What programming languages does Foundry Local support?"  # ← In context
+   question = "How much does Foundry Local cost?"                       # ← Not in context
    ```
-   Sier modellen riktig "jeg vet ikke" når svaret ikke finnes i konteksten?
+   Sier modellen riktig «Jeg vet ikke» når svaret ikke finnes i konteksten?
 
-2. **Legg til en ny kunnskapsbit** – legg til en ny oppføring i `KNOWLEDGE_BASE`:
+2. **Legg til en ny kunnskapsdel** – legg til en ny oppføring i `KNOWLEDGE_BASE`:
    ```python
    {
        "title": "Pricing",
        "content": "Foundry Local is completely free and open source under the MIT license.",
    }
    ```
-   Still deretter pris-spørsmålet igjen.
+   Still nå spørsmålet om priser på nytt.
 
-3. **Endre `top_k`** – hent flere eller færre biter:
+3. **Endre `top_k`** – hent flere eller færre deler:
    ```python
-   context_chunks = retrieve(question, top_k=3)  # Mer kontekst
-   context_chunks = retrieve(question, top_k=1)  # Mindre kontekst
+   context_chunks = retrieve(question, top_k=3)  # More context
+   context_chunks = retrieve(question, top_k=1)  # Less context
    ```
-   Hvordan påvirker mengden kontekst svarenes kvalitet?
+   Hvordan påvirker mengden kontekst kvaliteten på svaret?
 
-4. **Fjern forankringsinstruksjonen** – endre systempromptet til bare "Du er en hjelpsom assistent." og se om modellen begynner å finne på fakta.
+4. **Fjern forankringsinstruksjonen** – endre systeminstruksjonen til bare «Du er en hjelpsom assistent.» og se om modellen begynner å dikte opp fakta.
 
 ---
 
-## Dypdykk: Optimalisere RAG for ytelse på enhet
+## Fordypning: Optimalisering av RAG for ytelse på enheten
 
-Å kjøre RAG på enheten introduserer begrensninger som du ikke møter i skyen: begrenset RAM, ingen dedikert GPU (CPU/NPU-kjøring), og et lite kontekstvindu for modellen. Designvalgene nedenfor adresserer disse begrensningene direkte og baserer seg på mønstre fra produksjonsstil lokale RAG-applikasjoner bygget med Foundry Local.
+Når RAG kjøres på enheten, oppstår det begrensninger som ikke finnes i skyen: begrenset RAM, ingen dedikert GPU (CPU/NPU-kjøring), og et lite kontekstvindu for modellen. Designvalgene nedenfor tar direkte hensyn til disse begrensningene og bygger på mønstre fra lokale RAG-applikasjoner av produksjonskvalitet som er bygget med Foundry Local.
 
-### Delingsstrategi: Fast størrelse med glidevindu
+### Oppdeling i tekstbiter: Glidende vindu med fast størrelse
 
-Deling – hvordan du deler dokumenter opp i biter – er en av de mest innflytelsesrike beslutningene i et RAG-system. For enheten anbefales en **fast størrelses glidevindu med overlapp** som startpunkt:
+Oppdeling i tekstbiter – hvordan dokumenter deles opp i mindre deler – er et av valgene som har størst innvirkning i ethvert RAG-system. For scenarier der kjøringen skjer på enheten, anbefales det å begynne med et **glidende vindu med fast størrelse og overlapp** :
 
 | Parameter | Anbefalt verdi | Hvorfor |
-|-----------|----------------|---------|
-| **Chunk-størrelse** | ~200 tokens | Holder hentet kontekst kompakt, slik at det er plass i Phi-3.5 Minis kontekstvindu for systemprompt, samtalehistorikk og generert output |
-| **Overlapp** | ~25 tokens (12,5 %) | Forhindrer tap av informasjon ved grenseområder mellom biter – viktig for prosedyrer og steg-for-steg instruksjoner |
-| **Tokenisering** | Oppdeling på mellomrom | Null avhengigheter, ingen tokenizer-bibliotek nødvendig. All regnekraft går til LLM |
+|-----------|------------------|-----|
+| **Størrelse på tekstbit** | ~200 tokener | Holder den hentede konteksten kompakt og gir plass i kontekstvinduet til Phi-3.5 Mini for systeminstruksjonen, samtalehistorikken og generert utdata |
+| **Overlapp** | ~25 tokener (12.5%) | Hindrer informasjonstap ved grensene mellom tekstbiter – viktig for prosedyrer og trinnvise instruksjoner |
+| **Tokenisering** | Oppdeling ved mellomrom | Ingen avhengigheter og ikke behov for et tokeniseringsbibliotek. Hele beregningsbudsjettet går til LLM-en |
 
-Overlappet fungerer som et glidevindu: hver ny bit starter 25 tokens før forrige sluttet, slik at setninger som går over bit-grenser vises i begge biter.
+Overlappen fungerer som et glidende vindu: Hver nye del begynner 25 tokener før den forrige delen sluttet, slik at setninger som går over grensene mellom delene, vises i begge delene.
 
-> **Hvorfor ikke andre strategier?**
-> - **Setningsbasert splitting** gir uforutsigbar bit-størrelse; noen sikkerhetsprosedyrer er enkle lange setninger som ikke deler seg fint
-> - **Seksjonsbasert splitting** (på `##`-overskrifter) skaper svært varierende bitstørrelser – noen for små, andre for store til modellens kontekstvindu
-> - **Semantisk deling** (embedding-basert emnedeteksjon) gir best hentekvalitet, men krever en andre modell i minnet parallelt med Phi-3.5 Mini – risikabelt på maskinvare med 8-16 GB delt minne
+> **Hvorfor ikke andre strategier??**
+> - **Oppdeling etter setninger** gir uforutsigbare størrelser på tekstbitene; enkelte sikkerhetsprosedyrer består av én lang setning som ikke egner seg for oppdeling
+> - **Oppdeling etter seksjoner** (basert på `##` overskrifter) gir svært ulike størrelser på tekstbitene – noen blir for små, andre for store for modellens kontekstvindu
+> - **Semantisk oppdeling** (emneidentifisering basert på innebygginger) gir best kvalitet på hentingen, men krever en ekstra modell i minnet sammen med Phi-3.5 Mini – risikabelt på maskinvare med 8–16 GB delt minne
 
-### Forbedret henting: TF-IDF-vektorer
+### Bedre henting: TF-IDF-vektorer
 
-Nøkkelordoverlappingsmetoden i dette laboratoriet fungerer, men hvis du ønsker bedre henting uten å legge til en embedding-modell, er **TF-IDF (Term Frequency-Inverse Document Frequency)** en utmerket mellomløsning:
+Metoden med overlapp mellom nøkkelord i denne øvingen fungerer, men hvis du ønsker bedre henting uten å legge til en modell for innebygginger, er **TF-IDF (Term Frequency-Inverse Document Frequency)** et utmerket kompromiss:
 
 ```
 Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
@@ -343,105 +343,112 @@ Keyword Overlap  →  TF-IDF Vectors  →  Embedding Models
   ~Basic matching  ~1ms retrieval          ~100-500ms per query
 ```
 
-TF-IDF konverterer hver bit til en numerisk vektor basert på hvor viktig hvert ord er i den biten *relativt til alle biter*. Ved spørring blir spørsmålet vektorisert på samme måte og sammenlignet med cosinuslikhet. Du kan implementere dette med SQLite og ren JavaScript/Python – ingen vektordatabaser, ingen embedding-API.
+TF-IDF gjør hver del om til en numerisk vektor basert på hvor viktig hvert ord er i den aktuelle delen *sammenlignet med alle delene*. Når et spørsmål stilles, gjøres det om til en vektor på samme måte og sammenlignes ved hjelp av cosinuslikhet. Du kan implementere dette med SQLite og ren JavaScript/eller Python – ingen vektordatabase og ikke noe API for innebygginger.
 
-> **Ytelse:** TF-IDF cosinuslikhet over faste biter oppnår vanligvis **~1 ms henting**, sammenlignet med ~100-500 ms når en embeddingmodell koder hver spørring. Alle 20+ dokumenter kan deles opp og indekseres på under ett sekund.
+> **Ytelse:** Cosinuslikhet med TF-IDF over tekstbiter med fast størrelse gir vanligvis **~1 ms hentetid**, sammenlignet med ~100–500 ms når en modell for innebygginger koder hvert spørsmål. Alle de over 20 dokumentene kan deles opp og indekseres på under ett sekund.
 
-### Edge/Compact-modus for begrensede enheter
+### Edge/Kompaktmodus for enheter med begrensede ressurser
 
-Når du kjører på svært begrenset maskinvare (eldre bærbare, nettbrett, feltutstyr), kan du redusere ressursbruken ved å justere tre parametere:
+Når kjøringen skjer på svært begrenset maskinvare (eldre bærbare datamaskiner, nettbrett, feltenheter), kan du redusere ressursbruken ved å justere tre innstillinger:
 
-| Innstilling | Standardmodus | Edge/Compact-modus |
-|-------------|---------------|--------------------|
-| **Systemprompt** | ~300 tokens | ~80 tokens |
-| **Maks output tokens** | 1024 | 512 |
-| **Hentede biter (top-k)** | 5 | 3 |
+| Innstilling | Standardmodus | Edge/Kompaktmodus |
+|---------|--------------|-------------------|
+| **Systeminstruksjon** | ~300 tokener | ~80 tokener |
+| **Maksimalt antall utdatatokener** | 1024 | 512 |
+| **Hentede tekstbiter (topp k)** | 5 | 3 |
 
-Færre hentede biter betyr mindre kontekst for modellen å behandle, noe som reduserer latenstid og minnebelastning. Kortere systemprompt frigjør mer av kontekstvinduet til det faktiske svaret. Denne avveiningen er verdt det på enheter hvor hver token teller i kontekstvinduet.
+Færre hentede tekstbiter betyr mindre kontekst som modellen må behandle, noe som reduserer forsinkelse og minnebelastning. En kortere systeminstruksjon frigjør mer av kontekstvinduet til selve svaret. Denne avveiningen er verdt det på enheter der hvert token i kontekstvinduet teller.
 
 ### Én modell i minnet
 
-Et av de viktigste prinsippene for RAG på enheten: **hold bare én modell lastet**. Hvis du bruker en embedding-modell for henting *og* en språkmodell for generering, deler du begrensede NPU/RAM-ressurser mellom to modeller. Lettvekts-henting (nøkkelordoverlapping, TF-IDF) unngår dette helt:
+Et av de viktigste prinsippene for RAG på enheten er å **bare ha én modell lastet inn**. Hvis du bruker en modell for innebygginger til henting *og* en språkmodell til generering, fordeler du begrensede NPU- og/RAM-ressurser mellom to modeller. Lettvektsmetoder for henting, som (overlapp mellom nøkkelord og TF-IDF,) unngår dette helt:
 
-- Ingen embedding-modell som konkurrerer med LLM om minne
-- Raskere kaldstart – bare én modell å laste
-- Forutsigbart minneforbruk – LLM får alle tilgjengelige ressurser
+- Ingen modell for innebygginger som konkurrerer med LLM-en om minnet
+- Raskere kaldstart – bare én modell å laste inn
+- Forutsigbar minnebruk – LLM-en får alle tilgjengelige ressurser
 - Fungerer på maskiner med så lite som 8 GB RAM
 
-### SQLite som lokal vektordatabase
+### SQLite som lokal vektorlager
 
-For små til middels store dokumentmengder (hundrevis til noen tusen biter), er **SQLite raskt nok** for brute-force cosinuslikhetssøk og krever null infrastruktur:
+For små og mellomstore dokumentsamlinger (fra noen hundre til noen få tusen tekstbiter), **er SQLite raskt nok** til direkte søk etter cosinuslikhet og krever ingen infrastruktur:
 
-- Enkel `.db` fil på disk – ingen serverprosess, ingen konfigurasjon
-- Følger med de fleste store språk-runtime (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
-- Lagrer dokumentbiter sammen med TF-IDF-vektorene i én tabell
-- Ingen behov for Pinecone, Qdrant, Chroma eller FAISS i denne skalaen
+- Én `.db` fil på disk – ingen serverprosess eller konfigurasjon
+- Følger med alle større språkkjøremiljøer (Python `sqlite3`, Node.js `better-sqlite3`, .NET `Microsoft.Data.Sqlite`)
+- Lagrer dokumentbiter sammen med TF-IDF-vektorene deres i én tabell
+- Du trenger ikke Pinecone, Qdrant, Chroma eller FAISS i denne størrelsesklassen
 
 ### Ytelsesoppsummering
 
-Disse designvalgene kombineres for å gi responsiv RAG på forbruker-maskinvare:
+Disse designvalgene gir rask RAG på maskinvare for vanlige forbrukere:
 
-| Metrikk | Ytelse på enheten |
-|---------|-------------------|
-| **Hentings-latenstid** | ~1 ms (TF-IDF) til ~5 ms (nøkkelordoverlapping) |
-| **Inntakshastighet** | 20 dokumenter delt opp og indeksert på under 1 sekund |
-| **Modeller i minnet** | 1 (kun LLM – ingen embedding-modell) |
-| **Lagringsomfang** | < 1 MB for biter + vektorer i SQLite |
-| **Kaldstart** | Én modell lasting, ingen embedding runtime-oppsett |
-| **Maskinvarekrav** | 8 GB RAM, CPU-only (ingen GPU nødvendig) |
+| Måling | Ytelse på enheten |
+|--------|----------------------|
+| **Henteforsinkelse** | ~1 ms (TF-IDF) til ~5 ms (overlapp mellom nøkkelord) |
+| **Inntakshastighet** | 20 dokumenter delt opp og indeksert på < 1 sekund |
+| **Modeller i minnet** | 1 (Bare LLM – ingen modell for innebygginger) |
+| **Lagringsbehov** | < 1 MB for tekstbiter og vektorer i SQLite |
+| **Kaldstart** | Laster inn én modell; ingen oppstart av kjøremiljø for innebygginger |
+| **Minimumskrav til maskinvare** | 8 GB RAM, bare CPU (ingen GPU nødvendig) |
 
-> **Når oppgradere:** Hvis du skalerer til hundrevis av lange dokumenter, blandet innhold (tabeller, kode, prosa), eller trenger semantisk forståelse av spørringer, vurder å legge til en embedding-modell og bytte til vektorlikhetssøk. For de fleste lokale brukstilfeller med fokuserte dokumentsett, gir TF-IDF + SQLite utmerkede resultater med minimalt ressursbruk.
+> **Når bør du oppgradere?:** Hvis du skalerer opp til hundrevis av lange dokumenter, ulike innholdstyper (tabeller, kode, prosa), eller trenger semantisk forståelse av spørsmål, bør du vurdere å legge til en modell for innebygginger og bytte til vektorsøking etter likhet. For de fleste bruksområder på enheten med avgrensede dokumentsamlinger gir TF-IDF + SQLite utmerkede resultater med minimalt ressursforbruk.
 
 ---
 
-## Nøkkelkonsepter
+## Viktige begreper
 
-| Konsept | Beskrivelse |
+| Begrep | Beskrivelse |
 |---------|-------------|
-| **Henting** | Finne relevante dokumenter fra en kunnskapsbase basert på brukerens spørsmål |
-| **Utvidelse** | Sette inn hentede dokumenter i prompt som kontekst |
-| **Generering** | LLM produserer et svar forankret i den oppgitte konteksten |
-| **Deling** | Bryte store dokumenter i mindre, fokuserte biter |
-| **Forankring** | Begrense modellen til kun å bruke gitt kontekst (reduserer hallusinasjon) |
-| **Top-k** | Antall mest relevante biter som skal hentes |
+| **Henting** | Finne relevante dokumenter i en kunnskapsbase basert på brukerens spørsmål |
+| **Utvidelse** | Sette inn hentede dokumenter i instruksjonen som kontekst |
+| **Generering** | LLM-en lager et svar som er forankret i den oppgitte konteksten |
+| **Oppdeling i tekstbiter** | Dele store dokumenter opp i mindre, avgrensede deler |
+| **Forankring** | Begrense modellen til å bare bruke den oppgitte konteksten (reduserer hallusinering) |
+| **Topp k** | Antallet av de mest relevante tekstbitene som skal hentes |
 
 ---
 
-## RAG i produksjon vs. dette laboratoriet
+## RAG i produksjon sammenlignet med denne øvingen
 
-| Aspekt | Dette laboratorium | Optimalisert på enhet | Produksjon i sky |
-|--------|--------------------|----------------------|------------------|
+| Aspekt | Denne øvingen | Optimalisert for enheten | Produksjon i skyen |
+|--------|----------|--------------------|-----------------|
 | **Kunnskapsbase** | Liste i minnet | Filer på disk, SQLite | Database, søkeindeks |
-| **Henting** | Nøkkelordoverlapping | TF-IDF + cosinuslikhet | Vektor-embeddings + likhetssøk |
-| **Embeddings** | Ikke nødvendig | Ikke nødvendig – TF-IDF vektorer | Embeddingmodell (lokal eller sky) |
-| **Vektorlager** | Ikke nødvendig | SQLite (enkelt `.db`-fil) | FAISS, Chroma, Azure AI Search, osv. |
-| **Deling** | Manuell | Fast størrelse glidevindu (~200 tokens, 25 tokens overlapp) | Semantisk eller rekursiv deling |
-| **Modeller i minnet** | 1 (LLM) | 1 (LLM) | 2+ (embedding + LLM) |
-| **Hentingsforsinkelse** | ~5ms | ~1ms | ~100-500ms |
-| **Skala** | 5 dokumenter | Hundrevis av dokumenter | Millioner av dokumenter |
+| **Henting** | Overlapp mellom nøkkelord | TF-IDF + cosinuslikhet | Vektorinnebygginger + likhetssøk |
+| **Innebygginger** | Ikke nødvendig | Ingen – TF-IDF-vektorer | Modell for innebygginger (lokal eller i skyen) |
+| **Vektorlager** | Ikke nødvendig | SQLite (én `.db` fil) | FAISS, Chroma, Azure AI Search osv. |
+| **Oppdeling i tekstbiter** | Manuell | Glidende vindu med fast størrelse (~200 tokener, 25 tokener overlapp) | Semantisk eller rekursiv oppdeling |
+| **Modeller i minnet** | 1 (LLM) | 1 (LLM) | 2+ (modell for innebygginger + LLM) |
+| **Henteforsinkelse** | ~5 ms | ~1 ms | ~100–500 ms |
+| **Skalering** | 5 dokumenter | Hundrevis av dokumenter | Millioner av dokumenter |
 
-Mønstrene du lærer her (hente, utvide, generere) er de samme i alle skalaer. Hentemetoden forbedres, men den overordnede arkitekturen forblir identisk. Midtkolonnen viser hva som er oppnåelig på enheten med lette teknikker, ofte det perfekte kompromisset for lokale applikasjoner der du bytter sky-skala for personvern, offline-muligheter og null forsinkelse til eksterne tjenester.
+Mønstrene du lærer her (hente, utvide, generere) er de samme uansett skala. Hentemetoden blir bedre, men den overordnede arkitekturen forblir identisk. Kolonnen i midten viser hva som er mulig på enheten med lette teknikker, ofte det optimale valget for lokale applikasjoner der du bytter skybasert skala mot personvern, mulighet for bruk uten nett og null forsinkelse fra eksterne tjenester.
 
 ---
 
-## Viktige punkter
+## Viktige lærdommer
 
-| Konsept | Hva du lærte |
-|---------|--------------|
-| RAG-mønster | Hent + Utvid + Generer: gi modellen riktig kontekst, så kan den svare på spørsmål om dataene dine |
-| På enheten | Alt kjører lokalt uten sky-APIer eller abonnementer på vektordatabaser |
-| Forankringsinstruksjoner | Systempromptbegrensninger er kritiske for å forhindre hallusinasjoner |
-| Nøkkelord-overlapping | Et enkelt men effektivt startpunkt for henting |
-| TF-IDF + SQLite | En lett oppgraderingsvei som holder henting under 1 ms uten innebygd modell |
-| Én modell i minnet | Unngå å laste inn en innebygd modell sammen med LLM på begrenset maskinvare |
-| Delstørrelse | Omtrent 200 tokens med overlapping balanserer hentingspresisjon og effektivitet i kontekstvinduet |
-| Edge/kompakt modus | Bruk færre deler og kortere prompts for svært begrensede enheter |
-| Universelt mønster | Samme RAG-arkitektur fungerer for alle datakilder: dokumenter, databaser, APIer eller wikier |
+| Konsept | Dette har du lært |
+|---------|------------------|
+| RAG-mønster | Hent + utvid + generer: Gi modellen riktig kontekst, så kan den svare på spørsmål om dataene dine |
+| På enheten | Alt kjører lokalt, uten sky-API-er eller abonnementer på vektordatabaser |
+| Instruksjoner for forankring | Begrensninger i systemprompten er avgjørende for å forhindre hallusinering |
+| Søkeordoverlapp | Et enkelt, men effektivt utgangspunkt for informasjonsinnhenting |
+| TF-IDF + SQLite | En lett oppgraderingsvei som holder informasjonsinnhentingen under 1 ms uten en embeddingmodell |
+| Én modell i minnet | Unngå å laste inn en embeddingmodell ved siden av LLM-en på maskinvare med begrensede ressurser |
+| Delstørrelse | Omtrent 200 tokener med overlapp gir en god balanse mellom presis informasjonsinnhenting og effektiv bruk av kontekstvinduet |
+| Edge/kompakt modus | Bruk færre deler og kortere prompter på enheter med svært begrensede ressurser |
+| Universelt mønster | Den samme RAG-arkitekturen fungerer med alle datakilder: dokumenter, databaser, API-er eller wikier |
 
-> **Vil du se en full on-device RAG-applikasjon?** Sjekk ut [Gas Field Local RAG](https://github.com/leestott/local-rag), en produksjonsstil offline RAG-agent bygget med Foundry Local og Phi-3.5 Mini som demonstrerer disse optimaliseringsmønstrene med et virkelig dokumentsett.
+> **Vil du se en komplett RAG-applikasjon som kjører på enheten?** Ta en titt på [Gas Field Local RAG](https://github.com/leestott/local-rag), en offline-RAG-agent i produksjonsstil bygget med Foundry Local og Phi-3.5 Mini, som viser disse optimaliseringsmønstrene med et realistisk dokumentsett.
 
 ---
 
 ## Neste steg
 
-Fortsett til [Del 5: Bygge AI-agenter](part5-single-agents.md) for å lære hvordan du bygger intelligente agenter med personer, instruksjoner og flersporssamtaler ved hjelp av Microsoft Agent Framework.
+Gå videre til [Del 5: Bygging av AI-agenter](part5-single-agents.md) for å lære hvordan du bygger intelligente agenter med personaer, instruksjoner og samtaler med flere meldingsrunder ved hjelp av Microsoft Agent Framework.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Ansvarsfraskrivelse**:
+Dette dokumentet er oversatt ved hjelp av AI-oversettelsestjenesten [Co-op Translator](https://github.com/Azure/co-op-translator). Selv om vi streber etter nøyaktighet, vær oppmerksom på at automatiske oversettelser kan inneholde feil eller unøyaktigheter. Det opprinnelige dokumentet på originalspråket skal betraktes som den autoritative kilden. For kritisk informasjon anbefales profesjonell menneskelig oversettelse. Vi er ikke ansvarlige for eventuelle misforståelser eller feiltolkninger som oppstår ved bruk av denne oversettelsen.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

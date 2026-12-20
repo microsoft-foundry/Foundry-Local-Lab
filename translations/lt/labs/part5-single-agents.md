@@ -1,545 +1,194 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# 5 dalis: AI agentų kūrimas naudojant Agent Framework
+# 5 dalis. AI agentų kūrimas naudojant Agent Framework
 
-> **Tikslas:** Sukurkite savo pirmąjį AI agentą su nuolatinėmis instrukcijomis ir apibrėžta asmenybe, naudojant vietinį modelį per Foundry Local.
+> **Tikslas:** Sukurti agentą su instrukcijomis ir apibrėžtu vaidmeniu, veikiantį naudojant vietinį Foundry Local modelį.
 
 ## Kas yra AI agentas?
 
-AI agentas apjungia kalbos modelį su **sistemos instrukcijomis**, kurios apibrėžia jo elgesį, asmenybę ir apribojimus. Skirtingai nei vienkartinis pokalbio užbaigimo kvietimas, agentas suteikia:
+3 dalyje modeliui pateikėte raginimą. Agentas prie modelio prideda instrukcijas ir būdą vykdyti užduotis: pavyzdžiui, galite paprašyti jo veikti kaip paslaugiam kodo peržiūrėtojui. Kai kurie agentai taip pat gali naudoti įrankius arba išsaugoti pokalbio istoriją, tačiau šias galimybes reikia sukonfigūruoti; vien žodis „agentas“ jų negarantuoja.
 
-- **Asmenybę** – nuoseklią tapatybę („Jūs esate naudingas kodo peržiūros specialistas“)
-- **Atmintį** – pokalbių istoriją per kelis pokalbio raundus
-- **Specializaciją** – fokusuotą elgesį, kurį lemia gerai parengtos instrukcijos
+Šiame laboratoriniame darbe paleisite agentą, pakeisite jo vaidmenį ir išbandysite, kaip perkelti kontekstą iš vieno ėjimo į kitą. Atsakymą vis tiek generuoja modelis, todėl svarbius rezultatus patikrinkite.
 
-![ChatAgent Pattern](../../../translated_images/lt/part5-agent-pattern.36289d1421169525.webp)
-
----
+![ChatAgent šablonas](../../../translated_images/lt/part5-agent-pattern.36289d1421169525.webp)
 
 ## Microsoft Agent Framework
 
-**Microsoft Agent Framework** (AGF) suteikia standartizuotą agento abstrakciją, veikiantį per skirtingus modelių pagrindus. Šiame dirbtuvėse jį suderiname su Foundry Local, todėl viskas vyksta jūsų kompiuteryje – nereikia debesijos.
+[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) teikia agentų abstrakcijas, skirtas skirtingiems modelių teikėjams. Python naudoja savo Foundry Local integraciją. C# apgaubia bendrą su OpenAI suderinamą pokalbių klientą, nukreiptą į vietinę paslaugą; sistemos [Foundry Local integracijos vadove](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) šiuo metu nenurodytas savasis .NET teikėjas. JavaScript pavyzdyje vietoj to įgyvendinamas nedidelis **rankomis parašytas** `ChatAgent` aplink OpenAI klientą; tai nėra Agent Framework integracija.
 
-| Sąvoka | Aprašymas |
-|---------|-------------|
-| `FoundryLocalClient` | Python: valdo paslaugos paleidimą, modelio atsisiuntimą/įkėlimą ir kuria agentus |
-| `client.as_agent()` | Python: sukuria agentą iš Foundry Local kliento |
-| `AsAIAgent()` | C#: išplėtimo metodas `ChatClient` klasėje - sukuria `AIAgent` |
-| `instructions` | Sistemos užklausa, formuojanti agento elgesį |
-| `name` | Žmogui suprantamas žymėjimas, naudingas daugiaagentinėse situacijose |
-| `agent.run(prompt)` / `RunAsync()` | Siunčia vartotojo žinutę ir grąžina agento atsakymą |
-
-> **Pastaba:** Agent Framework turi Python ir .NET SDK. JavaScript naudojimui įgyvendinome lengvą `ChatAgent` klasę, kuri tiesiogiai naudoja OpenAI SDK ir atspindi tą patį modelį.
+| Sąvoka | Šiame seminare |
+|---------|------------------|
+| Klientas | Sujungia agentą su vietiniu modeliu. |
+| Instrukcijos | Apibūdina vaidmenį ir pageidaujamą elgesį. |
+| Vykdymas | Išsiunčia užduotį ir gauna atsakymą. |
+| Sesija arba istorija | Perduoda ankstesnius ėjimus, kai aiškiai naudojama pakartotinai. |
 
 ---
 
 ## Pratimai
 
-### Pratimas 1 – Suprasti Agentų Modelį
+### 1 pratimas – susipažinkite su agento šablonu
 
-Prieš rašydami kodą, išstudijuokite pagrindines agento sudedamąsias dalis:
+Agentas sujungia modelio klientą su instrukcijomis ir iškvietimu. Instrukcijos skiriasi nuo naudotojo pranešimo: jos apibūdina nuolatinį agento vaidmenį, o naudotojo pranešime pateikiama šio vykdymo užduotis.
 
-1. **Modelio klientas** – jungiasi prie Foundry Local OpenAI suderinamo API
-2. **Sistemos instrukcijos** – „asmenybės“ užklausa
-3. **Vykdymo ciklas** – siųskite vartotojo įvestį, gaukite atsakymą
+Apsvarstykite kodo peržiūrėtojo pavyzdį. Jo instrukcijose gali būti prašoma pateikti konstruktyvių pastabų, o naudotojo pranešime pateikiamas peržiūrėtinas kodas. Kaip galėtų pasikeisti atsakymas, jei instrukcijose vietoj to būtų prašoma trumpos santraukos?
 
-> **Pagalvokite:** kuo sistemos instrukcijos skiriasi nuo įprastos vartotojo žinutės? Kas nutinka, jei jas pakeičiate?
+### 2 pratimas – paleiskite vieno agento pavyzdį
 
----
-
-### Pratimas 2 – Paleiskite Vieno Agentos Pavyzdį
+Pasirinkite vieną kalbą. Pirmą kartą paleidus gali būti atsisiunčiamas modelis ir vykdymo teikėjai, todėl skirkite tam laiko ir vietos diske. Pavyzdžiuose naudojami skirtingi slapyvardžiai: Python naudoja `phi-4-mini`; JavaScript ir C# naudoja `phi-3.5-mini`. Jei slapyvardžio nėra, pasirinkite suderinamą pokalbių modelį iš `foundry model list`.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Reikalavimai:**
-```bash
+Naudokite Python 3.11–3.14. Iš saugyklos šakninio katalogo paruoškite seminaro aplinką:
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**Paleidimas:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
 
-**Kodo apžvalga** (`python/foundry-local-with-agf.py`):
+„macOS“ arba „Linux“ sistemoje:
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    alias = "phi-4-mini"
-
-    # FoundryLocalClient tvarko paslaugos paleidimą, modelio atsisiuntimą ir įkėlimą
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # Sukurkite agentą su sistemos instrukcijomis
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # Nestriuktūrinis režimas: gaukite visą atsakymą iš karto
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # Striuktūrinis režimas: gaukite rezultatus, kai jie generuojami
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
 
-**Svarbūs punktai:**
-- `FoundryLocalClient(model_id=alias)` vienu žingsniu paleidžia paslaugą, atsisiunčia ir įkelia modelį
-- `client.as_agent()` sukuria agentą su sistemos instrukcijomis ir pavadinimu
-- `agent.run()` palaiko tiek transliavimo, tiek netransliavimo režimus
-- Įdiegimas per `pip install agent-framework-foundry-local --pre`
+Perskaitykite [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py). Jis importuoja `Agent` iš `agent_framework` ir `FoundryLocalClient` iš `agent_framework.foundry`, sukuria `FoundryLocalClient(model=alias)`ir perduoda jį `Agent(client=client, ...)`. Jis išveda `result.text`, tada naudoja `agent.run(..., stream=True)` srautiniam atsakymui gauti. Klientas paruošia modelį ir vietinę HTTP paslaugą; pavyzdys išjungimo metu uždaro klientą ir tvarkytuvę. Žr. [oficialų Foundry Local integracijos vadovą](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**Reikalavimai:**
 ```bash
 cd javascript
 npm install
-```
-
-**Paleidimas:**
-```bash
 node foundry-local-with-agent.mjs
 ```
 
-**Kodo apžvalga** (`javascript/foundry-local-with-agent.mjs`):
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // Išsaugoti pokalbio istoriją daugiažingsniams pokalbiams
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-
-**Svarbūs punktai:**
-- JavaScript sukuria savo `ChatAgent` klasę, atspindinčią Python AGF modelį
-- `this.history` kaupia pokalbių raundus, palaiko daugkartinį pokalbį
-- Aiškus `startWebService()` → cache tikrinimas → `model.download()` → `model.load()` - pilnas veiksmo matomumas
+Naudokite Node.js 22 arba naujesnę versiją. Perskaitykite [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` grąžina tvarkytuvę, kuri paleidžia žiniatinklio paslaugą. Pavyzdys įkelia modelį ir sukuria OpenAI klientą, naudodamas aptiktą URL ir `/v1`. Jo paties `ChatAgent` išsiunčia instrukcijas, išsaugotą istoriją ir naudotojo pranešimą; kiekvieną ėjimą išsaugo atmintyje esančiame masyve.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**Reikalavimai:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**Paleidimas:**
-```bash
 dotnet run agent
 ```
 
-**Kodo apžvalga** (`csharp/SingleAgent.cs`):
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-
-**Svarbūs punktai:**
-- `AsAIAgent()` yra `Microsoft.Agents.AI.OpenAI` išplėtimo metodas – nereikia kurti atskiros `ChatAgent` klasės
-- `RunAsync()` grąžina pilną atsakymą; `RunStreamingAsync()` transliuoja žodžių po vieną
-- Įdiegti per `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3`
+Perskaitykite [`SingleAgent.cs`](../../../csharp/SingleAgent.cs). Pavyzdys paruošia vykdymo teikėjus ir modelį, paleidžia vietinę paslaugą ir sukuria OpenAI `ChatClient` klientą, nukreiptą į aptiktą URL. `AsAIAgent()` apgaubia tą klientą kaip Agent Framework `AIAgent`. `RunAsync()` pateikia atsakymą; `RunStreamingAsync()` pateikia atnaujinimus. Projektas skirtas .NET 10 ir nurodo `Microsoft.Agents.AI.OpenAI` 1.28.0. Naujesnėms versijoms peržiūrėkite [Agent Framework leidimo pastabas](https://github.com/microsoft/agent-framework/releases) ir [oficialią OpenAI integraciją](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**Tikėtinas rezultatas:** Python ir C# išveda visą anekdotą ir srautiniu būdu pateikiamą atsakymą. JavaScript pavyzdys išveda vieną visą atsakymą. Formuluotė skiriasi priklausomai nuo modelio ir vykdymo.
 
-### Pratimas 3 – Pakeiskite Asmenybę
+> **Trikčių šalinimas:** Jei modelis nerandamas arba neįkeliamas, patikrinkite 1–2 dalyse nurodytus galimus slapyvardžius ir aparatinę įrangą. Pasirinkto projekto manifeste patikrinkite priklausomybių versijas ir nemaišykite pavyzdžių iš senesnių SDK.
 
-Pakeiskite agento `instructions`, kad sukurtumėte kitokią asmenybę. Išbandykite kiekvieną ir stebėkite, kaip kinta rezultatas:
+### 3 pratimas – pakeiskite asmenybę
 
-| Asmenybė | Instrukcijos |
-|---------|-------------|
-| Kodo peržiūros specialistas | `"Jūs esate ekspertas kodo peržiūros specialistas. Teikite konstruktyvią grįžtamąją informaciją, orientuotą į suprantamumą, našumą ir teisingumą."` |
-| Kelionių gidas | `"Jūs esate draugiškas kelionių gidas. Teikite asmeniškai pritaikytus pasiūlymus dėl kelionių vietų, veiklos ir vietinės virtuvės."` |
-| Sokratinis mokytojas | `"Jūs esate sokratinis mokytojas. Niekada neduokite tiesių atsakymų – vietoje to, vadovaukite mokinį apgalvotais klausimais."` |
-| Techninis rašytojas | `"Jūs esate techninis rašytojas. Aiškiai ir glaustai paaiškinkite sąvokas. Naudokite pavyzdžius. Venkite žargono."` |
+Instrukcijos padeda formuoti agento atsakymą. Išbandykite vieną iš šių vaidmenų, pakeisdami `instructions` tekstą pasirinktame pavyzdyje:
 
-**Išbandykite:**
-1. Pasirinkite asmenybę iš lentelės aukščiau
-2. Pakeiskite `instructions` eilutę kode
-3. Pakoreguokite vartotojo užklausą (pvz., paprašykite kodų peržiūros)
-4. Vėl paleiskite pavyzdį ir palyginkite rezultatus
+| Asmenybė | Instrukcijų pavyzdys |
+|---------|----------------------|
+| Kodo peržiūrėtojas | „Pateikite konstruktyvių pastabų apie skaitomumą ir teisingumą.“ |
+| Kelionių vadovas | „Pasiūlykite lankytojui veiklų ir trumpai paaiškinkite kiekvieną pasirinkimą.“ |
+| Sokratiškasis mokytojas | „Padėkite besimokančiajam klausimais, o ne iškart pateikdami atsakymą.“ |
+| Techninis rašytojas | „Aiškiai paaiškinkite technines idėjas ir pateikite trumpą pavyzdį.“ |
 
-> **Patarimas:** Agentų kokybė labai priklauso nuo instrukcijų. Konkretūs, gerai struktūruoti nurodymai duoda geresnių rezultatų negu neaiškūs.
+1. Pakeiskite naudotojo raginimą, kad jis atitiktų vaidmenį.
+2. Dar kartą paleiskite pavyzdį ir palyginkite atsakymą su pradiniu.
+3. Patikslinkite instrukcijas ir pabandykite dar kartą.
 
----
+**Tikėtinas rezultatas:** Atsakyme turėtų atsispindėti naujas vaidmuo, nors instrukcija negarantuoja, kad išvestis bus teisinga ar jos bus laikomasi.
 
-### Pratimas 4 – Pridėkite Daugkartinį Pokalbį
+### 4 pratimas – išsaugokite kontekstą tarp ėjimų
 
-Išplėskite pavyzdį, kad palaikytų kelių raundų pokalbį, leidžiantį turėti dialogą su agentu.
+Agentui pateiktos instrukcijos savaime nereiškia, kad nepriklausomi iškvietimai dalysis pokalbio kontekstu. A **sesija** išsaugo pokalbio kontekstą; naudokite ją pakartotinai abiem iškvietimams. Šio seminaro Python ir C# vieno agento pavyzdžiai neperduoda bendros sesijos, todėl jų dviejų iškvietimų nereikėtų pateikti kaip atminties demonstracijos. Šiam pratimui prieš pakeisdami iškvietimus pakeiskite agento instrukcijas į „Esate paslaugus asistentas“.
 
-<details>
-<summary><strong>🐍 Python – daugkartinis ciklas</strong></summary>
+Python pavyzdyje sukūrę `agent`, pakeiskite demonstravimo blokus, skirtus ne srautiniam ir srautiniam atsakymui, esančius `try` į:
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+C# pavyzdyje sukūrę `joker`, pakeiskite kodą nuo `var prompt` iki srautinės išvesties:
 
-<details>
-<summary><strong>📦 JavaScript – daugkartinis ciklas</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+Tai papildymai esamų pavyzdinių metodų viduje, o ne atskiri failai. JavaScript vieno agento pavyzdyje jau išsaugoma `this.history`. Pakeiskite esamą `agent.run()` iškvietimą ir spausdinimo sakinį prieš valymą į:
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// (pakartotinai naudoti ChatAgent klasę iš 2-ojo pratimo)
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+Abu iškvietimai naudoja tą patį agento egzempliorių. Jo istorija saugoma tik atmintyje ir prarandama procesui pasibaigus.
 
-<details>
-<summary><strong>💜 C# – daugkartinis ciklas</strong></summary>
+**Tikėtinas rezultatas:** Antrame atsakyme gali būti panaudotas pirmo ėjimo vardas. Jei taip nenutinka, patikrinkite pranešimus arba sesiją ir bandykite dar kartą; generuojami atsakymai nėra deterministiniai. Žr. [Agent Framework pokalbius ir atmintį](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### 5 pratimas – paprašykite struktūruotos išvesties
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-Pastebėkite, kaip agentas prisimena ankstesnius raundus – užduokite tęstinį klausimą ir stebėkite, kaip kontekstas išlaikomas.
-
----
-
-### Pratimas 5 – Struktūruotas Išvesties Formatavimas
-
-Nurodykite agentui visada atsakyti tam tikru formatu (pvz., JSON) ir interpretuokite rezultatą:
-
-<details>
-<summary><strong>🐍 Python – JSON išvestis</strong></summary>
+Paprašykite agento grąžinti JSON objektą su laukais `sentiment` ir `summary` , skirtą trumpam sakiniui. Toliau pateiktas Python pratimas tęsiamas pagal esamą vieno agento pavyzdį: prie importų pridėkite `import json` , pakeiskite agento instrukcijas į `Return only JSON with string fields sentiment and summary.`, o demonstracinius iškvietimus viduje `try` pakeiskite į:
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+JavaScript arba C#, taip pat pakeiskite instrukcijas ir naudokite pavyzdžio grąžinamą tekstą su `JSON.parse` arba `System.Text.Json.JsonDocument.Parse`, atitinkamai. Apdorokite analizės klaidas ir prieš naudodami patikrinkite, ar abu laukai yra ir juose pateiktos eilutės. Paleiskite pavyzdį kelis kartus ir, jei tikrinimas nepavyksta, palyginkite neapdorotus atsakymus.
 
-<details>
-<summary><strong>💜 C# – JSON išvestis</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **Pastaba:** Maži vietiniai modeliai ne visuomet sugeneruoja tobulai galiojančius JSON duomenis. Galite pagerinti patikimumą įtraukdami pavyzdį į instrukcijas ir būdami labai konkretūs dėl norimo formato.
+**Tikėtinas rezultatas:** Galite gauti naudingą JSON objektą, tačiau vien instrukcijos neužtikrina schemos laikymosi ar galiojančio atsakymo. Niekada nelaikykite modelio paties nurodyto užtikrintumo kalibruota tikimybe. Apie palaikomas struktūruotos išvesties parinktis žr. [Agent Framework struktūruotos išvesties vadovą](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
-## Pagrindinės įžvalgos
+## Svarbiausios išvados
 
 | Sąvoka | Ką sužinojote |
 |---------|-----------------|
-| Agentas vs. tiesioginis LLM kvietimas | Agentas supakuoja modelį su instrukcijomis ir atmintimi |
-| Sistemos instrukcijos | Svarbiausias svirtis agento elgesiui valdyti |
-| Daugkartinis pokalbis | Agentai gali išlaikyti kontekstą per kelias vartotojo sąveikas |
-| Struktūruota išvestis | Instrukcijos gali užtikrinti išvesties formatą (JSON, markdown ir kt.) |
-| Vietinis vykdymas | Viskas vyksta įrenginyje per Foundry Local – nereikia debesijos |
+| Vaidmuo | Instrukcijos nurodo elgesį, bet jo negarantuoja. |
+| Sistema ir pasirinktinis kodas | Python ir C# naudoja Agent Framework; JavaScript įgyvendina savo apvalkalą. |
+| Pokalbis | Pakartotinai naudokite sesiją arba aiškiai išsaugokite istoriją, kad išlaikytumėte kontekstą. |
+| Struktūruota išvestis | Analizuokite ir tikrinkite modelio išvestį, net kai prašoma JSON. |
+| Vietinis vykdymas | Foundry Local paleidžia modelį įrenginyje; pradiniam atsisiuntimui reikia interneto ryšio. |
 
----
+## Tolesni veiksmai
 
-## Tolimesni žingsniai
-
-6 dalyje **[Part 6: Multi-Agent Workflows](part6-multi-agent-workflows.md)** sujungsite kelis agentus į koordinuotą procesą, kai kiekvienas agentas turi specializuotą vaidmenį.
+Tęskite [6 dalis. Kelių agentų darbo eigos](part6-multi-agent-workflows.md) ir sujunkite specializuotus agentus į konvejerį.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Atsakomybės apribojimas**:  
-Šis dokumentas buvo išverstas naudojant dirbtinio intelekto vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors siekiame tikslumo, prašome atkreipti dėmesį, kad automatizuoti vertimai gali turėti klaidų ar netikslumų. Originalus dokumentas jo gimtąja kalba turėtų būti laikomas autoritetingu šaltiniu. Kritinei informacijai rekomenduojama kreiptis į profesionalų žmogaus vertimą. Mes neatsakome už bet kokius nesusipratimus ar neteisingus aiškinimus, kylančius naudojant šį vertimą.
+**Atsakomybės apribojimas**:
+Šis dokumentas buvo išverstas naudojant dirbtinio intelekto vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors siekiame tikslumo, prašome atkreipti dėmesį, kad automatiniai vertimai gali turėti klaidų ar netikslumų. Originalus dokumentas jo gimtąja kalba laikomas autoritetingu šaltiniu. Svarbiai informacijai rekomenduojama naudoti profesionalų žmogiškąjį vertimą. Mes neatsakome už jokius nesusipratimus ar neteisingą interpretaciją, kilusią naudojantis šiuo vertimu.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

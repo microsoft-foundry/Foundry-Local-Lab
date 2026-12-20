@@ -1,35 +1,27 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Part 5: Agent Framework를 활용한 AI 에이전트 구축
+# 파트 5: Agent Framework로 AI 에이전트 만들기
 
-> **목표:** Foundry Local을 통해 로컬 모델로 구동되는 지속적인 지침과 정의된 페르소나를 갖춘 첫 번째 AI 에이전트를 구축합니다.
+> **목표:** 지침과 명확한 역할을 갖춘 에이전트를 만들고, Foundry Local의 로컬 모델로 실행합니다.
 
 ## AI 에이전트란?
 
-AI 에이전트는 언어 모델을 <strong>시스템 지침</strong>으로 감싸 해당 에이전트의 행동, 성격 및 제약 조건을 정의합니다. 단일 채팅 완성 호출과 달리 에이전트는 다음을 제공합니다:
+파트 3에서는 모델에 프롬프트를 보냈습니다. 에이전트는 모델에 지침과 작업을 실행하는 방법을 더합니다. 예를 들어, 유용한 코드 리뷰어 역할을 하도록 요청할 수 있습니다. 일부 에이전트는 도구를 사용하거나 대화 기록을 유지할 수도 있지만, 이러한 기능은 별도로 구성해야 합니다. ‘에이전트’라는 말만으로 기능이 보장되지는 않습니다.
 
-- <strong>페르소나</strong> - 일관된 정체성 ("당신은 도움이 되는 코드 리뷰어입니다")
-- <strong>기억</strong> - 대화 내역을 통한 여러 턴 기억
-- <strong>전문화</strong> - 잘 설계된 지침에 따른 집중된 행동
+이 실습에서는 에이전트를 실행하고, 역할을 바꾸고, 턴 사이에 컨텍스트를 이어가는 방법을 살펴봅니다. 답변은 여전히 모델이 생성하므로 중요한 결과는 확인하세요.
 
-![ChatAgent Pattern](../../../translated_images/ko/part5-agent-pattern.36289d1421169525.webp)
-
----
+![ChatAgent 패턴](../../../translated_images/ko/part5-agent-pattern.36289d1421169525.webp)
 
 ## Microsoft Agent Framework
 
-**Microsoft Agent Framework**(AGF)는 서로 다른 모델 백엔드에서 작동하는 표준 에이전트 추상화를 제공합니다. 이 워크숍에서는 Foundry Local과 결합하여 모든 것이 여러분의 컴퓨터에서 실행되도록 합니다—클라우드가 필요 없습니다.
+[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) 는 다양한 모델 공급자를 위한 에이전트 추상화를 제공합니다. Python은 Foundry Local 통합을 사용합니다. C# 는 로컬 서비스에 연결된 일반 OpenAI 호환 채팅 클라이언트를 감쌉니다. 프레임워크의 [Foundry Local 통합 가이드](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) 에는 현재 기본 .NET 공급자가 나와 있지 않습니다. JavaScript 예제에서는 작은 **수제 래퍼** `ChatAgent` 를 OpenAI 클라이언트 위에 구현하며, Agent Framework 통합은 아닙니다.
 
-| 개념 | 설명 |
-|---------|-------------|
-| `FoundryLocalClient` | Python: 서비스 시작, 모델 다운로드/로드 처리, 에이전트 생성 |
-| `client.as_agent()` | Python: Foundry Local 클라이언트에서 에이전트 생성 |
-| `AsAIAgent()` | C#: `ChatClient`에 대한 확장 메서드 - `AIAgent` 생성 |
-| `instructions` | 에이전트 행동을 형성하는 시스템 프롬프트 |
-| `name` | 사람이 읽을 수 있는 라벨, 멀티 에이전트 시나리오에 유용 |
-| `agent.run(prompt)` / `RunAsync()` | 사용자 메시지를 보내고 에이전트 응답 반환 |
-
-> **참고:** Agent Framework는 Python 및 .NET SDK를 제공합니다. JavaScript의 경우 OpenAI SDK를 직접 사용하여 동일한 패턴을 반영하는 경량 `ChatAgent` 클래스를 구현합니다.
+| 개념 | 이 워크숍에서 |
+|---------|------------------|
+| 클라이언트 | 에이전트를 로컬 모델에 연결합니다. |
+| 지침 | 역할과 원하는 동작을 설명합니다. |
+| 실행 | 작업을 보내고 응답을 받습니다. |
+| 세션 또는 기록 | 명시적으로 재사용할 때 이전 턴을 이어갑니다. |
 
 ---
 
@@ -37,502 +29,166 @@ AI 에이전트는 언어 모델을 <strong>시스템 지침</strong>으로 감�
 
 ### 실습 1 - 에이전트 패턴 이해하기
 
-코드를 작성하기 전에 에이전트의 핵심 구성요소를 학습하세요:
+에이전트는 모델 클라이언트와 지침, 호출을 결합합니다. 지침은 사용자 메시지와 다릅니다. 지침은 에이전트의 지속적인 역할을 설명하고, 사용자 메시지는 이번 실행에서 수행할 작업을 제공합니다.
 
-1. **모델 클라이언트** - Foundry Local의 OpenAI 호환 API에 연결
-2. **시스템 지침** - "페르소나" 프롬프트
-3. **실행 루프** - 사용자 입력을 보내고 출력을 받음
+코드 리뷰어를 생각해 보세요. 지침은 건설적인 피드백을 요청할 수 있고, 사용자의 메시지는 검토할 코드를 제공합니다. 지침이 대신 짧은 요약을 요청한다면 답변은 어떻게 달라질까요?
 
-> **생각해보기:** 시스템 지침은 일반 사용자 메시지와 어떻게 다를까요? 지침을 변경하면 어떤 일이 발생할까요?
+### 실습 2 - 단일 에이전트 예제 실행하기
 
----
-
-### 실습 2 - 단일 에이전트 예제 실행
+언어 하나를 선택하세요. 첫 실행에서는 모델과 실행 공급자를 다운로드할 수 있으므로 시간과 디스크 공간을 충분히 확보하세요. 샘플마다 별칭이 다릅니다. Python에서는 `phi-4-mini`, JavaScript와 C# 에서는 `phi-3.5-mini`를 사용합니다. 사용할 수 있는 별칭이 없다면 `foundry model list`.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**사전 준비:**
-```bash
+Python 3.11–3.14를 사용하세요. 저장소 루트에서 워크숍 환경을 설정합니다:
+
+```powershell
 cd python
-python -m venv venv
-
-# 윈도우 (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**실행:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
 
-**코드 설명** (`python/foundry-local-with-agf.py`):
+macOS 또는 Linux에서는:
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    alias = "phi-4-mini"
-
-    # FoundryLocalClient는 서비스 시작, 모델 다운로드 및 로딩을 처리합니다
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # 시스템 지침으로 에이전트를 생성합니다
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # 비스트리밍: 전체 응답을 한 번에 받습니다
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # 스트리밍: 생성되는 즉시 결과를 받습니다
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
 
-**주요 포인트:**
-- `FoundryLocalClient(model_id=alias)`는 서비스 시작, 다운로드, 모델 로드를 한 번에 처리
-- `client.as_agent()`는 시스템 지침과 이름을 가진 에이전트 생성
-- `agent.run()`은 비스트리밍 및 스트리밍 모드를 모두 지원
-- `pip install agent-framework-foundry-local --pre`로 설치
+다음 파일을 읽어 보세요 [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py). 이 파일은 `Agent` 를 `agent_framework` 에서 가져오고 `FoundryLocalClient` 도 가져옵니다. 그런 다음 `agent_framework.foundry`를 만들고 `FoundryLocalClient(model=alias)`에 전달합니다. 이 코드는 `Agent(client=client, ...)`를 출력한 다음 `result.text`를 사용해 `agent.run(..., stream=True)` 스트리밍 응답을 받습니다. 클라이언트가 모델과 로컬 HTTP 서비스를 준비하며, 샘플은 종료할 때 클라이언트와 관리자를 닫습니다. 자세한 내용은 [공식 Foundry Local 통합 문서](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**사전 준비:**
 ```bash
 cd javascript
 npm install
-```
-
-**실행:**
-```bash
 node foundry-local-with-agent.mjs
 ```
 
-**코드 설명** (`javascript/foundry-local-with-agent.mjs`):
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // 다중 회차 상호작용을 위해 대화 기록을 유지하세요
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-
-**주요 포인트:**
-- JavaScript는 Python AGF 패턴을 반영하는 `ChatAgent` 클래스를 직접 구현
-- `this.history`는 다중 턴 지원을 위해 대화 내역 저장
-- 명시적 `startWebService()` → 캐시 확인 → `model.download()` → `model.load()`로 전체 과정을 볼 수 있음
+Node.js 22 이상을 사용하세요. 다음을 읽어 보세요 [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` 는 웹 서비스를 시작하는 관리자를 반환합니다. 샘플은 모델을 불러오고, 검색된 URL과 `/v1`를 사용해 OpenAI 클라이언트를 만듭니다. 자체 `ChatAgent` 가 지침, 저장된 기록, 사용자 메시지를 전송하고 각 턴을 메모리 내 배열에 저장합니다.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**사전 준비:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**실행:**
-```bash
 dotnet run agent
 ```
 
-**코드 설명** (`csharp/SingleAgent.cs`):
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-
-**주요 포인트:**
-- `AsAIAgent()`는 `Microsoft.Agents.AI.OpenAI`의 확장 메서드로 커스텀 `ChatAgent` 클래스 불필요
-- `RunAsync()`는 전체 응답 반환, `RunStreamingAsync()`는 토큰 단위 스트리밍 제공
-- `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3`로 설치
+다음을 읽어 보세요 [`SingleAgent.cs`](../../../csharp/SingleAgent.cs). 샘플은 실행 공급자와 모델을 준비하고, 로컬 서비스를 시작한 다음, 검색된 URL을 가리키는 OpenAI `ChatClient` 를 만듭니다. `AsAIAgent()` 는 해당 클라이언트를 Agent Framework `AIAgent`. `RunAsync()` 로 감싸 응답을 반환하고, `RunStreamingAsync()` 는 업데이트를 생성합니다. 프로젝트는 .NET 10을 대상으로 하며 다음을 참조합니다 `Microsoft.Agents.AI.OpenAI` 1.28.0. 최신 릴리스에 대해서는 [Agent Framework 릴리스 노트](https://github.com/microsoft/agent-framework/releases) 와 [공식 OpenAI 통합 문서](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**예상 결과:** Python과 C# 에서는 완성된 농담과 스트리밍 응답이 출력됩니다. JavaScript 예제에서는 완성된 응답 하나가 출력됩니다. 문구는 모델과 실행마다 달라집니다.
 
-### 실습 3 - 페르소나 변경하기
+> **문제 해결:** 모델을 찾을 수 없거나 불러오지 못한다면 파트 1–2에서 사용 가능한 별칭과 하드웨어를 확인하세요. 오래된 SDK의 예제를 섞어 쓰지 말고 선택한 프로젝트의 매니페스트에서 종속성 버전을 확인하세요.
 
-에이전트의 `instructions`를 수정하여 다른 페르소나를 만들어 보세요. 각각을 시도하며 출력이 어떻게 달라지는지 관찰하세요:
+### 실습 3 - 페르소나 바꾸기
 
-| 페르소나 | 지침 |
-|---------|-------------|
-| 코드 리뷰어 | `"당신은 전문가 코드 리뷰어입니다. 가독성, 성능, 정확성에 초점을 맞춘 건설적인 피드백을 제공합니다."` |
-| 여행 가이드 | `"당신은 친근한 여행 가이드입니다. 여행지, 활동, 현지 음식에 대한 개인 맞춤형 추천을 제공합니다."` |
-| 소크라테스 튜터 | `"당신은 소크라테스식 튜터입니다. 직접적인 답변을 제공하지 않고, 생각할 수 있는 질문으로 학생을 안내합니다."` |
-| 기술 작가 | `"당신은 기술 작가입니다. 개념을 명확하고 간결하게 설명합니다. 예시를 사용하고 전문용어 사용을 피합니다."` |
+지침은 에이전트의 응답을 형성하는 데 도움이 됩니다. 선택한 샘플에서 다음 역할 중 하나를 지정하고 `instructions` 텍스트를 바꿔 보세요:
 
-**시도 방법:**
-1. 위 표에서 페르소나를 선택하세요
-2. 코드 내 `instructions` 문자열을 교체하세요
-3. 사용자 프롬프트도 맞춰 조정하세요 (예: 코드 리뷰어에게 함수 리뷰 요청)
-4. 예제를 다시 실행하고 결과를 비교하세요
+| 페르소나 | 지침 예시 |
+|---------|----------------------|
+| 코드 리뷰어 | “가독성과 정확성에 대해 건설적인 피드백을 제공하세요.” |
+| 여행 가이드 | “방문객을 위한 활동을 제안하고 각 선택의 이유를 간략히 설명하세요.” |
+| 소크라테스식 튜터 | “학습자에게 답을 바로 알려 주기보다 질문을 통해 이끌어 주세요.” |
+| 기술 문서 작성자 | “기술 개념을 명확하게 설명하고 짧은 예시를 포함하세요.” |
 
-> **팁:** 에이전트의 품질은 지침에 크게 달려 있습니다. 구체적이고 잘 구조화된 지침이 모호한 지침보다 더 나은 결과를 만듭니다.
+1. 역할에 맞게 사용자 프롬프트를 바꾸세요.
+2. 예제를 다시 실행하고 원래 답변과 비교하세요.
+3. 지침을 더 구체적으로 작성하고 한 번 더 시도하세요.
 
----
+**예상 결과:** 응답에는 새로운 역할이 반영되어야 하지만, 지침이 올바르거나 지침을 준수하는 출력을 보장하지는 않습니다.
 
-### 실습 4 - 다중 턴 대화 추가
+### 실습 4 - 턴 사이에 컨텍스트 이어가기
 
-예제를 확장하여 다중 턴 채팅 루프를 지원하도록 하여 에이전트와 주고받는 대화를 할 수 있게 만드세요.
+에이전트에 지침을 설정했다고 해서 서로 독립적인 호출이 자동으로 하나의 대화를 공유하는 것은 아닙니다. 대화의 컨텍스트는 <strong>세션</strong> 에 유지되므로 두 호출에서 재사용해야 합니다. 워크숍의 Python 및 C# 단일 에이전트 샘플은 공유 세션을 전달하지 않으므로, 두 번의 호출을 메모리 시연으로 설명해서는 안 됩니다. 이 실습에서는 호출을 바꾸기 전에 에이전트 지침을 “당신은 유용한 어시스턴트입니다”로 변경하세요.
 
-<details>
-<summary><strong>🐍 Python - 다중 턴 루프</strong></summary>
+Python 샘플에서 `agent`을 만든 다음, `try` 안의 비스트리밍 및 스트리밍 시연 블록을 다음 코드로 바꾸세요:
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+C# 샘플에서 `joker`을 만든 다음, `var prompt` 부터 스트리밍 출력까지의 코드를 다음으로 바꾸세요:
 
-<details>
-<summary><strong>📦 JavaScript - 다중 턴 루프</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+다음 코드는 독립 파일이 아니라 기존 샘플 메서드 안에 추가하는 내용입니다. JavaScript 단일 에이전트 샘플은 이미 `this.history`를 유지합니다. 기존 `agent.run()` 호출과 출력 문을 정리 코드 앞에서 다음으로 바꾸세요:
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// (연습 2에서 ChatAgent 클래스 재사용)
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+두 호출은 동일한 에이전트 인스턴스를 사용합니다. 기록은 메모리에만 저장되며 프로세스가 종료되면 사라집니다.
 
-<details>
-<summary><strong>💜 C# - 다중 턴 루프</strong></summary>
+**예상 결과:** 두 번째 응답은 첫 번째 턴에서 알려 준 이름을 사용할 수 있습니다. 그렇지 않다면 메시지나 세션을 확인하고 다시 시도하세요. 생성된 답변은 결정적이지 않습니다. 자세한 내용은 [Agent Framework 대화 및 메모리](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### 실습 5 - 구조화된 출력 요청하기
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-에이전트가 이전 턴을 기억하는 방식을 주목하세요—후속 질문을 하고 문맥이 이어지는 것을 확인할 수 있습니다.
-
----
-
-### 실습 5 - 구조화된 출력
-
-에이전트가 항상 특정 형식(e.g. JSON)으로 응답하도록 지시하고 결과를 파싱하세요:
-
-<details>
-<summary><strong>🐍 Python - JSON 출력</strong></summary>
+에이전트에게 짧은 문장에 대한 JSON 객체를 반환하도록 요청하세요. 객체에는 `sentiment` 및 `summary` 필드가 있어야 합니다. 다음 Python 실습은 기존 단일 에이전트 샘플을 바탕으로 합니다. 가져오기 구문 근처에 `import json` 를 추가하고, 에이전트 지침을 `Return only JSON with string fields sentiment and summary.`로 변경한 다음, `try` 안의 시연 호출을 다음으로 바꾸세요:
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+JavaScript 또는 C#에서는 지침에도 같은 변경을 적용하고, 샘플이 반환한 텍스트를 각각 `JSON.parse` 또는 `System.Text.Json.JsonDocument.Parse`와 함께 사용하세요. 파싱 오류를 처리하고, 사용하기 전에 두 필드가 모두 있으며 문자열을 포함하는지 확인하세요. 예제를 여러 번 실행하고 유효성 검사에 실패하면 원시 응답을 비교하세요.
 
-<details>
-<summary><strong>💜 C# - JSON 출력</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **참고:** 소형 로컬 모델은 항상 완벽한 JSON을 생성하지 못할 수 있습니다. 지침에 예시를 포함하고 기대하는 형식을 매우 명확히 하면 신뢰성을 높일 수 있습니다.
+**예상 결과:** 유용한 JSON 객체를 얻을 수도 있지만, 지침만으로 스키마를 강제하거나 유효한 응답을 보장할 수는 없습니다. 모델이 자체 보고한 신뢰도를 보정된 확률로 취급하지 마세요. 지원되는 구조화된 출력 옵션은 [Agent Framework 구조화된 출력 가이드](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
-## 주요 내용 정리
+## 핵심 요점
 
-| 개념 | 배운 점 |
+| 개념 | 배운 내용 |
 |---------|-----------------|
-| 에이전트 vs. 일반 LLM 호출 | 에이전트는 모델을 지침과 메모리로 감쌉니다 |
-| 시스템 지침 | 에이전트 행동을 제어하는 가장 중요한 수단 |
-| 다중 턴 대화 | 에이전트가 여러 사용자 상호작용 간 문맥을 유지할 수 있음 |
-| 구조화된 출력 | 지침으로 출력 형식(JSON, 마크다운 등)을 강제 가능 |
-| 로컬 실행 | Foundry Local을 통해 장치 내에서 모두 실행—클라우드 불필요 |
-
----
+| 역할 | 지침은 동작을 안내하지만 이를 보장하지는 않습니다. |
+| 프레임워크와 사용자 지정 코드 | Python과 C# 에서는 Agent Framework를 사용하고, JavaScript에서는 자체 래퍼를 구현합니다. |
+| 대화 | 컨텍스트를 이어가려면 세션을 재사용하거나 기록을 명시적으로 유지하세요. |
+| 구조화된 출력 | JSON을 요청했더라도 모델 출력을 파싱하고 검증하세요. |
+| 로컬 실행 | Foundry Local은 장치에서 모델을 실행합니다. 최초 다운로드에는 네트워크 연결이 필요합니다. |
 
 ## 다음 단계
 
-<strong>[Part 6: Multi-Agent Workflows](part6-multi-agent-workflows.md)</strong>에서는 각 에이전트가 전문화된 역할을 가진 여러 에이전트를 조율된 파이프라인으로 결합하는 방법을 배웁니다.
+계속해서 [파트 6: 다중 에이전트 워크플로](part6-multi-agent-workflows.md) 를 진행하여 전문화된 에이전트를 파이프라인으로 연결하세요.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**면책 조항**:
+이 문서는 AI 번역 서비스 [Co-op Translator](https://github.com/Azure/co-op-translator)를 사용하여 번역되었습니다. 정확성을 기하기 위해 노력하고 있으나, 자동 번역은 오류나 부정확한 부분이 있을 수 있음을 유의하시기 바랍니다. 원본 문서의 원어본이 권위 있는 자료로 간주되어야 합니다. 중요한 정보의 경우, 전문가의 인간 번역을 권장합니다. 이 번역 사용으로 인해 발생하는 오해나 잘못된 해석에 대해 당사는 책임을 지지 않습니다.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

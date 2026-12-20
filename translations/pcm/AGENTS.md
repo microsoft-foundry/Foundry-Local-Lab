@@ -1,10 +1,10 @@
-# Coding Agent Instructions
+# Instructions for AI Coding Agents
 
-Dis file dey provide context for AI coding agents (GitHub Copilot, Copilot Workspace, Codex, etc.) wey dey work for dis repository.
+Dis file dey give AI coding agents context (GitHub Copilot, Copilot Workspace, Codex, etc.) wey dey work for dis repository.
 
 ## Project Overview
 
-Dis na **hands-on workshop** for building AI applications wit [Foundry Local](https://foundrylocal.ai) — na lightweight runtime wey dey download, manage, and serve language models totally on-device via OpenAI-compatible API. Di workshop get step-by-step lab guides and runnable code samples for Python, JavaScript, and C#.
+Dis na **hands-on workshop** wey teach how to build AI applications wit [Foundry Local](https://foundrylocal.ai) — lightweight runtime wey dey download, manage, and serve language models fully for the device through OpenAI-compatible API. The workshop get step-by-step lab guides and runnable code samples for Python, JavaScript, and C#.
 
 ## Repository Structure
 
@@ -12,7 +12,7 @@ Dis na **hands-on workshop** for building AI applications wit [Foundry Local](ht
 ├── labs/                              # Markdown lab guides (Parts 1–13)
 ├── python/                            # Python code samples (Parts 2–6, 8–9, 11)
 ├── javascript/                        # JavaScript/Node.js code samples (Parts 2–6, 8–9, 11)
-├── csharp/                            # C# / .NET 9 code samples (Parts 2–6, 8–9, 11)
+├── csharp/                            # C# / .NET 10 code samples (Parts 2–6, 8–9, 11)
 ├── zava-creative-writer-local/        # Part 7 capstone app + Part 12 UI (Python/JS/C#)
 │   ├── ui/                            # Shared browser UI (vanilla HTML/CSS/JS)
 │   └── src/
@@ -33,87 +33,87 @@ Dis na **hands-on workshop** for building AI applications wit [Foundry Local](ht
 ### Python
 - **Location:** `python/`, `zava-creative-writer-local/src/api/`
 - **Dependencies:** `python/requirements.txt`, `zava-creative-writer-local/src/api/requirements.txt`
-- **Key packages:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
-- **Min version:** Python 3.9+
-- **Run:** `cd python && pip install -r requirements.txt && python foundry-local.py`
+- **Main packages:** `foundry-local-sdk`, `openai`, `agent-framework-foundry-local`, `fastapi`, `uvicorn`
+- **Workshop version range wey e support:** Python 3.11–3.14 (Agent Framework connector requirement)
+- **Run am:** `cd python && pip install -r requirements.txt && python foundry-local.py`
 
 ### JavaScript
 - **Location:** `javascript/`, `zava-creative-writer-local/src/javascript/`
 - **Dependencies:** `javascript/package.json`, `zava-creative-writer-local/src/javascript/package.json`
-- **Key packages:** `foundry-local-sdk`, `openai`
+- **Main packages:** `foundry-local-sdk`, `openai`
+- **Foundry Local SDK:** Both JavaScript manifests lock `foundry-local-sdk` 2.5.0.
 - **Module system:** ES modules (`.mjs` files, `"type": "module"`)
-- **Min version:** Node.js 18+
-- **Run:** `cd javascript && npm install && node foundry-local.mjs`
+- **Minimum version:** Node.js 22+
+- **Run am:** `cd javascript && npm install && node foundry-local.mjs`
 
 ### C#
 - **Location:** `csharp/`, `zava-creative-writer-local/src/csharp/`
 - **Project files:** `csharp/csharp.csproj`, `zava-creative-writer-local/src/csharp/ZavaCreativeWriter.csproj`
-- **Key packages:** `Microsoft.AI.Foundry.Local` (non-Windows), `Microsoft.AI.Foundry.Local.WinML` (Windows — superset with QNN EP), `OpenAI`, `Microsoft.Agents.AI.OpenAI`
-- **Target:** .NET 9.0 (conditional TFM: `net9.0-windows10.0.26100` on Windows, `net9.0` elsewhere)
-- **Run:** `cd csharp && dotnet run [chat|rag|agent|multi]`
+- **Main packages:** `Microsoft.AI.Foundry.Local`, `OpenAI`, `Microsoft.Agents.AI.OpenAI`
+- **Target:** .NET 10.0 (conditional TFM: `net10.0-windows10.0.26100` for Windows, `net10.0` for other places)
+- **Run am:** `cd csharp && dotnet run [chat|rag|agent|multi]`
 
 ## Coding Conventions
 
 ### General
-- All code samples be **self-contained single-file examples** — no shared utility libraries or abstractions.
-- Each sample dey run independently after e install its own dependencies.
-- API keys always set to `"foundry-local"` — Foundry Local dey use dis as placeholder.
-- Base URLs dey use `http://localhost:<port>/v1` — di port na dynamic and dem dey find am at runtime via di SDK (`manager.urls[0]` for JS, `manager.endpoint` for Python).
-- The Foundry Local SDK de handle service startup and endpoint finding; na SDK patterns dem dey prefer instead to hard-code ports.
+- All code samples dey **complete examples wey dey inside one file** — no shared utility libraries or abstractions.
+- Each sample dey run by itself after you install its own dependencies.
+- API keys na clearly fake placeholders, like `"foundry-local"` or `"not-required"`.
+- Find the dynamic local service URL while e dey run (`manager.urls[0]` for Python and JavaScript), then add `/v1` for the OpenAI client.
+- Foundry Local SDK dey handle service startup and endpoint discovery; use SDK patterns instead of hard-coded ports.
 
 ### Python
 - Use `openai` SDK wit `OpenAI(base_url=..., api_key="not-required")`.
-- Use `FoundryLocalManager()` from `foundry_local` for SDK-manage service lifecycle.
-- Streaming: dey iterator over `stream` object with `for chunk in stream:`.
-- No type annotations inside sample files (make samples brief for workshop learners).
+- Start `FoundryLocalManager` wit `Configuration` from `foundry_local_sdk`, then use `FoundryLocalManager.instance` for the SDK-managed lifecycle.
+- For streaming, loop through `stream` object wit `for chunk in stream:`.
+- No type annotations dey inside sample files (make the samples easy for workshop learners to understand).
 
 ### JavaScript
 - ES module syntax: `import ... from "..."`.
-- Use `OpenAI` from `"openai"` and `FoundryLocalManager` from `"foundry-local-sdk"`.
-- SDK init pattern: `FoundryLocalManager.create({ appName })` → `FoundryLocalManager.instance` → `manager.startWebService()` → `await catalog.getModel(alias)`.
-- Streaming: `for await (const chunk of stream)`.
+- Create the manager wit `FoundryLocalManager.create({ appName })`, then get and load one model through `manager.catalog`.
+- For native chat, use `ChatSession`, `Request` and `Item`; use `processStreamingRequest()` wit `for await` and close the session and manager.
+- The Whisper sample dey use `AudioSession` and `Item.audioFromUri()`; check the `speechResult` text wey e return.
+- For OpenAI-compatible HTTP samples, start the web service and use `OpenAI` from `"openai"` wit the URL wey you discover.
 - Top-level `await` dey used everywhere.
 
 ### C#
-- Nullable enabled, implicit usings, .NET 9.
-- Use `FoundryLocalManager.StartServiceAsync()` for SDK-manage lifecycle.
-- Streaming: `CompleteChatStreaming()` with `foreach (var update in completionUpdates)`.
-- The main `csharp/Program.cs` be CLI router wey dey dispatch to static `RunAsync()` methods.
+- Nullable dey enabled, implicit usings, .NET 10.
+- Use `FoundryLocalManager.CreateAsync()` and `manager.StartWebServiceAsync()` for SDK-managed lifecycle.
+- For streaming: `CompleteChatStreaming()` wit `foreach (var update in completionUpdates)`.
+- The main `csharp/Program.cs` na CLI router wey send work to static `RunAsync()` methods.
 
 ### Tool Calling
-- Only some models dey support tool calling: **Qwen 2.5** family (`qwen2.5-*`) and **Phi-4-mini** (`phi-4-mini`).
-- Tool schemas follow OpenAI function-calling JSON format (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
-- Di conversation dey take multi-turn pattern: user → assistant (tool_calls) → tool (results) → assistant (final answer).
-- The `tool_call_id` for tool result messages must match di `id` from di model's tool call.
-- Python use di OpenAI SDK directly; JavaScript use di SDK's native `ChatClient` (`model.createChatClient()`); C# use OpenAI SDK wit `ChatTool.CreateFunctionTool()`.
+- Tool-calling support dey change depending on model and variant; check the current catalogue metadata.
+- Tool schemas dey follow OpenAI function-calling JSON format (`type: "function"`, `function.name`, `function.description`, `function.parameters`).
+- The conversation dey use multi-turn pattern: user → assistant (tool_calls) → tool (results) → assistant (final answer).
+- The `tool_call_id` inside tool result messages must match the `id` from the model tool call.
+- The samples dey use OpenAI-compatible clients; C# dey define tools wit `ChatTool.CreateFunctionTool()`.
 
-### ChatClient (Native SDK Client)
-- JavaScript: `model.createChatClient()` dey return `ChatClient` with `completeChat(messages, tools?)` and `completeStreamingChat(messages, callback)`.
-- C#: `model.GetChatClientAsync()` dey return standard `ChatClient` wey you fit use without importing OpenAI NuGet package.
-- Python no get native ChatClient — use OpenAI SDK wit `manager.endpoint` and `manager.api_key`.
-- **Important:** JavaScript `completeStreamingChat` dey use **callback pattern**, no be async iteration.
+### Native SDK Clients
+- JavaScript SDK 2.5.0 dey support native `ChatSession` and `AudioSession`. The old direct `ChatClient` and `AudioClient` don old; `completeStreamingChat()` dey return async iterable.
+- The JavaScript tool-calling sample still dey use OpenAI-compatible HTTP because direct `ChatClient` message validation no dey accept assistant tool calls wey get null content.
+- Native APIs dey change depending on SDK version; use examples from [the current SDK reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) for the package wey dem install.
 
 ### Reasoning Models
-- `phi-4-mini-reasoning` dey wrap its thinking in `<think>...</think>` tags before final answer.
-- Parse di tags to separate reasoning from di answer if e necessary.
+- Reasoning markers dey depend on the model. Check the documentation for the model wey you choose before you parse them.
 
 ## Lab Guides
 
-Lab files dey `labs/` as Markdown. Dem follow consistent structure:
+Lab files dey inside `labs/` as Markdown. Dem dey follow one consistent structure:
 - Logo header image
 - Title and goal callout
 - Overview, Learning Objectives, Prerequisites
-- Concept explanation sections wit diagrams
-- Numbered exercises with code blocks and expected output
+- Sections wey explain concepts, wit diagrams
+- Exercises wey get numbers, code blocks, and expected output
 - Summary table, Key Takeaways, Further Reading
-- Navigation link to di next part
+- Navigation link go the next part
 
 When you dey edit lab content:
-- Make sure say you preserve di existing Markdown formatting style and section hierarchy.
-- Code blocks must specify language (`python`, `javascript`, `csharp`, `bash`, `powershell`).
-- Provide bash and PowerShell variants for shell commands if OS matter.
+- Keep the Markdown formatting style and section hierarchy wey dey there already.
+- Code blocks must state the language (`python`, `javascript`, `csharp`, `bash`, `powershell`).
+- Provide both bash and PowerShell versions for shell commands when OS make difference.
 - Use `> **Note:**`, `> **Tip:**`, and `> **Troubleshooting:**` callout styles.
-- Tables dey use di `| Header | Header |` pipe format.
+- Tables dey use `| Header | Header |` pipe format.
 
 ## Build & Test Commands
 
@@ -127,27 +127,34 @@ When you dey edit lab content:
 | **Zava JS (web)** | `cd zava-creative-writer-local/src/javascript && npm install && node server.mjs` |
 | **Zava C#** | `cd zava-creative-writer-local/src/csharp && dotnet run` |
 | **Zava C# (web)** | `cd zava-creative-writer-local/src/csharp-web && dotnet run` |
-| **Foundry Local CLI** | `foundry model list`, `foundry model run <model>`, `foundry service status` |
-| **Generate diagrams** | `npx mmdc -i <input>.mmd -o <output>.svg` (requires root `npm install`) |
+| **Foundry Local CLI** | `foundry model list`, `foundry run <model>`, `foundry server status` |
+| **Generate diagrams** | `npx mmdc -i <input>.mmd -o <output>.svg` (need root `npm install`) |
 
 ## External Dependencies
 
-- **Foundry Local CLI** must dey installed for developer machine (`winget install Microsoft.FoundryLocal` or `brew install foundrylocal`).
-- **Foundry Local service** dey run locally and e dey expose OpenAI-compatible REST API on dynamic port.
-- No cloud services, API keys, or Azure subscriptions dey required to run any sample.
-- Part 10 (custom models) additionally need `onnxruntime-genai` and e dey download model weights from Hugging Face.
+- **Foundry Local CLI** dem dey use am for CLI exercises (`winget install Microsoft.FoundryLocal` or `brew tap microsoft/foundrylocal && brew install foundrylocal`).
+- The SDK get optional **Foundry Local web service** wey dey provide OpenAI-compatible REST API for dynamic port.
+- You no need cloud services, API keys, or Azure subscriptions to run any sample.
+- Part 10 (custom models) also need `onnxruntime-genai` and e dey download model weights from Hugging Face.
 
-## Files That Should Not Be Committed
+## Files Wey You No Suppose Commit
 
-The `.gitignore` suppose exclude (and e dey exclude for most):
+The `.gitignore` suppose exclude (and e dey do so for most):
 - `.venv/` — Python virtual environments
 - `node_modules/` — npm dependencies
-- `models/` — compiled ONNX model output (big binary files, generated by Part 10)
+- `models/` — compiled ONNX model output (large binary files wey Part 10 generate)
 - `cache_dir/` — Hugging Face model download cache
 - `.olive-cache/` — Microsoft Olive working directory
-- `samples/audio/*.wav` — generated audio samples (dem regenerate am via `python samples/audio/generate_samples.py`)
+- `samples/audio/*.wav` — generated audio samples (wey you fit generate again through `python samples/audio/generate_samples.py`)
 - Standard Python build artifacts (`__pycache__/`, `*.egg-info/`, `dist/`, etc.)
 
 ## Licence
 
 MIT — see `LICENSE`.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Disclaimer**:
+Dis document don translate wit AI translation service [Co-op Translator](https://github.com/Azure/co-op-translator). Even tho we dey try make am correct, abeg make you know say automated translation fit get errors or mistakes. Di original document for dia own language na im be di correct source. For important info, make person wey sabi human translation do am. We no go responsible for any misunderstanding or wrong understanding wey fit happen because of dis translation.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

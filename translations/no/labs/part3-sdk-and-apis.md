@@ -1,70 +1,67 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Del 3: Bruke Foundry Local SDK med OpenAI
+# Del 3: Bruk av Foundry Local SDK med OpenAI
+
+> **Mål:** Koble til en lokal modell og observer en strømmet respons.
 
 ## Oversikt
 
-I Del 1 brukte du Foundry Local CLI for å kjøre modeller interaktivt. I Del 2 utforsket du hele SDK API-overflaten. Nå skal du lære å **integrere Foundry Local i dine applikasjoner** ved hjelp av SDK og OpenAI-kompatibel API.
+I del 2 så du hvordan Foundry Local SDK klargjør en modell. I denne labøvelsen stiller du modellen et spørsmål gjennom en innebygd økt eller en OpenAI-kompatibel klient.
 
-Foundry Local tilbyr SDK-er for tre språk. Velg det du er mest komfortabel med – konseptene er identiske for alle tre.
+SDK-et håndterer **kontrollplanet**: for å finne, laste ned og laste inn modellen. For **dataplanet**, kan en OpenAI-klient sende en chatforespørsel til den valgfrie lokale nettjenesten, mens en innebygd økt kjører i prosessen. Velg Python, JavaScript eller C#.
+
+![SDK-arkitektur](../../../translated_images/no/part3-sdk-architecture.9925e51f20a277e5.webp)
 
 ## Læringsmål
 
-Innen slutten av dette laboratoriet skal du kunne:
+Når du er ferdig med denne labøvelsen, kan du:
 
-- Installere Foundry Local SDK for ditt språk (Python, JavaScript, eller C#)
-- Initialisere `FoundryLocalManager` for å starte tjenesten, sjekke cachen, laste ned og laste en modell
-- Koble til den lokale modellen ved hjelp av OpenAI SDK
-- Sende chat-kompletteringer og håndtere strømmede responser
-- Forstå den dynamiske port-arkitekturen
+- Klargjøre en modell med Foundry Local SDK.
+- Beskrive den valgfrie nettjenesten og den lokale URL-adressen dens.
+- Sende en forespørsel om chatfullføring ved hjelp av en innebygd økt eller en OpenAI SDK-klient.
+- Forklare forskjellen mellom strømming og mottak av et fullstendig svar.
+- Sammenligne innebygd chat i prosessen med OpenAI-kompatibel HTTP.
 
 ---
 
 ## Forutsetninger
 
-Fullfør først [Del 1: Komme i gang med Foundry Local](part1-getting-started.md) og [Del 2: Foundry Local SDK Deep Dive](part2-foundry-local-sdk.md).
+Fullfør [del 1](part1-getting-started.md) og [del 2](part2-foundry-local-sdk.md). Installer Python 3.11–3.14, Node.js 22 eller nyere, eller .NET 10 SDK for sporet du velger. Python-versjonsintervallet dekker også Agent Framework-avhengigheten i kravene til workshopen.
 
-Installer **en** av følgende språk-runtime:
-- **Python 3.9+** - [python.org/downloads](https://www.python.org/downloads/)
-- **Node.js 18+** - [nodejs.org](https://nodejs.org/)
-- **.NET 9.0+** - [dot.net/download](https://dotnet.microsoft.com/download)
+C# prosjektet er rettet mot .NET 10. Se [.NET-livssyklusen](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
 
----
-
-## Konsept: Hvordan SDK-en fungerer
-
-Foundry Local SDK håndterer **kontrollplanet** (starter tjenesten, laster ned modeller), mens OpenAI SDK håndterer **dataplanet** (sender prompts, mottar kompletteringer).
-
-![SDK Architecture](../../../translated_images/no/part3-sdk-architecture.9925e51f20a277e5.webp)
+Du trenger internettilgang for den første nedlastingen av pakker og modeller. Tilgjengelige modeller og maskinvarestøtte varierer. Bruk `foundry model list` for å se aliasene som er tilgjengelige for enheten din.
 
 ---
 
 ## Labøvelser
 
-### Øvelse 1: Sett opp miljøet ditt
+### Øvelse 1: Konfigurer miljøet
+
+Bruk avhengighetsmanifestet som følger med eksempelet du har valgt. Da hører den installerte API-en og eksempelet sammen, i stedet for at du blander SDK-generasjoner.
 
 <details>
 <summary><b>🐍 Python</b></summary>
 
-```bash
+Opprett og aktiver et virtuelt miljø fra depotets rotmappe:
+
+```powershell
 cd python
-python -m venv venv
-
-# Aktiver det virtuelle miljøet:
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# Windows (Kommandoprompt):
-venv\Scripts\activate.bat
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-`requirements.txt` installerer:
-- `foundry-local-sdk` - Foundry Local SDK (importert som `foundry_local`)
-- `openai` - OpenAI Python SDK
-- `agent-framework` - Microsoft Agent Framework (brukes i senere deler)
+På macOS eller Linux:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Den gjeldende Foundry-pakken er `foundry-local-sdk`importert som `foundry_local_sdk`; `openai` tilbyr klienten. Den gamle `foundry_local` importen og `FoundryLocalManager(alias)` oppstartsprosessen er eldre API-er. Se [migreringsveiledningen](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -76,9 +73,7 @@ cd javascript
 npm install
 ```
 
-`package.json` installerer:
-- `foundry-local-sdk` - Foundry Local SDK
-- `openai` - OpenAI Node.js SDK
+Prosjektet installerer `foundry-local-sdk` og `openai`. Filen `package.json` fastsetter SDK-versjonen: sjekk den før du bruker et eksempel fra en annen utgivelse.
 
 </details>
 
@@ -91,443 +86,108 @@ dotnet restore
 dotnet build
 ```
 
-`csharp.csproj` bruker:
-- `Microsoft.AI.Foundry.Local` - Foundry Local SDK (NuGet)
-- `OpenAI` - OpenAI C# SDK (NuGet)
-
-> **Prosjektstruktur:** C#-prosjektet bruker en kommandolinje-ruter i `Program.cs` som distribuerer til separate eksempel-filer. Kjør `dotnet run chat` (eller bare `dotnet run`) for denne delen. Andre deler bruker `dotnet run rag`, `dotnet run agent` og `dotnet run multi`.
+Prosjektet bruker Foundry Local- og OpenAI NuGet-pakker. Bruk [gjeldende SDK-prosjektkonfigurasjon](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) for et nytt prosjekt, samt veiledningen for plattformspesifikke kjøringsleverandører. Eldre prosjektfiler som refererer til `0.9.x` WinML-pakken, er utdaterte. Ikke kombiner innstillingene deres med gjeldende SDK-instruksjoner uten å migrere dem.
 
 </details>
 
----
+### Øvelse 2: Kjør en strømmet chatfullføring
 
-### Øvelse 2: Grunnleggende chatkomplettering
+Åpne det fullstendige eksempelet for sporet ditt, og følg disse trinnene før du kjører det:
 
-Åpne det grunnleggende chateksemplet for ditt språk og undersøk koden. Hvert skript følger samme tre-trinns mønster:
-
-1. **Start tjenesten** - `FoundryLocalManager` starter Foundry Local-runtime
-2. **Last ned og last modellen** - sjekk cache, last ned om nødvendig, så last inn i minnet
-3. **Opprett en OpenAI-klient** - koble til lokal endepunkt og send en strømmet chatkomplettering
+1. **Initialiser behandleren** og hent en modell etter alias fra katalogen.
+2. **Last ned og last inn modellen** slik at den er klar for inferens.
+3. **Velg forespørselsmåte:** Python og C# bruker den lokale nettjenesten og en OpenAI-klient. JavaScript oppretter en innebygd `ChatSession`, så nettjenesten startes ikke.
+4. **Send en chatfullføring** med den innlastede modellen. Skriv ut hver tekstbit etter hvert som den kommer, og rydd deretter opp.
 
 <details>
-<summary><b>🐍 Python - <code>python/foundry-local.py</code></b></summary>
+<summary><b>🐍 Python – <code>python/foundry-local.py</code></b></summary>
 
-```python
-import sys
-import openai
-from foundry_local import FoundryLocalManager
+Les [`foundry-local.py`](../../../python/foundry-local.py), og kjør deretter fra `python` mappen:
 
-alias = "phi-3.5-mini"
-
-# Trinn 1: Opprett en FoundryLocalManager og start tjenesten
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# Trinn 2: Sjekk om modellen allerede er lastet ned
-cached = manager.list_cached_models()
-catalog_info = manager.get_model_info(alias)
-is_cached = any(m.id == catalog_info.id for m in cached) if catalog_info else False
-
-if is_cached:
-    print(f"Model already downloaded: {alias}")
-else:
-    print(f"Downloading model: {alias} (this may take several minutes)...")
-    manager.download_model(alias)
-    print(f"Download complete: {alias}")
-
-# Trinn 3: Last modellen inn i minnet
-print(f"Loading model: {alias}...")
-manager.load_model(alias)
-
-# Opprett en OpenAI-klient som peker til den LOKALE Foundry-tjenesten
-client = openai.OpenAI(
-    base_url=manager.endpoint,   # Dynamisk port - aldri hardkodet!
-    api_key=manager.api_key
-)
-
-# Generer en strømmende chat-fullføring
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-**Kjør den:**
 ```bash
 python foundry-local.py
 ```
 
+Se etter `Configuration`, `FoundryLocalManager.initialize`, `manager.catalog.get_model`, og `model.download()` / `model.load()`. Etter `manager.start_web_service()`bygger eksempelet OpenAI-basis-URL-en fra `manager.urls[0]`. API-nøkkelen er en plassholder for dette lokale endepunktet.
+
 </details>
 
 <details>
-<summary><b>📘 JavaScript - <code>javascript/foundry-local.mjs</code></b></summary>
+<summary><b>📘 JavaScript – <code>javascript/foundry-local.mjs</code></b></summary>
 
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
+Les [`foundry-local.mjs`](../../../javascript/foundry-local.mjs), og kjør deretter fra `javascript` mappen:
 
-const alias = "phi-3.5-mini";
-
-// Trinn 1: Start Foundry Local-tjenesten
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// Trinn 2: Sjekk om modellen allerede er lastet ned
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (model.isCached) {
-  console.log(`Model already downloaded: ${alias}`);
-} else {
-  console.log(`Downloading model: ${alias} (this may take several minutes)...`);
-  await model.download();
-  console.log(`Download complete: ${alias}`);
-}
-
-// Trinn 3: Last modellen inn i minnet
-console.log(`Loading model: ${alias}...`);
-await model.load();
-console.log(`Model loaded: ${model.id}`);
-
-// Lag en OpenAI-klient som peker til den LOKALE Foundry-tjenesten
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",   // Dynamisk port - aldri hardkodet!
-  apiKey: "foundry-local",
-});
-
-// Generer en streaming chat fullføring
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-**Kjør den:**
 ```bash
 node foundry-local.mjs
 ```
+
+Behandleren er returverdien fra `FoundryLocalManager.create()`. Eksempelet henter og laster inn en modell gjennom `manager.catalog`, og oppretter deretter en `ChatSession` og en `Request`. Løkken `for await` skriver ut tekstelementer fra `processStreamingRequest()`. Økten, modellen og behandleren ryddes opp i `finally`.
 
 </details>
 
 <details>
 <summary><b>💜 C# - <code>csharp/BasicChat.cs</code></b></summary>
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
+Les [`BasicChat.cs`](../../../csharp/BasicChat.cs). Depotets rutingverktøy kjører dette eksempelet fra `csharp` mappen:
 
-var alias = "phi-3.5-mini";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// Step 3: Check if the model is already downloaded
-var isCached = await model.IsCachedAsync(default);
-
-if (isCached)
-{
-    Console.WriteLine($"Model already downloaded: {alias}");
-}
-else
-{
-    Console.WriteLine($"Downloading model: {alias} (this may take several minutes)...");
-    await model.DownloadAsync(null, default);
-    Console.WriteLine($"Download complete: {alias}");
-}
-
-// Step 4: Load the model into memory
-Console.WriteLine($"Loading model: {alias}...");
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-Console.WriteLine($"Endpoint: {manager.Urls[0]}");
-
-// Create OpenAI client pointing to the LOCAL Foundry service
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")  // Dynamic port - never hardcode!
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Stream a chat completion
-var completionUpdates = chatClient.CompleteChatStreaming("What is the golden ratio?");
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-**Kjør den:**
 ```bash
 dotnet run chat
 ```
 
+Følg `CreateAsync`, katalogoppslag, nedlasting og innlasting, og deretter OpenAI- `ChatClient` kallet. Se [det offisielle C# eksempelet med nettserver](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server).
+
 </details>
+
+Du skal se et svar på et spørsmål om det gylne snitt. Den nøyaktige formuleringen varierer. Første gang kan det ta tid å laste ned en modell eller kjøringsleverandører. Hvis et alias ikke er tilgjengelig, velger du en annen chatmodell fra katalogen.
+
+> **Feilsøking:** Hvis OpenAI-klienten ikke kan koble til, må du kontrollere at nettjenesten startet før URL-adressen ble lest, og at klienten bruker denne URL-adressen med `/v1`. Ikke bruk en port du bare gjetter deg til. Sammenlign med [de offisielle integrasjonseksemplene](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
+
+Hvis omdirigert Python-utdata på Windows gir feilen `UnicodeEncodeError`, angir du `$env:PYTHONIOENCODING = "utf-8"` i PowerShell før du kjører eksempelet. Modellresponser kan inneholde tegn som ikke støttes av terminalens standardkoding.
+
+### Øvelse 3: Eksperimenter med ledetekster
+
+Når eksempelet kjører, kan du endre én ting om gangen og sammenligne resultatene:
+
+1. Endre brukerens spørsmål. Hvilken informasjon trenger modellen for å svare på det?
+2. Legg til en systemmelding som beskriver assistentens rolle, og behold deretter det samme brukerspørsmålet.
+3. Prøv en fullføring uten strømming: Klienten returnerer hele svaret i stedet for å skrive ut tekstbiter etter hvert som de kommer. Følg [integrasjonsveiledningen](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) for språket ditt og den installerte SDK-en.
+4. Endre aliaset til en annen tilgjengelig chatmodell. Sammenlign responstid og kvalitet, ikke bare nedlastingsstørrelse.
+
+Et alias er kortnavnet som brukes til oppslag i katalogen; `model.id` identifiserer den valgte varianten. HTTP-klienter bruker denne ID-en i forespørslene sine, mens den innebygde JavaScript-økten opprettes fra modellobjektet.
+
+### Øvelse 4: Prøv innebygd chat
+
+Eksemplene for Python og C# ovenfor bruker et lokalt HTTP-endepunkt. JavaScript-eksempelet bruker innebygd chat, som kjører i prosessen og ikke krever at endepunktet startes. Dette er nyttig når programmet ditt ikke trenger en ekstern HTTP-klient.
+
+API-ene varierer mellom SDK-generasjoner. JavaScript-pakke 2.5.0 støtter `ChatSession`; den eldre, direkte `ChatClient` er avskrevet. Den [innebygde chat-veiledningen](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) viser innebygde økter. Bruk det fullstendige eksempelet og avhengighetsversjonene som hører til API-et du velger.
 
 ---
 
-### Øvelse 3: Eksperimenter med prompts
+## Viktig å huske
 
-Når ditt grunnleggende eksempel kjører, prøv å endre koden:
+| Konsept | Dette har du lært |
+|---------|------------------|
+| Kontrollplan | Foundry Local klargjør og håndterer modellen. |
+| Dataplan | Inferensklienten sender en ledetekst og mottar et svar. |
+| Dynamisk endepunkt | Les nettjenestens URL etter oppstart, og bruk den sammen med `/v1`. |
+| Strømming | Svaret kommer i tekstbiter i stedet for som én fullstendig melding. |
+| Kompatibilitet | Foundry Local støtter OpenAI-kompatible grensesnitt. Enkelte funksjoner og modeller kan variere. |
+| Innebygd chat | Inferens i prosessen er et alternativ til en lokal HTTP-klient. |
 
-1. **Endre brukermeldingen** - prøv forskjellige spørsmål
-2. **Legg til et systemprompt** - gi modellen en personlighet
-3. **Slå av streaming** - sett `stream=False` og skriv ut hele responsen på en gang
-4. **Prøv en annen modell** - bytt alias fra `phi-3.5-mini` til en annen modell fra `foundry model list`
+## Ressurser
 
-<details>
-<summary><b>🐍 Python</b></summary>
+- [Gjeldende SDK-referanse](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [Veiledning for SDK-migrering](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [Integrasjon for OpenAI-kompatibel inferens](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [Innebygde chatfullføringer](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
 
-```python
-# Legg til et systemprompt - gi modellen en persona:
-stream = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[
-        {"role": "system", "content": "You are a pirate. Answer everything in pirate speak."},
-        {"role": "user", "content": "What is the golden ratio?"}
-    ],
-    stream=True,
-)
+## Neste trinn
 
-# Eller slå av strømming:
-response = client.chat.completions.create(
-    model=manager.get_model_info(alias).id,
-    messages=[{"role": "user", "content": "What is the golden ratio?"}],
-    stream=False,
-)
-print(response.choices[0].message.content)
-```
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript</b></summary>
-
-```javascript
-// Legg til et systemprompt - gi modellen en personlighet:
-const stream = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [
-    { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-    { role: "user", content: "What is the golden ratio?" },
-  ],
-  stream: true,
-});
-
-// Eller slå av streaming:
-const response = await client.chat.completions.create({
-  model: modelInfo.id,
-  messages: [{ role: "user", content: "What is the golden ratio?" }],
-  stream: false,
-});
-console.log(response.choices[0].message.content);
-```
-
-</details>
-
-<details>
-<summary><b>💜 C#</b></summary>
-
-```csharp
-// Add a system prompt - give the model a persona:
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a pirate. Answer everything in pirate speak."),
-        new UserChatMessage("What is the golden ratio?")
-    }
-);
-
-// Or turn off streaming:
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
+Fortsett til [Del 4: Bygg en RAG-applikasjon](part4-rag-fundamentals.md) for å lære hvordan du kan forankre svarene fra en lokal modell i dine egne dokumenter.
 
 ---
 
-### SDK Metodereferanse
-
-<details>
-<summary><b>🐍 Python SDK-metoder</b></summary>
-
-| Metode | Formål |
-|--------|---------|
-| `FoundryLocalManager()` | Lag manager-instans |
-| `manager.start_service()` | Start Foundry Local-tjenesten |
-| `manager.list_cached_models()` | Liste modeller lastet ned på enheten |
-| `manager.get_model_info(alias)` | Hent modell-ID og metadata |
-| `manager.download_model(alias, progress_callback=fn)` | Last ned modell med valgbar fremdriftscallback |
-| `manager.load_model(alias)` | Last inn modell i minnet |
-| `manager.endpoint` | Hent den dynamiske endepunkt-URLen |
-| `manager.api_key` | Hent API-nøkkel (plassholder for lokal) |
-
-</details>
-
-<details>
-<summary><b>📘 JavaScript SDK-metoder</b></summary>
-
-| Metode | Formål |
-|--------|---------|
-| `FoundryLocalManager.create({ appName })` | Lag manager-instans |
-| `FoundryLocalManager.instance` | Tilgang til singleton-manager |
-| `await manager.startWebService()` | Start Foundry Local-tjenesten |
-| `await manager.catalog.getModel(alias)` | Hent en modell fra katalogen |
-| `model.isCached` | Sjekk om modellen allerede er lastet ned |
-| `await model.download()` | Last ned en modell |
-| `await model.load()` | Last inn en modell i minnet |
-| `model.id` | Hent modell-ID for OpenAI API-kall |
-| `manager.urls[0] + "/v1"` | Hent den dynamiske endepunkt-URLen |
-| `"foundry-local"` | API-nøkkel (plassholder for lokal) |
-
-</details>
-
-<details>
-<summary><b>💜 C# SDK-metoder</b></summary>
-
-| Metode | Formål |
-|--------|---------|
-| `FoundryLocalManager.CreateAsync(config)` | Opprett og initialiser manager |
-| `manager.StartWebServiceAsync()` | Start Foundry Local webtjenesten |
-| `manager.GetCatalogAsync()` | Hent modellkatalogen |
-| `catalog.ListModelsAsync()` | List opp alle tilgjengelige modeller |
-| `catalog.GetModelAsync(alias)` | Hent en spesifikk modell via alias |
-| `model.IsCachedAsync()` | Sjekk om en modell er lastet ned |
-| `model.DownloadAsync()` | Last ned en modell |
-| `model.LoadAsync()` | Last inn en modell i minnet |
-| `manager.Urls[0]` | Hent den dynamiske endepunkt-URLen |
-| `new ApiKeyCredential("foundry-local")` | API-nøkkel legitimajon for lokal |
-
-</details>
-
----
-
-### Øvelse 4: Bruke Native ChatClient (Alternativ til OpenAI SDK)
-
-I Øvelse 2 og 3 brukte du OpenAI SDK for chat-kompletteringer. JavaScript- og C#-SDK-ene tilbyr også en **native ChatClient** som eliminerer behovet for OpenAI SDK fullstendig.
-
-<details>
-<summary><b>📘 JavaScript - <code>model.createChatClient()</code></b></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel(alias);
-if (!model.isCached) await model.download();
-await model.load();
-
-// Ingen import av OpenAI nødvendig — få en klient direkte fra modellen
-const chatClient = model.createChatClient();
-
-// Fullføring uten streaming
-const response = await chatClient.completeChat([
-  { role: "system", content: "You are a pirate. Answer everything in pirate speak." },
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// Fullføring med streaming (bruker en callback-mønster)
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "What is the golden ratio?" }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
-    }
-  }
-);
-console.log();
-```
-
-> **Merk:** ChatClient sin `completeStreamingChat()` bruker en **callback**-modell, ikke en asynkron iterator. Gi en funksjon som andre argument.
-
-</details>
-
-<details>
-<summary><b>💜 C# - <code>model.GetChatClientAsync()</code></b></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// No OpenAI NuGet needed — get a client directly from the model
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it like a standard OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **Når bør hva brukes:**
-> | Tilnærming | Best for |
-> |------------|----------|
-> | OpenAI SDK | Full parameterkontroll, produksjonsapplikasjoner, eksisterende OpenAI-kode |
-> | Native ChatClient | Rask prototyping, færre avhengigheter, enklere oppsett |
-
----
-
-## Viktige poenger
-
-| Konsept | Hva du lærte |
-|---------|--------------|
-| Kontrollplan | Foundry Local SDK håndterer start av tjenesten og lasting av modeller |
-| Dataplan | OpenAI SDK håndterer chat-kompletteringer og streaming |
-| Dynamiske porter | Bruk alltid SDK for å oppdage endepunkt; aldri hardkod URL-er |
-| Tverrspråklig | Samme kode mønster fungerer i Python, JavaScript og C# |
-| OpenAI-kompatibilitet | Full OpenAI API-kompatibilitet betyr at eksisterende OpenAI-kode fungerer med minimale endringer |
-| Native ChatClient | `createChatClient()` (JS) / `GetChatClientAsync()` (C#) gir et alternativ til OpenAI SDK |
-
----
-
-## Neste steg
-
-Fortsett til [Del 4: Bygge en RAG-applikasjon](part4-rag-fundamentals.md) for å lære hvordan du bygger en Retrieval-Augmented Generation-pipeline som kjører helt på din enhet.
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Ansvarsfraskrivelse**:
+Dette dokumentet er oversatt ved hjelp av AI-oversettelsestjenesten [Co-op Translator](https://github.com/Azure/co-op-translator). Selv om vi streber etter nøyaktighet, vær oppmerksom på at automatiske oversettelser kan inneholde feil eller unøyaktigheter. Det opprinnelige dokumentet på originalspråket skal betraktes som den autoritative kilden. For kritisk informasjon anbefales profesjonell menneskelig oversettelse. Vi er ikke ansvarlige for eventuelle misforståelser eller feiltolkninger som oppstår ved bruk av denne oversettelsen.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

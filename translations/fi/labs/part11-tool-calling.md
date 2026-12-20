@@ -1,58 +1,50 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# Osa 11: Työkalukutsut paikallisten mallien kanssa
+# Osa 11: Työkalujen käyttö paikallisten mallien kanssa
 
-> **Tavoite:** Mahdollistaa paikallisen mallisi kutsua ulkoisia funktioita (työkaluja) niin, että se voi hakea reaaliaikaista dataa, suorittaa laskentaa tai kommunikoida rajapintojen kanssa — kaikki tämä ajettuna yksityisesti laitteellasi.
+> **Tavoite:** Ota paikallinen mallisi käyttämään ulkoisia funktioita (työkaluja) jotta se voi hakea reaaliaikaisia tietoja, tehdä laskelmia tai käyttää rajapintoja – kaikki yksityisesti laitteellasi.
 
-## Mitä on työkalukutsu?
+## Mitä työkalujen käyttö tarkoittaa?
 
-Työkalukutsu (tunnetaan myös nimellä **funktiokutsu**) antaa kielimallille mahdollisuuden pyytää määrittelemiesi funktioiden suorittamista. Malli ei arvaa vastausta, vaan tunnistaa, milloin työkalu auttaisi, ja palauttaa rakenteellisen pyynnön koodillesi suoritettavaksi. Sovelluksesi suorittaa funktion, lähettää tuloksen takaisin ja malli sisällyttää tiedon lopulliseen vastaukseensa.
+Työkalujen käyttö (tunnetaan myös nimellä **funktiokutsut**) antaa kielimallille mahdollisuuden pyytää määrittelemiesi funktioiden suorittamista. Arvaamisen sijaan malli tunnistaa, milloin työkalusta olisi hyötyä, ja palauttaa jäsennellyn pyynnön, jonka koodisi suorittaa. Sovelluksesi suorittaa funktion, lähettää tuloksen takaisin, ja malli sisällyttää tiedon lopulliseen vastaukseensa.
 
-![Työkalukutsun virtaus](../../../images/tool-calling-flow.svg)
+![Työkalukutsujen kulku](../../../images/tool-calling-flow.svg)
 
-Tämä malli on olennainen agenttien rakentamisessa, jotka voivat:
+Tämä toimintamalli on olennainen, kun rakennat agentteja, jotka voivat:
 
-- **Hakea reaaliaikaista dataa** (sää, osakekurssit, tietokantakyselyt)
-- **Tehdä tarkkoja laskelmia** (matematiikka, yksikkömuunnokset)
-- **Suorittaa toimintoja** (lähettää sähköposteja, luoda tikettejä, päivittää tietueita)
+- **Hakea ajantasaisia tietoja** (sää, osakekurssit, tietokantakyselyt)
+- **Suorittaa tarkkoja laskutoimituksia** (matematiikka, yksikkömuunnokset)
+- **Tehdä toimia** (lähettää sähköposteja, luoda tikettejä, päivittää tietueita)
 - **Käyttää yksityisiä järjestelmiä** (sisäiset rajapinnat, tiedostojärjestelmät)
 
 ---
 
-## Miten työkalukutsu toimii
+## Miten työkalujen käyttö toimii
 
-Työkalukutsun virtaus sisältää neljä vaihetta:
+Työkalukutsujen kulussa on neljä vaihetta:
 
 | Vaihe | Mitä tapahtuu |
-|-------|---------------|
-| **1. Määritä työkalut** | Kuvaat käytettävissä olevat funktiot JSON-skeemalla — nimi, kuvaus ja parametrit |
-| **2. Malli päättää** | Malli saa viestisi ja työkalumääritelmät. Jos työkalu auttaisi, se palauttaa `tool_calls` -vastauksen tekstivastauksen sijaan |
+|-------|-------------|
+| **1. Määrittele työkalut** | Kuvailet käytettävissä olevat funktiot JSON Scheman avulla – nimi, kuvaus ja parametrit |
+| **2. Malli tekee päätöksen** | Malli saa viestisi ja työkalumäärittelyt. Jos työkalusta olisi hyötyä, se palauttaa `tool_calls` vastauksen tekstivastauksen sijaan |
 | **3. Suorita paikallisesti** | Koodisi jäsentää työkalukutsun, suorittaa funktion ja kerää tuloksen |
-| **4. Lopullinen vastaus** | Lähetät työkalun tuloksen takaisin mallille, joka muodostaa lopullisen vastauksen |
+| **4. Lopullinen vastaus** | Lähetät työkalun tuloksen takaisin mallille, joka muodostaa lopullisen vastauksensa |
 
-> **Tärkeää:** Malli ei koskaan suorita koodia. Se ainoastaan *pyytää* työkalun kutsua. Sovelluksesi päättää, suorittaako pyynnön — näin pysyt kokonaan hallinnassa.
+> **Tärkeää:** Malli ei koskaan suorita koodia. Se vain *pyytää* työkalun kutsumista. Sovelluksesi päättää, toteutetaanko pyyntö – näin hallinta pysyy kokonaan sinulla.
 
 ---
 
-## Mitkä mallit tukevat työkalukutsuja?
+## Mitkä mallit tukevat työkalujen käyttöä?
 
-Kaikki mallit eivät tue työkalukutsuja. Nykyisessä Foundry Local -katalogissa seuraavat mallit tukevat työkalukutsuja:
+Kaikki mallit eivät tue työkalujen käyttöä. Luettelossa on malleja, kuten `qwen2.5-0.5b`, `qwen3-0.6b` ja `phi-4-mini` joiden ilmoitetaan tukevan tätä ominaisuutta. Saatavuus, ominaisuudet ja latauskoot voivat vaihdella variantin mukaan ja muuttua luettelon päivittyessä.
 
-| Malli | Koko | Työkalukutsu |
-|-------|------|:------------:|
-| qwen2.5-0.5b | 822 MB | ✅ |
-| qwen2.5-1.5b | 1.8 GB | ✅ |
-| qwen2.5-7b | 6.3 GB | ✅ |
-| qwen2.5-14b | 11.3 GB | ✅ |
-| qwen2.5-coder-0.5b | 822 MB | ✅ |
-| qwen2.5-coder-1.5b | 1.8 GB | ✅ |
-| qwen2.5-coder-7b | 6.3 GB | ✅ |
-| qwen2.5-coder-14b | 11.3 GB | ✅ |
-| phi-4-mini | 4.6 GB | ✅ |
-| phi-3.5-mini | 2.6 GB | ❌ |
-| phi-4 | 10.4 GB | ❌ |
+Tarkista, mitä mallia aiot käyttää:
 
-> **Vinkki:** Tätä harjoitusta varten käytämme **qwen2.5-0.5b** — se on pieni (822 Mt lataus), nopea ja sen työkalukutsujen tuki on luotettava.
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+Etsi `supportsToolCalling` ja tarkista valittu variantti ennen esimerkin suorittamista. Tässä harjoituksessa käytetään mallia `qwen2.5-0.5b`; tuettu malli voi silti tuottaa odottamattoman työkalukutsun tai olla kutsumatta työkalua.
 
 ---
 
@@ -60,52 +52,52 @@ Kaikki mallit eivät tue työkalukutsuja. Nykyisessä Foundry Local -katalogissa
 
 Harjoituksen lopuksi osaat:
 
-- Selittää työkalukutsun mallin ja sen merkityksen tekoälyagenttien kontekstissa
-- Määritellä työkalujen skeemat OpenAI:n funktiokutsumuodon avulla
-- Hallita moniaskelista työkalukutsukeskustelua
-- Suorittaa työkalukutsuja paikallisesti ja palauttaa tulokset mallille
-- Valita oikean mallin työkalukutsutilanteisiin
+- Selittää työkalukutsujen toimintamallin ja sen merkityksen tekoälyagenteille
+- Määritellä työkalujen skeemat OpenAI-funktiokutsujen muodossa
+- Käsitellä monivaiheisen työkalukutsukeskustelun kulun
+- Suorittaa työkalukutsut paikallisesti ja palauttaa tulokset mallille
+- Valita oikean mallin työkalujen käyttöä edellyttäviin tilanteisiin
 
 ---
 
-## Esivaatimukset
+## Edellytykset
 
-| Vaade | Tiedot |
+| Vaatimus | Tiedot |
 |-------------|---------|
-| **Foundry Local CLI** | Asennettuna ja polulla (`PATH`) ([Osa 1](part1-getting-started.md)) |
-| **Foundry Local SDK** | Python-, JavaScript- tai C#-SDK asennettuna ([Osa 2](part2-foundry-local-sdk.md)) |
-| **Työkalukutsumalli** | qwen2.5-0.5b (ladataan automaattisesti) |
+| **Foundry Local CLI** | Asennettu ja käytettävissä `PATH` ([Osa 1](part1-getting-started.md)) |
+| **Foundry Local SDK** | Python, JavaScript tai C# SDK asennettuna ([Osa 2](part2-foundry-local-sdk.md)) |
+| **Työkalukutsuja tukeva malli** | qwen2.5-0.5b (ladataan automaattisesti) |
 
 ---
 
 ## Harjoitukset
 
-### Harjoitus 1 — Ymmärrä työkalukutsun virtaus
+### Harjoitus 1 — Tutustu työkalukutsujen kulkuun
 
-Ennen koodin kirjoittamista tutki tätä sekvenssikaaviota:
+Tutustu tähän sekvenssikaavioon ennen koodin kirjoittamista:
 
-![Työkalukutsun sekvenssikaavio](../../../images/tool-calling-sequence.svg)
+![Työkalukutsujen sekvenssikaavio](../../../images/tool-calling-sequence.svg)
 
-**Tärkeimmät huomiot:**
+**Keskeiset huomiot:**
 
-1. Määrität työkalut etukäteen JSON-skeematoteutuksina
-2. Mallin vastaus sisältää `tool_calls`, ei tavallista sisältöä
-3. Jokaisella työkalukutsulla on ainutlaatuinen `id`, johon on viitattava tuloksia palautettaessa
-4. Malli näkee kaikki aiemmat viestit *sekä* työkalun tulokset muodostaessaan loppuvastausta
-5. Vastauksessa voi olla useita työkalukutsuja
+1. Määrittelet työkalut etukäteen JSON Schema -objekteina
+2. Mallin vastaus sisältää `tool_calls` tavallisen sisällön sijaan
+3. Jokaisella työkalukutsulla on yksilöllinen `id` johon sinun on viitattava tuloksia palauttaessasi
+4. Malli näkee kaikki aiemmat viestit *sekä* työkalujen tulokset lopullista vastausta muodostaessaan
+5. Yhdessä vastauksessa voi olla useita työkalukutsuja
 
-> **Keskustelu:** Miksi malli palauttaa työkalukutsuja sen sijaan, että suorittaisi funktioita suoraan? Mitä turvallisuusetuja tällä on?
+> **Pohdittavaa:** Miksi malli palauttaa työkalukutsuja sen sijaan, että suorittaisi funktiot suoraan? Mitä tietoturvaetuja tästä on?
 
 ---
 
-### Harjoitus 2 — Työkaluskeemojen määrittely
+### Harjoitus 2 — Työkalujen skeemojen määrittely
 
-Työkalut määritellään avoimen OpenAI:n funktiokutsumuodon mukaisesti. Jokaisella työkalulla on:
+Työkalut määritellään OpenAI-funktiokutsujen vakiomuodossa. Jokainen työkalu tarvitsee seuraavat:
 
 - **`type`**: Aina `"function"`
-- **`function.name`**: Kuvaava funktioiden nimi (esim. `get_weather`)
-- **`function.description`**: Selkeä kuvaus — malli käyttää tätä päättäessään työkalun kutsumisesta
-- **`function.parameters`**: JSON-skeema, joka kuvaa odotetut argumentit
+- **`function.name`**: kuvaileva funktion nimi (esim. `get_weather`)
+- **`function.description`**: Selkeä kuvaus – mallin avulla päätetään, milloin työkalua kutsutaan
+- **`function.parameters`**: JSON Schema -objekti, joka kuvaa odotetut argumentit
 
 ```json
 {
@@ -127,21 +119,23 @@ Työkalut määritellään avoimen OpenAI:n funktiokutsumuodon mukaisesti. Jokai
 }
 ```
 
-> **Parhaat käytännöt työkalukuvauksissa:**
-> - Ole tarkka: "Hae nykyinen sää tietylle kaupungille" on parempi kuin "Hae sää"
-> - Kuvaa parametrit selkeästi: malli lukee kuvauksia täyttääkseen oikeat arvot
-> - Merkitse pakolliset ja valinnaiset parametrit — tämä auttaa mallia päättämään, mitä kysyä
+> **Työkalujen kuvausten parhaat käytännöt:**
+> - Ole täsmällinen: ”Hae kaupungin tämänhetkinen sää” on parempi kuin ”Hae sää”
+> - Kuvaile parametrit selkeästi: malli lukee kuvaukset täyttääkseen oikeat arvot
+> - Merkitse pakolliset ja valinnaiset parametrit – tämä auttaa mallia päättämään, mitä sen pitää kysyä
 
 ---
 
 ### Harjoitus 3 — Suorita työkalukutsuesimerkit
 
-Jokaisessa kieliesimerkissä määritellään kaksi työkalua (`get_weather` ja `get_population`), lähetetään kysymys, joka laukaisee työkalun käytön, suoritetaan työkalu paikallisesti ja lähetetään tulos lopullista vastausta varten.
+Kussakin kieliesimerkissä määritellään kaksi työkalua (`get_weather` ja `get_population`), lähetetään kysymys, joka saattaa käynnistää työkalun käytön, suoritetaan pyydetyt työkalut paikallisesti ja lähetetään tulos takaisin lopullista vastausta varten.
+
+Esimerkkityökalut palauttavat **simuloituja tietoja**: sää on kovakoodattu, ja väestöarvot haetaan pienestä hakutaulukosta. Työkalut eivät ota yhteyttä sääpalveluun eivätkä hae ajantasaisia tietoja. Malli voi myös jättää työkalun käyttämättä, palauttaa tyhjän vastauksen tai antaa epätarkan lopullisen vastauksen, joten vertaa vastausta näytettyyn työkalun tulokseen. Tavallisena tekstinä tulostettu funktiopyyntö ei ole jäsennelty työkalukutsu, eivätkä esimerkit suorita sitä.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**Esivaatimukset:**
+**Edellytykset:**
 ```bash
 cd python
 python -m venv venv
@@ -159,22 +153,25 @@ pip install -r requirements.txt
 python foundry-local-tool-calling.py
 ```
 
-**Odotettu tulos:**
+> **Vianmääritys:** Jos uudelleenohjattu tuloste aiheuttaa Windowsissa virheen `UnicodeEncodeError`, suorita `$env:PYTHONIOENCODING = "utf-8"` PowerShellissä ennen esimerkin käynnistämistä.
+
+**Odotettu tuloste:**
 ```
-Starting Foundry Local service...
+Initializing Foundry Local...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({'city': 'London'})
+  Tool result: {"city": "London", "temperature": "18\u00b0C", "condition": "Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Koodin selitys** (`python/foundry-local-tool-calling.py`):
+**Koodin läpikäynti** (`python/foundry-local-tool-calling.py`):
 
 ```python
-# Määrittele työkalut funktioskeemojen listana
+# Define tools as a list of function schemas
 tools = [
     {
         "type": "function",
@@ -192,7 +189,7 @@ tools = [
     }
 ]
 
-# Lähetä työkalujen kanssa — malli saattaa palauttaa tool_callseja sisällön sijaan
+# Send with tools — the model may return tool_calls instead of content
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -200,9 +197,9 @@ response = client.chat.completions.create(
     tool_choice="auto",
 )
 
-# Tarkista, haluaako malli kutsua työkalua
+# Check if the model wants to call a tool
 if response.choices[0].message.tool_calls:
-    # Suorita työkalu ja lähetä tulos takaisin
+    # Execute the tool and send the result back
     ...
 ```
 
@@ -211,7 +208,7 @@ if response.choices[0].message.tool_calls:
 <details>
 <summary><strong>🟨 JavaScript (Node.js)</strong></summary>
 
-**Esivaatimukset:**
+**Edellytykset:**
 ```bash
 cd javascript
 npm install
@@ -222,43 +219,40 @@ npm install
 node foundry-local-tool-calling.mjs
 ```
 
-**Odotettu tulos:**
+**Odotettu tuloste:**
 ```
 Starting Foundry Local service...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Koodin selitys** (`javascript/foundry-local-tool-calling.mjs`):
+**Koodin läpikäynti** (`javascript/foundry-local-tool-calling.mjs`):
 
-Tämä esimerkki käyttää Foundry Local SDK:n natiivia `ChatClient`-luokkaa OpenAI SDK:n sijaan, demonstroiden kätevää `createChatClient()`-metodia:
+Foundry Local SDK lataa mallin ja käynnistää paikallisen palvelun. Esimerkki välittää `model.id` muodossa `modelId` apufunktiolle, joka lähettää viestit ja työkalumäärittelyt OpenAI SDK:n avulla:
 
 ```javascript
-// Hanki ChatClient suoraan mallin objektista
-const chatClient = model.createChatClient();
-
-// Lähetä työkaluilla — ChatClient käsittelee OpenAI-yhteensopivan muodon
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// Tarkista työkalupyyntöjä
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // Suorita työkalut ja lähetä tulokset takaisin
-    ...
-}
 ```
+
+Esimerkin loppuosa tarkistaa `assistantMessage.tool_calls`, suorittaa kunkin pyydetyn paikallisen funktion ja lähettää tulokset takaisin mallille. Tuloste vaihtelee mallin ja suorituskerran mukaan; tarkista lopullinen vastaus työkalun tuloksen perusteella.
 
 </details>
 
 <details>
 <summary><strong>🟦 C# (.NET)</strong></summary>
 
-**Esivaatimukset:**
+**Edellytykset:**
 ```bash
 cd csharp
 dotnet restore
@@ -269,7 +263,7 @@ dotnet restore
 dotnet run toolcall
 ```
 
-**Odotettu tulos:**
+**Odotettu tuloste:**
 ```
 Starting Foundry Local service...
 Loading model: qwen2.5-0.5b...
@@ -277,14 +271,15 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18\u00B0C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Koodin selitys** (`csharp/ToolCalling.cs`):
+**Koodin läpikäynti** (`csharp/ToolCalling.cs`):
 
-C# käyttää `ChatTool.CreateFunctionTool` -apumetodia työkalujen määrittelyssä:
+C# käyttää `ChatTool.CreateFunctionTool` apufunktiota työkalujen määrittelyyn:
 
 ```csharp
 ChatTool getWeatherTool = ChatTool.CreateFunctionTool(
@@ -315,9 +310,9 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 
 ---
 
-### Harjoitus 4 — Työkalukutsukeskustelun virtaus
+### Harjoitus 4 — Työkalukutsukeskustelun kulku
 
-Viestirakenteen ymmärtäminen on ratkaisevan tärkeää. Tässä koko virtaus `messages`-taulukon muodossa kussakin vaiheessa:
+Viestirakenteen ymmärtäminen on ratkaisevan tärkeää. Tässä on koko kulku, jossa näytetään `messages` taulukko jokaisessa vaiheessa:
 
 **Vaihe 1 — Alkuperäinen pyyntö:**
 ```json
@@ -327,7 +322,7 @@ Viestirakenteen ymmärtäminen on ratkaisevan tärkeää. Tässä koko virtaus `
 ]
 ```
 
-**Vaihe 2 — Malli vastaa `tool_calls`:lla (ei sisältöä):**
+**Vaihe 2 — Malli vastaa muodossa tool_calls (ei sisältönä):**
 ```json
 {
   "role": "assistant",
@@ -358,18 +353,18 @@ Viestirakenteen ymmärtäminen on ratkaisevan tärkeää. Tässä koko virtaus `
 ]
 ```
 
-**Vaihe 4 — Malli antaa lopullisen vastauksen käyttäen työkalun tulosta.**
+**Vaihe 4 — Malli muodostaa lopullisen vastauksen työkalun tuloksen perusteella.**
 
-> **Tärkeää:** `tool_call_id` työkaluvastauksessa tulee vastata työkalukutsun `id`:tä. Näin malli yhdistää tulokset pyyntöihin.
+> **Tärkeää:** Työkalun viestissä olevan `tool_call_id` on vastattava työkalukutsun `id` arvoa. Näin malli yhdistää tulokset pyyntöihin.
 
 ---
 
-### Harjoitus 5 — Useat työkalukutsut
+### Harjoitus 5 — Useita työkalukutsuja
 
-Malli voi pyytää useita työkalukutsuja yhdessä vastauksessa. Kokeile muuttaa käyttäjäviestiä laukaistaksesi monta kutsua:
+Malli voi pyytää useita työkalukutsuja yhdessä vastauksessa. Kokeile muuttaa käyttäjän viestiä niin, että se käynnistää useita kutsuja:
 
 ```python
-# Pythonissa — muuta käyttäjän viesti:
+# In Python — change the user message:
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Use the provided tools to answer questions."},
     {"role": "user", "content": "What is the weather and population of London?"},
@@ -377,22 +372,22 @@ messages = [
 ```
 
 ```javascript
-// JavaScriptissä — muuta käyttäjän viesti:
+// In JavaScript — change the user message:
 const messages = [
   { role: "system", content: "You are a helpful assistant. Use the provided tools to answer questions." },
   { role: "user", content: "What is the weather and population of London?" },
 ];
 ```
 
-Mallin pitäisi palauttaa kaksi `tool_calls`-kutsua — yksi `get_weather` ja yksi `get_population`. Koodisi käsittelee tämän jo, koska se käy kaikki kutsut läpi silmukassa.
+Malli voi palauttaa kaksi `tool_calls` – yhden kohteelle `get_weather` ja toisen kohteelle `get_population`. Esimerkki käsittelee useita kutsuja käymällä ne läpi silmukassa, mutta malli voi valita vähemmän kutsuja tai vastata suoraan.
 
-> **Kokeile:** Muuta käyttäjäviestiä ja suorita esimerkki uudelleen. Kutsutaanko molempia työkaluja?
+> **Kokeile:** Muokkaa käyttäjän viestiä ja suorita esimerkki uudelleen. Kutsuuko malli molempia työkaluja?
 
 ---
 
 ### Harjoitus 6 — Lisää oma työkalu
 
-Laajenna jotakin esimerkeistä uudella työkalulla. Esimerkiksi lisää `get_time`-työkalu:
+Laajenna jotakin esimerkkiä uudella työkalulla. Lisää esimerkiksi `get_time` työkalu:
 
 1. Määrittele työkalun skeema:
 ```json
@@ -421,61 +416,40 @@ Laajenna jotakin esimerkeistä uudella työkalulla. Esimerkiksi lisää `get_tim
 def execute_tool(name, arguments):
     if name == "get_time":
         city = arguments.get("city", "Unknown")
-        # Todellisessa sovelluksessa käytä aikavyöhyke-kirjastoa
+        # In a real app, use a timezone library
         return json.dumps({"city": city, "time": "14:30 GMT"})
-    # ... olemassa olevat työkalut ...
+    # ... existing tools ...
 ```
 
-3. Lisää työkalu `tools`-taulukkoon ja testaa: "Paljonko kello on Tokiossa?"
+3. Lisää työkalu `tools` taulukkoon ja kokeile kysymystä: ”Paljonko kello on Tokiossa?”
 
-> **Haaste:** Lisää työkalu, joka suorittaa laskentaa, esim. `convert_temperature`, joka muuntaa Celsius- ja Fahrenheit-asteiden välillä. Testaa: "Muunna 100°F Celsiukseksi."
+> **Haaste:** Lisää laskutoimituksen suorittava työkalu, esimerkiksi `convert_temperature` joka muuntaa Celsius-asteet Fahrenheit-asteiksi ja päinvastoin. Kokeile kysymystä: ”Muunna 100 °F Celsius-asteiksi.”
 
 ---
 
-### Harjoitus 7 — Työkalukutsut SDK:n ChatClientilla (JavaScript)
+### Harjoitus 7 — Vertaa paikallisia työkalukutsuasiakkaita
 
-JavaScript-esimerkki käyttää jo SDK:n natiivin `ChatClient`-luokan sijaan OpenAI SDK:ta. Tämä on kätevä ominaisuus, joka poistaa tarpeen rakentaa OpenAI-asiakasta itse:
+Python- ja JavaScript-esimerkeissä käytetään OpenAI SDK:ta ja Foundry Localin paikallista REST-päätepistettä. Foundry Local SDK tarjoaa myös natiivin istuntorajapinnan, joka ei vaadi HTTP-asiakasohjelmaa.
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// ChatClient luodaan suoraan mallin objektista
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// completeChat vastaanottaa työkalut toisena parametrina
-const response = await chatClient.completeChat(messages, tools);
-```
-
-Vertaa tätä Pythonin tapaan, joka käyttää eksplisiittisesti OpenAI SDK:ta:
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-Molemmat mallit ovat päteviä. `ChatClient` on kätevämpi; OpenAI SDK antaa täydet parametrioptioasetukset.
-
-> **Kokeile:** Muokkaa JavaScript-esimerkkiasi käyttämään OpenAI SDK:ta `ChatClient`:n sijaan. Tarvitset `import OpenAI from "openai"` ja asiakaskohtaisen konstruktion `manager.urls[0]` -päätepisteellä.
+Vertaa esimerkin pyyntö- ja työkalutulossilmukkaa JavaScript-esimerkkiin kohdassa [Työkalujen käyttö Foundry Localin kanssa](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local). Molemmissa lähestymistavoissa sovelluksesi käsittelee pyydetyn funktion ja palauttaa sen tuloksen mallille.
 
 ---
 
-### Harjoitus 8 — Tool_choice-parametrin ymmärtäminen
+### Harjoitus 8 — Ymmärrä tool_choice
 
-`tool_choice`-parametri määrää, onko mallin *pakko* käyttää työkalua vai voiko se valita vapaasti:
+Parametri `tool_choice` määrittää, miten mallin pyydetään käyttävän työkaluja:
 
-| Arvo | Käyttäytyminen |
-|-------|----------------|
-| `"auto"` | Malli päättää, kutsutaanko työkalua (oletus) |
-| `"none"` | Malli ei kutsu yhtään työkalua, vaikka ne olisivat saatavilla |
-| `"required"` | Mallin on pakko kutsua vähintään yksi työkalu |
-| `{"type": "function", "function": {"name": "get_weather"}}` | Mallin on pakko kutsua määriteltyä työkalua |
+| Arvo | Toiminta |
+|-------|-----------|
+| `"auto"` | Malli päättää, kutsuuko se työkalua (oletus) |
+| `"none"` | Malli ei kutsu työkaluja, vaikka niitä olisi annettu |
+| `"required"` | Pyydä vähintään yhtä työkalukutsua (parhaan yrityksen mukaan) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | Pyydä nimettyä työkalua (parhaan yrityksen mukaan) |
 
-Kokeile jokaista vaihtoehtoa Python-esimerkissä:
+Kokeile kutakin vaihtoehtoa Python-esimerkissä:
 
 ```python
-# Pakota malli kutsumaan get_weather-funktiota
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -484,35 +458,42 @@ response = client.chat.completions.create(
 )
 ```
 
-> **Huom:** Kaikki `tool_choice`-vaihtoehdot eivät välttämättä ole tuettuja kaikissa malleissa. Jos malli ei tue `"required"`-asetusta, se voi ohittaa sen ja käyttäytyä kuin `"auto"`.
+> **Huomautus:** Tuki vaihtelee mallin mukaan. Vaihtoehdot `"required"` ja nimetty funktio ovat parhaan yrityksen mukaisia, joten tarkista aina vastauksesta työkalukutsut ennen niiden käsittelyä.
 
 ---
 
-## Yleisiä sudenkuoppia
+## Yleisiä ongelmia
 
 | Ongelma | Ratkaisu |
 |---------|----------|
-| Malli ei koskaan kutsu työkaluja | Varmista, että käytät työkalukutsua tukevaa mallia (esim. qwen2.5-0.5b). Tarkista yllä oleva taulukko. |
-| `tool_call_id` ei täsmää | Käytä aina työkalukutsuvastauksesta saatua `id`:tä, älä kovakoodattua arvoa |
-| Malli palauttaa virheellistä JSON:ia `arguments`-kentässä | Pienemmät mallit saattavat tuottaa virheellistä JSON:ia. Kiedo `JSON.parse()` try/catch -lohkoon |
-| Malli kutsuu työkalua, jota ei ole olemassa | Lisää oletuskäsittelijä `execute_tool`-funktioon |
-| Ääretön työkalukutsusilmukka | Aseta maksimikierrosmäärä (esim. 5) estämään hallitsematon silmukka |
+| Malli ei koskaan kutsu työkaluja | Tarkista, tukeeko malli työkalukutsuja, ja kokeile kehotetta, joka edellyttää jonkin määritellyn työkalun käyttöä. |
+| `tool_call_id` ei täsmää | Käytä aina työkalukutsun vastauksesta saatua `id` arvoa, älä kovakoodattua arvoa |
+| Malli palauttaa virheellistä JSON-muotoista tekstiä kohdassa `arguments` | Pienet mallit tuottavat toisinaan virheellistä JSON-tekstiä. Kääri `JSON.parse()` try-/catch-lohkoon |
+| Malli kutsuu työkalua, jota ei ole olemassa | Lisää oletuskäsittelijä `execute_tool` funktioosi |
+| Työkalukutsusilmukka ei pääty | Aseta kierrosten enimmäismäärä (esim. 5) jotta silmukka ei jatku hallitsemattomasti |
 
 ---
 
-## Tärkeitä oppeja
+## Keskeiset opit
 
-1. **Työkalukutsu** antaa malleille mahdollisuuden pyytää funktioiden suoritusta arvaamisen sijaan
-2. Malli **ei koskaan suorita koodia**; sovelluksesi päättää, mitä ajetaan
-3. Työkalut määritellään **JSON-skeemoina** OpenAI:n funktiokutsumuodon mukaisesti
-4. Keskustelu tapahtuu **moniaskelisena mallina**: käyttäjä, sitten avustaja (tool_calls), sitten työkalu (tulokset), sitten avustaja (lopullinen vastaus)
-5. Käytä aina **mallia, joka tukee työkalukutsuja** (Qwen 2.5, Phi-4-mini)
-6. SDK:n `createChatClient()` tarjoaa kätevän tavan tehdä työkalukutsuja rakentamatta OpenAI-asiakasta itse
-
----
-
-Jatka [Osa 12: Web-käyttöliittymän rakentaminen Zava Creative Writerille](part12-zava-ui.md) lisätäksesi selainpohjaisen käyttöliittymän moniagenttijonoon reaaliaikaisella suoratoistolla.
+1. **Työkalujen käyttö** antaa mallien pyytää funktioiden suorittamista vastausten arvaamisen sijaan
+2. Malli **ei koskaan suorita koodia**; sovelluksesi päättää, mitä suoritetaan
+3. Työkalut määritellään **JSON Schema -** objekteina OpenAI-funktiokutsujen muodossa
+4. Keskustelussa käytetään **monivaiheista toimintamallia**: käyttäjä, sitten avustaja (tool_calls), sitten työkalu (tulokset), sitten avustajan (lopullinen vastaus)
+5. Tarkista aina, että valitsemasi **malli ja variantti tukevat työkalukutsuja**.
+6. Lähetä työkalukutsupyyntöjä OpenAI-yhteensopivan paikallisen päätepisteen tai SDK:n natiivin istuntorajapinnan kautta
 
 ---
 
-[← Osa 10: Mukautetut mallit](part10-custom-models.md) | [Osa 12: Zava Writer UI →](part12-zava-ui.md)
+Jatka kohtaan [Osa 12: Verkkokäyttöliittymän rakentaminen Zava Creative Writerille](part12-zava-ui.md) ja lisää selainpohjainen käyttöliittymä moniagenttiputkeen reaaliaikaisella suoratoistolla.
+
+---
+
+[← Osa 10: Mukautetut mallit](part10-custom-models.md) | [Osa 12: Zava Writerin käyttöliittymä →](part12-zava-ui.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Vastuuvapauslauseke**:
+Tämä asiakirja on käännetty käyttämällä tekoälypohjaista käännöspalvelua [Co-op Translator](https://github.com/Azure/co-op-translator). Vaikka pyrimme tarkkuuteen, otathan huomioon, että automaattiset käännökset saattavat sisältää virheitä tai epätarkkuuksia. Alkuperäinen asiakirja sen alkuperäiskielellä on virallinen lähde. Tärkeissä asioissa suositellaan ammattimaista ihmiskäännöstä. Emme ole vastuussa tämän käännöksen käytöstä aiheutuvista väärinymmärryksistä tai tulkinnoista.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

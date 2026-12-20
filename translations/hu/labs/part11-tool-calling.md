@@ -2,110 +2,102 @@
 
 # 11. rész: Eszközhívás helyi modellekkel
 
-> **Cél:** Engedélyezd, hogy a helyi modelljeid külső függvényeket (eszközöket) hívjanak meg, így valós idejű adatokat szerezhet be, számításokat végezhet, vagy API-kkal léphet kapcsolatba – mindez privát módon, a saját eszközödön futtatva.
+> **Cél:** Tegye lehetővé, hogy a helyi modellje külső függvényeket hívjon meg (eszközöket) így valós idejű adatokat kérhet le, számításokat végezhet vagy API-kkal léphet kapcsolatba — mindezt az eszközén, bizalmasan.
 
-## Mi az az eszközhívás?
+## Mi az eszközhívás?
 
-Az eszközhívás (más néven **függvényhívás**) lehetővé teszi, hogy egy nyelvi modell a te általad definiált függvények futtatását kérje le. Ahelyett, hogy csak találgatna egy választ, a modell felismeri, mikor lenne egy eszköz hasznos, és strukturált kérést ad vissza, amelyet a te kódod végrehajt. Az alkalmazás futtatja a függvényt, visszaküldi az eredményt, és a modell azt beépíti a végső válaszába.
+Az eszközhívás (más néven **függvényhívás**) lehetővé teszi, hogy a nyelvi modell az Ön által meghatározott függvények végrehajtását kérje. Ahelyett, hogy megtippelné a választ, a modell felismeri, mikor segítene egy eszköz, és strukturált kérést ad vissza, amelyet a kódja végrehajthat. Az alkalmazása futtatja a függvényt, visszaküldi az eredményt, a modell pedig beépíti ezt az információt a végső válaszába.
 
-![Tool-calling flow](../../../images/tool-calling-flow.svg)
+![Az eszközhívás folyamata](../../../images/tool-calling-flow.svg)
 
-Ez a mintázat elengedhetetlen olyan ügynökök építéséhez, akik képesek:
+Ez a minta elengedhetetlen olyan ügynökök létrehozásához, amelyek képesek:
 
 - **Élő adatok lekérdezésére** (időjárás, részvényárfolyamok, adatbázis-lekérdezések)
-- **Pontos számítások elvégzésére** (matematika, mértékegység átváltás)
-- **Műveletek elvégzésére** (email küldése, jegyek létrehozása, rekordok frissítése)
+- **Pontos számítások elvégzésére** (matematika, mértékegység-átváltások)
+- **Műveletek végrehajtására** (e-mailek küldése, hibajegyek létrehozása, rekordok frissítése)
 - **Privát rendszerek elérésére** (belső API-k, fájlrendszerek)
 
 ---
 
-## Hogyan működik az eszközhívás
+## Az eszközhívás működése
 
 Az eszközhívás folyamata négy szakaszból áll:
 
-| Szakasz | Mi történik? |
-|---------|--------------|
-| **1. Eszközök definiálása** | Az elérhető függvények JSON Schema segítségével történő leírása — név, leírás és paraméterek |
-| **2. Modell döntése** | A modell megkapja az üzenetedet és az eszközdefiníciókat. Ha egy eszköz hasznos lenne, `tool_calls` választ ad vissza a szöveges válasz helyett |
-| **3. Helyi végrehajtás** | A kódod elemzi az eszközhívást, lefuttatja a függvényt, és összegyűjti az eredményt |
-| **4. Végső válasz** | Az eszköz eredményét visszaküldöd a modellnek, amely elkészíti végleges válaszát |
+| Szakasz | Mi történik |
+|-------|-------------|
+| **1. Eszközök meghatározása** | JSON Schema használatával leírja az elérhető függvényeket — nevüket, leírásukat és paramétereiket |
+| **2. A modell dönt** | A modell megkapja az üzenetét és az eszközdefiníciókat. Ha egy eszköz hasznos lehet, egy `tool_calls` választ ad vissza szöveges válasz helyett |
+| **3. Helyi végrehajtás** | A kódja feldolgozza az eszközhívást, futtatja a függvényt, és összegyűjti az eredményt |
+| **4. Végső válasz** | Visszaküldi az eszköz eredményét a modellnek, amely elkészíti a végső válaszát |
 
-> **Fontos:** A modell soha nem hajt végre kódot. Csak *kéri*, hogy egy eszközt hívjanak meg. Az alkalmazás dönt arról, hogy eleget tesz-e a kérésnek — így teljes kontrollod megmarad.
+> **Fontos tudnivaló:** A modell soha nem hajt végre kódot. Csak *kéri* egy eszköz meghívását. Az alkalmazása dönti el, hogy teljesíti-e ezt a kérést — így teljes mértékben Ön irányít.
 
 ---
 
 ## Mely modellek támogatják az eszközhívást?
 
-Nem minden modell támogatja az eszközhívást. A jelenlegi Foundry Local katalógusban a következő modellek képesek eszközhívásra:
+Nem minden modell támogatja az eszközhívást. A katalógusban olyan modellek is találhatók, mint a `qwen2.5-0.5b`, `qwen3-0.6b` és a `phi-4-mini` amelyek támogatják ezt a képességet. Az elérhetőség, a képességek és a letöltési méretek változatonként eltérhetnek, és a katalógus frissítésével módosulhatnak.
 
-| Modell | Méret | Eszközhívás |
-|--------|-------|:-----------:|
-| qwen2.5-0.5b | 822 MB | ✅ |
-| qwen2.5-1.5b | 1.8 GB | ✅ |
-| qwen2.5-7b | 6.3 GB | ✅ |
-| qwen2.5-14b | 11.3 GB | ✅ |
-| qwen2.5-coder-0.5b | 822 MB | ✅ |
-| qwen2.5-coder-1.5b | 1.8 GB | ✅ |
-| qwen2.5-coder-7b | 6.3 GB | ✅ |
-| qwen2.5-coder-14b | 11.3 GB | ✅ |
-| phi-4-mini | 4.6 GB | ✅ |
-| phi-3.5-mini | 2.6 GB | ❌ |
-| phi-4 | 10.4 GB | ❌ |
+Ellenőrizze a használni kívánt modellt:
 
-> **Tipp:** Ehhez a laborhoz a **qwen2.5-0.5b** modellt használjuk — kicsi (822 MB letöltés), gyors, és megbízható eszközhívás támogatással rendelkezik.
+```bash
+foundry model info qwen2.5-0.5b -o json
+```
+
+Keresse meg a `supportsToolCalling` jelölést, és ellenőrizze a kiválasztott változatot, mielőtt példát futtatna. Ez a gyakorlat a következőt használja: `qwen2.5-0.5b`; egy támogatott modell is adhat váratlan eszközhívást, vagy dönthet úgy, hogy nem hív meg eszközt.
 
 ---
 
 ## Tanulási célok
 
-A labor végére képes leszel:
+A gyakorlat végére képes lesz:
 
-- Elmagyarázni az eszközhívás mintázatát és jelentőségét az AI ügynökök számára
-- Meghatározni az eszköz sémákat az OpenAI függvényhívási formátum alapján
-- Kezelni az eszközhívás többfordulós beszélgetési folyamatát
-- Helyileg végrehajtani eszközhívásokat és visszaküldeni az eredményeket a modellnek
-- Megfelelő modellt választani eszközhívó helyzetekhez
+- Elmagyarázni az eszközhívási mintát és annak jelentőségét az AI-ügynökök számára
+- Eszközsémákat meghatározni az OpenAI függvényhívási formátumával
+- Kezelni a többfordulós eszközhívási beszélgetési folyamatot
+- Helyben végrehajtani az eszközhívásokat, és visszaküldeni az eredményeket a modellnek
+- Kiválasztani az eszközhívási helyzetekhez megfelelő modellt
 
 ---
 
 ## Előfeltételek
 
 | Követelmény | Részletek |
-|-------------|-----------|
-| **Foundry Local CLI** | Telepítve és a PATH-on ([11. rész](part1-getting-started.md)) |
-| **Foundry Local SDK** | Python, JavaScript vagy C# SDK telepítve ([2. rész](part2-foundry-local-sdk.md)) |
-| **Eszközhívó modell** | qwen2.5-0.5b (automatikusan letöltődik) |
+|-------------|---------|
+| **Foundry Local CLI** | Telepítve van, és rendelkezik a `PATH` ([1. részben](part1-getting-started.md)) |
+| **Foundry Local SDK** | Python, JavaScript vagy C# SDK-val ([2. rész](part2-foundry-local-sdk.md)) |
+| **Eszközhívást támogató modell** | qwen2.5-0.5b (automatikusan letöltődik) |
 
 ---
 
 ## Gyakorlatok
 
-### 1. gyakorlat — Értsd meg az eszközhívás folyamatát
+### 1. gyakorlat — Az eszközhívás folyamatának megértése
 
-Kód írása előtt tanulmányozd ezt a sorrendi diagramot:
+Kódírás előtt tanulmányozza ezt a szekvenciadiagramot:
 
-![Tool-calling sequence diagram](../../../images/tool-calling-sequence.svg)
+![Az eszközhívás szekvenciadiagramja](../../../images/tool-calling-sequence.svg)
 
-**Fő megfigyelések:**
+**Fontos megfigyelések:**
 
-1. Az eszközöket előre JSON Schema objektumokként definiálod
-2. A modell válasza `tool_calls` elemeket tartalmaz a normál tartalom helyett
-3. Minden eszközhívásnak egyedi `id`-ja van, amire hivatkoznod kell az eredmények visszaküldésekor
-4. A modell látja az összes korábbi üzenetet *plusz* az eszközök eredményeit a végső válasz generálásakor
-5. Egy válaszban több eszközhívás is lehet
+1. Az eszközöket előre, JSON Schema-objektumokként határozza meg
+2. A modell válasza a következőt tartalmazza: `tool_calls` a szokásos tartalom helyett
+3. Minden eszközhívásnak egyedi azonosítója van, amelyre `id` hivatkoznia kell az eredmények visszaküldésekor
+4. A modell látja az összes korábbi üzenetet, *valamint* az eszközök eredményeit is a végső válasz létrehozásakor
+5. Egyetlen válaszban több eszközhívás is történhet
 
-> **Megbeszélés:** Miért ad vissza a modell eszközhívásokat ahelyett, hogy közvetlenül végrehajtana függvényeket? Milyen biztonsági előnyökkel jár ez?
+> **Megbeszélés:** Miért eszközhívásokat ad vissza a modell ahelyett, hogy közvetlenül hajtaná végre a függvényeket? Milyen biztonsági előnyökkel jár ez?
 
 ---
 
 ### 2. gyakorlat — Eszközsémák meghatározása
 
-Az eszközöket a szabványos OpenAI függvényhívási formátumban definiáljuk. Minden eszközhöz szükséges:
+Az eszközök meghatározása a szabványos OpenAI függvényhívási formátummal történik. Minden eszköznek szüksége van a következőkre:
 
 - **`type`**: Mindig `"function"`
-- **`function.name`**: Egy leíró függvénynév (például `get_weather`)
-- **`function.description`**: Egy világos leírás — ezt használja a modell hogy eldöntse, mikor hívja meg az eszközt
-- **`function.parameters`**: Egy JSON Schema objektum, amely leírja a várt argumentumokat
+- **`function.name`**: Leíró függvénynév (például `get_weather`)
+- **`function.description`**: Egyértelmű leírás — a modell ennek alapján dönti el, mikor hívja meg az eszközt
+- **`function.parameters`**: Az elvárt argumentumokat leíró JSON Schema-objektum
 
 ```json
 {
@@ -127,16 +119,18 @@ Az eszközöket a szabványos OpenAI függvényhívási formátumban definiálju
 }
 ```
 
-> **Legjobb gyakorlatok az eszközleírásokhoz:**
-> - Légy specifikus: "Szerezd meg az adott város aktuális időjárását" jobb, mint "Időjárás lekérése"
-> - Paramétereket tisztán írd le: a modell ez alapján tölti ki a helyes értékeket
-> - Jelöld, hogy mely paraméterek kötelezőek és melyek opcionálisak — ez segíti a modellt a kérdések feltevésében
+> **Ajánlott gyakorlatok az eszközleírásokhoz:**
+> - Legyen konkrét: „Az aktuális időjárás lekérése egy adott városra” jobb, mint az „Időjárás lekérése”
+> - Írja le egyértelműen a paramétereket: a modell ezek alapján tölti ki a megfelelő értékeket
+> - Jelölje meg, mely paraméterek kötelezők, és melyek választhatók — ez segít a modellnek eldönteni, mit kérdezzen meg
 
 ---
 
-### 3. gyakorlat — Futtasd az eszközhívás példákat
+### 3. gyakorlat — Az eszközhívási példák futtatása
 
-Minden nyelvi minta két eszközt határoz meg (`get_weather` és `get_population`), küld egy kérdést, amely aktiválja az eszközhasználatot, helyben futtatja az eszközt, majd visszaküldi az eredményt a végső válaszhoz.
+Minden nyelvi példa két eszközt határoz meg: (`get_weather` és `get_population`), elküld egy kérdést, amely eszközhasználatot válthat ki, helyben végrehajtja a kért eszközöket, majd visszaküldi az eredményt a végső válaszhoz.
+
+A mintában szereplő eszközök **szimulált adatokat adnak vissza**: az időjárás rögzített értékű, a népességi adatok pedig egy kis keresőtáblából származnak. Nem kapcsolódnak időjárási szolgáltatáshoz, és nem kérnek le élő információkat. Előfordulhat az is, hogy a modell nem használ eszközt, üres választ ad, vagy pontatlan végső választ ad, ezért hasonlítsa össze a válaszát a megjelenített eszközeredménnyel. A szokásos szövegként kiírt függvénykérés nem strukturált eszközhívás, és a példák nem hajtják végre.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
@@ -159,22 +153,25 @@ pip install -r requirements.txt
 python foundry-local-tool-calling.py
 ```
 
+> **Hibaelhárítás:** Windows rendszeren, ha az átirányított kimenet hibát okoz: `UnicodeEncodeError`, futtassa a következőt: `$env:PYTHONIOENCODING = "utf-8"` a PowerShellben a példa indítása előtt.
+
 **Várt kimenet:**
 ```
-Starting Foundry Local service...
+Initializing Foundry Local...
 User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({'city': 'London'})
+  Tool result: {"city": "London", "temperature": "18\u00b0C", "condition": "Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Kódbemutató** (`python/foundry-local-tool-calling.py`):
+**A kód áttekintése** (`python/foundry-local-tool-calling.py`):
 
 ```python
-# Definiálja az eszközöket egy függvény sémák listájaként
+# Define tools as a list of function schemas
 tools = [
     {
         "type": "function",
@@ -192,7 +189,7 @@ tools = [
     }
 ]
 
-# Küldje el az eszközökkel együtt — a modell eszköz hívásokat (tool_calls) adhat vissza tartalom helyett
+# Send with tools — the model may return tool_calls instead of content
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -200,9 +197,9 @@ response = client.chat.completions.create(
     tool_choice="auto",
 )
 
-# Ellenőrizze, hogy a modell eszközt akar-e hívni
+# Check if the model wants to call a tool
 if response.choices[0].message.tool_calls:
-    # Hajtsa végre az eszközt, és küldje vissza az eredményt
+    # Execute the tool and send the result back
     ...
 ```
 
@@ -229,29 +226,26 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18°C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Kódbemutató** (`javascript/foundry-local-tool-calling.mjs`):
+**A kód áttekintése** (`javascript/foundry-local-tool-calling.mjs`):
 
-Ez a példa a natív Foundry Local SDK `ChatClient` osztályát használja az OpenAI SDK helyett, bemutatva a kényelmes `createChatClient()` metódust:
+A Foundry Local SDK betölti a modellt, és elindítja a helyi szolgáltatást. A példa átadja a `model.id` értéket `modelId` egy segédfüggvénynek, amely az OpenAI SDK-val küldi el az üzeneteket és az eszközdefiníciókat:
 
 ```javascript
-// Közvetlenül a modell objektumból szerezze be a ChatClient-et
-const chatClient = model.createChatClient();
-
-// Küldés eszközökkel — a ChatClient kezeli az OpenAI-kompatibilis formátumot
-const response = await chatClient.completeChat(messages, tools);
+const response = await client.chat.completions.create({
+  model: modelId,
+  messages,
+  tools,
+});
 const assistantMessage = response.choices[0].message;
-
-// Ellenőrizze az eszközhívásokat
-if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-    // Futtassa az eszközöket és küldje vissza az eredményeket
-    ...
-}
 ```
+
+A példa további része ellenőrzi a `assistantMessage.tool_calls`értéket, futtatja az összes kért helyi függvényt, majd visszaküldi az eredményeket a modellnek. A kimenet modelltől és futtatástól függően változik; ellenőrizze a végső választ az eszköz eredményével összevetve.
 
 </details>
 
@@ -277,14 +271,15 @@ User: What is the weather like in London?
 
 Model requested 1 tool call(s):
   → get_weather({"city":"London"})
+  Tool result: {"city":"London","temperature":"18\u00B0C","condition":"Partly cloudy"}
 
 Final response:
 The current weather in London is 18°C and partly cloudy.
 ```
 
-**Kódbemutató** (`csharp/ToolCalling.cs`):
+**A kód áttekintése** (`csharp/ToolCalling.cs`):
 
-A C# az `ChatTool.CreateFunctionTool` segédfüggvényt használja az eszközök definiálására:
+A C# a `ChatTool.CreateFunctionTool` segédfüggvényt használja az eszközök meghatározásához:
 
 ```csharp
 ChatTool getWeatherTool = ChatTool.CreateFunctionTool(
@@ -317,7 +312,7 @@ if (completion.Value.FinishReason == ChatFinishReason.ToolCalls)
 
 ### 4. gyakorlat — Az eszközhívás beszélgetési folyamata
 
-Az üzenetstruktúra megértése kulcsfontosságú. Itt a teljes folyamat, minden szakaszban látható a `messages` tömb:
+Az üzenetek szerkezetének megértése alapvető fontosságú. Íme a teljes folyamat, amely bemutatja az `messages` tömböt az egyes szakaszokban:
 
 **1. szakasz — Kezdeti kérés:**
 ```json
@@ -327,7 +322,7 @@ Az üzenetstruktúra megértése kulcsfontosságú. Itt a teljes folyamat, minde
 ]
 ```
 
-**2. szakasz — A modell eszközhívásokkal válaszol (nem tartalommal):**
+**2. szakasz — A modell válasza a következővel: tool_calls (nem tartalommal):**
 ```json
 {
   "role": "assistant",
@@ -344,7 +339,7 @@ Az üzenetstruktúra megértése kulcsfontosságú. Itt a teljes folyamat, minde
 }
 ```
 
-**3. szakasz — Hozzáadod az asszisztens üzenetet ÉS az eszköz eredményét:**
+**3. szakasz — Az asszisztens üzenetének ÉS az eszköz eredményének hozzáadása:**
 ```json
 [
   {"role": "system", "content": "..."},
@@ -358,18 +353,18 @@ Az üzenetstruktúra megértése kulcsfontosságú. Itt a teljes folyamat, minde
 ]
 ```
 
-**4. szakasz — A modell a végső választ készíti az eszköz eredmény felhasználásával.**
+**4. szakasz — A modell az eszköz eredményét felhasználva elkészíti a végső választ.**
 
-> **Fontos:** Az eszközüzenet `tool_call_id` mezőjének meg kell egyeznie az eszközhívás `id` mezőjével. Így köti össze a modell az eredményeket a kérésekkel.
+> **Fontos:** Az eszközüzenetben szereplő `tool_call_id` értéknek meg kell egyeznie az eszközhívásban szereplő `id` értékkel. Így kapcsolja össze a modell az eredményeket a kérésekkel.
 
 ---
 
 ### 5. gyakorlat — Több eszközhívás
 
-Egy válaszban a modell több eszközhívást is kérhet. Próbáld meg módosítani a felhasználói üzenetet, hogy több hívást indítson:
+A modell egyetlen válaszban több eszközhívást is kérhet. Próbálja meg úgy módosítani a felhasználói üzenetet, hogy több hívást váltson ki:
 
 ```python
-# Pythonban — változtasd meg a felhasználói üzenetet:
+# In Python — change the user message:
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Use the provided tools to answer questions."},
     {"role": "user", "content": "What is the weather and population of London?"},
@@ -377,24 +372,24 @@ messages = [
 ```
 
 ```javascript
-// JavaScript-ben — változtasd meg a felhasználói üzenetet:
+// In JavaScript — change the user message:
 const messages = [
   { role: "system", content: "You are a helpful assistant. Use the provided tools to answer questions." },
   { role: "user", content: "What is the weather and population of London?" },
 ];
 ```
 
-A modellnek két `tool_calls` elemet kell visszaadnia — egyet a `get_weather`, egyet a `get_population` eszközhöz. A kódod már kezeli ezt, mert végigmegy az összes eszközhíváson.
+A modell két `tool_calls` értéket is visszaadhat — egyet a következőhöz: `get_weather` és egyet a következőhöz: `get_population`. A példa egy ciklussal kezeli a több hívást, de előfordulhat, hogy a modell kevesebb hívást választ, vagy közvetlenül válaszol.
 
-> **Próbáld ki:** Módosítsd a felhasználói üzenetet és futtasd újra a mintát. Meghívja mindkét eszközt a modell?
+> **Próbálja ki:** Módosítsa a felhasználói üzenetet, majd futtassa újra a példát. Mindkét eszközt meghívja a modell?
 
 ---
 
-### 6. gyakorlat — Adj hozzá saját eszközt
+### 6. gyakorlat — Saját eszköz hozzáadása
 
-Bővítsd az egyik mintát egy új eszközzel. Például adj hozzá egy `get_time` eszközt:
+Bővítse az egyik példát egy új eszközzel. Hozzáadhat például egy `get_time` eszközt:
 
-1. Definiáld az eszköz sémáját:
+1. Határozza meg az eszköz sémáját:
 ```json
 {
   "type": "function",
@@ -415,67 +410,46 @@ Bővítsd az egyik mintát egy új eszközzel. Például adj hozzá egy `get_tim
 }
 ```
 
-2. Add hozzá a végrehajtó logikát:
+2. Adja hozzá a végrehajtási logikát:
 ```python
 # Python
 def execute_tool(name, arguments):
     if name == "get_time":
         city = arguments.get("city", "Unknown")
-        # Egy valódi alkalmazásban használj időzóna könyvtárat
+        # In a real app, use a timezone library
         return json.dumps({"city": city, "time": "14:30 GMT"})
-    # ... meglévő eszközök ...
+    # ... existing tools ...
 ```
 
-3. Add hozzá az eszközt a `tools` tömbhöz és teszteld a kérdéssel: "Hány óra van Tokióban?"
+3. Adja hozzá az eszközt az `tools` tömbhöz, majd tesztelje ezzel: „Mennyi az idő Tokióban?”
 
-> **Kihívás:** Adj hozzá egy olyan eszközt, amely számítást végez, például `convert_temperature`, ami Celsius és Fahrenheit között vált. Teszteld azzal: "Konvertáld a 100°F-ot Celsiusra."
+> **Kihívás:** Adjon hozzá egy számításokat végző eszközt, például olyat, `convert_temperature` amely Celsius- és Fahrenheit-fokok között vált át. Tesztelje ezzel: „Váltson át 100°F-ot Celsius-fokra.”
 
 ---
 
-### 7. gyakorlat — Eszközhívás az SDK ChatClient-jével (JavaScript)
+### 7. gyakorlat — Helyi eszközhívó kliensek összehasonlítása
 
-A JavaScript minta már az SDK natív `ChatClient` osztályát használja az OpenAI SDK helyett. Ez egy kényelmi megoldás, amely megszünteti az OpenAI kliens kézi konstrukcióját:
+A Python- és JavaScript-példák az OpenAI SDK-t használják a Foundry Local helyi REST-végpontjával. A Foundry Local SDK emellett natív munkamenet-API-t is kínál, amelyhez nincs szükség HTTP-kliensre.
 
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// A ChatClient közvetlenül a modell objektumból jön létre
-const model = await manager.catalog.getModel("qwen2.5-0.5b");
-await model.load();
-const chatClient = model.createChatClient();
-
-// a completeChat második paraméterként eszközöket fogad el
-const response = await chatClient.completeChat(messages, tools);
-```
-
-Ezt hasonlítsd össze a Python megközelítéssel, ahol explicit az OpenAI SDK-t használjuk:
-
-```python
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-response = client.chat.completions.create(model=model_id, messages=messages, tools=tools)
-```
-
-Mindkét mintázat helyes. A `ChatClient` kényelmesebb; az OpenAI SDK a teljes paraméterkészlethez biztosít hozzáférést.
-
-> **Próbáld ki:** Módosítsd a JavaScript mintát, hogy az OpenAI SDK-t használja `ChatClient` helyett. Szükséged lesz az `import OpenAI from "openai"` sorra, és a `manager.urls[0]` alapján létrehozott kliensre.
+Hasonlítsa össze a példában szereplő kérés- és eszközeredmény-ciklust a JavaScript-példával itt: [Eszközhívás használata a Foundry Local szolgáltatással](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-tool-calling-with-foundry-local). Mindkét megközelítésnél az alkalmazása kezeli a kért függvényt, és visszaadja az eredményét a modellnek.
 
 ---
 
-### 8. gyakorlat — A tool_choice paraméter megértése
+### 8. gyakorlat — A tool_choice
 
-A `tool_choice` paraméter szabályozza, hogy a modell *kell-e* eszközt használnia vagy szabadon dönthet:
+paraméter megadja, hogyan használja a modell az eszközöket: `tool_choice` paraméter azt kéri, hogy a modell hogyan használja az eszközöket:
 
 | Érték | Viselkedés |
-|-------|------------|
-| `"auto"` | A modell eldönti, hív-e eszközt (alapértelmezett) |
-| `"none"` | A modell egyáltalán nem hív eszközt, még ha elérhető is |
-| `"required"` | A modellnek legalább egy eszközt meg kell hívnia |
-| `{"type": "function", "function": {"name": "get_weather"}}` | A modellnek az adott eszközt kell hívnia |
+|-------|-----------|
+| `"auto"` | A modell dönti el, hogy meghív-e egy eszközt (alapértelmezett) |
+| `"none"` | A modell egyetlen eszközt sem hív meg, még akkor sem, ha rendelkezésre állnak |
+| `"required"` | Legalább egy eszközhívás kérése (legjobb szándék szerint) |
+| `{"type": "function", "function": {"name": "get_weather"}}` | A megnevezett eszköz kérése (legjobb szándék szerint) |
 
-Próbáld ki mindegyiket a Python mintában:
+Próbálja ki az egyes lehetőségeket a Python-példában:
 
 ```python
-# Kényszerítse a modellt a get_weather hívására
+# Request a call to get_weather
 response = client.chat.completions.create(
     model=model_id,
     messages=messages,
@@ -484,35 +458,42 @@ response = client.chat.completions.create(
 )
 ```
 
-> **Megjegyzés:** Nem minden modell támogat minden `tool_choice` beállítást. Ha az adott modell nem támogatja a `"required"` opciót, az figyelmen kívül hagyhatja azt és az `"auto"` viselkedést mutathatja.
+> **Megjegyzés:** A támogatás modellenként eltér. A `"required"` és a megnevezett függvényt választó beállítások legjobb szándék szerint működnek, ezért feldolgozás előtt mindig ellenőrizze, hogy a válasz tartalmaz-e eszközhívásokat.
 
 ---
 
 ## Gyakori buktatók
 
 | Probléma | Megoldás |
-|----------|----------|
-| A modell soha nem hív eszközöket | Ellenőrizd, hogy eszközhívó modellt használsz (pl. qwen2.5-0.5b). Nézd meg a fenti táblázatot. |
-| `tool_call_id` eltérés | Mindig az eszközhívás válaszban kapott `id`-t használd, ne hardkodolt értéket |
-| A modell hibás JSON-t ad vissza `arguments`-ben | A kisebb modellek néha érvénytelen JSON-t generálnak. Csomagold a `JSON.parse()`-t try/catch-be |
-| A modell ismeretlen eszközt hív | Adj a `execute_tool` függvényedhez alapértelmezett kezelőt |
-| Végtelen eszközhívó ciklus | Állíts be maximális fordulószámot (pl. 5), hogy megakadályozd a végtelen ciklust |
+|---------|----------|
+| A modell soha nem hív meg eszközt | Ellenőrizze, hogy a modell támogatja-e az eszközhívást, és próbáljon olyan promptot használni, amelyhez szükség van valamelyik megadott eszközre. |
+| `tool_call_id` eltérés | Mindig az eszközhívás válaszában kapott `id` értéket használja, ne egy rögzített értéket |
+| A modell hibás JSON-t ad vissza a `arguments` | kérésben. A kisebb modellek időnként érvénytelen JSON-t állítanak elő. Tegye a `JSON.parse()` értéket try/catch |
+| blokkokba | A modell nem létező eszközt hív meg `execute_tool` függvényében adjon hozzá egy alapértelmezett kezelőt |
+| Végtelen eszközhívási ciklus | Állítsa be a fordulók maximális számát (például 5) a végtelen ciklusok megelőzésére |
 
 ---
 
-## Fontos összefoglaló
+## Legfontosabb tudnivalók
 
-1. Az **eszközhívás** lehetővé teszi, hogy a modellek függvényeket kérjenek a találgatás helyett
-2. A modell **soha nem hajt végre kódot**; az alkalmazás dönt arról, mi fusson
-3. Az eszközök **JSON Schema** objektumok a OpenAI függvényhívási formátumának megfelelően
-4. A beszélgetés **többfordulós mintázat szerint** zajlik: felhasználó, asszisztens (eszközhívások), eszköz (eredmények), asszisztens (végső válasz)
-5. Mindig olyan modellt válassz, amely támogatja az eszközhívást (Qwen 2.5, Phi-4-mini)
-6. Az SDK `createChatClient()` metódusa kényelmes módot kínál eszközhívásokhoz anélkül, hogy külön OpenAI klienst kéne létrehozni
-
----
-
-Folytasd a [12. rész: Webes UI építése a Zava Kreatív Íróhoz](part12-zava-ui.md), hogy böngésző alapú frontenddel egészítsd ki a többügynökös folyamatot valós idejű streaminggel.
+1. **Az eszközhívás** lehetővé teszi a modellek számára, hogy találgatás helyett függvényvégrehajtást kérjenek
+2. A modell **soha nem hajt végre kódot**; az alkalmazása dönti el, mit futtat
+3. Az eszközök **JSON Schema-** objektumként, az OpenAI függvényhívási formátumát követve vannak meghatározva
+4. A beszélgetés egy **többfordulós mintát**: követ: felhasználó, majd asszisztens (tool_calls), majd eszköz (eredmények), majd az asszisztens (végső válasza)
+5. Mindig ellenőrizze, hogy a választott **modell és változat támogatja-e az eszközhívást**.
+6. Az eszközhívási kérések küldéséhez használjon OpenAI-kompatibilis helyi végpontot vagy az SDK natív munkamenet-API-ját
 
 ---
 
-[← 10. rész: Egyedi modellek](part10-custom-models.md) | [12. rész: Zava Writer UI →](part12-zava-ui.md)
+Folytatás a következővel: [12. rész: Webes felület készítése a Zava Creative Writerhez](part12-zava-ui.md) böngészőalapú kezelőfelület hozzáadásához a többügynökös folyamathoz, valós idejű adatfolyam-kezeléssel.
+
+---
+
+[← 10. rész: Egyéni modellek](part10-custom-models.md) | [12. rész: Zava Writer felhasználói felület →](part12-zava-ui.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Jogi nyilatkozat**:
+Ez a dokumentum az AI fordítási szolgáltatás, a [Co-op Translator](https://github.com/Azure/co-op-translator) segítségével készült. Bár az pontosságra törekszünk, kérjük, vegye figyelembe, hogy az automatikus fordítások hibákat vagy pontatlanságokat tartalmazhatnak. Az eredeti dokumentum az anyanyelvén tekintendő hiteles forrásnak. Fontos információk esetén professzionális emberi fordítást javasolunk. Nem vállalunk felelősséget semmilyen félreértésért vagy téves értelmezésért, amely ebből a fordításból ered.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->
