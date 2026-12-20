@@ -1,72 +1,80 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# भाग 2: Foundry Local SDK सखोल अभ्यास
+# भाग २: Foundry Local SDK चा सखोल अभ्यास
 
-> **लक्ष्य:** Foundry Local SDK कसे वापरायचे हे शिकणे ज्याद्वारे मॉडेल्स, सेवा, आणि कॅशिंग प्रोग्रामॅटिक पद्धतीने व्यवस्थापित केली जाऊ शकतात - आणि SDK हे CLI पेक्षा का शिफारस केलेले आहे ते समजून घेणे.
+> **उद्दिष्ट:** स्थानिक मॉडेल शोधण्यासाठी आणि व्यवस्थापित करण्यासाठी Foundry Local SDK वापरा आणि स्थानिक वेब सेवा कधी वापरावी हे समजून घ्या.
 
 ## आढावा
 
-पहिल्या भागात तुम्ही **Foundry Local CLI** वापरून मॉडेल्स डाउनलोड करून इंटरॅक्टिव्हली चालवले. CLI शोधासाठी छान आहे, पण जेव्हा तुम्ही खऱ्या अॅप्लिकेशन्स तयार करता तेव्हा तुम्हाला **प्रोग्रामॅटिक नियंत्रण** आवश्यक आहे. Foundry Local SDK तुम्हाला ते देते - हे **कंट्रोल प्लेन** (सेवा सुरू करणे, मॉडेल्स शोधणे, डाउनलोड करणे, लोड करणे) व्यवस्थापित करते जेणेकरून तुमचा अॅप्लिकेशन कोड **डेटा प्लेन** (प्रॉम्प्ट पाठवणे, पूर्णता प्राप्त करणे) वर लक्ष केंद्रित करू शकेल.
+भाग १ मध्ये तुम्ही Foundry Local कमांड-लाइन इंटरफेस वापरला (CLI) मॉडेल्सचा शोध घेण्यासाठी. आता सॉफ्टवेअर डेव्हलपमेंट किट वापरून ॲप्लिकेशनमधूनही तेच काम करता येते (SDK). SDK ला तुमच्या ॲप्लिकेशनचा मॉडेल तयार करणारा भाग समजा; त्यानंतर तुमचा चॅट कोड प्रश्नांची उत्तरे देण्यासाठी त्याचा वापर करू शकतो.
 
-हा लॅब तुम्हाला Python, JavaScript, आणि C# या सर्व SDK API चे संपूर्ण अवलोकन शिकवतो. शेवटी तुम्हाला प्रत्येक पद्धत कशी वापरायची ते समजेल.
+तुम्ही Python, JavaScript किंवा C मध्ये मॉडेलचे जीवनचक्र पाहाल#. एक भाषा निवडा आणि तुमच्या गतीने सराव करा. संपूर्ण API साठी [सध्याचा SDK संदर्भ](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) हा अधिकृत संदर्भ आहे.
 
-## शिक्षण उद्दिष्टे
+## अध्ययनाची उद्दिष्टे
 
-या लॅबच्या शेवटी तुम्ही करू शकाल:
+या प्रयोगशाळेच्या शेवटी तुम्ही पुढील गोष्टी करू शकाल:
 
-- अॅप्लिकेशन विकासासाठी SDK CLI पेक्षा का प्राधान्य आहे ते समजावून सांगा
-- Python, JavaScript, किंवा C# साठी Foundry Local SDK कसे इन्स्टॉल करायचे ते शिका
-- `FoundryLocalManager` वापरून सेवा सुरू करा, मॉडेल्स व्यवस्थापित करा आणि कॅटलॉग क्वेरी करा
-- प्रोग्रामॅटिक पद्धतीने मॉडेल्सची यादी करा, डाउनलोड करा, लोड करा, आणि अनलोड करा
-- `FoundryModelInfo` वापरून मॉडेल मेटाडेटा तपासा
-- कॅटलॉग, कॅश, आणि लोड केलेल्या मॉडेल्समधील फरक समजून घ्या
-- कॉन्स्ट्रक्टर बूटस्ट्रॅप (Python) आणि `create()` + कॅटलॉग पॅटर्न (JavaScript) वापरा
-- C# SDK पुनर्रचना आणि त्याचा वस्तुमुखी API समजून घ्या
+- CLI आणि SDK यांतील फरक स्पष्ट करणे.
+- व्यवस्थापक आरंभित करणे आणि त्याच्या कॅटलॉगमधील मॉडेल शोधणे.
+- मॉडेल डाउनलोड करणे, लोड करणे आणि अनलोड करणे यांतील फरक सांगणे.
+- उपनावे, हार्डवेअर प्रकार आणि एक्झिक्युशन प्रोव्हायडर समजावून सांगणे.
+- नेटिव्ह इन्फरन्स आणि ऐच्छिक स्थानिक वेब सेवा यांपैकी निवड करणे.
 
 ---
 
-## पूर्वअटी
+## पूर्वतयारी
 
-| आवश्यकता | तपशील |
-|-------------|---------|
-| **Foundry Local CLI** | इन्स्टॉल केलेले आणि तुमच्या `PATH` मध्ये ([भाग 1](part1-getting-started.md)) |
-| **भाषा रनटाइम** | **Python 3.9+** आणि/किंवा **Node.js 18+** आणि/किंवा **.NET 9.0+** |
+पूर्ण करा [भाग १](part1-getting-started.md). कार्यशाळेतील उदाहरणांसाठी Python 3.11–3.14, Node.js 22 किंवा त्यानंतरची आवृत्ती, किंवा .NET 10 SDK वापरा. पुढील सरावांमध्ये वापरल्या जाणाऱ्या Agent Framework अवलंबित्वाचाही Python ची आवृत्ती-श्रेणी विचार करते.
 
----
+कॅटलॉगचा शोध घेण्यासाठी CLI उपयुक्त आहे, पण सध्याच्या SDK ला ॲप्लिकेशनच्या अंतिम-वापरकर्त्याच्या डिव्हाइसवर CLI असणे आवश्यक नाही. सुरुवातीच्या पॅकेज, मॉडेल आणि कदाचित एक्झिक्युशन-प्रोव्हायडर डाउनलोडसाठी इंटरनेट आवश्यक आहे.
 
-## संकल्पना: SDK विरुद्ध CLI - SDK का वापरायचे?
-
-| पैलू | CLI (`foundry` कमांड) | SDK (`foundry-local-sdk`) |
-|--------|------------------------|--------------------------|
-| **वापर प्रकरण** | शोध, मॅन्युअल चाचणी | अॅप्लिकेशन एकत्रीकरण |
-| **सेवा व्यवस्थापन** | मॅन्युअल: `foundry service start` | ऑटोमॅटिक: `manager.start_service()` (Python) / `manager.startWebService()` (JS/C#) |
-| **पोर्ट शोधणे** | CLI आउटपुट मधून वाचा | `manager.endpoint` (Python) / `manager.urls[0]` (JS/C#) |
-| **मॉडेल डाउनलोड** | `foundry model download alias` | `manager.download_model(alias)` (Python) / `model.download()` (JS/C#) |
-| **त्रुटी हाताळणी** | Exit कोड, stderr | Exceptions, typed errors |
-| **स्वयंचलन** | शेल स्क्रिप्ट्स | स्थानिक भाषा एकत्रीकरण |
-| **डिप्लॉयमेंट** | अंतिम वापरकर्त्याच्या मशीनवर CLI आवश्यक | C# SDK स्वतःत पूर्ण (CLI आवश्यक नाही) |
-
-> **महत्त्वाचा मुद्दा:** SDK संपूर्ण जीवनचक्र हाताळते: सेवा सुरू करणे, कॅश तपासणे, हरवलेले मॉडेल डाउनलोड करणे, लोड करणे आणि एंडपॉइंट शोधणे, काही ओळींच्या कोडमध्ये. तुमच्या अॅप्लिकेशनला CLI आउटपुट पार्स करावे लागत नाही किंवा उपप्रक्रियेचे व्यवस्थापन करावे लागत नाही.
+> **टीप:** कार्यशाळेतील C# प्रकल्प .NET 10 लक्ष्य करतो, जी दीर्घकालीन समर्थन असलेली आवृत्ती आहे. .NET 9 चे समर्थन १० नोव्हेंबर २०२६ रोजी संपले; पाहा [.NET जीवनचक्र](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-and-net-core).
 
 ---
 
-## लॅब व्यायाम
+## संकल्पना: SDK आणि CLI
 
-### व्यायाम 1: SDK इन्स्टॉल करा
+दोन्ही साधने स्थानिक मॉडेल्स व्यवस्थापित करतात, पण त्यांची उद्दिष्टे वेगळी आहेत. परस्परसंवादी वापरासाठी CLI वापरा; तुमच्या प्रोग्रामला स्वतः मॉडेल्स व्यवस्थापित करायचे असतील तेव्हा SDK वापरा.
+
+| कार्य | CLI | SDK |
+|------|-----|-----|
+| मॉडेल्स शोधणे | `foundry model list` | व्यवस्थापकाचा कॅटलॉग पाहणे |
+| मॉडेल डाउनलोड करणे | `foundry model download <alias>` | मॉडेल ऑब्जेक्टद्वारे डाउनलोड करणे |
+| सर्व्हरची तपासणी करणे | `foundry server status` | ऐच्छिक वेब सेवा सुरू करणे आणि तिचे URL वाचणे |
+| इन्फरन्स चालवणे | CLI कमांड्स | नेटिव्ह इन-प्रोसेस इन्फरन्स किंवा OpenAI-सुसंगत स्थानिक एंडपॉइंट |
+
+या **नियंत्रण स्तरात** मॉडेल तयार केले जाते: ते शोधले, डाउनलोड केले, लोड केले आणि अनलोड केले जाते. **डेटा स्तर** इन्फरन्स हाताळतो: प्रॉम्प्ट पाठवणे आणि तयार झालेले उत्तर मिळवणे. नेटिव्ह इन्फरन्ससाठी HTTP सर्व्हरची गरज नसते; बाह्य इन्फरन्स SDK ऐच्छिक स्थानिक वेब सेवा वापरते.
+
+---
+
+## प्रयोगशाळेतील सराव
+
+### सराव १: SDK स्थापित करा
+
+वेगवेगळ्या SDK पिढ्यांमधील कोड एकत्र करण्याऐवजी कार्यशाळेच्या प्रकल्पाची अवलंबित्व फाइल वापरा. तुमच्या checkout मधील फाइल्स तपासून प्रत्यक्ष स्थापित केलेल्या आवृत्त्या पाहा.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+रिपॉझिटरीच्या मूळ निर्देशिकेतून व्हर्च्युअल एन्व्हायर्नमेंट तयार करा आणि सक्रिय करा:
+
+```powershell
+cd python
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+macOS किंवा Linux वर हे वापरा:
+
 ```bash
-pip install foundry-local-sdk
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-इन्स्टॉलेशन तपासा:
-
-```python
-from foundry_local import FoundryLocalManager
-print("SDK installed successfully")
-```
+सध्याचे पॅकेज `foundry-local-sdk`या नावाने इम्पोर्ट केले जाते `foundry_local_sdk`जुने `foundry_local` इम्पोर्ट आणि कन्स्ट्रक्टरद्वारे बूटस्ट्रॅप करणे हे लेगसी SDK चा भाग आहे; पाहा [मायग्रेशन मार्गदर्शक](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration).
 
 </details>
 
@@ -74,1160 +82,270 @@ print("SDK installed successfully")
 <summary><h3>📘 JavaScript</h3></summary>
 
 ```bash
-npm install foundry-local-sdk
+cd javascript
+npm install
 ```
 
-इन्स्टॉलेशन तपासा:
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-console.log("SDK installed successfully");
-```
+कार्यशाळेतील `package.json` मध्ये आवृत्ती निश्चित केली आहे `foundry-local-sdk` 2.5.0. v2 JavaScript स्रोत येथे आहे [`sdk_v2/js`](https://github.com/microsoft/Foundry-Local/tree/v2.5.0/sdk_v2/js); जुनी `sdk/js` डिरेक्टरी लेगसी अंमलबजावणीचे वर्णन करते. वेगवेगळ्या प्रमुख पॅकेज आवृत्त्यांतील उदाहरणे एकत्र वापरू नका.
 
 </details>
 
 <details>
 <summary><h3>💜 C#</h3></summary>
 
-दोन NuGet पॅकेजेस आहेत:
-
-| पॅकेज | प्लॅटफॉर्म | वर्णन |
-|---------|----------|-------------|
-| `Microsoft.AI.Foundry.Local` | क्रॉस-प्लॅटफॉर्म | Windows, Linux, macOS वर चालते |
-| `Microsoft.AI.Foundry.Local.WinML` | फक्त Windows | WinML हार्डवेअर एक्सेलेरेशन जोडते; प्लगइन एक्झिक्यूशन प्रोव्हायडर्स (उदा. Qualcomm NPU साठी QNN) डाउनलोड व इन्स्टॉल करते |
-
-**Windows सेटअप:**
-
 ```bash
-dotnet new console -n foundry-sdk-demo
-cd foundry-sdk-demo
-```
-
-`.csproj` फाइल संपादित करा:
-
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <!-- Windows: windows-specific TFM so WinML (QNN EP plugin) can load -->
-    <TargetFramework Condition="$([MSBuild]::IsOSPlatform('Windows'))">net9.0-windows10.0.26100</TargetFramework>
-    <!-- Non-Windows: plain TFM (WinML is not available) -->
-    <TargetFramework Condition="!$([MSBuild]::IsOSPlatform('Windows'))">net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-  <!-- WinML requires these properties on Windows -->
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
-    <WindowsPackageType>None</WindowsPackageType>
-    <EnableCoreMrtTooling>false</EnableCoreMrtTooling>
-  </PropertyGroup>
-
-  <!-- Windows: WinML is a superset (base SDK + QNN EP plugin) -->
-  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local.WinML" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <!-- Non-Windows: base SDK only -->
-  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
-    <PackageReference Include="Microsoft.AI.Foundry.Local" Version="[0.9.0,1.0.0)" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.10" />
-  </ItemGroup>
-</Project>
-```
-
-> **टीप:** Windows वर, WinML पॅकेज बेस SDK व्यतिरिक्त QNN एक्झिक्यूशन प्रोव्हायडर समाविष्ट आहे. Linux/macOS वर फक्त बेस SDK वापरला जातो. सशर्त TFM आणि पॅकेज संदर्भ प्रोजेक्टला पूर्ण क्रॉस-प्लॅटफॉर्म ठेवतात.
-
-प्रोजेक्ट रूटमध्ये `nuget.config` तयार करा:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<configuration>
-  <packageSources>
-    <clear />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-    <add key="ORT" value="https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/ORT/nuget/v3/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="nuget.org">
-      <package pattern="*" />
-    </packageSource>
-    <packageSource key="ORT">
-      <package pattern="*Foundry*" />
-    </packageSource>
-  </packageSourceMapping>
-</configuration>
-```
-
-पॅकेजेस पुनर्संचयित करा:
-
-```bash
+cd csharp
 dotnet restore
+dotnet build
 ```
+
+नवीन प्रकल्पासाठी [सध्याचा SDK संदर्भ](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) यात वापरतो `Microsoft.AI.Foundry.Local`. त्याच्या प्लॅटफॉर्म-विशिष्ट प्रकल्प सेटिंग्ज, रनटाइम आयडेंटिफायर आणि ऐच्छिक Linux GPU अवलंबित्वे महत्त्वाची आहेत: त्या संदर्भाचे आणि [अधिकृत वेब-सर्व्हर प्रकल्पाचे](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/csharp/foundry-local/foundry-local-web-server)अनुसरण करा; जुन्या WinML पॅकेजची आवृत्ती-श्रेणी तशीच कॉपी करू नका. या [NuGet पॅकेज पृष्ठावर](https://www.nuget.org/packages/Microsoft.AI.Foundry.Local) प्रकाशित आवृत्त्या दिल्या आहेत.
+
+> **टीप:** अधिकृत नमुना प्रकल्पाचे कॉन्फिगरेशन स्वतः .NET 9 लक्ष्य करू शकते. नवीन प्रकल्पासाठी वापरण्यापूर्वी त्याचे लक्ष्य तपासा आणि समर्थित फ्रेमवर्कशी जुळवून घ्या; तुमच्या प्लॅटफॉर्मवर परिणाम पडताळा.
 
 </details>
 
----
+### सराव २: कॅटलॉगचा शोध घ्या
 
-### व्यायाम 2: सेवा सुरू करा आणि कॅटलॉगची यादी करा
+एक **कॅटलॉग** SDK साठी उपलब्ध मॉडेल्सची यादी देतो; याचा अर्थ प्रत्येक मॉडेल डाउनलोड केलेले आहे असा नाही. तुमच्या भाषेसाठी [सध्याच्या SDK संदर्भातील](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current#quickstart)संक्षिप्त क्विकस्टार्टने सुरुवात करा. तो व्यवस्थापक तयार करतो आणि मॉडेल लोड न करता मॉडेल्सची यादी दाखवतो.
 
-कोणताही अॅप्लिकेशन सर्वप्रथम Foundry Local सेवा सुरू करतो आणि कोणती मॉडेल्स उपलब्ध आहेत हे शोधतो.
+| भाषा | आरंभीकरण आणि कॅटलॉग |
+|----------|------------------------------|
+| Python | `FoundryLocalManager.initialize(Configuration(app_name="app-name"))`त्यानंतर `FoundryLocalManager.instance.catalog.list_models()` |
+| JavaScript | `const manager = FoundryLocalManager.create({ appName: "app-name" })`त्यानंतर `await manager.catalog.getModels()` |
+| C# | `CreateAsync(config, logger)`त्यानंतर `FoundryLocalManager.Instance.GetCatalogAsync()` आणि `ListModelsAsync()` |
+
+Python सिंगलटनचा वापर सध्याच्या Python API चा भाग आहे. JavaScript 2.5.0 मध्ये, परत मिळालेला व्यवस्थापक वापरा `create()` आणि काम झाल्यावर तो डिस्पोज करा.
 
 <details>
 <summary><h3>🐍 Python</h3></summary>
 
+हे उदाहरण येथे `inspect_catalog.py` मध्ये `python`या नावाने जतन करा, त्यानंतर चालवा `python inspect_catalog.py` त्या निर्देशिकेतून:
+
 ```python
-from foundry_local import FoundryLocalManager
+from foundry_local_sdk import Configuration, FoundryLocalManager
 
-# मॅनेजर तयार करा आणि सेवा सुरू करा
-manager = FoundryLocalManager()
-manager.start_service()
-
-# कॅटलॉगमधील सर्व उपलब्ध मॉडेल्सची यादी करा
-catalog = manager.list_catalog_models()
-print(f"Models available in catalog: {len(catalog)}")
-
-for model in catalog:
-    print(f"  - {model.alias} ({model.id})")
-    print(f"    Task: {model.task}, Size: {model.file_size_mb} MB")
-    print(f"    Device: {model.device_type}, Provider: {model.publisher}")
+FoundryLocalManager.initialize(Configuration(app_name="CatalogExercise"))
+manager = FoundryLocalManager.instance
+try:
+    models = manager.catalog.list_models()
+    print(f"Available aliases: {len(models)}")
+    for model in models[:10]:
+        print(model.alias)
+finally:
+    manager.close()
 ```
 
-#### Python SDK - सेवा व्यवस्थापन पद्धती
-
-| पद्धत | सही | वर्णन |
-|--------|-----------|-------------|
-| `is_service_running()` | `() -> bool` | सेवा चालू आहे का ते तपासा |
-| `start_service()` | `() -> None` | Foundry Local सेवा सुरू करा |
-| `service_uri` | `@property -> str` | सेवा बेस URI |
-| `endpoint` | `@property -> str` | API एंडपॉइंट (सेवा URI + `/v1`) |
-| `api_key` | `@property -> str` | API की (पर्यावरणातून वा डिफॉल्ट प्लेसहोल्डर) |
-
-#### Python SDK - कॅटलॉग व्यवस्थापन पद्धती
-
-| पद्धत | सही | वर्णन |
-|--------|-----------|-------------|
-| `list_catalog_models()` | `() -> list[FoundryModelInfo]` | कॅटलॉगमधील सर्व मॉडेल्सची यादी करा |
-| `refresh_catalog()` | `() -> None` | सेवेमधून कॅटलॉग ताजे करा |
-| `get_model_info()` | `(alias_or_model_id: str, raise_on_not_found=False) -> FoundryModelInfo \| None` | विशिष्ट मॉडेलची माहिती मिळवा |
+**अपेक्षित परिणाम:** संख्या आणि जास्तीत जास्त दहा उपनावे दिसतील. या यादीमुळे कोणतेही मॉडेल डाउनलोड होत नाही. यादी तयार करताना त्रुटी आली तरी व्यवस्थापक बंद केला जातो.
 
 </details>
 
 <details>
 <summary><h3>📘 JavaScript</h3></summary>
 
+कार्यशाळेतील अवलंबित्वे स्थापित केल्यानंतर हे संपूर्ण JavaScript 2.5.0 उदाहरण वापरून पाहा. हे येथे `inspect-catalog.mjs` मध्ये जतन करा `javascript`आणि चालवा `node inspect-catalog.mjs`:
+
 ```javascript
 import { FoundryLocalManager } from "foundry-local-sdk";
 
-// व्यवस्थापक तयार करा आणि सेवा सुरू करा
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
+const manager = FoundryLocalManager.create({ appName: "CatalogExercise" });
+try {
+  const catalog = manager.catalog;
+  const models = await catalog.getModels();
+  console.log(`Available aliases: ${models.length}`);
 
-// कॅटलॉग ब्राउझ करा
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Model alias: ${model.alias}`);
-console.log(`Model ID:    ${model.id}`);
-console.log(`Cached:      ${model.isCached}`);
+  const model = await catalog.getModel("phi-3.5-mini");
+  console.log(`Alias: ${model.alias}; selected ID: ${model.id}`);
+  for (const variant of model.variants) {
+    const info = variant.info;
+    console.log(`${variant.id}: ${info.runtime?.deviceType ?? "unknown device"}`);
+    console.log(`  Provider: ${info.runtime?.executionProvider ?? "unknown"}`);
+    console.log(`  Size (MB): ${info.fileSizeMb ?? "unknown"}; licence: ${info.license ?? "unknown"}`);
+  }
+} finally {
+  manager.dispose();
+}
 ```
 
-#### JavaScript SDK - मॅनेजर पद्धती
-
-| पद्धत | सही | वर्णन |
-|--------|-----------|-------------|
-| `FoundryLocalManager.create()` | `(options: { appName: string }) => void` | SDK सिंगलटन इनिशियलाइझ करा |
-| `FoundryLocalManager.instance` | `FoundryLocalManager` | सिंगलटन मॅनेजर मिळवा |
-| `manager.startWebService()` | `() => Promise<void>` | Foundry Local वेब सेवा सुरू करा |
-| `manager.urls` | `string[]` | सेवा बेस URLs चे array |
-
-#### JavaScript SDK - कॅटलॉग आणि मॉडेल पद्धती
-
-| पद्धत | सही | वर्णन |
-|--------|-----------|-------------|
-| `manager.catalog` | `Catalog` | मॉडेल कॅटलॉग एक्सेस करा |
-| `catalog.getModel()` | `(alias: string) => Promise<Model>` | अलियासने मॉडेल ऑब्जेक्ट मिळवा |
+**अपेक्षित परिणाम:** तुम्हाला उपनामांची संख्या, निवडलेला ID आणि त्या उपनामाच्या प्रकारांचे ID व उपलब्ध मेटाडेटा दिसेल. संख्या आणि फील्ड्स डिव्हाइस व कॅटलॉगनुसार बदलतात. ते उपनाम उपलब्ध नसल्यास, येथून एक निवडा `foundry model list`. कॅटलॉगची तपासणी केल्याने मॉडेल डाउनलोड होत नाही. हे उदाहरण [आवृत्तीनुसार असलेल्या JavaScript मॉडेल API](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/imodel.ts) आणि [मेटाडेटा प्रकारांचे](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/types.ts).
 
 </details>
 
 <details>
-<summary><h3>💜 C#</h3></summary>
+<summary><h3>अनुसरण करते#</h3></summary>
 
-C# SDK v0.8.0+ वस्तुमुखी आर्किटेक्चर वापरते ज्यात `Configuration`, `Catalog`, आणि `Model` ऑब्जेक्ट्स असतात:
+मध्ये [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs)खालील कोड लगेच जोडा `var catalog = await manager.GetCatalogAsync(default);`:
 
 ```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-// Step 1: Configure
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-// Step 2: Create the manager
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 3: Browse the catalog
-var catalog = await manager.GetCatalogAsync(default);
 var models = await catalog.ListModelsAsync(default);
-
-Console.WriteLine($"Models available in catalog: {models.Count()}");
-
-foreach (var model in models)
-{
-    Console.WriteLine($"  - {model.Alias} ({model.ModelId})");
-}
+Console.WriteLine($"Available aliases: {models.Count}");
+foreach (var entry in models.Take(10))
+    Console.WriteLine(entry.Alias);
 ```
 
-#### C# SDK - मुख्य वर्ग
-
-| वर्ग | उद्दिष्ट |
-|-------|---------|
-| `Configuration` | अॅप नाव, लॉग स्तर, कॅश डायरेक्टरी, वेब सर्व्हर URLs सेट करा |
-| `FoundryLocalManager` | मुख्य प्रवेशबिंदू - `CreateAsync()` द्वारा तयार, `.Instance` वापरून प्रवेश करता येते |
-| `Catalog` | कॅटलॉग ब्राउझ, शोधा, आणि मॉडेल मिळवा |
-| `Model` | विशिष्ट मॉडेलचे प्रतिनिधित्व करते - डाउनलोड, लोड, क्लायंट मिळवा |
-
-#### C# SDK - मॅनेजर आणि कॅटलॉग पद्धती
-
-| पद्धत | वर्णन |
-|--------|-------------|
-| `FoundryLocalManager.CreateAsync(config, logger)` | मॅनेजर इनिशियलाइझ करा |
-| `FoundryLocalManager.Instance` | सिंगलटन मॅनेजर एक्सेस करा |
-| `manager.GetCatalogAsync()` | मॉडेल कॅटलॉग मिळवा |
-| `catalog.ListModelsAsync()` | सर्व उपलब्ध मॉडेल्सची यादी करा |
-| `catalog.GetModelAsync(alias: "alias")` | विशिष्ट मॉडेल अलियासने मिळवा |
-| `catalog.GetCachedModelsAsync()` | डाउनलोड केलेल्या मॉडेल्सची यादी |
-| `catalog.GetLoadedModelsAsync()` | सध्या लोड केलेल्या मॉडेल्सची यादी |
-
-> **C# आर्किटेक्चर टीप:** C# SDK v0.8.0+ पुनर्रचनेने अॅप्लिकेशन पूर्णपणे **स्वतंत्र** बनवले आहे; अंतिम वापरकर्त्याच्या मशीनवर Foundry Local CLI आवश्यक नाही. SDK मॉडेल व्यवस्थापन आणि इन्फरन्स स्थानिक पद्धतीने करते.
+चालवा `dotnet run chat` येथून `csharp`. **अपेक्षित परिणाम:** नमुना निवडलेले मॉडेल डाउनलोड आणि लोड करण्यापूर्वी संख्या आणि जास्तीत जास्त दहा उपनावे दिसतील. हा स्निपेट सध्याच्या पद्धतीत जोडायचा आहे; तो स्वतंत्र प्रोग्राम नाही.
 
 </details>
 
----
+वेगवेगळ्या ट्रॅकमधील मेटाडेटा पाहण्यासाठी वापरा `foundry model info phi-3.5-mini` आणि `foundry model list --variants` जुन्या `FoundryModelInfo` API मधील फील्ड्सवर अवलंबून न राहता.
 
-### व्यायाम 3: मॉडेल डाउनलोड करा आणि लोड करा
+### सराव ३: डाउनलोड, लोड आणि अनलोड करा
 
-SDK डाउनलोडिंग (डिस्कवर) व लोडिंग (मेमरीमध्ये) वेगळे करते. त्यामुळे तुम्ही सेटअप दरम्यान आधीपासून मॉडेल्स डाउनलोड करू शकता आणि आवश्यकतेनुसार लोड करू शकता.
+आता मॉडेलचा प्रवास पाहा. एक **कॅशे** म्हणजे डिस्कवरील साठवण; लोड केल्याने निवडलेले मॉडेल इन्फरन्ससाठी रनटाइममध्ये आणले जाते. अनलोड केल्याने ते मेमरीतून मुक्त होते, पण कॅशेतील डाउनलोड हटत नाही.
 
-<details>
-<summary><h3>🐍 Python</h3></summary>
+1. येथून एखादे उपनाम निवडा `foundry model list` किंवा SDK कॅटलॉगमधून. एक **उपनाम** हे यासारखे छोटे नाव असते `phi-4-mini`, `phi-3.5-mini`किंवा `qwen2.5-0.5b`.
+2. मॉडेल ऑब्जेक्ट मिळवा `manager.catalog.get_model(alias)` Python मध्ये, `await manager.catalog.getModel(alias)` JavaScript मध्ये, किंवा `await catalog.GetModelAsync(alias)` C मध्ये#.
+3. शोध यशस्वी झाला आहे याची खात्री करा. गरज असल्यास डाउनलोड करा, त्यानंतर लोड करा. वापर झाल्यावर ते अनलोड करा आणि संसाधने साफ करा.
 
-```python
-from foundry_local import FoundryLocalManager
+संपूर्ण चॅट उदाहरणासाठी, संबंधित कार्यशाळेचा नमुना वाचा: [`python/foundry-local.py`](../../../python/foundry-local.py), [`javascript/foundry-local.mjs`](../../../javascript/foundry-local.mjs)किंवा [`csharp/BasicChat.cs`](../../../csharp/BasicChat.cs). भाग ३ मध्ये ते चालवण्याचे मार्गदर्शन आहे. Python आणि JavaScript नमुने `finally` साफसफाईसाठी वापरतात; C# नमुना सामान्य प्रक्रियेत अनलोड करतो, त्यामुळे त्यात बदल करताना त्रुटी-सुरक्षित साफसफाई जोडा.
 
-alias = "phi-3.5-mini"
+| टप्पा | Python | JavaScript | C# |
+|------|--------|------------|----|
+| डाउनलोड | `model.download()` | `await model.download()` | `await model.DownloadAsync()` |
+| लोड | `model.load()` | `await model.load()` | `await model.LoadAsync()` |
+| अनलोड | `model.unload()` | `await model.unload()` | `await model.UnloadAsync()` |
 
-# पर्याय A: हस्तचालित टप्प्याटप्प्याने
-manager = FoundryLocalManager()
-manager.start_service()
+या स्वतंत्र प्रोग्राम्स नसून टप्पा २ मध्ये मिळवलेल्या मॉडेलवरील स्वतंत्र क्रिया आहेत. अनलोड केल्यानंतरही डाउनलोड केलेली प्रत कॅशेमध्ये राहते, त्यामुळे पुढील वेळी ती पुन्हा वापरता येते.
 
-# प्रथम कॅश तपासा
-cached = manager.list_cached_models()
-model_info = manager.get_model_info(alias)
-is_cached = any(m.id == model_info.id for m in cached) if model_info else False
+आधी CLI वापरून संपूर्ण जीवनचक्र आजमावा; उपलब्ध नसल्यास उपनाम बदला:
 
-if not is_cached:
-    print(f"Downloading {alias}...")
-    manager.download_model(alias)
-
-print(f"Loading {alias}...")
-loaded = manager.load_model(alias)
-print(f"Loaded: {loaded.id}")
-print(f"Endpoint: {manager.endpoint}")
-
-# पर्याय B: एक ओळीचा बूटस्ट्रॅप (शिफारस केलेले)
-# कन्स्ट्रक्टरला अलियास पाठवा - ते सेवा सुरू करते, डाउनलोड करते आणि आपोआप लोड करते
-manager = FoundryLocalManager(alias)
-print(f"Ready! Endpoint: {manager.endpoint}")
+```bash
+foundry model download phi-3.5-mini
+foundry cache list
+foundry model load phi-3.5-mini
+foundry model list --loaded
+foundry model unload phi-3.5-mini
+foundry cache list
 ```
 
-#### Python - मॉडेल व्यवस्थापन पद्धती
+**अपेक्षित परिणाम:** अनलोड केल्यानंतरही कॅशे केलेले मॉडेल सूचीमध्ये राहते. पहिल्या डाउनलोडला वेळ लागू शकतो. या कमांड्स CLI चे डेमन व्यवस्थापित करतात; SDK ॲप्लिकेशन्स स्वतःचा इन-प्रोसेस रनटाइम व्यवस्थापित करतात आणि त्यांचे कॉन्फिगरेशन किंवा कॅशे स्थान वेगळे असू शकते. डेमनमधील लोड केलेल्या मॉडेल्सची यादी SDK ॲप्लिकेशनमधील यादीच असेल असे गृहीत धरू नका. पाहा [CLI संदर्भ](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli).
 
-| पद्धत | सही | वर्णन |
-|--------|-----------|-------------|
-| `download_model()` | `(alias_or_model_id, token=None, force=False) -> FoundryModelInfo` | मॉडेल स्थानिक कॅशमध्ये डाउनलोड करा |
-| `load_model()` | `(alias_or_model_id, ttl=600) -> FoundryModelInfo` | इन्फरन्स सर्व्हरमध्ये मॉडेल लोड करा |
-| `unload_model()` | `(alias_or_model_id, force=False) -> None` | सर्व्हरवरून मॉडेल अनलोड करा |
-| `list_loaded_models()` | `() -> list[FoundryModelInfo]` | सध्या लोड केलेल्या सर्व मॉडेल्सची यादी करा |
+SDK मधून हेच जीवनचक्र पाहण्यासाठी खालील सराव ५ मधील संपूर्ण JavaScript उदाहरण वापरा. ते क्रियेपूर्वी आणि नंतर स्वतःच्या व्यवस्थापकाद्वारे कॅशे केलेली आणि लोड केलेली मॉडेल्स तपासते.
 
-#### Python - कॅश व्यवस्थापन पद्धती
+> **सूचना:** पहिल्या डाउनलोडला काही मिनिटे आणि डिस्कवरील बरीच जागा लागू शकते. उपलब्धता, मॉडेलचा आकार आणि सुसंगत हार्डवेअर बदलू शकतात, म्हणून ठरावीक यादीवर अवलंबून न राहता सध्याचा कॅटलॉग तपासा. हा [मूळ प्रकल्प](https://github.com/microsoft/Foundry-Local) GPT-OSS, Qwen, DeepSeek, Mistral आणि Phi यांसारख्या मॉडेल कुटुंबांचे वर्णन करतो; प्रत्येक डिव्हाइसवर प्रत्येक मॉडेल किंवा प्रकार उपलब्ध असेलच असे नाही.
 
-| पद्धत | सही | वर्णन |
-|--------|-----------|-------------|
-| `get_cache_location()` | `() -> str` | कॅश डायरेक्टरीचा पथ मिळवा |
-| `list_cached_models()` | `() -> list[FoundryModelInfo]` | डाउनलोड केलेल्या मॉडेल्सची यादी करा |
+### सराव ४: प्रकार आणि हार्डवेअर समजून घ्या
 
-</details>
+एक **प्रकार** म्हणजे विशिष्ट रनटाइम किंवा डिव्हाइससाठी तयार केलेले मॉडेल. एक **एक्झिक्युशन प्रोव्हायडर** (EP) इन्फरन्सला CPU, GPU किंवा NPU सारख्या हार्डवेअरशी जोडतो. उपनामामुळे SDK योग्य उपलब्ध प्रकार निवडू शकतो; परंतु त्यामुळे विशिष्ट डिव्हाइस किंवा प्रत्येक कॉन्फिगरेशनमध्ये सर्वोत्तम कामगिरीची हमी मिळत नाही.
 
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
+चालवा `foundry model list --variants` आणि `foundry model info <alias>` उपलब्ध पर्याय तपासण्यासाठी. SDK-विशिष्ट मेटाडेटा आणि निवड पद्धतींसाठी स्थापित आवृत्तीचा संदर्भ पाहा.
+
+डाउनलोड करण्यापूर्वी मॉडेलचे कार्य, आकार, परवाना आणि उपलब्ध प्रकार यांची तुलना करण्यासाठी मेटाडेटा मदत करू शकते. सध्याच्या कॅटलॉगमध्ये हे तपशील तपासा; चॅटसाठी योग्य असलेले मॉडेल भाषणाचे लिप्यंतरण किंवा टूल कॉलिंगसाठी आवश्यकच योग्य असेल असे नाही.
+
+सध्याच्या [इन्फरन्स एकत्रीकरण मार्गदर्शकात](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) उदाहरणांमध्ये एक्झिक्युशन-प्रोव्हायडरची नोंदणी समाविष्ट आहे. हार्डवेअर समर्थन आणि सेटअप प्लॅटफॉर्म व पॅकेज आवृत्तीनुसार वेगळे असतात. स्वतंत्र WinML पॅकेज आहे किंवा विशिष्ट NPU प्रोव्हायडर उपलब्ध आहे असे गृहीत धरू नका: अधिकृत प्रकल्प कॉन्फिगरेशन आणि तुमच्या डिव्हाइसवरील उपलब्ध प्रोव्हायडर तपासा.
+
+### सराव ५: नेटिव्ह इन्फरन्स की स्थानिक HTTP?
+
+नेटिव्ह इन्फरन्स ॲप्लिकेशन प्रक्रियेतच चालतो. फक्त त्या ॲप्लिकेशनला मॉडेलची गरज असेल, तेव्हा सुरुवात करण्यासाठी हा उपयुक्त पर्याय आहे. हा [नेटिव्ह चॅट मार्गदर्शक](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions) प्रत्येक भाषेसाठी सध्याची संपूर्ण उदाहरणे देतो.
+
+स्थानिक वेब सेवा OpenAI-सुसंगत REST एंडपॉइंट उपलब्ध करून देते. OpenAI SDK किंवा अन्य HTTP क्लायंटला मॉडेल कॉल करायचे असल्यास ती वापरा. नेमका URL वाचण्यापूर्वी सेवा सुरू करा आणि भाग ३ मध्ये दाखवल्याप्रमाणे OpenAI क्लायंटसाठी शेवटी `/v1` जोडा. आपोआप दिलेला पोर्ट वापरल्याने एखादा ठरावीक पोर्ट मोकळा असेल असे गृहीत धरण्याची गरज राहत नाही.
+
+> **टीप:** JavaScript SDK 2.5.0 खालील नेटिव्ह उदाहरणासाठी `ChatSession` वापरते. त्याचे जुने थेट `ChatClient` बहिष्कृत केले आहे आणि त्याचा प्रतिसादाचा फॉरमॅट वेगळा आहे. पाहा [नेटिव्ह चॅट मार्गदर्शक](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions).
+
+नेटिव्ह स्ट्रीमिंग आणि SDK जीवनचक्राची तपासणी एकत्र करून पाहा. हे संपूर्ण JavaScript 2.5.0 उदाहरण येथे जतन करा `native-lifecycle.mjs` मध्ये `javascript` आणि चालवा `node native-lifecycle.mjs`:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "phi-3.5-mini";
-
-// टप्प्याटप्प्याने पध्दत
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-
-if (!model.isCached) {
-  console.log(`Downloading ${alias}...`);
-  await model.download();
-}
-
-console.log(`Loading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-```
-
-#### JavaScript - मॉडेल पद्धती
-
-| पद्धत | सही | वर्णन |
-|--------|-----------|-------------|
-| `model.isCached` | `boolean` | मॉडेल आधीच डाउनलोड केले आहे का |
-| `model.download()` | `() => Promise<void>` | मॉडेल स्थानिक कॅशमध्ये डाउनलोड करा |
-| `model.load()` | `() => Promise<void>` | इन्फरन्स सर्व्हरमध्ये लोड करा |
-| `model.unload()` | `() => Promise<void>` | इन्फरन्स सर्व्हरमधून अनलोड करा |
-| `model.id` | `string` | मॉडेलची अद्वितीय ओळख |
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var alias = "phi-3.5-mini";
-
-var config = new Configuration
-{
-    AppName = "SDKDemo",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Get model from catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-// View available variants
-Console.WriteLine($"Model: {model.Alias}");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  Variant: {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// Download if needed
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine("Downloading...");
-    await model.DownloadAsync(null, default);
-}
-
-// Load into memory
-Console.WriteLine("Loading...");
-await model.LoadAsync(default);
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-#### C# - मॉडेल पद्धती
-
-| पद्धत | वर्णन |
-|--------|-------------|
-| `model.DownloadAsync(progress?)` | निवडलेल्या व्हेरिएंट डाउनलोड करा |
-| `model.LoadAsync()` | मॉडेल मेमरीमध्ये लोड करा |
-| `model.UnloadAsync()` | मॉडेल अनलोड करा |
-| `model.SelectVariant(variant)` | विशिष्ट व्हेरिएंट निवडा (CPU/GPU/NPU) |
-| `model.SelectedVariant` | सध्या निवडलेला व्हेरिएंट |
-| `model.Variants` | या मॉडेलसाठी सर्व उपलब्ध व्हेरिएंट्स |
-| `model.GetPathAsync()` | स्थानिक फाइल पथ मिळवा |
-| `model.GetChatClientAsync()` | स्थानिक चॅट क्लायंट मिळवा (OpenAI SDK आवश्यक नाही) |
-| `model.GetAudioClientAsync()` | ट्रान्सक्रिप्शनसाठी ऑडिओ क्लायंट मिळवा |
-
-</details>
-
----
-
-### व्यायाम 4: मॉडेल मेटाडेटा तपासा
-
-`FoundryModelInfo` ऑब्जेक्टमध्ये प्रत्येक मॉडेलचे समृद्ध मेटाडेटा असते. हे फील्ड्स समजल्यास तुम्हाला योग्य मॉडेल निवडायला मदत होईल.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# विशिष्ट मॉडेलसंदर्भातील सविस्तर माहिती मिळवा
-info = manager.get_model_info("phi-3.5-mini")
-if info:
-    print(f"Alias:              {info.alias}")
-    print(f"Model ID:           {info.id}")
-    print(f"Version:            {info.version}")
-    print(f"Task:               {info.task}")
-    print(f"Device Type:        {info.device_type}")
-    print(f"Execution Provider: {info.execution_provider}")
-    print(f"File Size (MB):     {info.file_size_mb}")
-    print(f"Publisher:          {info.publisher}")
-    print(f"License:            {info.license}")
-    print(f"Tool Calling:       {info.supports_tool_calling}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-console.log(`Alias:              ${model.alias}`);
-console.log(`Model ID:           ${model.id}`);
-console.log(`Cached:             ${model.isCached}`);
-```
-
-</details>
-
-#### FoundryModelInfo फील्ड्स
-
-| फील्ड | प्रकार | वर्णन |
-|-------|------|-------------|
-| `alias` | string | छोटा नाव (उदा. `phi-3.5-mini`) |
-| `id` | string | अद्वितीय मॉडेल आयडी |
-| `version` | string | मॉडेल आवृत्ती |
-| `task` | string | `chat-completions` किंवा `automatic-speech-recognition` |
-| `device_type` | DeviceType | CPU, GPU, किंवा NPU |
-| `execution_provider` | string | रनटाइम बॅकएंड (CUDA, CPU, QNN, WebGPU, इ.) |
-| `file_size_mb` | int | डिस्कवर आकार MB मध्ये |
-| `supports_tool_calling` | bool | मॉडेलमध्ये फंक्शन/टूल कॉलिंग सपोर्ट आहे का |
-| `publisher` | string | मॉडेल प्रकाशित करणारा |
-| `license` | string | परवाना नाव |
-| `uri` | string | मॉडेल URI |
-| `prompt_template` | dict/null | प्रॉम्प्ट टेम्प्लेट, असल्यास |
-
----
-
-### व्यायाम 5: मॉडेल जीवनचक्र व्यवस्थापित करा
-
-पूर्ण जीवनचक्राचा सराव करा: यादी → डाउनलोड → लोड → वापर → अनलोड.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-alias = "qwen2.5-0.5b"  # जलद चाचणीसाठी लहान मॉडेल
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# 1. कॅटलॉगमध्ये काय आहे ते तपासा
-catalog = manager.list_catalog_models()
-print(f"Catalog: {len(catalog)} models")
-
-# 2. आधीच काय डाउनलोड झाले आहे ते तपासा
-cached = manager.list_cached_models()
-print(f"Cached: {len(cached)} models")
-for m in cached:
-    print(f"  - {m.alias} ({m.file_size_mb} MB)")
-
-# 3. एक मॉडेल डाउनलोड करा
-print(f"\nDownloading {alias}...")
-manager.download_model(alias)
-print("Download complete")
-
-# 4. आत्ता ते कॅशेमध्ये आहे का ते तपासा
-cached = manager.list_cached_models()
-print(f"Cached after download: {len(cached)} models")
-
-# 5. ते लोड करा
-print(f"\nLoading {alias}...")
-loaded_info = manager.load_model(alias)
-print(f"Loaded: {loaded_info.id}")
-
-# 6. काय लोड झाले आहे ते तपासा
-loaded = manager.list_loaded_models()
-print(f"\nLoaded models: {len(loaded)}")
-for m in loaded:
-    print(f"  - {m.alias} ({m.id})")
-
-# 7. ते अनलोड करा
-print(f"\nUnloading {alias}...")
-manager.unload_model(alias)
-loaded = manager.list_loaded_models()
-print(f"Loaded models after unload: {len(loaded)}")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const alias = "qwen2.5-0.5b"; // वेगाने चाचणीसाठी लहान मॉडेल
-
-FoundryLocalManager.create({ appName: "SDKDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// 1. कॅटलॉगमधून मॉडेल मिळवा
-const catalog = manager.catalog;
-const model = await catalog.getModel(alias);
-console.log(`Model: ${model.alias} (${model.id})`);
-console.log(`Cached: ${model.isCached}`);
-
-// 2. गरज असल्यास डाउनलोड करा
-if (!model.isCached) {
-  console.log(`\nDownloading ${alias}...`);
-  await model.download();
-  console.log("Download complete");
-}
-
-// 3. ते लोड करा
-console.log(`\nLoading ${alias}...`);
-await model.load();
-console.log(`Loaded: ${model.id}`);
-
-// 4. ते अनलोड करा
-console.log(`\nUnloading ${alias}...`);
-await model.unload();
-console.log("Unloaded");
-```
-
-</details>
-
----
-
-### व्यायाम 6: द क्विक-स्टार्ट पॅटर्न्स
-
-प्रत्येक भाषेमध्ये सेवा सुरू करण्यासाठी आणि एका कॉलमध्ये मॉडेल लोड करण्यासाठी एक शॉर्टकट दिलेला आहे. हे बहुतेक अनुप्रयोगांसाठी **शिफारस केलेले पॅटर्न्स** आहेत.
-
-<details>
-<summary><h3>🐍 Python - कंस्ट्रक्टर बूटस्ट्रॅप</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-# कन्स्ट्रक्टरला एक उपनाम पास करा - तो सर्व काही हाताळतो:
-# 1. सेवा चालू नसेल तर ती सुरू करतो
-# 2. मॉडेल कॅशमध्ये नसेल तर डाउनलोड करतो
-# 3. मॉडेल इन्फरन्स सर्व्हरमध्ये लोड करतो
-manager = FoundryLocalManager("phi-3.5-mini")
-
-# ताबडतोब वापरण्यास तयार
-print(f"Endpoint: {manager.endpoint}")
-print(f"Model ID: {manager.get_model_info('phi-3.5-mini').id}")
-```
-
-`bootstrap` पॅरामीटर (डिफॉल्ट `True`) हा वर्तन नियंत्रित करतो. जर तुम्हाला मॅन्युअल नियंत्रिण हवे असल्यास `bootstrap=False` सेट करा:
-
-```python
-# मॅन्युअल मोड - काहीही आपोआप होत नाही
-manager = FoundryLocalManager(bootstrap=False)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript - `create()` + कॅटलॉग</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-// create() + startWebService() + catalog.getModel() सर्वकाही हाताळतो:
-// 1. सेवा सुरू करतो
-// 2. कॅटलॉगमधून मॉडेल मिळवतो
-// 3. आवश्यक असल्यास डाउनलोड करतो आणि मॉडेल लोड करतो
-FoundryLocalManager.create({ appName: "QuickStart" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// तत्काळ वापरण्यास तयार
-console.log(`Endpoint: ${manager.urls[0]}/v1`);
-console.log(`Model ID: ${model.id}`);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - `CreateAsync()` + कॅटलॉग</h3></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-
-var config = new Configuration
-{
-    AppName = "QuickStart",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-Console.WriteLine($"Model loaded: {model.Id}");
-```
-
-> **C# टीप:** C# SDK मध्ये `Configuration` वापरून अ‍ॅपचे नाव, लॉगिंग, कॅशे संचिका, अगदी विशिष्ट वेब सर्व्हर पोर्ट पिन करणे देखील नियंत्रित करता येते. हे तीन SDK मध्ये सर्वात जास्त सानुकूलनक्षम आहे.
-
-</details>
-
----
-
-### व्यायाम 7: नेटिव्ह ChatClient (OpenAI SDK ची गरज नाही)
-
-JavaScript आणि C# SDK `createChatClient()` या सुविधा मेथडचा वापर करून नेटिव्ह चॅट क्लायंट परत करतात — OpenAI SDK स्वतंत्रपणे इन्स्टॉल किंवा कॉन्फिगर करण्याची गरज नाही.
-
-<details>
-<summary><h3>📘 JavaScript - <code>model.createChatClient()</code></h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ChatClientDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-if (!model.isCached) await model.download();
-await model.load();
-
-// मॉडेलमधून थेट ChatClient तयार करा — OpenAI आयात आवश्यक नाही
-const chatClient = model.createChatClient();
-
-// completeChat एक OpenAI-सुसंगत प्रतिसाद ऑब्जेक्ट परत करते
-const response = await chatClient.completeChat([
-  { role: "user", content: "What is the golden ratio?" }
-]);
-console.log(response.choices[0].message.content);
-
-// स्ट्रीमिंग callback पद्धत वापरते
-await chatClient.completeStreamingChat(
-  [{ role: "user", content: "Explain quantum computing briefly." }],
-  (chunk) => {
-    if (chunk.choices?.[0]?.delta?.content) {
-      process.stdout.write(chunk.choices[0].delta.content);
+import { ChatSession, FoundryLocalManager, Item, Request } from "foundry-local-sdk";
+
+const manager = FoundryLocalManager.create({ appName: "NativeLifecycle" });
+let model;
+let session;
+let loaded = false;
+try {
+  const catalog = manager.catalog;
+  model = await catalog.getModel("phi-3.5-mini");
+  console.log("Cached before:", (await catalog.getCachedModels()).map(m => m.id));
+  if (!model.isCached) await model.download();
+  await model.load();
+  loaded = true;
+  console.log("Loaded:", (await catalog.getLoadedModels()).map(m => m.id));
+  session = new ChatSession(model);
+  const request = new Request().addItem(Item.userMessage("What is the golden ratio?"));
+  const stream = session.processStreamingRequest(request);
+  for await (const item of stream) {
+    if (item.type === "text" && item.textType === "default") process.stdout.write(item.text);
+  }
+  await stream.response;
+  console.log();
+  session.dispose();
+  session = undefined;
+  await model.unload();
+  loaded = false;
+  console.log("Loaded after unload:", (await catalog.getLoadedModels()).map(m => m.id));
+  console.log("Cached after unload:", (await catalog.getCachedModels()).map(m => m.id));
+} finally {
+  try {
+    session?.dispose();
+  } finally {
+    try {
+      if (loaded) await model.unload();
+    } finally {
+      manager.dispose();
     }
   }
-);
-```
-
-`ChatClient` साधन वापरही समर्थन करतो — दुसऱ्या आर्ग्युमेंटमध्ये साधने पास करा:
-
-```javascript
-const response = await chatClient.completeChat(messages, tools);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C# - <code>model.GetChatClientAsync()</code></h3></summary>
-
-```csharp
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-if (!await model.IsCachedAsync(default))
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-
-// Get a native chat client — no OpenAI NuGet package needed
-var chatClient = await model.GetChatClientAsync(default);
-
-// Use it exactly like the OpenAI ChatClient
-var response = chatClient.CompleteChat("What is the golden ratio?");
-Console.WriteLine(response.Value.Content[0].Text);
-```
-
-</details>
-
-> **कधी कोणता पॅटर्न वापरायचा:**
-> - **`createChatClient()`** — जलद प्रोटोटायपिंग, कमी अवलंबित्व, सोपा कोड
-> - **OpenAI SDK** — पॅरामीटर्सवर पूर्ण नियंत्रण (तापमान, top_p, स्टॉप टोकन, इत्यादी), उत्पादन अनुप्रयोगांसाठी उत्तम
-
----
-
-### व्यायाम 8: मॉडेल वेगळेपणा आणि हार्डवेअर निवड
-
-मॉडेल्सना वेगवेगळ्या हार्डवेअरवर ऑप्टिमाइझ केलेले अनेक **पर्याय** (variants) असू शकतात. SDK सर्वोत्कृष्ट पर्याय आपोआप निवडते, पण तुम्ही तपासणी करून मॅन्युअली निवडू शकता.
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "VariantDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-3.5-mini");
-
-// सर्व उपलब्ध प्रकारांची यादी करा
-console.log(`Model: ${model.alias}`);
-console.log(`Variants: ${model.variants.length}`);
-for (const variant of model.variants) {
-  console.log(`  - ${variant.modelId}`);
-  console.log(`    Device: ${variant.deviceType}, Provider: ${variant.executionProvider}`);
-}
-
-// SDK आपला हार्डवेअरसाठी सर्वोत्तम प्रकार स्वयंचलितपणे निवडते
-// अधिलेखन करण्यासाठी, selectVariant() वापरा:
-// model.selectVariant(model.variants[0]);
-```
-
-</details>
-
-<details>
-<summary><h3>💜 C#</h3></summary>
-
-```csharp
-var model = await catalog.GetModelAsync("phi-3.5-mini", default);
-
-Console.WriteLine($"Model: {model.Alias}");
-Console.WriteLine($"Selected variant: {model.SelectedVariant?.Info.ModelId}");
-Console.WriteLine($"All variants:");
-foreach (var variant in model.Variants)
-{
-    Console.WriteLine($"  - {variant.Info.ModelId}");
-    Console.WriteLine($"    Device: {variant.Info.Runtime?.DeviceType}");
-}
-
-// To select a specific variant:
-// model.SelectVariant(model.Variants.First());
-```
-
-</details>
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-Python मध्ये SDK हार्डवेअरवर आधारित सर्वोत्तम पर्याय आपोआप निवडते. नेमका काय निवडले गेले ते पहाण्यासाठी `get_model_info()` वापरा:
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected model: {info.id}")
-print(f"Device: {info.device_type}")
-print(f"Provider: {info.execution_provider}")
-```
-
-</details>
-
-#### NPU पर्यायांसह मॉडेल्स
-
-काही मॉडेल्सना NPU-ऑप्टिमाइझ्ड पर्याय असतात, जे न्यूरल प्रोसेसिंग युनिट्ससाठी (Qualcomm Snapdragon, Intel Core Ultra) आहेत:
-
-| मॉडेल | NPU पर्याय उपलब्ध |
-|-------|:---:|
-| phi-3.5-mini | ✅ |
-| phi-3-mini-128k | ✅ |
-| phi-3-mini-4k | ✅ |
-| deepseek-r1-14b | ✅ |
-| deepseek-r1-7b | ✅ |
-| qwen2.5-1.5b | ✅ |
-| qwen2.5-7b | ✅ |
-
-> **टीप:** NPU समर्थित हार्डवेअरवर SDK उपलब्ध असल्यास आपोआप NPU पर्याय निवडते. तुमचा कोड बदलण्याची गरज नाही. Windows वर C# प्रोजेक्टसाठी, QNN एक्सिक्युशन प्रदाता सक्षम करण्यासाठी `Microsoft.AI.Foundry.Local.WinML` NuGet पॅकेज जोडा — QNN हा WinML द्वारे प्लगइन EP म्हणून दिला जातो.
-
----
-
-### व्यायाम 9: मॉडेल अपग्रेड्स आणि कॅटलॉग रिफ्रेश
-
-मॉडेल कॅटलॉग नियमितपणे अपडेट केला जातो. अपडेट्स तपासण्यासाठी आणि लागू करण्यासाठी खालील पद्धती वापरा.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-alias = "phi-3.5-mini"
-
-# नवीनतम मॉडेल यादी मिळवण्यासाठी कॅटलॉग रीफ्रेश करा
-manager.refresh_catalog()
-
-# तपासा की कॅश केलेल्या मॉडेलची नवीन आवृत्ती उपलब्ध आहे का
-if manager.is_model_upgradeable(alias):
-    print(f"{alias} has a newer version available!")
-    manager.upgrade_model(alias)
-    print("Upgrade complete")
-else:
-    print(f"{alias} is up to date")
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "UpgradeDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// नवीनतम मॉडेल यादी मिळवण्यासाठी कॅटलॉग रिफ्रेश करा
-await manager.catalog.updateModels();
-console.log("Catalog refreshed");
-
-// रिफ्रेश केल्यानंतर सर्व उपलब्ध मॉडेल्सची यादी करा
-const models = await manager.catalog.getModels();
-console.log(`${models.length} models available`);
-```
-
-</details>
-
----
-
-### व्यायाम 10: रीझनिंग मॉडेल्ससह काम
-
-**phi-4-mini-reasoning** मॉडेलमध्ये चेन-ऑफ-थॉट (chain-of-thought) रीझनिंग असते. ते आपला अंतर्गत विचार `<think>...</think>` टॅगमध्ये गुंडाळून शेवटी उत्तर देतात. हे मल्टि-स्टेप लॉजिक, गणित, किंवा समस्या सोडवण्याच्या कामांसाठी उपयुक्त आहे.
-
-<details>
-<summary><h3>🐍 Python</h3></summary>
-
-```python
-import openai
-from foundry_local import FoundryLocalManager
-
-# phi-4-мини-विचारणा सुमारे 4.6 जीबी आहे
-manager = FoundryLocalManager("phi-4-mini-reasoning")
-
-client = openai.OpenAI(base_url=manager.endpoint, api_key=manager.api_key)
-model_id = manager.get_model_info("phi-4-mini-reasoning").id
-
-response = client.chat.completions.create(
-    model=model_id,
-    messages=[{"role": "user", "content": "What is 17 × 23?"}],
-)
-
-content = response.choices[0].message.content
-
-# मॉडेल त्याच्या विचारांना <think>...</think> टॅगमध्ये गुंडाळते
-if "<think>" in content and "</think>" in content:
-    think_start = content.index("<think>") + len("<think>")
-    think_end = content.index("</think>")
-    thinking = content[think_start:think_end].strip()
-    answer = content[think_end + len("</think>"):].strip()
-    print(f"Thinking: {thinking}")
-    print(f"Answer: {answer}")
-else:
-    print(content)
-```
-
-</details>
-
-<details>
-<summary><h3>📘 JavaScript</h3></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-FoundryLocalManager.create({ appName: "ReasoningDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-const model = await manager.catalog.getModel("phi-4-mini-reasoning");
-if (!model.isCached) await model.download();
-await model.load();
-
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-const response = await client.chat.completions.create({
-  model: model.id,
-  messages: [{ role: "user", content: "What is 17 × 23?" }],
-});
-
-const content = response.choices[0].message.content;
-
-// विचारांची साखळी-आधारित विचारसरणी पार्स करा
-const thinkMatch = content.match(/<think>([\s\S]*?)<\/think>/);
-if (thinkMatch) {
-  console.log(`Thinking: ${thinkMatch[1].trim()}`);
-  console.log(`Answer: ${content.replace(/<think>[\s\S]*?<\/think>/, "").trim()}`);
-} else {
-  console.log(content);
 }
 ```
 
-</details>
+**अपेक्षित परिणाम:** मजकूर तुकड्यांमध्ये येतो. अनलोड केल्यानंतर या व्यवस्थापकाच्या लोड केलेल्या मॉडेल्सच्या यादीत मॉडेल दिसत नाही, पण ते कॅशेमध्ये राहते. यादीत इतर मॉडेल्सही दिसू शकतात. हे उदाहरण वेब सेवा सुरू करत नाही. तुमच्या डिव्हाइसला अतिरिक्त एक्झिक्युशन-प्रोव्हायडर सेटअपची गरज असल्यास, पाहा [अधिकृत एकत्रीकरण मार्गदर्शक](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks).
 
-> **रीझनिंग मॉडेल्स कधी वापरायचे:**
-> - गणित आणि लॉजिक समस्या
-> - मल्टि-स्टेप नियोजन कार्ये
-> - जटिल कोड जनरेशन
-> - असे कार्य जिथे काम करण्याचा दाखला अचूकता वाढवतो
->
-> **व्यवहार:** रीझनिंग मॉडेल्स जास्त टोकन्स उत्पादन करतात (`<think>` विभाग) आणि हळू असतात. सोप्या Q&A साठी, phi-3.5-mini सारखे स्टँडर्ड मॉडेल जलद असते.
+> **समस्यानिवारण:** मॉडेलच्या संदर्भ कॅशेसाठी नेटिव्ह जनरेशनमध्ये मोठ्या प्रमाणात मेमरीची आवश्यकता असू शकते. मेमरीचे वाटप अयशस्वी झाल्यास, मेमरीचा जास्त वापर करणारे इतर ॲप्लिकेशन्स बंद करा किंवा यासारखे लहान मॉडेल वापरून पाहा `qwen2.5-0.5b`, उपनाम बदलून. परिणाम आणि मेमरीची आवश्यकता मॉडेलनुसार आणि डिव्हाइसनुसार बदलते.
 
----
+Python आणि C# शिकणारे [नेटिव्ह चॅट मार्गदर्शक](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)मधील संपूर्ण उदाहरणांचे अनुसरण करू शकतात आणि नंतर त्यातील परिणामांची Part 3 मधील HTTP नमुन्याशी तुलना करू शकतात.
 
-### व्यायाम 11: अॅलियसेस आणि हार्डवेअर निवड समजून घेणे
+### सराव 6: मॉडेलच्या आवृत्त्या आणि कॅटलॉगमधील अद्यतने तपासा
 
-जेव्हा तुम्ही पूर्ण मॉडेल आयडीऐवजी **अॅलियस** (उदा. `phi-3.5-mini`) पास करता, तेव्हा SDK तुमच्या हार्डवेअर साठी सर्वोत्तम पर्याय आपोआप निवडते:
-
-| हार्डवेअर | निवडलेला एक्सिक्युशन प्रदाता |
-|----------|----------------------------|
-| NVIDIA GPU (CUDA) | `CUDAExecutionProvider` |
-| Qualcomm NPU | `QNNExecutionProvider` (WinML प्लगइनद्वारे) |
-| Intel NPU | `OpenVINOExecutionProvider` |
-| AMD GPU | `VitisAIExecutionProvider` |
-| NVIDIA RTX | `NvTensorRTRTXExecutionProvider` |
-| कोणतीही डिव्हाइस (फॉलबॅक) | `CPUExecutionProvider` किंवा `WebGpuExecutionProvider` |
-
-```python
-from foundry_local import FoundryLocalManager
-
-manager = FoundryLocalManager()
-manager.start_service()
-
-# हे उपनाम तुमच्या हार्डवेअर साठी सर्वोत्तम पर्याय निश्चित करते
-info = manager.get_model_info("phi-3.5-mini")
-print(f"Selected variant: {info.id}")
-print(f"Execution provider: {info.execution_provider}")
-print(f"Device type: {info.device_type}")
-```
-
-> **टीप:** अॅप्लिकेशन कोडमध्ये नेहमी अॅलियसेस वापरा. जेव्हा तुम्ही युजरच्या मशीनवर तैनात करता, SDK रनटाईमवर हार्डवेअर-अनुकूल पर्याय निवडतो - NVIDIA साठी CUDA, Qualcomm साठी QNN, इतरत्र CPU.
-
----
-
-### व्यायाम 12: C# कॉन्फिगरेशन पर्याय
-
-C# SDK ची `Configuration` क्लास रनटाईम नियंत्रित करण्यासाठी सूक्ष्म पर्याय देते:
-
-```csharp
-var config = new Configuration
-{
-    AppName = "MyApp",
-    LogLevel = Microsoft.AI.Foundry.Local.LogLevel.Information,
-
-    // Pin a specific port (useful for debugging)
-    Web = new Configuration.WebService
-    {
-        Urls = "http://127.0.0.1:55588"
-    },
-
-    // Custom directories
-    AppDataDir = "./foundry_local_data",
-    ModelCacheDir = "{AppDataDir}/model_cache",
-    LogsDir = "{AppDataDir}/logs"
-};
-```
-
-| प्रॉपर्टी | डीफॉल्ट | वर्णन |
-|----------|---------|--------|
-| `AppName` | (आवश्यक) | तुमच्या अ‍ॅप्लिकेशनचे नाव |
-| `LogLevel` | `Information` | लॉगिंग तपशील |
-| `Web.Urls` | (डायनामिक) | वेब सर्व्हरसाठी विशिष्ट पोर्ट पिन करा |
-| `AppDataDir` | OS डिफॉल्ट | अ‍ॅप डेटा साठी बेस डिरेक्टरी |
-| `ModelCacheDir` | `{AppDataDir}/model_cache` | ज्या ठिकाणी मॉडेल साठवले जातात |
-| `LogsDir` | `{AppDataDir}/logs` | जिथे लॉग्स लिहिले जातात |
-
----
-
-### व्यायाम 13: ब्राऊझर वापर (फक्त JavaScript)
-
-JavaScript SDK मध्ये ब्राऊझर-योग्य आवृत्ती समाविष्ट आहे. ब्राऊझरमध्ये, तुम्हाला CLI द्वारे सेवा मॅन्युअली सुरू करावी लागते आणि होस्ट URL निर्दिष्ट करावा लागतो:
+उपलब्ध मॉडेलचा कॅटलॉग कालांतराने बदलतो. JavaScript 2.5.0 कॅटलॉगच्या सरावात, `model` निवडलेल्या व्हेरिएंटची कॅटलॉगमधील सर्वात अलीकडील जुळणाऱ्या आवृत्तीशी तुलना करण्यासाठी ते मिळवल्यानंतर पुढील कोड जोडा:
 
 ```javascript
-import { FoundryLocalManager } from "foundry-local-sdk/browser";
-
-// सर्व्हिस प्रथम मॅन्युअली सुरू करा:
-//   foundry सेवा सुरू करा
-// मग CLI आउटपुटमधील URL वापरा
-FoundryLocalManager.create({ appName: "BrowserDemo" });
-const manager = FoundryLocalManager.instance;
-
-// कॅटलॉग ब्राउझ करा
-const catalog = manager.catalog;
-const model = await catalog.getModel("phi-3.5-mini");
-
-if (!model.isCached) {
-  await model.download();
-}
-await model.load();
+const latest = await catalog.getLatestVersion(model);
+console.log(`Selected: ${model.id}; latest matching version: ${latest.id}`);
 ```
 
-> **ब्राऊझर मर्यादा:** ब्राऊझर आवृत्ती `startWebService()` ला समर्थन देत नाही. तुम्हाला SDK ब्राऊझरमध्ये वापरण्यापूर्वी Foundry Local सेवा आधीच चालू आहे याची खात्री करावी लागेल.
+**अपेक्षित परिणाम:** ID जुळू शकतात किंवा वेगळे असू शकतात. यात SDK च्या कॅटलॉग मेटाडेटाची तपासणी होते; मॉडेल रिफ्रेश, डाउनलोड, लोड किंवा अपग्रेड करण्याची सक्ती होत नाही. वेगळी आवृत्ती निवडण्यापूर्वी व्हेरिएंट, आकार, परवाना आणि हार्डवेअरशी सुसंगतता तपासा. ही पद्धत येथे दस्तऐवजीकरण केलेली आहे: [आवृत्तीनुसार उपलब्ध कॅटलॉग स्रोत](https://github.com/microsoft/Foundry-Local/blob/v2.5.0/sdk_v2/js/src/catalog.ts).
+
+जुने Python `refresh_catalog()`, `is_model_upgradeable()`, आणि `upgrade_model()` उदाहरणे जुन्या API शी संबंधित आहेत. स्पष्टपणे रिफ्रेश किंवा अपग्रेड करण्याचा प्रयत्न करण्यापूर्वी स्थापित आवृत्तीचा [सध्याचा संदर्भ](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) आणि स्थलांतर मार्गदर्शक तपासा; पडताळलेला API नसताना या प्रयोगशाळेत समतुल्य सार्वजनिक ऑपरेशन उपलब्ध असल्याचा दावा केलेला नाही.
+
+### सराव 7: रिझनिंग मॉडेलची तुलना करा
+
+तुमच्या डिव्हाइसवर उपलब्ध असलेले दुसरे चॅट-मॉडेल उपनाम वापरून पाहा. कॅटलॉगमध्ये `phi-4-mini-reasoning` तुमच्या हार्डवेअरसाठी उपलब्ध असल्यास, त्याची त्याच गणिताच्या प्रश्नाचा वापर करून अन्य उपलब्ध चॅट मॉडेलशी तुलना करा. Microsoft चे [मॉडेल कार्ड](https://huggingface.co/microsoft/Phi-4-mini-reasoning) गणिती तर्कशक्तीवर त्याचा भर असल्याचे वर्णन करते.
+
+उदाहरणार्थ, `foundry model list`मधील उपनामे तपासल्यानंतर, पुढील कोड स्वतंत्रपणे चालवा:
+
+```bash
+foundry complete phi-3.5-mini "What is 17 times 23?"
+foundry complete phi-4-mini-reasoning "What is 17 times 23?"
+```
+
+**अपेक्षित परिणाम:** उत्तरे 391 शी तुलना करा आणि प्रतिसादाचा वेळ व आउटपुटची लांबी पाहा. मॉडेल्सची उत्तरे वेगळी किंवा चुकीची असू शकतात. रिझनिंग मॉडेलमध्ये त्या मॉडेलसाठी विशिष्ट मार्कर असू शकतात; सर्व मॉडेल्स रिझनिंग दाखवतात किंवा समान टॅग वापरतात असे गृहीत धरू नका. रिझनिंगचे उपनाम उपलब्ध नसल्यास, त्याऐवजी दोन उपलब्ध चॅट मॉडेल्सची तुलना करा.
+
+मॉडेल सापडले नाही किंवा लोड होत नसेल, तर कॅटलॉग पुन्हा दाखवा आणि सुसंगत व्हेरिएंट वापरून पाहा. हार्डवेअर सेटिंग्ज बदलण्यापूर्वी [CLI संदर्भ](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-cli) आणि स्थापित आवृत्तीसाठी SDK संदर्भ तपासा.
 
 ---
 
-## संपूर्ण API संदर्भ
-
-### Python
-
-| श्रेणी | पद्धत | वर्णन |
-|----------|--------|----------|
-| **इनीट** | `FoundryLocalManager(alias?, bootstrap=True)` | मॅनेजर तयार करा; पर्यायीपणे मॉडेलसह बूटस्ट्रॅप करा |
-| **सेवा** | `is_service_running()` | सेवा चालू आहे का ते तपासा |
-| **सेवा** | `start_service()` | सेवा सुरू करा |
-| **सेवा** | `endpoint` | API endpoint URL |
-| **सेवा** | `api_key` | API की |
-| **कॅटलॉग** | `list_catalog_models()` | सर्व उपलब्ध मॉडेल्सची यादी |
-| **कॅटलॉग** | `refresh_catalog()` | कॅटलॉग रीफ्रेश करा |
-| **कॅटलॉग** | `get_model_info(alias_or_model_id)` | मॉडेल मेटाडेटा मिळवा |
-| **कॅशे** | `get_cache_location()` | कॅशे डायरेक्टरीचा पथ |
-| **कॅशे** | `list_cached_models()` | डाउनलोड केलेली मॉडेल्स यादी |
-| **मॉडेल** | `download_model(alias_or_model_id)` | मॉडेल डाउनलोड करा |
-| **मॉडेल** | `load_model(alias_or_model_id, ttl=600)` | मॉडेल लोड करा |
-| **मॉडेल** | `unload_model(alias_or_model_id)` | मॉडेल अनलोड करा |
-| **मॉडेल** | `list_loaded_models()` | लोड केलेल्या मॉडेल्सची यादी |
-| **मॉडेल** | `is_model_upgradeable(alias_or_model_id)` | नवीन आवृत्ती उपलब्ध आहे का तपासा |
-| **मॉडेल** | `upgrade_model(alias_or_model_id)` | मॉडेल नवीनतम आवृत्तीत सुधारित करा |
-| **सेवा** | `httpx_client` | थेट API कॉलसाठी प्री-कॉन्फिगर केलेला HTTPX क्लायंट |
-
-### JavaScript
-
-| श्रेणी | पद्धत | वर्णन |
-|----------|--------|----------|
-| **इनीट** | `FoundryLocalManager.create(options)` | SDK सिंगल्टन सुरू करा |
-| **इनीट** | `FoundryLocalManager.instance` | सिंगल्टन मॅनेजर ऍक्सेस करा |
-| **सेवा** | `manager.startWebService()` | वेब सेवा सुरू करा |
-| **सेवा** | `manager.urls` | सेवेसाठी बेस URL ची यादी |
-| **कॅटलॉग** | `manager.catalog` | मॉडेल कॅटलॉग ऍक्सेस करा |
-| **कॅटलॉग** | `catalog.getModel(alias)` | अॅलियसने मॉडेल ऑब्जेक्ट मिळवा (प्रॉमिस देते) |
-| **मॉडेल** | `model.isCached` | मॉडेल डाउनलोड केले आहे का? |
-| **मॉडेल** | `model.download()` | मॉडेल डाउनलोड करा |
-| **मॉडेल** | `model.load()` | मॉडेल लोड करा |
-| **मॉडेल** | `model.unload()` | मॉडेल अनलोड करा |
-| **मॉडेल** | `model.id` | मॉडेलचा अद्वितीय आयडी |
-| **मॉडेल** | `model.alias` | मॉडेलचा अॅलियस |
-| **मॉडेल** | `model.createChatClient()` | नेटिव्ह चॅट क्लायंट मिळवा (OpenAI SDK आवश्यक नाही) |
-| **मॉडेल** | `model.createAudioClient()` | ट्रान्स्क्रिप्शनसाठी ऑडिओ क्लायंट मिळवा |
-| **मॉडेल** | `model.removeFromCache()` | स्थानिक कॅशेमधून मॉडेल काढा |
-| **मॉडेल** | `model.selectVariant(variant)` | विशिष्ट हार्डवेअर पर्याय निवडा |
-| **मॉडेल** | `model.variants` | या मॉडेलसाठी उपलब्ध पर्यायांची यादी |
-| **मॉडेल** | `model.isLoaded()` | मॉडेल सध्या लोड आहे का तपासा |
-| **कॅटलॉग** | `catalog.getModels()` | सर्व उपलब्ध मॉडेल्सची यादी |
-| **कॅटलॉग** | `catalog.getCachedModels()` | डाउनलोड केलेल्या मॉडेल्सची यादी |
-| **कॅटलॉग** | `catalog.getLoadedModels()` | सध्या लोड केलेल्या मॉडेल्सची यादी |
-| **कॅटलॉग** | `catalog.updateModels()` | सेवेवरून कॅटलॉग रीफ्रेश करा |
-| **सेवा** | `manager.stopWebService()` | Foundry Local वेब सेवा थांबवा |
-
-### C# (v0.8.0+)
-
-| श्रेणी | पद्धत | वर्णन |
-|----------|--------|----------|
-| **इनीट** | `FoundryLocalManager.CreateAsync(config, logger)` | मॅनेजर इनीशियलाइझ करा |
-| **इनीट** | `FoundryLocalManager.Instance` | सिंगल्टन ऍक्सेस करा |
-| **कॅटलॉग** | `manager.GetCatalogAsync()` | कॅटलॉग मिळवा |
-| **कॅटलॉग** | `catalog.ListModelsAsync()` | सर्व मॉडेल्सची यादी |
-| **कॅटलॉग** | `catalog.GetModelAsync(alias)` | विशिष्ट मॉडेल मिळवा |
-| **कॅटलॉग** | `catalog.GetCachedModelsAsync()` | कॅशे केलेल्या मॉडेल्सची यादी |
-| **कॅटलॉग** | `catalog.GetLoadedModelsAsync()` | लोड केलेल्या मॉडेल्सची यादी |
-| **मॉडेल** | `model.DownloadAsync(progress?)` | मॉडेल डाउनलोड करा |
-| **मॉडेल** | `model.LoadAsync()` | मॉडेल लोड करा |
-| **मॉडेल** | `model.UnloadAsync()` | मॉडेल अनलोड करा |
-| **मॉडेल** | `model.SelectVariant(variant)` | हार्डवेअर पर्याय निवडा |
-| **मॉडेल** | `model.GetChatClientAsync()` | नेटिव्ह चॅट क्लायंट मिळवा |
-| **मॉडेल** | `model.GetAudioClientAsync()` | ऑडिओ ट्रान्स्क्रिप्शन क्लायंट मिळवा |
-| **मॉडेल** | `model.GetPathAsync()` | स्थानिक फाईल पथ मिळवा |
-| **कॅटलॉग** | `catalog.GetModelVariantAsync(alias, variant)` | विशिष्ट हार्डवेअर पर्याय मिळवा |
-| **कॅटलॉग** | `catalog.UpdateModelsAsync()` | कॅटलॉग रीफ्रेश करा |
-| **सर्व्हर** | `manager.StartWebServerAsync()` | REST वेब सर्व्हर सुरु करा |
-| **सर्व्हर** | `manager.StopWebServerAsync()` | REST वेब सर्व्हर थांबवा |
-| **कॉन्फिग** | `config.ModelCacheDir` | कॅशे डायरेक्टरी |
-
----
-
-## मुख्य गोष्टी
+## मुख्य मुद्दे
 
 | संकल्पना | तुम्ही काय शिकलात |
-|---------|-----------------|
-| **SDK vs CLI** | SDK प्रोग्रामॅटिक नियंत्रण देते - अनुप्रयोगांसाठी आवश्यक |
-| **कंट्रोल प्लेन** | SDK सेवा, मॉडेल्स आणि कॅशिंग व्यवस्थापित करते |
-| **डायनॅमिक पोर्ट्स** | नेहमी `manager.endpoint` (Python) किंवा `manager.urls[0]` (JS/C#) वापरा - पोर्ट हार्डकोड करू नका |
-| **अॅलियसेस** | हार्डवेअर-सर्वोत्तम मॉडेल निवडीसाठी अॅलियसेस वापरा |
-| **त्वरित-प्रारंभ** | Python: `FoundryLocalManager(alias)`, JS: `FoundryLocalManager.create()` + `await catalog.getModel(alias)` |
-| **C# पुनर्निर्मिती** | v0.8.0+ स्वयंपूर्ण आहे - एंड-यूजर मशीनवर CLI ची आवश्यकता नाही |
-| **मॉडेल जीवनचक्र** | कॅटलॉग → डाउनलोड → लोड → वापर → अनलोड |
-| **FoundryModelInfo** | समृद्ध मेटाडेटा: कार्य, उपकरण, आकार, परवाना, टूल कॉलिंग समर्थन |
-| **ChatClient** | OpenAI-मुक्त वापरासाठी `createChatClient()` (JS) / `GetChatClientAsync()` (C#) |
-| **भिन्न प्रकार** | मॉडेल्सकडे हार्डवेअर-विशिष्ट भिन्न प्रकार असतात (CPU, GPU, NPU); आपोआप निवडले जातात |
-| **अपग्रेड्स** | Python: वर्तमान मॉडेल्स राखण्यासाठी `is_model_upgradeable()` + `upgrade_model()` |
-| **कॅटलॉग ताजेतवाने करणे** | नवीन मॉडेल्स शोधण्यासाठी `refresh_catalog()` (Python) / `updateModels()` (JS) |
-
----
+|---------|------------------|
+| कॅटलॉग आणि कॅशे | उपलब्ध मॉडेल्स आणि डाउनलोड केलेली मॉडेल्स या वेगवेगळ्या याद्या आहेत. |
+| जीवनचक्र | शोधा → डाउनलोड करा → लोड करा → वापरा → अनलोड करा. |
+| उपनामे | लहान नावे हार्डवेअरसाठी योग्य उपलब्ध व्हेरिएंट निवडण्यास मदत करतात. |
+| नेटिव्ह आणि REST | प्रक्रियेतील अनुमानासाठी वेब सेवा आवश्यक नसते; OpenAI-सुसंगत क्लायंट पर्यायी स्थानिक एंडपॉइंट वापरतात. |
+| आवृत्त्या | SDK च्या वेगवेगळ्या पिढ्यांमध्ये वेगवेगळे API असतात; स्थापित पॅकेजशी जुळणारी उदाहरणे वापरा. |
 
 ## संसाधने
 
-| संसाधन | दुवा |
-|----------|------|
-| SDK संदर्भ (सर्व भाषा) | [Microsoft Learn - Foundry Local SDK Reference](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk) |
-| Inference SDKs सह एकत्रीकरण | [Microsoft Learn - Inference SDK Integration](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks) |
-| C# SDK API संदर्भ | [Foundry Local C# API Reference](https://aka.ms/fl-csharp-api-ref) |
-| C# SDK नमुने | [GitHub - Foundry Local SDK Samples](https://aka.ms/foundrylocalSDK) |
-| Foundry Local संकेतस्थळ | [foundrylocal.ai](https://foundrylocal.ai) |
+- [सध्याचा SDK संदर्भ](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current)
+- [SDK स्थलांतर मार्गदर्शक](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-migration)
+- [Inference SDK एकत्रीकरण](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-integrate-with-inference-sdks)
+- [नेटिव्ह चॅट पूर्णता](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-use-native-chat-completions)
 
----
+## पुढील पायऱ्या
 
-## पुढील पावले
-
-SDK ला OpenAI क्लायंट लायब्ररीशी कनेक्ट करण्यासाठी आणि आपले पहिले चॅट पूर्णता अॅप्लिकेशन तयार करण्यासाठी [भाग 3: SDK सह OpenAI वापरणे](part3-sdk-and-apis.md) वर पुढे जा.
+पुढे जा: [Part 3: OpenAI सह SDK वापरणे](part3-sdk-and-apis.md) OpenAI क्लायंटला स्थानिक मॉडेलशी जोडण्यासाठी.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**गारंटी नाकारणी**:
-हा दस्तऐवज AI भाषांतर सेवा [Co-op Translator](https://github.com/Azure/co-op-translator) वापरून भाषांतरित केला आहे. आम्ही अचूकतेसाठी प्रयत्न करतो, परंतु कृपया लक्षात घ्या की स्वयंचलित भाषांतरांमध्ये त्रुटी किंवा अचूकतेची कमतरता असू शकते. मूळ दस्तऐवज त्याच्या स्थानिक भाषेत अधिकृत स्रोत मानला पाहिजे. अत्यावश्यक माहितीसाठी व्यावसायिक मानवी भाषांतर शिफारसीय आहे. या भाषांतराच्या वापरामुळे उद्भवलेल्या कोणत्याही गैरसमज किंवा चुकीच्या समजुतीसाठी आम्ही जबाबदार नाही.
+**अस्वीकरण**:
+हा दस्तऐवज AI भाषांतर सेवा [Co-op Translator](https://github.com/Azure/co-op-translator) चा वापर करून अनुवादित केला आहे. जरी आम्ही अचूकतेसाठी प्रयत्न करतो, तरी कृपया लक्षात घ्या की स्वयंचलित भाषांतरांमध्ये त्रुटी किंवा अचूकतेची कमतरता असू शकते. मूळ दस्तऐवज त्याच्या मूळ भाषेत अधिकृत स्रोत मानला पाहिजे. महत्त्वाची माहिती असल्यास, व्यावसायिक मानवी भाषांतराची शिफारस केली जाते. या भाषांतराच्या वापरामुळे उद्भवणाऱ्या कोणत्याही गैरसमज किंवा चुकीच्या अर्थलावणीसाठी आम्ही जबाबदार नाही.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

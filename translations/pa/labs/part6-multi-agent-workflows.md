@@ -1,311 +1,224 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# ਭਾਗ 6: ਮਲਟੀ-ਏਜੰਟ ਵ੍ਯਵਹਾਰ
+# ਭਾਗ 6: ਬਹੁ-ਏਜੰਟ ਵਰਕਫ਼ਲੋ
 
-> **ਲਕਸ਼:** ਕਈ ਵਿਸ਼ੇਸ਼ ਏਜੰਟਾਂ ਨੂੰ ਮਿਲਾ ਕੇ ਇਸ ਤਰ੍ਹਾਂ ਦੇ ਕੋਆਰਡੀਨੇਟਿਡ ਪਾਈਪਲਾਈਨ ਬਣਾਓ ਜੋ ਮੁਸ਼ਕਲ ਕਾਰਜਾਂ ਨੂੰ ਸਹਿਯੋਗੀ ਏਜੰਟਾਂ ਵਿਚ ਵੰਡਦੇ ਹਨ - ਸਾਰਾ ਕੰਮ ਫਾਊਂਡਰੀ ਲੋਕਲ ਤੇ ਚੱਲਦਾ ਹੈ।
+> **ਟੀਚਾ:** ਵਿਸ਼ੇਸ਼ਗਿਆ ਏਜੰਟਾਂ ਨੂੰ ਸਥਾਨਕ, ਕ੍ਰਮਵਾਰ ਵਰਕਫ਼ਲੋ ਵਿੱਚ ਜੋੜੋ ਅਤੇ ਸਮਝੋ ਕਿ ਜਾਣਕਾਰੀ ਉਹਨਾਂ ਵਿਚਕਾਰ ਕਿਵੇਂ ਅੱਗੇ ਜਾਂਦੀ ਹੈ।
 
-## ਕਿਉਂ ਮਲਟੀ-ਏਜੰਟ?
+## ਬਹੁ-ਏਜੰਟ ਕਿਉਂ?
 
-ਇੱਕ ਏਜੰਟ ਬਹੁਤ ਸਾਰੇ ਕਾਰਜ ਕਰ ਸਕਦਾ ਹੈ, ਪਰ ਜਟਿਲ ਵਰਕਫਲੋਜ਼ ਨੂੰ **ਵਿਸ਼ੇਸ਼ਤਾ** ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ। ਇੱਕ ਏਜੰਟ ਨੂੰ ਵੱਖ-ਵੱਖ ਸਮੇਂ ਰੀਸਰਚ, ਲਿਖਾਈ ਅਤੇ ਸੰਪਾਦਨ ਕਰਨ ਦੀ ਬਜਾਏ, ਤੁਸੀਂ ਕੰਮ ਨੂੰ ਧਿਆਨ ਕੇਂਦ੍ਰਤ ਭੂਮਿਕਾਵਾਂ ਵਿੱਚ ਵੰਡਦੇ ਹੋ:
+ਭਾਗ 5 ਵਿੱਚ ਤੁਸੀਂ ਇੱਕ ਏਜੰਟ ਨੂੰ ਭੂਮਿਕਾ ਦਿੱਤੀ ਸੀ। ਬਹੁ-ਏਜੰਟ ਵਰਕਫ਼ਲੋ ਇੱਕ ਵੱਡੇ ਕੰਮ ਨੂੰ ਛੋਟੀਆਂ ਭੂਮਿਕਾਵਾਂ ਵਿੱਚ ਵੰਡਦਾ ਹੈ: ਉਦਾਹਰਨ ਲਈ, ਇੱਕ ਏਜੰਟ ਨੋਟਸ ਸੁਝਾਉਂਦਾ ਹੈ, ਦੂਜਾ ਖ਼ਾਕਾ ਲਿਖਦਾ ਹੈ ਅਤੇ ਤੀਜਾ ਉਸ ਦੀ ਸਮੀਖਿਆ ਕਰਦਾ ਹੈ।
 
-![Multi-Agent Workflow](../../../translated_images/pa/part6-multi-agent-flow.8814fb729ce55c93.webp)
+ਇਹ ਵੰਡ ਹਰ ਪੜਾਅ ਦੀ ਜਾਂਚ ਕਰਨੀ ਆਸਾਨ ਬਣਾਉਂਦੀ ਹੈ, ਪਰ ਇਸ ਨਾਲ ਨਤੀਜੇ ਆਪਣੇ ਆਪ ਸਹੀ ਨਹੀਂ ਹੋ ਜਾਂਦੇ। ਹਰ ਏਜੰਟ ਗ਼ਲਤੀਆਂ ਦੁਹਰਾ ਸਕਦਾ ਹੈ ਜਾਂ ਨਵੀਆਂ ਗ਼ਲਤੀਆਂ ਕਰ ਸਕਦਾ ਹੈ, ਇਸ ਲਈ ਮਹੱਤਵਪੂਰਨ ਦਾਅਵਿਆਂ ਦੀ ਭਰੋਸੇਯੋਗ ਸਰੋਤਾਂ ਨਾਲ ਜਾਂਚ ਕਰੋ।
 
-| ਪੈਟਰਨ | ਵਿਆਖਿਆ |
+![ਬਹੁ-ਏਜੰਟ ਵਰਕਫ਼ਲੋ](../../../translated_images/pa/part6-multi-agent-flow.8814fb729ce55c93.webp)
+
+| ਰੂਪ-ਰੇਖਾ | ਵੇਰਵਾ |
 |---------|-------------|
-| **ਕ੍ਰਮਿਕ** | ਏਜੰਟ A ਦਾ ਆਉਟਪੁੱਟ ਏਜੰਟ B ⇒ ਏਜੰਟ C ਨੂੰ ਮਿਲਦਾ ਹੈ |
-| **ਫੀਡਬੈਕ ਲੂਪ** | ਇੱਕ ਮੁਲਿਆੰਕਣ ਕਰਨ ਵਾਲਾ ਏਜੰਟ ਕੰਮ ਨੂੰ ਸੰਸ਼ੋਧਨ ਲਈ ਵਾਪਸ ਭੇਜ ਸਕਦਾ ਹੈ |
-| **ਸਾਂਝਾ ਸੰਦਰਭ** | ਸਾਰੇ ਏਜੰਟ ਇੱਕੋ ਹੀ ਮਾਡਲ/ਐਂਡਪਾਇੰਟ ਉਪਯੋਗ ਕਰਦੇ ਹਨ, ਪਰ ਵੱਖ-ਵੱਖ ਨਿਰਦੇਸ਼ |
-| **ਟਾਈਪਡ ਆਉਟਪੁੱਟ** | ਏਜੰਟ ਸੰਰਚਿਤ ਨਤੀਜੇ (JSON) ਪੈਦਾ ਕਰਦੇ ਹਨ ਜੋ ਭਰੋਸਾਪਪੂਰਨ ਟ੍ਰਾਂਸਫਰ ਸੁਨਿਸ਼ਚਿਤ ਕਰਦਾ ਹੈ |
+| ਕ੍ਰਮਵਾਰ | ਇੱਕ ਪੜਾਅ ਦਾ ਨਤੀਜਾ ਅਗਲੇ ਪੜਾਅ ਲਈ ਇਨਪੁੱਟ ਬਣਦਾ ਹੈ। |
+| ਫੀਡਬੈਕ ਲੂਪ | ਮੁਲਾਂਕਣਕਰਤਾ ਦਾ ਫੀਡਬੈਕ ਸੋਧ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ, ਜੋ ਰੋਕਣ ਦੇ ਨਿਯਮ ਦੇ ਅਧੀਨ ਹੁੰਦੀ ਹੈ। |
+| ਸਾਂਝਾ ਮਾਡਲ | ਏਜੰਟ ਵੱਖ-ਵੱਖ ਹਦਾਇਤਾਂ ਨਾਲ ਇੱਕੋ ਸਥਾਨਕ ਮਾਡਲ ਜਾਂ ਐਂਡਪੌਇੰਟ ਵਰਤਦੇ ਹਨ। ਇਸ ਨਾਲ ਉਹਨਾਂ ਦੀ ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ ਆਪਣੇ ਆਪ ਸਾਂਝਾ ਨਹੀਂ ਹੁੰਦਾ। |
+| ਢਾਂਚਾਬੱਧ ਹੈਂਡ-ਆਫ਼ | JSON ਆਬਜੈਕਟ ਵਰਗੀ ਪ੍ਰਮਾਣਿਤ ਬਣਤਰ, ਨਤੀਜਿਆਂ ਨੂੰ ਪ੍ਰੋਸੈਸ ਕਰਨਾ ਆਸਾਨ ਬਣਾ ਸਕਦੀ ਹੈ। |
 
 ---
 
 ## ਅਭਿਆਸ
 
-### ਅਭਿਆਸ 1 - ਮਲਟੀ-ਏਜੰਟ ਪਾਈਪਲਾਈਨ ਚਲਾਓ
+### ਅਭਿਆਸ 1 - ਬਹੁ-ਏਜੰਟ ਪਾਈਪਲਾਈਨ ਚਲਾਓ
 
-ਵਰਕਸ਼ਾਪ ਵਿੱਚ ਇੱਕ ਪੂਰਾ ਰੀਸਰਚਰ → ਲੇਖਕ → ਸੰਪਾਦਕ ਵਰਕਫਲੋ ਸ਼ਾਮਲ ਹੈ।
+ਨਮੂਨਿਆਂ ਵਿੱਚ Researcher → Writer → Editor ਦਾ ਕ੍ਰਮ ਵਰਤਿਆ ਗਿਆ ਹੈ। ਕੋਈ ਭਾਸ਼ਾ ਚੁਣੋ ਅਤੇ ਰਿਪੋਜ਼ਟਰੀ ਦੇ ਰੂਟ ਤੋਂ ਪੂਰਾ ਨਮੂਨਾ ਚਲਾਓ। ਪਹਿਲੀ ਵਾਰ ਮਾਡਲ ਅਤੇ ਐਗਜ਼ਿਕਿਊਸ਼ਨ-ਪ੍ਰਦਾਤਾ ਡਾਊਨਲੋਡ ਕਰਨ ਵਿੱਚ ਸਮਾਂ ਲੱਗ ਸਕਦਾ ਹੈ।
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**ਸੈੱਟਅਪ:**
-```bash
+Python 3.11–3.14 ਨਾਲ ਵਰਕਸ਼ਾਪ ਦਾ ਵਾਤਾਵਰਣ ਸੈੱਟ ਅੱਪ ਕਰੋ:
+
+```powershell
 cd python
-python -m venv venv
-
-# ਵਿਂਡੋਜ਼ (ਪਾਵਰਸ਼ੈੱਲ):
-venv\Scripts\Activate.ps1
-# ਮੈਕਓਐਸ:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**ਚਲਾਓ:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-multi-agent.py
 ```
 
-**ਕਿਹਾ ਹੁੰਦਾ ਹੈ:**
-1. **ਰੀਸਰਚਰ** ਇੱਕ ਵਿਸ਼ਾ ਪ੍ਰਾਪਤ ਕਰਦਾ ਹੈ ਤੇ ਬੁਲੇਟ-ਪੁਆਇੰਟ ਤੱਥ ਵਾਪਸ ਕਰਦਾ ਹੈ
-2. **ਲੇਖਕ** ਰੀਸਰਚ ਨੂੰ ਲੈ ਕੇ ਇੱਕ ਬਲੌਗ ਪੋਸਟ (3-4 ਪੈਰਾਗ੍ਰਾਫ) ਦ੍ਰਾਫਟ ਕਰਦਾ ਹੈ
-3. **ਸੰਪਾਦਕ** ਲੇਖ ਦੀ ਗੁਣਵੱਤਾ ਸਮੀਖਿਆ ਕਰਦਾ ਹੈ ਅਤੇ ACCEPT ਜਾਂ REVISE ਵਾਪਸ ਭੇਜਦਾ ਹੈ
+macOS ਜਾਂ Linux ਉੱਤੇ:
+
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-multi-agent.py
+```
+
+ਪੜ੍ਹੋ [`foundry-local-multi-agent.py`](../../../python/foundry-local-multi-agent.py)। ਇਹ ਇੱਕੋ Agent Framework `Agent` ਵਰਤ ਕੇ ਤਿੰਨ Agent ਆਬਜੈਕਟ ਬਣਾਉਂਦਾ ਹੈ `FoundryLocalClient(model="phi-4-mini")`.
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**ਸੈੱਟਅਪ:**
 ```bash
 cd javascript
 npm install
-```
-
-**ਚਲਾਓ:**
-```bash
 node foundry-local-multi-agent.mjs
 ```
 
-**ਉਹੀ ਤਿੰਨ-ਚਰਣ ਵਾਲਾ ਪਾਈਪਲਾਈਨ** - ਰੀਸਰਚਰ → ਲੇਖਕ → ਸੰਪਾਦਕ।
+ਪੜ੍ਹੋ [`foundry-local-multi-agent.mjs`](../../../javascript/foundry-local-multi-agent.mjs)। ਇਹ ਨਮੂਨੇ ਦੇ ਹੱਥੀਂ ਲਿਖੇ `ChatAgent`ਦੇ ਤਿੰਨ ਇੰਸਟੈਂਸ ਵਰਤਦਾ ਹੈ, Microsoft Agent Framework ਦੇ ਨਹੀਂ। ਇਹ ਇੰਸਟੈਂਸ ਸਥਾਨਕ ਸੇਵਾ ਵੱਲ ਇਸ਼ਾਰਾ ਕਰਦੇ OpenAI ਕਲਾਇੰਟ ਨੂੰ ਸਾਂਝਾ ਵਰਤਦੇ ਹਨ; ਇਹ ਬਹੁ-ਏਜੰਟ ਰੈਪਰ ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ ਸੰਭਾਲ ਕੇ ਨਹੀਂ ਰੱਖਦਾ।
+
+ਵਰਕਸ਼ਾਪ ਦੀਆਂ `package.json`.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**ਸੈੱਟਅਪ:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**ਚਲਾਓ:**
-```bash
 dotnet run multi
 ```
 
-**ਉਹੀ ਤਿੰਨ-ਚਰਣ ਵਾਲਾ ਪਾਈਪਲਾਈਨ** - ਰੀਸਰਚਰ → ਲੇਖਕ → ਸੰਪਾਦਕ।
+ਪੜ੍ਹੋ [`MultiAgent.cs`](../../../csharp/MultiAgent.cs)। ਇਹ `AsAIAgent()` ਇੱਕ ਸਥਾਨਕ OpenAI ਚੈਟ ਕਲਾਇੰਟ ਤੋਂ ਤਿੰਨ Agent Framework ਏਜੰਟ ਬਣਾਉਣ ਲਈ ਵਰਤਦਾ ਹੈ। ਪ੍ਰੋਜੈਕਟ .NET 10 ਨੂੰ ਟਾਰਗੇਟ ਕਰਦਾ ਹੈ।
 
 </details>
 
----
+**ਉਮੀਦ ਕੀਤਾ ਨਤੀਜਾ:** ਪ੍ਰੋਗਰਾਮ ਖੋਜ ਨੋਟਸ, ਇੱਕ ਖ਼ਾਕਾ ਅਤੇ ਸੰਪਾਦਕੀ ਫ਼ੈਸਲਾ ਛਾਪਦਾ ਹੈ। Python ਨਮੂਨਾ `phi-4-mini`ਵਰਤਦਾ ਹੈ; JavaScript ਅਤੇ C# ਨਮੂਨੇ `phi-3.5-mini`ਵਰਤਦੇ ਹਨ। ਨਤੀਜਾ ਅਤੇ ਮਾਡਲ ਦੀ ਉਪਲਬਧਤਾ ਵੱਖ-ਵੱਖ ਹੋ ਸਕਦੀ ਹੈ। ਲੋੜ ਪੈਣ 'ਤੇ ਕੋਈ ਹੋਰ ਉਪਲਬਧ ਚੈਟ ਉਪਨਾਮ ਚੁਣੋ।
 
-### ਅਭਿਆਸ 2 - ਪਾਈਪਲਾਈਨ ਦੀ ਬਣਤਰ
+### ਅਭਿਆਸ 2 - ਹੈਂਡ-ਆਫ਼ ਦਾ ਪਤਾ ਲਗਾਓ
 
-ਇਸ ਗੱਲ ਦਾ ਅਧਿਐਨ ਕਰੋ ਕਿ ਏਜੰਟ ਕਿਵੇਂ ਪਰਿਭਾਸ਼ਿਤ ਅਤੇ ਕੁਨੈਕਟ ਕੀਤੇ ਗਏ ਹਨ:
+ਆਪਣੇ ਨਮੂਨੇ ਵਿੱਚ ਇਹ ਤਿੰਨ ਕਾਲਾਂ ਲੱਭੋ ਅਤੇ ਡੇਟਾ ਦਾ ਪਿੱਛਾ ਕਰੋ:
 
-**1. ਸਾਂਝਾ ਮਾਡਲ ਕਲਾਇੰਟ**
+1. ਕਾਲ **Researcher** ਵਿਸ਼ਾ ਪ੍ਰਾਪਤ ਕਰਦਾ ਹੈ ਅਤੇ ਨੋਟਸ ਤਿਆਰ ਕਰਦਾ ਹੈ।
+2. ਕਾਲ **Writer** ਉਹ ਨੋਟਸ ਪ੍ਰਾਪਤ ਕਰਦਾ ਹੈ ਅਤੇ ਲੇਖ ਦਾ ਖ਼ਾਕਾ ਤਿਆਰ ਕਰਦਾ ਹੈ।
+3. ਕਾਲ **Editor** ਨੋਟਸ ਅਤੇ ਖ਼ਾਕਾ ਦੋਵੇਂ ਪ੍ਰਾਪਤ ਕਰਦਾ ਹੈ ਅਤੇ ਫ਼ੈਸਲਾ ਦਿੰਦਾ ਹੈ।
 
-ਸਾਰੇ ਏਜੰਟ ਇੱਕੋ ਫਾਊਂਡਰੀ ਲੋਕਲ ਮਾਡਲ ਸਾਂਝਾ ਕਰਦੇ ਹਨ:
+Python ਅਤੇ JavaScript ਵਿੱਚ ਹੈਂਡ-ਆਫ਼ ਪਿਛਲੇ ਨਤੀਜੇ ਦੇ `.text`ਦੀ ਵਰਤੋਂ ਕਰਦੇ ਹਨ; C# ਵਾਪਸ ਆਏ response ਆਬਜੈਕਟਾਂ ਨੂੰ ਅਗਲੇ ਪ੍ਰੌਮਪਟ ਵਿੱਚ ਇੰਟਰਪੋਲੇਟ ਕਰਦਾ ਹੈ। ਕੋਡ ਹਰ ਏਜੰਟ ਨੂੰ ਸਪਸ਼ਟ ਤੌਰ 'ਤੇ ਕ੍ਰਮਵਾਰ ਕਾਲ ਕਰਦਾ ਹੈ। ਭਾਵੇਂ Python ਅਤੇ C# Agent Framework **ਏਜੰਟ**, ਵਰਤਦੇ ਹਨ, ਇਹਨਾਂ ਤਿੰਨਾਂ ਵਿੱਚੋਂ ਕੋਈ ਵੀ ਉਦਾਹਰਨ Agent Framework ਵਰਕਫ਼ਲੋ ਨਹੀਂ ਬਣਾਉਂਦੀ: ਕ੍ਰਮਬੱਧਤਾ ਹੱਥੀਂ ਲਿਖੇ ਐਪਲੀਕੇਸ਼ਨ ਕੋਡ ਨਾਲ ਕੀਤੀ ਗਈ ਹੈ।
 
-```python
-# Python - FoundryLocalClient ਸਾਰੀਆਂ ਚੀਜ਼ਾਂ ਨੂੰ ਸੰਭਾਲਦਾ ਹੈ
-from agent_framework_foundry_local import FoundryLocalClient
+**ਉਮੀਦ ਕੀਤਾ ਨਤੀਜਾ:** ਤੁਸੀਂ ਠੀਕ-ਠੀਕ ਦੱਸ ਸਕਦੇ ਹੋ ਕਿ ਹਰ ਏਜੰਟ ਨੂੰ ਕਿਹੜਾ ਟੈਕਸਟ ਮਿਲਦਾ ਹੈ। ਇਹਨਾਂ ਨਮੂਨਿਆਂ ਵਿੱਚ Researcher ਕੋਲ ਵੈੱਬ-ਖੋਜ ਟੂਲ ਨਹੀਂ ਹੈ: ਇਸਦੀ “ਖੋਜ” ਮਾਡਲ ਦੇ ਮੌਜੂਦਾ ਗਿਆਨ ਤੋਂ ਬਣਦੀ ਹੈ, ਪ੍ਰਮਾਣਿਤ ਸਬੂਤਾਂ ਤੋਂ ਨਹੀਂ। Editor ਖ਼ਾਕੇ ਦੀ ਨੋਟਸ ਨਾਲ ਤੁਲਨਾ ਕਰ ਸਕਦਾ ਹੈ, ਪਰ ਇਹ ਸੁਤੰਤਰ ਤੌਰ 'ਤੇ ਸਾਬਤ ਨਹੀਂ ਕਰ ਸਕਦਾ ਕਿ ਨੋਟਸ ਸੱਚੇ ਹਨ।
 
-client = FoundryLocalClient(model_id="phi-3.5-mini")
-```
-
-```javascript
-// ਜਾਵਾਸਕ੍ਰਿਪਟ - OpenAI SDK ਜੋ Foundry Local ਨੂੰ ਦਰਸਾਉਂਦਾ ਹੈ
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-```
-
-```csharp
-// C# - OpenAIClient pointed at Foundry Local
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-var chatClient = client.GetChatClient(model.Id);
-```
-
-**2. ਵਿਸ਼ੇਸ਼ ਨਿਰਦੇਸ਼**
-
-ਹਰ ਏਜੰਟ ਦੀ ਇੱਕ ਵੱਖਰੀ ਪੇਰਸੋਨਾ ਹੁੰਦੀ ਹੈ:
-
-| ਏਜੰਟ | ਨਿਰਦੇਸ਼ (ਸੰਖੇਪ) |
-|-------|----------------------|
-| ਰੀਸਰਚਰ | "ਮੁੱਖ ਤੱਥ, ਅੰਕੜੇ ਅਤੇ ਪਿਛੋਕੜ ਦਿਓ। ਬੁਲੇਟ ਪੁਆਇੰਟ ਵਿੱਚ ਕ੍ਰਮਵੱਧ ਕੀਤਾ ਜਾਵੇ।" |
-| ਲੇਖਕ | "ਰੀਸਰਚ ਨੋਟਸ ਤੋਂ ਇੱਕ ਮਨੋਰੰਜਕ ਬਲੌਗ ਪੋਸਟ (3-4 ਪੈਰਾਗ੍ਰਾਫ) ਲਿਖੋ। ਤੱਥ ਨਾਂ ਬਣਾਓ।" |
-| ਸੰਪਾਦਕ | "ਸਪਸ਼ਟੀਕਰਨ, ਵਿਆਕਰਣ ਅਤੇ ਤੱਥ ਬਰਕਰਾਰੀ ਦੀ ਸਮੀਖਿਆ ਕਰੋ। ਫੈਸਲਾ: ACCEPT ਜਾਂ REVISE।" |
-
-**3. ਡਾਟਾ ਏਜੰਟਾਂ ਵਿੱਚ ਵਹਿਣਾ**
-
-```python
-# ਕਦਮ 1 - ਖੋਜਕਰਤਾ ਦਾ ਨਿਕਾਸ ਲੇਖਕ ਲਈ ਇਨਪੁਟ ਬਣ ਜਾਂਦਾ ਹੈ
-research_result = await researcher.run(f"Research: {topic}")
-
-# ਕਦਮ 2 - ਲੇਖਕ ਦਾ ਨਿਕਾਸ ਸੰਪਾਦਕ ਲਈ ਇਨਪੁਟ ਬਣ ਜਾਂਦਾ ਹੈ
-writer_result = await writer.run(f"Write using:\n{research_result}")
-
-# ਕਦਮ 3 - ਸੰਪਾਦਕ ਖੋਜ ਅਤੇ ਲੇਖ ਦੋਹਾਂ ਦੀ ਸਮੀਖਿਆ ਕਰਦਾ ਹੈ
-editor_result = await editor.run(
-    f"Research:\n{research_result}\n\nArticle:\n{writer_result}"
-)
-```
-
-```csharp
-// C# - same pattern, async calls with AIAgent
-var researchNotes = await researcher.RunAsync(
-    $"Research the following topic and provide key facts:\n{topic}");
-
-var draft = await writer.RunAsync(
-    $"Write a blog post based on these research notes:\n\n{researchNotes}");
-
-var verdict = await editor.RunAsync(
-    $"Review this article for quality and accuracy.\n\n" +
-    $"Research notes:\n{researchNotes}\n\n" +
-    $"Article:\n{draft}");
-```
-
-> **ਮੁੱਖ ਸੂਝ:** ਹਰ ਏਜੰਟ ਪਿਛਲੇ ਏਜੰਟਾਂ ਤੋਂ ਇਕੱਠਾ ਸੰਦਰਭ ਪੈਂਦਾ ਹੈ। ਸੰਪਾਦਕ ਅਸਲੀ ਰੀਸਰਚ ਅਤੇ ਡ੍ਰਾਫਟ ਦੋਹਾਂ ਨੂੰ ਵੇਖਦਾ ਹੈ - ਇਸ ਨਾਲ ਤੱਥ ਬਰਕਰਾਰਤਾ ਦੀ ਜਾਂਚ ਕਰ ਸਕਦਾ ਹੈ।
-
----
+> **ਸੁਝਾਅ:** ਦਾ ਫ਼ੈਸਲਾ `ACCEPT` ਜਾਂ `REVISE` ਇੱਥੇ ਸਿਰਫ਼ ਤਿਆਰ ਕੀਤਾ ਹੋਇਆ ਟੈਕਸਟ ਹੈ। ਨਮੂਨੇ ਇਸਨੂੰ ਛਾਪਦੇ ਹਨ; ਉਹ ਇਸਨੂੰ ਪਾਰਸ ਨਹੀਂ ਕਰਦੇ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਨਹੀਂ ਕਰਦੇ ਅਤੇ ਪ੍ਰਕਾਸ਼ਨ ਦੇ ਨਿਯਮ ਲਾਗੂ ਨਹੀਂ ਕਰਦੇ।
 
 ### ਅਭਿਆਸ 3 - ਚੌਥਾ ਏਜੰਟ ਸ਼ਾਮਲ ਕਰੋ
 
-ਪਾਈਪਲਾਈਨ ਵਿੱਚ ਇਕ ਨਵਾਂ ਏਜੰਟ ਸ਼ਾਮਲ ਕਰੋ। ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਚੁਣੋ:
+ਆਪਣੇ ਚੁਣੇ ਨਮੂਨੇ ਦੀ ਇੱਕ ਕਾਪੀ ਵਿੱਚ Editor ਦੀ ਕਾਲ ਤੋਂ ਬਾਅਦ ਇੱਕ ਹੈੱਡਲਾਈਨ ਲੇਖਕ ਸ਼ਾਮਲ ਕਰੋ। ਉਸਨੂੰ ਤਿੰਨ ਵੱਖ-ਵੱਖ ਹੈੱਡਲਾਈਨਾਂ ਸੁਝਾਉਣ ਦੀਆਂ ਹਦਾਇਤਾਂ ਦਿਓ ਅਤੇ ਖ਼ਾਕਾ ਦਿਓ। ਮੌਜੂਦਾ ਏਜੰਟਾਂ ਵਾਲਾ ਹੀ ਬਣਾਉਣ ਦਾ ਤਰੀਕਾ ਵਰਤੋ: Python `Agent(client=client, ...)`ਜਾਂ JavaScript `new ChatAgent({ client, modelId: model.id, ... })`ਜਾਂ C# `chatClient.AsAIAgent(...)`.
 
-| ਏਜੰਟ | ਮਕਸਦ | ਨਿਰਦੇਸ਼ |
-|-------|---------|-------------|
-| **ਫੈਕਟ-ਚੈੱਕਰ** | ਲੇਖ ਵਿੱਚ ਦਾਅਵਿਆਂ ਦੀ ਜਾਂਚ | `"ਤੁਸੀਂ ਤੱਥੀਆਂ ਦਾਵੇ ਦੀ ਪੜਤਾਲ ਕਰਦੇ ਹੋ। ਹਰ ਦਾਵੇ ਲਈ ਦੱਸੋ ਕਿ ਕੀ ਇਹ ਰੀਸਰਚ ਨੋਟਸ ਦੁਆਰਾ ਸਮਰਥਿਤ ਹੈ। JSON ਵਿੱਚ verified/unverified ਆਈਟਮ ਵਾਪਸ ਕਰੋ।"` |
-| **ਹੈੱਡਲਾਈਨ ਲੇਖਕ** | ਮਨਮੋਹਕ ਸਿਰਲੇਖ ਬਣਾਓ | `"ਲੇਖ ਲਈ 5 ਹੈੱਡਲਾਈਨ ਵਿਕਲਪ ਬਣਾੳੋ। ਸ਼ੈਲੀ ਵਿੱਚ ਵੱਖ-ਵੱਖ: ਜਾਣਕਾਰੀਪ੍ਰਦ, ਕਲਿਕਬੇਟ, ਸਵਾਲ, ਲਿਸਟਿਕਲ, ਭਾਵੁਕ।"` |
-| **ਸੋਸ਼ਲ ਮੀਡੀਆ** | ਪ੍ਰਚਾਰਕ ਪੋਸਟ ਬਣਾਓ | `"ਇਸ ਲੇਖ ਨੂੰ ਪ੍ਰਚਾਰਿਤ ਕਰਨ ਲਈ 3 ਸੋਸ਼ਲ ਮੀਡੀਆ ਪੋਸਟ ਬਣਾਓ: ਟਵਿੱਟਰ ਲਈ ਇਕ (280 ਅੱਖਰ), ਲਿੰਕਡਇਨ ਲਈ (ਪੇਸ਼ੇਵਰ ਟੋਨ), ਇੰਸਟਾਗ੍ਰਾਮ ਲਈ (ਆਮ-ਭਾਸ਼ਾ ਵਿੱਚ ਇਮੋਜੀ ਸੁਝਾਵਾਂ ਨਾਲ)।"` |
+Editor ਦਾ ਫ਼ੈਸਲਾ ਛਪਣ ਤੋਂ ਬਾਅਦ, ਪਰ ਸਫ਼ਾਈ ਤੋਂ ਪਹਿਲਾਂ, ਸੰਬੰਧਿਤ ਉਦਾਹਰਨ ਸ਼ਾਮਲ ਕਰੋ। ਇਹ ਸਨਿੱਪਟ ਨਮੂਨਿਆਂ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ ਬਣਾਏ ਵੇਰੀਏਬਲ ਵਰਤਦੇ ਹਨ; ਇਹ ਇਕੱਲੇ ਚੱਲਣ ਵਾਲੇ ਪ੍ਰੋਗਰਾਮ ਨਹੀਂ ਹਨ।
 
 <details>
-<summary><strong>🐍 Python - ਹੈੱਡਲਾਈਨ ਲੇਖਕ ਜੋੜਨਾ</strong></summary>
+<summary><strong>🐍 Python</strong></summary>
 
 ```python
-headline_agent = client.as_agent(
+headline_agent = Agent(
+    client=client,
     name="HeadlineWriter",
-    instructions=(
-        "You are a headline specialist. Given an article, generate exactly "
-        "5 headline options. Vary the style: informative, question-based, "
-        "listicle, emotional, and provocative. Return them as a numbered list."
-    ),
+    instructions="Suggest three distinct headlines for the article.",
 )
-
-# ਸੰਪਾਦਕ ਦੇ ਸਵੀਕਾਰ ਕਰਣ ਤੋਂ ਬਾਅਦ, ਸਿਰਲੇਖ ਤਿਆਰ ਕਰੋ
-headline_result = await headline_agent.run(
-    f"Generate headlines for this article:\n\n{writer_result}"
-)
-print(f"\n--- Headlines ---\n{headline_result}")
+headlines = await headline_agent.run(f"Article:\n{writer_result.text}")
+print(f"\n--- Headlines ---\n{headlines.text}")
 ```
+
+ਸਨਿੱਪਟ ਨੂੰ ਮੌਜੂਦਾ `try` ਬਲਾਕ ਦੇ ਅੰਦਰ ਰੱਖੋ ਤਾਂ ਜੋ ਕਲਾਇੰਟ ਹਾਲੇ ਵੀ ਖੁੱਲ੍ਹਾ ਰਹੇ।
 
 </details>
 
 <details>
-<summary><strong>📦 JavaScript - ਹੈੱਡਲਾਈਨ ਲੇਖਕ ਜੋੜਨਾ</strong></summary>
+<summary><strong>📦 JavaScript</strong></summary>
 
 ```javascript
 const headlineAgent = new ChatAgent({
   client,
-  modelId: modelInfo.id,
-  instructions:
-    "You are a headline specialist. Given an article, generate exactly " +
-    "5 headline options. Vary the style: informative, question-based, " +
-    "listicle, emotional, and provocative. Return them as a numbered list.",
+  modelId: model.id,
   name: "HeadlineWriter",
+  instructions: "Suggest three distinct headlines for the article.",
 });
-
-const headlineResult = await headlineAgent.run(
-  `Generate headlines for this article:\n\n${writerResult.text}`
-);
-console.log(`\n--- Headlines ---\n${headlineResult.text}`);
+const headlines = await headlineAgent.run(`Article:\n${writerResult.text}`);
+console.log(`\n--- Headlines ---\n${headlines.text}`);
 ```
 
 </details>
 
 <details>
-<summary><strong>💜 C# - ਹੈੱਡਲਾਈਨ ਲੇਖਕ ਜੋੜਨਾ</strong></summary>
+<summary><strong>💜 C#</strong></summary>
 
 ```csharp
 AIAgent headlineAgent = chatClient.AsAIAgent(
     name: "HeadlineWriter",
-    instructions:
-        "You are a headline specialist. Given an article, generate exactly " +
-        "5 headline options. Vary the style: informative, question-based, " +
-        "listicle, emotional, and provocative. Return them as a numbered list."
-);
-
-// After the editor accepts, generate headlines
-var headlines = await headlineAgent.RunAsync(
-    $"Generate headlines for this article:\n\n{draft}");
+    instructions: "Suggest three distinct headlines for the article.");
+var headlines = await headlineAgent.RunAsync($"Article:\n{draft}");
 Console.WriteLine($"\n--- Headlines ---\n{headlines}");
 ```
 
 </details>
 
+**ਉਮੀਦ ਕੀਤਾ ਨਤੀਜਾ:** ਨਵਾਂ ਪੜਾਅ ਖ਼ਾਕੇ ਦੇ ਆਧਾਰ 'ਤੇ ਹੈੱਡਲਾਈਨ ਸੁਝਾਅ ਛਾਪਦਾ ਹੈ। ਮੌਜੂਦਾ ਕ੍ਰਮ ਵਿੱਚ ਇਹ Editor ਦੇ ਫ਼ੈਸਲੇ ਦੀ ਪਰਵਾਹ ਕੀਤੇ ਬਿਨਾਂ ਚੱਲਦਾ ਹੈ। ਜੇ ਤੁਸੀਂ ਚਾਹੁੰਦੇ ਹੋ ਕਿ ਇਹ ਸਿਰਫ਼ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਾਅਦ ਚੱਲੇ, ਤਾਂ ਉਸ ਫ਼ੈਸਲੇ ਨੂੰ ਸਪਸ਼ਟ ਤੌਰ 'ਤੇ ਲਾਗੂ ਕਰੋ ਅਤੇ ਪ੍ਰਮਾਣਿਤ ਕਰੋ; ਇਹ ਨਾ ਮੰਨੋ ਕਿ ਟੈਕਸਟ ਰੂਪ ਵਿੱਚ ਦਿੱਤਾ ਫ਼ੈਸਲਾ ਭਰੋਸੇਯੋਗ ਹੈ।
+
+ਇਸ ਦੀ ਥਾਂ ਤੁਸੀਂ ਇੱਕ “ਤੱਥ-ਜਾਂਚਕਰਤਾ” ਜੋੜ ਸਕਦੇ ਹੋ ਜੋ ਦਾਅਵਿਆਂ ਦੀ ਦਿੱਤੇ ਨੋਟਸ ਨਾਲ ਤੁਲਨਾ ਕਰੇ। ਇਸਨੂੰ **ਇਕਸਾਰਤਾ ਜਾਂਚਕਰਤਾ** ਕਹੋ, ਜਦੋਂ ਤੱਕ ਇਸ ਕੋਲ ਸੁਤੰਤਰ ਅਤੇ ਭਰੋਸੇਯੋਗ ਸਰੋਤਾਂ ਤੱਕ ਪਹੁੰਚ ਨਾ ਹੋਵੇ।
+
+### ਅਭਿਆਸ 4 - ਵਰਕਫ਼ਲੋ ਦੀ ਰੂਪ-ਰੇਖਾ ਬਣਾਓ
+
+ਕੋਡ ਲਿਖਣ ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਖੇਤਰ ਚੁਣੋ ਅਤੇ ਹਰ ਭੂਮਿਕਾ ਦੇ ਇਨਪੁੱਟ ਅਤੇ ਆਉਟਪੁੱਟ ਬਿਆਨ ਕਰੋ:
+
+| ਖੇਤਰ | ਉਦਾਹਰਨੀ ਕ੍ਰਮ |
+|--------|------------------|
+| ਕੋਡ ਸਮੀਖਿਆ | ਵਿਸ਼ਲੇਸ਼ਕ → ਸਮੀਖਿਅਕ → ਸੰਖੇਪਕਾਰ |
+| ਗਾਹਕ ਸਹਾਇਤਾ | ਵਰਗੀਕਰਨਕਰਤਾ → ਜਵਾਬਦਾਤਾ → ਗੁਣਵੱਤਾ ਜਾਂਚਕਰਤਾ |
+| ਸਿੱਖਿਆ | ਪ੍ਰਸ਼ਨੋਤਰੀ ਬਣਾਉਣ ਵਾਲਾ → ਜਵਾਬ ਦੇਣ ਵਾਲਾ → ਅੰਕ ਦੇਣ ਵਾਲਾ |
+| ਡੇਟਾ ਵਿਸ਼ਲੇਸ਼ਣ | ਵਿਆਖਿਆਕਾਰ → ਵਿਸ਼ਲੇਸ਼ਕ → ਰਿਪੋਰਟਰ |
+
+1. ਤਿੰਨ ਭੂਮਿਕਾਵਾਂ ਅਤੇ ਉਹਨਾਂ ਦੀਆਂ ਹਦਾਇਤਾਂ ਪਰਿਭਾਸ਼ਿਤ ਕਰੋ।
+2. ਤੈਅ ਕਰੋ ਕਿ ਹਰ ਪੜਾਅ ਤੱਕ ਕਿਹੜੀ ਜਾਣਕਾਰੀ ਪਹੁੰਚੇਗੀ ਅਤੇ ਜੇ ਜਵਾਬ ਨਾ ਮਿਲੇ ਤਾਂ ਕੀ ਹੋਵੇਗਾ।
+3. ਆਪਣੀ ਭਾਸ਼ਾ ਦੇ ਨਮੂਨੇ ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਕ੍ਰਮਵਾਰ ਰੂਪ ਲਾਗੂ ਕਰੋ।
+4. ਚਾਹੋ ਤਾਂ ਵੱਧ ਤੋਂ ਵੱਧ ਕੋਸ਼ਿਸ਼ਾਂ ਦੀ ਗਿਣਤੀ ਅਤੇ ਸੀਮਾ ਪੂਰੀ ਹੋਣ 'ਤੇ ਸਪਸ਼ਟ ਨਤੀਜੇ ਵਾਲਾ ਸੋਧ ਲੂਪ ਸ਼ਾਮਲ ਕਰੋ।
+
+**ਉਮੀਦ ਕੀਤਾ ਨਤੀਜਾ:** ਤੁਸੀਂ ਕਾਲਾਂ ਦਾ ਕ੍ਰਮ, ਹਰ ਭੂਮਿਕਾ ਨੂੰ ਮਿਲਣ ਵਾਲਾ ਸੰਦਰਭ ਅਤੇ ਵਰਕਫ਼ਲੋ ਕਦੋਂ ਰੁਕਦਾ ਹੈ—ਇਹ ਸਮਝਾ ਸਕਦੇ ਹੋ। ਫੀਡਬੈਕ ਲੂਪ ਸ਼ਾਮਲ ਕਰਨਾ ਇੱਕ ਵਾਧੂ ਵਿਸਥਾਰ ਹੈ, ਨਮੂਨੇ ਵਿੱਚ ਪਹਿਲਾਂ ਤੋਂ ਮੌਜੂਦ ਵਿਸ਼ੇਸ਼ਤਾ ਨਹੀਂ।
+
 ---
 
-### ਅਭਿਆਸ 4 - ਆਪਣਾ ਵਰਕਫਲੋ ਡਿਜ਼ਾਈਨ ਕਰੋ
+## ਆਰਕੇਸਟ੍ਰੇਸ਼ਨ ਦੇ ਰੂਪ
 
-ਕਿਸੇ ਹੋਰ ਖੇਤਰ ਲਈ ਮਲਟੀ-ਏਜੰਟ ਪਾਈਪਲਾਈਨ ਡਿਜ਼ਾਈਨ ਕਰੋ। ਕੁਝ ਵਿਚਾਰ ਇਹ ਹਨ:
+### ਕ੍ਰਮਵਾਰ ਪਾਈਪਲਾਈਨ
 
-| ਖੇਤਰ | ਏਜੰਟ | ਵਹਿਣਾ |
-|--------|--------|------|
-| **ਕੋਡ ਸਮੀਖਿਆ** | ਵਿਸ਼ਲੇਸ਼ਕ → ਸਮੀਖਿਆਕਾਰ → ਸਾਰਾਂਸ਼ਕਾਰ | ਕੋਡ ਦੀ ਬਣਤਰ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ → ਸਮੱਸਿਆਵਾਂ ਲਈ ਸਮੀਖਿਆ → ਸਾਰਾਂਸ਼ ਰਿਪੋਰਟ ਤਿਆਰ ਕਰੋ |
-| **ਕਸਟਮਰ ਸਹਾਇਤਾ** | ਵਰਗੀਕਰਨ ਕਰਨ ਵਾਲਾ → ਜਵਾਬ ਦੇਣ ਵਾਲਾ → ਗੁਣਵੱਤਾ ਚੈੱਕਰ | ਟਿਕਟ ਵਰਗੀਕ੍ਰਿਤ ਕਰੋ → ਜਵਾਬ ਦਾ ਮਸੌਦਾ ਬਣਾਓ → ਕੁਆਲਿਟੀ ਚੈੱਕ ਕਰੋ |
-| **ਸਿੱਖਿਆ** | ਪ੍ਰਸ਼ਨ ਮਾਲਾ ਤਿਆਰਕ → ਵਿਦਿਆਰਥੀ ਅਨੁਕਰਨਕਾਰ → ਗ੍ਰੇਡਰ | ਪ੍ਰਸ਼ਨ ਬਣਾਓ → ਜਵਾਬ ਅਨੁਕਰਣ ਕਰੋ → ਗ੍ਰੇਡ ਕਰਕੇ ਵਿਆਖਿਆ ਦਿਓ |
-| **ਡਾਟਾ ਵਿਸ਼્લੇਸ਼ਣ** | ਵਿਆਖਿਆਕਾਰ → ਵਿਸ਼ਲੇਸ਼ਕ → ਰਿਪੋਰਟਰ | ਡਾਟਾ ਅਨੁਰੋਧ ਸਮਝੋ → ਪੈਟਰਨਜ਼ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਕਰੋ → ਰਿਪੋਰਟ ਲਿਖੋ |
+![ਕ੍ਰਮਵਾਰ ਪਾਈਪਲਾਈਨ](../../../translated_images/pa/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
 
-**ਕਦਮ:**
-1. 3+ ਏਜੰਟ ਵੱਖਰੇ `ਨਿਰਦੇਸ਼` ਨਾਲ ਪਰਿਭਾਸ਼ਿਤ ਕਰੋ
-2. ਡਾਟਾ ਵਹਿਣਾ ਨਿਰਧਾਰਤ ਕਰੋ - ਹਰ ਏਜੰਟ ਕੀ ਪ੍ਰਾਪਤ ਕਰਦਾ ਹੈ ਅਤੇ ਕੀ ਸਿਰਜਦਾ ਹੈ?
-3. ਅਭਿਆਸ 1-3 ਦੇ ਪੈਟਰਨਾਂ ਦੇ ਨਾਲ ਪਾਈਪਲਾਈਨ ਲਾਗੂ ਕਰੋ
-4. ਜੇ ਕੋਈ ਏਜੰਟ ਦੂਜੇ ਦਾ ਕੰਮ ਮੁਲਿਆੰਕਣ ਕਰਨਾ ਚਾਹੁੰਦਾ ਹੈ ਤਾਂ ਫੀਡਬੈਕ ਲੂਪ ਸ਼ਾਮਲ ਕਰੋ
-
----
-
-## ਸੁਚਾਲਨ ਪੈਟਰਨ
-
-ਇਹ ਰਹੇ ਕੁਝ ਸੁਚਾਲਨ ਪੈਟਰਨ ਜੋ ਕਿਸੇ ਵੀ ਮਲਟੀ-ਏਜੰਟ ਸਿਸਟਮ 'ਤੇ ਲਾਗੂ ਹੁੰਦੇ ਹਨ ([ਭਾਗ 7](part7-zava-creative-writer.md) ਵਿੱਚ ਵਿਸਤਾਰ ਨਾਲ):
-
-### ਕ੍ਰਮਿਕ ਪਾਈਪਲਾਈਨ
-
-![Sequential Pipeline](../../../translated_images/pa/part6-sequential-pipeline.1c0bf50e3da3fe47.webp)
-
-ਹਰ ਏਜੰਟ ਪਿਛਲੇ ਏਜੰਟ ਦੇ ਆਉਟਪੁੱਟ ਨੂੰ ਪ੍ਰਕਿਰਿਆ ਕਰਦਾ ਹੈ। ਸਧਾਰਣ ਅਤੇ ਅੰਦਾਜ਼ਾ ਲਗਾਉਣਯੋਗ।
+ਕ੍ਰਮਵਾਰ ਪਾਈਪਲਾਈਨ ਵਿੱਚ ਹਰ ਪੜਾਅ ਪਿਛਲੇ ਪੜਾਅ ਤੋਂ ਬਾਅਦ ਚੱਲਦਾ ਹੈ। ਇਸਨੂੰ ਡੀਬੱਗ ਕਰਨਾ ਸੌਖਾ ਹੈ, ਕਿਉਂਕਿ ਤੁਸੀਂ ਹਰ ਹੈਂਡ-ਆਫ਼ ਦੀ ਜਾਂਚ ਕਰ ਸਕਦੇ ਹੋ।
 
 ### ਫੀਡਬੈਕ ਲੂਪ
 
-![Feedback Loop](../../../translated_images/pa/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
+![ਫੀਡਬੈਕ ਲੂਪ](../../../translated_images/pa/part6-feedback-loop.40f9ce0aa4b8ae78.webp)
 
-ਇੱਕ ਮੁਲਿਆੰਕਣ ਕਰਨ ਵਾਲਾ ਏਜੰਟ ਪਹਿਲਾਂ ਦੇ ਚਰਣਾਂ ਦੀ ਦੁਬਾਰਾ ਕਾਰਵਾਈ ਸ਼ੁਰੂ ਕਰ ਸਕਦਾ ਹੈ। ਜਾਵਾ ਲੇਖਕ ਇਹ ਵਰਤਦਾ ਹੈ: ਸੰਪਾਦਕ ਫੀਡਬੈਕ ਰੀਸਰਚਰ ਅਤੇ ਲੇਖਕ ਨੂੰ ਵਾਪਸ ਭੇਜ ਸਕਦਾ ਹੈ।
+ਸਮੀਖਿਅਕ ਇੱਕ ਹੋਰ ਕੋਸ਼ਿਸ਼ ਦੀ ਮੰਗ ਕਰ ਸਕਦਾ ਹੈ। ਸਪਸ਼ਟ ਫ਼ੈਸਲਾ, ਕੋਸ਼ਿਸ਼ਾਂ ਦੀ ਸੀਮਾ ਅਤੇ ਗ਼ਲਤੀ-ਸੰਭਾਲ ਲਾਗੂ ਕਰੋ; ਸਿਰਫ਼ ਮਾਡਲ ਦਾ ਫ਼ੈਸਲਾ ਭਰੋਸੇਯੋਗ ਨਿਯੰਤਰਣ ਤਰੀਕਾ ਨਹੀਂ ਹੈ।
 
 ### ਸਾਂਝਾ ਸੰਦਰਭ
 
-![Shared Context](../../../translated_images/pa/part6-shared-context.63704188ab4995e4.webp)
+![ਸਾਂਝਾ ਸੰਦਰਭ](../../../translated_images/pa/part6-shared-context.63704188ab4995e4.webp)
 
-ਸਾਰੇ ਏਜੰਟ ਇੱਕੋ `foundry_config` ਸਾਂਝਾ ਕਰਦੇ ਹਨ ਇਸ ਲਈ ਉਹ ਇੱਕੋ ਮਾਡਲ ਅਤੇ ਐਂਡਪਾਇੰਟ ਵਰਤਦੇ ਹਨ।
+ਸਾਂਝਾ ਕਲਾਇੰਟ ਜਾਂ ਮਾਡਲ ਸੈੱਟਅੱਪ ਬਚਾਉਂਦਾ ਹੈ, ਪਰ ਇਹ ਆਪਣੇ ਆਪ ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ ਸਾਂਝਾ ਨਹੀਂ ਕਰਦਾ। ਨਮੂਨੇ ਪ੍ਰੌਮਪਟਾਂ ਵਿੱਚ ਨੋਟਸ ਅਤੇ ਖ਼ਾਕਾ ਸਪਸ਼ਟ ਤੌਰ 'ਤੇ ਅੱਗੇ ਭੇਜਦੇ ਹਨ। ਵੱਡੀਆਂ ਪਾਈਪਲਾਈਨਾਂ ਲਈ, [Agent Framework ਦੀ ਕ੍ਰਮਵਾਰ ਆਰਕੇਸਟ੍ਰੇਸ਼ਨ](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential) ਵਰਕਫ਼ਲੋ ਬਣਾਉਣ ਵਾਲੇ ਟੂਲ ਦਿੰਦੀ ਹੈ; ਇਸਦੇ ਗੱਲਬਾਤੀ ਹੈਂਡ-ਆਫ਼ ਇਹਨਾਂ ਹੱਥੀਂ ਲਿਖੇ ਪ੍ਰੌਮਪਟਾਂ ਤੋਂ ਵੱਖਰੇ ਹਨ, ਇਸ ਲਈ ਇੱਕੋ ਜਿਹਾ ਵਿਹਾਰ ਮੰਨਣ ਦੀ ਬਜਾਏ ਗਾਈਡ ਵੇਖੋ।
 
 ---
 
-## ਮੁੱਖ ਸਿਖਲਾਈਆਂ
+## ਮੁੱਖ ਸਿੱਖਿਆਵਾਂ
 
 | ਧਾਰਨਾ | ਤੁਸੀਂ ਕੀ ਸਿੱਖਿਆ |
 |---------|-----------------|
-| ਏਜੰਟ ਵਿਸ਼ੇਸ਼ਤਾ | ਹਰ ਏਜੰਟ ਧਿਆਨ ਕੇਂਦ੍ਰਿਤ ਨਿਰਦੇਸ਼ ਨਾਲ ਇੱਕ ਕੰਮ ਚੰਗੀ ਤਰ੍ਹਾਂ ਕਰਦਾ ਹੈ |
-| ਡਾਟਾ ਟ੍ਰਾਂਸਫਰ | ਇੱਕ ਏਜੰਟ ਦਾ ਨਤੀਜਾ ਦੂਜੇ ਲਈ ਇਨਪੁੱਟ ਬਣਦਾ ਹੈ |
-| ਫੀਡਬੈਕ ਲੂਪ | ਇੱਕ ਮੁਲਿਆੰਕਣ ਕਰਨ ਵਾਲਾ ਉੱਚ ਗੁਣਵੱਤਾ ਲਈ ਦੁਹਰਾਅ ਪ੍ਰੇਰਿਤ ਕਰ ਸਕਦਾ ਹੈ |
-| ਸੰਰਚਿਤ ਨਤੀਜਾ | JSON-ਸੁਤਰ ਸੰਪ੍ਰੇਸ਼ਣ ਭਰੋਸੇਯੋਗ ਏਜੰਟ-ਤੋਂ-ਏਜੰਟ ਵਿਆਪਾਰ ਰਾਹਤ ਕਰਦਾ ਹੈ |
-| ਸੁਚਾਲਨ | ਇੱਕ ਸਹਯੋਗੀ ਪਾਈਪਲਾਈਨ ਕ੍ਰਮ ਅਤੇ ত੍ਰੁੱਟੀ ਨਿਯੰਤਰਣ ਕਰਦਾ ਹੈ |
-| ਉਤਪਾਦਨ ਪੈਟਰਨ | [ਭਾਗ 7: ਜਾਵਾ ਕ੍ਰੀਏਟਿਵ ਲੇਖਕ](part7-zava-creative-writer.md) ਵਿੱਚ ਲਾਗੂ ਕੀਤਾ ਗਿਆ |
+| ਵਿਸ਼ੇਸ਼ੀਕਰਨ | ਹਦਾਇਤਾਂ ਹਰ ਏਜੰਟ ਨੂੰ ਵੱਖਰੀ ਭੂਮਿਕਾ ਦਿੰਦੀਆਂ ਹਨ। |
+| ਹੈਂਡ-ਆਫ਼ | ਐਪਲੀਕੇਸ਼ਨ ਕੋਡ ਚੁਣੇ ਹੋਏ ਨਤੀਜੇ ਅਗਲੇ ਪੜਾਅਾਂ ਤੱਕ ਪਹੁੰਚਾਉਂਦਾ ਹੈ। |
+| ਆਰਕੇਸਟ੍ਰੇਸ਼ਨ | ਨਮੂਨੇ ਏਜੰਟਾਂ ਨੂੰ ਕ੍ਰਮਵਾਰ ਕਾਲ ਕਰਦੇ ਹਨ; ਉਹ ਫ਼ਰੇਮਵਰਕ ਦਾ ਵਰਕਫ਼ਲੋ ਬਿਲਡਰ ਨਹੀਂ ਵਰਤਦੇ। |
+| ਪ੍ਰਮਾਣਿਕਤਾ | ਤਿਆਰ ਕੀਤੀ ਖੋਜ ਅਤੇ ਸੰਪਾਦਕੀ ਫ਼ੈਸਲਿਆਂ ਦੀ ਸੁਤੰਤਰ ਜਾਂਚ ਲੋੜੀਂਦੀ ਹੈ। |
+| ਫੀਡਬੈਕ | ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ਾਂ ਅਤੇ ਰੋਕਣ ਦੀਆਂ ਸ਼ਰਤਾਂ ਸਪਸ਼ਟ ਤੌਰ 'ਤੇ ਲਾਗੂ ਕਰਣੀਆਂ ਪੈਂਦੀਆਂ ਹਨ। |
 
----
+## ਸਰੋਤ
+
+- [Agent Framework ਲਈ Foundry Local ਇੰਟੀਗ੍ਰੇਸ਼ਨ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local)
+- [Agent Framework ਲਈ OpenAI ਇੰਟੀਗ੍ਰੇਸ਼ਨ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai)
+- [ਕ੍ਰਮਵਾਰ ਆਰਕੇਸਟ੍ਰੇਸ਼ਨ](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/sequential)
 
 ## ਅਗਲੇ ਕਦਮ
 
-[ਭਾਗ 7: ਜਾਵਾ ਕ੍ਰੀਏਟਿਵ ਲੇਖਕ - ਕੈਪਸਟੋਨ ਐਪਲੀਕੇਸ਼ਨ](part7-zava-creative-writer.md) ਵੱਲ ਜਾਰੀ ਰਖੋ ਜੋ 4 ਵਿਸ਼ੇਸ਼ ਏਜੰਟਾਂ, ਸਟ੍ਰੀਮਿੰਗ ਆਉਟਪੁੱਟ, ਉਤਪਾਦ ਖੋਜ ਅਤੇ ਫੀਡਬੈਕ ਲੂਪਾਂ ਵਾਲੀ ਉਤਪਾਦਨ-ਸਰੂਪ ਮਲਟੀ-ਏਜੰਟ ਐਪਲੀਕੇਸ਼ਨ ਨੂੰ ਪੰਜਾਬੀ (ਪਾਇਥਨ, ਜਾਵਾਸਕ੍ਰਿਪਟ, ਅਤੇ C# ਵਿੱਚ) ਪ੍ਰਸਤੁਤ ਕਰਦੀ ਹੈ।
+ਅੱਗੇ ਜਾਰੀ ਰੱਖੋ [ਭਾਗ 7: Zava Creative Writer](part7-zava-creative-writer.md) ਤਾਂ ਜੋ ਇੱਕ ਵੱਡੀ ਬਹੁ-ਏਜੰਟ ਐਪਲੀਕੇਸ਼ਨ ਦੀ ਪੜਚੋਲ ਕਰ ਸਕੋ।
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**ਪਾਰਦਰਸ਼ਤਾ**:  
-ਇਹ ਦਸਤਾਵੇਜ਼ AI ਅਨੁਵਾਦ ਸੇਵਾ [Co-op Translator](https://github.com/Azure/co-op-translator) ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਅਨੁਵਾਦ ਕੀਤਾ ਗਿਆ ਹੈ। ਜਦੋਂ ਕਿ ਅਸੀਂ ਸਹੀਤ ਲਈ ਕੋਸ਼ਿਸ਼ ਕਰਦੇ ਹਾਂ, ਕਿਰਪਾ ਕਰਕੇ ਧਿਆਨ ਵਿੱਚ ਰੱਖੋ ਕਿ ਆਟੋਮੈਟਿਕ ਅਨੁਵਾਦਾਂ ਵਿੱਚ ਗਲਤੀਆਂ ਜਾਂ ਅਣਸਹੀ ਕਈ ਵਾਰੀ ਹੋ ਸਕਦੀਆਂ ਹਨ। ਮੂਲ ਦਸਤਾਵੇਜ਼ ਆਪਣੇ ਮੂਲ ਭਾਸ਼ਾ ਵਿੱਚ ਹੀ ਪ੍ਰਮਾਣਿਕ ਸਰੋਤ ਮੰਨਿਆ ਜਾਣਾ ਚਾਹੀਦਾ ਹੈ। ਜਰੂਰੀ ਜਾਣਕਾਰੀ ਲਈ, ਪੇਸ਼ਾਵਰ ਮਨੁੱਖੀ ਅਨੁਵਾਦ ਦੀ ਸਿਫਾਰਸ਼ ਕੀਤੀ ਜਾਂਦੀ ਹੈ। ਅਸੀਂ ਇਸ ਅਨੁਵਾਦ ਦੀ ਵਰਤੋਂ ਤੋਂ ਹੋਣ ਵਾਲੀ ਕਿਸੇ ਵੀ ਸਮਝੌਤੇ ਜਾਂ ਭ੍ਰਮ ਲਈ ਜਿੰਮੇਵਾਰ ਨਹੀਂ ਹਾਂ।
+**ਅਸਵੀਕਾਰੋਪਣ**:
+ਇਸ ਦਸਤਾਵੇਜ਼ ਦਾ ਅਨੁਵਾਦ ਏਆਈ ਅਨੁਵਾਦ ਸੇਵਾ [Co-op Translator](https://github.com/Azure/co-op-translator) ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਕੀਤਾ ਗਿਆ ਹੈ। ਜਦੋਂ ਕਿ ਅਸੀਂ ਸਹੀਤਾਵਾਂ ਲਈ ਯਤਨਸ਼ੀਲ ਹਾਂ, ਕਿਰਪਾ ਕਰਕੇ ਧਿਆਨ ਰੱਖੋ ਕਿ ਸਵੈਚਾਲਿਤ ਅਨੁਵਾਦਾਂ ਵਿੱਚ ਗਲਤੀਆਂ ਜਾਂ ਅਸਮੱਤਿਆਵਾਂ ਹੋ ਸਕਦੀਆਂ ਹਨ। ਮੂਲ ਦਸਤਾਵੇਜ਼ ਆਪਣੀ ਮੂਲ ਭਾਸ਼ਾ ਵਿੱਚ ਅਧਿਕਾਰਕ ਸਰੋਤ ਮੰਨਿਆ ਜਾਣਾ ਚਾਹੀਦਾ ਹੈ। ਜਰੂਰੀ ਜਾਣਕਾਰੀ ਲਈ, ਪੇਸ਼ੇਵਰ ਮਨੁੱਖੀ ਅਨੁਵਾਦ ਦੀ ਸਿਫ਼ਾਰਸ਼ ਕੀਤੀ ਜਾਂਦੀ ਹੈ। ਅਸੀਂ ਇਸ ਅਨੁਵਾਦ ਦੇ ਉਪਯੋਗ ਤੋਂ ਪੈਦਾ ਹੋਣ ਵਾਲੀਆਂ ਕਿਸੇ ਵੀ ਗਲਤਫਹਿਮੀਆਂ ਜਾਂ ਗਲਤ ਵਿਆਖਿਆਵਾਂ ਲਈ ਜਵਾਬਦੇਹ ਨਹੀਂ ਹਾਂ।
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

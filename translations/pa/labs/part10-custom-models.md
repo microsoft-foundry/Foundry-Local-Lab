@@ -2,106 +2,108 @@
 
 # ਭਾਗ 10: Foundry Local ਨਾਲ ਕਸਟਮ ਜਾਂ Hugging Face ਮਾਡਲਾਂ ਦੀ ਵਰਤੋਂ
 
-> **ਲਕੜੀ:** Hugging Face ਮਾਡਲ ਨੂੰ Foundry Local ਲਈ ਲੋੜੀਂਦੇ ਅਦੁੱਤੀਕਰਨ ਵਾਲੇ ONNX ਫਾਰਮੈਟ ਵਿੱਚ ਕਾਮਪਾਇਲ ਕਰੋ, ਇਹਨਾਂ ਨੂੰ ਚੈਟ ਟੈਮਪਲੇਟ ਨਾਲ ਸੰਰਚਿਤ ਕਰੋ, ਲੋਕਲ ਕੈਸ਼ ਵਿੱਚ ਸ਼ਾਮਿਲ ਕਰੋ, ਅਤੇ CLI, REST API ਅਤੇ OpenAI SDK ਦੀ ਵਰਤੋਂ ਨਾਲ ਇਸਦੇ ਖਿਲਾਫ ਇੰਫਰੈਂਸ ਚਲਾਓ।
+> **ਉਦੇਸ਼:** ਜਾਣੋ ਕਿ ਅਨੁਕੂਲ Hugging Face ਮਾਡਲ ਨੂੰ ONNX ਫਾਰਮੈਟ ਵਿੱਚ ਕਿਵੇਂ ਕੰਪਾਇਲ ਕਰਨਾ ਹੈ, ਇਸਨੂੰ Foundry Local ਨਾਲ ਰਜਿਸਟਰ ਕਰਨਾ ਹੈ, ਅਤੇ CLI ਤੇ OpenAI-ਅਨੁਕੂਲ API ਦੀ ਵਰਤੋਂ ਕਿਵੇਂ ਕਰਨੀ ਹੈ।
 
-## ਝਲਕ
+## ਸੰਖੇਪ ਜਾਣਕਾਰੀ
 
-Foundry Local ਪ੍ਰੀ-ਕੰਪਾਇਲ ਕੀਤੇ ਮਾਡਲਾਂ ਦੀ ਇੱਕ ਚੁਣੀ ਹੋਈ ਕੈਟਾਲੌਗ ਨਾਲ ਆਉਂਦਾ ਹੈ, ਪਰ ਤੁਸੀਂ ਇਸ ਸੂਚੀ ਤੱਕ ਸੀਮਤ ਨਹੀਂ ਹੋ। ਕਿਸੇ ਵੀ ਟ੍ਰਾਂਸਫਾਰਮਰ-ਅਧਾਰਿਤ ਭਾਸ਼ਾ ਮਾਡਲ ਜੋ [Hugging Face](https://huggingface.co/) 'ਤੇ ਉਪਲਬਧ ਹੈ (ਜਾਂ PyTorch / Safetensors ਫਾਰਮੈਟ ਵਿੱਚ ਲੋਕਲ ਸਟੋਰ ਕੀਤਾ ਹੋਇਆ) ਉਸਨੂੰ ਅਦੁੱਤੀਕਤ ONNX ਮਾਡਲ ਵਿੱਚ ਕਾਮਪਾਇਲ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ ਅਤੇ Foundry Local ਰਾਹੀਂ ਸਰਵ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।
+Foundry Local ਪਹਿਲਾਂ ਤੋਂ ਕੰਪਾਇਲ ਕੀਤੇ ਮਾਡਲਾਂ ਦੀ ਸੂਚੀ ਨਾਲ ਆਉਂਦਾ ਹੈ, ਪਰ ਤੁਸੀਂ ਸਿਰਫ਼ ਉਸ ਸੂਚੀ ਤੱਕ ਸੀਮਿਤ ਨਹੀਂ ਹੋ। ਇੱਥੇ ਉਪਲਬਧ ਕੁਝ ਭਾਸ਼ਾ ਮਾਡਲ [Hugging Face](https://huggingface.co/) 'ਤੇ ਜਾਂ PyTorch ਵਿੱਚ ਸਥਾਨਕ ਤੌਰ 'ਤੇ ਸਟੋਰ ਕੀਤੇ / Safetensors ਫਾਰਮੈਟ ਵਾਲੇ ਮਾਡਲਾਂ ਨੂੰ ਅਨੁਕੂਲ ONNX Runtime GenAI ਮਾਡਲ ਵਿੱਚ ਬਦਲਿਆ ਜਾ ਸਕਦਾ ਹੈ। ਸਮਰਥਨ ਮਾਡਲ ਆਰਕੀਟੈਕਚਰ, ਕਨਵਰਜ਼ਨ ਟੂਲਾਂ ਅਤੇ ਟਾਰਗੇਟ ਹਾਰਡਵੇਅਰ 'ਤੇ ਨਿਰਭਰ ਕਰਦਾ ਹੈ।
 
-ਕੰਪਾਇਲੇਸ਼ਨ ਪਾਈਪਲਾਈਨ **ONNX Runtime GenAI Model Builder** ਦਾ ਉਪਯੋਗ ਕਰਦੀ ਹੈ, ਜੋ `onnxruntime-genai` ਪੈਕੇਜ ਨਾਲ ਆਉਣ ਵਾਲਾ ਕਮਾਂਡ-ਲਾਈਨ ਟੂਲ ਹੈ। ਮਾਡਲ ਬਿਲਡਰ ਭਾਰੀ ਕੰਮ ਸੰਭਾਲਦਾ ਹੈ: ਸਰੋਤ ਵਜਨ ਡਾਊਨਲੋਡ ਕਰਨਾ, ਓਨਰੂਪ ਵਿੱਚ ਬਦਲਣਾ, ਕੁਐਂਟੀਜ਼ੇਸ਼ਨ (int4, fp16, bf16) ਲਾਗੂ ਕਰਨਾ ਅਤੇ Foundry Local ਵੱਲੋਂ ਉਮੀਦ ਕੀਤੀਆਂ ਸੰਰਚਨਾ ਫਾਈਲਾਂ (ਜਿਵੇਂ ਚੈਟ ਟੈਮਪਲੇਟ ਅਤੇ ਟੋਕਨਾਈਜ਼ਰ) ਜਾਰੀ ਕਰਨਾ।
+ਹੇਠਾਂ ਦਿੱਤੇ ਅਭਿਆਸ **ONNX Runtime GenAI Model Builder**. ਦੀ ਪੜਚੋਲ ਕਰਦੇ ਹਨ। Microsoft [ਮਾਡਲ ਕੰਪਾਇਲੇਸ਼ਨ ਲਈ Olive](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) ਦਾ ਵੀ ਦਸਤਾਵੇਜ਼ੀਕਰਨ ਕਰਦਾ ਹੈ ਅਤੇ ਮੌਜੂਦਾ ਮਾਡਲ-ਵਿਸ਼ੇਸ਼ ਰੈਸਿਪੀਆਂ ਜਾਂਚਣ ਦੀ ਸਿਫ਼ਾਰਸ਼ ਕਰਦਾ ਹੈ। ਕਨਵਰਜ਼ਨ ਕਮਾਂਡਾਂ ਅਤੇ ਸਮਰਥਿਤ ਆਰਕੀਟੈਕਚਰ ਰਿਲੀਜ਼ਾਂ ਦੇ ਨਾਲ ਬਦਲ ਸਕਦੇ ਹਨ।
 
-ਇਸ ਲੈਬ ਵਿੱਚ ਤੁਸੀਂ Hugging Face ਤੋਂ **Qwen/Qwen3-0.6B** ਕਾਮਪਾਇਲ ਕਰੋਗੇ, Foundry Local ਨਾਲ ਰਜਿਸਟਰ ਕਰੋਗੇ ਅਤੇ ਪੂਰੀ ਤਰ੍ਹਾਂ ਆਪਣੇ ਉਪਕਰਨ ਤੇ ਇਸਦੇ ਨਾਲ ਗੱਲਬਾਤ ਕਰੋਗੇ।
+ਇਸ ਲੈਬ ਵਿੱਚ **Hugging Face ਤੋਂ/Qwen3-0.6B** ਨੂੰ ਉਦਾਹਰਨ ਵਜੋਂ ਵਰਤਿਆ ਗਿਆ ਹੈ। ਇਸ ਉਦਾਹਰਨ ਲਈ ਮਾਡਲ ਡਾਊਨਲੋਡ ਕਰਨਾ ਲਾਜ਼ਮੀ ਹੈ ਅਤੇ ਹਰ ਮੌਜੂਦਾ ਮਾਡਲ-ਬਿਲਡਰ ਰਿਲੀਜ਼ ਨਾਲ ਇਸਦੀ ਮੁੜ ਜਾਂਚ ਨਹੀਂ ਕੀਤੀ ਗਈ। ਜੇ ਕਨਵਰਜ਼ਨ ਅਸਫਲ ਹੋਵੇ, ਤਾਂ ਅੱਗੇ ਵਧਣ ਤੋਂ ਪਹਿਲਾਂ ਮੌਜੂਦਾ [Foundry Local ਕੰਪਾਇਲੇਸ਼ਨ ਗਾਈਡ](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) ਅਤੇ ਮਾਡਲ ਦੀ ਰੈਸਿਪੀ ਵੇਖੋ।
 
 ---
 
 ## ਸਿੱਖਣ ਦੇ ਉਦੇਸ਼
 
-ਇਸ ਲੈਬ ਦੇ ਅੰਤ ਵਿੱਚ ਤੁਸੀਂ ਕਰ ਸਕੋਗੇ:
+ਇਸ ਲੈਬ ਦੇ ਅੰਤ ਤੱਕ ਤੁਸੀਂ ਇਹ ਕਰ ਸਕੋਗੇ:
 
-- ਸਮਝਾਓ ਕਿ ਕਸਟਮ ਮਾਡਲ ਕਾਮਪਾਇਲੇਸ਼ਨ ਕਿਉਂ ਲਾਭਦਾਇਕ ਹੈ ਅਤੇ ਤੁਹਾਨੂੰ ਕਦੋਂ ਲੋੜ ਪੈਂਦੀ ਹੈ
-- ONNX Runtime GenAI ਮਾਡਲ ਬਿਲਡਰ ਨੂੰ ਇੰਸਟਾਲ ਕਰੋ
-- Hugging Face ਮਾਡਲ ਨੂੰ ਇੱਕ ਕਮਾਂਡ ਨਾਲ ਅਦੁੱਤੀਕਤ ONNX ਫਾਰਮੈਟ ਵਿੱਚ ਕਾਮਪਾਇਲ ਕਰੋ
-- ਮੁੱਖ ਕਾਮਪਾਇਲੇਸ਼ਨ ਪੈਰਾਮੀਟਰਾਂ (ਐਕਜ਼ੈਕਿਊਸ਼ਨ ਪ੍ਰੋਵਾਈਡਰ, ਪ੍ਰਿਸੀਸ਼ਨ) ਨੂੰ ਸਮਝੋ
-- `inference_model.json` ਚੈਟ-ਟੈਮਪਲੇਟ ਸੰਰਚਨਾ ਫਾਈਲ ਬਣਾਓ
-- ਇੱਕ ਕਾਮਪਾਇਲ ਮਾਡਲ ਨੂੰ Foundry Local ਕੈਸ਼ ਵਿੱਚ ਜੋੜੋ
-- CLI, REST API ਅਤੇ OpenAI SDK ਦੀ ਵਰਤੋਂ ਨਾਲ ਕਸਟਮ ਮਾਡਲ 'ਤੇ ਇੰਫਰੈਂਸ ਚਲਾਓ
+- ਸਮਝਾਉਣਾ ਕਿ ਕਸਟਮ ਮਾਡਲ ਕੰਪਾਇਲੇਸ਼ਨ ਕਿਉਂ ਲਾਭਦਾਇਕ ਹੈ ਅਤੇ ਇਸਦੀ ਲੋੜ ਕਦੋਂ ਪੈ ਸਕਦੀ ਹੈ
+- ONNX Runtime GenAI ਮਾਡਲ ਬਿਲਡਰ ਇੰਸਟਾਲ ਕਰਨਾ
+- ਇੱਕੋ ਕਮਾਂਡ ਨਾਲ Hugging Face ਮਾਡਲ ਨੂੰ ਅਨੁਕੂਲਿਤ ONNX ਫਾਰਮੈਟ ਵਿੱਚ ਕੰਪਾਇਲ ਕਰਨਾ
+- ਕੰਪਾਇਲੇਸ਼ਨ ਦੇ ਮੁੱਖ ਪੈਰਾਮੀਟਰ ਸਮਝਣਾ (ਐਗਜ਼ਿਕਿਊਸ਼ਨ ਪ੍ਰੋਵਾਈਡਰ, ਪ੍ਰਿਸੀਜ਼ਨ)
+- SDK ਕੈਸ਼ ਖੋਜ ਲਈ ਮਾਡਲ ਮੈਟਾਡੇਟਾ ਬਣਾਉਣਾ
+- Foundry Local CLI ਨਾਲ ਅਨੁਕੂਲ ਕੰਪਾਇਲ ਕੀਤਾ ਮਾਡਲ ਰਜਿਸਟਰ ਕਰਨਾ
+- CLI, REST API ਅਤੇ OpenAI SDK ਨਾਲ ਕਸਟਮ ਮਾਡਲ ਤੋਂ ਇਨਫਰੈਂਸ ਚਲਾਉਣਾ
 
 ---
 
-## ਪਹਿਲਾਂ ਤੋਂ ਲੋੜੀਂਦੀਆਂ ਚੀਜ਼ਾਂ
+## ਪੂਰਵ-ਲੋੜਾਂ
 
-| ਲੋੜ | ਵੇਰਵਾ |
+| ਲੋੜ | ਵੇਰਵੇ |
 |-------------|---------|
-| **Foundry Local CLI** | ਇੰਸਟਾਲ ਅਤੇ ਤੁਹਾਡੇ `PATH` 'ਚ ([ਭਾਗ 1](part1-getting-started.md)) |
-| **Python 3.10+** | ONNX Runtime GenAI ਮਾਡਲ ਬਿਲਡਰ ਲਈ ਲੋੜੀਂਦਾ |
+| **Foundry Local CLI** | ਇੰਸਟਾਲ ਕੀਤਾ ਹੋਇਆ ਅਤੇ ਤੁਹਾਡੇ `PATH` ([ਭਾਗ 1](part1-getting-started.md)) |
+| **Python 3.11–3.14** | ਵਰਕਸ਼ਾਪ ਵੱਲੋਂ ਸਮਰਥਿਤ Python ਰੇਂਜ; ਬਿਲਡਰ ਦੀਆਂ ਆਪਣੀਆਂ ਵਰਜਨ ਲੋੜਾਂ ਵੀ ਹਨ |
 | **pip** | Python ਪੈਕੇਜ ਮੈਨੇਜਰ |
-| **ਡਿਸਕ ਸਪੇਸ** | ਸਰੋਤ ਅਤੇ ਕਾਮਪਾਇਲ ਮਾਡਲ ਫਾਈਲਾਂ ਲਈ ਘੱਟੋ-ਘੱਟ 5 GB ਖਾਲੀ ਸਥਾਨ |
-| **Hugging Face ਖਾਤਾ** | ਕੁਝ ਮਾਡਲਾਂ ਨੂੰ ਡਾਊਨਲੋਡ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਲਾਇਸੈਂਸ ਸਵੀਕਾਰ ਕਰਨ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ। Qwen3-0.6B Apache 2.0 ਲਾਇਸੈਂਸ ਨਾਲ ਮੁਫ਼ਤ ਉਪਲਬਧ ਹੈ। |
+| **ਡਿਸਕ ਦੀ ਜਗ੍ਹਾ** | ਸਰੋਤ ਅਤੇ ਕੰਪਾਇਲ ਕੀਤੀਆਂ ਮਾਡਲ ਫਾਈਲਾਂ ਲਈ ਘੱਟੋ-ਘੱਟ 5 GB ਖਾਲੀ |
+| **Hugging Face ਖਾਤਾ** | ਕੁਝ ਮਾਡਲ ਡਾਊਨਲੋਡ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਤੁਹਾਨੂੰ ਲਾਇਸੈਂਸ ਸਵੀਕਾਰ ਕਰਨਾ ਪੈ ਸਕਦਾ ਹੈ। Qwen3-0.6B Apache 2.0 ਲਾਇਸੈਂਸ ਅਧੀਨ ਹੈ ਅਤੇ ਮੁਫ਼ਤ ਉਪਲਬਧ ਹੈ। |
 
 ---
 
-## ਵਾਤਾਵਰਣ ਸੈਟਅੱਪ
+## ਵਾਤਾਵਰਣ ਸੈੱਟਅੱਪ
 
-ਮਾਡਲ ਕਾਮਪਾਇਲੇਸ਼ਨ ਲਈ ਕਈ ਵੱਡੇ Python ਪੈਕੇਜ (PyTorch, ONNX Runtime GenAI, Transformers) ਲੋੜੀਂਦੇ ਹਨ। ਇੱਕ ਸਮਰਪਿਤ ਵਰਚੁਅਲ ਵਾਤਾਵਰਣ ਬਣਾਓ ਤਾਂ ਜੋ ਇਹ ਤੁਹਾਡੇ ਸਿਸਟਮ Python ਜਾਂ ਹੋਰ ਪ੍ਰਾਜੈਕਟਾਂ ਵਿੱਚ ਹਸਤਕਸ਼ੇਪ ਨਾ ਕਰਣ।
+ਮਾਡਲ ਕੰਪਾਇਲੇਸ਼ਨ ਲਈ ਕਈ ਵੱਡੇ Python ਪੈਕੇਜ ਲੋੜੀਂਦੇ ਹਨ (PyTorch, ONNX Runtime GenAI, Transformers). ਇਨ੍ਹਾਂ ਨੂੰ ਤੁਹਾਡੇ ਸਿਸਟਮ Python ਜਾਂ ਹੋਰ ਪ੍ਰੋਜੈਕਟਾਂ ਵਿੱਚ ਦਖ਼ਲ ਦੇਣ ਤੋਂ ਰੋਕਣ ਲਈ ਇੱਕ ਵੱਖਰਾ ਵਰਚੁਅਲ ਵਾਤਾਵਰਣ ਬਣਾਓ।
 
 ```bash
-# ਰਿਪੋਜ਼ਿਟਰੀ ਦੀ ਜੜ੍ਹ ਤੋਂ
+# From the repository root
 python -m venv .venv
 ```
-  
-ਵਾਤਾਵਰਨ ਚਾਲੂ ਕਰੋ:
 
-**Windows (PowerShell):**  
+ਵਾਤਾਵਰਣ ਸਰਗਰਮ ਕਰੋ:
+
+**Windows (PowerShell):**
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
-  
-**macOS / Linux:**  
+
+**macOS / Linux:**
 ```bash
 source .venv/bin/activate
 ```
-  
-pip ਅਪਡੇਟ ਕਰੋ ਤਾਂ ਜੋ ਡਿਪੇਂਡੈਂਸੀ ਹੱਲ ਕਰਨ ਦੀ ਸਮੱਸਿਆ ਨਾ ਆਵੇ:
+
+ਨਿਰਭਰਤਾ ਹੱਲ ਕਰਨ ਦੀਆਂ ਸਮੱਸਿਆਵਾਂ ਤੋਂ ਬਚਣ ਲਈ pip ਅੱਪਗ੍ਰੇਡ ਕਰੋ:
 
 ```bash
 python -m pip install --upgrade pip
 ```
-  
-> **ਸੁਝਾਅ:** ਜੇ ਤੁਹਾਡੇ ਕੋਲ ਪਹਿਲਾਂ ਦੇ ਲੈਬਾਂ ਤੋਂ `.venv` ਹੈ, ਤਾਂ ਤੁਸੀਂ ਇਸਨੂੰ ਮੁੜ ਵਰਤ ਸਕਦੇ ਹੋ। ਸਿਰਫ ਇਹ ਯਕੀਨੀ ਬਣਾਓ ਕਿ ਅਗਲੇ ਕਦਮ ਤੋਂ ਪਹਿਲਾਂ ਇਹ ਐਕਟੀਵੇਟ ਹੈ।
+
+> **ਸੁਝਾਅ:** ਜੇ ਤੁਹਾਡੇ ਕੋਲ ਪਹਿਲਾਂ ਦੀਆਂ ਲੈਬਾਂ ਤੋਂ `.venv` ਪਹਿਲਾਂ ਹੀ ਹੈ, ਤਾਂ ਤੁਸੀਂ ਇਸਨੂੰ ਦੁਬਾਰਾ ਵਰਤ ਸਕਦੇ ਹੋ। ਅੱਗੇ ਵਧਣ ਤੋਂ ਪਹਿਲਾਂ ਯਕੀਨੀ ਬਣਾਓ ਕਿ ਇਹ ਸਰਗਰਮ ਹੈ।
 
 ---
 
-## ਧਾਰਣਾ: ਕਾਮਪਾਇਲੇਸ਼ਨ ਪਾਈਪਲਾਈਨ
+## ਸੰਕਲਪ: ਕੰਪਾਇਲੇਸ਼ਨ ਪਾਈਪਲਾਈਨ
 
-Foundry Local ਨੂੰ ONNX ਰੂਪ ਵਿੱਚ ਮਾਡਲਾਂ ਦੀ ਲੋੜ ਹੈ ਜੋ ONNX Runtime GenAI ਸੰਰਚਨਾ ਦੇ ਨਾਲ ਹੋਵੀ। ਜ਼ਿਆਦਾਤਰ ਖੁਲ੍ਹੇ ਸਰੋਤ ਮਾਡਲ Hugging Face 'ਤੇ PyTorch ਜਾਂ Safetensors ਵਜ਼ਨਾਂ ਵਿੱਚ ਵੰਡੇ ਜਾਂਦੇ ਹਨ, ਇਸ ਲਈ ਉਹਨਾਂ ਨੂੰ ਬਦਲਣ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ।
+Foundry Local ਲਈ ONNX ਫਾਰਮੈਟ ਵਿੱਚ ਮਾਡਲ ਅਤੇ ONNX Runtime GenAI ਸੰਰਚਨਾ ਲੋੜੀਂਦੀ ਹੈ। Hugging Face 'ਤੇ ਜ਼ਿਆਦਾਤਰ ਓਪਨ-ਸੋਰਸ ਮਾਡਲ PyTorch ਜਾਂ Safetensors ਵਜ਼ਨਾਂ ਵਜੋਂ ਵੰਡੇ ਜਾਂਦੇ ਹਨ, ਇਸ ਲਈ ਕਨਵਰਜ਼ਨ ਕਰਨਾ ਪੈਂਦਾ ਹੈ।
 
-![ਕਸਟਮ ਮਾਡਲ ਕਾਮਪਾਇਲੇਸ਼ਨ ਪਾਈਪਲਾਈਨ](../../../images/custom-model-pipeline.svg)
+![ਕਸਟਮ ਮਾਡਲ ਕੰਪਾਇਲੇਸ਼ਨ ਪਾਈਪਲਾਈਨ](../../../images/custom-model-pipeline.svg)
 
 ### ਮਾਡਲ ਬਿਲਡਰ ਕੀ ਕਰਦਾ ਹੈ?
 
-1. Hugging Face ਤੋਂ ਸਰੋਤ ਮਾਡਲ ਡਾਊਨਲੋਡ ਕਰਦਾ ਹੈ (ਜਾਂ ਇਹਨਾਂ ਨੂੰ ਲੋਕਲ ਪਾਥ ਤੋਂ ਪੜ੍ਹਦਾ ਹੈ)।  
-2. PyTorch / Safetensors ਵਜ਼ਨਾਂ ਨੂੰ ONNX ਫਾਰਮੈਟ ਵਿੱਚ ਬਦਲਦਾ ਹੈ।  
-3. ਮਾਡਲ ਨੂੰ ਛੋਟੇ ਪ੍ਰਿਸੀਸ਼ਨ (ਜਿਵੇਂ int4) ਵਿੱਚ ਕੁਐਂਟੀਜ਼ ਕਰਦਾ ਹੈ ਤਾ ਕਿ ਮੈਮੋਰੀ ਖਪਤ ਘੱਟ ਹੋਵੇ ਅਤੇ ਪ੍ਰਦਰਸ਼ਨ ਵਧੇ।  
-4. ONNX Runtime GenAI ਸੰਰਚਨਾ (`genai_config.json`), ਚੈਟ ਟੈਮਪਲੇਟ (`chat_template.jinja`) ਅਤੇ ਸਾਰੇ ਟੋਕਨਾਈਜ਼ਰ ਫਾਈਲਾਂ ਨਿਕਾਲਦਾ ਹੈ ਤਾਂ ਜੋ Foundry Local ਮਾਡਲ ਨੂੰ ਲੋਡ ਅਤੇ ਸਰਵ ਕਰ ਸਕੇ।  
+1. **ਡਾਊਨਲੋਡ ਕਰਦਾ ਹੈ** Hugging Face ਤੋਂ ਸਰੋਤ ਮਾਡਲ (ਜਾਂ ਇਸਨੂੰ ਸਥਾਨਕ ਪਾਥ ਤੋਂ ਪੜ੍ਹਦਾ ਹੈ).
+2. **ਬਦਲਦਾ ਹੈ** PyTorch ਜਾਂ / Safetensors ਵਜ਼ਨਾਂ ਨੂੰ ONNX ਫਾਰਮੈਟ ਵਿੱਚ।
+3. **ਕੁਆਂਟਾਈਜ਼ ਕਰਦਾ ਹੈ** ਮਾਡਲ ਨੂੰ ਘੱਟ ਪ੍ਰਿਸੀਜ਼ਨ ਵਿੱਚ (ਉਦਾਹਰਨ ਵਜੋਂ, int4) ਤਾਂ ਜੋ ਮੈਮੋਰੀ ਦੀ ਵਰਤੋਂ ਘਟੇ ਅਤੇ ਥਰੂਪੁੱਟ ਸੁਧਰੇ।
+4. **ਤਿਆਰ ਕਰਦਾ ਹੈ** ONNX Runtime GenAI ਸੰਰਚਨਾ (`genai_config.json`), ਚੈਟ ਟੈਂਪਲੇਟ (`chat_template.jinja`)ਅਤੇ ਸਾਰੀਆਂ ਟੋਕਨਾਈਜ਼ਰ ਫਾਈਲਾਂ, ਤਾਂ ਜੋ Foundry Local ਮਾਡਲ ਨੂੰ ਲੋਡ ਕਰਕੇ ਸੇਵਾ ਦੇ ਸਕੇ।
 
-### ONNX Runtime GenAI Model Builder ਤੇ Microsoft Olive ਵਿੱਚ ਫ਼ਰਕ
+### ONNX Runtime GenAI Model Builder ਬਨਾਮ Microsoft Olive
 
-ਤੁਸੀਂ ਕਈ ਵਾਰੀ **Microsoft Olive** ਨੂੰ ਮਾਡਲ ਅਪਟੀਮਾਈਜ਼ੇਸ਼ਨ ਲਈ ਇੱਕ ਵਿਕਲਪ ਟੂਲ ਵਜੋਂ ਵੇਖ ਸਕਦੇ ਹੋ। ਦੋਹਾਂ ਟੂਲ ONNX ਮਾਡਲ ਤਿਆਰ ਕਰ ਸਕਦੇ ਹਨ, ਪਰ ਉਹਨਾਂ ਦੇ ਵਰਤੇ ਜਾਨ ਵਾਲੇ ਮਕਸਦ ਅਤੇ ਲਾਭ-ਨੁਕਸਾਨ ਵਿੱਚ ਅੰਤਰ ਹੁੰਦਾ ਹੈ:
+ਤੁਹਾਨੂੰ **Microsoft Olive** ਦਾ ਜ਼ਿਕਰ ਮਾਡਲ ਅਨੁਕੂਲਨ ਲਈ ਇੱਕ ਵਿਕਲਪਕ ਟੂਲ ਵਜੋਂ ਮਿਲ ਸਕਦਾ ਹੈ। ਦੋਵੇਂ ਟੂਲ ONNX ਮਾਡਲ ਤਿਆਰ ਕਰ ਸਕਦੇ ਹਨ, ਪਰ ਉਨ੍ਹਾਂ ਦੇ ਉਦੇਸ਼ ਅਤੇ ਫ਼ਾਇਦੇ-ਨੁਕਸਾਨ ਵੱਖਰੇ ਹਨ:
 
 | | **ONNX Runtime GenAI Model Builder** | **Microsoft Olive** |
 |---|---|---|
 | **ਪੈਕੇਜ** | `onnxruntime-genai` | `olive-ai` |
-| **ਮੁੱਖ ਮਕਸਦ** | ONNX Runtime GenAI ਲਈ ਜਨਰੇਟਿਵ AI ਮਾਡਲ ਬਦਲਣਾ ਅਤੇ ਕੁਐਂਟੀਜ਼ ਕਰਨਾ | ਕਈ ਬੈਕਐਂਡ ਅਤੇ ਹਾਰਡਵੇਅਰ ਲਈ ਅਖੀਰ-ਤਕ ਮਾਡਲ ਅਪਟੀਮਾਈਜ਼ੇਸ਼ਨ ਫਰੇਮਵਰਕ |
-| **ਆਸਾਨੀ** | ਇਕ ਕਮਾਂਡ — ਇੱਕ ਕਦਮ ਵਿੱਚ ਬਦਲਾਅ ਅਤੇ ਕੁਐਂਟੀਜ਼ੇਸ਼ਨ | ਵਰਕਫਲੋਅ-ਅਧਾਰਿਤ — YAML/JSON ਦੇ ਨਾਲ ਬਹੁ-ਪਾਸ ਪਾਈਪਲਾਈਨਾਂ |
-| **ਆਉਟਪੁਟ ਫਾਰਮੈਟ** | ONNX Runtime GenAI ਫਾਰਮੈਟ (Foundry Local ਲਈ ਤਿਆਰ) | ਜੈਨੇਰਿਕ ONNX, ONNX Runtime GenAI, ਜਾਂ ਹੋਰ ਵਰਕਫਲੋਅ ਤੇ ਨਿਰਭਰ |
-| **ਹਾਰਡਵੇਅਰ ਟਾਰਗੇਟ** | CPU, CUDA, DirectML, TensorRT RTX, WebGPU | CPU, CUDA, DirectML, TensorRT, Qualcomm QNN, ਆਦਿ |
-| **ਕੁਐਂਟੀਜ਼ੇਸ਼ਨ ਵਿਕਲਪ** | int4, int8, fp16, fp32 | int4 (AWQ, GPTQ, RTN), int8, fp16, ਨਾਲ ਗਰਾਫ ਅਪਟੀਮਾਈਜ਼ੇਸ਼ਨ, ਲੇਅਰ-ਵਾਈਜ਼ ਟਿūਨਿੰਗ |
-| **ਮਾਡਲ ਵਿਆਪਕਤਾ** | ਜਨਰੇਟਿਵ AI ਮਾਡਲ (LLMs, SLMs) | ਕੋਈ ਵੀ ONNX ਵਿੱਚ ਬਦਲਾ ਜਾ ਸਕਣ ਵਾਲਾ ਮਾਡਲ (ਦ੍ਰਿਸ਼ਟੀ, NLP, ਆਡੀਓ, ਮਲਟੀਮੋਡਲ) |
-| **ਕਿਸ ਲਈ ਵਧੀਆ** | ਸਥਾਨਕ ਇੰਫਰੈਂਸ ਲਈ ਤੇਜ਼ ਅਤੇ ਸੋਧੀ ਕਾਮਪਾਇਲੇਸ਼ਨ | ਉਤਪਾਦਨ ਪਾਈਪਲਾਈਨਾਂ ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਬਰੀਕੀ ਨਾਲ ਅਪਟੀਮਾਈਜ਼ੇਸ਼ਨ ਦੀ ਲੋੜ ਹੈ |
-| **ਡਿਪੇਂਡੈਂਸੀ** | ਮੋਡਰੇਟ (PyTorch, Transformers, ONNX Runtime) | ਵੱਡੀਆਂ (Olive ਫਰੇਮਵਰਕ ਅਤੇ ਵਿਕਲਪਿਕ ਐਕਸਟਰਾ ਜੋੜਦਾ ਹੈ) |
-| **Foundry Local ਇੰਟੀਗ੍ਰੇਸ਼ਨ** | ਸਿੱਧਾ — ਤੁਰੰਤ ਕੰਮ ਕਰਨ ਵਾਲਾ ਫਾਰਮੈਟ | `--use_ort_genai` ਫਲੈਗ ਅਤੇ ਵਾਧੂ ਸੰਰਚਨਾ ਲੋੜੀਂਦੀ |
+| **ਮੁੱਖ ਉਦੇਸ਼** | ONNX Runtime GenAI ਇਨਫਰੈਂਸ ਲਈ ਜਨਰੇਟਿਵ AI ਮਾਡਲਾਂ ਨੂੰ ਬਦਲਣਾ ਅਤੇ ਕੁਆਂਟਾਈਜ਼ ਕਰਨਾ | ਕਈ ਬੈਕਐਂਡਾਂ ਅਤੇ ਹਾਰਡਵੇਅਰ ਟਾਰਗੇਟਾਂ ਦਾ ਸਮਰਥਨ ਕਰਨ ਵਾਲਾ ਸ਼ੁਰੂ ਤੋਂ ਅੰਤ ਤੱਕ ਮਾਡਲ ਅਨੁਕੂਲਨ ਫਰੇਮਵਰਕ |
+| **ਵਰਤੋਂ ਦੀ ਸੌਖ** | ਇੱਕ ਕਮਾਂਡ — ਇੱਕੋ ਪੜਾਅ ਵਿੱਚ ਕਨਵਰਜ਼ਨ ਅਤੇ ਕੁਆਂਟਾਈਜ਼ੇਸ਼ਨ | ਵਰਕਫਲੋ-ਅਧਾਰਿਤ — YAML ਨਾਲ ਸੰਰਚਿਤ ਕੀਤੀਆਂ ਜਾ ਸਕਣ ਵਾਲੀਆਂ ਬਹੁ-ਪੜਾਅ ਪਾਈਪਲਾਈਨਾਂ/JSON |
+| **ਆਉਟਪੁੱਟ ਫਾਰਮੈਟ** | ONNX Runtime GenAI ਫਾਰਮੈਟ | ਵਰਕਫਲੋ ਦੇ ਅਨੁਸਾਰ Generic ONNX, ONNX Runtime GenAI ਜਾਂ ਹੋਰ ਫਾਰਮੈਟ |
+| **ਹਾਰਡਵੇਅਰ ਟਾਰਗੇਟ** | CPU, CUDA, DirectML, TensorRT RTX, WebGPU | CPU, CUDA, DirectML, TensorRT, Qualcomm QNN ਅਤੇ ਹੋਰ |
+| **ਕੁਆਂਟਾਈਜ਼ੇਸ਼ਨ ਵਿਕਲਪ** | int4, int8, fp16, fp32 | int4 (AWQ, GPTQ, RTN), int8, fp16, ਨਾਲ ਹੀ ਗ੍ਰਾਫ਼ ਅਨੁਕੂਲਨ ਅਤੇ ਲੇਅਰ-ਅਨੁਸਾਰ ਟਿਊਨਿੰਗ |
+| **ਮਾਡਲ ਦਾ ਦਾਇਰਾ** | ਜਨਰੇਟਿਵ AI ਮਾਡਲ (LLM, SLM) | ਕੋਈ ਵੀ ONNX ਵਿੱਚ ਬਦਲਿਆ ਜਾ ਸਕਣ ਵਾਲਾ ਮਾਡਲ (ਵਿਜ਼ਨ, NLP, ਆਡੀਓ, ਮਲਟੀਮੋਡਲ) |
+| **ਇਸ ਲਈ ਸਭ ਤੋਂ ਵਧੀਆ** | ਸਥਾਨਕ ਇਨਫਰੈਂਸ ਲਈ ਇੱਕ ਮਾਡਲ ਦਾ ਤੇਜ਼ ਕੰਪਾਇਲੇਸ਼ਨ | ਵਧੇਰੇ ਬਾਰੀਕੀ ਨਾਲ ਅਨੁਕੂਲਨ ਨਿਯੰਤਰਣ ਦੀ ਲੋੜ ਵਾਲੀਆਂ ਉਤਪਾਦਨ ਪਾਈਪਲਾਈਨਾਂ |
+| **ਨਿਰਭਰਤਾਵਾਂ ਦਾ ਭਾਰ** | ਦਰਮਿਆਨਾ (PyTorch, Transformers, ONNX Runtime) | ਵੱਧ (Olive ਫਰੇਮਵਰਕ ਅਤੇ ਵਰਕਫਲੋ ਅਨੁਸਾਰ ਵਿਕਲਪਿਕ ਵਾਧੂ ਪੈਕੇਜ ਸ਼ਾਮਲ ਕਰਦਾ ਹੈ) |
+| **Foundry Local ਨਾਲ ਏਕੀਕਰਨ** | ਅਨੁਕੂਲ ਐਸੈੱਟਾਂ ਅਤੇ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਦੀ ਲੋੜ | ਚੁਣੀ ਰੈਸਿਪੀ ਅਤੇ ਆਉਟਪੁੱਟ ਫਾਰਮੈਟ 'ਤੇ ਨਿਰਭਰ ਕਰਦਾ ਹੈ |
 
-> **ਇਸ ਲੈਬ ਵਿੱਚ ਮਾਡਲ ਬਿਲਡਰ ਕਿਉਂ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ:** ਇੱਕ Hugging Face ਮਾਡਲ ਇੱਕ ਵਾਰੀ ਕਾਮਪਾਇਲ ਕਰਨ ਅਤੇ Foundry Local ਨਾਲ ਰਜਿਸਟਰ ਕਰਨ ਲਈ ਮਾਡਲ ਬਿਲਡਰ ਸਭ ਤੋਂ ਸਾਦਾ ਅਤੇ ਭਰੋਸੇਮੰਦ ਵਿਕਲਪ ਹੈ। ਇਹ ਇੱਕ ਕਮਾਂਡ ਵਿੱਚ ਬਿਲਕੁਲ ਉਹੀ ਫਾਰਮੈਟ ਨਿਕਾਲਦਾ ਹੈ ਜੋ Foundry Local ਨੂੰ ਚਾਹੀਦਾ ਹੈ। ਜੇ ਤੁਹਾਨੂੰ ਵਧੇਰੇ ਸੰਵਿਦਨਸ਼ੀਲ ਅਪਟੀਮਾਈਜ਼ੇਸ਼ਨ ਜਿਵੇਂ ਕਿ ਸਹੀਅਤ-ਜਾਣੂ ਕੁਐਂਟੀਜ਼ੇਸ਼ਨ, ਗਰਾਫ ਸਰਜਰੀ ਜਾਂ ਬਹੁ-ਪਾਸ ਟਿūਨਿੰਗ ਦੀ ਲੋੜ ਹੋਵੇ, ਤਾਂ Olive ਇੱਕ ਸ਼ਕਤੀਸ਼ਾਲੀ ਚੋਣ ਹੈ। ਵਿਸਥਾਰ ਲਈ [Microsoft Olive ਡੌਕਯੂਮੈਂਟੇਸ਼ਨ](https://microsoft.github.io/Olive/) ਵੇਖੋ।
+> **ਨੋਟ:** Model Builder ਦਾ ਆਉਟਪੁੱਟ ਅਤੇ ਹਾਰਡਵੇਅਰ ਸਮਰਥਨ ਵਰਜਨ ਅਤੇ ਮਾਡਲ ਅਨੁਸਾਰ ਵੱਖਰਾ ਹੁੰਦਾ ਹੈ। ਮੌਜੂਦਾ [Foundry Local ਕੰਪਾਇਲੇਸ਼ਨ ਗਾਈਡ](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) Olive ਵਰਤਦੀ ਹੈ; ਇਸਨੂੰ ਅਤੇ [Olive ਦਸਤਾਵੇਜ਼](https://microsoft.github.io/Olive/) ਨੂੰ ਵੇਖ ਕੇ ਨਵੀਨਤਮ ਕਨਵਰਜ਼ਨ ਤਰੀਕਾ ਜਾਣੋ। ਜਾਂਚ ਸਮੇਂ ਕੰਪਾਇਲੇਸ਼ਨ ਗਾਈਡ ਨਾਲ ਲਿੰਕ ਕੀਤਾ ਰੈਸਿਪੀ ਰਿਪੋਜ਼ਟਰੀ ਉਪਲਬਧ ਨਹੀਂ ਸੀ।
+
+> **ਨੋਟ:** ਇਸ ਲੈਬ ਵਿੱਚ Qwen3 ਕਨਵਰਜ਼ਨ ਅਤੇ ਉਸ ਤੋਂ ਬਾਅਦ ਦੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਦੀ ਮੌਜੂਦਾ ਟੂਲਾਂ ਨਾਲ ਸ਼ੁਰੂ ਤੋਂ ਅੰਤ ਤੱਕ ਮੁੜ ਜਾਂਚ ਨਹੀਂ ਕੀਤੀ ਗਈ। ਜੇ ਇਹ ਅਸਫਲ ਹੋਣ, ਤਾਂ ਮੌਜੂਦਾ Foundry Local ਕੰਪਾਇਲੇਸ਼ਨ ਗਾਈਡ ਅਤੇ ਇਸਦੀ ਸਮਰਥਿਤ ਰੈਸਿਪੀ ਵਰਤੋ।
 
 ---
 
@@ -109,29 +111,31 @@ Foundry Local ਨੂੰ ONNX ਰੂਪ ਵਿੱਚ ਮਾਡਲਾਂ ਦੀ �
 
 ### ਅਭਿਆਸ 1: ONNX Runtime GenAI Model Builder ਇੰਸਟਾਲ ਕਰੋ
 
-ONNX Runtime GenAI ਪੈਕੇਜ ਇੰਸਟਾਲ ਕਰੋ ਜਿਸ ਵਿੱਚ ਮਾਡਲ ਬਿਲਡਰ ਟੂਲ ਸ਼ਾਮਿਲ ਹੈ:
+ONNX Runtime GenAI ਪੈਕੇਜ ਇੰਸਟਾਲ ਕਰੋ, ਜਿਸ ਵਿੱਚ ਮਾਡਲ ਬਿਲਡਰ ਟੂਲ ਸ਼ਾਮਲ ਹੈ:
 
 ```bash
 pip install onnxruntime-genai
 ```
-  
-ਇੰਸਟਾਲੇਸ਼ਨ ਦੀ ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਦੇਖੋ ਕਿ ਮਾਡਲ ਬਿਲਡਰ ਉਪਲਬਧ ਹੈ:
+
+ਮਾਡਲ ਬਿਲਡਰ ਉਪਲਬਧ ਹੈ ਜਾਂ ਨਹੀਂ, ਇਹ ਜਾਂਚ ਕੇ ਇੰਸਟਾਲੇਸ਼ਨ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ:
 
 ```bash
 python -m onnxruntime_genai.models.builder --help
 ```
-  
-ਤੁਹਾਨੂੰ ਹੈਲਪ ਆਉਟਪੁੱਟ ਵਿੱਚ ਕਿਸੇ ਪੈਰਾਮੀਟਰ ਜਿਵੇਂ `-m` (ਮਾਡਲ ਨਾਮ), `-o` (ਆਉਟਪੁੱਟ ਪਾਥ), `-p` (ਪ੍ਰਿਸੀਸ਼ਨ), ਅਤੇ `-e` (ਐਕਜ਼ੈਕਿਊਸ਼ਨ ਪ੍ਰੋਵਾਈਡਰ) ਦੀ ਜਾਣਕਾਰੀ ਮਿਲਣੀ ਚਾਹੀਦੀ ਹੈ।
 
-> **ਨੋਟ:** ਮਾਡਲ ਬਿਲਡਰ PyTorch, Transformers ਅਤੇ ਕੁਝ ਹੋਰ ਪੈਕੇਜਾਂ 'ਤੇ ਨਿਰਭਰ ਕਰਦਾ ਹੈ। ਇੰਸਟਾਲੇਸ਼ਨ ਨੂੰ ਕੁਝ ਮਿੰਟ ਲੱਗ ਸਕਦੇ ਹਨ।
+ਤੁਹਾਨੂੰ ਪੈਰਾਮੀਟਰਾਂ ਦੀ ਸੂਚੀ ਵਾਲੀ ਮਦਦ ਆਉਟਪੁੱਟ ਦਿਖਾਈ ਦੇਣੀ ਚਾਹੀਦੀ ਹੈ, ਜਿਵੇਂ ਕਿ `-m` (ਮਾਡਲ ਦਾ ਨਾਮ), `-o` (ਆਉਟਪੁੱਟ ਪਾਥ), `-p` (ਪ੍ਰਿਸੀਜ਼ਨ)ਅਤੇ `-e` (ਐਗਜ਼ਿਕਿਊਸ਼ਨ ਪ੍ਰੋਵਾਈਡਰ).
+
+> **ਨੋਟ:** ਮਾਡਲ ਬਿਲਡਰ PyTorch, Transformers, ONNX IR ਅਤੇ ਹੋਰ ਪੈਕੇਜਾਂ 'ਤੇ ਨਿਰਭਰ ਕਰਦਾ ਹੈ। ਸਿਰਫ਼ `onnxruntime-genai` ਪੈਕੇਜ ਇੰਸਟਾਲ ਕਰਨ ਨਾਲ ਇਹ ਬਿਲਡਰ ਨਿਰਭਰਤਾਵਾਂ ਸ਼ਾਇਦ ਇੰਸਟਾਲ ਨਾ ਹੋਣ। ਜੇ ਮਦਦ ਕਮਾਂਡ ਗੁੰਮ ਮੋਡੀਊਲ ਬਾਰੇ ਦੱਸੇ, ਤਾਂ ਆਪਣੇ ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਪੈਕੇਜ ਸਰੋਤ ਤੋਂ ਲੋੜੀਂਦੀਆਂ ਨਿਰਭਰਤਾਵਾਂ ਇੰਸਟਾਲ ਕਰੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।
+
+ਮਾਡਲ ਸਿਰਫ਼ ਭਰੋਸੇਯੋਗ ਸਰੋਤਾਂ ਤੋਂ ਡਾਊਨਲੋਡ ਕਰੋ ਅਤੇ ਉਨ੍ਹਾਂ ਦੇ ਲਾਇਸੈਂਸ ਜਾਂਚੋ। ਬਿਲਡਰ ਦਾ `hf_remote=true` ਵਿਕਲਪ ਮਾਡਲ ਵੱਲੋਂ ਦਿੱਤੇ ਕੋਡ ਨੂੰ ਚਲਾਉਣ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦਾ ਹੈ; ਇਸਨੂੰ ਬੰਦ ਰੱਖੋ, ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਉਸ ਕੋਡ ਦੀ ਸਮੀਖਿਆ ਕਰਕੇ ਇਸ 'ਤੇ ਭਰੋਸਾ ਨਾ ਕਰ ਲਵੋ। ਵੇਖੋ [ਬਿਲਡਰ ਦਸਤਾਵੇਜ਼](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md).
 
 ---
 
-### ਅਭਿਆਸ 2: CPU ਲਈ Qwen3-0.6B ਕਾਮਪਾਇਲ ਕਰੋ
+### ਅਭਿਆਸ 2: CPU ਲਈ Qwen3-0.6B ਕੰਪਾਇਲ ਕਰੋ
 
-ਹੇਠਾਂ ਦਿੱਤਾ ਕਮਾਂਡ ਚਲਾਓ ਤਾਂ ਜੋ Qwen3-0.6B ਮਾਡਲ Hugging Face ਤੋਂ ਡਾਊਨਲੋਡ ਹੋਕੇ CPU ਇੰਫਰੈਂਸ ਲਈ int4 ਕੁਐਂਟੀਜ਼ੇਸ਼ਨ ਨਾਲ ਕਾਮਪਾਇਲ ਹੋ ਜਾਵੇ:
+Hugging Face ਤੋਂ Qwen3-0.6B ਮਾਡਲ ਡਾਊਨਲੋਡ ਕਰਨ ਅਤੇ int4 ਕੁਆਂਟਾਈਜ਼ੇਸ਼ਨ ਨਾਲ CPU ਇਨਫਰੈਂਸ ਲਈ ਕੰਪਾਇਲ ਕਰਨ ਵਾਸਤੇ ਹੇਠਾਂ ਦਿੱਤੀ ਕਮਾਂਡ ਚਲਾਓ:
 
-**macOS / Linux:**  
+**macOS / Linux:**
 ```bash
 python -m onnxruntime_genai.models.builder \
     -m Qwen/Qwen3-0.6B \
@@ -140,8 +144,8 @@ python -m onnxruntime_genai.models.builder \
     -e cpu \
     --extra_options hf_token=false
 ```
-  
-**Windows (PowerShell):**  
+
+**Windows (PowerShell):**
 ```powershell
 python -m onnxruntime_genai.models.builder `
     -m Qwen/Qwen3-0.6B `
@@ -150,37 +154,32 @@ python -m onnxruntime_genai.models.builder `
     -e cpu `
     --extra_options hf_token=false
 ```
-  
-#### ਹਰ ਪੈਰਾਮੀਟਰ ਦੀ ਵਿਵਰਣਾ
 
-| ਪੈਰਾਮੀਟਰ | ਮਕਸਦ | ਵਰਤੀ ਗਈ ਮੁੱਲ |
+#### ਹਰ ਪੈਰਾਮੀਟਰ ਦਾ ਕੰਮ
+
+| ਪੈਰਾਮੀਟਰ | ਉਦੇਸ਼ | ਵਰਤਿਆ ਮੁੱਲ |
 |-----------|---------|------------|
-| `-m` | Hugging Face ਮਾਡਲ ID ਜਾਂ ਲੋਕਲ ਡਾਇਰੈਕਟਰੀ ਪਾਥ | `Qwen/Qwen3-0.6B` |
-| `-o` | ਡਾਇਰੈਕਟਰੀ ਜਿੱਥੇ ਕਾਮਪਾਇਲ ਕੀਤੇ ਮਾਡਲ ਸੇਵ ਹੋਣਗੇ | `models/qwen3` |
-| `-p` | ਕਾਮਪਾਇਲੇਸ਼ਨ ਦੌਰਾਨ ਲਾਗੂ ਕੀਤੀ ਗਈ ਕੁਐਂਟੀਜ਼ੇਸ਼ਨ ਪ੍ਰਿਸੀਸ਼ਨ | `int4` |
-| `-e` | ONNX Runtime ਐਕਜ਼ੈਕਿਊਸ਼ਨ ਪ੍ਰੋਵਾਈਡਰ (ਟਾਰਗੇਟ ਹਾਰਡਵੇਅਰ) | `cpu` |
-| `--extra_options hf_token=false` | Hugging Face ਅਥੈਂਟੀਕੇਸ਼ਨ ਛੱਡਦਾ ਹੈ (ਪਬਲਿਕ ਮਾਡਲ ਲਈ ਠੀਕ) | `hf_token=false` |
+| `-m` | Hugging Face ਮਾਡਲ ID ਜਾਂ ਸਥਾਨਕ ਡਾਇਰੈਕਟਰੀ ਪਾਥ | `Qwen/Qwen3-0.6B` |
+| `-o` | ਉਹ ਡਾਇਰੈਕਟਰੀ ਜਿੱਥੇ ਕੰਪਾਇਲ ਕੀਤਾ ONNX ਮਾਡਲ ਸੇਵ ਕੀਤਾ ਜਾਵੇਗਾ | `models/qwen3` |
+| `-p` | ਕੰਪਾਇਲੇਸ਼ਨ ਦੌਰਾਨ ਲਾਗੂ ਕੀਤੀ ਜਾਣ ਵਾਲੀ ਕੁਆਂਟਾਈਜ਼ੇਸ਼ਨ ਪ੍ਰਿਸੀਜ਼ਨ | `int4` |
+| `-e` | ONNX Runtime ਐਗਜ਼ਿਕਿਊਸ਼ਨ ਪ੍ਰੋਵਾਈਡਰ (ਟਾਰਗੇਟ ਹਾਰਡਵੇਅਰ) | `cpu` |
+| `--extra_options hf_token=false` | Hugging Face ਪ੍ਰਮਾਣੀਕਰਨ ਛੱਡ ਦਿੰਦਾ ਹੈ (ਜਨਤਕ ਮਾਡਲਾਂ ਲਈ ਠੀਕ ਹੈ) | `hf_token=false` |
 
-> **ਇਸ ਵਿੱਚ ਕਿੰਨਾ ਸਮਾਂ ਲੱਗਦਾ ਹੈ?** ਕਾਮਪਾਇਲੇਸ਼ਨ ਦਾ ਸਮਾਂ ਤੁਹਾਡੇ ਹਾਰਡਵੇਅਰ ਅਤੇ ਮਾਡਲ ਦੇ ਆਕਾਰ 'ਤੇ ਨਿਰਭਰ ਕਰਦਾ ਹੈ। Qwen3-0.6B ਲਈ int4 ਕੁਐਂਟੀਜ਼ੇਸ਼ਨ ਨਾਲ ਆਧੁਨਿਕ CPU 'ਤੇ ਲਗਭਗ 5 ਤੋਂ 15 ਮਿੰਟ। ਵੱਡੇ ਮਾਡਲਾਂ ਨੂੰ ਬਹੁਤ ਵੱਧ ਸਮਾਂ ਲੱਗਦਾ ਹੈ।
+ਕੰਪਾਇਲੇਸ਼ਨ ਦਾ ਸਮਾਂ ਅਤੇ ਮੈਮੋਰੀ ਦੀ ਵਰਤੋਂ ਹਾਰਡਵੇਅਰ, ਮਾਡਲ ਅਤੇ ਬਿਲਡਰ ਵਰਜਨ 'ਤੇ ਨਿਰਭਰ ਕਰਦੀ ਹੈ।
 
-ਜਦੋਂ ਕਮਾਂਡ ਪੂਰੀ ਹੋ ਜਾਵੇ ਤਾਂ ਤੁਹਾਨੂੰ ਕਾਮਪਾਇਲ ਕੀਤੇ ਮਾਡਲ ਫਾਈਲਾਂ ਵਾਲੀ `models/qwen3` ਡਾਇਰੈਕਟਰੀ ਮਿਲਣੀ ਚਾਹੀਦੀ ਹੈ। ਆਉਟਪੁੱਟ ਦੀ ਜਾਂਚ ਕਰੋ:
+ਕਮਾਂਡ ਪੂਰੀ ਹੋਣ 'ਤੇ ਤੁਹਾਨੂੰ ਇੱਕ `models/qwen3` ਡਾਇਰੈਕਟਰੀ ਦਿਖਾਈ ਦੇਣੀ ਚਾਹੀਦੀ ਹੈ ਜਿਸ ਵਿੱਚ ਕੰਪਾਇਲ ਕੀਤੀਆਂ ਮਾਡਲ ਫਾਈਲਾਂ ਹਨ। ਆਉਟਪੁੱਟ ਦੀ ਜਾਂਚ ਕਰੋ:
 
 ```bash
 ls models/qwen3
 ```
-  
-ਆਪਣੇ ਕੋਲ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕੁਝ ਫਾਈਲਾਂ ਹੋਣੀਆਂ ਚਾਹੀਦੀਆਂ ਹਨ:  
-- `model.onnx` ਅਤੇ `model.onnx.data` — ਕਾਮਪਾਇਲ ਕੀਤੇ ਮਾਡਲ ਵਜ਼ਨ  
-- `genai_config.json` — ONNX Runtime GenAI ਸੰਰਚਨਾ  
-- `chat_template.jinja` — ਮਾਡਲ ਦਾ ਚੈਟ ਟੈਮਪਲੇਟ (ਆਟੋ-ਜਨਰੇਟਡ)  
-- `tokenizer.json`, `tokenizer_config.json` — ਟੋਕਨਾਈਜ਼ਰ ਫਾਈਲਾਂ  
-- ਹੋਰ ਵੋਕੈਬੂਲੇਰੀ ਅਤੇ ਸੰਰਚਨਾ ਫਾਈਲਾਂ
+
+ਜਾਂਚੋ ਕਿ `genai_config.json`, ONNX ਮਾਡਲ ਐਸੈੱਟ ਅਤੇ ਟੋਕਨਾਈਜ਼ਰ ਸੰਰਚਨਾ ਮੌਜੂਦ ਹਨ। ਨਾਮ ਅਤੇ ਸਹਾਇਕ ਫਾਈਲਾਂ ਮਾਡਲ ਅਤੇ ਬਿਲਡਰ ਵਰਜਨ ਅਨੁਸਾਰ ਵੱਖਰੀਆਂ ਹੋ ਸਕਦੀਆਂ ਹਨ।
 
 ---
 
-### ਅਭਿਆਸ 3: GPU ਲਈ ਕਾਮਪਾਇਲ ਕਰੋ (ਵਿਕਲਪਿਕ)
+### ਅਭਿਆਸ 3: GPU ਲਈ ਕੰਪਾਇਲ ਕਰੋ (ਵਿਕਲਪਿਕ)
 
-ਜੇ ਤੁਹਾਡੇ ਕੋਲ CUDA ਸਹਿਯੋਗ ਵਾਲੀ NVIDIA GPU ਹੈ, ਤਾਂ ਤੁਸੀਂ ਤੇਜ਼ ਇੰਫਰੈਂਸ ਲਈ GPU ਅਨੁਕੂਲ ਵਰਜਨ ਕਾਮਪਾਇਲ ਕਰ ਸਕਦੇ ਹੋ:
+ਜੇ ਤੁਹਾਡੇ ਕੋਲ CUDA ਸਮਰਥਨ ਵਾਲਾ NVIDIA GPU ਹੈ, ਤਾਂ ਤੇਜ਼ ਇਨਫਰੈਂਸ ਲਈ GPU-ਅਨੁਕੂਲ ਰੂਪ ਕੰਪਾਇਲ ਕਰ ਸਕਦੇ ਹੋ:
 
 ```bash
 python -m onnxruntime_genai.models.builder \
@@ -190,12 +189,12 @@ python -m onnxruntime_genai.models.builder \
     -e cuda \
     --extra_options hf_token=false
 ```
-  
-> **ਨੋਟ:** GPU ਕਾਮਪਾਇਲੇਸ਼ਨ ਲਈ `onnxruntime-gpu` ਅਤੇ ਸਹੀ ਤਰੀਕੇ ਨਾਲ CUDA ਇੰਸਟਾਲੇਸ਼ਨ ਲਾਜ਼ਮੀ ਹੈ। ਜੇ ਇਹ ਮੌਜੂਦ ਨਹੀਂ, ਤਾਂ ਮਾਡਲ ਬਿਲਡਰ ਐਰਰ ਦਿਖਾਏਗਾ। ਤੁਸੀਂ ਇਹ ਅਭਿਆਸ ਛੱਡ ਕੇ CPU ਵਰਜਨ ਨਾਲ ਜਾਰੀ ਰੱਖ ਸਕਦੇ ਹੋ।
 
-#### ਹਾਰਡਵੇਅਰ-ਨਿਰਧਾਰਿਤ ਕਾਮਪਾਇਲੇਸ਼ਨ ਸੂਚੀ
+> **ਨੋਟ:** GPU ਕੰਪਾਇਲੇਸ਼ਨ ਲਈ `onnxruntime-gpu` ਅਤੇ ਕਾਰਜਸ਼ੀਲ CUDA ਇੰਸਟਾਲੇਸ਼ਨ ਲੋੜੀਂਦੀ ਹੈ। ਜੇ ਇਹ ਉਪਲਬਧ ਨਾ ਹੋਣ, ਤਾਂ ਮਾਡਲ ਬਿਲਡਰ ਗਲਤੀ ਦਿਖਾਏਗਾ। ਤੁਸੀਂ ਇਹ ਅਭਿਆਸ ਛੱਡ ਕੇ CPU ਰੂਪ ਨਾਲ ਅੱਗੇ ਵਧ ਸਕਦੇ ਹੋ।
 
-| ਟਾਰਗੇਟ | ਐਕਜ਼ੈਕਿਊਸ਼ਨ ਪ੍ਰੋਵਾਈਡਰ (`-e`) | ਸਿਫਾਰਸ਼ ਕੀਤੀ ਪ੍ਰਿਸੀਸ਼ਨ (`-p`) |
+#### ਹਾਰਡਵੇਅਰ-ਵਿਸ਼ੇਸ਼ ਕੰਪਾਇਲੇਸ਼ਨ ਹਵਾਲਾ
+
+| ਟਾਰਗੇਟ | ਐਗਜ਼ਿਕਿਊਸ਼ਨ ਪ੍ਰੋਵਾਈਡਰ (`-e`) | ਸਿਫ਼ਾਰਸ਼ੀ ਪ੍ਰਿਸੀਜ਼ਨ (`-p`) |
 |--------|---------------------------|------------------------------|
 | CPU | `cpu` | `int4` |
 | NVIDIA GPU | `cuda` | `fp16` ਜਾਂ `int4` |
@@ -203,110 +202,74 @@ python -m onnxruntime_genai.models.builder \
 | NVIDIA TensorRT RTX | `NvTensorRtRtx` | `fp16` |
 | WebGPU | `webgpu` | `int4` |
 
-#### ਪ੍ਰਿਸੀਸ਼ਨ ਦੇ ਫਾਇਦੇ-ਨੁਕਸਾਨ
+#### ਪ੍ਰਿਸੀਜ਼ਨ ਦੇ ਲਾਭ-ਨੁਕਸਾਨ
 
-| ਪ੍ਰਿਸੀਸ਼ਨ | ਆਕਾਰ | ਗਤੀ | ਕੁਆਲਿਟੀ |
-|-----------|------|-------|---------|
-| `fp32` | ਸਭ ਤੋਂ ਵੱਡਾ | ਸਭ ਤੋਂ ਧੀਮਾ | ਸਭ ਤੋਂ ਵਧੀਆ ਸਹੀਅਤ |
-| `fp16` | ਵੱਡਾ | ਤੇਜ਼ (GPU) | ਬਹੁਤ ਚੰਗੀ ਸਹੀਅਤ |
-| `int8` | ਛੋਟਾ | ਤੇਜ਼ | ਹਲਕੀ ਸਹੀਅਤ ਘਾਟ |
-| `int4` | ਸਭ ਤੋਂ ਛੋਟਾ | ਸਭ ਤੋਂ ਤੇਜ਼ | ਦਰਮਿਆਨੀ ਸਹੀਅਤ ਘਾਟ |
+| ਪ੍ਰਿਸੀਜ਼ਨ | ਆਕਾਰ | ਵਿਚਾਰਨਯੋਗ ਗੱਲਾਂ |
+|-----------|------|----------------|
+| `fp32` | ਵੱਡਾ | ਮੁੱਢਲਾ ਮਾਪਦੰਡ; ਆਪਣੇ ਹਾਰਡਵੇਅਰ 'ਤੇ ਤੁਲਨਾ ਕਰੋ |
+| `fp16` | fp32 ਨਾਲੋਂ ਛੋਟਾ | ਅਕਸਰ ਸਮਰਥਿਤ GPU ਹਾਰਡਵੇਅਰ ਲਈ ਢੁੱਕਵਾਂ |
+| `int8` | ਛੋਟੇ ਵਜ਼ਨ | ਆਪਣੇ ਮਾਡਲ ਦੀ ਗੁਣਵੱਤਾ ਅਤੇ ਗਤੀ ਮਾਪੋ |
+| `int4` | ਛੋਟੇ ਵਜ਼ਨ | ਆਪਣੇ ਮਾਡਲ ਦੀ ਗੁਣਵੱਤਾ ਅਤੇ ਗਤੀ ਮਾਪੋ |
 
-ਆਮ ਤੌਰ ਤੇ ਸਥਾਨਕ ਵਿਕਾਸ ਲਈ CPU ਤੇ `int4` ਸਭ ਤੋਂ ਵਧੀਆ ਗਤੀ ਅਤੇ ਸਰੋਤ ਖਪਤ ਦਾ ਸੰਤੁਲਨ ਦਿੰਦਾ ਹੈ। ਉਤਪਾਦਨ-ਗੁਣਵੱਤਾ ਲਈ CUDA GPU 'ਤੇ `fp16` ਸਿਫਾਰਸ਼ੀਯ ਹੈ।
+ਕੁਆਂਟਾਈਜ਼ੇਸ਼ਨ ਵੱਖ-ਵੱਖ ਮਾਡਲਾਂ ਅਤੇ ਡਿਵਾਈਸਾਂ 'ਤੇ ਗੁਣਵੱਤਾ ਅਤੇ ਕਾਰਗੁਜ਼ਾਰੀ ਨੂੰ ਵੱਖਰੇ ਢੰਗ ਨਾਲ ਪ੍ਰਭਾਵਿਤ ਕਰ ਸਕਦੀ ਹੈ। ਆਪਣੇ ਮਾਡਲ ਅਤੇ ਐਗਜ਼ਿਕਿਊਸ਼ਨ ਪ੍ਰੋਵਾਈਡਰ ਵੱਲੋਂ ਸਮਰਥਿਤ ਵਿਕਲਪਾਂ ਦੀ ਬੈਂਚਮਾਰਕ ਜਾਂਚ ਕਰੋ।
+
+ਸਮਰਥਿਤ CUDA ਸੰਰਚਨਾਵਾਂ ਲਈ, ਬਿਲਡਰ `--extra_options use_cuda_bf16=true` BF16 ਇਨਪੁੱਟ ਅਤੇ ਆਉਟਪੁੱਟ ਕਿਸਮਾਂ ਲਈ ਵੀ ਉਪਲਬਧ ਕਰਵਾਉਂਦਾ ਹੈ। ਵੇਖੋ [ਬਿਲਡਰ ਹਵਾਲਾ](https://github.com/microsoft/onnxruntime-genai/blob/main/src/python/py/models/README.md) ਮਾਡਲ ਅਤੇ ਵਰਜਨ ਦੀਆਂ ਸੀਮਾਵਾਂ ਲਈ; BF16 ਉੱਪਰ ਦਿੱਤੇ `-p` ਮੁੱਲਾਂ ਦਾ ਹਰ ਹਾਲਤ ਵਿੱਚ ਬਦਲ ਨਹੀਂ ਹੈ।
 
 ---
 
-### ਅਭਿਆਸ 4: ਚੈਟ ਟੈਮਪਲੇਟ ਸੰਰਚਨਾ ਬਣਾਓ
+### ਅਭਿਆਸ 4: ਮਾਡਲ ਸੰਰਚਨਾ ਦੀ ਜਾਂਚ ਕਰੋ
 
-ਮਾਡਲ ਬਿਲਡਰ ਆਟੋਮੈਟਿਕ ਤੌਰ ਤੇ ਆਉਟਪੁੱਟ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ `chat_template.jinja` ਅਤੇ `genai_config.json` ਬਣਾਉਂਦਾ ਹੈ। ਪਰ Foundry Local ਨੂੰ ਇੱਕ `inference_model.json` ਫਾਈਲ ਦੀ ਵੀ ਲੋੜ ਹੁੰਦੀ ਹੈ ਜਿਸ ਵਿੱਚ ਦੱਸਿਆ ਜਾਂਦਾ ਹੈ ਕਿ ਮਾਡਲ ਲਈ ਪ੍ਰੋਮਪਟ ਕਿਸ ਤਰ੍ਹਾਂ ਬਣਾਉਣਾ ਹੈ। ਇਹ ਫਾਈਲ ਮਾਡਲ ਦਾ ਨਾਮ ਅਤੇ ਪ੍ਰੋਮਪਟ ਟੈਮਪਲੇਟ ਪਰਿਭਾਸ਼ਿਤ ਕਰਦੀ ਹੈ ਜੋ ਯੂਜ਼ਰ ਦੇ ਸੁਨੇਹਿਆਂ ਨੂੰ ਸਹੀ ਖਾਸ ਟੋਕਨ ਵਿੱਚ ਲਪੇਟਦਾ ਹੈ।
+ਕੰਪਾਇਲ ਕੀਤੀ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ `genai_config.json` ਅਤੇ ਮਾਡਲ ਦੀਆਂ ਟੋਕਨਾਈਜ਼ਰ ਤੇ ਚੈਟ-ਟੈਂਪਲੇਟ ਫਾਈਲਾਂ ਹੋਣੀਆਂ ਚਾਹੀਦੀਆਂ ਹਨ। ਸਹੀ ਫਾਈਲਾਂ ਅਤੇ ਟੈਂਪਲੇਟ ਫਾਰਮੈਟ ਮਾਡਲ ਅਤੇ ਕਨਵਰਜ਼ਨ ਟੂਲ 'ਤੇ ਨਿਰਭਰ ਕਰਦੇ ਹਨ। ਵੇਖੋ [ਮੌਜੂਦਾ ਕੰਪਾਇਲੇਸ਼ਨ ਗਾਈਡ](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) ਜੇ ਆਉਟਪੁੱਟ ਵੱਖਰੀ ਹੋਵੇ।
 
-#### ਕਦਮ 1: ਕਾਮਪਾਇਲ ਆਉਟਪੁੱਟ ਦੀ ਜਾਂਚ ਕਰੋ
+#### ਪੜਾਅ 1: ਕੰਪਾਇਲ ਕੀਤੇ ਆਉਟਪੁੱਟ ਦੀ ਜਾਂਚ ਕਰੋ
 
-ਕਾਮਪਾਇਲ ਕੀਤੇ ਮਾਡਲ ਫੋਲਡਰ ਦੇ ਸਮੱਗਰੀ ਲਿਸਟ ਕਰੋ:
+ਕੰਪਾਇਲ ਕੀਤੀ ਮਾਡਲ ਡਾਇਰੈਕਟਰੀ ਦੀ ਸਮੱਗਰੀ ਸੂਚੀਬੱਧ ਕਰੋ:
 
 ```bash
 ls models/qwen3
 ```
-  
-ਤੁਹਾਨੂੰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਫਾਈਲਾਂ ਮਿਲਣਗੀਆਂ:  
-- `model.onnx` ਅਤੇ `model.onnx.data` — ਕਾਮਪਾਇਲ ਮਾਡਲ ਵਜ਼ਨ  
-- `genai_config.json` — ONNX Runtime GenAI ਸੰਰਚਨਾ (ਆਟੋ-ਜਨਰੇਟਡ)  
-- `chat_template.jinja` — ਮਾਡਲ ਦਾ ਚੈਟ ਟੈਮਪਲੇਟ (ਆਟੋ-ਜਨਰੇਟਡ)  
-- `tokenizer.json`, `tokenizer_config.json` — ਟੋਕਨਾਈਜ਼ਰ ਫਾਈਲਾਂ  
-- ਹੋਰ ਵੱਖ-ਵੱਖ ਸੰਰਚਨਾ ਅਤੇ ਸ਼ਬਦ-ਸੰਗ੍ਰਹਿ ਫਾਈਲਾਂ
 
-#### ਕਦਮ 2: inference_model.json ਫਾਈਲ ਬਣਾਓ
+ਤਿਆਰ ਕੀਤੇ ONNX ਐਸੈੱਟ, `genai_config.json`ਅਤੇ ਟੋਕਨਾਈਜ਼ਰ ਫਾਈਲਾਂ ਦੀ ਜਾਂਚ ਕਰੋ। ਹੋ ਸਕਦਾ ਹੈ ਕਿ ਵੱਖਰੀ ਚੈਟ-ਟੈਂਪਲੇਟ ਫਾਈਲ ਮੌਜੂਦ ਨਾ ਹੋਵੇ।
 
-`inference_model.json` ਫਾਈਲ Foundry Local ਨੂੰ ਦੱਸਦੀ ਹੈ ਕਿ ਪ੍ਰੋਮਪਟ ਕਿਸ ਤਰ੍ਹਾਂ ਬਣਾਉਣਾ ਹੈ। ਇੱਕ Python ਸਕ੍ਰਿਪਟ `generate_chat_template.py` ਬਣਾਓ **ਰਿਪੋਜ਼ਟਰੀ ਦੀ ਜੜ ਵਿੱਚ** (ਉਹੀ ਡਾਇਰੈਕਟਰੀ ਜਿੱਥੇ `models/` ਫੋਲਡਰ ਹੈ):
+#### ਪੜਾਅ 2: SDK ਕੈਸ਼ ਖੋਜ ਲਈ ਮੈਟਾਡੇਟਾ ਬਣਾਓ
+
+ਮੌਜੂਦਾ ਕੰਪਾਇਲੇਸ਼ਨ ਗਾਈਡ ਵਿੱਚ SDK ਕੈਸ਼ ਖੋਜ ਲਈ ਕੰਪਾਇਲ ਕੀਤੇ ਮਾਡਲ ਦਾ ਨਾਮ ਰੱਖਣ ਵਾਸਤੇ `inference_model.json` ਫਾਈਲ ਵਰਤੀ ਜਾਂਦੀ ਹੈ। ਰਿਪੋਜ਼ਟਰੀ ਦੇ ਮੁੱਖ ਫੋਲਡਰ ਵਿੱਚ `generate_model_metadata.py` **ਨਾਮ ਦੀ Python ਸਕ੍ਰਿਪਟ ਬਣਾਓ**:
 
 ```python
-"""Generate an inference_model.json chat template for Foundry Local."""
-
 import json
-from transformers import AutoTokenizer
+from pathlib import Path
 
-MODEL_PATH = "models/qwen3"
-
-tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
-
-# ਗੱਲਬਾਤ ਦਾ ਇੱਕ ਸਭ ਤੋਂ ਘੱਟ ਸੰਵਾਦ ਬਣਾਓ ਤਾਂ ਜੋ ਚੈਟ ਟੈਂਪਲੇਟ ਪ੍ਰਾਪਤ ਕੀਤਾ ਜਾ ਸਕੇ
-messages = [
-    {"role": "system", "content": "{Content}"},
-    {"role": "user", "content": "{Content}"},
-]
-
-prompt_template = tokenizer.apply_chat_template(
-    messages,
-    tokenize=False,
-    add_generation_prompt=True,
-    enable_thinking=False,
+metadata_path = Path("models/qwen3/inference_model.json")
+metadata_path.write_text(
+    json.dumps({"Name": "qwen3-workshop:1"}, indent=2),
+    encoding="utf-8",
 )
-
-# inference_model.json ਸਟਰੱਕਚਰ ਬਣਾਓ
-inference_model = {
-    "Name": "qwen3-0.6b",
-    "PromptTemplate": {
-        "assistant": "{Content}",
-        "prompt": prompt_template,
-    },
-}
-
-output_path = f"{MODEL_PATH}/inference_model.json"
-with open(output_path, "w", encoding="utf-8") as f:
-    json.dump(inference_model, f, indent=2, ensure_ascii=False)
-
-print(f"Chat template written to {output_path}")
-print(json.dumps(inference_model, indent=2))
+print(f"Model metadata written to {metadata_path}")
 ```
-  
-ਰਿਪੋਜ਼ਟਰੀ ਰੂਟ ਤੋਂ ਸਕ੍ਰਿਪਟ ਚਲਾਓ:
+
+ਰਿਪੋਜ਼ਟਰੀ ਦੇ ਮੁੱਖ ਫੋਲਡਰ ਤੋਂ ਸਕ੍ਰਿਪਟ ਚਲਾਓ:
 
 ```bash
-python generate_chat_template.py
+python generate_model_metadata.py
 ```
-  
-> **ਨੋਟ:** `transformers` ਪੈਕੇਜ `onnxruntime-genai` ਦੀ ਡਿਪੇਂਡੈਂਸੀ ਵਜੋਂ ਪਹਿਲਾਂ ਹੀ ਇੰਸਟਾਲ ਹੈ। ਜੇ `ImportError` ਆਵੇ ਤਾਂ ਪਹਿਲਾਂ `pip install transformers` ਚਲਾਓ।
 
-ਸਕ੍ਰਿਪਟ `models/qwen3` ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ `inference_model.json` ਬਣਾਏਗਾ। ਇਸ ਫਾਈਲ ਵਿੱਚ Foundry Local ਨੂੰ ਦੱਸਿਆ ਜਾਂਦਾ ਹੈ ਕਿ Qwen3 ਲਈ ਯੂਜ਼ਰ ਇਨਪੁੱਟ ਨੂੰ ਸਹੀ ਖਾਸ ਟੋਕਨਾਂ ਵਿੱਚ ਕਿਵੇਂ ਲਪੇਟਣਾ ਹੈ।
+ਇਹ `Name` SDK ਕੈਸ਼ ਉਦਾਹਰਨ ਲਈ ਕੰਪਾਇਲ ਕੀਤੇ ਮਾਡਲ ਦੀ ਪਛਾਣ ਕਰਦਾ ਹੈ। ਅਭਿਆਸ 6 ਵਿੱਚ CLI ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਵੀ ਕੈਟਾਲਾਗ ਦੇ `qwen3-0.6b` ਮਾਡਲ ਨਾਲ ਗਲਤਫ਼ਹਮੀ ਤੋਂ ਬਚਣ ਲਈ ਇਹ ਵਿਲੱਖਣ ਨਾਮ ਵਰਤਦੀ ਹੈ।
 
-> **ਮਹੱਤਵਪੂਰਨ:** `inference_model.json` ਵਿੱਚ `"Name"` ਫੀਲਡ (ਇਸ ਸਕ੍ਰਿਪਟ ਵਿੱਚ `qwen3-0.6b` ਸੈਟ ਕੀਤੀ ਗਈ) ਉਹ **ਮਾਡਲ ਅਲਿਆਸ** ਹੈ ਜੋ ਤੁਸੀਂ ਭਵਿੱਖ ਦੇ ਸਾਰੇ ਕਮਾਂਡਾਂ ਅਤੇ API ਕਾਲਾਂ ਵਿੱਚ ਵਰਤੋਂਗੇ। ਜੇ ਤੁਸੀਂ ਨਾਮ ਬਦਲਦੇ ਹੋ, ਤਾਂ ਅਭਿਆਸ 6–10 ਵਿੱਚ ਵੀ ਇਹ ਨਾਮ ਅਪਡੇਟ ਕਰੋ।
+#### ਪੜਾਅ 3: ਸੰਰਚਨਾ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ
 
-#### ਕਦਮ 3: ਸੰਰਚਨਾ ਦੀ ਜਾਂਚ ਕਰੋ
-
-`models/qwen3/inference_model.json` ਖੋਲ੍ਹੋ ਅਤੇ ਪੱਕਾ ਕਰੋ ਕਿ ਇਸ ਵਿੱਚ `Name` ਫੀਲਡ ਅਤੇ ਇੱਕ `PromptTemplate` ਵਸਤੂ ਦਿੱਤੀ ਗਈ ਹੈ ਜਿਸ ਵਿੱਚ `assistant` ਅਤੇ `prompt` ਕੀਜ਼ ਹਨ। ਪ੍ਰੋਮਪਟ ਟੈਮਪਲੇਟ ਵਿੱਚ ਖਾਸ ਟੋਕਨ ਜਿਵੇਂ `<|im_start|>` ਅਤੇ `<|im_end|>` ਸ਼ਾਮਿਲ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ (ਟੋਕਨਾਂ ਦੀ ਬਿਲਕੁਲ ਸਹੀ ਕਿਸਮ ਮਾਡਲ ਦੇ ਚੈਟ ਟੈਮਪਲੇਟ 'ਤੇ ਨਿਰਭਰ ਕਰਦੀ ਹੈ)।
-
-> **ਦਸਤਕ ਨਾਮਾ ਵਿਕਲਪ:** ਜੇ ਤੁਸੀਂ ਸਕ੍ਰਿਪਟ ਚਲਾਉਣਾ ਨਹੀਂ ਚਾਹੁੰਦੇ, ਤਾਂ ਫਾਈਲ ਹੱਥੋਂ ਵੀ ਬਣਾ ਸਕਦੇ ਹੋ। ਮੁੱਖ ਗੱਲ ਇਹ ਹੈ ਕਿ `prompt` ਫੀਲਡ ਵਿੱਚ `{Content}` ਨਾਲ ਮਾਡਲ ਦਾ ਪੂਰਾ ਚੈਟ ਟੈਮਪਲੇਟ ਹੋਵੇ ਜੋ ਯੂਜ਼ਰ ਦੇ ਸੁਨੇਹੇ ਲਈ ਪਲੇਸਹੋਲਡਰ ਹੈ।
+ਖੋਲ੍ਹੋ `models/qwen3/inference_model.json` ਅਤੇ ਪੁਸ਼ਟੀ ਕਰੋ ਕਿ ਇਸ ਵਿੱਚ `Name` ਖੇਤਰ ਮੌਜੂਦ ਹੈ। ਮਾਡਲ ਦੀਆਂ ਟੋਕਨਾਈਜ਼ਰ ਅਤੇ ਚੈਟ-ਟੈਂਪਲੇਟ ਫਾਈਲਾਂ ਇਸ ਮੈਟਾਡੇਟਾ ਤੋਂ ਵੱਖਰੀਆਂ ਹਨ।
 
 ---
 
-### ਅਭਿਆਸ 5: ਮਾਡਲ ਡਾਇਰੈਕਟਰੀ ਦੀ ਬਣਤਰ ਦੀ ਜਾਂਚ ਕਰੋ
-ਮਾਡਲ ਬਿਲਡਰ ਸਾਰੀਆਂ ਕੰਪਾਇਲ ਕੀਤੀਆਂ ਫਾਇਲਾਂ ਨੂੰ ਸਿੱਧਾ ਤੁਹਾਡੇ ਦਿੱਤੇ ਗਏ ਆਉਟਪੁੱਟ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਰੱਖਦਾ ਹੈ। ਪੁਸ਼ਟੀ ਕਰੋ ਕਿ ਆਖਰੀ ਸਰਚਨਾ ਠੀਕ ਹੈ:
+### ਅਭਿਆਸ 5: ਮਾਡਲ ਡਾਇਰੈਕਟਰੀ ਦੀ ਬਣਤਰ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ
+
+ਮਾਡਲ ਬਿਲਡਰ ਸਾਰੀਆਂ ਕੰਪਾਇਲ ਕੀਤੀਆਂ ਫਾਈਲਾਂ ਤੁਹਾਡੇ ਨਿਰਧਾਰਤ ਕੀਤੇ ਆਉਟਪੁੱਟ ਫੋਲਡਰ ਵਿੱਚ ਸਿੱਧੀਆਂ ਰੱਖਦਾ ਹੈ। ਜਾਂਚੋ ਕਿ ਅੰਤਿਮ ਬਣਤਰ ਠੀਕ ਹੈ:
 
 ```bash
 ls models/qwen3
 ```
 
-ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਹੇਠਾਂ ਦਿੱਤੀਆਂ ਫਾਇਲਾਂ ਹੋਣੀਆਂ ਚਾਹੀਦੀਆਂ ਹਨ:
+ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਇਸ ਤਰ੍ਹਾਂ ਦੀਆਂ ਫਾਈਲਾਂ ਹੋ ਸਕਦੀਆਂ ਹਨ; ਨਾਮ ਅਤੇ ਸਹਾਇਕ ਐਸੈੱਟ ਬਿਲਡਰ ਅਤੇ ਮਾਡਲ 'ਤੇ ਨਿਰਭਰ ਕਰਦੇ ਹਨ:
 
 ```
 models/
@@ -316,45 +279,40 @@ models/
     tokenizer.json
     tokenizer_config.json
     genai_config.json
-    chat_template.jinja
-    inference_model.json      (created in Exercise 4)
-    vocab.json
-    merges.txt
-    special_tokens_map.json
-    added_tokens.json
+    inference_model.json      (metadata created in Exercise 4)
 ```
 
-> **ਨੋਟ:** ਕੁਝ ਹੋਰ ਕੰਪਾਈਲੇਸ਼ਨ ਟੂਲਜ਼ ਦੇ ਉਲਟ, ਮਾਡਲ ਬਿਲਡਰ ਨੇਸਟਡ ਸਬਡਾਇਰੈਕਟਰियाँ ਨਹੀਂ ਬਣਾਉਂਦਾ। ਸਾਰੀਆਂ ਫਾਇਲਾਂ ਸਿੱਧਾ ਆਉਟਪੁੱਟ ਫੋਲਡਰ ਵਿੱਚ ਹੀ ਹੁੰਦੀਆਂ ਹਨ, ਜੋ ਬਿਲਕੁਲ Foundry Local ਦੀ ਉਮੀਦ ਹੈ।
+CLI ਲਈ ਅਨੁਕੂਲ ਡਾਇਰੈਕਟਰੀ ਲੋੜੀਂਦੀ ਹੈ ਜਿਸ ਵਿੱਚ `genai_config.json` ਅਤੇ ਇਸਦੇ ਮਾਡਲ ਐਸੈੱਟ ਹੋਣ।
 
 ---
 
-### ਅਭਿਆਸ 6: ਮਾਡਲ ਨੂੰ Foundry Local ਕੈਸ਼ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰੋ
+### ਅਭਿਆਸ 6: ਮਾਡਲ ਨੂੰ CLI ਨਾਲ ਰਜਿਸਟਰ ਕਰੋ
 
-Foundry Local ਨੂੰ ਦੱਸੋ ਕਿ ਉਹ ਤੁਹਾਡੇ ਕੰਪਾਇਲ ਕੀਤੇ ਮਾਡਲ ਨੂੰ ਕਿੱਥੇ ਲੱਭੇ ਕਿ ਡਾਇਰੈਕਟਰੀ ਨੂੰ ਉਸਦੇ ਕੈਸ਼ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰੋ:
-
-```bash
-foundry cache cd models/qwen3
-```
-
-ਪੁਸ਼ਟੀ ਕਰੋ ਕਿ ਮਾਡਲ ਕੈਸ਼ ਵਿੱਚ ਦਿੱਸਦਾ ਹੈ:
+ਕੰਪਾਇਲ ਕੀਤੇ ਫੋਲਡਰ ਨੂੰ ਵੱਖਰੀ ਮਾਡਲ ID ਨਾਲ ਰਜਿਸਟਰ ਕਰੋ। ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਮੌਜੂਦਾ ਫਾਈਲਾਂ ਦਾ ਹਵਾਲਾ ਦਿੰਦੀ ਹੈ; ਇਹ ਉਨ੍ਹਾਂ ਨੂੰ ਕੈਸ਼ ਵਿੱਚ ਨਕਲ ਨਹੀਂ ਕਰਦੀ:
 
 ```bash
-foundry cache ls
+foundry model register models/qwen3 qwen3-workshop:1 --task chat-completion --device cpu
 ```
 
-ਤੁਹਾਨੂੰ ਆਪਣੇ ਕਸਟਮ ਮਾਡਲ ਨੂੰ ਪਹਿਲਾਂ ਕੈਸ਼ ਕੀਤੇ ਮਾਡਲਾਂ ਦੇ ਨਾਲ ਸੂਚੀਬੱਧ ਦੇਖਣਾ ਚਾਹੀਦਾ ਹੈ (ਜਿਵੇਂ ਕੀ `phi-3.5-mini` ਜਾਂ `phi-4-mini`)।
+ਰਜਿਸਟਰ ਕੀਤੇ ਮਾਡਲ ਦੀ ਜਾਂਚ ਕਰੋ:
+
+```bash
+foundry model info qwen3-workshop:1
+```
+
+ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਵਰਤੋਂ ਵਿੱਚ ਹੋਣ ਦੌਰਾਨ ਕੰਪਾਇਲ ਕੀਤੀ ਡਾਇਰੈਕਟਰੀ ਨੂੰ ਉਸਦੀ ਥਾਂ 'ਤੇ ਹੀ ਰੱਖੋ। `foundry cache cd` ਕੈਸ਼ ਡਾਇਰੈਕਟਰੀ ਬਦਲਦਾ ਹੈ; ਇਹ ਮਾਡਲ ਰਜਿਸਟਰ ਨਹੀਂ ਕਰਦਾ।
 
 ---
 
 ### ਅਭਿਆਸ 7: CLI ਨਾਲ ਕਸਟਮ ਮਾਡਲ ਚਲਾਓ
 
-ਆਪਣੇ ਨਵੇਂ ਕੰਪਾਇਲ ਕੀਤੇ ਮਾਡਲ (ਜੋ ਕਿ `qwen3-0.6b` `inference_model.json` ਵਿੱਚ `Name` ਫੀਲਡ ਤੋਂ ਆਉਂਦਾ ਹੈ) ਨਾਲ ਇਕ ਇੰਟਰਐਕਟਿਵ ਚੈਟ ਸੈਸ਼ਨ ਸ਼ੁਰੂ ਕਰੋ:
+ਤੁਹਾਡੇ ਵੱਲੋਂ ਰਜਿਸਟਰ ਕੀਤੇ ਮਾਡਲ ID ਨਾਲ ਇੰਟਰਐਕਟਿਵ ਚੈਟ ਸੈਸ਼ਨ ਸ਼ੁਰੂ ਕਰੋ:
 
 ```bash
-foundry model run qwen3-0.6b --verbose
+foundry run qwen3-workshop:1 --verbose
 ```
 
-`--verbose` ਫਲੈਗ ਵਧੇਰੇ ਡਾਇਗਨੋਸਟਿਕ ਜਾਣਕਾਰੀ ਦਿਖਾਉਂਦਾ ਹੈ, ਜੋ ਪਹਿਲੀ ਵਾਰੀ ਕਸਟਮ ਮਾਡਲ ਦੀ ਜਾਂਚ ਕਰਦੇ ਸਮੇਂ ਮਦਦਗਾਰ ਹੁੰਦਾ ਹੈ। ਜੇ ਮਾਡਲ ਸਫਲਤਾਪੂਰਵਕ ਲੋਡ ਹੋ ਜਾਂਦਾ ਹੈ ਤਾਂ ਤੁਹਾਨੂੰ ਇੱਕ ਇੰਟਰਐਕਟਿਵ ਪ੍ਰਾਂਪਟ ਦਿਖੇਗਾ। ਕੁਝ ਸੁਨੇਹੇ ਟਾਈਪ ਕਰੋ:
+ਇਹ `--verbose` ਫਲੈਗ ਵਾਧੂ ਡਾਇਗਨੌਸਟਿਕ ਜਾਣਕਾਰੀ ਦਿਖਾਉਂਦਾ ਹੈ, ਜੋ ਕਸਟਮ ਮਾਡਲ ਦੀ ਪਹਿਲੀ ਵਾਰ ਜਾਂਚ ਕਰਨ ਵੇਲੇ ਮਦਦਗਾਰ ਹੁੰਦੀ ਹੈ। ਜੇ ਮਾਡਲ ਸਫਲਤਾਪੂਰਵਕ ਲੋਡ ਹੋ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਤੁਹਾਨੂੰ ਇੰਟਰਐਕਟਿਵ ਪ੍ਰੋਂਪਟ ਦਿਖਾਈ ਦੇਵੇਗਾ। ਕੁਝ ਸੁਨੇਹੇ ਅਜ਼ਮਾਓ:
 
 ```
 You: What is the capital of France?
@@ -362,47 +320,47 @@ You: Write a short poem about the ocean.
 You: Explain quantum computing in simple terms.
 ```
 
-ਸੈਸ਼ਨ ਖਤਮ ਕਰਨ ਲਈ `exit` ਟਾਈਪ ਕਰੋ ਜਾਂ `Ctrl+C` ਦਬਾਓ।
+ਟਾਈਪ ਕਰੋ `exit` ਜਾਂ ਦਬਾਓ `Ctrl+C` ਸੈਸ਼ਨ ਖਤਮ ਕਰਨ ਲਈ।
 
-> **ਟ੍ਰਬਲਸ਼ੂਟਿੰਗ:** ਜੇ ਮਾਡਲ ਲੋਡ ਕਰਨ ਵਿੱਚ ਨਾਕਾਮ ਰਹਿੰਦਾ ਹੈ ਤਾਂ ਇਹ ਚੀਜ਼ਾਂ ਚੈੱਕ ਕਰੋ:
-> - `genai_config.json` ਫਾਇਲ ਮਾਡਲ ਬਿਲਡਰ ਵੱਲੋਂ ਬਣਾਈ ਗਈ ਹੈ।
-> - `inference_model.json` ਫਾਇਲ ਮੌਜੂਦ ਹੈ ਅਤੇ ਵੈਧ JSON ਹੈ।
-> - ONNX ਮਾਡਲ ਫਾਇਲਾਂ ਸਹੀ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਹਨ।
-> - ਤੁਹਾਡੀ ਕੋਲ ਕਾਫ਼ੀ ਰੈਮ ਮੌਜੂਦ ਹੈ (Qwen3-0.6B int4 ਲਈ ਲਗਭਗ 1 GB ਲੋੜੀਂਦਾ ਹੈ)।
-> - Qwen3 ਇੱਕ reasoning ਮਾਡਲ ਹੈ ਜੋ `<think>` ਟੈਗਜ਼ ਪੈਦਾ ਕਰਦਾ ਹੈ। ਜੇ ਤੁਹਾਨੂੰ ਜਵਾਬਾਂ ਵਿੱਚ `<think>...</think>` ਨਜ਼ਰ ਆਉਂਦਾ ਹੈ ਤਾਂ ਇਹ ਸਧਾਰਨ ਧਰਤੀ ਹੈ। `inference_model.json` ਵਿੱਚ ਪ੍ਰਾਂਪਟ ਟੈਮਪਲੇਟ ਨੂੰ ਸੋਚਣ ਵਾਲਾ ਆਉਟਪੁੱਟ ਦਬਾਅ ਕਰਨ ਲਈ ਸੈੱਟ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।
+> **ਸਮੱਸਿਆ-ਨਿਵਾਰਣ:** ਜੇ ਮਾਡਲ ਲੋਡ ਨਹੀਂ ਹੁੰਦਾ, ਤਾਂ ਹੇਠਾਂ ਦਿੱਤੀਆਂ ਗੱਲਾਂ ਦੀ ਜਾਂਚ ਕਰੋ:
+> - `genai_config.json` ਫਾਈਲ ਮਾਡਲ ਬਿਲਡਰ ਦੁਆਰਾ ਬਣਾਈ ਗਈ ਸੀ।
+> - ਕੰਪਾਇਲ ਕੀਤਾ ਫੋਲਡਰ ਹਾਲੇ ਵੀ ਉਸ ਪਾਥ 'ਤੇ ਹੈ ਜੋ `foundry model register`.
+> - ONNX ਮਾਡਲ ਫਾਈਲਾਂ ਸਹੀ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਹਨ।
+> - ਮਾਡਲ, ਰਨਟਾਈਮ ਅਤੇ ਚੁਣੇ ਹੋਏ ਐਗਜ਼ਿਕਿਊਸ਼ਨ ਪ੍ਰੋਵਾਈਡਰ ਲਈ ਤੁਹਾਡੇ ਕੋਲ ਕਾਫ਼ੀ ਉਪਲਬਧ RAM ਹੈ।
+> - ਜੇ ਮਾਡਲ `<think>...</think>` ਟੈਗ ਜਾਰੀ ਕਰਦਾ ਹੈ, ਤਾਂ ਸਮਰਥਿਤ ਥਿੰਕਿੰਗ ਸੈਟਿੰਗਾਂ ਲਈ ਇਸਦੇ ਮਾਡਲ-ਵਿਸ਼ੇਸ਼ ਦਸਤਾਵੇਜ਼ ਅਤੇ ਚੈਟ ਟੈਂਪਲੇਟ ਦੀ ਜਾਂਚ ਕਰੋ।
 
 ---
 
-### ਅਭਿਆਸ 8: REST API ਰਾਹੀਂ ਕਸਟਮ ਮਾਡਲ ਨੂੰ ਕਵੈਰੀ ਕਰੋ
+### ਅਭਿਆਸ 8: REST API ਰਾਹੀਂ ਕਸਟਮ ਮਾਡਲ ਨੂੰ ਪੁੱਛੋ
 
-ਜੇ ਤੁਸੀਂ ਅਭਿਆਸ 7 ਵਿੱਚ ਇੰਟਰਐਕਟਿਵ ਸੈਸ਼ਨ ਤੋਂ ਬਾਹਰ ਨਿਕਲ ਗਏ ਹੋ, ਤਾਂ ਮਾਡਲ ਹੁਣ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਦਾ। Foundry Local ਸੇਵਾ ਸ਼ੁਰੂ ਕਰੋ ਅਤੇ ਪਹਿਲਾਂ ਮਾਡਲ ਲੋਡ ਕਰੋ:
-
-```bash
-foundry service start
-foundry model load qwen3-0.6b
-```
-
-ਦਿਸਾਈਏ ਕਿ ਸੇਵਾ ਕਿਸ ਪੋਰਟ `ਤੇ ਚੱਲ ਰਹੀ ਹੈ:
+ਜੇ ਤੁਸੀਂ ਅਭਿਆਸ 7 ਵਿੱਚ ਇੰਟਰਐਕਟਿਵ ਸੈਸ਼ਨ ਤੋਂ ਬਾਹਰ ਆ ਗਏ ਸੀ, ਤਾਂ ਹੋ ਸਕਦਾ ਹੈ ਮਾਡਲ ਹੁਣ ਲੋਡ ਨਾ ਹੋਵੇ। ਪਹਿਲਾਂ Foundry Local ਸੇਵਾ ਸ਼ੁਰੂ ਕਰੋ ਅਤੇ ਮਾਡਲ ਲੋਡ ਕਰੋ:
 
 ```bash
-foundry service status
+foundry server start
+foundry model load qwen3-workshop:1
 ```
 
-ਫਿਰ ਇਕ ਬੇਨਤੀ ਭੇਜੋ (ਜੇ `5273` ਤੁਹਾਡੇ ਵਾਸਤੇ ਵੱਖਰਾ ਹੈ ਤਾਂ ਉਸ ਨੂੰ ਬਦਲੋ):
+ਜਾਂਚੋ ਕਿ ਸੇਵਾ ਕਿਸ ਪੋਰਟ 'ਤੇ ਚੱਲ ਰਹੀ ਹੈ:
+
+```bash
+foundry server status
+```
+
+ਫਿਰ ਬੇਨਤੀ ਭੇਜੋ (ਬਦਲੋ `5273` ਨੂੰ ਆਪਣੇ ਅਸਲ ਪੋਰਟ ਨਾਲ, ਜੇ ਇਹ ਵੱਖਰਾ ਹੋਵੇ):
 
 ```bash
 curl -X POST http://localhost:5273/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -d '{"model": "qwen3-0.6b", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
+  -d '{"model": "qwen3-workshop:1", "messages": [{"role": "user", "content": "What are three interesting facts about honeybees?"}], "temperature": 0.7, "max_tokens": 200}'
 ```
 
-> **Windows ਨੋਟ:** ਉਪਰੋਕਤ `curl` ਕਮਾਂਡ ਬੈਸ਼ ਸਿੰਟੈਕਸ ਵਰਤਦੀ ਹੈ। Windows ਵਿੱਚ ਬਜਾਏ ਇਸਦੇ PowerShell `Invoke-RestMethod` ਕਮਾਂਡ ਵਰਤੋਂ।
+> **Windows ਬਾਰੇ ਨੋਟ:** ਉੱਪਰ ਦਿੱਤੀ `curl` ਕਮਾਂਡ bash ਸਿੰਟੈਕਸ ਵਰਤਦੀ ਹੈ। Windows 'ਤੇ, ਇਸ ਦੀ ਥਾਂ PowerShell ਦਾ `Invoke-RestMethod` cmdlet ਵਰਤੋ।
 
 **PowerShell:**
 
 ```powershell
 $body = @{
-    model = "qwen3-0.6b"
+    model = "qwen3-workshop:1"
     messages = @(
         @{ role = "user"; content = "What are three interesting facts about honeybees?" }
     )
@@ -420,10 +378,12 @@ Invoke-RestMethod -Uri "http://localhost:5273/v1/chat/completions" `
 
 ### ਅਭਿਆਸ 9: OpenAI SDK ਨਾਲ ਕਸਟਮ ਮਾਡਲ ਵਰਤੋ
 
-ਤੁਸੀਂ ਆਪਣੇ ਕਸਟਮ ਮਾਡਲ ਨਾਲ ਉਹੀ OpenAI SDK ਕੋਡ ਬਿਲਕੁਲ ਵਰਤ ਸਕਦੇ ਹੋ ਜੋ ਤੁਸੀਂ ਪਹਿਲਾਂ ਬਿਲਟ-ਇਨ ਮਾਡਲਾਂ ਲਈ ਵਰਤਿਆ ਸੀ (ਦੇਖੋ [ਭਾਗ 3](part3-sdk-and-apis.md))। ਕੇਵਲ ਫਰਕ ਮਾਡਲ ਦਾ ਨਾਮ ਹੈ।
+ਤੁਸੀਂ ਆਪਣੇ ਕਸਟਮ ਮਾਡਲ ਨਾਲ ਬਿਲਕੁਲ ਉਹੀ OpenAI SDK ਕੋਡ ਵਰਤ ਕੇ ਜੁੜ ਸਕਦੇ ਹੋ ਜੋ ਤੁਸੀਂ ਬਿਲਟ-ਇਨ ਮਾਡਲਾਂ ਲਈ ਵਰਤਿਆ ਸੀ (ਵੇਖੋ [ਭਾਗ 3](part3-sdk-and-apis.md))। ਫ਼ਰਕ ਸਿਰਫ਼ ਮਾਡਲ ਦੇ ਨਾਮ ਦਾ ਹੈ।
+
+ਹਰ ਉਦਾਹਰਨ ਵਿੱਚ, `5273` ਨੂੰ ਉਸ ਪੋਰਟ ਨਾਲ ਬਦਲੋ ਜੋ `foundry server status` ਅਭਿਆਸ 8 ਵਿੱਚ ਦਿਖਾਇਆ ਗਿਆ ਸੀ। ਬੇਨਤੀ ਕਰਦੇ ਸਮੇਂ ਸੇਵਾ ਚੱਲਦੀ ਰੱਖੋ ਅਤੇ ਰਜਿਸਟਰ ਕੀਤਾ ਮਾਡਲ ਲੋਡ ਰੱਖੋ।
 
 <details>
-<summary><b>ਪਾਇਥਨ</b></summary>
+<summary><b>Python</b></summary>
 
 ```python
 """Chat with a custom-compiled model via Foundry Local."""
@@ -432,11 +392,11 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="http://localhost:5273/v1",
-    api_key="foundry-local",  # ਫਾਊਂਡਰੀ ਲੋਕਲ API ਕੁੰਜੀਆਂ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਕਰਦਾ
+    api_key="foundry-local",  # Foundry Local does not validate API keys
 )
 
 response = client.chat.completions.create(
-    model="qwen3-0.6b",
+    model="qwen3-workshop:1",
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "Explain how bees make honey, in three sentences."},
@@ -451,18 +411,18 @@ print(response.choices[0].message.content)
 </details>
 
 <details>
-<summary><b>ਜਾਵਾਸਕ੍ਰਿਪਟ</b></summary>
+<summary><b>JavaScript</b></summary>
 
 ```javascript
 import OpenAI from "openai";
 
 const client = new OpenAI({
   baseURL: "http://localhost:5273/v1",
-  apiKey: "foundry-local", // ਫਾਊਂਡਰੀ ਲੋਕਲ API ਕੁੰਜੀਆਂ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਕਰਦਾ
+  apiKey: "foundry-local", // Foundry Local does not validate API keys
 });
 
 const response = await client.chat.completions.create({
-  model: "qwen3-0.6b",
+  model: "qwen3-workshop:1",
   messages: [
     { role: "system", content: "You are a helpful assistant." },
     { role: "user", content: "Explain how bees make honey, in three sentences." },
@@ -482,15 +442,17 @@ console.log(response.choices[0].message.content);
 ```csharp
 using OpenAI;
 using OpenAI.Chat;
+using System.ClientModel;
 
-var client = new ChatClient(
-    model: "qwen3-0.6b",
+var client = new OpenAIClient(
+    new ApiKeyCredential("foundry-local"),
     new OpenAIClientOptions
     {
         Endpoint = new Uri("http://localhost:5273/v1"),
     });
+var chatClient = client.GetChatClient("qwen3-workshop:1");
 
-var response = await client.CompleteChatAsync(
+var response = await chatClient.CompleteChatAsync(
     new ChatMessage[]
     {
         new SystemChatMessage("You are a helpful assistant."),
@@ -507,281 +469,86 @@ Console.WriteLine(response.Value.Content[0].Text);
 
 </details>
 
-> **ਮੁੱਖ ਗੱਲ:** Foundry Local ਇੱਕ OpenAI-ਸੰਗਤ APIs ਦਿੰਦਾ ਹੈ, ਇਸ ਲਈ ਜੋ ਕੋਈ ਵੀ ਕੋਡ ਬਿਲਟ-ਇਨ ਮਾਡਲਾਂ ਨਾਲ ਕਾਮ ਕਰਦਾ ਹੈ, ਉਹ ਤੁਹਾਡੇ ਕਸਟਮ ਮਾਡਲਾਂ ਨਾਲ ਵੀ ਕਾਮ ਕਰੇਗਾ। ਤੁਹਾਨੂੰ ਸਿਰਫ਼ `model` ਪੈਰਾਮੀਟਰ ਬਦਲਣਾ ਹੈ।
+> **ਮੁੱਖ ਗੱਲ:** ਅਨੁਕੂਲ ਰਜਿਸਟਰ ਕੀਤੇ ਮਾਡਲ ਉਹੀ ਸਥਾਨਕ API ਵਰਤਦੇ ਹਨ। ਵੱਖ-ਵੱਖ ਮਾਡਲਾਂ ਵਿੱਚ ਵੱਖਰੀਆਂ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਅਤੇ ਬੇਨਤੀ ਪੈਰਾਮੀਟਰਾਂ ਦਾ ਸਮਰਥਨ ਹੋ ਸਕਦਾ ਹੈ।
 
 ---
 
 ### ਅਭਿਆਸ 10: Foundry Local SDK ਨਾਲ ਕਸਟਮ ਮਾਡਲ ਦੀ ਜਾਂਚ ਕਰੋ
 
-ਪੂਰਵ ਲੈਬਾਂ ਵਿੱਚ ਤੁਸੀਂ Foundry Local SDK ਨੂੰ ਸੇਵਾ ਸ਼ੁਰੂ ਕਰਨ, ਐਂਡਪਾਇੰਟ ਖੋਜਣ ਅਤੇ ਮਾਡਲਾਂ ਨੂੰ ਆਪਣੇ ਆਪ ਮੈਨੇਜ ਕਰਨ ਲਈ ਵਰਤਿਆ। ਤੁਸੀਂ ਕੇਵਲ ਕਸਟਮ ਕੰਪਾਇਲ ਕੀਤੇ ਮਾਡਲ ਨਾਲ ਜਿਵੇਂ ਕਰਦੇ ਹੋ ਉਵੇਂ ਕਰ ਸਕਦੇ ਹੋ। SDK ਸੇਵਾ ਸ਼ੁਰੂਆਤ ਅਤੇ ਐਂਡਪਾਇੰਟ ਖੋਜ ਨੂੰ ਮੈਨੇਜ ਕਰਦਾ ਹੈ, ਇਸ ਲਈ ਤੁਹਾਡੇ ਕੋਡ ਨੂੰ `localhost:5273` ਹਾਰਡਕੋਡ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ।
+CLI ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਅਤੇ SDK-ਪ੍ਰਬੰਧਿਤ ਮਾਡਲ ਕੈਟਾਲੌਗ, ਕਸਟਮ ਮਾਡਲ ਲੱਭਣ ਦੇ ਵੱਖਰੇ ਤਰੀਕੇ ਹਨ। SDK-ਪ੍ਰਬੰਧਿਤ ਇਨਫਰੈਂਸ ਦੀ ਪੜਚੋਲ ਕਰਨ ਲਈ Python, JavaScript ਜਾਂ C ਦੇ# ਉਦਾਹਰਨਾਂ ਵਰਤੋ, ਜੋ [ਮੌਜੂਦਾ ਕੰਪਾਇਲੇਸ਼ਨ ਗਾਈਡ](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models#run-the-compiled-model).
 
-> **ਨੋਟ:** ਕੇੜਾ SDK ਇੰਸਟਾਲ ਹੈ ਇਹ ਯਕੀਨੀ ਬਣਾਓ:
-> - **ਪਾਇਥਨ:** `pip install foundry-local openai`
-> - **ਜਾਵਾਸਕ੍ਰਿਪਟ:** `npm install foundry-local-sdk openai`
-> - **C#:** `Microsoft.AI.Foundry.Local` ਅਤੇ `OpenAI` NuGet ਪੈਕੇਜ ਸ਼ਾਮਲ ਕਰੋ
->
-> ਹਰ ਸਕ੍ਰਿਪਟ ਫਾਇਲ ਨੂੰ **ਰੇਪੋਜ਼ਿਟਰੀ ਰੂਟ ਵਿੱਚ ਸੰਭਾਲੋ** (ਜਿੱਥੇ `models/` ਫੋਲਡਰ ਹੈ).
-
-<details>
-<summary><b>ਪਾਇਥਨ</b></summary>
-
-```python
-"""Test a custom-compiled model using the Foundry Local SDK."""
-
-import sys
-from foundry_local import FoundryLocalManager
-from openai import OpenAI
-
-model_alias = "qwen3-0.6b"
-
-# ਕਦਮ 1: ਫਾਊਂਡਰੀ ਲੋਕਲ ਸੇਵਾ ਸ਼ੁਰੂ ਕਰੋ ਅਤੇ ਕਸਟਮ ਮਾਡਲ ਲੋਡ ਕਰੋ
-print("Starting Foundry Local service...")
-manager = FoundryLocalManager()
-manager.start_service()
-
-# ਕਦਮ 2: ਕਸਟਮ ਮਾਡਲ ਲਈ ਕੈਸ਼ ਚੈੱਕ ਕਰੋ
-cached = manager.list_cached_models()
-print(f"Cached models: {[m.id for m in cached]}")
-
-# ਕਦਮ 3: ਮਾਡਲ ਨੂੰ ਮੈਮੋਰੀ ਵਿੱਚ ਲੋਡ ਕਰੋ
-print(f"Loading model: {model_alias}...")
-manager.load_model(model_alias)
-
-# ਕਦਮ 4: SDK-ਖੋਜਿਆ ਗਿਆ ਐਂਡਪੌਇੰਟ ਵਰਤ ਕੇ OpenAI ਕਲਾਇੰਟ ਬਣਾਓ
-client = OpenAI(
-    base_url=manager.endpoint,
-    api_key=manager.api_key,
-)
-
-# ਕਦਮ 5: ਸਟ੍ਰੀਮਿੰਗ ਚੈਟ ਪੂਰਾ ਕਰਨ ਦੀ ਬੇਨਤੀ ਭੇਜੋ
-print("\n--- Model Response ---")
-stream = client.chat.completions.create(
-    model=model_alias,
-    messages=[
-        {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": "Explain how bees make honey, in three sentences."},
-    ],
-    temperature=0.7,
-    max_tokens=200,
-    stream=True,
-)
-
-for chunk in stream:
-    if chunk.choices[0].delta.content is not None:
-        print(chunk.choices[0].delta.content, end="", flush=True)
-print()
-```
-
-ਇਸਨੂੰ ਚਲਾਓ:
-
-```bash
-python foundry_sdk_custom_model.py
-```
-
-</details>
-
-<details>
-<summary><b>ਜਾਵਾਸਕ੍ਰਿਪਟ</b></summary>
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-const modelAlias = "qwen3-0.6b";
-
-// ਕਦਮ 1: ਫਾਊਂਡਰੀ ਲੋਕਲ ਸੇਵਾ ਸ਼ੁਰੂ ਕਰੋ
-console.log("Starting Foundry Local service...");
-FoundryLocalManager.create({ appName: "CustomModelDemo" });
-const manager = FoundryLocalManager.instance;
-await manager.startWebService();
-
-// ਕਦਮ 2: ਕੈਟਾਲੌਗ ਤੋਂ ਕਸਟਮ ਮੌਡਲ ਪ੍ਰਾਪਤ ਕਰੋ
-const catalog = manager.catalog;
-const model = await catalog.getModel(modelAlias);
-console.log(`Model: ${model.alias} (cached: ${model.isCached})`);
-
-// ਕਦਮ 3: ਮੌਡਲ ਨੂੰ ਮੈਮੋਰੀ ਵਿੱਚ ਲੋਡ ਕਰੋ
-console.log(`Loading model: ${modelAlias}...`);
-await model.load();
-console.log("Loaded model:", model.id);
-
-// ਕਦਮ 4: SDK-ਖੋਜੇ ਗਏ ਐਂਡਪੋਇੰਟ ਦੀ ਵਰਤੋਂ ਕਰਕੇ OpenAI ਕਲੇਂਟ ਬਣਾਓ
-const client = new OpenAI({
-  baseURL: manager.urls[0] + "/v1",
-  apiKey: "foundry-local",
-});
-
-// ਕਦਮ 5: ਸਟ੍ਰੀਮਿੰਗ ਚੈਟ ਪੂਰੇ ਕਰਨ ਦੀ ਬੇਨਤੀ ਭੇਜੋ
-console.log("\n--- Model Response ---");
-const stream = await client.chat.completions.create({
-  model: model.id,
-  messages: [
-    { role: "system", content: "You are a helpful assistant." },
-    { role: "user", content: "Explain how bees make honey, in three sentences." },
-  ],
-  temperature: 0.7,
-  max_tokens: 200,
-  stream: true,
-});
-
-for await (const chunk of stream) {
-  if (chunk.choices[0]?.delta?.content) {
-    process.stdout.write(chunk.choices[0].delta.content);
-  }
-}
-console.log();
-```
-
-ਇਸਨੂੰ ਚਲਾਓ:
-
-```bash
-node foundry_sdk_custom_model.mjs
-```
-
-</details>
-
-<details>
-<summary><b>C#</b></summary>
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using OpenAI;
-using OpenAI.Chat;
-using System.ClientModel;
-
-var modelAlias = "qwen3-0.6b";
-
-// Step 1: Start the Foundry Local service
-Console.WriteLine("Starting Foundry Local service...");
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "CustomModelDemo",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-// Step 2: Get the custom model from the catalog
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(modelAlias, default);
-
-// Step 3: Download if needed and load the model into memory
-Console.WriteLine($"Loading model: {modelAlias}...");
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-    await model.DownloadAsync(null, default);
-await model.LoadAsync(default);
-Console.WriteLine($"Loaded model: {model.Id}");
-
-// Step 4: Create an OpenAI client
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls.First()),
-});
-
-var chatClient = client.GetChatClient(model.Id);
-
-// Step 5: Stream a chat completion response
-Console.WriteLine("\n--- Model Response ---");
-var completionUpdates = chatClient.CompleteChatStreaming(
-    new ChatMessage[]
-    {
-        new SystemChatMessage("You are a helpful assistant."),
-        new UserChatMessage("Explain how bees make honey, in three sentences."),
-    },
-    new ChatCompletionOptions
-    {
-        Temperature = 0.7f,
-        MaxOutputTokenCount = 200,
-    });
-
-foreach (var update in completionUpdates)
-{
-    if (update.ContentUpdate.Count > 0)
-    {
-        Console.Write(update.ContentUpdate[0].Text);
-    }
-}
-Console.WriteLine();
-```
-
-</details>
-
-> **ਮੁੱਖ ਗੱਲ:** Foundry Local SDK ਐਂਡਪਾਇੰਟ ਨੂੰ ਡਾਇਨੈਮਿਕ ਢੰਗ ਨਾਲ ਲੱਭਦਾ ਹੈ, ਇਸ ਲਈ ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਪੋਰਟ ਨੰਬਰ ਨੂੰ ਹਾਰਡਕੋਡ ਨਹੀਂ ਕਰਦੇ। ਇਹ ਪ੍ਰੋਡਕਸ਼ਨ ਐਪਲੀਕੇਸ਼ਨਾਂ ਲਈ ਸਿਫਾਰਸ਼ੀ ਤਰੀਕਾ ਹੈ। ਤੁਹਾਡਾ ਕਸਟਮ ਕੰਪਾਇਲ ਕੀਤਾ ਮਾਡਲ SDK ਰਾਹੀਂ ਬਿਲਟ-ਇਨ ਕੈਟਲਾਗ ਮਾਡਲਾਂ ਨਾਲ ਇਕੋ ਜਿਹਾ ਕੰਮ ਕਰਦਾ ਹੈ।
+ਵਿੱਚ ਹਨ। SDK ਦੀ ਮਾਡਲ-ਕੈਸ਼ ਡਾਇਰੈਕਟਰੀ ਨੂੰ ਆਪਣੇ ਕੰਪਾਇਲ ਕੀਤੇ ਮਾਡਲ ਡਾਇਰੈਕਟਰੀ ਦੇ **ਮੂਲ** 'ਤੇ ਸੈੱਟ ਕਰੋ, ਕੈਸ਼ ਕੀਤੇ ਮਾਡਲਾਂ ਵਿੱਚੋਂ `qwen3-workshop:1` ਚੁਣੋ ਅਤੇ ਵਰਤੋਂ ਤੋਂ ਬਾਅਦ ਇਸਨੂੰ ਅਨਲੋਡ ਕਰੋ। ਗਾਈਡ ਦੀਆਂ ਉਦਾਹਰਨਾਂ ਵਿੱਚ ਵੱਖਰਾ ਮਾਡਲ ਨਾਮ ਅਤੇ ਪਾਥ ਵਰਤੇ ਗਏ ਹਨ, ਇਸ ਲਈ ਇਸ ਅਭਿਆਸ ਲਈ ਦੋਹਾਂ ਨੂੰ ਢਾਲੋ। ਇਸ ਵਰਕਸ਼ਾਪ ਲਈ SDK ਕੈਸ਼ ਖੋਜ ਅਤੇ Qwen3 ਰੂਪਾਂਤਰਨ ਦੀ ਸ਼ੁਰੂ ਤੋਂ ਅੰਤ ਤੱਕ ਮੁੜ ਪੁਸ਼ਟੀ ਨਹੀਂ ਕੀਤੀ ਗਈ ਹੈ।
 
 ---
 
-## ਕੰਪਾਇਲ ਕਰਨ ਲਈ ਮਾਡਲ ਦੀ ਚੋਣ
+## ਕੰਪਾਇਲ ਕਰਨ ਲਈ ਮਾਡਲ ਚੁਣਨਾ
 
-Qwen3-0.6B ਇਸ ਲੈਬ ਵਿੱਚ ਉਦਾਹਰਨ ਵਜੋਂ ਵਰਤਿਆ ਗਿਆ ਹੈ ਕਿਉਂਕਿ ਇਹ ਛੋਟਾ, ਤੇਜ਼ ਅਤੇ Apache 2.0 ਲਾਇਸੈਂਸ ਵਿੱਚ ਉਪਲਬਧ ਹੈ। ਪਰ ਤੁਸੀਂ ਹੋਰ ਕਈ ਮਾਡਲ ਵੀ ਕੰਪਾਇਲ ਕਰ ਸਕਦੇ ਹੋ। ਕੁਝ ਸੁਝਾਅ ਇੱਥੇ ਹਨ:
+ਇਸ ਲੈਬ ਵਿੱਚ Qwen3-0.6B ਨੂੰ ਹਵਾਲਾ ਉਦਾਹਰਨ ਵਜੋਂ ਵਰਤਿਆ ਗਿਆ ਹੈ, ਕਿਉਂਕਿ ਇਹ ਛੋਟਾ ਹੈ, ਤੇਜ਼ੀ ਨਾਲ ਕੰਪਾਇਲ ਹੁੰਦਾ ਹੈ ਅਤੇ Apache 2.0 ਲਾਇਸੈਂਸ ਹੇਠ ਮੁਫ਼ਤ ਉਪਲਬਧ ਹੈ। ਹਾਲਾਂਕਿ, ਤੁਸੀਂ ਹੋਰ ਕਈ ਮਾਡਲ ਕੰਪਾਇਲ ਕਰ ਸਕਦੇ ਹੋ। ਇੱਥੇ ਕੁਝ ਸੁਝਾਅ ਹਨ:
 
 | ਮਾਡਲ | Hugging Face ID | ਪੈਰਾਮੀਟਰ | ਲਾਇਸੈਂਸ | ਨੋਟਸ |
 |-------|-----------------|------------|---------|-------|
-| Qwen3-0.6B | `Qwen/Qwen3-0.6B` | 0.6B | Apache 2.0 | ਬਹੁਤ ਛੋਟਾ, ਤੇਜ਼ ਕੰਪਾਈਲ, ਟੈਸਟ ਲਈ ਚੰਗਾ |
-| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1.7B | Apache 2.0 | ਵਧੀਆ ਗੁਣਵੱਤਾ, ਫਿਰ ਵੀ ਤੇਜ਼ ਕੰਪਾਈਲ ਹੁੰਦਾ ਹੈ |
-| Qwen3-4B | `Qwen/Qwen3-4B` | 4B | Apache 2.0 | ਮਜ਼ਬੂਤ ਗੁਣਵੱਤਾ, ਜ਼ਿਆਦਾ ਰੈਮ ਦੀ ਲੋੜ |
-| Llama 3.2 1B Instruct | `meta-llama/Llama-3.2-1B-Instruct` | 1B | Llama 3.2 | Hugging Face ‘ਤੇ ਲਾਇਸੈਂਸ ਸਵੀਕਾਰ ਕਰਨਾ ਲਾਜ਼ਮੀ |
-| Mistral 7B Instruct | `mistralai/Mistral-7B-Instruct-v0.3` | 7B | Apache 2.0 | ਉੱਚ ਗੁਣਵੱਤਾ, ਵੱਡਾ ਡਾਊਨਲੋਡ ਤੇ ਲੰਬਾ ਕੰਪਾਇਲ ਸਮਾਂ |
-| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3.8B | MIT | Foundry Local ਕੈਟਲਾਗ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ ਹੈ (ਤੁਲਨਾ ਲਈ ਲਾਭਦਾਇਕ) |
+| Qwen3-0.6B | `Qwen/Qwen3-0.6B` | 0.6B | Apache 2.0 | ਬਹੁਤ ਛੋਟਾ, ਤੇਜ਼ ਕੰਪਾਇਲੇਸ਼ਨ, ਜਾਂਚ ਲਈ ਵਧੀਆ |
+| Qwen3-1.7B | `Qwen/Qwen3-1.7B` | 1.7B | Apache 2.0 | ਬਿਹਤਰ ਗੁਣਵੱਤਾ, ਫਿਰ ਵੀ ਤੇਜ਼ੀ ਨਾਲ ਕੰਪਾਇਲ ਹੁੰਦਾ ਹੈ |
+| Qwen3-4B | `Qwen/Qwen3-4B` | 4B | Apache 2.0 | ਉੱਚ ਗੁਣਵੱਤਾ, ਵਧੇਰੇ RAM ਦੀ ਲੋੜ |
+| Llama 3.2 1B Instruct | `meta-llama/Llama-3.2-1B-Instruct` | 1B | Llama 3.2 | Hugging Face 'ਤੇ ਲਾਇਸੈਂਸ ਸਵੀਕਾਰ ਕਰਨਾ ਲਾਜ਼ਮੀ ਹੈ |
+| Mistral 7B Instruct | `mistralai/Mistral-7B-Instruct-v0.3` | 7B | Apache 2.0 | ਉੱਚ ਗੁਣਵੱਤਾ, ਵੱਡਾ ਡਾਊਨਲੋਡ ਅਤੇ ਲੰਮਾ ਕੰਪਾਇਲੇਸ਼ਨ ਸਮਾਂ |
+| Phi-3 Mini | `microsoft/Phi-3-mini-4k-instruct` | 3.8B | MIT | ਪਹਿਲਾਂ ਹੀ Foundry Local ਕੈਟਾਲੌਗ ਵਿੱਚ ਮੌਜੂਦ (ਤੁਲਨਾ ਲਈ ਲਾਭਦਾਇਕ) |
 
-> **ਲਾਇਸੈਂਸ ਯਾਦ ਦਿਵਾਈ:** ਮਾਡਲ ਵਰਤੋਂ ਤੋਂ ਪਹਿਲਾਂ ਹਮੇਸ਼ਾਂ Hugging Face ‘ਤੇ ਮਾਡਲ ਦੀ ਲਾਇਸੈਂਸ ਚੈੱਕ ਕਰੋ। ਕੁਝ ਮਾਡਲ (ਜਿਵੇਂ Llama) ਲਈ ਤੁਹਾਨੂੰ ਲਾਇਸੈਂਸ ਸਹਿਮਤੀ ਦੇਣੀ ਪੈਂਦੀ ਹੈ ਅਤੇ `huggingface-cli login` ਕਰਕੇ ਪ੍ਰਮਾਣਿਕਤਾ ਲੈਣੀ ਪੈਂਦੀ ਹੈ।
-
----
-
-## ਧਾਰਨਾਵਾਂ: ਕਦੋਂ ਕਸਟਮ ਮਾਡਲ ਵਰਤਣੇ
-
-| ਸੰਦਰਭ | ਕਿਉਂ ਆਪਣਾ ਕੰਪਾਇਲ ਕਰਨਾ? |
-|----------|----------------------------|
-| **ਜੋ ਮਾਡਲ ਤੁਹਾਨੂੰ ਚਾਹੀਦਾ ਹੈ ਕੈਟਲਾਗ ਵਿੱਚ ਨਹੀਂ ਹੈ** | Foundry Local ਕੈਟਲਾਗ ਕੁਸ਼ਲਤਾਪੂਰਕ ਬਣਾਇਆ ਗਿਆ ਹੈ। ਜੇ ਮਾਡਲ ਨਹੀਂ ਮਿਲਦਾ ਤਾਂ ਖੁਦ ਕੰਪਾਇਲ ਕਰੋ। |
-| **ਫਾਈਨ-ਟਿਊਨਡ ਮਾਡਲ** | ਜੇ ਤੁਸੀਂ ਕਿਸੇ ਖਾਸ ਡੋਮੇਨ ਦਾ ਡੇਟਾ ਵਰਤਕੇ ਮਾਡਲ ਫਾਈਨ-ਟਿਊਨ ਕੀਤਾ ਹੈ ਤਾਂ ਆਪਣੀਆਂ ਵੈਟਸ ਕੰਪਾਇਲ ਕਰੋ। |
-| **ਖਾਸ ਕਵਾਂਤੀਕਰਨ ਲੋੜਾਂ** | ਤੁਸੀਂ ਕੋਈ ਉਹ ਧਰਾਂਤੀ ਜਾਂ ਪ੍ਰਿਸੀਜ਼ਨ ਰਣਨੀਤੀ ਚਾਹੁੰਦੇ ਹੋ ਜੋ ਕੈਟਲਾਗ ਦੇ ਡਿਫਾਲਟ ਤੋਂ ਵੱਖ ਹੈ। |
-| **ਨਵੇਂ ਮਾਡਲ ਰਿਲੀਜ਼** | ਜਦ ਨਵਾ ਮਾਡਲ Hugging Face ‘ਤੇ ਆਉਂਦਾ ਹੈ, ਉਹ ਸ਼ਾਇਦ_FOUND_LOCAL ਕੈਟਲਾਗ ਵਿੱਚ ਨਹੀਂ ਹੁੰਦਾ। ਆਪਣਾ ਕੰਪਾਇਲ ਕਰਨ ਨਾਲ ਤੁਰੰਤ ਮਿਲਦਾ ਹੈ। |
-| **ਰਿਸਰਚ ਅਤੇ ਪ੍ਰਯੋਗ** | ਉੱਥੇ ਵੱਖ-ਵੱਖ ਮਾਡਲ ਬਣਾਵਟਾਂ, ਆਕਾਰਾਂ ਜਾਂ ਕਨਫਿਗਰੇਸ਼ਨਾਂ ਨੂੰ ਸਥਾਨਕ ਤੌਰ ‘ਤੇ ਟੈਸਟ ਕਰਨਾ। |
+> **ਲਾਇਸੈਂਸ ਬਾਰੇ ਯਾਦ ਦਿਹਾਨੀ:** ਵਰਤਣ ਤੋਂ ਪਹਿਲਾਂ ਹਮੇਸ਼ਾ Hugging Face 'ਤੇ ਮਾਡਲ ਦਾ ਲਾਇਸੈਂਸ ਜਾਂਚੋ। ਕੁਝ ਮਾਡਲ, (ਜਿਵੇਂ ਕਿ Llama,) ਡਾਊਨਲੋਡ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਤੁਹਾਨੂੰ ਲਾਇਸੈਂਸ ਸਮਝੌਤਾ ਸਵੀਕਾਰ ਕਰਨ ਅਤੇ `huggingface-cli login` ਨਾਲ ਪ੍ਰਮਾਣਿਤ ਹੋਣ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ।
 
 ---
 
-## ਸੰਖੇਪ
+## ਧਾਰਨਾਵਾਂ: ਕਸਟਮ ਮਾਡਲ ਕਦੋਂ ਵਰਤਣੇ ਹਨ
 
-ਇਸ ਲੈਬ ਵਿੱਚ ਤੁਸੀਂ ਸਿੱਖਿਆ:
+| ਸਥਿਤੀ | ਆਪਣਾ ਮਾਡਲ ਕੰਪਾਇਲ ਕਿਉਂ ਕਰੀਏ? |
+|----------|----------------------|
+| **ਤੁਹਾਨੂੰ ਲੋੜੀਂਦਾ ਮਾਡਲ ਕੈਟਾਲੌਗ ਵਿੱਚ ਨਹੀਂ ਹੈ** | Foundry Local ਕੈਟਾਲੌਗ ਚੁਣੇ ਹੋਏ ਮਾਡਲਾਂ ਦਾ ਹੈ। ਜੇ ਤੁਹਾਡਾ ਚਾਹੀਦਾ ਮਾਡਲ ਸੂਚੀਬੱਧ ਨਹੀਂ ਹੈ, ਤਾਂ ਇਸਨੂੰ ਖੁਦ ਕੰਪਾਇਲ ਕਰੋ। |
+| **ਫਾਈਨ-ਟਿਊਨ ਕੀਤੇ ਮਾਡਲ** | ਜੇ ਤੁਸੀਂ ਕਿਸੇ ਮਾਡਲ ਨੂੰ ਖੇਤਰ-ਵਿਸ਼ੇਸ਼ ਡਾਟਾ 'ਤੇ ਫਾਈਨ-ਟਿਊਨ ਕੀਤਾ ਹੈ, ਤਾਂ ਤੁਹਾਨੂੰ ਆਪਣੇ ਵਜ਼ਨ ਕੰਪਾਇਲ ਕਰਨੇ ਪੈਣਗੇ। |
+| **ਖਾਸ ਕੁਆਂਟਾਈਜ਼ੇਸ਼ਨ ਲੋੜਾਂ** | ਤੁਸੀਂ ਅਜਿਹੀ ਸ਼ੁੱਧਤਾ ਜਾਂ ਕੁਆਂਟਾਈਜ਼ੇਸ਼ਨ ਰਣਨੀਤੀ ਚਾਹ ਸਕਦੇ ਹੋ ਜੋ ਕੈਟਾਲੌਗ ਦੀ ਡਿਫਾਲਟ ਸੈਟਿੰਗ ਤੋਂ ਵੱਖਰੀ ਹੋਵੇ। |
+| **ਨਵੇਂ ਮਾਡਲ ਰਿਲੀਜ਼** | Hugging Face 'ਤੇ ਨਵਾਂ ਮਾਡਲ ਰਿਲੀਜ਼ ਹੋਣ 'ਤੇ, ਹੋ ਸਕਦਾ ਹੈ ਉਹ ਹਾਲੇ Foundry Local ਕੈਟਾਲੌਗ ਵਿੱਚ ਨਾ ਹੋਵੇ। ਇਸਨੂੰ ਖੁਦ ਕੰਪਾਇਲ ਕਰਨ ਨਾਲ ਤੁਹਾਨੂੰ ਤੁਰੰਤ ਪਹੁੰਚ ਮਿਲਦੀ ਹੈ। |
+| **ਖੋਜ ਅਤੇ ਪ੍ਰਯੋਗ** | ਉਤਪਾਦਨ ਲਈ ਕੋਈ ਚੋਣ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ, ਸਥਾਨਕ ਤੌਰ 'ਤੇ ਵੱਖ-ਵੱਖ ਮਾਡਲ ਆਰਕੀਟੈਕਚਰਾਂ, ਆਕਾਰਾਂ ਜਾਂ ਸੰਰਚਨਾਵਾਂ ਨੂੰ ਅਜ਼ਮਾਉਣਾ। |
+
+---
+
+## ਸਾਰ
+
+ਇਸ ਲੈਬ ਵਿੱਚ ਤੁਸੀਂ ਸਿੱਖਿਆ ਕਿ ਕਿਵੇਂ:
 
 | ਕਦਮ | ਤੁਸੀਂ ਕੀ ਕੀਤਾ |
-|------|---------------|
+|------|-------------|
 | 1 | ONNX Runtime GenAI ਮਾਡਲ ਬਿਲਡਰ ਇੰਸਟਾਲ ਕੀਤਾ |
-| 2 | Hugging Face ਤੋਂ `Qwen/Qwen3-0.6B` ਕੰਪਾਈਲ ਕਰਕੇ ਇਕ ਉਤਕ੍ਰਿਸ਼ਟ ONNX ਮਾਡਲ ਬਣਾਇਆ |
-| 3 | ਇੱਕ `inference_model.json` ਚੈਟ-ਟੈਂਪਲੇਟ ਕੰਫਿਗਰੇਸ਼ਨ ਫਾਇਲ ਬਣਾਈ |
-| 4 | ਕੰਪਾਇਲ ਕੀਤਾ ਮਾਡਲ Foundry Local ਕੈਸ਼ ਵਿੱਚ ਸ਼ਾਮਲ ਕੀਤਾ |
-| 5 | CLI ਰਾਹੀਂ ਇੰਟਰਐਕਟਿਵ ਚੈਟ ਚਲਾਈ |
-| 6 | OpenAI-ਸੰਘਤ REST API ਰਾਹੀਂ ਮਾਡਲ ਨੂੰ ਕਵੈਰੀ ਕੀਤਾ |
-| 7 | Python, JavaScript ਅਤੇ C# ਨਾਲ OpenAI SDK ਵਰਤ ਕੇ ਕੁਨੈਕਟ ਕੀਤਾ |
-| 8 | Foundry Local SDK ਨਾਲ ਕਸਟਮ ਮਾਡਲ ਨੂੰ ਆਖਰ-ਅੰਤ ਤੱਕ ਟੈਸਟ ਕੀਤਾ |
+| 2 | Hugging Face ਤੋਂ `Qwen/Qwen3-0.6B` ਨੂੰ ਇੱਕ ਅਨੁਕੂਲਿਤ ONNX ਮਾਡਲ ਵਿੱਚ ਕੰਪਾਇਲ ਕੀਤਾ |
+| 3 | SDK ਕੈਸ਼ ਖੋਜ ਲਈ ਮਾਡਲ ਮੈਟਾਡਾਟਾ ਬਣਾਇਆ |
+| 4 | ਕੰਪਾਇਲ ਕੀਤੇ ਮਾਡਲ ਨੂੰ CLI ਨਾਲ ਰਜਿਸਟਰ ਕੀਤਾ |
+| 5 | CLI ਰਾਹੀਂ ਕਸਟਮ ਮਾਡਲ ਨਾਲ ਇੰਟਰਐਕਟਿਵ ਚੈਟ ਕੀਤੀ |
+| 6 | OpenAI-ਅਨੁਕੂਲ REST API ਰਾਹੀਂ ਮਾਡਲ ਨੂੰ ਪੁੱਛਿਆ |
+| 7 | Python, JavaScript ਅਤੇ C ਤੋਂ ਜੁੜੇ# OpenAI SDK ਦੀ ਵਰਤੋਂ ਕਰਦੇ ਹੋਏ |
+| 8 | ਕਸਟਮ ਮਾਡਲਾਂ ਲਈ ਮੌਜੂਦਾ SDK ਉਦਾਹਰਨਾਂ ਦੀ ਪੜਚੋਲ ਕੀਤੀ |
 
-ਮੁੱਖ ਤੱਥ ਇਹ ਹੈ ਕਿ **ਕੋਈ ਵੀ ਟ੍ਰਾਂਸਫਾਰਮਰ ਆਧਾਰਿਤ ਮਾਡਲ Foundry Local ਵਿੱਚ ਚੱਲ ਸਕਦਾ ਹੈ** ਜਦੋਂ ਉਹ ONNX ਫਾਰਮੈਟ ਵਿੱਚ ਕੰਪਾਈਲ ਹੋ ਜਾਵੇ। OpenAI-ਸੰਗਤ API ਦਾ ਮਤਲਬ ਹੈ ਕਿ ਤੁਹਾਡਾ ਮੌਜੂਦਾ ਐਪਲੀਕੇਸ਼ਨ ਕੋਡ ਬਿਨਾਂ ਬਦਲਾਅ ਦੇ ਕੰਮ ਕਰਦਾ ਹੈ; ਸਿਰਫ਼ ਮਾਡਲ ਦਾ ਨਾਮ ਬਦਲਣਾ ਹੁੰਦਾ ਹੈ।
-
----
-
-## ਮੁੱਖ ਗੱਲਾਂ
-
-| ਧਾਰਣਾ | ਵੇਰਵਾ |
-|---------|---------|
-| ONNX Runtime GenAI ਮਾਡਲ ਬਿਲਡਰ | Hugging Face ਮਾਡਲਾਂ ਨੂੰ ONNX ਫਾਰਮੈਟ ਵਿੱਚ ਇਕ ਕਮਾਂਡ ਨਾਲ ਕਵਾਂਤੀਕਰਨ ਸਮੇਤ परिवर्तित ਕਰਦਾ ਹੈ |
-| ONNX ਫਾਰਮੈਟ | Foundry Local ਨੂੰ ONNX ਮਾਡਲਾਂ ਦੀ ਲੋੜ ਹੈ ਜਿਨ੍ਹਾਂ ਦੇ ਨਾਲ ONNX Runtime GenAI ਕੰਫਿਗਰੇਸ਼ਨ ਹੁੰਦੀ ਹੈ |
-| ਚੈਟ ਟੈਮਪਲੇਟ | `inference_model.json` ਫਾਇਲ Foundry Local ਨੂੰ ਦੱਸਦੀ ਹੈ ਕਿ ਕਿਸ ਤਰ੍ਹਾਂ ਮਾਡਲ ਲਈ ਪ੍ਰਾਂਪਟਸ ਬਣਾਉਣੇ ਹਨ |
-| ਹਾਰਡਵੇਅਰ ਟਾਰਗਟ | CPU, NVIDIA GPU (CUDA), DirectML (Windows GPU), ਜਾਂ WebGPU ਲਈ ਕੰਪਾਇਲ ਕਰੋ ਹਾਰਡਵੇਅਰ ਦੇ ਅਨੁਸਾਰ |
-| ਕਵਾਂਤੀਕਰਨ | ਘੱਟ ਪ੍ਰਿਸੀਜ਼ਨ (int4) ਸਾਈਜ਼ ਘਟਾਉਂਦੀ ਅਤੇ ਗਤੀ ਵਧਾਉਂਦੀ ਹੈ ਪਰ ਕੁਝ ਗਲਤੀ ਦਾ ਖ਼ਤਰਾ ਹੁੰਦਾ ਹੈ; fp16 GPUs 'ਤੇ ਉੱਚ ਗੁਣਵੱਤਾ ਬਣਾਈ ਰੱਖਦੀ ਹੈ |
-| API ਸੰਗਤਤਾ | ਕাস্টਮ ਮਾਡਲ ਉਹੀ OpenAI-ਸੰਗਤ API ਵਰਤਦੇ ਹਨ ਜੋ ਬਿਲਟ-ਇਨ ਮਾਡਲਾਂ ਲਈ ਹੈ |
-| Foundry Local SDK | SDK ਸੇਵਾ ਸ਼ੁਰੂ ਕਰਨ, ਐਂਡਪਾਇੰਟ ਖੋਜਣ ਅਤੇ ਮਾਡਲ ਲੋਡ ਕਰਨ ਦਾ ਕੰਮ ਆਪਣੇ ਆਪ ਕਰਦਾ ਹੈ, ਦੋਹਾਂ ਕੈਟਲਾਗ ਅਤੇ ਕਸਟਮ ਮਾਡਲਾਂ ਲਈ |
+ਅਨੁਕੂਲ ਮਾਡਲਾਂ ਲਈ ਸਮਰਥਿਤ ਆਰਕੀਟੈਕਚਰ, ONNX Runtime GenAI ਐਸੈੱਟ ਅਤੇ ਢੁਕਵੀਂ ਸੰਰਚਨਾ ਲੋੜੀਂਦੀ ਹੈ। OpenAI-ਅਨੁਕੂਲ API ਕਲਾਇੰਟਾਂ ਨੂੰ ਸਥਾਨਕ ਸੇਵਾ ਰਾਹੀਂ ਰਜਿਸਟਰ ਕੀਤਾ ਮਾਡਲ ਵਰਤਣ ਦਿੰਦੀ ਹੈ।
 
 ---
 
-## ਹੋਰ ਪੜ੍ਹਾਈ
+## ਮੁੱਖ ਸਿੱਖਿਆਵਾਂ
+
+| ਧਾਰਨਾ | ਵੇਰਵਾ |
+|---------|--------|
+| ONNX Runtime GenAI ਮਾਡਲ ਬਿਲਡਰ | ਇੱਕੋ ਕਮਾਂਡ ਵਿੱਚ ਕੁਆਂਟਾਈਜ਼ੇਸ਼ਨ ਸਮੇਤ Hugging Face ਮਾਡਲਾਂ ਨੂੰ ONNX ਫਾਰਮੈਟ ਵਿੱਚ ਬਦਲਦਾ ਹੈ |
+| ONNX ਫਾਰਮੈਟ | Foundry Local ਲਈ ONNX Runtime GenAI ਸੰਰਚਨਾ ਵਾਲੇ ONNX ਮਾਡਲ ਲਾਜ਼ਮੀ ਹਨ |
+| ਚੈਟ ਟੈਂਪਲੇਟ | ਮਾਡਲ ਦਾ ਟੋਕਨਾਈਜ਼ਰ ਅਤੇ ਟੈਂਪਲੇਟ ਦੱਸਦੇ ਹਨ ਕਿ ਪ੍ਰੋਂਪਟਾਂ ਨੂੰ ਕਿਵੇਂ ਫਾਰਮੈਟ ਕਰਨਾ ਹੈ |
+| ਹਾਰਡਵੇਅਰ ਟਾਰਗੇਟ | CPU, NVIDIA GPU, (CUDA), DirectML (Windows GPU)ਜਾਂ WebGPU ਲਈ ਆਪਣੇ ਹਾਰਡਵੇਅਰ ਅਨੁਸਾਰ ਕੰਪਾਇਲ ਕਰੋ |
+| ਕੁਆਂਟਾਈਜ਼ੇਸ਼ਨ | ਘੱਟ ਸ਼ੁੱਧਤਾ ਵਾਲਾ (int4) ਆਕਾਰ ਘਟਾਉਂਦਾ ਅਤੇ ਕੁਝ ਸ਼ੁੱਧਤਾ ਦੀ ਕੀਮਤ 'ਤੇ ਗਤੀ ਵਧਾਉਂਦਾ ਹੈ; fp16 GPU 'ਤੇ ਉੱਚ ਗੁਣਵੱਤਾ ਬਰਕਰਾਰ ਰੱਖਦਾ ਹੈ |
+| API ਅਨੁਕੂਲਤਾ | ਕਸਟਮ ਮਾਡਲ ਬਿਲਟ-ਇਨ ਮਾਡਲਾਂ ਵਾਲੀ ਹੀ OpenAI-ਅਨੁਕੂਲ API ਵਰਤਦੇ ਹਨ |
+| Foundry Local SDK | ਕਸਟਮ ਮਾਡਲ ਲੱਭਣ ਲਈ SDK ਦਾ ਕੈਸ਼ ਜਾਂ ਸਥਾਨਕ ਕੈਟਾਲੌਗ ਸੰਰਚਿਤ ਕਰੋ |
+
+---
+
+## ਹੋਰ ਪੜ੍ਹੋ
 
 | ਸਰੋਤ | ਲਿੰਕ |
-|----------|-------|
+|----------|------|
 | ONNX Runtime GenAI | [github.com/microsoft/onnxruntime-genai](https://github.com/microsoft/onnxruntime-genai) |
-| Foundry Local ਕਸਟਮ ਮਾਡਲ ਗਾਈਡ | [Compile Models for Foundry Local](https://github.com/microsoft/Foundry-Local/blob/main/docs/how-to/compile-models-for-foundry-local.md) |
+| Foundry Local ਕਸਟਮ ਮਾਡਲ ਗਾਈਡ | [Foundry Local ਲਈ ਮਾਡਲ ਕੰਪਾਇਲ ਕਰੋ](https://learn.microsoft.com/en-us/azure/foundry-local/how-to/how-to-compile-hugging-face-models) |
 | Qwen3 ਮਾਡਲ ਪਰਿਵਾਰ | [huggingface.co/Qwen](https://huggingface.co/Qwen) |
 | Olive ਦਸਤਾਵੇਜ਼ | [microsoft.github.io/Olive](https://microsoft.github.io/Olive) |
 
@@ -789,13 +556,13 @@ Qwen3-0.6B ਇਸ ਲੈਬ ਵਿੱਚ ਉਦਾਹਰਨ ਵਜੋਂ ਵਰ�
 
 ## ਅਗਲੇ ਕਦਮ
 
-ਅਗਲੇ ਹਿੱਸੇ [ਭਾਗ 11: ਟੂਲ ਕਾਲਿੰਗ ਵਿਥ ਲੋਕਲ ਮਾਡਲਜ਼](part11-tool-calling.md) 'ਤੇ ਜਾਰੀ ਰੱਖੋ ਤਾਂ ਜੋ ਤੁਸੀਂ ਸਿਖ ਸਕੋ ਕਿ ਆਪਣੀ ਸਥਾਨਕ ਮਾਡਲਾਂ ਨੂੰ ਬਾਹਰੀ ਫੰਕਸ਼ਨਾਂ ਨੂੰ ਕਾਲ਼ ਕਰਨ ਲਈ ਕਿਵੇਂ ਯੋਗ ਬਨਾਉਣਾ ਹੈ।
+ਅੱਗੇ ਜਾਰੀ ਰੱਖੋ [ਭਾਗ 11: ਸਥਾਨਕ ਮਾਡਲਾਂ ਨਾਲ ਟੂਲ ਕਾਲਿੰਗ](part11-tool-calling.md) ਇਹ ਸਿੱਖਣ ਲਈ ਕਿ ਆਪਣੇ ਸਥਾਨਕ ਮਾਡਲਾਂ ਨੂੰ ਬਾਹਰੀ ਫੰਕਸ਼ਨ ਕਾਲ ਕਰਨ ਲਈ ਕਿਵੇਂ ਸਮਰੱਥ ਬਣਾਉਣਾ ਹੈ।
 
-[← ਭਾਗ 9: Whisper ਵੋਇਸ ਟ੍ਰਾਂਸਕ੍ਰਿਪਸ਼ਨ](part9-whisper-voice-transcription.md) | [ਭਾਗ 11: ਟੂਲ ਕਾਲਿੰਗ →](part11-tool-calling.md)
+[← ਭਾਗ 9: Whisper ਨਾਲ ਵੌਇਸ ਟ੍ਰਾਂਸਕ੍ਰਿਪਸ਼ਨ](part9-whisper-voice-transcription.md) | [ਭਾਗ 11: ਟੂਲ ਕਾਲਿੰਗ →](part11-tool-calling.md)
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**ਅਸਫਲਤਾ ਸੂਚਨਾ**:  
-ਇਹ ਦਸਤਾਵੇਜ਼ ਏਆਈ ਅਨੁਵਾਦ ਸੇਵਾ [Co-op Translator](https://github.com/Azure/co-op-translator) ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਅਨੁਵਾਦਿਤ ਕੀਤਾ ਗਿਆ ਹੈ। ਜਦੋਂ ਕਿ ਅਸੀਂ ਸਹੀਤਾ ਲਈ ਕੋਸ਼ਿਸ਼ ਕਰਦੇ ਹਾਂ, ਕਿਰਪਾ ਕਰਕੇ ਧਿਆਨ ਰੱਖੋ ਕਿ ਸਵੈਚਲਿਤ ਅਨੁਵਾਦਾਂ ਵਿੱਚ ਗਲਤੀਆਂ ਜਾਂ ਅਣਪਛਾਤੀਆਂ ਹੋ ਸਕਦੀਆਂ ਹਨ। ਮੂਲ ਦਸਤਾਵੇਜ਼ ਆਪਣੇ ਮੂਲ ਭਾਸ਼ਾ ਵਿੱਚ ਪ੍ਰਮਾਣਿਕ ਸਰੋਤ ਮੰਨਿਆ ਜਾਣਾ ਚਾਹੀਦਾ ਹੈ। ਜਰੂਰੀ ਜਾਣਕਾਰੀ ਲਈ, ਪੇਸ਼ੇਵਰ ਮਨੁੱਖੀ ਅਨੁਵਾਦ ਦੀ ਸਿਫਾਰਿਸ਼ ਕੀਤੀ ਜਾਂਦੀ ਹੈ। ਇਸ ਅਨੁਵਾਦ ਦੀ ਵਰਤੋਂ ਨਾਲ ਪੈਦਾ ਹੋਣ ਵਾਲੀ ਕਿਸੇ ਵੀ ਗਲਤਫਹਮੀ ਜਾਂ ਗਲਤ ਵਿਵਰਣ ਲਈ ਅਸੀਂ ਜ਼ਿੰਮੇਵਾਰ ਨਹੀਂ ਹਾਂ।
+**ਅਸਵੀਕਾਰੋਪਣ**:
+ਇਸ ਦਸਤਾਵੇਜ਼ ਦਾ ਅਨੁਵਾਦ ਏਆਈ ਅਨੁਵਾਦ ਸੇਵਾ [Co-op Translator](https://github.com/Azure/co-op-translator) ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਕੀਤਾ ਗਿਆ ਹੈ। ਜਦੋਂ ਕਿ ਅਸੀਂ ਸਹੀਤਾਵਾਂ ਲਈ ਯਤਨਸ਼ੀਲ ਹਾਂ, ਕਿਰਪਾ ਕਰਕੇ ਧਿਆਨ ਰੱਖੋ ਕਿ ਸਵੈਚਾਲਿਤ ਅਨੁਵਾਦਾਂ ਵਿੱਚ ਗਲਤੀਆਂ ਜਾਂ ਅਸਮੱਤਿਆਵਾਂ ਹੋ ਸਕਦੀਆਂ ਹਨ। ਮੂਲ ਦਸਤਾਵੇਜ਼ ਆਪਣੀ ਮੂਲ ਭਾਸ਼ਾ ਵਿੱਚ ਅਧਿਕਾਰਕ ਸਰੋਤ ਮੰਨਿਆ ਜਾਣਾ ਚਾਹੀਦਾ ਹੈ। ਜਰੂਰੀ ਜਾਣਕਾਰੀ ਲਈ, ਪੇਸ਼ੇਵਰ ਮਨੁੱਖੀ ਅਨੁਵਾਦ ਦੀ ਸਿਫ਼ਾਰਸ਼ ਕੀਤੀ ਜਾਂਦੀ ਹੈ। ਅਸੀਂ ਇਸ ਅਨੁਵਾਦ ਦੇ ਉਪਯੋਗ ਤੋਂ ਪੈਦਾ ਹੋਣ ਵਾਲੀਆਂ ਕਿਸੇ ਵੀ ਗਲਤਫਹਿਮੀਆਂ ਜਾਂ ਗਲਤ ਵਿਆਖਿਆਵਾਂ ਲਈ ਜਵਾਬਦੇਹ ਨਹੀਂ ਹਾਂ।
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->
