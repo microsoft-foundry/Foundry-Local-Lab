@@ -1,77 +1,83 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# ផ្នែកទី ១២៖ ការបង្កើត UI វែបសម្រាប់ Zava Creative Writer
+# ផ្នែកទី 12៖ បង្កើត Web UI សម្រាប់ Zava Creative Writer
 
-> **គោលបំណង៖** បន្ថែមផ្នែកមុខបណ្តាញ ដែលអាចប្រើប្រាស់តាមកម្មង់រក្សារអ្នករុករក (browser-based front end) ទៅកាន់ Zava Creative Writer ដើម្បីអោយអ្នកអាចមើលដំណើរការជាផ្លូវការរបស់ multi-agent pipeline ពេលវេលាពិតជាមួយនឹងបដិសន្ធិភាគអ្នកភ្នាក់ងារប្រតិកម្ម និងអត្ថបទបានចាក់បញ្ចាំងជាស្ទ្រីម ដែលមានដំណើរការពីម៉ាស៊ីនបម្រើវែបមួយក្នុងតំបន់តែមួយ។
+> **គោលដៅ:** បន្ថែម front end ដែលផ្អែកលើកម្មវិធីរុករកទៅក្នុង Zava Creative Writer ដើម្បីឱ្យអ្នកអាចមើលដំណើរការរបស់ multi-agent pipeline ក្នុងពេលជាក់ស្តែង ជាមួយស្លាកស្ថានភាព agent ដែលធ្វើបច្ចុប្បន្នភាពផ្ទាល់ និងអត្ថបទអត្ថបទដែលបញ្ជូនជាបន្តបន្ទាប់ ដោយបម្រើទាំងអស់ពី web server ក្នុងតំបន់តែមួយ។
 
-ក្នុង [ផ្នែកទី ៧](part7-zava-creative-writer.md) អ្នកបានស្ទង់មើល Zava Creative Writer ជា **កម្មវិធី CLI** (JavaScript, C#) និង **API មួយគ្មាន Interface តំណាង** (Python)។ នៅក្នុងមន្ទីរពិសោធន៍នេះ អ្នកនឹងភ្ជាប់ផ្នែកមុខស្រោម HTML/CSS/JavaScript ទៅកាន់ backend ទាំងអស់ដើម្បីអ្នកប្រើអាចអន្តរកម្មជាមួយ pipeline តាមរយៈកម្មង់រក្សារអ្នករុករក ជំនួសឱ្យតែបង្ហាញតាម Terminal ប៉ុណ្ណោះ។
+នៅក្នុង [ផ្នែកទី 7](part7-zava-creative-writer.md) អ្នកបានស្វែងយល់ពី Zava Creative Writer ជា **កម្មវិធី CLI** (JavaScript, C#) និងជា **API ដែលមិនមាន UI** (Python). ក្នុងមន្ទីរពិសោធន៍នេះ អ្នកនឹងភ្ជាប់ front end រួមមួយដែលប្រើ **HTML ធម្មតា/CSS/JavaScript** ទៅ backend នីមួយៗ ដើម្បីឱ្យអ្នកប្រើអាចធ្វើអន្តរកម្មជាមួយ pipeline តាមរយៈកម្មវិធីរុករក ជាជាងស្ថានីយ។
 
 ---
 
 ## អ្វីដែលអ្នកនឹងរៀន
 
-| គោលដៅ | សេចក្តីពិពណ៌នា |
+| គោលបំណង | ការពិពណ៌នា |
 |-----------|-------------|
-| បម្រើឯកសារស្ថិតស្ថេរពី backend | ភ្ជាប់ថត HTML/CSS/JS ដើម្បីប្រើជាមួយស្ទ្រីម API របស់អ្នក |
-| ញ៉ាំស្ទ្រីម NDJSON នៅក្នុងកម្មង់រក្សារអ្នករុករក | ប្រើ Fetch API ជាមួយ `ReadableStream` ដើម្បីអាន JSON ដែលបានបំបែកដោយខ្សែចុងបន្ទាត់ថ្មី |
-| សេចក្តីព្រមព្រៀងស្ទ្រីមឯកសារមួយរួម | ធានាថា Python, JavaScript, និង C# backend ផ្ញើសារដូចគ្នា |
-| ការបន្ទាន់ UI តាមលំដាប់ | បន្ទាន់ស្ថានភាពបដិសន្ធិភាគអ្នកភ្នាក់ងារនិងស្ទ្រីមអត្ថបទអត្ថបទជា token ដាច់ៗ |
-| បន្ថែមជាន់ HTTP សម្រាប់កម្មវិធី CLI | ដាក់កញ្ចប់រូបមន្ត orchestration ជា Express-style server (JS) ឬ ASP.NET Core minimal API (C#) |
+| បម្រើឯកសារឋិតិវន្តពី backend | ភ្ជាប់ថត HTML/CSS/JS នៅជាប់នឹង route API របស់អ្នក |
+| ប្រើ NDJSON ដែលបញ្ជូនជាបន្តបន្ទាប់ក្នុងកម្មវិធីរុករក | ប្រើ Fetch API ជាមួយ `ReadableStream` ដើម្បីអាន JSON ដែលបំបែកដោយបន្ទាត់ថ្មី |
+| សារដែលបញ្ជូនជាបន្តបន្ទាប់ | ប្រៀបធៀបសារវឌ្ឍនភាពរបស់ backend នីមួយៗ និងភាពខុសគ្នាដែលគេដឹង |
+| ការធ្វើបច្ចុប្បន្នភាព UI ជាបន្តបន្ទាប់ | ធ្វើបច្ចុប្បន្នភាពស្លាកស្ថានភាព agent និងបញ្ជូនអត្ថបទអត្ថបទម្តងមួយ token |
+| បន្ថែមស្រទាប់ HTTP ទៅកម្មវិធី CLI | រុំតក្កវិជ្ជា orchestrator ដែលមានស្រាប់ជាមួយ server រចនាប័ទ្ម Express (JS) ឬ ASP.NET Core minimal API (C#) |
 
 ---
 
-## វេបសម្ព័ន្ធរចនា
+## ស្ថាបត្យកម្ម
 
-UI ជាឯកសារស្ថិតស្ថេរតែមួយនេះ (`index.html`, `style.css`, `app.js`) ដែលបានចែករំលែកដោយ backend ទាំងបី។ Backend រៀងៗខ្លួនបង្ហាញពីផ្លូវចេញពីរដូចគ្នា៖
+UI គឺជាសំណុំឯកសារឋិតិវន្តតែមួយ (`index.html`, `style.css`, `app.js`) ដែល backend ទាំងបីប្រើរួមគ្នា។ Backend នីមួយៗបង្ហាញ route ដូចគ្នាពីរ៖
 
-![សម្ព័ន្ធ UI Zava — ផ្នែកមុខរួមជាមួយ backend បី](../../../images/part12-architecture.svg)
+![ស្ថាបត្យកម្ម Zava UI — front end រួមជាមួយ backend បី](../../../images/part12-architecture.svg)
 
-| ផ្លូវ | វិធីសាស្ត្រ | គោលបំណង |
+| Route | វិធីសាស្ត្រ | គោលបំណង |
 |-------|--------|---------|
-| `/` | GET | បម្រើ UI ស្ថិតស្ថេរ |
-| `/api/article` | POST | ដំណើរការប្រព័ន្ធ multi-agent pipeline និងស្ទ្រីម NDJSON |
+| `/` | GET | បម្រើ UI ឋិតិវន្ត |
+| `/api/article` | POST | ដំណើរការ multi-agent pipeline ហើយបញ្ជូនសារវឌ្ឍនភាពជាបន្តបន្ទាប់ |
 
-ផ្នែកមុខផ្ញើខ្លឹមសារជា JSON និងអានការឆ្លើយតបជា ស្ទ្រីមសារជា JSON ដែលបំបែកជាលាយឡំដោយខ្សែចុងបន្ទាត់ថ្មី។ សារនីមួយៗមានវាល `type` ដែល UI ប្រើសម្រាប់បន្ទាន់ផ្ទាំងត្រឹមត្រូវ៖
+Front end ផ្ញើ JSON body ហើយអានការឆ្លើយតបជា JSON ដែលបំបែកដោយបន្ទាត់ថ្មី (NDJSON). វាដំណើរការបន្ទាត់វត្ថុដោយប្រើ `type` field ដើម្បីធ្វើបច្ចុប្បន្នភាពផ្ទាំងត្រឹមត្រូវ ហើយមិនអើពើបន្ទាត់ JSON ផ្សេងទៀត៖
+
+Request body មាន `research`, `products`, និង `assignment` field ជា string។ ទោះបី backend កំណត់ប្រភេទមេឌៀនៃការឆ្លើយតបជា `text/event-stream`ក៏ដោយ ពួកវាមិនប្រើទម្រង់ស៊ុម Server-Sent Events ទេ (`data:` បន្ទាត់ និងសញ្ញាកំណត់បន្ទាត់ទទេ).
+
+Python backend បញ្ចេញសារវឌ្ឍនភាពនីមួយៗ និងអារេវាយតម្លៃចុងក្រោយនៅលើបន្ទាត់ JSON ដាច់ដោយឡែកពីគ្នា។ មិនទាន់បានផ្ទៀងផ្ទាត់ថា backend ទាំងបីមានឥរិយាបថដូចគ្នាទាំងស្រុងទេ។
 
 | ប្រភេទសារ | អត្ថន័យ |
 |-------------|---------|
-| `message` | ការបន្តស្ថានភាព (ឧ. "កំពុងចាប់ផ្តើមភ្នាក់ងារស្រាវជ្រាវ...") |
-| `researcher` | លទ្ធផលស្រាវជ្រាវបានរួចរាល់ |
-| `marketing` | លទ្ធផលស្វែងរកផលិតផលបានរួចរាល់ |
-| `writer` | អ្នកសរសេរបានចាប់ផ្តើម ឬបញ្ចប់ (មាន `{ start: true }` ឬ `{ complete: true }`) |
-| `partial` | តួអក្សរនាមួយដែលបានស្ទ្រីមពីអ្នកសរសេរ (មាន `{ text: "..." }`) |
-| `editor` | សេចក្តីសម្រេចអ្នកធ្វើកែសម្រួលបានរួចរាល់ |
-| `error` | មានបញ្ហាខ្លះ |
+| `message` | ការធ្វើបច្ចុប្បន្នភាពស្ថានភាព (ឧ. "កំពុងចាប់ផ្ដើមកិច្ចការរបស់ researcher agent...") |
+| `researcher` | លទ្ធផលស្រាវជ្រាវរួចរាល់ហើយ |
+| `marketing` | លទ្ធផលស្វែងរកផលិតផលរួចរាល់ហើយ |
+| `writer` | Writer បានចាប់ផ្ដើម ឬបញ្ចប់ (មាន `{ start: true }` ឬ `{ complete: true }`) |
+| `partial` | token មួយដែលបានបញ្ជូនជាបន្តបន្ទាប់ពី Writer (មាន `{ text: "..." }`) |
+| `editor` | សាលក្រមរបស់ Editor រួចរាល់ហើយ |
+| `error` | មានអ្វីមួយមិនប្រក្រតី |
 
-![ការបញ្ជូនប្រភេទសារនៅក្នុងកម្មង់រក្សារអ្នករុករក](../../../images/part12-message-types.svg)
+![ការបញ្ជូនប្រភេទសារទៅកាន់ទីតាំងត្រឹមត្រូវក្នុងកម្មវិធីរុករក](../../../images/part12-message-types.svg)
 
-![លំដាប់ស្ទ្រីម — ការទំនាក់ទំនង Browser ទៅ Backend](../../../images/part12-streaming-sequence.svg)
+![លំដាប់នៃការបញ្ជូនជាបន្តបន្ទាប់ — ការទំនាក់ទំនងរវាងកម្មវិធីរុករក និង Backend](../../../images/part12-streaming-sequence.svg)
 
 ---
 
-## លក្ខខណ្ឌចាំបាច់
+## តម្រូវការជាមុន
 
-- បានបញ្ចប់ [ផ្នែកទី ៧៖ Zava Creative Writer](part7-zava-creative-writer.md)
-- ធ្វើការដំឡើង Foundry Local CLI ហើយបានទាញយកម៉ូដែល `phi-3.5-mini`
-- កម្មង់រក្សារអ្នករុករកសម័យទំនើប (Chrome, Edge, Firefox, ឬ Safari)
+- បញ្ចប់ [ផ្នែកទី 7៖ Zava Creative Writer](part7-zava-creative-writer.md)
+- វេទិកា Foundry Local ដែលគាំទ្រ៖ Windows 11, កំណែ 24H2 (build 26100) ឬថ្មីជាងនេះ ឬ macOS/Linux លើស្ថាបត្យកម្មដែលគាំទ្រ។ សូមមើល [ឯកសារយោង Foundry Local SDK](https://learn.microsoft.com/en-us/azure/foundry-local/reference/reference-sdk-current) សម្រាប់ព័ត៌មានលម្អិតអំពីវេទិកា។
+- runtime សម្រាប់ backend ដែលអ្នកមានគម្រោងដំណើរការ៖ **Python 3.11–3.14**, **Node.js 22 ឬថ្មីជាងនេះ**, ឬ **.NET 10 SDK**.
+- ការចូលប្រើអ៊ីនធឺណិត និងទំហំថាសគ្រប់គ្រាន់សម្រាប់ការដំណើរការលើកដំបូង។ Backend នីមួយៗប្រើ SDK ដើម្បីទាញយក `phi-3.5-mini` ប្រសិនបើវាមិនទាន់មានក្នុងឃ្លាំងសម្ងាត់ទេ។ មិនចាំបាច់ដំឡើង Foundry Local CLI ឬទាញយកម៉ូដែលជាមុនឡើយ។
+- កម្មវិធីរុករកទំនើប (Chrome, Edge, Firefox ឬ Safari)
 
 ---
 
 ## UI រួម
 
-មុនពេលកែប្រែកូដ backend ដូចជាគឺ ផ្តល់ពេលខ្លះសម្រាប់ជ្រាប UI ដែលភ្ជាប់គ្នារវាងភាសាទាំងបី។ ឯកសារពាក់ព័ន្ធភ្ជាប់ក្នុង `zava-creative-writer-local/ui/`៖
+មុនពេលកែប្រែកូដ backend ណាមួយ សូមចំណាយពេលបន្តិចស្វែងយល់ពី front end ដែល track ភាសាទាំងបីនឹងប្រើរួមគ្នា។ ឯកសារទាំងនេះស្ថិតនៅក្នុង `zava-creative-writer-local/ui/`:
 
 | ឯកសារ | គោលបំណង |
 |------|---------|
-| `index.html` | គម្រោងទំព័រ៖ សំណុំបែបបទបញ្ចូល, ជាបដិសន្ធិភាគស្ថានភាពអ្នកភ្នាក់ងារ, តំបន់ចេញអត្ថបទ, ផ្ទាំងលម្អិតបិទ/បើកបាន |
-| `style.css` | ស្ទីលសាមញ្ញ ជាមួយពណ៌បដិសន្ធិភាគស្ថានភាព (កំពុងរង់ចាំ, កំពុងរត់, បានបញ្ចប់, បញ្ហា) |
-| `app.js` | ការហៅ Fetch, អ្នកអានបន្ទាត់ `ReadableStream`, និងលក្ខណៈបន្ទាន់ DOM |
+| `index.html` | ប្លង់ទំព័រ៖ ទម្រង់បញ្ចូល ស្លាកស្ថានភាព agent តំបន់បង្ហាញលទ្ធផលអត្ថបទ និងផ្ទាំងព័ត៌មានលម្អិតដែលអាចបត់បង្ហាញបាន |
+| `style.css` | ការកំណត់រចនាប័ទ្មសាមញ្ញ ជាមួយស្ថានភាពពណ៌សម្រាប់ស្លាកស្ថានភាព (កំពុងរង់ចាំ កំពុងដំណើរការ រួចរាល់ មានកំហុស) |
+| `app.js` | ការហៅ Fetch `ReadableStream` កម្មវិធីអានបន្ទាត់ និងតក្កវិជ្ជាធ្វើបច្ចុប្បន្នភាព DOM |
 
-> **គន្លឹះ៖** បើក `index.html` ត្រង់ក្នុងកម្មង់រក្សារអ្នករុករក ដើម្បីមើលទិដ្ឋភាពទំព័រ។ មិនមានអ្វីដំណើរការឡើយ ព្រោះគ្មាន backend ត្រូវបញ្ចូល ប៉ុន្តែអ្នកអាចមើលរចនាសម្ព័ន្ធបាន។
+> **គន្លឹះ:** បើក `index.html` ដោយផ្ទាល់ក្នុងកម្មវិធីរុករករបស់អ្នក ដើម្បីមើលប្លង់ជាមុន។ មុខងារណាមួយមិនទាន់ដំណើរការទេ ព្រោះមិនទាន់មាន backend ប៉ុន្តែអ្នកអាចមើលឃើញរចនាសម្ព័ន្ធ។
 
-### វិធីធ្វើការអាន Stream
+### របៀបដំណើរការរបស់កម្មវិធីអានស្ទ្រីម
 
-មុខងារសម្រាប់អាននៅក្នុង `app.js` អានសម្ភារឆ្លើយតបជាចំណែកៗ ហើយបំបែកដោយដែនកំណត់ខ្សែចុងបន្ទាត់ថ្មី៖
+អត្ថបទដកស្រង់ខាងក្រោមពី `app.js` អាន body នៃការឆ្លើយតបជាបំណែកៗ ហើយបំបែកតាមព្រំដែនបន្ទាត់ថ្មី៖
 
 ```javascript
 async function readStream(response) {
@@ -84,32 +90,40 @@ async function readStream(response) {
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+    // Split on newlines; each complete line is a JSON message
     const lines = buffer.split("\n");
-    buffer = lines.pop(); // រក្សាទុកបន្ទាត់ចុងក្រោយដែលមិនទាន់បញ្ចប់
+    // The last element may be an incomplete line, so keep it in the buffer
+    buffer = lines.pop();
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
         const msg = JSON.parse(trimmed);
-        if (msg && msg.type) handleMessage(msg);
-      } catch { /* skip non-JSON lines */ }
+        // Only process objects with { type } (NDJSON from orchestrator)
+        if (msg && typeof msg === "object" && msg.type) {
+          handleMessage(msg);
+        }
+      } catch {
+        // Skip lines that are not valid JSON
+      }
     }
   }
+  // The full function also tries to process any remaining buffer.
 }
 ```
 
-សារដែលបានផ្ទៀងផ្ទាត់នីមួយៗត្រូវបានផ្ញើទៅ `handleMessage()` ដែលធ្វើការបន្ទាន់ធាតុ DOM តាមប្រភេទ `msg.type`។
+សារដែលបានញែកនីមួយៗត្រូវបានបញ្ជូនទៅ `handleMessage()`, ដែលធ្វើបច្ចុប្បន្នភាពធាតុ DOM ដែលពាក់ព័ន្ធ ដោយផ្អែកលើ `msg.type`. អានមុខងារទាំងមូលក្នុង `app.js` ដើម្បីមើលរបៀបដែលវាដោះស្រាយទិន្នន័យដែលនៅសល់ក្នុង buffer បន្ទាប់ពីបញ្ចប់ស្ទ្រីម។
 
 ---
 
-## ការហាត់ប្រាណ
+## លំហាត់
 
-### ការហាត់ប្រាណទី ១៖ ចាប់ផ្តើម Python Backend ជាមួយ UI
+### លំហាត់ទី 1៖ ដំណើរការ Python Backend ជាមួយ UI
 
-វាជាដំណើរការរួចរាល់របស់ Python (FastAPI) មាន API ស្ទ្រីម។ ការផ្លាស់ប្តូរតែមួយគត់ គឺភ្ជាប់ថត `ui/` ជាឯកសារស្ថិតស្ថេរ។
+Python (FastAPI) ជំនាន់នេះមាន endpoint API សម្រាប់បញ្ជូនជាបន្តបន្ទាប់រួចហើយ។ ការផ្លាស់ប្តូរតែមួយគត់គឺភ្ជាប់ `ui/` ថតជាឯកសារឋិតិវន្ត។
 
-**១.១** បើកថត Python API ហើយដំឡើងគ្រឿងបន្លាស់៖
+**1.1** ចូលទៅកាន់ថត Python API ហើយដំឡើង dependencies៖
 
 ```bash
 cd zava-creative-writer-local/src/api
@@ -121,7 +135,7 @@ cd zava-creative-writer-local\src\api
 pip install -r requirements.txt
 ```
 
-**១.២** ចាប់ផ្តើមម៉ាស៊ីនបម្រើ៖
+**1.2** ចាប់ផ្ដើម server៖
 
 ```bash
 uvicorn main:app --reload --port 8000
@@ -131,27 +145,29 @@ uvicorn main:app --reload --port 8000
 uvicorn main:app --reload --port 8000
 ```
 
-**១.៣** បើកកម្មង់រក្សារអ្នករុករកទៅ `http://localhost:8000`។ អ្នកគួរមើលឃើញ UI របស់ Zava Creative Writer មានប្លង់បញ្ចូល ៣ និងប៊ូតុង "Generate Article"។
+**1.3** បើកកម្មវិធីរុករករបស់អ្នកទៅកាន់ `http://localhost:8000`. អ្នកគួរតែឃើញ UI របស់ Zava Creative Writer ដែលមានប្រអប់អត្ថបទបី និងប៊ូតុង "Generate Article"។
 
-**១.៤** ចុច **Generate Article** ដើម្បីប្រើតម្លៃលំនាំដើម។ មើលឃើញសញ្ញាបដិសន្ធិភាគអ្នកភ្នាក់ងារផ្លាស់ប្តូរពី "Waiting" ទៅ "Running" ទៅ "Done" ខណៈប្រតិបត្តិការដំណើរការ និងអត្ថបទត្រូវបានបង្ហាញជាស្ទ្រីមក្នុងផ្ទាំងចេញម៉ាសុន token ជាលំដាប់។
+**1.4** ចុច **Generate Article** ដោយប្រើតម្លៃលំនាំដើម។ មើលការផ្លាស់ប្តូរស្ថានភាព agent និងអត្ថបទអត្ថបទនៅក្នុងផ្ទាំងលទ្ធផល។ ប្រសិនបើ editor ស្នើឱ្យកែសម្រួល writer និង editor នឹងដំណើរការម្ដងទៀត។
 
-> **ការជួសជុលបញ្ហា៖** ប្រសិនបើទំព័របង្ហាញ JSON ជំនួស UI សូមធានាថាអ្នកកំពុងរត់ `main.py` ដែលបានបញ្ចូល static files។ ផ្លូវ `/api/article` នៅតែមមានដើមដូចមុន។ ការភ្ជាប់ static files បម្រើ UI នៅផ្លូវផ្សេងទៀតទាំងអស់។
+ប្រសិនបើ editor ត្រឡប់មកវិញនូវ JSON មិនត្រឹមត្រូវ ឬការសម្រេចចិត្តដែលមិនស្គាល់ backend នឹងផ្ញើកំហុស ជាជាងសន្មតថាអត្ថបទត្រូវបានអនុម័ត។
 
-**របៀបដំណើរការ៖** `main.py` ដែលបានធ្វើបច្ចុប្បន្នភាពបន្ថែមជួរដេកមួយនៅចុងក្រោម៖
+> **ដោះស្រាយបញ្ហា:** ប្រសិនបើទំព័របង្ហាញការឆ្លើយតបជា JSON ជំនួស UI សូមប្រាកដថាអ្នកកំពុងដំណើរការ `main.py` ដែលបានធ្វើបច្ចុប្បន្នភាព និងភ្ជាប់ឯកសារឋិតិវន្ត។ `/api/article` endpoint នៅតែដំណើរការតាមផ្លូវដើមរបស់វា។ ការភ្ជាប់ឯកសារឋិតិវន្តបម្រើ UI នៅគ្រប់ route ផ្សេងទៀត។
+
+**របៀបដំណើរការ:** ដែលបានធ្វើបច្ចុប្បន្នភាព `main.py` បន្ថែមបន្ទាត់តែមួយនៅខាងក្រោម៖
 
 ```python
 app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 ```
 
-នេះបម្រើឯកសារទាំងអស់ពី `zava-creative-writer-local/ui/` ជា static asset ដោយ `index.html` ជាឯកសារជំនួយលំនាំ។ ផ្លូវ POST `/api/article` ត្រូវបានចុះបញ្ជីមុន static mount ដូច្នេះវាមានអាទិភាព។
+វាបម្រើឯកសារទាំងអស់ពី `zava-creative-writer-local/ui/` ជាទ្រព្យសកម្មឋិតិវន្ត ដោយប្រើ `index.html` ជាឯកសារលំនាំដើម។ `/api/article` POST route ត្រូវបានចុះឈ្មោះមុនការភ្ជាប់ឯកសារឋិតិវន្ត ដូច្នេះវាមានអាទិភាព។
 
 ---
 
-### ការហាត់ប្រាណទី ២៖ បន្ថែមម៉ាស៊ីនបម្រើវែបនៅ JavaScript Variant
+### លំហាត់ទី 2៖ បន្ថែម Web Server ទៅក្នុងជំនាន់ JavaScript
 
-វាគឺ CLI app សព្វថ្ងៃ (`main.mjs`)។ ឯកសារថ្មី `server.mjs` រួមបញ្ចូលម៉ូឌុលភ្នាក់ងារដូចគ្នានៅក្រោយម៉ាស៊ីនបម្រើ HTTP និងបម្រើ UI រួម។
+ជំនាន់ JavaScript បច្ចុប្បន្នជាកម្មវិធី CLI (`main.mjs`). ឯកសារថ្មីមួយ `server.mjs`រុំម៉ូឌុល agent ដដែលនៅពីក្រោយ HTTP server ហើយបម្រើ UI រួម។
 
-**២.១** បើកថត JavaScript ហើយដំឡើងគ្រឿងបន្លាស់៖
+**2.1** ចូលទៅកាន់ថត JavaScript ហើយដំឡើង dependencies៖
 
 ```bash
 cd zava-creative-writer-local/src/javascript
@@ -163,7 +179,7 @@ cd zava-creative-writer-local\src\javascript
 npm install
 ```
 
-**២.២** ចាប់ផ្តើមម៉ាស៊ីនបម្រើវែប៖
+**2.2** ចាប់ផ្ដើម web server៖
 
 ```bash
 node server.mjs
@@ -173,7 +189,7 @@ node server.mjs
 node server.mjs
 ```
 
-អ្នកគួរមើលឃើញ៖
+អ្នកគួរតែឃើញ៖
 
 ```
 Starting Foundry Local service...
@@ -184,29 +200,29 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:3000
 ```
 
-**២.៣** បើក `http://localhost:3000` នៅកម្មង់រក្សារអ្នករុករក ហើយចុច **Generate Article**។ UI ដូចគ្នាធ្វើការទៅ backend JavaScript ដូចគ្នា។
+**2.3** បើក `http://localhost:3000` ក្នុងកម្មវិធីរុករករបស់អ្នក ហើយចុច **Generate Article**. JavaScript backend បម្រើ UI ដូចគ្នា។ ប្រៀបធៀបសារស្ថានភាពរបស់វាជាមួយ Python backend។
 
-**សិក្សាកូដ៖** បើក `server.mjs` និងពិនិត្យលំនាំសំខាន់ៈ
+**សិក្សាកូដ:** បើក `server.mjs` ហើយកត់សម្គាល់លំនាំសំខាន់ៗ៖
 
-- **បម្រើឯកសារតាំងពី static** ប្រើម៉ូឌុល Node.js តែមួយ `http`, `fs`, និង `path` ដោយមិនត្រូវការប្រព័ន្ធក្រៅ។
-- **ការការពារការឆ្លងផ្លូវ Path-traversal** និយមន័យផ្លូវស្នើសុំនិងត្រួតពិនិត្យថានៅក្នុងថត `ui/`។
-- **ស្ទ្រីម NDJSON** ប្រើជំនួយការ `sendLine()` ដើម្បី serialize ប្រភេទអង្គភាពទាំងអស់ បង្ហាញខ្សែចុងបន្ទាត់ថ្មី និងកាត់បន្ថយខ្សែចុងបន្ទាត់ខាងក្នុង។
-- **អង្គការភ្នាក់ងា្រ** ប្រើម៉ូឌុល `researcher.mjs`, `product.mjs`, `writer.mjs`, និង `editor.mjs` ដដែលមិនបានផ្លាស់ប្តូរ។
+- **ការបម្រើឯកសារឋិតិវន្ត** ប្រើ `http`, `fs`ដែលមានស្រាប់ក្នុង Node.js និង `path` ម៉ូឌុល ដោយមិនត្រូវការក្របខណ្ឌខាងក្រៅទេ។
+- **ការការពារផ្លូវឆ្លងកាត់ថត** ធ្វើឱ្យផ្លូវដែលបានស្នើមានទម្រង់ស្តង់ដារ ហើយផ្ទៀងផ្ទាត់ថាវាស្ថិតនៅក្នុង `ui/` ថត។
+- **ការបញ្ជូន NDJSON ជាបន្តបន្ទាប់** ប្រើ helper `sendLine()` ដែល serialize វត្ថុនីមួយៗ ដកបន្ទាត់ថ្មីខាងក្នុងចេញ ហើយបន្ថែមបន្ទាត់ថ្មីនៅចុងក្រោយ។
+- **ការរៀបចំដំណើរការ Agent** ប្រើ `researcher.mjs`, `product.mjs`, `writer.mjs`និង `editor.mjs` ម៉ូឌុលដែលមានស្រាប់ ដោយមិនកែប្រែ។
 
 <details>
-<summary>ខ្លឹមសារសំខាន់ពី server.mjs</summary>
+<summary>អត្ថបទដកស្រង់សំខាន់ពី server.mjs</summary>
 
 ```javascript
 function sendLine(res, obj) {
   res.write(JSON.stringify(obj).replace(/\n/g, "") + "\n");
 }
 
-// អ្នកស្រាវជ្រាវ
+// Researcher
 sendLine(res, { type: "message", message: "Starting researcher agent task...", data: {} });
 let researchResult = await research(researchContext, feedback);
 sendLine(res, { type: "researcher", message: "Completed researcher task", data: researchResult });
 
-// អ្នកសរសេរ (ផ្សាយបន្តផ្ទាល់)
+// Writer (streaming)
 for await (const token of write(...)) {
   sendLine(res, { type: "partial", message: "token", data: { text: token } });
 }
@@ -216,11 +232,11 @@ for await (const token of write(...)) {
 
 ---
 
-### ការហាត់ប្រាណទី ៣៖ បន្ថែម Minimal API សម្រាប់ C# Variant
+### លំហាត់ទី 3៖ បន្ថែម Minimal API ទៅក្នុង C# ជំនាន់
 
-C# variant កំពុងជាកម្មវិធី Console។ គំរោងថ្មី `csharp-web` ប្រើ ASP.NET Core minimal APIs ដើម្បីបង្ហាញ pipeline ដូចគ្នាជាសេវាវែប។
+ជំនាន់ C# បច្ចុប្បន្នជាកម្មវិធីកុងសូល។ គម្រោងថ្មីមួយ `csharp-web`ប្រើ ASP.NET Core minimal APIs ដើម្បីបង្ហាញ pipeline ដដែលជាសេវាកម្មបណ្ដាញ។
 
-**៣.១** បើកគំរោង C# វែប និងធ្វើការជួសជុលគ្រឿងបន្លាស់៖
+**3.1** ចូលទៅកាន់គម្រោងបណ្ដាញ C# ហើយស្ដារកញ្ចប់៖
 
 ```bash
 cd zava-creative-writer-local/src/csharp-web
@@ -232,7 +248,7 @@ cd zava-creative-writer-local\src\csharp-web
 dotnet restore
 ```
 
-**៣.២** រត់ម៉ាស៊ីនបម្រើវែប៖
+**3.2** ដំណើរការ web server៖
 
 ```bash
 dotnet run
@@ -242,7 +258,7 @@ dotnet run
 dotnet run
 ```
 
-អ្នកគួរមើលឃើញ៖
+អ្នកគួរតែឃើញ៖
 
 ```
 Starting Foundry Local service...
@@ -253,17 +269,17 @@ Model ready: ...
 Zava Creative Writer UI is running at http://localhost:5000
 ```
 
-**៣.៣** បើកកម្មង់រក្សារអ្នករុករកទៅ `http://localhost:5000` ហើយចុច **Generate Article** ។
+**3.3** បើក `http://localhost:5000` ក្នុងកម្មវិធីរុករករបស់អ្នក ហើយចុច **Generate Article**.
 
-**សិក្សាកូដ៖** បើក `Program.cs` ក្នុងថត `csharp-web` និងចំណាំៈ
+**សិក្សាកូដ:** បើក `Program.cs` ក្នុងថត `csharp-web` ហើយកត់សម្គាល់៖
 
-- ឯកសារគំរោងប្រើ `Microsoft.NET.Sdk.Web` ជំនួស `Microsoft.NET.Sdk` ដែលបន្ថែមការ​គាំទ្រ ASP.NET Core។
-- ឯកសារស្ថិតស្ថេរបម្រើតាមរយៈ `UseDefaultFiles` និង `UseStaticFiles` ទៅថត `ui/` ដែលចែករំលែក។
-- ផ្លូវ `/api/article` សរសេរ NDJSON ទៅ `HttpContext.Response` ដោយបញ្ចេញបន្ទាត់បន្ទាប់ពីរាល់បន្ទាត់សម្រាប់ស្ទ្រីមពេលវេលាពិត។
-- របៀបអង្គការភ្នាក់ងារ (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) ដដែលដូចជាកម្មវិធី Console។
+- ឯកសារគម្រោងប្រើ `Microsoft.NET.Sdk.Web` ជំនួសឱ្យ `Microsoft.NET.Sdk`, ដែលបន្ថែមការគាំទ្រ ASP.NET Core។
+- ឯកសារឋិតិវន្តត្រូវបានបម្រើតាមរយៈ `UseDefaultFiles` ហើយ `UseStaticFiles` ត្រូវបានកំណត់ឱ្យប្រើថត `ui/` រួម។
+- endpoint `/api/article` សរសេរបន្ទាត់ NDJSON ដោយផ្ទាល់ទៅក្នុង `HttpContext.Response` ហើយធ្វើ flush បន្ទាប់ពីបន្ទាត់នីមួយៗ ដើម្បីបញ្ជូនជាបន្តបន្ទាប់ក្នុងពេលជាក់ស្តែង។
+- តក្កវិជ្ជា agent ទាំងអស់ (`RunResearcher`, `RunProductSearch`, `RunEditor`, `BuildWriterMessages`) ដូចគ្នានឹងកំណែកុងសូល។
 
 <details>
-<summary>ខ្លឹមសារ​ចម្បងពី csharp-web/Program.cs</summary>
+<summary>អត្ថបទដកស្រង់សំខាន់ពី csharp-web/Program.cs</summary>
 
 ```csharp
 app.MapPost("/api/article", async (HttpContext ctx) =>
@@ -298,33 +314,33 @@ app.MapPost("/api/article", async (HttpContext ctx) =>
 
 ---
 
-### ការហាត់ប្រាណទី ៤៖ ស្វែងយល់អំពីបដិសន្ធិភាគស្ថានភាពអ្នកភ្នាក់ងារ
+### លំហាត់ទី 4៖ ស្វែងយល់ពីស្លាកស្ថានភាព Agent
 
-ឥឡូវនេះអ្នកមាន UI ធ្វើការបាន សូមមើលថាផ្នែកមុខធ្វើការបន្ទាន់បដិសន្ធិភាគយ៉ាងដូចម្តេច។
+ឥឡូវនេះអ្នកបានស្វែងយល់ពី UI ហើយ សូមពិនិត្យមើលរបៀបដែល front end ធ្វើបច្ចុប្បន្នភាពស្លាកស្ថានភាព។ វឌ្ឍនភាពពិតប្រាកដអាស្រ័យលើ backend ម៉ូដែល និងការបញ្ចប់ស្ទ្រីមដោយជោគជ័យ។
 
-**៤.១** បើក `zava-creative-writer-local/ui/app.js` នៅកម្មវិធីកែសម្រួលរបស់អ្នក។
+**4.1** បើក `zava-creative-writer-local/ui/app.js` ក្នុងកម្មវិធីកែសម្រួលរបស់អ្នក។
 
-**៤.២** ស្វែងរកមុខងារ `handleMessage()`។ សម្គាល់ថាវាសម្ព័ន្ធប្រភេទសារទៅអំពើ UI ដូចខាងក្រោម៖
+**4.2** ស្វែងរកមុខងារ `handleMessage()` . សង្កេតមើលរបៀបដែលវាផ្គូផ្គងប្រភេទសារទៅនឹងការធ្វើបច្ចុប្បន្នភាព DOM៖
 
 | ប្រភេទសារ | សកម្មភាព UI |
 |-------------|-----------|
-| `message` មាន "researcher" | កំណត់បដិសន្ធិភាគ Researcher ទៅ "Running" |
-| `researcher` | កំណត់បដិសន្ធិភាគ Researcher ទៅ "Done" និងបញ្ចូលលទ្ធផលស្រាវជ្រាវ |
-| `marketing` | កំណត់បដិសន្ធិភាគ Product Search ទៅ "Done" និងបញ្ចូលលទ្ធផលស្វែងរកគំនូសផលិតផល |
-| `writer` មាន `data.start` | កំណត់បដិសន្ធិភាគ Writer ទៅ "Running" និងសម្អាតការចេញអត្ថបទ |
-| `partial` | បន្ថែមអត្ថបទ token ទៅកន្លែងកំណត់អត្ថបទ |
-| `writer` មាន `data.complete` | កំណត់បដិសន្ធិភាគ Writer ទៅ "Done" |
-| `editor` | កំណត់បដិសន្ធិភាគ Editor ទៅ "Done" និងបញ្ចូលមតិយោបល់កែសម្រួល |
+| `message` ដែលមាន "researcher" | កំណត់ស្លាក Researcher ទៅជា "កំពុងដំណើរការ" |
+| `researcher` | កំណត់ស្លាក Researcher ទៅជា "រួចរាល់" ហើយបំពេញផ្ទាំង Research Results |
+| `marketing` | កំណត់ស្លាក Product Search ទៅជា "រួចរាល់" ហើយបំពេញផ្ទាំង Product Matches |
+| `writer` ជាមួយ `data.start` | កំណត់ស្លាក Writer ទៅជា "កំពុងដំណើរការ" ហើយសម្អាតលទ្ធផលអត្ថបទ |
+| `partial` | បន្ថែមអត្ថបទ token ទៅក្នុងលទ្ធផលអត្ថបទ |
+| `writer` ជាមួយ `data.complete` | កំណត់ស្លាក Writer ទៅជា "រួចរាល់" |
+| `editor` | កំណត់ស្លាក Editor ទៅជា "រួចរាល់" ហើយបំពេញផ្ទាំង Editor Feedback |
 
-**៤.៣** បើកផ្ទាំងលម្អិតដែលអាចបិទ/បើកបាន "Research Results", "Product Matches", និង "Editor Feedback" ខាងក្រោមអត្ថបទ ដើម្បីពិនិត្យ JSON ដើមដែលភ្នាក់ងារនីមួយៗបានផលិត។
+**4.3** បើកផ្ទាំង "Research Results", "Product Matches" និង "Editor Feedback" ដែលអាចបត់បង្ហាញបាន នៅក្រោមអត្ថបទ ដើម្បីពិនិត្យ JSON ដើមដែល agent នីមួយៗបានបង្កើត។
 
 ---
 
-### ការហាត់ប្រាណទី ៥៖ កែប្រែ UI (ជម្រើស)
+### លំហាត់ទី 5៖ ប្ដូរតាមបំណង UI (លំហាត់បន្ថែម)
 
-សាកល្បងធ្វើការកែប្រែមួយ ឬច្រើនពីការកែលម្អខាងក្រោម៖
+សាកល្បងការកែលម្អមួយ ឬច្រើនក្នុងចំណោមនេះ៖
 
-**៥.១ បន្ថែមការរាប់ពាក្យ។** បន្ទាប់ពី Writer បញ្ចប់ បង្ហាញចំនួនពាក្យនៅក្រោមផ្ទាំងចេញអត្ថបទ។ អ្នកអាចគណនានៅ `handleMessage` នៅពេល `type === "writer"` និង `data.complete` ជាការពិត៖
+**5.1 បន្ថែមចំនួនពាក្យ.** បន្ទាប់ពី Writer បញ្ចប់ សូមបង្ហាញចំនួនពាក្យនៃអត្ថបទនៅក្រោមផ្ទាំងលទ្ធផល។ អ្នកអាចគណនាវានៅក្នុង `handleMessage` នៅពេល `type === "writer"` និង `data.complete` មានតម្លៃ true៖
 
 ```javascript
 case "writer":
@@ -336,47 +352,55 @@ case "writer":
   break;
 ```
 
-**៥.២ បន្ថែមសញ្ញាការសាកល្បងម្តងទៀត។** នៅពេល Editor ស្នើសុំការកែប្រែលម្អថ្មី pipeline រត់ឡើងវិញ។ បង្ហាញបដិបត្តិភាព "Revision 1" ឬ "Revision 2" នៅផ្ទាំងស្ថានភាព។ ស្តាប់ប្រភេទសារ `message` ដែលមាន "Revision" ហើយធ្វើបន្ទាន់ធាតុ DOM ថ្មី។
+**5.2 បន្ថែមសូចនាករព្យាយាមម្ដងទៀត.** នៅពេល Editor ស្នើឱ្យកែសម្រួល pipeline នឹងដំណើរការម្ដងទៀត។ បង្ហាញបដា "Revision 1" ឬ "Revision 2" នៅក្នុងផ្ទាំងស្ថានភាព។ ស្ដាប់រកប្រភេទ `message` ដែលមាន "Revision" ហើយធ្វើបច្ចុប្បន្នភាពធាតុ DOM ថ្មីមួយ។
 
-**៥.៣ យ៉ាងងងឹត។** បន្ថែមប៊ូតុងបម្លែង និងថ្នាក់ `.dark` ទៅ `<body>`។ ប្ដូរពណ៌ផ្ទៃខាងក្រោម អក្សរ និងផ្ទាំងក្នុង `style.css` ជាមួយអ្នកជ្រើសរើស `body.dark`។
+**5.3 របៀបងងឹត.** បន្ថែមប៊ូតុងបិទបើក និង class `.dark` ទៅកាន់ `<body>`. ប្ដូរពណ៌ផ្ទៃខាងក្រោយ អត្ថបទ និងផ្ទាំងនៅក្នុង `style.css` ដោយប្រើ selector `body.dark` .
 
 ---
 
 ## សេចក្ដីសង្ខេប
 
-| អ្វីដែលអ្នកបានធ្វើ | របៀបធ្វើ |
+| អ្វីដែលអ្នកបានធ្វើ | របៀប |
 |-------------|-----|
-| បម្រើ UI ពី Python backend | ភ្ជាប់ថត `ui/` ជាមួយ `StaticFiles` នៅក្នុង FastAPI |
-| បន្ថែមម៉ាស៊ីនបម្រើ HTTP ចំពោះ JavaScript variant | បង្កើត `server.mjs` ប្រើ Node.js ម៉ូឌុល `http` ខ្ទង់ក្នុង |
-| បន្ថែម web API ទៅ C# variant | បង្កើតគំរោង `csharp-web` ជាមួយ ASP.NET Core minimal APIs |
-| ញ៉ាំស្ទ្រីម NDJSON ក្នុងកម្មង់រក្សារអ្នករុករក | ប្រើ `fetch()` ជាមួយ `ReadableStream` និងវិធីសាស្ត្រអាន JSON តាមបន្ទាត់ |
-| បន្ទាន់ UI ពេលវេលាពិត | សម្រង់ប្រភេទសារទៅប្រតិបត្តិ DOM (បដិសន្ធិភាគ, អត្ថបទ, ផ្ទាំងបិទ/បើក) |
+| បម្រើ UI ពី Python backend | បានភ្ជាប់ថត `ui/` ដោយប្រើ `StaticFiles` ក្នុង FastAPI |
+| បានបន្ថែម HTTP server ទៅក្នុងជំនាន់ JavaScript | បានបង្កើត `server.mjs` ដោយប្រើ `http` ម៉ូឌុលដែលមានស្រាប់ក្នុង Node.js |
+| បានបន្ថែម Web API ទៅក្នុង C# វ៉ារ្យ៉ង់ | បានបង្កើត `csharp-web` គម្រោងថ្មីមួយដោយប្រើ ASP.NET Core minimal APIs |
+| បានប្រើ NDJSON ជាទម្រង់ស្ទ្រីមនៅក្នុងកម្មវិធីរុករក | បានប្រើ `fetch()` ជាមួយ `ReadableStream` និងការញែក JSON ម្តងមួយបន្ទាត់ |
+| បានធ្វើបច្ចុប្បន្នភាព UI ក្នុងពេលជាក់ស្តែង | បានផ្គូផ្គងប្រភេទសារទៅនឹងការធ្វើបច្ចុប្បន្នភាព DOM (ផ្លាកសញ្ញា អត្ថបទ បន្ទះដែលអាចបង្រួមបាន) |
 
 ---
 
-## ចំណុចគួរចងចាំ
+## ចំណុចសំខាន់ៗដែលទទួលបាន
 
-1. **ផ្នែកមុខ static សម្រាប់ការចែករំលែក** អាចដំណើរការជាមួយ backend មួយណាមួយដែលនិយាយភាសាស្ទ្រីមដូចគ្នា ចាស់បង្ហាញប្រសិទ្ធភាពនៃម៉ូដែល API ដែលស្រដៀង OpenAI។
-2. **Newline-delimited JSON (NDJSON)** ជារូបមន្តស្ទ្រីមស្រួលដែលប្រើបានជាទៀងទាត់ជាមួយ API `ReadableStream` នៅក្នុងកម្មង់រក្សារអ្នករុករក។
-3. **Python variant** ពុំចាំបាច់ផ្លាស់ប្តូរច្រើន ព្រោះវាមាន Endpoints ដែលល្បីហើយ។ JavaScript និង C# ត្រូវការប្រអប់ HTTP តូចៗបន្ថែម។
-4. ការរក្សាព្រមាន UI ជា **vanilla HTML/CSS/JS** ជៀសវាងឧបករណ៍បង្រៀន កម្មវិធីបណ្តាញ និងស្មុគស្មាញបន្ថែមសម្រាប់អ្នករៀនកម្មវិធីវគ្គសិក្សា។
-5. ម៉ូឌុលភ្នាក់ងារ​ដដែល (Researcher, Product, Writer, Editor) ត្រូវបានប្រើឡើងវិញដោយគ្មានការផ្លាស់ប្តូរ; ផ្នែកផ្លូវដឹកជញ្ជូនតែប៉ុណ្ណោះដែលផ្លាស់ប្ដូរ។
+1. ផ្នែក **ផ្នែកខាងមុខឋិតិវន្តដែលប្រើរួមគ្នា** អាចដំណើរការជាមួយ backend ណាមួយដែលប្រើពិធីការស្ទ្រីមដូចគ្នា ដោយបញ្ជាក់ពីតម្លៃនៃលំនាំ API ដែលត្រូវគ្នាជាមួយ OpenAI។
+2. **JSON បំបែកដោយបន្ទាត់ថ្មី (NDJSON)** គឺជាទម្រង់ស្ទ្រីមដ៏សាមញ្ញ ដែលដំណើរការដោយផ្ទាល់ជាមួយ API របស់កម្មវិធីរុករក `ReadableStream` ។
+3. ចំណែកឯ **វ៉ារ្យ៉ង់ Python** ត្រូវការការកែប្រែតិចបំផុត ព្រោះវាមាន endpoint FastAPI រួចហើយ។ វ៉ារ្យ៉ង់ JavaScript និង C# ត្រូវការរុំ HTTP ស្រទាប់ស្តើងមួយ។
+4. ការរក្សា UI ជា **HTML សុទ្ធ/CSS/JS** ជួយជៀសវាងឧបករណ៍ build ភាពអាស្រ័យលើ framework និងភាពស្មុគស្មាញបន្ថែមសម្រាប់អ្នកសិក្សាក្នុងសិក្ខាសាលា។
+5. ម៉ូឌុល agent ដដែលៗ (Researcher, Product, Writer, Editor) ត្រូវបានប្រើឡើងវិញដោយមិនកែប្រែឡើយ។ មានតែស្រទាប់ដឹកជញ្ជូនប៉ុណ្ណោះដែលផ្លាស់ប្តូរ។
 
 ---
 
-## អត្ថបទអានបន្ថែម
+## ឯកសារអានបន្ថែម
 
-| ឯកសារ | តំណភ្ជាប់ |
+| ធនធាន | តំណភ្ជាប់ |
 |----------|------|
-| MDN: ការប្រើប្រាស់ Readable Streams | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
-| FastAPI Static Files | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
-| ASP.NET Core Static Files | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
-| NDJSON Specification | [ndjson.org](https://ndjson.org) |
+| MDN៖ ការប្រើ Readable Streams | [developer.mozilla.org/en-US/docs/Web/API/ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream) |
+| ឯកសារឋិតិវន្តរបស់ FastAPI | [fastapi.tiangolo.com/tutorial/static-files](https://fastapi.tiangolo.com/tutorial/static-files/) |
+| ឯកសារឋិតិវន្តរបស់ ASP.NET Core | [learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files) |
+| លក្ខណៈបច្ចេកទេស NDJSON | [ndjson.org](https://ndjson.org) |
 | Foundry Local | [foundrylocal.ai](https://foundrylocal.ai) |
 
 ---
 
-បន្តទៅ [ផ្នែកទី ១៣៖ បញ្ចប់វគ្គសិក្សា](part13-workshop-complete.md) សម្រាប់សេចក្ដីសង្ខេបនៃអ្វីដែលអ្នកបានសង់ក្នុងវគ្គសិក្សានេះទាំងមូល។
+បន្តទៅ [ផ្នែកទី 13៖ បញ្ចប់សិក្ខាសាលា](part13-workshop-complete.md) ដើម្បីមើលសេចក្តីសង្ខេបនៃអ្វីៗទាំងអស់ដែលអ្នកបានបង្កើតក្នុងសិក្ខាសាលានេះ។
 
 ---
-[← ផ្នែក 11: ការហៅឧបករណ៍](part11-tool-calling.md) | [ផ្នែក 13: ការបញ្ចប់សិក្ខាសាលា →](part13-workshop-complete.md)
+
+[← ផ្នែកទី 11៖ ការហៅឧបករណ៍](part11-tool-calling.md) | [ផ្នែកទី 13៖ បញ្ចប់សិក្ខាសាលា →](part13-workshop-complete.md)
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**ការបដិសេធ**:
+ឯកសារនេះត្រូវបានបម្លែងភាសា ដោយប្រើសេវាបម្លែងភាសា AI [Co-op Translator](https://github.com/Azure/co-op-translator)។ ទោះយើងខ្ញុំមានក្តីប្រាថ្នាឱ្យបានច្បាស់លាស់ តែសូមយល់ដឹងថាការបម្លែងដោយស្វ័យប្រវត្តិក៏អាចមានកំហុសឬភាពមិនត្រឹមត្រូវ។ ឯកសារដើមជាភាសាទីតាំងគួរត្រូវបានគេប្រើជាប្រភពច្បាស់លាស់។ សម្រាប់ព័ត៌មានសំខាន់ៗ សូមណែនាំឱ្យប្រើប្រាស់ការប្រែដោយមនុស្សជំនាញ។ យើងខ្ញុំមិនទទួលខុសត្រូវចំពោះការយល់ច្រឡំ ឬការបកស្រាយខុសបន្ទាប់ពីការប្រើប្រាស់ការបម្លែងនេះនោះទេ។
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

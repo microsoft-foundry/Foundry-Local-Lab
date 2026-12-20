@@ -1,538 +1,194 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# ផ្នែកទី 5៖ ការសង់ភ្នាក់ងារលំនាំប្រព័ន្ធ AI ជាមួយ Agent Framework
+# ផ្នែកទី ៥៖ ការបង្កើតភ្នាក់ងារ AI ដោយប្រើ Agent Framework
 
-> **គោលដៅ:** សង់ភ្នាក់ងារលំនាំ AI ដំបូងរបស់អ្នកដែលមានការណែនាំដែលនៅប្រចាំ និងបុគ្គលិកលក្ខណៈដែលបានកំណត់ ដោយបង្កើតជាមួយគំរូក្នុងស្រុកតាមរយៈ Foundry Local។
+> **គោលដៅ:** បង្កើតភ្នាក់ងារមួយដែលមានសេចក្ដីណែនាំ និងតួនាទីកំណត់ច្បាស់ ដំណើរការដោយម៉ូដែល Foundry Local ក្នុងម៉ាស៊ីនផ្ទាល់។
 
-## ភ្នាក់ងារលំនាំ AI ជាអ្វី?
+## តើភ្នាក់ងារ AI ជាអ្វី?
 
-ភ្នាក់ងារលំនាំ AI នេះជាសំណុំបំលែងភាសាមួយដែលមាន **ការណែនាំប្រព័ន្ធ** ដែលកំណត់ចנងសម្បត្តិរបស់វា បុគ្គលិកលក្ខណៈ និងកំណត់កំណងហត្ថពលកម្ម។ ផ្ទុយពីការហៅបញ្ចប់ជិវិតតែមួយជាចំណុច, ភ្នាក់ងារលំនាំផ្ដល់ឱ្យ:
+នៅផ្នែកទី ៣ អ្នកបានផ្ញើប្រអប់បញ្ចូលទៅម៉ូដែលមួយ។ ភ្នាក់ងារបន្ថែមសេចក្ដីណែនាំ និងវិធីដំណើរការភារកិច្ចជុំវិញម៉ូដែលនោះ៖ ឧទាហរណ៍ អ្នកអាចស្នើឱ្យវាដើរតួជាអ្នកពិនិត្យកូដដែលមានប្រយោជន៍។ ភ្នាក់ងារខ្លះក៏អាចប្រើឧបករណ៍ ឬរក្សាប្រវត្តិសន្ទនាបានដែរ ប៉ុន្តែសមត្ថភាពទាំងនោះត្រូវកំណត់រចនាសម្ព័ន្ធជាមុន ហើយមិនមែនមានជាស្រេចដោយសារតែគេហៅវាថា «ភ្នាក់ងារ» នោះទេ។
 
-- **បុគ្គលិកលក្ខណៈ** - អត្តសញ្ញាណថេរ ("អ្នកគឺជាអ្នកពិនិត្យកូដដែលជួយបាន")
-- **ការចងចាំ** - ប្រវត្តិការសន្ទនា តាមរយៈជុំវត្ដ
-- **ការប្រកួតបញ្ហា** - អាកប្បកិរិយាគោលបំណងដែលបើកបានដោយការណែនាំដែលបានរៀបចំល្អ
+នៅក្នុងមន្ទីរពិសោធន៍នេះ អ្នកនឹងដំណើរការភ្នាក់ងារ ផ្លាស់ប្ដូរតួនាទីរបស់វា និងស្វែងយល់ពីរបៀបរក្សាបរិបទឆ្លងកាត់វេននីមួយៗ។ ម៉ូដែលនៅតែជាអ្នកបង្កើតចម្លើយ ដូច្នេះសូមផ្ទៀងផ្ទាត់លទ្ធផលសំខាន់ៗ។
 
-![ChatAgent Pattern](../../../translated_images/km/part5-agent-pattern.36289d1421169525.webp)
+![លំនាំ ChatAgent](../../../translated_images/km/part5-agent-pattern.36289d1421169525.webp)
 
----
+## Microsoft Agent Framework
 
-## Agent Framework របស់ Microsoft
+[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) ផ្ដល់នូវស្រទាប់អរូបីសម្រាប់ភ្នាក់ងារដែលអាចប្រើជាមួយអ្នកផ្ដល់ម៉ូដែលផ្សេងៗ។ Python ប្រើការរួមបញ្ចូល Foundry Local របស់វា។ C# ភ្ជាប់កម្មវិធីជជែកទូទៅដែលឆបគ្នាជាមួយ OpenAI ទៅសេវាកម្មក្នុងម៉ាស៊ីនផ្ទាល់។ ឯកសារ [មគ្គុទ្ទេសក៍ការរួមបញ្ចូល Foundry Local](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) បច្ចុប្បន្នមិនទាន់រាយបញ្ជីអ្នកផ្ដល់សេវា .NET ដើមកំណើតទេ។ ផ្ទុយទៅវិញ ឧទាហរណ៍ JavaScript អនុវត្តកម្មវិធីរុំតូចមួយដែល **សរសេរដោយដៃ** `ChatAgent` ជុំវិញកម្មវិធី OpenAI ហើយវាមិនមែនជាការរួមបញ្ចូល Agent Framework ទេ។
 
-**Microsoft Agent Framework** (AGF) ផ្ដល់នូវការតំណាងភ្នាក់ងារមានគោលការណ៍ស្តង់ដារដែលដំណើរការជាមួយផ្នែកក្រោយគំរូផ្សេងៗគ្នា។ ក្នុងព្រឹត្តិបត្រនេះ យើងភ្ជាប់វាជាមួយ Foundry Local ដើម្បីអនុញ្ញាតឲ្យអ្វីៗគ្រប់យ៉ាងដំណើរការក្នុងម៉ាស៊ីនរបស់អ្នក - មិនចាំបាច់ប្រើមេឃទេ។
-
-| គំនិត | ការពិពណ៌នា |
-|---------|-------------|
-| `FoundryLocalClient` | Python: គ្រប់គ្រងការចាប់ផ្តើមសេវាកម្ម ការទាញយក/ផ្ទុកម៉ូដែល និងបង្កើតភ្នាក់ងារ |
-| `client.as_agent()` | Python: បង្កើតភ្នាក់ងារពី клієнт Foundry Local |
-| `AsAIAgent()` | C#: វិធីសាស្រ្តបន្ថែមលើ `ChatClient` - បង្កើត `AIAgent` |
-| `instructions` | ជំហានប្រព័ន្ធដែលរៀបចំអាកប្បកិរិយារបស់ភ្នាក់ងារ |
-| `name` | ស្លាកអានច្បាស់សម្រាប់មនុស្ស ដែលមានប្រយោជន៍ក្នុងស្ថានភាពភ្នាក់ងារច្រើន |
-| `agent.run(prompt)` / `RunAsync()` | ផ្ញើសារអ្នកប្រើប្រាស់ ហើយទទួលបានចម្លើយពីភ្នាក់ងារ |
-
-> **សំគាល់៖** Agent Framework មាន SDK សម្រាប់ Python និង .NET។ សម្រាប់ JavaScript យើងអនុវត្ត `ChatAgent` ថ្នាក់ស្រាលដែលសម្រួលគំរូដូចគ្នាដោយប្រើ OpenAI SDK ដោយផ្ទាល់។
+| គោលគំនិត | នៅក្នុងសិក្ខាសាលានេះ |
+|---------|------------------|
+| ម៉ាស៊ីនភ្ញៀវ | ភ្ជាប់ភ្នាក់ងារទៅម៉ូដែលក្នុងម៉ាស៊ីនផ្ទាល់។ |
+| សេចក្ដីណែនាំ | ពិពណ៌នាតួនាទី និងអាកប្បកិរិយាដែលចង់បាន។ |
+| ដំណើរការ | ផ្ញើភារកិច្ច ហើយទទួលបានចម្លើយ។ |
+| សម័យ ឬប្រវត្តិ | បន្តវេនមុនៗ នៅពេលយកវាមកប្រើឡើងវិញដោយចេតនា។ |
 
 ---
 
-## សមនុស្សវិជ្ជាជីវៈ
+## លំហាត់
 
-### សមនុស្សវិធី 1 - យល់ដឹងពីលំនាំភ្នាក់ងារ
+### លំហាត់ទី ១ - ស្វែងយល់ពីលំនាំភ្នាក់ងារ
 
-មុនសរសេរកូដ សូមសិក្សាទៅលើធាតុសំខាន់ៗនៃភ្នាក់ងារ៖
+ភ្នាក់ងាររួមបញ្ចូលម៉ាស៊ីនភ្ញៀវម៉ូដែលជាមួយសេចក្ដីណែនាំ និងការហៅឱ្យដំណើរការ។ សេចក្ដីណែនាំខុសពីសាររបស់អ្នកប្រើ៖ វាពិពណ៌នាអំពីតួនាទីបន្តរបស់ភ្នាក់ងារ ខណៈសាររបស់អ្នកប្រើផ្ដល់ភារកិច្ចសម្រាប់ការដំណើរការលើកនេះ។
 
-1. **ម៉ូដែលឈ្មោះក្រុមហ៊ុន** - តភ្ជាប់ទៅ API ដែលផ្គូផ្គងនឹង OpenAI របស់ Foundry Local
-2. **ការណែនាំប្រព័ន្ធ** - "បុគ្គលិកលក្ខណៈ" នៃការណែនាំ
-3. **រង្វិលដំណើរការ** - ផ្ញើបញ្ចូលពីអ្នកប្រើ ទទួលចេញ
+សូមគិតពីអ្នកពិនិត្យកូដម្នាក់។ សេចក្ដីណែនាំរបស់វាអាចស្នើឱ្យផ្ដល់មតិកែលម្អប្រកបដោយស្ថាបនា ចំណែកសាររបស់អ្នកប្រើផ្ដល់កូដដែលត្រូវពិនិត្យ។ តើចម្លើយអាចផ្លាស់ប្ដូរយ៉ាងណា បើសេចក្ដីណែនាំស្នើឱ្យសង្ខេបខ្លីៗវិញ?
 
-> **គិតពីវា៖** តើយ៉ាងដូចម្តេចការណែនាំប្រព័ន្ធខុសពីសារវិលជាធម្មតារបស់អ្នកប្រើ? តើអ្វីកើតឡើងប្រសិនបើអ្នកផ្លាស់ប្តូរពួកវា?
+### លំហាត់ទី ២ - ដំណើរការឧទាហរណ៍ភ្នាក់ងារតែមួយ
 
----
-
-### សមនុស្សវិធី 2 - ដំណើរការឧទាហរណ៍ភ្នាក់ងារតែមួយ
+ជ្រើសរើសភាសាមួយ។ ការដំណើរការលើកដំបូងអាចទាញយកម៉ូដែល និងអ្នកផ្ដល់សេវាប្រតិបត្តិ ដូច្នេះសូមទុកពេល និងទំហំថាសឱ្យគ្រប់គ្រាន់។ គំរូប្រើឈ្មោះហៅក្រៅផ្សេងៗគ្នា៖ Python ប្រើ `phi-4-mini`; JavaScript និង C# ប្រើ `phi-3.5-mini`។ ប្រសិនបើមិនមានឈ្មោះហៅក្រៅណាមួយទេ សូមជ្រើសម៉ូដែលជជែកដែលឆបគ្នាពី `foundry model list`.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**តម្រូវការមុន:**  
-```bash
+ប្រើ Python 3.11–3.14។ ពីថត root របស់ឃ្លាំងកូដ សូមរៀបចំបរិស្ថានសិក្ខាសាលា៖
+
+```powershell
 cd python
-python -m venv venv
-
-# Windows (PowerShell):
-venv\Scripts\Activate.ps1
-# macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-  
-**ដំណើរការ:**  
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
-  
-**ពន្យល់កូដ** (`python/foundry-local-with-agf.py`):
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
+នៅលើ macOS ឬ Linux៖
 
-async def main():
-    alias = "phi-4-mini"
-
-    # FoundryLocalClient គ្រប់គ្រងការចាប់ផ្តើមសេវាកម្ម, ទាញយកម៉ូដែល, និងការបង្ហោះ
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # បង្កើតភ្នាក់ងារជាមួយការណែនាំប្រព័ន្ធ
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # មិនបញ្ចាំង: ទទួលបានចម្លើយពេញលេញក្នុងមួយពេល
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # បញ្ចាំង: ទទួលបានលទ្ធផលនៅពេលដែលវាត្រូវបង្កើត
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
-  
-**ចំណុចសំខាន់ៗ:**  
-- `FoundryLocalClient(model_id=alias)` គ្រប់គ្រងការចាប់ផ្តើមសេវាកម្ម ការទាញយក និងផ្ទុកម៉ូដែលជាការថែមទាំងមួយជំហាន
-- `client.as_agent()` បង្កើតភ្នាក់ងារជាមួយការណែនាំប្រព័ន្ធ និងឈ្មោះ
-- `agent.run()` គាំទ្រទាំងរបៀបមិនបញ្ចេញពន្លឺនិងបញ្ចេញពន្លឺ
-- តំឡើងដោយ `pip install agent-framework-foundry-local --pre`
+
+សូមអាន [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py)។ វានាំចូល `Agent` ពី `agent_framework` និង `FoundryLocalClient` ពី `agent_framework.foundry`បង្កើត `FoundryLocalClient(model=alias)`ហើយបញ្ជូនវាទៅ `Agent(client=client, ...)`។ វាបោះពុម្ព `result.text`បន្ទាប់មកប្រើ `agent.run(..., stream=True)` សម្រាប់ចម្លើយដែលបញ្ជូនជាបន្តបន្ទាប់។ ម៉ាស៊ីនភ្ញៀវរៀបចំម៉ូដែល និងសេវា HTTP ក្នុងម៉ាស៊ីនផ្ទាល់។ គំរូបិទម៉ាស៊ីនភ្ញៀវ និងកម្មវិធីគ្រប់គ្រងនៅពេលបិទកម្មវិធី។ សូមមើល [ការរួមបញ្ចូល Foundry Local ផ្លូវការ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**តម្រូវការមុន:**  
 ```bash
 cd javascript
 npm install
-```
-  
-**ដំណើរការ:**  
-```bash
 node foundry-local-with-agent.mjs
 ```
-  
-**ពន្យល់កូដ** (`javascript/foundry-local-with-agent.mjs`):
 
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // ទុករក្សាអត្ថបទជជែកសម្រាប់ការប្រាស្រ័យទាក់ទងពហុជំហាន
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-  
-**ចំណុចសំខាន់ៗ:**  
-- JavaScript បង្កើតថ្នាក់ `ChatAgent` ផ្ទាល់ខ្លួនដែលស្រដៀងនឹងលំនាំ Python AGF  
-- `this.history` រក្សាទុកជុំវត្ដនៃការសន្ទនាសម្រាប់គាំទ្រជុំវត្ដច្រើន  
-- សកម្មភាព `startWebService()` → ពិនិត្យកាសេ → `model.download()` → `model.load()` ផ្ដល់នូវទិដ្ឋភាពពេញលេញ
+ប្រើ Node.js 22 ឬកំណែក្រោយ។ សូមអាន [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` ត្រឡប់កម្មវិធីគ្រប់គ្រង ដែលចាប់ផ្ដើមសេវាបណ្ដាញ។ គំរូផ្ទុកម៉ូដែល ហើយបង្កើតម៉ាស៊ីនភ្ញៀវ OpenAI ដោយប្រើ URL ដែលរកឃើញ រួមជាមួយ `/v1`។ របស់វា `ChatAgent` ផ្ញើសេចក្ដីណែនាំ ប្រវត្តិដែលបានរក្សាទុក និងសាររបស់អ្នកប្រើ ហើយរក្សាទុកវេននីមួយៗក្នុងអារេអង្គចងចាំបណ្ដោះអាសន្ន។
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**តម្រូវការមុន:**  
 ```bash
 cd csharp
 dotnet restore
-```
-  
-**ដំណើរការ:**  
-```bash
 dotnet run agent
 ```
-  
-**ពន្យល់កូដ** (`csharp/SingleAgent.cs`):
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-  
-**ចំណុចសំខាន់ៗ:**  
-- `AsAIAgent()` ជាវិធីសាស្រ្តបន្ថែមពី `Microsoft.Agents.AI.OpenAI` - មិនចាំបាច់មានថ្នាក់ `ChatAgent` ផ្ទាល់ខ្លួន  
-- `RunAsync()` ត្រឡប់ចម្លើយពេញលេញ; `RunStreamingAsync()` ផ្ទេរជាអក្សរទៅមួយដោយមួយ  
-- តំឡើងដោយ `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3`
+សូមអាន [`SingleAgent.cs`](../../../csharp/SingleAgent.cs)។ គំរូរៀបចំអ្នកផ្ដល់សេវាប្រតិបត្តិ និងម៉ូដែល ចាប់ផ្ដើមសេវាកម្មក្នុងម៉ាស៊ីនផ្ទាល់ ហើយបង្កើតម៉ាស៊ីនភ្ញៀវ OpenAI `ChatClient` ដែលភ្ជាប់ទៅ URL ដែលវារកឃើញ។ `AsAIAgent()` រុំម៉ាស៊ីនភ្ញៀវនោះជាភ្នាក់ងារ Agent Framework `AIAgent`. `RunAsync()` ត្រឡប់ចម្លើយមួយ; `RunStreamingAsync()` បញ្ចេញបច្ចុប្បន្នភាព។ គម្រោងនេះកំណត់គោលដៅ .NET 10 និងយោងទៅ `Microsoft.Agents.AI.OpenAI` 1.28.0។ សម្រាប់កំណែថ្មីជាងនេះ សូមពិនិត្យ [កំណត់ហេតុចេញផ្សាយ Agent Framework](https://github.com/microsoft/agent-framework/releases) និង [ការរួមបញ្ចូល OpenAI ផ្លូវការ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**លទ្ធផលរំពឹងទុក:** Python និង C# បោះពុម្ពរឿងកំប្លែងពេញលេញ និងចម្លើយដែលបញ្ជូនជាបន្តបន្ទាប់។ ឧទាហរណ៍ JavaScript បោះពុម្ពចម្លើយពេញលេញមួយ។ ពាក្យពេចន៍អាចប្រែប្រួលទៅតាមម៉ូដែល និងការដំណើរការ។
 
-### សមនុស្សវិធី 3 - ផ្លាស់ប្តូរបុគ្គលិកលក្ខណៈ
+> **ការដោះស្រាយបញ្ហា:** ប្រសិនបើរកមិនឃើញម៉ូដែល ឬមិនអាចផ្ទុកវាបាន សូមពិនិត្យឈ្មោះហៅក្រៅ និងផ្នែករឹងដែលមាននៅផ្នែកទី ១–២។ សូមពិនិត្យកំណែ dependencies ក្នុង manifest របស់គម្រោងដែលបានជ្រើសរើស ជំនួសឱ្យការលាយឧទាហរណ៍ពី SDK ចាស់ៗ។
 
-កែប្រែ `instructions` របស់ភ្នាក់ងារដើម្បីបង្កើតបុគ្គលិកលក្ខណៈផ្សេង។ សូមសាកល្បងមួយនេះ និងមើលការផ្លាស់ប្តូរចេញ៖
+### លំហាត់ទី ៣ - ផ្លាស់ប្ដូរបុគ្គលិកលក្ខណៈ
 
-| បុគ្គលិកលក្ខណៈ | ការណែនាំ |
-|---------|-------------|
-| អ្នកពិនិត្យកូដ | `"អ្នកជាអ្នកពិនិត្យកូដឯកទេស។ សូមផ្ដល់មតិយោបល់សាងសង់ដែលផ្អែកលើការអានបានងាយ សមត្ថភាព និងភាពត្រឹមត្រូវ។"` |
-| មគ្គុទេសក៍ធ្វើដំណើរ | `"អ្នកជាមគ្គុទេសក៍ធ្វើដំណើរដែលរួសរាយ។ ផ្ដល់អនុសាសន៍ផ្ទាល់ខ្លួនសម្រាប់កន្លែងទេសចរណ៍ សកម្មភាព និងម្ហូបប្រចាំតំបន់។"` |
-| គ្រូបង្រៀនសុក្រីតិក | `"អ្នកជាគ្រូបង្រៀនសុក្រីតិក។ មិនផ្ដល់ចម្លើយផ្ទាល់ទេ - តែណែនាំសិស្សដោយសំណួរយោគយល់។"` |
-| អ្នកសរសេរបច្ចេកទេស | `"អ្នកជាអ្នកសរសេរបច្ចេកទេស។ ពន្យល់យ៉ាងច្បាស់ និងខ្លី។ ប្រើឧទាហរណ៍។ ជៀសវាងការប្រើពាក្យបំណញ្ជា។"` |
+សេចក្ដីណែនាំជួយកំណត់ទម្រង់ចម្លើយរបស់ភ្នាក់ងារ។ សាកល្បងតួនាទីមួយក្នុងចំណោមតួនាទីខាងក្រោម ដោយជំនួស `instructions` អត្ថបទក្នុងគំរូដែលអ្នកបានជ្រើសរើស៖
 
-**សាកល្បង៖**  
-1. ជ្រើសបុគ្គលិកលក្ខណៈពីតារាងខាងលើ  
-2. ជំនួសអក្សរសំណុំ `instructions` ក្នុងកូដ  
-3. ប្ដូរប្រកាសអ្នកប្រើឲ្យត្រូវ (ឧ. សូមអ្នកពិនិត្យកូដពិនិត្យមុខងារ)  
-4. ដំណើរការឧទាហរណ៍ម្តងទៀត ហើយប្រៀបធៀបលទ្ធផល  
+| បុគ្គលិកលក្ខណៈ | ឧទាហរណ៍សេចក្ដីណែនាំ |
+|---------|----------------------|
+| អ្នកពិនិត្យកូដ | «ផ្ដល់មតិកែលម្អប្រកបដោយស្ថាបនា អំពីភាពងាយអាន និងភាពត្រឹមត្រូវ»។ |
+| មគ្គុទ្ទេសក៍ទេសចរណ៍ | «ណែនាំសកម្មភាពសម្រាប់អ្នកទស្សនា ហើយពន្យល់ជម្រើសនីមួយៗយ៉ាងខ្លី»។ |
+| គ្រូបង្រៀនបែបសូក្រាត | «ណែនាំអ្នកសិក្សាដោយប្រើសំណួរ ជំនួសឱ្យការផ្ដល់ចម្លើយភ្លាមៗ»។ |
+| អ្នកសរសេរបច្ចេកទេស | «ពន្យល់គំនិតបច្ចេកទេសឱ្យបានច្បាស់ ហើយបញ្ចូលឧទាហរណ៍ខ្លីមួយ»។ |
 
-> **គន្លឹះ៖** គុណភាពភ្នាក់ងារពឹងផ្អែកយ៉ាងខ្លាំងលើការណែនាំ។ ការណែនាំច្បាស់លាស់ និងមានរចនាសម្ព័ន្ធល្អ ផលិតលទ្ធផលល្អជាងការណែនាំដែលមិនច្បាស់។
+1. ផ្លាស់ប្ដូរប្រអប់បញ្ចូលរបស់អ្នកប្រើឱ្យសមនឹងតួនាទី។
+2. ដំណើរការឧទាហរណ៍ម្ដងទៀត ហើយប្រៀបធៀបចម្លើយជាមួយចម្លើយដើម។
+3. ធ្វើឱ្យសេចក្ដីណែនាំជាក់លាក់ជាងមុន ហើយសាកល្បងម្ដងទៀត។
 
----
+**លទ្ធផលរំពឹងទុក:** ចម្លើយគួរតែឆ្លុះបញ្ចាំងពីតួនាទីថ្មី ទោះជាសេចក្ដីណែនាំមិនធានាថាលទ្ធផលត្រឹមត្រូវ ឬអនុលោមតាមក៏ដោយ។
 
-### សមនុស្សវិធី 4 - បន្ថែមការសន្ទនាជុំវត្ដច្រើន
+### លំហាត់ទី ៤ - រក្សាបរិបទឆ្លងកាត់វេន
 
-ពង្រីកឧទាហរណ៍ ដើម្បីគាំទ្រមូលដ្ឋានសន្ទនាជុំវត្ដច្រើន ដូច្នេះអ្នកអាចមានការសន្ទនាបន្តៗជាមួយភ្នាក់ងារ។
+សេចក្ដីណែនាំរបស់ភ្នាក់ងារមិនមានន័យថាការហៅដាច់ដោយឡែកពីគ្នានឹងចែករំលែកសន្ទនាដោយស្វ័យប្រវត្តិនោះទេ។ **សម័យ** រក្សាបរិបទសម្រាប់សន្ទនាមួយ; ប្រើវាឡើងវិញសម្រាប់ការហៅទាំងពីរ។ គំរូភ្នាក់ងារតែមួយរបស់សិក្ខាសាលានេះ សម្រាប់ Python និង C# មិនបានបញ្ជូនសម័យរួមទេ ដូច្នេះមិនគួរបង្ហាញការហៅទាំងពីររបស់វាថាជាការបង្ហាញអំពីការចងចាំឡើយ។ សម្រាប់លំហាត់នេះ សូមប្ដូរសេចក្ដីណែនាំរបស់ភ្នាក់ងារទៅជា «អ្នកជាជំនួយការដែលមានប្រយោជន៍» មុននឹងជំនួសការហៅ។
 
-<details>
-<summary><strong>🐍 Python - រង្វិលជុំវត្ដច្រើន</strong></summary>
+នៅក្នុងគំរូ Python បន្ទាប់ពីបង្កើត `agent`រួច សូមជំនួសប្លុកបង្ហាញលទ្ធផលដែលមិនបញ្ជូនជាបន្តបន្ទាប់ និងប្លុកបញ្ជូនជាបន្តបន្ទាប់ នៅក្នុង `try` ដោយ៖
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+នៅក្នុងគំរូ C# បន្ទាប់ពីបង្កើត `joker`រួច សូមជំនួសកូដចាប់ពី `var prompt` រហូតដល់លទ្ធផលបញ្ជូនជាបន្តបន្ទាប់ដោយ៖
 
-<details>
-<summary><strong>📦 JavaScript - រង្វិលជុំវត្ដច្រើន</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+ទាំងនេះជាការបន្ថែមនៅក្នុង method ដែលមានស្រាប់របស់គំរូ មិនមែនជាឯកសារដាច់ដោយឡែកទេ។ នៅក្នុង JavaScript គំរូភ្នាក់ងារតែមួយមាន `this.history`រួចហើយ។ សូមជំនួសការហៅ `agent.run()` និងសេចក្ដីថ្លែងការណ៍បោះពុម្ពដែលមានស្រាប់ មុនពេលសម្អាតធនធាន ដោយ៖
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// (ធ្វើការប្រើឡើងវិញថ្នាក់ ChatAgent ពីចំណាត់ថ្នាក់តេស្តលំហាត់ 2)
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+ការហៅទាំងពីរប្រើ instance ភ្នាក់ងារដូចគ្នា។ ប្រវត្តិរបស់វារក្សាទុកតែក្នុងអង្គចងចាំប៉ុណ្ណោះ ហើយនឹងបាត់បង់នៅពេលដំណើរការបញ្ចប់។
 
-<details>
-<summary><strong>💜 C# - រង្វិលជុំវត្ដច្រើន</strong></summary>
+**លទ្ធផលរំពឹងទុក:** ចម្លើយទីពីរអាចយកឈ្មោះពីវេនទីមួយមកប្រើបាន។ ប្រសិនបើមិនបានទេ សូមពិនិត្យសារ ឬសម័យ ហើយសាកល្បងម្ដងទៀត។ ចម្លើយដែលបង្កើតមិនអាចកំណត់ទុកជាមុនបានទេ។ សូមមើល [ការសន្ទនា និងការចងចាំក្នុង Agent Framework](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### លំហាត់ទី ៥ - ស្នើសុំលទ្ធផលមានរចនាសម្ព័ន្ធ
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-សម្គាល់ថាភ្នាក់ងារចងចាំជុំវត្ដមុនៗ - សួរពាក្យសំណួរបន្ត ហើយមើលរបៀបប្រវត្តិសន្ទនាត្រូវបានផ្ទុកទៅតាម។
-
----
-
-### សមនុស្សវិធី 5 - លទ្ធផលដែលមានរចនាសម្ព័ន្ធ
-
-ណែនាំភ្នាក់ងារឲ្យពេលណាមួយតបឲ្យក្នុងទ្រង់ទ្រាយជាក់លាក់ (ឧ. JSON) ហើយផ្ទៀងផ្ទាត់លទ្ធផល៖
-
-<details>
-<summary><strong>🐍 Python - លទ្ធផល JSON</strong></summary>
+ស្នើឱ្យភ្នាក់ងារត្រឡប់វត្ថុ JSON មួយដែលមាន `sentiment` និង `summary` សម្រាប់ប្រយោគខ្លីមួយ។ លំហាត់ Python ខាងក្រោមបន្តពីគំរូភ្នាក់ងារតែមួយដែលមានស្រាប់៖ បន្ថែម `import json` នៅជិតការនាំចូលរបស់វា ប្ដូរសេចក្ដីណែនាំរបស់ភ្នាក់ងារទៅជា `Return only JSON with string fields sentiment and summary.`ហើយជំនួសការហៅបង្ហាញលទ្ធផលនៅក្នុង `try` ដោយ៖
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+នៅក្នុង JavaScript ឬ C#អនុវត្តការផ្លាស់ប្ដូរដូចគ្នាចំពោះសេចក្ដីណែនាំ ហើយប្រើអត្ថបទដែលគំរូត្រឡប់មកវិញជាមួយ `JSON.parse` ឬ `System.Text.Json.JsonDocument.Parse`រៀងគ្នា។ ដោះស្រាយកំហុសក្នុងការញែកទិន្នន័យ ហើយពិនិត្យថាវាលទាំងពីរមាន និងមានតម្លៃជាខ្សែអក្សរ មុននឹងប្រើវា។ ដំណើរការឧទាហរណ៍ច្រើនដង ហើយប្រៀបធៀបចម្លើយដើម ប្រសិនបើការផ្ទៀងផ្ទាត់បរាជ័យ។
 
-<details>
-<summary><strong>💜 C# - លទ្ធផល JSON</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **សម្គាល់៖** ម៉ូដែលស្រុកតិចតួចប្រហែលជា មិនអាចបង្កើត JSON ដែលពេញលេញបានត្រឹមត្រូវនៅពេលគ្រប់បាន។ អ្នកអាចបង្កើនភាពទៀងទាត់ដោយបញ្ចូលឧទាហរណ៍ក្នុងការណែនាំ និងធ្វើឲ្យច្បាស់លាស់អំពីទ្រង់ទ្រាយដែលរំពឹងទុក។
+**លទ្ធផលរំពឹងទុក:** អ្នកអាចទទួលបានវត្ថុ JSON ដែលមានប្រយោជន៍ ប៉ុន្តែសេចក្ដីណែនាំតែឯងមិនអាចបង្ខំឱ្យអនុវត្តតាម schema ឬធានាចម្លើយត្រឹមត្រូវបានទេ។ កុំចាត់ទុកកម្រិតទំនុកចិត្តដែលម៉ូដែលរាយការណ៍ដោយខ្លួនឯង ថាជាប្រូបាប៊ីលីតេដែលបានក្រិតត្រឹមត្រូវឡើយ។ សម្រាប់ជម្រើសលទ្ធផលមានរចនាសម្ព័ន្ធដែលគាំទ្រ សូមមើល [មគ្គុទ្ទេសក៍លទ្ធផលមានរចនាសម្ព័ន្ធរបស់ Agent Framework](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
-## ចំណុចសំខាន់ៗដែលបានជ្រាប
+## ចំណុចសំខាន់ៗដែលបានរៀន
 
-| គំនិត | អ្វីដែលអ្នកបានរៀន |
+| គោលគំនិត | អ្វីដែលអ្នកបានរៀន |
 |---------|-----------------|
-| ភ្នាក់ងារ ប្រៀបធៀបទៅនឹងការហៅ LLM ត្រង់ | ភ្នាក់ងារបង្ហាប់ម៉ូដែលជាមួយការណែនាំ និងការចងចាំ |
-| ការណែនាំប្រព័ន្ធ | ជាគន្លងសំខាន់បំផុតសម្រាប់គ្រប់គ្រងអាកប្បកិរិយាប្រព័ន្ធភ្នាក់ងារ |
-| សន្ទនាជុំវត្ដច្រើន | ភ្នាក់ងារអាចយកបរិបទទៅជុំវត្ដច្រើនរបស់អ្នកប្រើ |
-| លទ្ធផលដែលមានរចនាសម្ព័ន្ធ | ការណែនាំអាចបញ្ជាប្រភេទលទ្ធផល (JSON, markdown, ល។) |
-| ការប្រតិបត្ដិនៅក្នុងស្រុក | អ្វីៗគ្រប់យ៉ាងដំណើរការនៅលើឧបករណ៍ដោយ Foundry Local - មិនចាំបាច់ប្រើមេឃទេ |
-
----
+| តួនាទី | សេចក្ដីណែនាំណែនាំអាកប្បកិរិយា ប៉ុន្តែមិនធានាថាអនុវត្តតាមទេ។ |
+| Framework និងកូដផ្ទាល់ខ្លួន | Python និង C# ប្រើ Agent Framework; JavaScript អនុវត្តកម្មវិធីរុំផ្ទាល់ខ្លួន។ |
+| សន្ទនា | ប្រើសម័យឡើងវិញ ឬរក្សាប្រវត្តិដោយចេតនា ដើម្បីបន្តបរិបទ។ |
+| លទ្ធផលមានរចនាសម្ព័ន្ធ | ញែក និងផ្ទៀងផ្ទាត់លទ្ធផលរបស់ម៉ូដែល ទោះបីបានស្នើ JSON ក៏ដោយ។ |
+| ការដំណើរការក្នុងម៉ាស៊ីនផ្ទាល់ | Foundry Local ដំណើរការម៉ូដែលលើឧបករណ៍; ការទាញយកដំបូងត្រូវការការតភ្ជាប់។ |
 
 ## ជំហានបន្ទាប់
 
-ក្នុង **[ផ្នែកទី 6៖ ស្ទ្រីមភ្នាក់ងារច្រើន](part6-multi-agent-workflows.md)** អ្នកនឹងបញ្ចូលភ្នាក់ងារច្រើនជាសំណុំធ្វើការប្រកួតប្រជែងក្នុងប_PIPELINE_ ដែលភ្នាក់ងារនីមួយៗមានតួនាទីជាក់លាក់។
+បន្តទៅ [ផ្នែកទី ៦៖ លំហូរការងារពហុភ្នាក់ងារ](part6-multi-agent-workflows.md) ដើម្បីភ្ជាប់ភ្នាក់ងារឯកទេសជាច្រើនចូលទៅក្នុងបំពង់ដំណើរការមួយ។
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**ការបដិសេធ**:
+ឯកសារនេះត្រូវបានបម្លែងភាសា ដោយប្រើសេវាបម្លែងភាសា AI [Co-op Translator](https://github.com/Azure/co-op-translator)។ ទោះយើងខ្ញុំមានក្តីប្រាថ្នាឱ្យបានច្បាស់លាស់ តែសូមយល់ដឹងថាការបម្លែងដោយស្វ័យប្រវត្តិក៏អាចមានកំហុសឬភាពមិនត្រឹមត្រូវ។ ឯកសារដើមជាភាសាទីតាំងគួរត្រូវបានគេប្រើជាប្រភពច្បាស់លាស់។ សម្រាប់ព័ត៌មានសំខាន់ៗ សូមណែនាំឱ្យប្រើប្រាស់ការប្រែដោយមនុស្សជំនាញ។ យើងខ្ញុំមិនទទួលខុសត្រូវចំពោះការយល់ច្រឡំ ឬការបកស្រាយខុសបន្ទាប់ពីការប្រើប្រាស់ការបម្លែងនេះនោះទេ។
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

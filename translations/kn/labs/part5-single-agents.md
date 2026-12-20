@@ -1,35 +1,27 @@
 ![Foundry Local](https://www.foundrylocal.ai/logos/foundry-local-logo-color.svg)
 
-# ಭಾಗ 5: ಏಜೆಂಟ್ ಫ್ರೇಮ್ವರ್ಕ್ನೊಂದಿಗೆ AI ಏಜೆಂಟ್ಗಳನ್ನು ನಿರ್ಮಿಸುವುದು
+# ಭಾಗ 5: Agent Framework ಬಳಸಿ AI ಏಜೆಂಟ್‌ಗಳನ್ನು ನಿರ್ಮಿಸುವುದು
 
-> **ಗುರಿ:** Foundry Local ಮೂಲಕ ಸ್ಥಳೀಯ ಮಾದರಿಯನ್ನು ಬಳಸಿಕೊಂಡು ಸ್ಥಿರ ನಿರ್ದೇಶನಗಳು ಮತ್ತು ನಿವ್ದಿಷ್ಟ ವ್ಯಕ್ತಿತ್ವ ಹೊಂದಿರುವ ನಿಮ್ಮ ಮೊದಲ AI ಏಜೆಂಟ್ ಅನ್ನು ನಿರ್ಮಿಸಿ.
+> **ಗುರಿ:** ಸ್ಥಳೀಯ Foundry Local ಮಾದರಿಯ ಸಹಾಯದಿಂದ ಸೂಚನೆಗಳು ಮತ್ತು ನಿರ್ದಿಷ್ಟ ಪಾತ್ರವನ್ನು ಹೊಂದಿರುವ ಏಜೆಂಟ್ ಅನ್ನು ನಿರ್ಮಿಸಿ.
 
 ## AI ಏಜೆಂಟ್ ಎಂದರೇನು?
 
-AI ಏಜೆಂಟ್ ಒಂದು ಭಾಷಾ ಮಾದರಿಯನ್ನು **ಸಿಸ್ಟಮ್ ನಿರ್ದೇಶನಗಳು** ಜೊತೆ ಗೂಡಿಸುತ್ತದೆ, ಇದು ಅದರ ವರ್ತನೆ, ವ್ಯಕ್ತಿತ್ವ ಮತ್ತು ನಿರ್ಬಂಧಗಳನ್ನು ನಿರ್ಧರಿಸುತ್ತದೆ. ಏಜೆಂಟ್ ಒೕಂದು ಸಂವಾದ ಪೂರ್ಣಗೊಳಿಸುವ ಕರೆ ಗೆ ಬದಲಿ ಈ ಕೆಳಕಂಡವುಗಳನ್ನು ಒದಗಿಸುತ್ತದೆ:
+ಭಾಗ 3ರಲ್ಲಿ ನೀವು ಮಾದರಿಗೆ ಪ್ರಾಂಪ್ಟ್ ಕಳುಹಿಸಿದ್ದೀರಿ. ಏಜೆಂಟ್ ಆ ಮಾದರಿಯ ಸುತ್ತ ಸೂಚನೆಗಳು ಮತ್ತು ಕಾರ್ಯಗಳನ್ನು ನಡೆಸುವ ವಿಧಾನವನ್ನು ಸೇರಿಸುತ್ತದೆ: ಉದಾಹರಣೆಗೆ, ಸಹಾಯಕ ಕೋಡ್ ಪರಿಶೀಲಕರಾಗಿ ಕೆಲಸ ಮಾಡಲು ನೀವು ಅದಕ್ಕೆ ಕೇಳಬಹುದು. ಕೆಲವು ಏಜೆಂಟ್‌ಗಳು ಪರಿಕರಗಳನ್ನು ಬಳಸಬಹುದು ಅಥವಾ ಸಂಭಾಷಣೆಯ ಇತಿಹಾಸವನ್ನು ಉಳಿಸಿಕೊಳ್ಳಬಹುದು; ಆದರೆ ಆ ಸಾಮರ್ಥ್ಯಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಬೇಕು—“ಏಜೆಂಟ್” ಎಂಬ ಪದದಿಂದ ಅವು ಖಚಿತವಾಗುವುದಿಲ್ಲ.
 
-- **ವ್ಯಕ್ತಿತ್ವ** - ಸತತ ಗುರುತು ("ನೀವು ಸಹಾಯಕರ ಕೋಡ್ ವಿಮರ್ಶಕ")
-- **ಸ್ಮರಣೆ** - ಸಂಭಾಷಣಾ ಇತಿಹಾಸ ಟರ್ನ್‌ಗಳ ನಡುವೆ
-- **ವಿಶೇಷೀಕರಣ** - ಚೆನ್ನಾಗಿ ರಚಿಸಲಾದ ನಿರ್ದೇಶನಗಳ ಮೂಲಕ ಪ್ರೇರಿತ ಗಮನಹರಿಸುವ ವರ್ತನೆ
+ಈ ಪ್ರಯೋಗದಲ್ಲಿ ನೀವು ಏಜೆಂಟ್ ಅನ್ನು ಚಲಾಯಿಸಿ, ಅದರ ಪಾತ್ರವನ್ನು ಬದಲಾಯಿಸಿ, ಸಂಭಾಷಣೆಯ ಸರದಿಗಳ ನಡುವೆ ಸಂದರ್ಭವನ್ನು ಹೇಗೆ ಕೊಂಡೊಯ್ಯಬಹುದು ಎಂಬುದನ್ನು ಅನ್ವೇಷಿಸುತ್ತೀರಿ. ಉತ್ತರವನ್ನು ಮಾದರಿಯೇ ಸೃಷ್ಟಿಸುತ್ತದೆ; ಆದ್ದರಿಂದ ಮುಖ್ಯ ಫಲಿತಾಂಶಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.
 
-![ChatAgent Pattern](../../../translated_images/kn/part5-agent-pattern.36289d1421169525.webp)
+![ChatAgent ಮಾದರಿ](../../../translated_images/kn/part5-agent-pattern.36289d1421169525.webp)
 
----
+## Microsoft Agent Framework
 
-## ಮೈಕ್ರೋಸಾಫ್ಟ್ ಏಜೆಂಟ್ ಫ್ರೇಮ್ವರ್ಕ್
+[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/) ವಿವಿಧ ಮಾದರಿ ಪೂರೈಕೆದಾರರಿಗಾಗಿ ಏಜೆಂಟ್ ಅಮೂರ್ತತೆಗಳನ್ನು ಒದಗಿಸುತ್ತದೆ. Python ನಲ್ಲಿ Foundry Local ಏಕೀಕರಣವನ್ನು ಬಳಸಲಾಗುತ್ತದೆ. C# ಸ್ಥಳೀಯ ಸೇವೆಯತ್ತ ನಿರ್ದೇಶಿತವಾದ ಸಾಮಾನ್ಯ OpenAI-ಹೊಂದಾಣಿಕೆಯ ಚಾಟ್ ಕ್ಲೈಂಟ್ ಅನ್ನು ಸುತ್ತುವರಿಯುತ್ತದೆ; ಫ್ರೇಮ್‌ವರ್ಕ್‌ನ [Foundry Local ಏಕೀಕರಣ ಮಾರ್ಗದರ್ಶಿ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local) ಪ್ರಸ್ತುತ ಸ್ಥಳೀಯ .NET ಪೂರೈಕೆದಾರರನ್ನು ಪಟ್ಟಿ ಮಾಡುವುದಿಲ್ಲ. ಬದಲಿಗೆ JavaScript ಉದಾಹರಣೆಯು OpenAI ಕ್ಲೈಂಟ್ ಸುತ್ತ ಒಂದು ಸಣ್ಣ **ಕೈಯಾರೆ ಬರೆದ** `ChatAgent` ಅನ್ನು ಕಾರ್ಯಗತಗೊಳಿಸುತ್ತದೆ; ಇದು Agent Framework ಏಕೀಕರಣವಲ್ಲ.
 
-**Microsoft Agent Framework** (AGF) ವੱਖಿ ಮಾದರಿ ಬ್ಯಾಕ್ಎಂಡ್ಗಳಲ್ಲಿ ಕೆಲಸ ಮಾಡುವ ಸ್ಟಾನ್ಡರ್ಡ್ ಏಜೆಂಟ್ ಅಬ್ಸ್ಟ್ರಾಕ್ಷನ್ ಅನ್ನು ಒದಗಿಸುತ್ತದೆ. ಈ ಕಾರ್ಯಾಗಾರದಲ್ಲಿ ನಾವು ಇದನ್ನು Foundry Local ನೊಂದಿಗೆ ಜೋಡಿಸಿ ಎಲ್ಲವೂ ನಿಮ್ಮ ಯಂತ್ರದಲ್ಲಿ ಪ್ರಸಾರವಾಗುತ್ತದೆ - ಯಾವುದೇ ಕ್ಲೌಡ್ ಅಗತ್ಯವಿಲ್ಲ.
-
-| ಕಲ್ಪನೆ | ವಿವರಣೆ |
-|---------|-------------|
-| `FoundryLocalClient` | ಪೈಥಾನ್: ಸರ್ವಿಸ್ ಆರಂಭ, ಮಾದರಿ ಡೌನ್‌ಲೋಡ್/ಲೋಡ್, ಮತ್ತು ಏಜೆಂಟ್ ಗಳು ರಚಿಸುವುದನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ |
-| `client.as_agent()` | ಪೈಥಾನ್: Foundry Local ಕ್ಲೈಂಟ್‌ನಿಂದ ಏಜೆಂಟ್ ಅನ್ನು ರಚಿಸುತ್ತದೆ |
-| `AsAIAgent()` | C#: `ChatClient` ಮೇಲೆ ವಿಸ್ತರಣೆ ವಿಧಾನ - `AIAgent` ರಚಿಸುತ್ತದೆ |
-| `instructions` | ಸಿಸ್ಟಮ್ ಪ್ರಾಂಪ್ಟ್, ಏಜೆಂಟ್ ಅವರ ವರ್ತನೆಯನ್ನು ರೂಪಿಸುತ್ತದೆ |
-| `name` | ಮಾನವ-ಓದುಗೊಳ್ಳಬಹುದಾದ ಲೇಬಲ್, ಬಹು-ಏಜೆಂಟ್ ಸನ್ನಿವೇಶಗಳಲ್ಲಿ ಉಪಯುಕ್ತ |
-| `agent.run(prompt)` / `RunAsync()` | ಬಳಕೆದಾರ ಸಂದೇಶವನ್ನು ಕಳುಹಿಸಿ ಏಜೆಂಟ್ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಪಡೆದಿಡುತ್ತದೆ |
-
-> **ಸೂಚನೆ:** ಏಜೆಂಟ್ ಫ್ರೇಮ್ವರ್ಕ್ಗೆ ಪೈಥಾನ್ ಮತ್ತು .NET SDKಗಳು ಇವೆ. ಜಾವಾಸ್ಕ್ರಿಪ್ಟ್ ಬಳಕೆಗೆ, ನಾವು OpenAI SDK ನೇರವಾಗಿ ಬಳಸಿ ಅದೇ ಮಾದರಿಯನ್ನು ಅನುಸರಿಸುವ ಲಘು `ChatAgent` ಕ್ಲಾಸ್ ಅನ್ನು ಜಾರಿಗೊಳಿಸುತ್ತೇವೆ.
+| ಪರಿಕಲ್ಪನೆ | ಈ ಕಾರ್ಯಾಗಾರದಲ್ಲಿ |
+|---------|------------------|
+| ಕ್ಲೈಂಟ್ | ಏಜೆಂಟ್ ಅನ್ನು ಸ್ಥಳೀಯ ಮಾದರಿಗೆ ಸಂಪರ್ಕಿಸುತ್ತದೆ. |
+| ಸೂಚನೆಗಳು | ಪಾತ್ರ ಮತ್ತು ಅಪೇಕ್ಷಿತ ನಡವಳಿಕೆಯನ್ನು ವಿವರಿಸಿ. |
+| ಚಲಾಯಿಸಿ | ಕಾರ್ಯವನ್ನು ಕಳುಹಿಸಿ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಪಡೆಯುತ್ತದೆ. |
+| ಸೆಷನ್ ಅಥವಾ ಇತಿಹಾಸ | ಸ್ಪಷ್ಟವಾಗಿ ಮರುಬಳಕೆ ಮಾಡಿದಾಗ ಹಿಂದಿನ ಸರದಿಗಳನ್ನು ಕೊಂಡೊಯ್ಯುತ್ತದೆ. |
 
 ---
 
@@ -37,502 +29,166 @@ AI ಏಜೆಂಟ್ ಒಂದು ಭಾಷಾ ಮಾದರಿಯನ್ನು *
 
 ### ಅಭ್ಯಾಸ 1 - ಏಜೆಂಟ್ ಮಾದರಿಯನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಿ
 
-ಕೋಡ್ ಬರೆಯುವ ಮೊದಲು, ಏಜೆಂಟ್ ಮುಖ್ಯ ಘಟಕಗಳನ್ನು ಅಧ್ಯಯನ ಮಾಡಿ:
+ಏಜೆಂಟ್ ಮಾದರಿ ಕ್ಲೈಂಟ್ ಅನ್ನು ಸೂಚನೆಗಳು ಮತ್ತು ಆಹ್ವಾನದೊಂದಿಗೆ ಸಂಯೋಜಿಸುತ್ತದೆ. ಸೂಚನೆಗಳು ಬಳಕೆದಾರರ ಸಂದೇಶಕ್ಕಿಂತ ಭಿನ್ನವಾಗಿವೆ: ಅವು ಏಜೆಂಟ್‌ನ ನಿರಂತರ ಪಾತ್ರವನ್ನು ವಿವರಿಸುತ್ತವೆ; ಬಳಕೆದಾರರ ಸಂದೇಶವು ಈ ಬಾರಿ ಅದಕ್ಕೆ ನೀಡಿದ ಕಾರ್ಯವನ್ನು ತಿಳಿಸುತ್ತದೆ.
 
-1. **ಮಾದರಿ ಕ್ಲೈಂಟ್** - Foundry Local ನ OpenAI-ಅನುರೂಪ API ಗೆ ಸಂಪರ್ಕಿಸುತ್ತದೆ
-2. **ಸಿಸ್ಟಮ್ ನಿರ್ದೇಶನಗಳು** - "ವ್ಯಕ್ತಿತ್ವ" ಪ್ರಾಂಪ್ಟ್
-3. **ರನ್ ಲೂಪ್** - ಬಳಕೆದಾರ ಇನ್‌ಪುಟ್ ಕಳುಹಿಸಿ, ಔಟ್‌ಪುಟ್ ಸ್ವೀಕರಿಸಿ
+ಕೋಡ್ ಪರಿಶೀಲಕನನ್ನು ಪರಿಗಣಿಸಿ. ಅದರ ಸೂಚನೆಗಳು ರಚನಾತ್ಮಕ ಪ್ರತಿಕ್ರಿಯೆ ನೀಡುವಂತೆ ಕೇಳಬಹುದು; ಬಳಕೆದಾರರ ಸಂದೇಶವು ಪರಿಶೀಲಿಸಬೇಕಾದ ಕೋಡ್ ಅನ್ನು ಒದಗಿಸುತ್ತದೆ. ಸೂಚನೆಗಳು ಬದಲಾಗಿ ಚಿಕ್ಕ ಸಾರಾಂಶ ನೀಡಲು ಕೇಳಿದರೆ ಉತ್ತರ ಹೇಗೆ ಬದಲಾಗಬಹುದು?
 
-> **ವಿಚಾರಿಸಿ:** ಸಿಸ್ಟಮ್ ನಿರ್ದೇಶನಗಳು ಸಾಮಾನ್ಯ ಬಳಕೆದಾರ ಸಂದೇಶದಂತೆ ಏನು ಭಿನ್ನ? ಅವುಗಳನ್ನು ಬದಲಾಯಿಸಿದರೆ ಏನು ಸಂಭವಿಸುತ್ತದೆ?
+### ಅಭ್ಯಾಸ 2 - ಏಕ-ಏಜೆಂಟ್ ಉದಾಹರಣೆಯನ್ನು ಚಲಾಯಿಸಿ
 
----
-
-### ಅಭ್ಯಾಸ 2 - ಸಿಂಗಲ್-ಏಜೆಂಟ್ ಉದಾಹರಣೆ ಚಾಲನೆ
+ಒಂದು ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಮೊದಲ ಬಾರಿ ಚಲಾಯಿಸುವಾಗ ಮಾದರಿ ಮತ್ತು ಕಾರ್ಯಗತಗೊಳಿಸುವಿಕೆ ಪೂರೈಕೆದಾರರನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು; ಆದ್ದರಿಂದ ಸಮಯ ಮತ್ತು ಡಿಸ್ಕ್ ಸ್ಥಳವನ್ನು ಒದಗಿಸಿ. ಮಾದರಿಗಳಲ್ಲಿ ಬೇರೆಬೇರೆ ಅಲಿಯಾಸ್‌ಗಳಿವೆ: Python ಬಳಸುವುದು `phi-4-mini`; JavaScript ಮತ್ತು C# ಬಳಸುತ್ತವೆ `phi-3.5-mini`. ಅಲಿಯಾಸ್ ಲಭ್ಯವಿಲ್ಲದಿದ್ದರೆ, ಇದರಿಂದ ಹೊಂದಾಣಿಕೆಯ ಚಾಟ್ ಮಾದರಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ `foundry model list`.
 
 <details>
 <summary><strong>🐍 Python</strong></summary>
 
-**ಮುನ್ನಡೆಗಳು:**
-```bash
+Python 3.11–3.14 ಬಳಸಿ. ರೆಪೊಸಿಟರಿಯ ಮೂಲದಿಂದ ಕಾರ್ಯಾಗಾರದ ಪರಿಸರವನ್ನು ಸಿದ್ಧಪಡಿಸಿ:
+
+```powershell
 cd python
-python -m venv venv
-
-# ವಿಂಡೋಸ್ (ಪವರ್‌ಶೆಲ್):
-venv\Scripts\Activate.ps1
-# ಮ್ಯಾಕ್‌ಒಎಸ್:
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-**ಚಾಲನೆ:**
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python foundry-local-with-agf.py
 ```
 
-**ಕೋಡ್ ವಾಕ್ತ್ರೂ (python/foundry-local-with-agf.py):**
+macOS ಅಥವಾ Linux ನಲ್ಲಿ:
 
-```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    alias = "phi-4-mini"
-
-    # ಫೌಂಡ್ರಿಲೋಕಲ್‌ಕ್ಲಯಿಂಟ್ ಸೇವೆ ಪ್ರಾರಂಭ, ಮಾದರಿ ಡೌನ್‌ಲೋಡ್ ಮತ್ತು ಲೋಡ್‌ಕ್ರಿಯೆಯನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ
-    client = FoundryLocalClient(model_id=alias)
-    print(f"Client Model ID: {client.model_id}")
-
-    # ಸಿಸ್ಟಮ್ ಸೂಚನೆಗಳೊಂದಿಗೆ ಏಜೆಂಟ್ ಅನ್ನು ರಚಿಸಿ
-    agent = client.as_agent(
-        name="Joker",
-        instructions="You are good at telling jokes.",
-    )
-
-    # ನಾನ್-ಸ್ಟ್ರೀಮಿಂಗ್: ಸಂಪೂರ್ಣ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಒಮ್ಮೆಗೂತು ಪಡೆಯಿರಿ
-    result = await agent.run("Tell me a joke about a pirate.")
-    print(f"Agent: {result}")
-
-    # ಸ್ಟ್ರೀಮಿಂಗ್: ಫಲಿತಾಂಶಗಳನ್ನು ಉತ್ಪಾದನೆಯಾಗುವಂತೆ ಪಡೆಯಿರಿ
-    async for chunk in agent.run("Tell me another joke.", stream=True):
-        if chunk.text:
-            print(chunk.text, end="", flush=True)
-
-asyncio.run(main())
+```bash
+cd python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python foundry-local-with-agf.py
 ```
 
-**ಮುಖ್ಯ ಅಂಶಗಳು:**
-- `FoundryLocalClient(model_id=alias)` ಸರ್ವಿಸ್ ಪ್ರಾರಂಭ, ಡೌನ್‌ಲೋಡ್ ಮತ್ತು ಮಾದರಿ ಲೋಡ್ ಅನ್ನು ಒಂದು ಹಂತದಲ್ಲಿ ನಿಭಾಯಿಸುತ್ತದೆ
-- `client.as_agent()` ಸಿಸ್ಟಮ್ ನಿರ್ದೇಶನಗಳು ಮತ್ತು ಹೆಸರಿನೊಂದಿಗೆ ಏಜೆಂಟ್ ರಚಿಸುತ್ತದೆ
-- `agent.run()` ಸ್ಟ್ರೀಮಿಂಗ್ ಮತ್ತು ನಾನ್-ಸ್ಟ್ರೀಮಿಂಗ್ ಎರಡೂ ಮೋಡ್‌ಗಳನ್ನು ಬೆಂಬಲಿಸುತ್ತದೆ
-- `pip install agent-framework-foundry-local --pre` ಮೂಲಕ ಇನ್ಸ್ಟಾಲ್ ಮಾಡಿಕೊಳ್ಳಿ
+ಓದಿ [`foundry-local-with-agf.py`](../../../python/foundry-local-with-agf.py). ಇದು `Agent` ಇಂದ `agent_framework` ಮತ್ತು `FoundryLocalClient` ಇಂದ `agent_framework.foundry`ಅನ್ನು ಆಮದು ಮಾಡಿಕೊಂಡು, `FoundryLocalClient(model=alias)`ಅನ್ನು ರಚಿಸಿ ಅದಕ್ಕೆ `Agent(client=client, ...)`ಅನ್ನು ಒದಗಿಸುತ್ತದೆ. ಇದು `result.text`ಅನ್ನು ಮುದ್ರಿಸಿ, ನಂತರ ಸ್ಟ್ರೀಮ್ ಆಗುವ ಪ್ರತಿಕ್ರಿಯೆಗಾಗಿ `agent.run(..., stream=True)` ಅನ್ನು ಬಳಸುತ್ತದೆ. ಕ್ಲೈಂಟ್ ಮಾದರಿ ಮತ್ತು ಸ್ಥಳೀಯ HTTP ಸೇವೆಯನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತದೆ; ಮಾದರಿಯು ಮುಚ್ಚುವಾಗ ತನ್ನ ಕ್ಲೈಂಟ್ ಮತ್ತು ಮ್ಯಾನೇಜರ್ ಅನ್ನು ಮುಚ್ಚುತ್ತದೆ. ನೋಡಿ [ಅಧಿಕೃತ Foundry Local ಏಕೀಕರಣ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/foundry-local).
 
 </details>
 
 <details>
 <summary><strong>📦 JavaScript</strong></summary>
 
-**ಮುನ್ನಡೆಗಳು:**
 ```bash
 cd javascript
 npm install
-```
-
-**ಚಾಲನೆ:**
-```bash
 node foundry-local-with-agent.mjs
 ```
 
-**ಕೋಡ್ ವಾಕ್ತ್ರೂ (javascript/foundry-local-with-agent.mjs):**
-
-```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-
-class ChatAgent {
-  constructor({ client, modelId, instructions, name }) {
-    this.client = client;
-    this.modelId = modelId;
-    this.instructions = instructions;
-    this.name = name;
-    this.history = [];
-  }
-
-  async run(userMessage) {
-    const messages = [
-      { role: "system", content: this.instructions },
-      ...this.history,
-      { role: "user", content: userMessage },
-    ];
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages,
-    });
-    const assistantMessage = response.choices[0].message.content;
-
-    // ಬಹು-ಬಾರಿ ಸಂವಾದಗಳಿಗಾಗಿ ಸಂಭಾಷಣೆ ಇತಿಹಾಸವನ್ನು ನಿಭಾಯಿಸಿ
-    this.history.push({ role: "user", content: userMessage });
-    this.history.push({ role: "assistant", content: assistantMessage });
-    return { text: assistantMessage };
-  }
-}
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are good at telling jokes.",
-    name: "Joker",
-  });
-
-  const result = await agent.run("Tell me a joke about a pirate.");
-  console.log(result.text);
-}
-
-main();
-```
-
-**ಮುಖ್ಯ ಅಂಶಗಳು:**
-- ಜಾವಾಸ್ಕ್ರಿಪ್ಟ್ ತನ್ನದೇ ಆದ `ChatAgent` ಕ್ಲಾಸ್ ಅನ್ನು ನಿರ್ಮಿಸಿ ಪೈಥಾನ್ AGF ಮಾದರಿಯನ್ನು ನಕಲಿಸುತ್ತಿದೆ
-- `this.history` ಬಹು-ಟರ್ನ್ ಬೆಂಬಲಕ್ಕೆ ಸಂಭಾಷಣಾ ತಿರುವುಗಳನ್ನು ಸಂಗ್ರಹಿಸುತ್ತದೆ
-- ಸ್ಪಷ್ಟವಾಗಿ `startWebService()` → ಕ್ಯಾಶೆ ಪರಿಶೀಲನೆ → `model.download()` → `model.load()` ಮೂಲಕ ಸಂಪೂರ್ಣ ಗೋಚರತೆ
+Node.js 22 ಅಥವಾ ನಂತರದ ಆವೃತ್ತಿಯನ್ನು ಬಳಸಿ. ಓದಿ [`foundry-local-with-agent.mjs`](../../../javascript/foundry-local-with-agent.mjs). `FoundryLocalManager.create()` ಮ್ಯಾನೇಜರ್ ಅನ್ನು ಹಿಂತಿರುಗಿಸುತ್ತದೆ; ಅದು ವೆಬ್ ಸೇವೆಯನ್ನು ಪ್ರಾರಂಭಿಸುತ್ತದೆ. ಮಾದರಿಯು ಮಾದರಿಯನ್ನು ಲೋಡ್ ಮಾಡಿ, ಪತ್ತೆಹಚ್ಚಿದ URL ಜೊತೆಗೆ `/v1`ಬಳಸಿ OpenAI ಕ್ಲೈಂಟ್ ಅನ್ನು ನಿರ್ಮಿಸುತ್ತದೆ. ಅದರದೇ ಆದ `ChatAgent` ಸೂಚನೆಗಳು, ಉಳಿಸಿದ ಇತಿಹಾಸ ಮತ್ತು ಬಳಕೆದಾರರ ಸಂದೇಶವನ್ನು ಕಳುಹಿಸುತ್ತದೆ; ಅದು ಪ್ರತಿ ಸರದಿಯನ್ನು ಮೆಮೊರಿಯಲ್ಲಿನ ಅರೇಯಲ್ಲಿ ಉಳಿಸುತ್ತದೆ.
 
 </details>
 
 <details>
 <summary><strong>💜 C#</strong></summary>
 
-**ಮುನ್ನಡೆಗಳು:**
 ```bash
 cd csharp
 dotnet restore
-```
-
-**ಚಾಲನೆ:**
-```bash
 dotnet run agent
 ```
 
-**ಕೋಡ್ ವಾಕ್ತ್ರೂ (csharp/SingleAgent.cs):**
-
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
-
-// 1. Start Foundry Local and load a model
-var alias = "phi-3.5-mini";
-await FoundryLocalManager.CreateAsync(
-    new Configuration
-    {
-        AppName = "FoundryLocalSamples",
-        Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-    }, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-// 2. Create an AIAgent using the Agent Framework extension method
-AIAgent joker = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are good at telling jokes. Keep your jokes short and family-friendly.",
-        name: "Joker"
-    );
-
-// 3. Run the agent (non-streaming)
-var response = await joker.RunAsync("Tell me a joke about a pirate.");
-Console.WriteLine($"Joker: {response}");
-
-// 4. Run with streaming
-await foreach (var update in joker.RunStreamingAsync("Tell me another joke."))
-{
-    Console.Write(update);
-}
-```
-
-**ಮುಖ್ಯ ಅಂಶಗಳು:**
-- `AsAIAgent()` `Microsoft.Agents.AI.OpenAI` ನಿಂದ ವಿಸ್ತರಣೆ ವಿಧಾನ - ಕಸ್ಟಮ್ `ChatAgent` ಕ್ಲಾಸ್ ಅಗತ್ಯವಿಲ್ಲ
-- `RunAsync()` ಸಂಪೂರ್ಣ ಪ್ರತಿಕ್ರಿಯೆ ನೀಡುತ್ತದೆ; `RunStreamingAsync()` ಟೋಕೆನ್‌ಗಳ ಪ್ರತಿ ಪ್ರತಿ ಸ್ಟ್ರೀಮ್ ಮಾಡುತ್ತದೆ
-- `dotnet add package Microsoft.Agents.AI.OpenAI --version 1.0.0-rc3` ಮೂಲಕ ಇನ್ಸ್ಟಾಲ್ ಮಾಡಿ
+ಓದಿ [`SingleAgent.cs`](../../../csharp/SingleAgent.cs). ಮಾದರಿಯು ಕಾರ್ಯಗತಗೊಳಿಸುವಿಕೆ ಪೂರೈಕೆದಾರರು ಮತ್ತು ಮಾದರಿಯನ್ನು ಸಿದ್ಧಪಡಿಸಿ, ಸ್ಥಳೀಯ ಸೇವೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿ, OpenAI `ChatClient` ಅನ್ನು ಅದರ ಪತ್ತೆಹಚ್ಚಿದ URL ಗೆ ನಿರ್ದೇಶಿಸುತ್ತದೆ. `AsAIAgent()` ಆ ಕ್ಲೈಂಟ್ ಅನ್ನು Agent Framework `AIAgent`. `RunAsync()` ಆಗಿ ಸುತ್ತುವರಿದು ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಹಿಂತಿರುಗಿಸುತ್ತದೆ; `RunStreamingAsync()` ನವೀಕರಣಗಳನ್ನು ನೀಡುತ್ತದೆ. ಈ ಪ್ರಾಜೆಕ್ಟ್ .NET 10 ಅನ್ನು ಗುರಿಯಾಗಿಸಿಕೊಂಡಿದ್ದು, `Microsoft.Agents.AI.OpenAI` 1.28.0 ಅನ್ನು ಉಲ್ಲೇಖಿಸುತ್ತದೆ. ಹೊಸ ಆವೃತ್ತಿಗಳಿಗಾಗಿ, ಪರಿಶೀಲಿಸಿ [Agent Framework ಬಿಡುಗಡೆ ಟಿಪ್ಪಣಿಗಳು](https://github.com/microsoft/agent-framework/releases) ಮತ್ತು [ಅಧಿಕೃತ OpenAI ಏಕೀಕರಣ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai).
 
 </details>
 
----
+**ನಿರೀಕ್ಷಿತ ಫಲಿತಾಂಶ:** Python ಮತ್ತು C# ಒಂದು ಸಂಪೂರ್ಣ ಹಾಸ್ಯ ಮತ್ತು ಸ್ಟ್ರೀಮ್ ಆಗುವ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಮುದ್ರಿಸುತ್ತವೆ. JavaScript ಉದಾಹರಣೆಯು ಒಂದು ಸಂಪೂರ್ಣ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಮುದ್ರಿಸುತ್ತದೆ. ಪದಪ್ರಯೋಗವು ಮಾದರಿ ಮತ್ತು ಪ್ರತಿ ಚಾಲನೆಯ ಪ್ರಕಾರ ಬದಲಾಗುತ್ತದೆ.
 
-### ಅಭ್ಯಾಸ 3 - ವ್ಯಕ್ತಿತ್ವವನ್ನು ಬದಲಿಸಿ
+> **ಸಮಸ್ಯೆ ಪರಿಹಾರ:** ಮಾದರಿ ಕಂಡುಬರದಿದ್ದರೆ ಅಥವಾ ಲೋಡ್ ಆಗದಿದ್ದರೆ, ಭಾಗಗಳು 1–2ರಲ್ಲಿ ಲಭ್ಯವಿರುವ ಅಲಿಯಾಸ್‌ಗಳು ಮತ್ತು ಹಾರ್ಡ್‌ವೇರ್ ಅನ್ನು ಪರಿಶೀಲಿಸಿ. ಹಳೆಯ SDKಗಳಿಂದ ಬಂದ ಉದಾಹರಣೆಗಳನ್ನು ಬೆರೆಸುವ ಬದಲು, ಆಯ್ಕೆಮಾಡಿದ ಪ್ರಾಜೆಕ್ಟ್‌ನ ಮ್ಯಾನಿಫೆಸ್ಟ್‌ನಲ್ಲಿರುವ ಅವಲಂಬನೆಗಳ ಆವೃತ್ತಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.
 
-ಏಜೆಂಟ್‌ನ `instructions` ಬದಲಾಯಿಸಿ ಬೇರೆ ವ್ಯಕ್ತಿತ್ವವನ್ನು ಸೃಷ್ಟಿಸಿ. ಪ್ರತಿಯೊಂದನ್ನು ಪ್ರಯತ್ನಿಸಿ ಮತ್ತು ಔಟ್‌ಪುಟ್‌ನಲ್ಲಿ ವ್ಯತ್ಯಾಸಗಳನ್ನು ಗಮನಿಸಿ:
+### ಅಭ್ಯಾಸ 3 - ವ್ಯಕ್ತಿತ್ವವನ್ನು ಬದಲಾಯಿಸಿ
 
-| ವ್ಯಕ್ತಿತ್ವ | ನಿರ್ದೇಶನಗಳು |
-|---------|-------------|
-| ಕೋಡ್ ವಿಮರ್ಶಕ | `"ನೀವು ಪರಿಣಾಮ, ಓದುಗತ್ವ ಮತ್ತು ಸರಿಯಾದತೆಯ ಮೇಲೆ ಕೆಂದ್ರಿತವಾಗಿರುವ ನಿಪುಣ ಕೋಡ್ ವಿಮರ್ಶಕರಾಗಿದ್ದೀರಿ."` |
-| ಪ್ರವಾಸ ಮಾರ್ಗದರ್ಶಕ | `"ನೀವು ಸ್ನೇಹಪರ ಪ್ರವಾಸ ಮಾರ್ಗದರ್ಶಕರಾಗಿದ್ದು, ಗಮ್ಯಸ್ಥಾನಗಳು, ಚಟುವಟಿಕೆಗಳು ಮತ್ತು ಸ್ಥಳೀಯ ಆಹಾರಕ್ಕೆ ವೈಯಕ್ತಿಕ ಶಿಫಾರಸುಗಳನ್ನು ನೀಡುತ್ತೀರಿ."` |
-| ಸೊಕ್ರಟಿಕ್ ಗುರು | `"ನೀವು ಸೊಕ್ರಟಿಕ್ ಗುರು, ನೇರ ಉತ್ತರಗಳನ್ನು ನೀಡುವುದಿಲ್ಲ - ಬದಲಾಗಿ ವಿದ್ಯಾರ್ಥಿಯನ್ನು ಪರಾಮರ್ಶಕರ ಪ್ರಶ್ನೆಗಳ ಮೂಲಕ ಮಾರ್ಗದರ್ಶನ ಮಾಡುತ್ತೀರಿ."` |
-| ತಾಂತ್ರಿಕ ಲೇಖಕ | `"ನೀವು ತಾಂತ್ರಿಕ ಲೇಖಕರಾಗಿದ್ದು, ವಿವರಗಳನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಮತ್ತು ಸಂಕ್ಷಿಪ್ತವಾಗಿ ವಿವರಿಸುತ್ತೀರಿ. ಉದಾಹರಣೆಗಳನ್ನು ಬಳಸಿ. ಜಾರ್ಗನ್ ಅನ್ನು ತಪ್ಪಿಸಿ."` |
+ಏಜೆಂಟ್‌ನ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ರೂಪಿಸಲು ಸೂಚನೆಗಳು ಸಹಾಯ ಮಾಡುತ್ತವೆ. ಕೆಳಗಿನ ಪಾತ್ರಗಳಲ್ಲಿ ಒಂದನ್ನು ಪ್ರಯತ್ನಿಸಲು, ಆಯ್ಕೆಮಾಡಿದ ಮಾದರಿಯಲ್ಲಿರುವ `instructions` ಪಠ್ಯವನ್ನು ಬದಲಾಯಿಸಿ:
 
-**ಪ್ರಯತ್ನಿಸಿ:**
-1. ಮೇಲಿನ ಪಟ್ಟಿಯಿಂದ ವ್ಯಕ್ತಿತ್ವವನ್ನು ಆರಿಸಿಕೊಳ್ಳಿ
-2. ಕೋಡ್‌ನ `instructions` ಸರಣಿಯನ್ನು ಬದಲಾಯಿಸಿ
-3. ಬಳಕೆದಾರ ಪ್ರಾಂಪ್ಟ್ ಅನ್ನು ಆ ಅನುಗುಣವಾಗಿ ಹೊಂದಿಸಿ (ಉದಾ: ಕೋಡ್ ವಿಮರ್ಶಕನನ್ನು ಕರೆಯಿರಿ)
-4. ಉದಾಹರಣೆಯನ್ನು ಮತ್ತೆ ರನ್ ಮಾಡಿ ಮತ್ತು ಔಟ್‌ಪುಟ್ ಅನ್ನು ಹೋಲಿಸಿ
+| ವ್ಯಕ್ತಿತ್ವ | ಸೂಚನೆಗಳ ಉದಾಹರಣೆ |
+|---------|----------------------|
+| ಕೋಡ್ ಪರಿಶೀಲಕ | “ಓದಲು ಸುಲಭತೆ ಮತ್ತು ಸರಿಯಾಗಿರುವಿಕೆಯ ಕುರಿತು ರಚನಾತ್ಮಕ ಪ್ರತಿಕ್ರಿಯೆ ನೀಡಿ.” |
+| ಪ್ರವಾಸ ಮಾರ್ಗದರ್ಶಿ | “ಪ್ರವಾಸಿಗರಿಗೆ ಚಟುವಟಿಕೆಗಳನ್ನು ಸೂಚಿಸಿ ಮತ್ತು ಪ್ರತಿಯೊಂದನ್ನು ಸಂಕ್ಷಿಪ್ತವಾಗಿ ವಿವರಿಸಿ.” |
+| ಸಾಕ್ರಟಿಕ್ ಬೋಧಕ | “ತಕ್ಷಣ ಉತ್ತರವನ್ನು ನೀಡುವುದಕ್ಕಿಂತ ಪ್ರಶ್ನೆಗಳ ಮೂಲಕ ಕಲಿಯುವವರಿಗೆ ಮಾರ್ಗದರ್ಶನ ನೀಡಿ.” |
+| ತಾಂತ್ರಿಕ ಬರಹಗಾರ | “ತಾಂತ್ರಿಕ ವಿಚಾರಗಳನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ವಿವರಿಸಿ ಮತ್ತು ಚಿಕ್ಕ ಉದಾಹರಣೆಯನ್ನು ಸೇರಿಸಿ.” |
 
-> **ಸೂಪಾರ:** ಏಜೆಂಟ್ ಗುಣಮಟ್ಟವು ಹೆಚ್ಚು ಸಮಯದಲ್ಲಿ ನಿರ್ದೇಶನಗಳ ಮೇಲೆ ಆಧಾರಿತವಿದೆ. ಸ್ಪಷ್ಟ, ಸೌಕರ್ಯಯುತ ನಿರ್ದೇಶನಗಳು ಅಸ್ಪಷ್ಟದಿಗಿಂತ ಉತ್ತಮ ಫಲಿತಾಂಶ ನೀಡುತ್ತವೆ.
+1. ಪಾತ್ರಕ್ಕೆ ಹೊಂದುವಂತೆ ಬಳಕೆದಾರರ ಪ್ರಾಂಪ್ಟ್ ಅನ್ನು ಬದಲಾಯಿಸಿ.
+2. ಉದಾಹರಣೆಯನ್ನು ಮತ್ತೆ ಚಲಾಯಿಸಿ ಮತ್ತು ಉತ್ತರವನ್ನು ಮೂಲ ಉತ್ತರದೊಂದಿಗೆ ಹೋಲಿಸಿ.
+3. ಸೂಚನೆಗಳನ್ನು ಹೆಚ್ಚು ನಿರ್ದಿಷ್ಟಗೊಳಿಸಿ ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ.
 
----
+**ನಿರೀಕ್ಷಿತ ಫಲಿತಾಂಶ:** ಪ್ರತಿಕ್ರಿಯೆಯು ಹೊಸ ಪಾತ್ರವನ್ನು ಪ್ರತಿಬಿಂಬಿಸಬೇಕು; ಆದರೂ ಸೂಚನೆಯು ಸರಿಯಾದ ಅಥವಾ ನಿಯಮಾನುಸಾರವಾದ ಫಲಿತಾಂಶವನ್ನು ಖಚಿತಪಡಿಸುವುದಿಲ್ಲ.
 
-### ಅಭ್ಯಾಸ 4 - ಬಹು-ಟರ್ನ್ ಸಂಭಾಷಣೆ ಸೇರಿಸು
+### ಅಭ್ಯಾಸ 4 - ಸರದಿಗಳ ನಡುವೆ ಸಂದರ್ಭವನ್ನು ಕೊಂಡೊಯ್ಯಿರಿ
 
-ಉದಾಹರಣೆಯನ್ನು ವಿಸ್ತರಿಸಿ ಬಹು-ಟರ್ನ್ ಚಾಟ್ ಲೂಪ್ ನೆರವಾಗಿಸಲು, ನೀವು ಏಜೆಂಟ್ ಜೊತೆಗೆ ಅಧಿಕ-ಮಾತುಕತೆ ಸಂಭಾಷಣೆ ನಡೆಸಬಹುದು.
+ಏಜೆಂಟ್‌ನ ಸೂಚನೆಗಳು ಸ್ವತಂತ್ರ ಕರೆಗಳು ಸಂಭಾಷಣೆಯನ್ನು ಹಂಚಿಕೊಳ್ಳುತ್ತವೆ ಎಂಬುದನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸೂಚಿಸುವುದಿಲ್ಲ. ಒಂದು **ಸೆಷನ್** ಸಂಭಾಷಣೆಯ ಸಂದರ್ಭವನ್ನು ಉಳಿಸಿಕೊಳ್ಳುತ್ತದೆ; ಎರಡೂ ಕರೆಗಳಿಗಾಗಿ ಅದನ್ನೇ ಮರುಬಳಕೆ ಮಾಡಿ. ಕಾರ್ಯಾಗಾರದ Python ಮತ್ತು C# ಏಕ-ಏಜೆಂಟ್ ಮಾದರಿಗಳು ಹಂಚಿಕೆಯ ಸೆಷನ್ ಅನ್ನು ಒದಗಿಸುವುದಿಲ್ಲ; ಆದ್ದರಿಂದ ಅವುಗಳ ಎರಡು ಕರೆಗಳನ್ನು ಮೆಮೊರಿ ಪ್ರದರ್ಶನವೆಂದು ತೋರಿಸಬಾರದು. ಈ ಅಭ್ಯಾಸಕ್ಕಾಗಿ, ಕರೆಗಳನ್ನು ಬದಲಿಸುವ ಮೊದಲು ಏಜೆಂಟ್‌ನ ಸೂಚನೆಗಳನ್ನು “ನೀವು ಸಹಾಯಕ ಸಹಾಯಕ” ಎಂದು ಬದಲಾಯಿಸಿ.
 
-<details>
-<summary><strong>🐍 Python - ಬಹು-ಟರ್ನ್ ಲೂಪ್</strong></summary>
+Python ಮಾದರಿಯಲ್ಲಿ, `agent`ಅನ್ನು ರಚಿಸಿದ ನಂತರ, `try` ಒಳಗಿನ ಸ್ಟ್ರೀಮಿಂಗ್ ಅಲ್ಲದ ಮತ್ತು ಸ್ಟ್ರೀಮಿಂಗ್ ಪ್ರದರ್ಶನ ಬ್ಲಾಕ್‌ಗಳನ್ನು ಹೀಗೆ ಬದಲಾಯಿಸಿ:
 
 ```python
-import asyncio
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="Assistant",
-        instructions="You are a helpful assistant.",
-    )
-
-    print("Chat with the agent (type 'quit' to exit):\n")
-    while True:
-        user_input = input("You: ")
-        if user_input.strip().lower() in ("quit", "exit"):
-            break
-        result = await agent.run(user_input)
-        print(f"Agent: {result}\n")
-
-asyncio.run(main())
+session = agent.create_session()
+first = await agent.run("My name is Alex.", session=session)
+print(first.text)
+second = await agent.run("What is my name?", session=session)
+print(second.text)
 ```
 
-</details>
+C# ಮಾದರಿಯಲ್ಲಿ, `joker`ಅನ್ನು ರಚಿಸಿದ ನಂತರ, `var prompt` ಇಂದ ಸ್ಟ್ರೀಮಿಂಗ್ ಔಟ್‌ಪುಟ್‌ವರೆಗಿನ ಕೋಡ್ ಅನ್ನು ಹೀಗೆ ಬದಲಾಯಿಸಿ:
 
-<details>
-<summary><strong>📦 JavaScript - ಬಹು-ಟರ್ನ್ ಲೂಪ್</strong></summary>
+```csharp
+AgentSession session = await joker.CreateSessionAsync();
+var first = await joker.RunAsync("My name is Alex.", session);
+Console.WriteLine(first);
+var second = await joker.RunAsync("What is my name?", session);
+Console.WriteLine(second);
+```
+
+ಇವು ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ ಮಾದರಿ ವಿಧಾನಗಳ ಒಳಗೆ ಸೇರಿಸುವ ಭಾಗಗಳು; ಸ್ವತಂತ್ರ ಫೈಲ್‌ಗಳಲ್ಲ. JavaScript ಏಕ-ಏಜೆಂಟ್ ಮಾದರಿಯು ಈಗಾಗಲೇ `this.history`ಅನ್ನು ಉಳಿಸಿಕೊಳ್ಳುತ್ತದೆ. ಅದರ ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ `agent.run()` ಕರೆ ಮತ್ತು ಮುದ್ರಣ ಹೇಳಿಕೆಯನ್ನು, ಕ್ಲೀನ್‌ಅಪ್ ಮಾಡುವ ಮೊದಲು, ಹೀಗೆ ಬದಲಾಯಿಸಿ:
 
 ```javascript
-import { OpenAI } from "openai";
-import { FoundryLocalManager } from "foundry-local-sdk";
-import * as readline from "node:readline/promises";
-
-// (ವ್ಯಾಯಾಮ 2 ರಿಂದ ChatAgent ವರ್ಗವನ್ನು ಮರುಬಳಕೆ ಮಾಡುವುದು)
-
-async function main() {
-  FoundryLocalManager.create({ appName: "FoundryLocalWorkshop" });
-  const manager = FoundryLocalManager.instance;
-  await manager.startWebService();
-
-  const catalog = manager.catalog;
-  const model = await catalog.getModel("phi-3.5-mini");
-  if (!model.isCached) {
-    console.log("Downloading model: phi-3.5-mini...");
-    await model.download();
-  }
-  await model.load();
-
-  const client = new OpenAI({
-    baseURL: manager.urls[0] + "/v1",
-    apiKey: "foundry-local",
-  });
-
-  const agent = new ChatAgent({
-    client,
-    modelId: model.id,
-    instructions: "You are a helpful assistant.",
-    name: "Assistant",
-  });
-
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  console.log("Chat with the agent (type 'quit' to exit):\n");
-  while (true) {
-    const userInput = await rl.question("You: ");
-    if (["quit", "exit"].includes(userInput.trim().toLowerCase())) break;
-    const result = await agent.run(userInput);
-    console.log(`Agent: ${result.text}\n`);
-  }
-  rl.close();
-}
-
-main();
+const first = await agent.run("My name is Alex.");
+console.log(first.text);
+const second = await agent.run("What is my name?");
+console.log(second.text);
 ```
 
-</details>
+ಎರಡೂ ಕರೆಗಳು ಒಂದೇ ಏಜೆಂಟ್ ಇನ್‌ಸ್ಟನ್ಸ್ ಅನ್ನು ಬಳಸುತ್ತವೆ. ಅದರ ಇತಿಹಾಸವು ಮೆಮೊರಿಯಲ್ಲಿ ಮಾತ್ರ ಇರುತ್ತದೆ ಮತ್ತು ಪ್ರಕ್ರಿಯೆ ಮುಗಿದಾಗ ಕಳೆದುಹೋಗುತ್ತದೆ.
 
-<details>
-<summary><strong>💜 C# - ಬಹು-ಟರ್ನ್ ಲೂಪ್</strong></summary>
+**ನಿರೀಕ್ಷಿತ ಫಲಿತಾಂಶ:** ಎರಡನೇ ಪ್ರತಿಕ್ರಿಯೆಯು ಮೊದಲ ಸರದಿಯ ಹೆಸರನ್ನು ಬಳಸಬಹುದು. ಹಾಗಾಗದಿದ್ದರೆ, ಸಂದೇಶಗಳು ಅಥವಾ ಸೆಷನ್ ಅನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ; ಸೃಷ್ಟಿಸಿದ ಉತ್ತರಗಳು ನಿರ್ಧಿಷ್ಟವಾಗಿರುವುದಿಲ್ಲ. ನೋಡಿ [Agent Framework ಸಂಭಾಷಣೆಗಳು ಮತ್ತು ಮೆಮೊರಿ](https://learn.microsoft.com/en-us/agent-framework/concepts/agents/conversations/).
 
-```csharp
-using Microsoft.AI.Foundry.Local;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Agents.AI;
-using OpenAI;
-using System.ClientModel;
+### ಅಭ್ಯಾಸ 5 - ರಚನೆಯುಕ್ತ ಔಟ್‌ಪುಟ್ ಕೇಳಿ
 
-var alias = "phi-3.5-mini";
-var config = new Configuration
-{
-    AppName = "FoundryLocalSamples",
-    Web = new Configuration.WebService { Urls = "http://127.0.0.1:0" }
-};
-await FoundryLocalManager.CreateAsync(config, NullLogger.Instance, default);
-var manager = FoundryLocalManager.Instance;
-await manager.StartWebServiceAsync(default);
-
-var catalog = await manager.GetCatalogAsync(default);
-var model = await catalog.GetModelAsync(alias, default);
-
-var isCached = await model.IsCachedAsync(default);
-if (!isCached)
-{
-    Console.WriteLine($"Downloading model: {alias}...");
-    await model.DownloadAsync(null, default);
-}
-await model.LoadAsync(default);
-
-var key = new ApiKeyCredential("foundry-local");
-var client = new OpenAIClient(key, new OpenAIClientOptions
-{
-    Endpoint = new Uri(manager.Urls[0] + "/v1")
-});
-
-AIAgent agent = client
-    .GetChatClient(model.Id)
-    .AsAIAgent(
-        instructions: "You are a helpful assistant.",
-        name: "Assistant"
-    );
-
-Console.WriteLine("Chat with the agent (type 'quit' to exit):\n");
-while (true)
-{
-    Console.Write("You: ");
-    var userInput = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(userInput) ||
-        userInput.Equals("quit", StringComparison.OrdinalIgnoreCase) ||
-        userInput.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        break;
-
-    var result = await agent.RunAsync(userInput);
-    Console.WriteLine($"Agent: {result}\n");
-}
-```
-
-</details>
-
-ಏಜೆಂಟ್ ಹಿಂದೆ ಆಗಿರುವ ಟರ್ನ್‌ಗಳನ್ನು ಹೇಗೆ ನೆನಸಿಕೊಳ್ಳುತ್ತದೆ ನೋಡಿ - ಅನುಸರಿಸುವ ಪ್ರಶ್ನೆ ಕೇಳಿ ಮತ್ತು ಸನ್ನಿವೇಶವನ್ನು ಮುಂದುವರೆಸಿ.
-
----
-
-### ಅಭ್ಯಾಸ 5 - ರಚಿಸಲಾದ ಔಟ್‌ಪುಟ್
-
-ಏಜೆಂಟ್ ಅನ್ನು ನಿರ್ದಿಷ್ಟ ಸ್ವರೂಪದಲ್ಲಿ ಪ್ರತಿಕ್ರಿಯಿಸುವಂತೆ ಸೂಚಿಸಿ (ಉದಾ: JSON) ಮತ್ತು ಫಲಿತಾಂಶವನ್ನು ವಿಶ್ಲೇಷಿಸಿ:
-
-<details>
-<summary><strong>🐍 Python - JSON ಔಟ್‌ಪುಟ್</strong></summary>
+ಏಜೆಂಟ್‌ಗೆ ಒಂದು ಚಿಕ್ಕ ವಾಕ್ಯಕ್ಕಾಗಿ `sentiment` ಮತ್ತು `summary` ಕ್ಷೇತ್ರಗಳನ್ನು ಹೊಂದಿರುವ JSON ಆಬ್ಜೆಕ್ಟ್ ಹಿಂತಿರುಗಿಸಲು ಕೇಳಿ. ಕೆಳಗಿನ Python ಅಭ್ಯಾಸವು ಈಗಿರುವ ಏಕ-ಏಜೆಂಟ್ ಮಾದರಿಯನ್ನು ಆಧರಿಸಿದೆ: ಅದರ ಆಮದುಗಳ ಬಳಿ `import json` ಅನ್ನು ಸೇರಿಸಿ, ಏಜೆಂಟ್ ಸೂಚನೆಗಳನ್ನು `Return only JSON with string fields sentiment and summary.`ಎಂದು ಬದಲಾಯಿಸಿ, ಮತ್ತು `try` ಒಳಗಿನ ಪ್ರದರ್ಶನ ಕರೆಗಳನ್ನು ಹೀಗೆ ಬದಲಾಯಿಸಿ:
 
 ```python
-import asyncio
-import json
-from agent_framework_foundry_local import FoundryLocalClient
-
-async def main():
-    client = FoundryLocalClient(model_id="phi-4-mini")
-
-    agent = client.as_agent(
-        name="SentimentAnalyzer",
-        instructions=(
-            "You are a sentiment analysis agent. "
-            "For every user message, respond ONLY with valid JSON in this format: "
-            '{"sentiment": "positive|negative|neutral", "confidence": 0.0-1.0, "summary": "brief reason"}'
-        ),
-    )
-
-    result = await agent.run("I absolutely loved the new restaurant downtown!")
-    print("Raw:", result)
-
-    try:
-        parsed = json.loads(str(result))
-        print(f"Sentiment: {parsed['sentiment']} (confidence: {parsed['confidence']})")
-    except json.JSONDecodeError:
-        print("Agent did not return valid JSON - try refining the instructions.")
-
-asyncio.run(main())
+result = await agent.run("I enjoyed the workshop.")
+print(f"Raw response: {result.text}")
+try:
+    data = json.loads(result.text)
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(key), str) for key in ("sentiment", "summary")
+    ):
+        raise ValueError("Expected sentiment and summary strings")
+    print(f"{data['sentiment']}: {data['summary']}")
+except (json.JSONDecodeError, TypeError, ValueError) as error:
+    print(f"Could not use the response: {error}")
 ```
 
-</details>
+JavaScript ಅಥವಾ C#ನಲ್ಲಿ, ಸೂಚನೆಗಳಿಗೆ ಇದೇ ಬದಲಾವಣೆಯನ್ನು ಮಾಡಿ ಮತ್ತು ಮಾದರಿಯ ಹಿಂತಿರುಗಿಸಿದ ಪಠ್ಯವನ್ನು ಬಳಸಿ `JSON.parse` ಅಥವಾ `System.Text.Json.JsonDocument.Parse`ಅನುಕ್ರಮವಾಗಿ. ಪಾರ್ಸ್ ದೋಷಗಳನ್ನು ನಿರ್ವಹಿಸಿ ಮತ್ತು ಅವುಗಳನ್ನು ಬಳಸುವ ಮೊದಲು ಎರಡೂ ಕ್ಷೇತ್ರಗಳು ಇವೆಯೇ, ಮತ್ತು ಅವುಗಳಲ್ಲಿ ಸ್ಟ್ರಿಂಗ್‌ಗಳಿವೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ. ಉದಾಹರಣೆಯನ್ನು ಹಲವು ಬಾರಿ ಚಲಾಯಿಸಿ; ಪರಿಶೀಲನೆ ವಿಫಲವಾದರೆ ಮೂಲ ಪ್ರತಿಕ್ರಿಯೆಗಳನ್ನು ಹೋಲಿಸಿ.
 
-<details>
-<summary><strong>💜 C# - JSON ಔಟ್‌ಪುಟ್</strong></summary>
-
-```csharp
-using System.Text.Json;
-
-AIAgent analyzer = chatClient.AsAIAgent(
-    name: "SentimentAnalyzer",
-    instructions:
-        "You are a sentiment analysis agent. " +
-        "For every user message, respond ONLY with valid JSON in this format: " +
-        "{\"sentiment\": \"positive|negative|neutral\", \"confidence\": 0.0-1.0, \"summary\": \"brief reason\"}"
-);
-
-var response = await analyzer.RunAsync("I absolutely loved the new restaurant downtown!");
-Console.WriteLine($"Raw: {response}");
-
-try
-{
-    var parsed = JsonSerializer.Deserialize<JsonElement>(response.ToString());
-    Console.WriteLine($"Sentiment: {parsed.GetProperty("sentiment")} " +
-                      $"(confidence: {parsed.GetProperty("confidence")})");
-}
-catch (JsonException)
-{
-    Console.WriteLine("Agent did not return valid JSON - try refining the instructions.");
-}
-```
-
-</details>
-
-> **ಸೂಚನೆ:** ಚಿಕ್ಕ ಸ್ಥಳೀಯ ಮಾದರಿಗಳು ಸದಾ ನಿಖರವಾದ JSON ಉತ್ಪತ್ತಿ ಮಾಡಲಾರವು. ನಿರ್ದೇಶನಗಳಲ್ಲಿ ಉದಾಹರಣೆ ಸೇರಿಸುವುದರಿಂದ ಮತ್ತು ನಿರೀಕ್ಷಿತ ಸ್ವರೂಪವನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ತಿಳಿಸುವುದರಿಂದ ವಿಶ್ವಾಸಾರ್ಹತೆಯನ್ನು ವೃದ್ಧಿಸಬಹುದು.
+**ನಿರೀಕ್ಷಿತ ಫಲಿತಾಂಶ:** ನಿಮಗೆ ಉಪಯುಕ್ತ JSON ಆಬ್ಜೆಕ್ಟ್ ದೊರೆಯಬಹುದು; ಆದರೆ ಸೂಚನೆಗಳು ಮಾತ್ರ ಸ್ಕೀಮಾವನ್ನು ಜಾರಿಗೊಳಿಸುವುದಿಲ್ಲ ಅಥವಾ ಮಾನ್ಯ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಖಚಿತಪಡಿಸುವುದಿಲ್ಲ. ಮಾದರಿಯೇ ವರದಿ ಮಾಡುವ ವಿಶ್ವಾಸ ಮಟ್ಟವನ್ನು ಮಾಪನಾಂಕಿತ ಸಂಭವನೀಯತೆ ಎಂದು ಎಂದಿಗೂ ಪರಿಗಣಿಸಬೇಡಿ. ಬೆಂಬಲಿತ ರಚನೆಯುಕ್ತ ಔಟ್‌ಪುಟ್ ಆಯ್ಕೆಗಳಿಗಾಗಿ ನೋಡಿ [Agent Framework ರಚನೆಯುಕ್ತ ಔಟ್‌ಪುಟ್ ಮಾರ್ಗದರ್ಶಿ](https://learn.microsoft.com/en-us/agent-framework/agents/structured-outputs).
 
 ---
 
-## ಪ್ರಮುಖ ಅಂಶಗಳು
+## ಮುಖ್ಯ ಅಂಶಗಳು
 
-| ಕಲ್ಪನೆ | ನೀವು ಕಲಿತದ್ದು |
+| ಪರಿಕಲ್ಪನೆ | ನೀವು ಕಲಿತದ್ದು |
 |---------|-----------------|
-| ಏಜೆಂಟ್ vs. ನೇರ LLM ಕರೆ | ಏಜೆಂಟ್ ಮಾದರಿಯನ್ನು ನಿರ್ದೇಶನಗಳು ಮತ್ತು ಸ್ಮರಣೆಯೊಂದಿಗೆ ಲತೆದ ಮಾಡುತ್ತದೆ |
-| ಸಿಸ್ಟಮ್ ನಿರ್ದೇಶನಗಳು | ಏಜೆಂಟ್ ವಿರ್ತನೆ ನಿಯಂತ್ರಣಕ್ಕೆ ಅತ್ಯಂತ ಪ್ರಮುಖ рычаг |
-| ಬಹು-ಟರ್ನ್ ಸಂಭಾಷಣೆ | ಏಜೆಂಟ್‌ಗಳು ಹಲವಾರು ಬಳಕೆದಾರ ಸಂವಹನಗಳ ನಡುವೆ ಸನ್ನಿವೇಶವನ್ನು ಕಾಪಾಡಬಹುದು |
-| ರಚಿಸಲಾದ ಔಟ್‌ಪುಟ್ | ನಿರ್ದೇಶನಗಳು ಔಟ್‌ಪುಟ್ ಸ್ವರೂಪವನ್ನು ಜಾರಿಗೊಳಿಸಬಹುದು (JSON, ಮಾರ್ಕ್‌ಡೌನ್ ಇತ್ಯಾದಿ) |
-| ಸ್ಥಳೀಯ ಕಾರ್ಯಾಚರಣೆ | ಎಲ್ಲವೂ சாதನದಲ್ಲಿ Foundry Local ಮೂಲಕ ನಡೆಯುತ್ತದೆ - ಯಾವುದೇ ಕ್ಲೌಡ್ ಅಗತ್ಯವಿಲ್ಲ |
-
----
+| ಪಾತ್ರ | ಸೂಚನೆಗಳು ನಡವಳಿಕೆಗೆ ಮಾರ್ಗದರ್ಶನ ನೀಡುತ್ತವೆ, ಆದರೆ ಅದನ್ನು ಖಚಿತಪಡಿಸುವುದಿಲ್ಲ. |
+| ಫ್ರೇಮ್‌ವರ್ಕ್ ಮತ್ತು ಕಸ್ಟಮ್ ಕೋಡ್ | Python ಮತ್ತು C# Agent Framework ಅನ್ನು ಬಳಸುತ್ತವೆ; JavaScript ತನ್ನದೇ ಸುತ್ತುಹೊದಿಕೆಯನ್ನು ಕಾರ್ಯಗತಗೊಳಿಸುತ್ತದೆ. |
+| ಸಂಭಾಷಣೆ | ಸಂದರ್ಭವನ್ನು ಕೊಂಡೊಯ್ಯಲು ಸೆಷನ್ ಅನ್ನು ಮರುಬಳಕೆ ಮಾಡಿ ಅಥವಾ ಇತಿಹಾಸವನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಉಳಿಸಿಕೊಳ್ಳಿ. |
+| ರಚನೆಯುಕ್ತ ಔಟ್‌ಪುಟ್ | JSON ಕೇಳಿದಾಗಲೂ ಮಾದರಿಯ ಔಟ್‌ಪುಟ್ ಅನ್ನು ಪಾರ್ಸ್ ಮಾಡಿ ಮೌಲ್ಯೀಕರಿಸಿ. |
+| ಸ್ಥಳೀಯ ಕಾರ್ಯಗತಗೊಳಿಸುವಿಕೆ | Foundry Local ಸಾಧನದಲ್ಲೇ ಮಾದರಿಯನ್ನು ಚಲಾಯಿಸುತ್ತದೆ; ಆರಂಭಿಕ ಡೌನ್‌ಲೋಡ್‌ಗಳಿಗೆ ಸಂಪರ್ಕ ಅಗತ್ಯವಿದೆ. |
 
 ## ಮುಂದಿನ ಹಂತಗಳು
 
-**[ಭಾಗ 6: ಬಹು-ಏಜೆಂಟ್ ವರ್ಕ್‌ಫ್ಲೋಗಳು](part6-multi-agent-workflows.md)** ನಲ್ಲಿ, ನೀವು ಬಹು ಏಜೆಂಟ್‌ಗಳನ್ನು ಒಟ್ಟಿಗೆ ಸಂಯೋಜಿಸಿ ಪ್ರತ್ಯೇಕ ಪಾತ್ರಗಳುಳ್ಳ ಸಹಕಾರಿಯ ಮಾರ್ಗಸೂಚಿಯನ್ನು ರಚಿಸುವಿರಾ.
+ಮುಂದುವರಿಯಿರಿ [ಭಾಗ 6: ಬಹು-ಏಜೆಂಟ್ ಕಾರ್ಯಪ್ರವಾಹಗಳು](part6-multi-agent-workflows.md) ವಿಶೇಷೀಕೃತ ಏಜೆಂಟ್‌ಗಳನ್ನು ಪೈಪ್‌ಲೈನ್‌ನಲ್ಲಿ ಸಂಪರ್ಕಿಸಲು.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**ಅಸ್ವೀಕಾರ**:
+ಈ ದಸ್ತಾವೇಜು AI ಅನುವಾದ ಸೇವೆ [Co-op Translator](https://github.com/Azure/co-op-translator) ಬಳಸಿ ಅನುವಾದಿಸಲಾಗಿದೆ. ನಾವು ನಿಖರತೆಯನ್ನು ಸಾಧಿಸಲು ಪ್ರಯತ್ನಿಸುತ್ತಿದ್ದರೂ, ದಯವಿಟ್ಟು ಗಮನಿಸಿ, ಸ್ವಯಂಚಾಲಿತ ಅನುವಾದಗಳಲ್ಲಿ ದೋಷಗಳು ಅಥವಾ ಅಸಡ್ಡೆಗಳು ಇರಬಹುದು. ಮೂಲ ಭಾಷೆಯಲ್ಲಿರುವ ಮೂಲ ದಸ್ತಾವೇಜು ಪ್ರಾಮಾಣಿಕ ಮೂಲವೆಂದು ಪರಿಗಣಿಸಬೇಕು. ಪ್ರಮುಖ ಮಾಹಿತಿಗಾಗಿ, ವೃತ್ತಿಪರ ಮಾನವ ಅನುವಾದವನ್ನು ಶಿಫಾರಸು ಮಾಡಲಾಗುತ್ತದೆ. ಈ ಅನುವಾದವನ್ನು ಬಳಸುವ ಮೂಲಕ ಉಂಟಾಗುವ ಯಾವುದೇ ತಪ್ಪು ಅರ್ಥಗಳ ಅಥವಾ ತಪ್ಪು ವ್ಯಾಖ್ಯಾನಗಳ ಬಗ್ಗೆ ನಾವು ಹೊಣೆಗಾರರಲ್ಲ.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->
